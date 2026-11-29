@@ -740,9 +740,3 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-side--footprint {
     contain-intrinsic-size: auto 560px;
 }
 
-/* 绘制 containment 会把卡片 hover 时投到月份顶部的阴影裁掉（卡片贴在行顶）：
-   指针进入 / 键盘聚焦时把这一块还原成普通渲染，离开后自动恢复。 */
-.ex-month-row:hover,
-.ex-month-row:focus-within {
-    content-visibility: visible;
-}
