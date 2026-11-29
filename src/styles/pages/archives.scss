@@ -35,6 +35,12 @@
     padding: 0.45rem 0.35rem 1.8rem;
 }
 
+/* 上面那点内边距不够 hover 的 18px 阴影，指针进入 / 键盘聚焦时把这一块还原成普通渲染。 */
+.archive-page .archive-month-section:hover,
+.archive-page .archive-month-section:focus-within {
+    content-visibility: visible;
+}
+
 .archive-page .archive-month-section + .archive-month-section {
     margin-block-start: 2.4rem;
 }

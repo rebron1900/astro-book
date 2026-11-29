@@ -417,10 +417,12 @@
 .ex-fp-map .marker.ex-fp-point {
     border: 0;
     border-radius: 50%;
+    /* /map 页那圈 60px 模糊的投影在足迹里性价比很低：同屏几十个标点要跟着地图每帧重绘，
+       换成紧凑的两层投影，观感几乎一样、绘制成本低一个量级。 */
     box-shadow:
         0 0 0 2px var(--body-background),
-        0 16px 60px 0 rgb(0 0 0 / 0.08),
-        0 6px 12px 0 rgb(0 0 0 / 0.1);
+        0 6px 16px 0 rgb(0 0 0 / 0.1),
+        0 2px 6px 0 rgb(0 0 0 / 0.12);
 }
 
 .ex-fp-map .img-post.marker.ex-fp-point::before {

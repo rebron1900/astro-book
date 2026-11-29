@@ -188,8 +188,8 @@ class FootprintMapInstance implements FootprintMapController {
     private initialFitDone = false;
     private styleReady = false;
     private updateFrame: number | null = null;
-    /** 上一次聚合用的整数缩放层级：同一档内不需要重算标点 */
-    private markerZoomBucket: number | null = null;
+    /** 上一次重算标点用的「缩放档 + 视口」指纹：没变就不重算 */
+    private markerQueryKey = '';
 
     private resizeObserver: ResizeObserver | null = null;
     /** resize 防抖：吸顶过渡期间高度连续变化，别每帧都让 Mapbox 重排 */
@@ -296,11 +296,11 @@ class FootprintMapInstance implements FootprintMapController {
         map.addControl(new MapboxLanguage({ defaultLanguage: 'zh-Hans' }));
         map.on('style.load', this.handleStyleLoad);
         map.on('error', this.handleError);
-        // 只在缩放跨过整数层级时重算聚合：聚合半径按整数层级算，同一档里平移/俯仰/旋转
-        // 都不会改变谁和谁聚在一起。marker 的屏幕位置由 Mapbox 自己在 move 里更新，
-        // 这里若跟着 move 每帧重算，等于每帧给上百个标点重设经纬度 + 读一次布局，
-        // 自动旋转（每 40ms 一次 setBearing）时就会被拖成卡顿。
-        map.on('zoom', this.scheduleMarkerUpdate);
+        // 聚合只在「手势结束」时重算（zoomend / moveend），不在 zoom 每帧里做：
+        // 标点集合还要跟着视口走（见 updateMarkers 的 bounds 查询），平移结束也得补一遍。
+        // 手机上一次捏合会跨好几个整数层级，逐档重算等于在动画中间反复增删几十个节点。
+        map.on('zoomend', this.scheduleMarkerUpdate);
+        map.on('moveend', this.scheduleMarkerUpdate);
         // 地图一移动，标点像素位置就变了：tooltip 直接收起，避免跟着旧坐标飘
         map.on('movestart', this.hideTooltip);
         map.on('zoomstart', this.hideTooltip);
@@ -360,7 +360,6 @@ class FootprintMapInstance implements FootprintMapController {
         this.themeObserver = null;
 
         this.clearMarkers();
-        this.markerZoomBucket = null;
         const map = this.map;
         // 退出足迹必须把地形收掉，否则地图层级会留给下一次进入
         if (map) {
@@ -384,6 +383,8 @@ class FootprintMapInstance implements FootprintMapController {
     resize(): void {
         this.map?.resize();
         this.refreshMarkerPositions();
+        // 画布尺寸变了，视口范围跟着变：把标点按新视口重新取一次
+        this.updateMarkers();
     }
 
     /**
@@ -932,23 +933,53 @@ class FootprintMapInstance implements FootprintMapController {
 
     private scheduleMarkerUpdate = (): void => {
         if (this.updateFrame !== null || !this.map) return;
-        if (Math.floor(this.map.getZoom()) === this.markerZoomBucket) return;
         this.updateFrame = requestAnimationFrame(() => {
             this.updateFrame = null;
             this.updateMarkers();
         });
     };
 
-    /** force：样式重载后标点要整体补一遍，不能按层级挡掉 */
+    /**
+     * 当前视口的地理范围，外扩 50%。
+     * 只给视口内的点建标点：全国尺度下 118 个地点全建成 DOM，缩到某个省以后
+     * 屏幕上只剩三五个，其余上百个仍然每帧跟着地图写 transform、参与样式和层叠计算，
+     * 手机上这就是「标点一多就卡」的主要来源（实测某个视角 72 个标点里只有 3 个在可视区）。
+     * 外扩一圈是为了小幅度平移时标点不闪进闪出。
+     */
+    private queryBounds(): [number, number, number, number] {
+        const map = this.map!;
+        const container = map.getContainer();
+        // 容器还没量出尺寸时（切模式的高度动画里）bounds 是退化的，退回全世界
+        if (!container.clientWidth || !container.clientHeight) return [-180, -85, 180, 85];
+        const bounds = map.getBounds?.();
+        if (!bounds) return [-180, -85, 180, 85];
+        const west = bounds.getWest();
+        const east = bounds.getEast();
+        const south = bounds.getSouth();
+        const north = bounds.getNorth();
+        const padLng = (east - west) * 0.5;
+        const padLat = (north - south) * 0.5;
+        return [
+            Math.max(-180, west - padLng),
+            Math.max(-85, south - padLat),
+            Math.min(180, east + padLng),
+            Math.min(85, north + padLat)
+        ];
+    }
+
+    /** force：样式重载 / 切主题后标点要整体补一遍，不能按视口 key 挡掉 */
     private updateMarkers(force = false): void {
         const map = this.map;
         // 标点是普通 DOM，不要求样式表就绪（见 boot 里的首轮挂载）
         if (!map || this.destroyed) return;
 
         const zoom = Math.floor(map.getZoom());
-        if (!force && zoom === this.markerZoomBucket) return;
-        this.markerZoomBucket = zoom;
-        const features = this.cluster.getClusters([-180, -90, 180, 90], zoom) as unknown as FootprintPointFeature[];
+        const bounds = this.queryBounds();
+        // 视口或缩放档位没变就不重算：moveend 在一次交互里可能连着来两次
+        const key = `${zoom}|${bounds.map((n) => n.toFixed(3)).join(',')}`;
+        if (!force && key === this.markerQueryKey) return;
+        this.markerQueryKey = key;
+        const features = this.cluster.getClusters(bounds, zoom) as unknown as FootprintPointFeature[];
         const alive = new Set<string>();
 
         for (const feature of features) {
@@ -1176,6 +1207,7 @@ class FootprintMapInstance implements FootprintMapController {
 
     private clearMarkers(): void {
         this.hideTooltip();
+        this.markerQueryKey = '';
         for (const entry of this.entries.values()) entry.marker.remove();
         this.entries.clear();
         this.markerElements.clear();
@@ -1481,10 +1513,8 @@ class FootprintMapInstance implements FootprintMapController {
                 if (!this.map) return;
                 // resize 会触发 'resize' 事件，标点像素位置在那里统一重算
                 this.map.resize();
-                if (this.entries.size === 0) {
-                    this.markerZoomBucket = null;
-                    this.updateMarkers(true);
-                }
+                // 尺寸变化 → 视口范围变化：补标点位置，并按新视口重算一次标点集合
+                this.updateMarkers();
             }, 160);
         });
         this.resizeObserver.observe(this.options.container);
