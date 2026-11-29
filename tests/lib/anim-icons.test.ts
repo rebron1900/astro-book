@@ -40,7 +40,7 @@ describe('图标动效的生成产物', () => {
 
     it('生成的标记里没有空的 <g>', () => {
         for (const icon of Object.values(icons)) {
-            expect(icon.html ?? rendered[icon.name].html, icon.name).not.toMatch(/<g [^>]*><\/g>/);
+            expect(rendered[icon.name].html, icon.name).not.toMatch(/<g [^>]*><\/g>/);
         }
     });
 
