@@ -144,9 +144,32 @@ const bindMoreSheet = () => {
     };
 };
 
+/**
+ * 触屏没有 hover：轻点底栏格子或顶栏按钮时，给它挂 0.9s 的 is-animating，
+ * 让构建期生成的 CSS 动画播一次（播完摘掉，下一次点还能再播）。
+ * 用事件委托 + 文档级标记，跨 ClientRouter 换页不会重复绑定。
+ */
+function bindTapAnimation(): void {
+    if (document.documentElement.dataset.tapAnim === '1') return;
+    document.documentElement.dataset.tapAnim = '1';
+
+    document.addEventListener(
+        'pointerdown',
+        (event) => {
+            const target = event.target as HTMLElement | null;
+            const host = target?.closest<HTMLElement>('.bk-tab, .bk-btn');
+            if (!host) return;
+            host.classList.add('is-animating');
+            window.setTimeout(() => host.classList.remove('is-animating'), 900);
+        },
+        { passive: true }
+    );
+}
+
 export function bindTabBar(): void {
     onPageLoad(() => {
         syncActive();
+        bindTapAnimation();
         return bindMoreSheet();
     });
 }

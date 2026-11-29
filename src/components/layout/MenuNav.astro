@@ -92,7 +92,7 @@ const hasActiveNav = menus.some(({ item }) => isActiveUrl(item.url));
                             {isCurrent && <span class="menu-flag-marker" aria-hidden="true"></span>}
                             {/* prettier-ignore */}
                             <a href={item.url} class={`menu-flag ellipsis ${isCurrent ? 'current' : ''}`}>
-                                {anim ? <AnimatedIcon name={anim} /> : Icon && <Icon class="book-icon" />}{CleanLabel || item.label}
+                                {anim ? <AnimatedIcon name={anim} class="book-icon" /> : Icon && <Icon class="book-icon" />}{CleanLabel || item.label}
                             </a>
                         </li>
                     );

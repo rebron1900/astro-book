@@ -1,6 +1,7 @@
 ---
 import { DoorOpen, Ellipsis, Flower2, HouseHeart, MessageCircleHeart, Package, Sparkles, SportShoe, Sprout, Tags } from '@lucide/astro';
 import { settings } from '../../api/store';
+import AnimatedIcon from '../ui/AnimatedIcon.astro';
 import { buildTabBar } from '../../lib/tabbar';
 
 /*
@@ -21,6 +22,14 @@ const ICONS: Record<string, typeof HouseHeart> = {
     '/garden/': Flower2,
     '/archives/': Package,
     '/tags/': Tags
+};
+
+/** 底栏 4 个常驻格子 + 「更多」换成带动效的图标；「更多」浮层里的入口保持静态 */
+const ANIM: Record<string, string> = {
+    '/': 'house-heart',
+    '/timeline/memo/': 'message-circle-heart',
+    '/activity/': 'footprints', // 原 SportShoe
+    '/douban/': 'sparkles'
 };
 
 // 当前页在「更多」里时，点亮「更多」这一格
@@ -53,7 +62,7 @@ const activeIndex = [...tabs.map((item) => item.active), moreActive].findIndex(B
                     aria-current={item.active ? 'page' : undefined}
                 >
                     <span class="bk-tab-icon">
-                        <Icon aria-hidden="true" />
+                        {ANIM[item.url] ? <AnimatedIcon name={ANIM[item.url]} /> : <Icon aria-hidden="true" />}
                     </span>
                     <span class="bk-tab-label">{item.short}</span>
                 </a>
@@ -72,7 +81,7 @@ const activeIndex = [...tabs.map((item) => item.active), moreActive].findIndex(B
         aria-current={moreActive ? 'page' : undefined}
     >
         <span class="bk-tab-icon">
-            <Ellipsis aria-hidden="true" />
+            <AnimatedIcon name="ellipsis" />
         </span>
         <span class="bk-tab-label">更多</span>
     </button>

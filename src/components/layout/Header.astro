@@ -1,5 +1,5 @@
 ---
-import { Menu, TableOfContents } from '@lucide/astro';
+import AnimatedIcon from '../ui/AnimatedIcon.astro';
 
 const { title, subtitle } = Astro.props;
 ---
@@ -11,7 +11,7 @@ const { title, subtitle } = Astro.props;
 -->
 <div class="bk-bar">
     <label class="bk-btn" for="menu-control" aria-label="打开菜单">
-        <Menu class="bk-icon" aria-hidden="true" />
+        <AnimatedIcon name="menu" class="bk-icon" />
     </label>
 
     <div class="bk-pill">
@@ -20,7 +20,7 @@ const { title, subtitle } = Astro.props;
     </div>
 
     <label class="bk-btn" for="toc-control" aria-label="打开目录">
-        <TableOfContents class="bk-icon" aria-hidden="true" />
+        <AnimatedIcon name="list" class="bk-icon" />
     </label>
 </div>
 

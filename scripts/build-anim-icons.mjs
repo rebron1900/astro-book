@@ -28,8 +28,12 @@ const CSS = path.join(ROOT, 'src/styles/animate-icons.css');
 
 /** 触发点：行 hover / 键盘聚焦；窄屏抽屉打开时播一次（触屏没有 hover） */
 const TRIGGERS = [
-    (sel) => `.menu-flag:hover ${sel}`,
-    (sel) => `.menu-flag:focus-visible ${sel}`,
+    // 鼠标在整行/整格上就播：侧栏行、底栏格子、顶栏按钮都是 a/button/label
+    (sel) => `:is(a, button, label):hover ${sel}`,
+    (sel) => `:is(a, button, label):focus-visible ${sel}`,
+    // 触屏没有 hover：tabbar 的轻点脚本给格子挂 is-animating（播完就摘）
+    (sel) => `.is-animating ${sel}`,
+    // 窄屏抽屉打开时整栏播一次
     (sel) => `#menu-control:checked ~ main ${sel}`
 ];
 

@@ -411,5 +411,149 @@
     "cls": "ai3"
    }
   ]
+ },
+ "menu": {
+  "name": "menu",
+  "svgAttrs": {
+   "xmlns": "http://www.w3.org/2000/svg",
+   "viewBox": "0 0 24 24",
+   "fill": "none",
+   "stroke": "currentColor",
+   "stroke-width": "2",
+   "stroke-linecap": "round",
+   "stroke-linejoin": "round"
+  },
+  "nodes": [
+   {
+    "tag": "path",
+    "attrs": {
+     "d": "M4 6h16"
+    },
+    "style": "transform:none;transform-box:view-box;transform-origin:20px 6px",
+    "cls": "ai0"
+   },
+   {
+    "tag": "path",
+    "attrs": {
+     "d": "M4 12h16"
+    },
+    "style": "transform:none;transform-box:view-box;transform-origin:20px 12px",
+    "cls": "ai1"
+   },
+   {
+    "tag": "path",
+    "attrs": {
+     "d": "M4 18h16"
+    },
+    "style": "transform:none;transform-box:view-box;transform-origin:20px 18px",
+    "cls": "ai2"
+   }
+  ]
+ },
+ "list": {
+  "name": "list",
+  "svgAttrs": {
+   "xmlns": "http://www.w3.org/2000/svg",
+   "viewBox": "0 0 24 24",
+   "fill": "none",
+   "stroke": "currentColor",
+   "stroke-width": "2",
+   "stroke-linecap": "round",
+   "stroke-linejoin": "round"
+  },
+  "nodes": [
+   {
+    "tag": "path",
+    "attrs": {
+     "d": "M3 5h.01"
+    },
+    "style": "transform:none;transform-box:view-box;transform-origin:3px 5px",
+    "cls": "ai0"
+   },
+   {
+    "tag": "path",
+    "attrs": {
+     "d": "M3 12h.01"
+    },
+    "style": "transform:none;transform-box:view-box;transform-origin:3px 12px",
+    "cls": "ai1"
+   },
+   {
+    "tag": "path",
+    "attrs": {
+     "d": "M3 19h.01"
+    },
+    "style": "transform:none;transform-box:view-box;transform-origin:3px 19px",
+    "cls": "ai2"
+   },
+   {
+    "tag": "path",
+    "attrs": {
+     "d": "M8 5h13"
+    },
+    "style": "transform:none;transform-box:view-box;transform-origin:8px 5px",
+    "cls": "ai3"
+   },
+   {
+    "tag": "path",
+    "attrs": {
+     "d": "M8 12h13"
+    },
+    "style": "transform:none;transform-box:view-box;transform-origin:8px 12px",
+    "cls": "ai4"
+   },
+   {
+    "tag": "path",
+    "attrs": {
+     "d": "M8 19h13"
+    },
+    "style": "transform:none;transform-box:view-box;transform-origin:8px 19px",
+    "cls": "ai5"
+   }
+  ]
+ },
+ "ellipsis": {
+  "name": "ellipsis",
+  "svgAttrs": {
+   "xmlns": "http://www.w3.org/2000/svg",
+   "viewBox": "0 0 24 24",
+   "fill": "none",
+   "stroke": "currentColor",
+   "stroke-width": "2",
+   "stroke-linecap": "round",
+   "stroke-linejoin": "round"
+  },
+  "nodes": [
+   {
+    "tag": "circle",
+    "attrs": {
+     "cx": "5",
+     "cy": "12",
+     "r": "1"
+    },
+    "style": "transform:none;transform-box:view-box",
+    "cls": "ai0"
+   },
+   {
+    "tag": "circle",
+    "attrs": {
+     "cx": "12",
+     "cy": "12",
+     "r": "1"
+    },
+    "style": "transform:none;transform-box:view-box",
+    "cls": "ai1"
+   },
+   {
+    "tag": "circle",
+    "attrs": {
+     "cx": "19",
+     "cy": "12",
+     "r": "1"
+    },
+    "style": "transform:none;transform-box:view-box",
+    "cls": "ai2"
+   }
+  ]
  }
 }
