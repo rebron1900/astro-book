@@ -19,43 +19,28 @@
     min-inline-size: 0;
 }
 
-/* 只有日期文字把竖线摸开：2px 页面底色，z-index -1 只盖住线、不盖住字。
-   类型图标不遮——线从图标背后穿过去，节点就像「挂在轴上的点」，不会在图标处再断 15px。 */
-.ledger-date::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset-block: 0;
-    inset-inline-start: 50%;
-    inline-size: 2px;
-    background: var(--body-background);
-    transform: translateX(-50%);
-}
-
+/* 行间距放在行内的上内边距里。
+   为什么：content-visibility 的绘制 containment 会把行盒外的东西裁掉，而连接线是画在
+   「上外边距」里的（-gap..0），于是它一直被裁掉、只剩图标下方那一段铁轨可见——每天开头
+   的日期行留白最大，看起来就是「线断了」。把它放进 padding box 内就画得出来；
+   下面再用等量负 margin 抵消，内容位置、行距、线的绝对位置都和原来一模一样。 */
 .ledger-row + .ledger-row {
-    margin-block-start: var(--ledger-row-gap);
+    padding-block-start: var(--ledger-row-gap);
+    margin-block-start: 0;
 }
 
-/* 竖线：每行从行顶画到行底，整条时间轴看上去是一根连续的线。
-   以前只画在「行与行的空隙」和图标下方那一段，遇到「新的一天」的日期行就缺一大段
-   （日期占满首行，图标又占 15px），断口约 50px——这就是反复看到的「线断掉」。
-   现在跟归档页（.archive-timeline）一个做法：线一条到底，日期和类型图标各用 2px 页面底色
-   把它「摸」一下，线就不会穿过文字和图标，也不会在时间轴上留下空洞。 */
-/* 行距也算在内（向上多画一个 --ledger-row-gap），否则行与行之间的 margin 会露出一小段空白；
-   第一行不用往上画，否则列表顶部会多出一小段线头。 */
-.ledger-row::before {
+/* 每行只在日期与图标之间的空隙画线，避免竖线穿过文字和 SVG。 */
+.ledger-row + .ledger-row::before {
     content: '';
     position: absolute;
     z-index: 0;
-    inset-block: calc(-1 * var(--ledger-row-gap)) 0;
+    /* 线整段落在行内上内边距里：0 → gap，就是「上一行内容底边 → 本行内容顶边」 */
+    inset-block-start: 0;
     inset-inline-start: calc(var(--ledger-date-col) / 2 - 0.5px);
+    block-size: var(--ledger-row-gap);
     inline-size: 1px;
     background: var(--gray-200);
     pointer-events: none;
-}
-
-.ledger-row:first-child::before {
-    inset-block-start: 0;
 }
 
 .ledger-date {
@@ -98,51 +83,6 @@
     display: none;
 }
 
-/* ----------------------------------------------------------------------------
-   hover 阴影的留白（自己兜底，不靠相邻选择器）
-
-   行上开了 content-visibility: auto（省屏外渲染），它顺带建立绘制 containment，
-   效果约等于 overflow: clip：卡片上移 1px + "0 5px 18px" 的阴影一旦画到行盒外就会被
-   平切成一条直线。以前的写法把这个留白挂在
-   「.ledger-row + .ledger-row.is-repeat」上——只要列表换了容器（月份块、筛选分组、
-   分页追加的首行、别的页面的 list）或者相邻的不是 .ledger-row，这条规则就不生效，
-   同一个 bug 就在别的页面重新出现一次。
-
-   现在留白是行自己的属性：
-   - 行间距搬进行内当上内边距（连接线也画在这段里），内容位置不变；
-   - 下面再留一段同样高的下内边距，卡片下方的软阴影也不会被裁；
-   - 相邻行的 margin 用上面两个变量抵回来，行与行的视觉间距仍是 --ledger-row-gap。
-   改间距只动这两个变量即可。
-   ---------------------------------------------------------------------------- */
-.ledger-row {
-    --ledger-shadow-room: 1.5rem;
-}
-
-.ledger-row.is-repeat {
-    margin-block-start: 0;
-    padding-block-start: var(--ledger-row-gap);
-    padding-block-end: var(--ledger-shadow-room);
-}
-
-/* 上一行没有下留白（首行/新的一天）→ 本行照旧贴上去 */
-.ledger-row + .ledger-row.is-repeat {
-    margin-block-start: 0;
-}
-
-/* 上一行是重复行（自带下留白）→ 把这段留白抵掉，视觉间距不变 */
-.ledger-row.is-repeat + .ledger-row {
-    margin-block-start: calc(var(--ledger-row-gap) - var(--ledger-shadow-room));
-}
-
-.ledger-row.is-repeat + .ledger-row.is-repeat {
-    margin-block-start: calc(-1 * var(--ledger-shadow-room));
-}
-
-/* 列表最后一行如果带下留白（只是给 hover 阴影的），别让竖线拖出一段 */
-.ledger-row.is-repeat:last-child::before {
-    inset-block-end: var(--ledger-shadow-room);
-}
-
 .ledger-row.is-repeat .ledger-rail {
     grid-row: 1 / span 2;
 }
@@ -158,6 +98,17 @@
     grid-row: 2;
     align-self: stretch;
     justify-content: center;
+}
+
+.ledger-rail::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset-block: 0.95rem 0;
+    inset-inline-start: calc(var(--ledger-date-col) / 2 - 0.5px);
+    inline-size: 1px;
+    background: var(--gray-200);
+    pointer-events: none;
 }
 
 .rail-marker {

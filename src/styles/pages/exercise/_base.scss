@@ -440,11 +440,22 @@ body:has(.exercise-page) .book-toc .book-toc-content {
 }
 
 .ex-timeline .ledger-row + .ledger-row {
-    margin-block-start: var(--ledger-row-gap);
+    padding-block-start: var(--ledger-row-gap);
+    margin-block-start: 0;
 }
 
-/* 竖线与「日期/图标擦开」的留白全部来自共享块 blocks/_ledger，
-   这里不再重复一份——重复就会像时间线那样，改了公共规则、单页还是老样子。 */
+/* 每行只在日期与图标之间的空隙画线，避免竖线穿过文字和 SVG。 */
+.ex-timeline .ledger-row + .ledger-row::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset-block-start: 0;
+    inset-inline-start: calc(1.5rem - 0.5px);
+    block-size: var(--ledger-row-gap);
+    inline-size: 1px;
+    background: var(--gray-200);
+    pointer-events: none;
+}
 
 .ex-timeline .ledger-date {
     position: relative;
@@ -494,6 +505,17 @@ body:has(.exercise-page) .book-toc .book-toc-content {
     grid-row: 2;
     align-self: stretch;
     justify-content: center;
+}
+
+.ex-timeline .ledger-rail::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset-block: 0.95rem 0;
+    inset-inline-start: calc(1.5rem - 0.5px);
+    inline-size: 1px;
+    background: var(--gray-200);
+    pointer-events: none;
 }
 
 .ex-timeline .rail-marker {

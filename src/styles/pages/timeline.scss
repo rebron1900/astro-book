@@ -177,8 +177,8 @@
     contain-intrinsic-size: auto 190px;
 }
 
-/* 行盒里的 hover 阴影留白（上 + 下）与连接线，见 blocks/_ledger.scss 的
-   「hover 阴影的留白」一节：那是行的自身属性，换容器、换筛选、分页追加都不会失效。
+/* hover 阴影 / 连接线的留白见 blocks/_ledger.scss 的「行间距放在行内的上内边距里」：
+   行盒向上长出 --ledger-row-gap，卡片的上移和阴影就不会被裁；行距与线的位置不变。
    不要去动 content-visibility（切 visible 会改变行的包含/布局方式，图标和线段会跳）。 */
 
 .timeline-list {
@@ -353,7 +353,6 @@
 @media (max-width: 34rem) {
     .ledger-row {
         --ledger-row-gap: 1.4rem;
-        --ledger-shadow-room: 1.4rem;
     }
     .ledger-post.has-thumb {
         padding-inline-end: calc(7rem + 0.75rem);
