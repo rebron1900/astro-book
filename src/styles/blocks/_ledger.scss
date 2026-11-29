@@ -19,9 +19,9 @@
     min-inline-size: 0;
 }
 
-/* 日期与图标把竖线摸开：2px 的页面底色，z-index -1 只盖住线、不盖住文字。 */
-.ledger-date::before,
-.rail-marker::before {
+/* 只有日期文字把竖线摸开：2px 页面底色，z-index -1 只盖住线、不盖住字。
+   类型图标不遮——线从图标背后穿过去，节点就像「挂在轴上的点」，不会在图标处再断 15px。 */
+.ledger-date::before {
     content: '';
     position: absolute;
     z-index: -1;

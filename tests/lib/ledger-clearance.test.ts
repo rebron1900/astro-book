@@ -50,11 +50,13 @@ describe('时间线行的 hover 阴影留白', () => {
         expect(css).not.toMatch(/\.ledger-rail::before/);
     });
 
-    it('日期和图标用 2px 页面底色把线擦开（同归档页）', () => {
-        const mask = ruleBody(css, '.ledger-date::before,\n.rail-marker::before') ?? '';
+    it('日期用 2px 页面底色把线擦开（同归档页）；图标不遮，线从它背后穿过', () => {
+        const mask = ruleBody(css, '.ledger-date::before') ?? '';
         expect(mask).toContain('background: var(--body-background)');
         expect(mask).toContain('inline-size: 2px');
         expect(mask).toContain('z-index: -1');
+        // 图标再遮一次，就会在图标处多出一个 15px 的断口
+        expect(css).not.toMatch(/\.rail-marker::before/);
     });
 
     it('窄屏换成更小的间距时，阴影留白跟着一起收，别把负 margin 算成负数', () => {
