@@ -1,4 +1,5 @@
 import { getSvg } from '../../lib/utils/help';
+import { animIconMarkup } from '../../lib/animate-icons/markup';
 import { createSignal, For, onMount } from 'solid-js';
 import config, { type ThemeConfig } from '../../config';
 import { createTippy } from '../../lib/client/tippy';
@@ -105,7 +106,7 @@ const MenuTheme = () => {
                             <input type='checkbox' id='theme' class='toggle' />
                             <label for='theme' class='flex justify-between'>
                                 <span role='button' class='flex align-center'>
-                                    <span innerHTML={getSvg('theme')}></span>
+                                    <span innerHTML={animIconMarkup.palette ?? getSvg('theme')}></span>
                                     <span>{theme()}</span>
                                 </span>
                             </label>

@@ -35,208 +35,180 @@
 @keyframes ai-ellipsis-0{0%{transform:none}2.778%{transform:translate(0px, -0.018px)}5.556%{transform:translate(0px, -0.073px)}8.333%{transform:translate(0px, -0.168px)}11.111%{transform:translate(0px, -0.304px)}13.889%{transform:translate(0px, -0.481px)}16.667%{transform:translate(0px, -0.695px)}19.444%{transform:translate(0px, -0.943px)}22.222%{transform:translate(0px, -1.215px)}25%{transform:translate(0px, -1.5px)}27.778%{transform:translate(0px, -1.785px)}30.556%{transform:translate(0px, -2.057px)}33.333%{transform:translate(0px, -2.305px)}36.111%{transform:translate(0px, -2.519px)}38.889%{transform:translate(0px, -2.696px)}41.667%{transform:translate(0px, -2.832px)}44.444%{transform:translate(0px, -2.927px)}47.222%{transform:translate(0px, -2.982px)}50%{transform:translate(0px, -3px)}52.778%{transform:translate(0px, -2.982px)}55.556%{transform:translate(0px, -2.927px)}58.333%{transform:translate(0px, -2.832px)}61.111%{transform:translate(0px, -2.696px)}63.889%{transform:translate(0px, -2.519px)}66.667%{transform:translate(0px, -2.305px)}69.444%{transform:translate(0px, -2.057px)}72.222%{transform:translate(0px, -1.785px)}75%{transform:translate(0px, -1.5px)}77.778%{transform:translate(0px, -1.215px)}80.556%{transform:translate(0px, -0.943px)}83.333%{transform:translate(0px, -0.695px)}86.111%{transform:translate(0px, -0.481px)}88.889%{transform:translate(0px, -0.304px)}91.667%{transform:translate(0px, -0.168px)}94.444%{transform:translate(0px, -0.073px)}97.222%{transform:translate(0px, -0.018px)}100%{transform:none}}
 @keyframes ai-ellipsis-1{0%{transform:none}2.778%{transform:none}5.556%{transform:none}8.333%{transform:none}11.111%{transform:none}13.889%{transform:none}16.667%{transform:none}19.444%{transform:translate(0px, -0.008px)}22.222%{transform:translate(0px, -0.065px)}25%{transform:translate(0px, -0.181px)}27.778%{transform:translate(0px, -0.358px)}30.556%{transform:translate(0px, -0.593px)}33.333%{transform:translate(0px, -0.882px)}36.111%{transform:translate(0px, -1.21px)}38.889%{transform:translate(0px, -1.557px)}41.667%{transform:translate(0px, -1.901px)}44.444%{transform:translate(0px, -2.218px)}47.222%{transform:translate(0px, -2.49px)}50%{transform:translate(0px, -2.707px)}52.778%{transform:translate(0px, -2.863px)}55.556%{transform:translate(0px, -2.96px)}58.333%{transform:translate(0px, -2.999px)}61.111%{transform:translate(0px, -2.984px)}63.889%{transform:translate(0px, -2.914px)}66.667%{transform:translate(0px, -2.785px)}69.444%{transform:translate(0px, -2.595px)}72.222%{transform:translate(0px, -2.346px)}75%{transform:translate(0px, -2.048px)}77.778%{transform:translate(0px, -1.713px)}80.556%{transform:translate(0px, -1.364px)}83.333%{transform:translate(0px, -1.025px)}86.111%{transform:translate(0px, -0.717px)}88.889%{transform:translate(0px, -0.456px)}91.667%{transform:translate(0px, -0.253px)}94.444%{transform:translate(0px, -0.11px)}97.222%{transform:translate(0px, -0.027px)}100%{transform:none}}
 @keyframes ai-ellipsis-2{0%{transform:none}2.778%{transform:none}5.556%{transform:none}8.333%{transform:none}11.111%{transform:none}13.889%{transform:none}16.667%{transform:none}19.444%{transform:none}22.222%{transform:none}25%{transform:none}27.778%{transform:none}30.556%{transform:translate(0px, 0px)}33.333%{transform:translate(0px, -0.042px)}36.111%{transform:translate(0px, -0.164px)}38.889%{transform:translate(0px, -0.37px)}41.667%{transform:translate(0px, -0.658px)}44.444%{transform:translate(0px, -1.015px)}47.222%{transform:translate(0px, -1.416px)}50%{transform:translate(0px, -1.826px)}52.778%{transform:translate(0px, -2.205px)}55.556%{transform:translate(0px, -2.523px)}58.333%{transform:translate(0px, -2.763px)}61.111%{transform:translate(0px, -2.918px)}63.889%{transform:translate(0px, -2.992px)}66.667%{transform:translate(0px, -2.99px)}69.444%{transform:translate(0px, -2.911px)}72.222%{transform:translate(0px, -2.75px)}75%{transform:translate(0px, -2.505px)}77.778%{transform:translate(0px, -2.182px)}80.556%{transform:translate(0px, -1.8px)}83.333%{transform:translate(0px, -1.39px)}86.111%{transform:translate(0px, -0.991px)}88.889%{transform:translate(0px, -0.637px)}91.667%{transform:translate(0px, -0.355px)}94.444%{transform:translate(0px, -0.154px)}97.222%{transform:translate(0px, -0.037px)}100%{transform:none}}
+@keyframes ai-palette-0{0%{transform:none}2.778%{transform:rotate(-0.245deg)}5.556%{transform:rotate(-1.014deg)}8.333%{transform:rotate(-2.318deg)}11.111%{transform:rotate(-4.05deg)}13.889%{transform:rotate(-5.95deg)}16.667%{transform:rotate(-7.682deg)}19.444%{transform:rotate(-8.986deg)}22.222%{transform:rotate(-9.755deg)}25%{transform:rotate(-10deg)}27.778%{transform:rotate(-9.56deg)}30.556%{transform:rotate(-8.175deg)}33.333%{transform:rotate(-5.828deg)}36.111%{transform:rotate(-2.71deg)}38.889%{transform:rotate(0.71deg)}41.667%{transform:rotate(3.828deg)}44.444%{transform:rotate(6.175deg)}47.222%{transform:rotate(7.56deg)}50%{transform:rotate(8deg)}52.778%{transform:rotate(7.707deg)}55.556%{transform:rotate(6.783deg)}58.333%{transform:rotate(5.219deg)}61.111%{transform:rotate(3.14deg)}63.889%{transform:rotate(0.86deg)}66.667%{transform:rotate(-1.219deg)}69.444%{transform:rotate(-2.783deg)}72.222%{transform:rotate(-3.707deg)}75%{transform:rotate(-4deg)}77.778%{transform:rotate(-3.902deg)}80.556%{transform:rotate(-3.594deg)}83.333%{transform:rotate(-3.073deg)}86.111%{transform:rotate(-2.38deg)}88.889%{transform:rotate(-1.62deg)}91.667%{transform:rotate(-0.927deg)}94.444%{transform:rotate(-0.406deg)}97.222%{transform:rotate(-0.098deg)}100%{transform:none}}
+@keyframes ai-palette-2{0%{transform:none}2.778%{transform:scale(0.781, 0.781)}5.556%{transform:scale(0.584, 0.584)}8.333%{transform:scale(0.409, 0.409)}11.111%{transform:scale(0.258, 0.258)}13.889%{transform:scale(0.134, 0.134)}16.667%{transform:scale(0.045, 0.045)}19.444%{transform:scale(0.001, 0.001)}22.222%{transform:scale(0.164, 0.164)}25%{transform:scale(0.357, 0.357)}27.778%{transform:scale(0.541, 0.541)}30.556%{transform:scale(0.715, 0.715)}33.333%{transform:scale(0.879, 0.879)}36.111%{transform:scale(1.034, 1.034)}38.889%{transform:scale(1.178, 1.178)}41.667%{transform:scale(1.311, 1.311)}44.444%{transform:scale(1.432, 1.432)}47.222%{transform:scale(1.539, 1.539)}50%{transform:scale(1.632, 1.632)}52.778%{transform:scale(1.707, 1.707)}55.556%{transform:scale(1.763, 1.763)}58.333%{transform:scale(1.794, 1.794)}61.111%{transform:scale(1.763, 1.763)}63.889%{transform:scale(1.675, 1.675)}66.667%{transform:scale(1.592, 1.592)}69.444%{transform:scale(1.513, 1.513)}72.222%{transform:scale(1.438, 1.438)}75%{transform:scale(1.368, 1.368)}77.778%{transform:scale(1.302, 1.302)}80.556%{transform:scale(1.24, 1.24)}83.333%{transform:scale(1.184, 1.184)}86.111%{transform:scale(1.134, 1.134)}88.889%{transform:scale(1.09, 1.09)}91.667%{transform:scale(1.054, 1.054)}94.444%{transform:scale(1.025, 1.025)}97.222%{transform:scale(1.007, 1.007)}100%{transform:none}}
+@keyframes ai-palette-3{0%{transform:none}2.778%{transform:none}5.556%{transform:none}8.333%{transform:none}11.111%{transform:none}13.889%{transform:none}16.667%{transform:none}19.444%{transform:scale(0.74, 0.74)}22.222%{transform:scale(0.512, 0.512)}25%{transform:scale(0.315, 0.315)}27.778%{transform:scale(0.156, 0.156)}30.556%{transform:scale(0.045, 0.045)}33.333%{transform:scale(0, 0)}36.111%{transform:scale(0.243, 0.243)}38.889%{transform:scale(0.469, 0.469)}41.667%{transform:scale(0.681, 0.681)}44.444%{transform:scale(0.879, 0.879)}47.222%{transform:scale(1.063, 1.063)}50%{transform:scale(1.232, 1.232)}52.778%{transform:scale(1.385, 1.385)}55.556%{transform:scale(1.519, 1.519)}58.333%{transform:scale(1.632, 1.632)}61.111%{transform:scale(1.72, 1.72)}63.889%{transform:scale(1.778, 1.778)}66.667%{transform:scale(1.8, 1.8)}69.444%{transform:scale(1.692, 1.692)}72.222%{transform:scale(1.592, 1.592)}75%{transform:scale(1.497, 1.497)}77.778%{transform:scale(1.409, 1.409)}80.556%{transform:scale(1.327, 1.327)}83.333%{transform:scale(1.252, 1.252)}86.111%{transform:scale(1.184, 1.184)}88.889%{transform:scale(1.125, 1.125)}91.667%{transform:scale(1.075, 1.075)}94.444%{transform:scale(1.036, 1.036)}97.222%{transform:scale(1.01, 1.01)}100%{transform:none}}
+@keyframes ai-palette-4{0%{transform:none}2.778%{transform:none}5.556%{transform:none}8.333%{transform:none}11.111%{transform:none}13.889%{transform:none}16.667%{transform:none}19.444%{transform:none}22.222%{transform:none}25%{transform:none}27.778%{transform:none}30.556%{transform:scale(0.781, 0.781)}33.333%{transform:scale(0.512, 0.512)}36.111%{transform:scale(0.286, 0.286)}38.889%{transform:scale(0.113, 0.113)}41.667%{transform:scale(0.012, 0.012)}44.444%{transform:scale(0.164, 0.164)}47.222%{transform:scale(0.432, 0.432)}50%{transform:scale(0.681, 0.681)}52.778%{transform:scale(0.911, 0.911)}55.556%{transform:scale(1.121, 1.121)}58.333%{transform:scale(1.311, 1.311)}61.111%{transform:scale(1.476, 1.476)}63.889%{transform:scale(1.615, 1.615)}66.667%{transform:scale(1.72, 1.72)}69.444%{transform:scale(1.785, 1.785)}72.222%{transform:scale(1.763, 1.763)}75%{transform:scale(1.641, 1.641)}77.778%{transform:scale(1.528, 1.528)}80.556%{transform:scale(1.424, 1.424)}83.333%{transform:scale(1.327, 1.327)}86.111%{transform:scale(1.24, 1.24)}88.889%{transform:scale(1.164, 1.164)}91.667%{transform:scale(1.099, 1.099)}94.444%{transform:scale(1.047, 1.047)}97.222%{transform:scale(1.013, 1.013)}100%{transform:none}}
+@keyframes ai-palette-5{0%{transform:none}2.778%{transform:none}5.556%{transform:none}8.333%{transform:none}11.111%{transform:none}13.889%{transform:none}16.667%{transform:none}19.444%{transform:none}22.222%{transform:none}25%{transform:none}27.778%{transform:none}30.556%{transform:none}33.333%{transform:none}36.111%{transform:none}38.889%{transform:scale(0.822, 0.822)}41.667%{transform:scale(0.512, 0.512)}44.444%{transform:scale(0.258, 0.258)}47.222%{transform:scale(0.076, 0.076)}50%{transform:scale(0, 0)}52.778%{transform:scale(0.32, 0.32)}55.556%{transform:scale(0.611, 0.611)}58.333%{transform:scale(0.879, 0.879)}61.111%{transform:scale(1.121, 1.121)}63.889%{transform:scale(1.336, 1.336)}66.667%{transform:scale(1.519, 1.519)}69.444%{transform:scale(1.664, 1.664)}72.222%{transform:scale(1.763, 1.763)}75%{transform:scale(1.8, 1.8)}77.778%{transform:scale(1.658, 1.658)}80.556%{transform:scale(1.528, 1.528)}83.333%{transform:scale(1.409, 1.409)}86.111%{transform:scale(1.302, 1.302)}88.889%{transform:scale(1.206, 1.206)}91.667%{transform:scale(1.125, 1.125)}94.444%{transform:scale(1.06, 1.06)}97.222%{transform:scale(1.017, 1.017)}100%{transform:none}}
 
 @media (prefers-reduced-motion: no-preference) {
-    :is(a, button, label):hover .anim-icon[data-anim="house-heart"] .ai0,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="house-heart"] .ai0,
     .is-animating .anim-icon[data-anim="house-heart"] .ai0,
     #menu-control:checked ~ main .anim-icon[data-anim="house-heart"] .ai0 {
         animation: ai-house-heart-0 0.7s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="house-heart"] .ai1,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="house-heart"] .ai1,
     .is-animating .anim-icon[data-anim="house-heart"] .ai1,
     #menu-control:checked ~ main .anim-icon[data-anim="house-heart"] .ai1 {
         animation: ai-house-heart-1 0.8s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="door-open"] .ai1,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="door-open"] .ai1,
     .is-animating .anim-icon[data-anim="door-open"] .ai1,
     #menu-control:checked ~ main .anim-icon[data-anim="door-open"] .ai1 {
         animation: ai-door-open-1 0.7s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="message-circle-heart"] .ai0,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="message-circle-heart"] .ai0,
     .is-animating .anim-icon[data-anim="message-circle-heart"] .ai0,
     #menu-control:checked ~ main .anim-icon[data-anim="message-circle-heart"] .ai0 {
         animation: ai-message-circle-heart-0 0.65s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="message-circle-heart"] .ai2,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="message-circle-heart"] .ai2,
     .is-animating .anim-icon[data-anim="message-circle-heart"] .ai2,
     #menu-control:checked ~ main .anim-icon[data-anim="message-circle-heart"] .ai2 {
         animation: ai-message-circle-heart-2 0.8s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="sparkles"] .ai0,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="sparkles"] .ai0,
     .is-animating .anim-icon[data-anim="sparkles"] .ai0,
     #menu-control:checked ~ main .anim-icon[data-anim="sparkles"] .ai0 {
         animation: ai-sparkles-0 0.8s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="sparkles"] .ai1,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="sparkles"] .ai1,
     .is-animating .anim-icon[data-anim="sparkles"] .ai1,
     #menu-control:checked ~ main .anim-icon[data-anim="sparkles"] .ai1 {
         animation: ai-sparkles-1 0.72s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="sparkles"] .ai4,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="sparkles"] .ai4,
     .is-animating .anim-icon[data-anim="sparkles"] .ai4,
     #menu-control:checked ~ main .anim-icon[data-anim="sparkles"] .ai4 {
         animation: ai-sparkles-4 0.75s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="sprout"] .ai0,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="sprout"] .ai0,
     .is-animating .anim-icon[data-anim="sprout"] .ai0,
     #menu-control:checked ~ main .anim-icon[data-anim="sprout"] .ai0 {
         animation: ai-sprout-0 0.6s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="sprout"] .ai2,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="sprout"] .ai2,
     .is-animating .anim-icon[data-anim="sprout"] .ai2,
     #menu-control:checked ~ main .anim-icon[data-anim="sprout"] .ai2 {
         animation: ai-sprout-2 0.9s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="footprints"] .ai0,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="footprints"] .ai0,
     .is-animating .anim-icon[data-anim="footprints"] .ai0,
     #menu-control:checked ~ main .anim-icon[data-anim="footprints"] .ai0 {
         animation: ai-footprints-0 0.5s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="footprints"] .ai1,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="footprints"] .ai1,
     .is-animating .anim-icon[data-anim="footprints"] .ai1,
     #menu-control:checked ~ main .anim-icon[data-anim="footprints"] .ai1 {
         animation: ai-footprints-1 0.55s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="footprints"] .ai2,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="footprints"] .ai2,
     .is-animating .anim-icon[data-anim="footprints"] .ai2,
     #menu-control:checked ~ main .anim-icon[data-anim="footprints"] .ai2 {
         animation: ai-footprints-2 0.8s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="footprints"] .ai3,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="footprints"] .ai3,
     .is-animating .anim-icon[data-anim="footprints"] .ai3,
     #menu-control:checked ~ main .anim-icon[data-anim="footprints"] .ai3 {
         animation: ai-footprints-3 0.85s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="leaf"] .ai0,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="leaf"] .ai0,
     .is-animating .anim-icon[data-anim="leaf"] .ai0,
     #menu-control:checked ~ main .anim-icon[data-anim="leaf"] .ai0 {
         animation: ai-leaf-0 0.8s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="package"] .ai0,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="package"] .ai0,
     .is-animating .anim-icon[data-anim="package"] .ai0,
     #menu-control:checked ~ main .anim-icon[data-anim="package"] .ai0 {
         animation: ai-package-0 0.7s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="tags"] .ai0,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="tags"] .ai0,
     .is-animating .anim-icon[data-anim="tags"] .ai0,
     #menu-control:checked ~ main .anim-icon[data-anim="tags"] .ai0 {
         animation: ai-tags-0 0.8s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="menu"] .ai0,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="menu"] .ai0,
     .is-animating .anim-icon[data-anim="menu"] .ai0,
     #menu-control:checked ~ main .anim-icon[data-anim="menu"] .ai0 {
         animation: ai-menu-0 0.6s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="menu"] .ai1,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="menu"] .ai1,
     .is-animating .anim-icon[data-anim="menu"] .ai1,
     #menu-control:checked ~ main .anim-icon[data-anim="menu"] .ai1 {
         animation: ai-menu-1 0.7s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="menu"] .ai2,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="menu"] .ai2,
     .is-animating .anim-icon[data-anim="menu"] .ai2,
     #menu-control:checked ~ main .anim-icon[data-anim="menu"] .ai2 {
         animation: ai-menu-2 0.8s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="list"] .ai0,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="list"] .ai0,
     .is-animating .anim-icon[data-anim="list"] .ai0,
     #menu-control:checked ~ main .anim-icon[data-anim="list"] .ai0 {
         animation: ai-list-0 0.4s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="list"] .ai1,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="list"] .ai1,
     .is-animating .anim-icon[data-anim="list"] .ai1,
     #menu-control:checked ~ main .anim-icon[data-anim="list"] .ai1 {
         animation: ai-list-1 0.52s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="list"] .ai2,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="list"] .ai2,
     .is-animating .anim-icon[data-anim="list"] .ai2,
     #menu-control:checked ~ main .anim-icon[data-anim="list"] .ai2 {
         animation: ai-list-2 0.64s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="list"] .ai3,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="list"] .ai3,
     .is-animating .anim-icon[data-anim="list"] .ai3,
     #menu-control:checked ~ main .anim-icon[data-anim="list"] .ai3 {
         animation: ai-list-3 0.55s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="list"] .ai4,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="list"] .ai4,
     .is-animating .anim-icon[data-anim="list"] .ai4,
     #menu-control:checked ~ main .anim-icon[data-anim="list"] .ai4 {
         animation: ai-list-4 0.67s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="list"] .ai5,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="list"] .ai5,
     .is-animating .anim-icon[data-anim="list"] .ai5,
     #menu-control:checked ~ main .anim-icon[data-anim="list"] .ai5 {
         animation: ai-list-5 0.79s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="ellipsis"] .ai0,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="ellipsis"] .ai0,
     .is-animating .anim-icon[data-anim="ellipsis"] .ai0,
     #menu-control:checked ~ main .anim-icon[data-anim="ellipsis"] .ai0 {
         animation: ai-ellipsis-0 0.55s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="ellipsis"] .ai1,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="ellipsis"] .ai1,
     .is-animating .anim-icon[data-anim="ellipsis"] .ai1,
     #menu-control:checked ~ main .anim-icon[data-anim="ellipsis"] .ai1 {
         animation: ai-ellipsis-1 0.67s linear both;
     }
 
-    :is(a, button, label):hover .anim-icon[data-anim="ellipsis"] .ai2,
-    :is(a, button, label):focus-visible .anim-icon[data-anim="ellipsis"] .ai2,
     .is-animating .anim-icon[data-anim="ellipsis"] .ai2,
     #menu-control:checked ~ main .anim-icon[data-anim="ellipsis"] .ai2 {
         animation: ai-ellipsis-2 0.79s linear both;
+    }
+
+    .is-animating .anim-icon[data-anim="palette"] .ai0,
+    #menu-control:checked ~ main .anim-icon[data-anim="palette"] .ai0 {
+        animation: ai-palette-0 0.8s linear both;
+    }
+
+    .is-animating .anim-icon[data-anim="palette"] .ai2,
+    #menu-control:checked ~ main .anim-icon[data-anim="palette"] .ai2 {
+        animation: ai-palette-2 0.4s linear both;
+    }
+
+    .is-animating .anim-icon[data-anim="palette"] .ai3,
+    #menu-control:checked ~ main .anim-icon[data-anim="palette"] .ai3 {
+        animation: ai-palette-3 0.48s linear both;
+    }
+
+    .is-animating .anim-icon[data-anim="palette"] .ai4,
+    #menu-control:checked ~ main .anim-icon[data-anim="palette"] .ai4 {
+        animation: ai-palette-4 0.56s linear both;
+    }
+
+    .is-animating .anim-icon[data-anim="palette"] .ai5,
+    #menu-control:checked ~ main .anim-icon[data-anim="palette"] .ai5 {
+        animation: ai-palette-5 0.64s linear both;
     }
 }

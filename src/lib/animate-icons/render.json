@@ -555,5 +555,77 @@
     "cls": "ai2"
    }
   ]
+ },
+ "palette": {
+  "name": "palette",
+  "svgAttrs": {
+   "xmlns": "http://www.w3.org/2000/svg",
+   "viewBox": "0 0 24 24",
+   "fill": "none",
+   "stroke": "currentColor",
+   "stroke-width": "2",
+   "stroke-linecap": "round",
+   "stroke-linejoin": "round"
+  },
+  "nodes": [
+   {
+    "tag": "g",
+    "attrs": {},
+    "style": "transform:none;transform-box:view-box;transform-origin:12px 12px",
+    "cls": "ai0"
+   },
+   {
+    "tag": "path",
+    "attrs": {
+     "d": "M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"
+    },
+    "style": "",
+    "cls": "ai1"
+   },
+   {
+    "tag": "circle",
+    "attrs": {
+     "cx": "6.5",
+     "cy": "12.5",
+     "r": ".5",
+     "fill": "currentColor"
+    },
+    "style": "transform:none;transform-box:view-box;transform-origin:6.5px 12.5px",
+    "cls": "ai2"
+   },
+   {
+    "tag": "circle",
+    "attrs": {
+     "cx": "8.5",
+     "cy": "7.5",
+     "r": ".5",
+     "fill": "currentColor"
+    },
+    "style": "transform:none;transform-box:view-box;transform-origin:8.5px 7.5px",
+    "cls": "ai3"
+   },
+   {
+    "tag": "circle",
+    "attrs": {
+     "cx": "13.5",
+     "cy": "6.5",
+     "r": ".5",
+     "fill": "currentColor"
+    },
+    "style": "transform:none;transform-box:view-box;transform-origin:13.5px 6.5px",
+    "cls": "ai4"
+   },
+   {
+    "tag": "circle",
+    "attrs": {
+     "cx": "17.5",
+     "cy": "10.5",
+     "r": ".5",
+     "fill": "currentColor"
+    },
+    "style": "transform:none;transform-box:view-box;transform-origin:17.5px 10.5px",
+    "cls": "ai5"
+   }
+  ]
  }
 }

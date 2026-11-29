@@ -28,12 +28,10 @@ const CSS = path.join(ROOT, 'src/styles/animate-icons.css');
 
 /** 触发点：行 hover / 键盘聚焦；窄屏抽屉打开时播一次（触屏没有 hover） */
 const TRIGGERS = [
-    // 鼠标在整行/整格上就播：侧栏行、底栏格子、顶栏按钮都是 a/button/label
-    (sel) => `:is(a, button, label):hover ${sel}`,
-    (sel) => `:is(a, button, label):focus-visible ${sel}`,
-    // 触屏没有 hover：tabbar 的轻点脚本给格子挂 is-animating（播完就摘）
+    // 播放由 src/lib/client/anim-icons.ts 控制：指针进入 / 聚焦 / 触屏按下时给宿主挂 .is-animating，
+    // 播完由脚本摘掉。CSS 只认这个类，所以鼠标移出去动画也会播完。
     (sel) => `.is-animating ${sel}`,
-    // 窄屏抽屉打开时整栏播一次
+    // 窄屏抽屉打开时整栏播一次（纯 CSS，不开就恢复）
     (sel) => `#menu-control:checked ~ main ${sel}`
 ];
 
@@ -226,6 +224,20 @@ const css = [
     '}',
     ''
 ].join('\n');
+
+const escapeAttr = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const markup = {};
+for (const [, icon] of Object.entries(renderIcons)) {
+    const attrs = Object.entries(icon.svgAttrs).map(([k, v]) => `${k}="${escapeAttr(v)}"`).join(' ');
+    const children = icon.nodes.map((node) => {
+        const nodeAttrs = Object.entries(node.attrs).map(([k, v]) => `${k}="${escapeAttr(v)}"`).join(' ');
+        const style = node.style ? ` style="${node.style}"` : '';
+        return `<${node.tag} class="${node.cls}"${nodeAttrs ? ' ' + nodeAttrs : ''}${style}></${node.tag}>`;
+    }).join('');
+    markup[icon.name] = `<svg ${attrs} width="24" height="24" class="lucide lucide-${icon.name} anim-icon" data-anim="${icon.name}" aria-hidden="true">${children}</svg>`;
+}
+const markupTs = `/* 自动生成，勿手改：node scripts/build-anim-icons.mjs\n   给 Solid 组件用的同一份 SVG 标记（innerHTML 注入），和 AnimatedIcon.astro 输出一致。 */\nexport const animIconMarkup: Record<string, string> = ${JSON.stringify(markup, null, 4)};\n`;
+fs.writeFileSync(path.join(ROOT, 'src/lib/animate-icons/markup.ts'), markupTs);
 
 fs.writeFileSync(RENDER, JSON.stringify(renderIcons, null, 1) + '\n');
 fs.writeFileSync(CSS, css);

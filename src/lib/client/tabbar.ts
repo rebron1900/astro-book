@@ -8,6 +8,7 @@
  */
 import { isActiveUrl } from '../utils/active-url';
 import { onPageLoad } from './mount';
+import { bindAnimIcons, playAnimIcon } from './anim-icons';
 
 const GLIDE_DURATION = 520;
 
@@ -47,6 +48,10 @@ const syncActive = () => {
 
     // 只有真的换了格子才动滑块；首次渲染（服务端已经把位置写对）不跑动画
     if (index < 0 || !Number.isFinite(previous) || previous < 0 || previous === index) return;
+
+    // 优先级：激活态（is-active / --bk-index）先落定，图标的播放只是叠加的装饰，
+    // 不参与布局也不等待它；点的那一格如果已经在播，playAnimIcon 会直接忽略，不会抖两下。
+    playAnimIcon(items[index]);
 
     const fill = nav.querySelector<HTMLElement>('.bk-glide-fill');
     if (!fill || reducedMotion() || typeof fill.animate !== 'function') return;
@@ -144,32 +149,10 @@ const bindMoreSheet = () => {
     };
 };
 
-/**
- * 触屏没有 hover：轻点底栏格子或顶栏按钮时，给它挂 0.9s 的 is-animating，
- * 让构建期生成的 CSS 动画播一次（播完摘掉，下一次点还能再播）。
- * 用事件委托 + 文档级标记，跨 ClientRouter 换页不会重复绑定。
- */
-function bindTapAnimation(): void {
-    if (document.documentElement.dataset.tapAnim === '1') return;
-    document.documentElement.dataset.tapAnim = '1';
-
-    document.addEventListener(
-        'pointerdown',
-        (event) => {
-            const target = event.target as HTMLElement | null;
-            const host = target?.closest<HTMLElement>('.bk-tab, .bk-btn');
-            if (!host) return;
-            host.classList.add('is-animating');
-            window.setTimeout(() => host.classList.remove('is-animating'), 900);
-        },
-        { passive: true }
-    );
-}
-
 export function bindTabBar(): void {
     onPageLoad(() => {
         syncActive();
-        bindTapAnimation();
+        bindAnimIcons();
         return bindMoreSheet();
     });
 }
