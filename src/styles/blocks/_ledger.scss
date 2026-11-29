@@ -24,7 +24,8 @@
 }
 
 /* 每行只在日期与图标之间的空隙画线，避免竖线穿过文字和 SVG。 */
-.ledger-row + .ledger-row::before {
+.ledger-row + .ledger-row::before,
+.ledger-row.is-repeat::before {
     content: '';
     position: absolute;
     z-index: 0;
@@ -74,6 +75,51 @@
 
 .ledger-row.is-repeat .ledger-date {
     display: none;
+}
+
+/* ----------------------------------------------------------------------------
+   hover 阴影的留白（自己兜底，不靠相邻选择器）
+
+   行上开了 content-visibility: auto（省屏外渲染），它顺带建立绘制 containment，
+   效果约等于 overflow: clip：卡片上移 1px + "0 5px 18px" 的阴影一旦画到行盒外就会被
+   平切成一条直线。以前的写法把这个留白挂在
+   「.ledger-row + .ledger-row.is-repeat」上——只要列表换了容器（月份块、筛选分组、
+   分页追加的首行、别的页面的 list）或者相邻的不是 .ledger-row，这条规则就不生效，
+   同一个 bug 就在别的页面重新出现一次。
+
+   现在留白是行自己的属性：
+   - 行间距搬进行内当上内边距（连接线也画在这段里），内容位置不变；
+   - 下面再留一段同样高的下内边距，卡片下方的软阴影也不会被裁；
+   - 相邻行的 margin 用上面两个变量抵回来，行与行的视觉间距仍是 --ledger-row-gap。
+   改间距只动这两个变量即可。
+   ---------------------------------------------------------------------------- */
+.ledger-row {
+    --ledger-shadow-room: 1.5rem;
+}
+
+.ledger-row.is-repeat {
+    margin-block-start: 0;
+    padding-block-start: var(--ledger-row-gap);
+    padding-block-end: var(--ledger-shadow-room);
+}
+
+/* 上一行没有下留白（首行/新的一天）→ 本行照旧贴上去 */
+.ledger-row + .ledger-row.is-repeat {
+    margin-block-start: 0;
+}
+
+/* 上一行是重复行（自带下留白）→ 把这段留白抵掉，视觉间距不变 */
+.ledger-row.is-repeat + .ledger-row {
+    margin-block-start: calc(var(--ledger-row-gap) - var(--ledger-shadow-room));
+}
+
+.ledger-row.is-repeat + .ledger-row.is-repeat {
+    margin-block-start: calc(-1 * var(--ledger-shadow-room));
+}
+
+/* 重复行的连接线画在行内上内边距里（否则会被绘制 containment 裁掉） */
+.ledger-row.is-repeat::before {
+    inset-block-start: 0;
 }
 
 .ledger-row.is-repeat .ledger-rail {

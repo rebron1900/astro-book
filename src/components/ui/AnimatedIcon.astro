@@ -18,26 +18,12 @@ interface Props {
 }
 
 const { name, class: extraClass = '', ...rest } = Astro.props as Props;
-const icons = renderData as unknown as Record<string, { name: string; svgAttrs: Record<string, string>; nodes: Array<{ tag: string; attrs: Record<string, string>; style: string; cls: string }> }>;
+const icons = renderData as unknown as Record<string, { name: string; svgAttrs: Record<string, string>; html: string; nodes: Array<{ tag: string; attrs: Record<string, string>; style: string; cls: string; children?: unknown[] }> }>;
 const icon = icons[name];
 
 if (!icon) {
     throw new Error(`[AnimatedIcon] 没有这个动画图标：${name}`);
 }
-
-const escape = (value: string) =>
-    String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-const children = icon.nodes
-    .map((node) => {
-        const attrs = Object.entries(node.attrs)
-            .map(([key, value]) => `${key}="${escape(value)}"`)
-            .join(' ');
-        const style = node.style ? ` style="${node.style}"` : '';
-        const padding = attrs ? ` ${attrs}` : '';
-        return `<${node.tag} class="${node.cls}"${padding}${style}></${node.tag}>`;
-    })
-    .join('');
 
 const className = ['lucide', `lucide-${icon.name}`, 'anim-icon', extraClass].filter(Boolean).join(' ');
 ---
@@ -50,5 +36,5 @@ const className = ['lucide', `lucide-${icon.name}`, 'anim-icon', extraClass].fil
     class={className}
     data-anim={name}
     aria-hidden="true"
-    set:html={children}
+    set:html={icon.html}
 />

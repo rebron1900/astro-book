@@ -49,6 +49,7 @@ const EASE = {
 };
 
 const TRANSFORM_KEYS = new Set(['x', 'y', 'scale', 'scaleX', 'scaleY', 'rotate']);
+const escapeAttr = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function cubicBezier([x1, y1, x2, y2]) {
     const cx = 3 * x1;
@@ -110,12 +111,31 @@ function transformOf(values) {
     return parts.length ? parts.join(' ') : 'none';
 }
 
+/**
+ * 按「先序遍历」给每个节点编号（ai0、ai1…），但保留原来的嵌套关系。
+ * 以前这里把整棵树拍平了，于是动画挂在包裹用的 <g> 上就变成了「给一个空组做动画」——
+ * door-open / package / tags 这三个图标唯一的动画节点正是这种 <g>，所以看着完全不动。
+ * 编号不变，CSS 选择器（.aiN）就不用改。
+ */
 function collectNodes(nodes, out = []) {
     for (const node of nodes ?? []) {
         out.push(node);
         if (node.children) collectNodes(node.children, out);
     }
     return out;
+}
+
+function renderNodes(nodes) {
+    return nodes
+        .map((node) => {
+            const attrs = Object.entries(node.attrs ?? {})
+                .map(([key, value]) => `${key}="${escapeAttr(value)}"`)
+                .join(' ');
+            const style = node.style ? ` style="${node.style}"` : '';
+            const kids = node.children ? renderNodes(node.children) : '';
+            return `<${node.tag} class="${node.cls}"${attrs ? ' ' + attrs : ''}${style}>${kids}</${node.tag}>`;
+        })
+        .join('');
 }
 
 function baseStyle(node) {
@@ -144,23 +164,25 @@ let sampleCount = 0;
 
 for (const [iconName, icon] of Object.entries(data)) {
     const kebab = icon.name;
-    const nodes = collectNodes(icon.children);
-    const rendered = [];
     const keyframes = [];
+    let serial = 0;
 
-    nodes.forEach((node, index) => {
-        const cls = `ai${index}`;
-        const style = baseStyle(node);
-        rendered.push({
-            tag: node.tag,
-            attrs: node.attrs ?? {},
-            style,
-            cls
-        });
+    const buildTree = (nodes) =>
+        (nodes ?? []).map((node) => {
+            const index = serial++;
+            const cls = `ai${index}`;
+            const out = {
+                tag: node.tag,
+                attrs: node.attrs ?? {},
+                style: baseStyle(node),
+                cls
+            };
+            const kids = buildTree(node.children);
+            if (kids.length) out.children = kids;
 
-        const animatedProps = Object.keys(node.animate ?? {}).filter((k) => k !== 'transition');
-        if (animatedProps.length === 0) return;
-        nodeCount += 1;
+            const animatedProps = Object.keys(node.animate ?? {}).filter((k) => k !== 'transition');
+            if (animatedProps.length === 0) return out;
+            nodeCount += 1;
 
         const normal = node.normal ?? {};
         const tracks = animatedProps.map((prop) => {
@@ -188,13 +210,17 @@ for (const [iconName, icon] of Object.entries(data)) {
             frames.push(`${round((i / steps) * 100)}%{${decl.join(';')}}`);
             sampleCount += 1;
         }
-        keyframes.push({ index, cls, name: `ai-${kebab}-${index}`, duration: total, frames });
-    });
+            keyframes.push({ index, cls, name: `ai-${kebab}-${index}`, duration: total, frames });
+            return out;
+        });
+
+    const rendered = buildTree(icon.children);
 
     renderIcons[kebab] = {
         name: kebab,
         svgAttrs: icon.attrs,
-        nodes: rendered
+        nodes: rendered,
+        html: renderNodes(rendered)
     };
 
     if (keyframes.length) {
@@ -225,16 +251,10 @@ const css = [
     ''
 ].join('\n');
 
-const escapeAttr = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const markup = {};
 for (const [, icon] of Object.entries(renderIcons)) {
     const attrs = Object.entries(icon.svgAttrs).map(([k, v]) => `${k}="${escapeAttr(v)}"`).join(' ');
-    const children = icon.nodes.map((node) => {
-        const nodeAttrs = Object.entries(node.attrs).map(([k, v]) => `${k}="${escapeAttr(v)}"`).join(' ');
-        const style = node.style ? ` style="${node.style}"` : '';
-        return `<${node.tag} class="${node.cls}"${nodeAttrs ? ' ' + nodeAttrs : ''}${style}></${node.tag}>`;
-    }).join('');
-    markup[icon.name] = `<svg ${attrs} width="24" height="24" class="lucide lucide-${icon.name} anim-icon" data-anim="${icon.name}" aria-hidden="true">${children}</svg>`;
+    markup[icon.name] = `<svg ${attrs} width="24" height="24" class="lucide lucide-${icon.name} anim-icon" data-anim="${icon.name}" aria-hidden="true">${icon.html}</svg>`;
 }
 const markupTs = `/* 自动生成，勿手改：node scripts/build-anim-icons.mjs\n   给 Solid 组件用的同一份 SVG 标记（innerHTML 注入），和 AnimatedIcon.astro 输出一致。 */\nexport const animIconMarkup: Record<string, string> = ${JSON.stringify(markup, null, 4)};\n`;
 fs.writeFileSync(path.join(ROOT, 'src/lib/animate-icons/markup.ts'), markupTs);

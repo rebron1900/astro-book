@@ -738,5 +738,12 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-side--footprint {
 .ex-month-row {
     content-visibility: auto;
     contain-intrinsic-size: auto 560px;
+    /* 卡片贴着月块底部，hover 阴影的下沿会被绘制 containment 裁掉：
+       自己留一段下留白，下一块的 margin 再抵回来，月份间距不变。 */
+    padding-block-end: var(--ledger-shadow-room);
+}
+
+.ex-month-row + .ex-month-row {
+    margin-block-start: calc(var(--ledger-row-gap) - var(--ledger-shadow-room));
 }
 
