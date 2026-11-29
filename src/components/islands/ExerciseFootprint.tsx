@@ -153,10 +153,30 @@ export default function ExerciseFootprint(props: ExerciseFootprintProps) {
         return groups;
     });
 
+    /**
+     * 找当前真正在文档里的地图容器。
+     * Solid 的水合/分支重渲染可能把 `.ex-fp-map` 换成新节点，旧引用继续建图只会建在一个
+     * 已经摘掉的节点里（页面上就是「地图区块空白、刷新才好」），所以每次建图前都按 isConnected 校验。
+     */
+    const findMapHost = (): HTMLElement | null => {
+        const live = mapHost?.isConnected ? mapHost : overlay?.querySelector<HTMLDivElement>('.ex-fp-map') ?? null;
+        if (live) mapHost = live;
+        return live;
+    };
+
     const ensureMap = () => {
-        if (controller || !mapHost) return;
+        const host = findMapHost();
+        if (!host) return;
+        if (controller) {
+            // 用不了的旧实例（WebGL 上下文被系统回收、底图初始化抛错）要先丢掉，
+            // 否则它会把后面每一次切换都挡在「已经建过了」这一句上，只能整页刷新。
+            if (controller.isUsable()) return;
+            controller.destroy();
+            controller = undefined;
+            host.replaceChildren();
+        }
         controller = createFootprintMap({
-            container: mapHost,
+            container: host,
             token: props.token,
             places: props.data.places,
             placeInfo,
@@ -177,6 +197,7 @@ export default function ExerciseFootprint(props: ExerciseFootprintProps) {
             onReady: () => setMapError(false),
             onStateChange: (state) => setPitchMode(state.pitchMode)
         });
+        setMapError(false);
         void controller.start();
         // 地图可能是「筛选过之后才第一次打开」的，创建后立刻补一次当前筛选
         controller.setFilter(selected());
@@ -364,17 +385,53 @@ export default function ExerciseFootprint(props: ExerciseFootprintProps) {
     // 地图容器拿到 ref 之后才建实例（此时 flex 高度已经就位），
     // 而且要等页面切换动画跑完、浏览器空闲：换页那几百毫秒里初始化 WebGL 会直接把过渡拖卡。
     let cancelMapInit: (() => void) | null = null;
+    /** 本次进入足迹已经自动重试过一次建图（避免失败时空转） */
+    let autoRetried = false;
+    let verifyTimer: ReturnType<typeof setTimeout> | null = null;
     /** 合并页里只有足迹模式需要这张地图；不传时保持一直激活 */
     const [active, setActive] = createSignal(true);
 
+    const clearVerify = () => {
+        if (verifyTimer !== null) {
+            clearTimeout(verifyTimer);
+            verifyTimer = null;
+        }
+    };
+
+    /**
+     * 建图后等 1.5 秒看一眼画布有没有真的出现。
+     * 手机切几次模式后 WebGL 上下文可能被系统回收，Mapbox 初始化会静默失败（不抛到页面上），
+     * 表现就是「切到足迹什么都没有，刷新一下又好了」。这种情况丢掉坏实例再建一次，
+     * 每次进入只自动重试一次，仍然失败就留给错误提示，不无限重试。
+     */
+    const watchFirstCanvas = () => {
+        clearVerify();
+        verifyTimer = setTimeout(() => {
+            verifyTimer = null;
+            if (!active() || autoRetried) return;
+            const host = findMapHost();
+            if (!host || host.querySelector('canvas')) return;
+            autoRetried = true;
+            controller?.destroy();
+            controller = undefined;
+            host.replaceChildren();
+            ensureMap();
+            requestAnimationFrame(() => controller?.resize());
+            watchFirstCanvas();
+        }, 1500);
+    };
+
     createEffect(() => {
         if (!active()) return;
-        if (!mapHostReady() || controller || cancelMapInit) return;
+        if (!mapHostReady() || cancelMapInit) return;
+        // 有实例但已经用不了（销毁过/初始化失败），别把它当成「已经建好了」
+        if (controller && controller.isUsable()) return;
         cancelMapInit = afterTransition(() => {
             cancelMapInit = null;
             ensureMap();
             // 首次取景由地图自己在 style.load 里「瞬间就位」，这里只补一次尺寸
             requestAnimationFrame(() => controller?.resize());
+            watchFirstCanvas();
         });
     });
 
@@ -451,9 +508,11 @@ export default function ExerciseFootprint(props: ExerciseFootprintProps) {
                 if (active()) return;
                 cancelMapInit?.();
                 cancelMapInit = null;
+                clearVerify();
+                autoRetried = false;
                 controller?.destroy();
                 controller = undefined;
-                mapHost?.replaceChildren();
+                findMapHost()?.replaceChildren();
             });
             // 右栏「成就」点一下 → 地图飞过去并选中这个标点
             const onFocusPlace = (event: Event) => {
@@ -466,6 +525,7 @@ export default function ExerciseFootprint(props: ExerciseFootprintProps) {
             onCleanup(() => {
                 document.removeEventListener(ACTIVITY_MODE_EVENT, onMode);
                 document.removeEventListener(ACTIVITY_FOCUS_PLACE_EVENT, onFocusPlace);
+                clearVerify();
             });
         }
 
@@ -524,6 +584,7 @@ export default function ExerciseFootprint(props: ExerciseFootprintProps) {
             document.body.classList.remove('is-fp-modal');
             cancelMapInit?.();
             cancelMapInit = null;
+            clearVerify();
             controller?.destroy();
             controller = undefined;
         });

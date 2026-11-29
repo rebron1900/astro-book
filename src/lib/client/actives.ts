@@ -4,6 +4,12 @@
 // 定义正式环境的url
 const wsUrl = 'wss://hapi.190102.xyz:4433/ws/pc-status';
 
+/**
+ * PC 状态同步的总开关。老板 2026-11-29 要求暂时关掉：不再建立任何 WebSocket 连接，
+ * 导航里那个小图标也就一直不出现。改回 true 即恢复原行为，其余代码不用动。
+ */
+export const PC_STATUS_ENABLED = false;
+
 interface ActiveApp {
     id: string;
     title: string;
@@ -17,12 +23,16 @@ interface ActiveMessage {
 
 // 保存WebSocket实例的变量
 let ws2: WebSocket | null = null;
+/** 本次页面生命周期内是否允许连接（由 initWebSocket 的 options 决定） */
+let statusEnabled = PC_STATUS_ENABLED;
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let activesTippy: Array<{ setContent: (content: string) => void }> | null = null;
 let currentApp: ActiveApp | null = null;
 
 // 初始化WebSocket连接
-export default function initWebSocket(actives: Array<{ setContent: (content: string) => void }>) {
+export default function initWebSocket(actives: Array<{ setContent: (content: string) => void }>, options: { enabled?: boolean } = {}) {
+    statusEnabled = options.enabled ?? PC_STATUS_ENABLED;
+    if (!statusEnabled) return;
     activesTippy = actives;
 
     // Astro 客户端导航会重建 Brand DOM，但模块级 WebSocket 会继续存在。
@@ -137,6 +147,6 @@ function handleDisconnect(socket: WebSocket) {
 
     reconnectTimer = setTimeout(() => {
         reconnectTimer = null;
-        initWebSocket(activesTippy ?? []);
+        initWebSocket(activesTippy ?? [], { enabled: statusEnabled });
     }, 5000);
 }

@@ -8,15 +8,19 @@ const site = settings!;
 
 <h2 class="book-brand">
     <script>
-        import initWebSocket from '../../lib/client/actives';
+        import initWebSocket, { PC_STATUS_ENABLED } from '../../lib/client/actives';
         import { createTippy } from '../../lib/client/tippy';
 
         document.addEventListener('astro:page-load', () => {
-            const actives = createTippy('.actives img', {
-                placement: 'right',
-                maxWidth: 300
-            });
-            initWebSocket(actives);
+            // PC 状态同步暂时关闭（见 actives.ts 的 PC_STATUS_ENABLED）：不连 WebSocket，
+            // 也不给那个永远不出现的状态图标挂 tooltip。
+            if (PC_STATUS_ENABLED) {
+                const actives = createTippy('.actives img', {
+                    placement: 'right',
+                    maxWidth: 300
+                });
+                initWebSocket(actives);
+            }
 
             // logo 的 tooltip 统一走 tippy（和站内其他 tooltip 同一套外观），位置固定在 logo 下方
             const brand = document.querySelector<HTMLElement>('.book-brand');

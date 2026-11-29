@@ -332,6 +332,45 @@ const currentId = pathname === '/garden' ? '' : pathname.replace(/^\/garden\//, 
             padding-inline-start: 0.55rem;
         }
 
+        /* 抽屉里博客左栏那套「平铺行」只写给 `ul.book-collspan > li > a`（直接子级），
+           花园树的行是「按钮/链接 + 子目录 ul」两层结构：li 被通用规则设成 flex，
+           子 ul 就成了同一行的第二个 flex 项，把标题挤成半行（二级被截断、三级直接宽到
+           抽屉外）。这里把树的每一层都锁定成「行在上、子目录在下」：li 回到块级，
+           行本身用与一级行同一套 flex 排版，缩进只由 ul 的 0.55rem 累加。 */
+        .book-menu-content > nav[data-garden='true'] .garden-explorer .garden-children {
+            padding-inline-start: 0.55rem;
+            margin: 0.1rem 0 0.1rem;
+        }
+
+        .book-menu-content > nav[data-garden='true'] .garden-explorer .garden-children > .menu-flag-item {
+            display: block;
+            min-block-size: 0;
+            margin: 0;
+            padding: 0;
+        }
+
+        .book-menu-content > nav[data-garden='true'] .garden-explorer .garden-children > .menu-flag-item > a.menu-flag,
+        .book-menu-content > nav[data-garden='true'] .garden-explorer .garden-children > .menu-flag-item > button.menu-folder-row {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            min-block-size: 2.25rem;
+            padding: 0.35rem 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+            line-height: 1.3;
+            transition: background-color 140ms ease;
+        }
+
+        .book-menu-content > nav[data-garden='true'] .garden-explorer .garden-children > .menu-flag-item > a.menu-flag:active,
+        .book-menu-content > nav[data-garden='true'] .garden-explorer .garden-children > .menu-flag-item > button.menu-folder-row:active {
+            background: color-mix(in srgb, var(--gray-200) 65%, transparent);
+        }
+
+        .book-menu-content > nav[data-garden='true'] .garden-explorer .garden-children .menu-flag {
+            min-inline-size: 0;
+        }
+
         /* 「返回博客」在窄屏里跟其它导航行完全一致：
            不要那条只有它有的分隔线，行高/缩进由 _main.scss 那套平铺行接管。
            它前面的目录树自带 0.3rem 下边距，这里再补 0.6rem，

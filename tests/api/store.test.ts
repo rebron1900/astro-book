@@ -4,6 +4,7 @@ import memosAll from '../../src/data/memos.json';
 import neodbData from '../../src/data/neodb.json';
 import activitiesData from '../../src/data/activities.json';
 import type { TimelineEntry } from '../../src/api/store';
+import { cnDateKey } from '../../src/lib/utils/help';
 
 // store.ts 在模块顶层 import src/data/*.json（同步脚本产物），
 // allContent 直接读取这些 JSON 合并 posts + memos 并按时间降序排序。
@@ -71,9 +72,20 @@ describe('timeline (store.ts)', () => {
         expect(count('strava')).toBe(activitiesData.length);
     });
 
-    it('is sorted by time descending', () => {
+    it('is sorted by day descending (date-only entries first within a day)', () => {
         for (let i = 1; i < timeline.length; i++) {
-            expect(timeline[i - 1].time).toBeGreaterThanOrEqual(timeline[i].time);
+            const prev = timeline[i - 1];
+            const cur = timeline[i];
+            const prevDay = cnDateKey(prev.time);
+            const curDay = cnDateKey(cur.time);
+            // 跨天：严格不升（新的一天在前面）
+            expect(prevDay >= curDay).toBe(true);
+            if (prevDay !== curDay) continue;
+            // 同一天：只有日期的条目（当日阅读）置顶，其余按时间降序
+            const prevDateOnly = prev.kind === 'reading';
+            const curDateOnly = cur.kind === 'reading';
+            if (prevDateOnly !== curDateOnly) expect(prevDateOnly).toBe(true);
+            else expect(prev.time).toBeGreaterThanOrEqual(cur.time);
         }
     });
 

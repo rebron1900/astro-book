@@ -37,6 +37,21 @@ describe('稳定全序排序', () => {
         expect(shuffled.map(timelineKey)).toEqual(sorted.map(timelineKey));
     });
 
+    it('时间线：只有日期的条目（当日阅读）排在同一天最前，跨天顺序不变', () => {
+        const at = (date: string, time: string) => new Date(`${date}T${time}:00+08:00`).getTime();
+        const entries = [
+            memo('m', at('2026-11-20', '09:30')),
+            reading('2026-11-20'),
+            memo('n', at('2026-11-19', '23:00'))
+        ];
+        const sorted = buildTimeline(entries, { now: at('2026-11-22', '00:00') });
+        expect(sorted.map((entry) => `${entry.kind}:${timelineEntryId(entry)}`)).toEqual([
+            'reading:2026-11-20',
+            'memo:m',
+            'memo:n'
+        ]);
+    });
+
     it('比较器是全序：只有同一 key 才返回 0', () => {
         expect(compareTimelineEntries(memo('a', 10), memo('a', 10))).toBe(0);
         expect(compareTimelineEntries(memo('a', 10), memo('b', 10))).toBeLessThan(0);

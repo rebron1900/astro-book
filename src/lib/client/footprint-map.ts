@@ -70,6 +70,13 @@ export interface FootprintMapController {
     /** 异步：首次调用要等 mapbox-gl 下载完（之后共用同一份） */
     start(): Promise<void>;
     destroy(): void;
+    /**
+     * 这个实例还能不能用。切模式时地图会被销毁重建，以下情况必须重建：
+     * WebGL 上下文被回收、底图初始化抛错（start 失败）、实例已被 destroy。
+     * 手机连续切几次后 WebGL 上下文可能用尽，这一层判断就是让下一次切换能自愈，
+     * 而不是留着一个空实例把后续所有创建都挡在门外（只能整页刷新）。
+     */
+    isUsable(): boolean;
     resize(): void;
     /** 飞到某个地点并选中；source 区分卡片聚焦和直接点标点 */
     focusPlace(placeId: string, source?: 'card' | 'marker'): void;
@@ -175,6 +182,8 @@ class FootprintMapInstance implements FootprintMapController {
     private theme: MapTheme = 'light';
     private started = false;
     private destroyed = false;
+    /** 底图没建起来（WebGL/网络/token）：允许上层重建，不把失败实例当成「已创建」 */
+    private failed = false;
     /** 是否已经做过首帧取景：只有第一次进页面要「瞬间就位」，之后的取景才带动画 */
     private initialFitDone = false;
     private styleReady = false;
@@ -238,13 +247,19 @@ class FootprintMapInstance implements FootprintMapController {
     start(): Promise<void> {
         if (this.started || this.destroyed) return Promise.resolve();
         this.started = true;
+        this.failed = false;
 
         if (!this.options.token?.trim()) {
+            this.failed = true;
             this.options.onError?.();
             return Promise.resolve();
         }
 
         return this.boot();
+    }
+
+    isUsable(): boolean {
+        return !this.destroyed && !this.failed;
     }
 
     private async boot(): Promise<void> {
@@ -272,6 +287,7 @@ class FootprintMapInstance implements FootprintMapController {
             });
         } catch {
             this.map = null;
+            this.failed = true;
             this.options.onError?.();
             return;
         }
@@ -294,9 +310,16 @@ class FootprintMapInstance implements FootprintMapController {
         map.on('wheel', this.handleUserInteract);
         map.on('dragstart', this.handleDragStart);
         map.on('dragend', this.handleDragEnd);
+        // 容器尺寸最终落定后（切模式的高度动画、吸顶、软键盘收起）标点像素位置会变，
+        // Mapbox 只在 move 里重算，resize 若被判定尺寸未变就不会补，这里主动补一次
+        map.on('resize', this.refreshMarkerPositions);
 
         this.observeSize();
         this.observeTheme();
+
+        // 标点是普通 DOM 元素，不依赖样式表：先把它们挂上去，
+        // 底图样式（瓦片、地形）慢或失败时也不会出现「地图有了、标点没有」。
+        this.updateMarkers(true);
 
         this.readyTimer = setTimeout(() => {
             this.readyTimer = null;
@@ -360,7 +383,22 @@ class FootprintMapInstance implements FootprintMapController {
 
     resize(): void {
         this.map?.resize();
+        this.refreshMarkerPositions();
     }
+
+    /**
+     * 重新算一遍标点的像素位置。
+     * Mapbox 的 Marker 只在 map 的 move 事件里更新 transform；换模式时容器从 0 高变成真实高度、
+     * 或被 display:none 隐藏过一阵，缩放/中心没变就不会触发 move，标点会停在旧坐标（飞出可视区）。
+     */
+    private refreshMarkerPositions = (): void => {
+        const map = this.map;
+        if (!map || this.destroyed) return;
+        for (const entry of this.entries.values()) entry.marker.setLngLat(entry.lngLat);
+        const active = this.selectedId ? this.placeById.get(this.selectedId) : null;
+        if (active) this.focusMarker?.marker.setLngLat([active.lng, active.lat]);
+        this.syncMarkerAttachment();
+    };
 
     fitAll(options: { instant?: boolean } = {}): void {
         if (!this.map || !this.styleReady) return;
@@ -904,7 +942,8 @@ class FootprintMapInstance implements FootprintMapController {
     /** force：样式重载后标点要整体补一遍，不能按层级挡掉 */
     private updateMarkers(force = false): void {
         const map = this.map;
-        if (!map || !this.styleReady) return;
+        // 标点是普通 DOM，不要求样式表就绪（见 boot 里的首轮挂载）
+        if (!map || this.destroyed) return;
 
         const zoom = Math.floor(map.getZoom());
         if (!force && zoom === this.markerZoomBucket) return;
@@ -1439,7 +1478,13 @@ class FootprintMapInstance implements FootprintMapController {
             if (this.resizeTimer !== null) clearTimeout(this.resizeTimer);
             this.resizeTimer = setTimeout(() => {
                 this.resizeTimer = null;
-                if (this.map) this.map.resize();
+                if (!this.map) return;
+                // resize 会触发 'resize' 事件，标点像素位置在那里统一重算
+                this.map.resize();
+                if (this.entries.size === 0) {
+                    this.markerZoomBucket = null;
+                    this.updateMarkers(true);
+                }
             }, 160);
         });
         this.resizeObserver.observe(this.options.container);

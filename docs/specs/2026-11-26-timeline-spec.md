@@ -46,7 +46,8 @@ type TimelineEntry =
    - 精确时间（post `published_at`、memo `createdTs`、emby `lastPlayedAt`、activity `start_date_local`）→ epoch 毫秒。
    - 日期型（reading 的 `date` = `YYYY-MM-DD`）→ **保留字符串日期**，另给出该日北京时间 00:00 的 epoch 仅用于排序，不得反推成时刻显示。
 2. **一切「天」按北京时区**：`cnDateKey(ms)`（`src/lib/utils/help.ts`）为唯一日键函数。CI 跑 UTC，禁止用 `new Date().getDate()` 或本地时区拼日期。
-3. **稳定排序**：`time` 降序；同 `time` 时按 `kind` 固定序号、再按 `id` 字典序升序。**不允许**依赖数组原始顺序或 `sort` 的不稳定行为（比较器必须全序）。
+3. **稳定排序**：先按「天」（北京时区，`cnDateKey`）降序；同一天内只有日期的条目（`reading`，时间取 00:00 只为排序）**置顶**，其余按 `time` 降序；再同 `time` 时按 `kind` 固定序号、按 `id` 字典序升序。**不允许**依赖数组原始顺序或 `sort` 的不稳定行为（比较器必须全序）。
+   - 2026-11-29 调整：以前纯按 `time` 降序，`reading` 的 00:00 会被当成「当天最早」，压到当天最后，看起来像日期错位；现在同一天内置顶，跨天顺序不变。
 4. **同日不跨页**：分页按「天」累计，页内达到 `PAGE_SIZE` 且下一条换了天才开新页（既有实现，保留并加回归测试）。同日多集合成的聚合卡不得被拆到两页。
 5. **去重**：以 `source + id` 为键。同一记录在多个 dataset 出现（如 Resume 与 Items 的同一影片）必须在构造阶段合并（取较新 `lastPlayedAt`，进度取较大），不得在渲染层去重。
 6. **编辑**：`updatedTs > createdTs` 的记录以最新一次为准，时间线**位置仍按原 `createdTs`**（避免旧内容跳到顶部）；卡片上如显示修改痕迹，只显示「已编辑」。

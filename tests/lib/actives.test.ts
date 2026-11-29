@@ -107,12 +107,26 @@ describe('PC 状态显示', () => {
         vi.restoreAllMocks();
     });
 
+    it('总开关关闭时不建立任何 WebSocket 连接（默认就是关的）', async () => {
+        const dom = createStatusDom();
+        installBrowserBoundaries(() => dom);
+
+        const { default: initWebSocket, PC_STATUS_ENABLED } = await import('../../src/lib/client/actives');
+        expect(PC_STATUS_ENABLED).toBe(false);
+        initWebSocket([{ setContent: vi.fn() }]);
+        await vi.advanceTimersByTimeAsync(10_000);
+
+        expect(FakeWebSocket.instances).toHaveLength(0);
+        expect(dom.root.dataset.app).toBeUndefined();
+        expect(dom.root.style.display).toBe('none');
+    });
+
     it('直接展示后端返回的完整应用信息', async () => {
         const dom = createStatusDom();
         installBrowserBoundaries(() => dom);
 
         const { default: initWebSocket } = await import('../../src/lib/client/actives');
-        initWebSocket([{ setContent: vi.fn() }]);
+        initWebSocket([{ setContent: vi.fn() }], { enabled: true });
 
         FakeWebSocket.instances[0].receive(currentProcess(centBrowserApp));
         await vi.advanceTimersByTimeAsync(500);
@@ -127,7 +141,7 @@ describe('PC 状态显示', () => {
         installBrowserBoundaries(() => dom);
 
         const { default: initWebSocket } = await import('../../src/lib/client/actives');
-        initWebSocket([{ setContent: vi.fn() }]);
+        initWebSocket([{ setContent: vi.fn() }], { enabled: true });
         await vi.advanceTimersByTimeAsync(0);
 
         expect(FakeWebSocket.instances).toHaveLength(1);
@@ -137,7 +151,7 @@ describe('PC 状态显示', () => {
         expect(dom.root.style.display).toBe('block');
 
         dom = createStatusDom();
-        initWebSocket([{ setContent: vi.fn() }]);
+        initWebSocket([{ setContent: vi.fn() }], { enabled: true });
         await vi.advanceTimersByTimeAsync(0);
 
         expect(FakeWebSocket.instances).toHaveLength(1);
@@ -151,7 +165,7 @@ describe('PC 状态显示', () => {
         installBrowserBoundaries(() => dom);
 
         const { default: initWebSocket } = await import('../../src/lib/client/actives');
-        initWebSocket([{ setContent: vi.fn() }]);
+        initWebSocket([{ setContent: vi.fn() }], { enabled: true });
         await vi.advanceTimersByTimeAsync(0);
 
         FakeWebSocket.instances[0].receive(currentProcess(hermesApp));
@@ -167,7 +181,7 @@ describe('PC 状态显示', () => {
         installBrowserBoundaries(() => dom);
 
         const { default: initWebSocket } = await import('../../src/lib/client/actives');
-        initWebSocket([{ setContent: vi.fn() }]);
+        initWebSocket([{ setContent: vi.fn() }], { enabled: true });
         await vi.advanceTimersByTimeAsync(0);
 
         FakeWebSocket.instances[0].receive(currentProcess(chromeApp));
@@ -183,7 +197,7 @@ describe('PC 状态显示', () => {
         installBrowserBoundaries(() => dom);
 
         const { default: initWebSocket } = await import('../../src/lib/client/actives');
-        initWebSocket([{ setContent: vi.fn() }]);
+        initWebSocket([{ setContent: vi.fn() }], { enabled: true });
         await vi.advanceTimersByTimeAsync(0);
 
         FakeWebSocket.instances[0].receive(currentProcess(chromeApp));
@@ -201,7 +215,7 @@ describe('PC 状态显示', () => {
         installBrowserBoundaries(() => dom);
 
         const { default: initWebSocket } = await import('../../src/lib/client/actives');
-        initWebSocket([{ setContent: vi.fn() }]);
+        initWebSocket([{ setContent: vi.fn() }], { enabled: true });
         await vi.advanceTimersByTimeAsync(0);
 
         FakeWebSocket.instances[0].receive(currentProcess(chromeApp));
@@ -232,7 +246,7 @@ describe('PC 状态显示', () => {
         );
 
         const { default: initWebSocket } = await import('../../src/lib/client/actives');
-        initWebSocket([{ setContent: vi.fn() }]);
+        initWebSocket([{ setContent: vi.fn() }], { enabled: true });
 
         FakeWebSocket.instances[0].receive(currentProcess(chromeApp));
         FakeWebSocket.instances[0].receive(currentProcess(hermesApp));
@@ -253,7 +267,7 @@ describe('PC 状态显示', () => {
         installBrowserBoundaries(() => dom);
 
         const { default: initWebSocket } = await import('../../src/lib/client/actives');
-        initWebSocket([{ setContent: vi.fn() }]);
+        initWebSocket([{ setContent: vi.fn() }], { enabled: true });
         const oldSocket = FakeWebSocket.instances[0];
 
         oldSocket.receive(currentProcess(chromeApp));
@@ -261,7 +275,7 @@ describe('PC 状态显示', () => {
         oldSocket.fail();
 
         // 报错后的 Astro 导航会在旧连接 close 事件到达前创建新连接。
-        initWebSocket([{ setContent: vi.fn() }]);
+        initWebSocket([{ setContent: vi.fn() }], { enabled: true });
         const newSocket = FakeWebSocket.instances[1];
         newSocket.receive(currentProcess(hermesApp));
         await vi.advanceTimersByTimeAsync(500);
@@ -279,11 +293,11 @@ describe('PC 状态显示', () => {
         installBrowserBoundaries(() => dom);
 
         const { default: initWebSocket } = await import('../../src/lib/client/actives');
-        initWebSocket([{ setContent: vi.fn() }]);
+        initWebSocket([{ setContent: vi.fn() }], { enabled: true });
         FakeWebSocket.instances[0].receive(currentProcess(hermesApp));
 
         dom = createStatusDom();
-        initWebSocket([{ setContent: vi.fn() }]);
+        initWebSocket([{ setContent: vi.fn() }], { enabled: true });
 
         expect(dom.root.dataset.app).toBe('hermes');
         expect(dom.root.style.display).toBe('block');
@@ -295,7 +309,7 @@ describe('PC 状态显示', () => {
         installBrowserBoundaries(() => dom);
 
         const { default: initWebSocket } = await import('../../src/lib/client/actives');
-        initWebSocket([{ setContent: vi.fn() }]);
+        initWebSocket([{ setContent: vi.fn() }], { enabled: true });
 
         FakeWebSocket.instances[0].receive(currentProcess(chromeApp));
         await vi.advanceTimersByTimeAsync(500);
@@ -313,7 +327,7 @@ describe('PC 状态显示', () => {
         installBrowserBoundaries(() => dom);
 
         const { default: initWebSocket } = await import('../../src/lib/client/actives');
-        initWebSocket([{ setContent: vi.fn() }]);
+        initWebSocket([{ setContent: vi.fn() }], { enabled: true });
 
         FakeWebSocket.instances[0].receive(currentProcess(wechatApp));
         await vi.advanceTimersByTimeAsync(500);

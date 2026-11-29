@@ -96,8 +96,28 @@ export function timelineKey(entry: TimelineEntry): string {
     return `${KIND_SOURCE[entry.kind]}:${timelineEntryId(entry)}`;
 }
 
-/** 全序比较器：time 降序 → kind 固定序 → id 字典序升序。 */
+/** 只有日期、没有具体时刻的条目（目前是「当日阅读」）：同一天内要排在最前面。 */
+export function isDateOnlyEntry(entry: TimelineEntry): boolean {
+    return entry.kind === 'reading';
+}
+
+/**
+ * 全序比较器：先按天（北京时间）降序，同一天里「只有日期」的排在有具体时刻的前面，
+ * 再按时间降序 → kind 固定序 → id 字典序。
+ *
+ * 为什么不是单纯的 time 降序：reading 这类条目只有日期，时间取当天 00:00，
+ * 纯按 time 排会被当成「当天最早的一条」压到当天最后（当天 9 点的 memo 排在它上面），
+ * 读起来像日期错位。同一天内把它置顶，跨天顺序不变。
+ */
 export function compareTimelineEntries(a: TimelineEntry, b: TimelineEntry): number {
+    const dayA = cnDateKey(a.time);
+    const dayB = cnDateKey(b.time);
+    if (dayA !== dayB) return dayA < dayB ? 1 : -1;
+
+    const aDateOnly = isDateOnlyEntry(a);
+    const bDateOnly = isDateOnlyEntry(b);
+    if (aDateOnly !== bDateOnly) return aDateOnly ? -1 : 1;
+
     if (b.time !== a.time) return b.time - a.time;
     const kindDiff = KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
     if (kindDiff !== 0) return kindDiff;
