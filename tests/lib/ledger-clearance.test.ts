@@ -38,13 +38,23 @@ describe('时间线行的 hover 阴影留白', () => {
         );
     });
 
-    it('连接线画在行内上内边距里，且有自己的选择器（不靠 + 才画得出来）', () => {
-        const connector = ruleBody(css, '.ledger-row.is-repeat::before') ?? '';
-        expect(connector).toContain('inset-block-start: 0');
-        // 几何（position / 尺寸 / 颜色）必须由两条选择器共用，否则换容器就没有线
-        const shared = ruleBody(css, '.ledger-row + .ledger-row::before,\n.ledger-row.is-repeat::before') ?? '';
-        expect(shared).toContain('block-size: var(--ledger-row-gap)');
-        expect(shared).toContain('background: var(--gray-200)');
+    it('竖线是一条整行到底的线，不依赖相邻选择器', () => {
+        const line = ruleBody(css, '.ledger-row::before') ?? '';
+        // 行距也算进去（向上多画一个 gap），否则相邻行之间的 margin 会露出一小段空白
+        expect(line).toContain('inset-block: calc(-1 * var(--ledger-row-gap)) 0');
+        expect(line).toContain('inset-inline-start: calc(var(--ledger-date-col) / 2 - 0.5px)');
+        // 第一行不往上画，否则列表顶部会多出一小段线头
+        expect(ruleBody(css, '.ledger-row:first-child::before') ?? '').toContain('inset-block-start: 0');
+        // 旧写法：只在行间空隙 / 图标下面画一小段，遇到日期行就缺一大段
+        expect(css).not.toMatch(/\.ledger-row \+ \.ledger-row::before/);
+        expect(css).not.toMatch(/\.ledger-rail::before/);
+    });
+
+    it('日期和图标用 2px 页面底色把线擦开（同归档页）', () => {
+        const mask = ruleBody(css, '.ledger-date::before,\n.rail-marker::before') ?? '';
+        expect(mask).toContain('background: var(--body-background)');
+        expect(mask).toContain('inline-size: 2px');
+        expect(mask).toContain('z-index: -1');
     });
 
     it('窄屏换成更小的间距时，阴影留白跟着一起收，别把负 margin 算成负数', () => {

@@ -225,11 +225,6 @@
     --ledger-row-gap: 1.35rem;
 }
 
-/* 时间轴最后一行不往下画线：轴在最后一个图标处收住 */
-.ex-fp-panel .ledger-row:last-child .ledger-rail::before {
-    display: none;
-}
-
 /* 内容列：标题 / 摘要 / 图片 / 地点 chip；几何全部来自共享块 blocks/_ledger */
 .ledger-body.ex-fp-body {
     display: flex;
@@ -304,7 +299,7 @@
 }
 
 /* 从地图点标点跳过来时点亮对应那一行（日期、图标、标题一起变） */
-.ex-fp-panel .ledger-row.is-active .ledger-rail::before {
+.ex-fp-panel .ledger-row.is-active::before {
     background: var(--color-link);
 }
 

@@ -19,22 +19,43 @@
     min-inline-size: 0;
 }
 
+/* 日期与图标把竖线摸开：2px 的页面底色，z-index -1 只盖住线、不盖住文字。 */
+.ledger-date::before,
+.rail-marker::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: 50%;
+    inline-size: 2px;
+    background: var(--body-background);
+    transform: translateX(-50%);
+}
+
 .ledger-row + .ledger-row {
     margin-block-start: var(--ledger-row-gap);
 }
 
-/* 每行只在日期与图标之间的空隙画线，避免竖线穿过文字和 SVG。 */
-.ledger-row + .ledger-row::before,
-.ledger-row.is-repeat::before {
+/* 竖线：每行从行顶画到行底，整条时间轴看上去是一根连续的线。
+   以前只画在「行与行的空隙」和图标下方那一段，遇到「新的一天」的日期行就缺一大段
+   （日期占满首行，图标又占 15px），断口约 50px——这就是反复看到的「线断掉」。
+   现在跟归档页（.archive-timeline）一个做法：线一条到底，日期和类型图标各用 2px 页面底色
+   把它「摸」一下，线就不会穿过文字和图标，也不会在时间轴上留下空洞。 */
+/* 行距也算在内（向上多画一个 --ledger-row-gap），否则行与行之间的 margin 会露出一小段空白；
+   第一行不用往上画，否则列表顶部会多出一小段线头。 */
+.ledger-row::before {
     content: '';
     position: absolute;
     z-index: 0;
-    inset-block-start: calc(-1 * var(--ledger-row-gap));
+    inset-block: calc(-1 * var(--ledger-row-gap)) 0;
     inset-inline-start: calc(var(--ledger-date-col) / 2 - 0.5px);
-    block-size: var(--ledger-row-gap);
     inline-size: 1px;
     background: var(--gray-200);
     pointer-events: none;
+}
+
+.ledger-row:first-child::before {
+    inset-block-start: 0;
 }
 
 .ledger-date {
@@ -117,9 +138,9 @@
     margin-block-start: calc(-1 * var(--ledger-shadow-room));
 }
 
-/* 重复行的连接线画在行内上内边距里（否则会被绘制 containment 裁掉） */
-.ledger-row.is-repeat::before {
-    inset-block-start: 0;
+/* 列表最后一行如果带下留白（只是给 hover 阴影的），别让竖线拖出一段 */
+.ledger-row.is-repeat:last-child::before {
+    inset-block-end: var(--ledger-shadow-room);
 }
 
 .ledger-row.is-repeat .ledger-rail {
@@ -137,17 +158,6 @@
     grid-row: 2;
     align-self: stretch;
     justify-content: center;
-}
-
-.ledger-rail::before {
-    content: '';
-    position: absolute;
-    z-index: 0;
-    inset-block: 0.95rem 0;
-    inset-inline-start: calc(var(--ledger-date-col) / 2 - 0.5px);
-    inline-size: 1px;
-    background: var(--gray-200);
-    pointer-events: none;
 }
 
 .rail-marker {
