@@ -1,0 +1,54 @@
+---
+/**
+ * 带动效的 lucide 图标（构建期编译版）。
+ *
+ * 形状与动画数据来自 @animateicons（MIT，数据已 vendored 在 lib/animate-icons/data.json），
+ * 由 scripts/build-anim-icons.mjs 烘成「静态 SVG + CSS 关键帧」，运行时不引 JS。
+ *
+ * 用法与 @lucide/astro 一致：<AnimatedIcon name="house-heart" class="book-icon" />
+ * 动效触发：行 hover / 键盘 focus-visible / 窄屏抽屉打开（见生成出来的 CSS）。
+ */
+import renderData from '../../lib/animate-icons/render.json';
+import '../../styles/animate-icons.css';
+
+interface Props {
+    name: string;
+    class?: string;
+    [key: string]: unknown;
+}
+
+const { name, class: extraClass = '', ...rest } = Astro.props as Props;
+const icons = renderData as unknown as Record<string, { name: string; svgAttrs: Record<string, string>; nodes: Array<{ tag: string; attrs: Record<string, string>; style: string; cls: string }> }>;
+const icon = icons[name];
+
+if (!icon) {
+    throw new Error(`[AnimatedIcon] 没有这个动画图标：${name}`);
+}
+
+const escape = (value: string) =>
+    String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const children = icon.nodes
+    .map((node) => {
+        const attrs = Object.entries(node.attrs)
+            .map(([key, value]) => `${key}="${escape(value)}"`)
+            .join(' ');
+        const style = node.style ? ` style="${node.style}"` : '';
+        const padding = attrs ? ` ${attrs}` : '';
+        return `<${node.tag} class="${node.cls}"${padding}${style}></${node.tag}>`;
+    })
+    .join('');
+
+const className = ['lucide', `lucide-${icon.name}`, 'book-icon', 'anim-icon', extraClass].filter(Boolean).join(' ');
+---
+
+<svg
+    {...rest}
+    {...icon.svgAttrs}
+    width="24"
+    height="24"
+    class={className}
+    data-anim={name}
+    aria-hidden="true"
+    set:html={children}
+/>

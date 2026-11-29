@@ -5,7 +5,7 @@
     "scripts": {
         "dev": "astro dev",
         "start": "astro dev",
-        "build": "astro build",
+        "build": "node scripts/build-anim-icons.mjs && astro build",
         "preview": "astro preview",
         "astro": "astro",
         "test": "vitest run",
@@ -13,7 +13,8 @@
         "sync:data": "node scripts/sync-data.mjs",
         "import:strava-export": "node scripts/import-strava-export.mjs",
         "sync:garden": "node --experimental-strip-types scripts/sync-garden.mjs",
-        "check:garden": "node --experimental-strip-types scripts/check-garden.mjs"
+        "check:garden": "node --experimental-strip-types scripts/check-garden.mjs",
+        "build:icons": "node scripts/build-anim-icons.mjs"
     },
     "dependencies": {
         "@astrojs/rss": "4.0.19",
