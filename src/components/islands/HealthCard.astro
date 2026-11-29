@@ -1,0 +1,42 @@
+---
+import MetricIcon from '../ui/MetricIcon.astro';
+import type { HealthEntry } from '../../lib/health';
+
+/**
+ * 健康卡：视觉完全沿用运动卡（.strava-card / .strava-stats），只把颜色换成健康页的玫瑰色，
+ * 背景那层路线换成一条淡淡的心电波形——运动卡是「路线」，健康卡是「心跳」。
+ */
+interface Props {
+    entry: HealthEntry;
+}
+
+const { entry } = Astro.props as Props;
+---
+
+<div class="strava-card health-card" data-health-date={entry.date}>
+    <svg class="health-pulse" viewBox="0 0 620 40" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 20h150l10-1 5-9 6 18 6-14 5 4 6 2h40l8-1 4-6 5 12 5-9 4 3 6 1h160" />
+    </svg>
+    <div class="strava-content">
+        <div class="strava-head">
+            <div class="strava-title-row">
+                <svg class="strava-sport-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#mi-heartrate"></use></svg>
+                <span class="strava-sport-name">健康</span>
+                <h2 class="entry-title health-card-title">{entry.title}</h2>
+            </div>
+        </div>
+        <dl class="stats strava-stats">
+            {
+                entry.stats.map((stat) => (
+                    <div class:list={{ 'is-primary': stat.primary }}>
+                        <dt>
+                            <MetricIcon kind={stat.kind} />
+                            {stat.label}
+                        </dt>
+                        <dd>{stat.value}</dd>
+                    </div>
+                ))
+            }
+        </dl>
+    </div>
+</div>

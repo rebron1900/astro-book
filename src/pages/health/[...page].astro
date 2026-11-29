@@ -1,0 +1,82 @@
+---
+import type { GetStaticPathsOptions } from 'astro';
+import { healthDays, settings } from '../../api/store';
+import { buildHealthEntries, healthOverview } from '../../lib/health';
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Head from '../../components/islands/Head.astro';
+import Header from '../../components/layout/Header.astro';
+import Menu from '../../components/layout/Menu.astro';
+import Pagination from '../../components/ui/Pagination.astro';
+import HealthOverview from '../../components/islands/HealthOverview.astro';
+import HealthTimeline from '../../components/islands/HealthTimeline.astro';
+import Relitu from '../../components/islands/Relitu';
+import TocTagloop from '../../components/islands/TocTagloop.astro';
+import Top from '../../components/ui/Top.astro';
+import '../../styles/pages/health.scss';
+
+/*
+    健康页：intervals.icu 每天一条 wellness → 一天一张卡。
+    只收录有身体数据（静息心率 / 睡眠 / 步数 / 体重）的日子；体能/疲劳这类只有负荷的日子不进时间线。
+*/
+/* getStaticPaths 被单独打进 prerender chunk，看不到本文件的模块级常量，常量写在函数里 */
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+    return paginate(buildHealthEntries(healthDays), { pageSize: 15 });
+}
+
+const overview = healthOverview(healthDays);
+
+const { page } = Astro.props;
+const title = page.currentPage > 1 ? `健康 · 第 ${page.currentPage} 页` : '健康';
+const isFirstPage = page.currentPage === 1;
+---
+
+<BaseLayout>
+    <Head
+        slot="head"
+        site={settings}
+        title={`${title} | ${settings?.title}`}
+        og_url={import.meta.env.SITE + page.url.current}
+    />
+
+    <Header slot="header" title="健康" subtitle="静息心率 · 睡眠 · 步数" />
+
+    <Menu slot="menu" title={title} />
+
+    <Fragment slot="content">
+        {
+            isFirstPage && (
+                <header class="health-intro">
+                    <p class="health-intro-kicker">Health</p>
+                    <h2 class="health-intro-title">身体的账本，一天一行。</h2>
+                    <p class="health-intro-copy">
+                        这里是我每天的健康记录：静息心率、心率变异性、睡了多久、走了多少步。数据来自手表同步到 intervals.icu
+                        的 wellness，一天汇总成一条，按时间从新到旧排列；没有记录的日子不出现。
+                    </p>
+                </header>
+            )
+        }
+
+        {isFirstPage && overview.length > 0 && <HealthOverview cards={overview} />}
+
+        <HealthTimeline entries={page.data} />
+
+        <p class="timeline-empty" hidden>这段时间没有健康记录。</p>
+    </Fragment>
+
+    <Pagination slot="pagination" page={page} />
+
+    <Fragment slot="toc">
+        <Relitu />
+        <TocTagloop />
+        <Top />
+    </Fragment>
+
+    <Fragment slot="h-toc">
+        <aside class="hidden clearfix">
+            <Relitu />
+            <TocTagloop />
+            <Top />
+        </aside>
+    </Fragment>
+</BaseLayout>

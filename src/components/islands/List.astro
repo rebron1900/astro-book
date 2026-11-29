@@ -75,17 +75,16 @@ const mediaCoverById = new Map<string, string | null>(
             entry.data.cover ?? (mediaCovers.length ? mediaCovers[index % mediaCovers.length] : null)
         ])
 );
-const activeKind = ['post', 'memo', ...(TIMELINE_INCLUDE_NEODB ? ['neodb'] : []), 'strava', 'reading'].includes(filterKind) ? filterKind : 'all';
+const activeKind = ['post', 'memo', ...(TIMELINE_INCLUDE_NEODB ? ['neodb'] : []), 'strava', 'reading', 'media'].includes(filterKind) ? filterKind : 'all';
 const filterHref = (kind: string) => (kind === 'all' ? '/' : `/timeline/${kind}/`);
 // 计数只算时间线可见数据（TIMELINE_INCLUDE_NEODB=false 时 neodb 已剔除）；
-// 「阅读与影视」= reading + media。
+// 「阅读」与「观影」各自一个栏目，各有各的条数。
 const timelineTotals = countTimeline(timelineVisible);
-const readingMediaTotal = timelineTotals.readingAndMedia;
 
 const timelineIntros = {
     all: {
         title: '沿着时间，慢慢往下读。',
-        copy: '这里收录了博主的文章、随记、阅读与影视记录，也收录日常里值得留下的片段。所有内容按时间依次排列，左侧细线与类型图标标出每一天的开始；'
+        copy: '这里收录了博主的文章、随记、阅读与观影记录，也收录日常里值得留下的片段。所有内容按时间依次排列，左侧细线与类型图标标出每一天的开始；'
     },
     post: {
         title: '把想说的话，慢慢写下来。',
@@ -100,8 +99,12 @@ const timelineIntros = {
         copy: '这里记下我看过的电影、读过的书、追过的剧和听过的音乐。喜欢的会多写两句，不喜欢的也留个脚印，算是给自己的一份观影与阅读账本。'
     },
     reading: {
-        title: '翻过的页、看过的片，都算数。',
-        copy: '这里记下我每天读了什么书、看了什么片，读了多久、看到哪一集。一本书一天一张卡片，一条观看记录一张卡片；没有记录的日子就不出现。'
+        title: '翻过的页，都算数。',
+        copy: '这里记下我每天读了什么书、读了多久、读到哪一页。一本书一天一张卡片，没有阅读记录的日子就不出现。'
+    },
+    media: {
+        title: '看过的片，都算数。',
+        copy: '这里记下我看过的电影和剧集：哪天看的、看到第几集、看了多少分钟。一条观看记录一张卡片，同一天的影视会并排摆在一起。'
     },
     strava: {
         title: '用身体，把日子往前推一点。',
@@ -218,9 +221,14 @@ function excerptText(value: string | null | undefined, max = 150) {
                 <p class="timeline-intro-copy">
                     {intro.copy}
                     {activeKind === 'strava' && (
-                        <a class="timeline-intro-link" href="/activity/">
-                            在地图上看看这些路线 →
-                        </a>
+                        <>
+                            <a class="timeline-intro-link" href="/activity/">
+                                在地图上看看这些路线 →
+                            </a>
+                            <a class="timeline-intro-link" href="/health/">
+                                每天的心率、睡眠和步数 →
+                            </a>
+                        </>
                     )}
                 </p>
             </header>
@@ -245,11 +253,12 @@ function excerptText(value: string | null | undefined, max = 150) {
                         <a class:list={['filter-chip', { 'is-active': activeKind === 'neodb' }]} href={filterHref('neodb')} aria-current={activeKind === 'neodb' ? 'page' : undefined}>书影音 <span data-count="neodb" data-total={timelineTotals.neodb}>{timelineTotals.neodb}</span></a>
                     )}
                     <a class:list={['filter-chip', { 'is-active': activeKind === 'strava' }]} href={filterHref('strava')} aria-current={activeKind === 'strava' ? 'page' : undefined}>运动 <span data-count="strava" data-total={timelineTotals.strava}>{timelineTotals.strava}</span></a>
-                    <a class:list={['filter-chip', { 'is-active': activeKind === 'reading' }]} href={filterHref('reading')} aria-current={activeKind === 'reading' ? 'page' : undefined}>阅读与影视 <span data-count="reading+media" data-total={readingMediaTotal}>{readingMediaTotal}</span></a>
+                    <a class:list={['filter-chip', { 'is-active': activeKind === 'reading' }]} href={filterHref('reading')} aria-current={activeKind === 'reading' ? 'page' : undefined}>阅读 <span data-count="reading" data-total={timelineTotals.reading}>{timelineTotals.reading}</span></a>
+                    <a class:list={['filter-chip', { 'is-active': activeKind === 'media' }]} href={filterHref('media')} aria-current={activeKind === 'media' ? 'page' : undefined}>观影 <span data-count="media" data-total={timelineTotals.media}>{timelineTotals.media}</span></a>
                 </div>
             )}
             <p class="timeline-count" data-timeline-count data-active-kind={activeKind} aria-live="polite">
-                共 {filterNav ? (filterNav.find((item) => item.active)?.count ?? filterNav[0]?.count ?? 0) : (activeKind === 'all' ? timelineTotals.all : activeKind === 'reading' ? readingMediaTotal : timelineTotals[activeKind as keyof typeof timelineTotals])} 条
+                共 {filterNav ? (filterNav.find((item) => item.active)?.count ?? filterNav[0]?.count ?? 0) : timelineTotals[activeKind as keyof typeof timelineTotals]} 条
             </p>
         </div>
         )}

@@ -10,7 +10,23 @@
  * 与站内其它 lucide 图标（时间线运动图标、纪录行图标）保持同一套线条语言。
  * 所有片段都是本文件里的静态常量，不含任何用户输入。
  */
-export type MetricIconKind = 'distance' | 'duration' | 'elevation' | 'pace' | 'speed' | 'heartrate' | 'calories' | 'count' | 'days' | 'average';
+export type MetricIconKind =
+    | 'distance'
+    | 'duration'
+    | 'elevation'
+    | 'pace'
+    | 'speed'
+    | 'heartrate'
+    | 'calories'
+    | 'count'
+    | 'days'
+    | 'average'
+    /* 健康页（/health/）新增：睡眠 / 步数 / 体重 / HRV / 睡眠评分 */
+    | 'sleep'
+    | 'steps'
+    | 'weight'
+    | 'hrv'
+    | 'score';
 
 export const METRIC_ICONS: Record<MetricIconKind, string> = {
     /* 距离：路线（两个端点 + 曲线），与「纪录 · 最远一次」同一枚图标 */
@@ -34,7 +50,17 @@ export const METRIC_ICONS: Record<MetricIconKind, string> = {
     /* 出勤天数：日历 + 勾 */
     days: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
     /* 平均每次：等号 */
-    average: '<line x1="5" x2="19" y1="9" y2="9"/><line x1="5" x2="19" y1="15" y2="15"/>'
+    average: '<line x1="5" x2="19" y1="9" y2="9"/><line x1="5" x2="19" y1="15" y2="15"/>',
+    /* 睡眠：月亮 */
+    sleep: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    /* 步数：脚印（两只） */
+    steps: '<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/>',
+    /* 体重：砝码 / 秤砣 */
+    weight: '<circle cx="12" cy="5" r="3"/><path d="M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.46A2 2 0 0 0 17.5 8Z"/>',
+    /* HRV：心跳波形 */
+    hrv: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+    /* 睡眠评分：星 */
+    score: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'
 };
 
 /** 写在 HTML 字符串里（tippy tooltip）的内联图标，只拼接上面的静态常量 */

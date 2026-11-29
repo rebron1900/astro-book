@@ -184,7 +184,8 @@ export function buildTimeline(entries: TimelineEntry[], options: BuildTimelineOp
 
 /** 栏目 → 事件集合；/timeline/reading/ 是 reading + media 两个 kind。 */
 export function timelineForKind(entries: TimelineEntry[], kind: string): TimelineEntry[] {
-    if (kind === 'reading') return entries.filter((entry) => entry.kind === 'reading' || entry.kind === 'media');
+    // 2026-11-29 起「阅读」与「观影」拆成两个栏目：/timeline/reading/ 只有阅读，
+    // /timeline/media/ 只有影视（筛选项文案「观影」）。readingAndMedia 只留给页头总览。
     return entries.filter((entry) => entry.kind === kind);
 }
 
@@ -196,6 +197,7 @@ export interface TimelineCounts {
     strava: number;
     reading: number;
     media: number;
+    /** 阅读 + 观影（两个栏目合计，仅用于「全部」页头这类总览文案） */
     readingAndMedia: number;
 }
 

@@ -1,0 +1,200 @@
+/* ==========================================================================
+   健康页（/health/）
+   卡片几何直接复用运动卡（blocks/_strava-card.scss），这里只加健康页的色调、
+   心电波形背景、页头总览的排版，以及时间轴图标的颜色。
+   ========================================================================== */
+@import '../blocks/strava-card';
+@import '../blocks/ledger';
+
+/* 日卡片：沿用运动卡的外壳，颜色换成玫瑰色；底部留一条心电波形的带子 */
+.health-card {
+    --strava-color: #e11d48;
+    padding-block-end: 1.85rem;
+}
+
+/* 卡片底部那条心电波形（运动卡背景是路线，健康卡是心跳） */
+.health-pulse {
+    position: absolute;
+    inset-inline: 0.9rem;
+    inset-block-end: 0.15rem;
+    inline-size: auto;
+    block-size: 1.3rem;
+    color: var(--strava-color);
+    opacity: 0.45;
+    pointer-events: none;
+    mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.health-pulse path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.health-card-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+}
+
+/* 时间轴图标（心跳 / 月亮 / 脚印） */
+.ledger-row[data-kind='health'] .rail-marker {
+    color: color-mix(in srgb, #e11d48 62%, var(--gray-500));
+}
+
+/* 页头总览：四列（窄屏两列），每张卡三行 */
+/* 六张总览卡：桌面上 3×2，窄屏 2×3 */
+.health-overview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin-block: 0 1.8rem;
+}
+
+.health-stat-card {
+    padding: 0.7rem 0.8rem 0.75rem;
+}
+
+.health-stat-card .strava-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+}
+
+.health-stat-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24rem;
+    color: var(--gray-600);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.health-stat-value {
+    color: var(--strava-color);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+}
+
+.health-stat-note {
+    color: var(--gray-500);
+    font-size: 0.625rem;
+    line-height: 1.4;
+}
+
+/* 每个数据源一种色，和卡片里的指标图标同一个语义 */
+.health-stat-card.tone-heart {
+    --strava-color: #e11d48;
+}
+.health-stat-card.tone-hrv {
+    --strava-color: #0284c7;
+}
+.health-stat-card.tone-sleep {
+    --strava-color: #4f46e5;
+}
+.health-stat-card.tone-steps {
+    --strava-color: #16a34a;
+}
+.health-stat-card.tone-weight {
+    --strava-color: #b45309;
+}
+.health-stat-card.tone-load {
+    --strava-color: #475569;
+}
+
+/* 页头那段说明与站内其它时间线一致，只在第一页显示总览 */
+.health-intro {
+    max-inline-size: 44rem;
+    margin-block: 0.3rem 1.45rem;
+}
+
+.health-intro-title {
+    margin: 0.38rem 0 0.55rem;
+    color: var(--body-font-color);
+    font-size: clamp(1.3rem, 1.55vw, 1.55rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.4;
+}
+
+.health-intro-copy {
+    margin: 0;
+    color: var(--gray-700);
+    font-size: 0.875rem;
+    line-height: 1.85;
+}
+
+.health-intro-kicker {
+    margin: 0;
+    color: var(--gray-500);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.625rem;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+@media (max-width: 34rem) {
+    .health-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .health-stat-value {
+        font-size: 0.95rem;
+    }
+}
+
+/* 卡片脚注与 hover：与时间线页一致（时间线页的这两条只在 timeline.scss 里，健康页单独引入） */
+.health-timeline {
+    inline-size: 100%;
+    margin-block: 0.5rem 1.5rem;
+}
+
+.health-timeline .strava-card {
+    transition:
+        transform 160ms ease,
+        box-shadow 160ms ease;
+}
+
+.health-timeline .strava-card:hover,
+.health-timeline .strava-card:focus-within {
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--color-link) 30%, var(--gray-200)),
+        0 5px 18px rgb(0 0 0 / 0.06);
+}
+
+.health-timeline .card-foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: 0.55rem;
+}
+
+.health-timeline .card-time {
+    color: var(--gray-500);
+    font-size: 0.625rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+}
+
+.health-timeline .ledger-row:hover .card-time,
+.health-timeline .ledger-row:focus-within .card-time {
+    opacity: 1;
+}
+
+.timeline-empty {
+    margin-block: 1.2rem 2rem;
+    color: var(--gray-500);
+    font-size: 0.8125rem;
+}

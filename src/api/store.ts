@@ -4,6 +4,7 @@ import type { Settings } from './ghost';
 import type { Activity } from '../lib/activity-types';
 import type { ReadingData, ReadingDay } from '../lib/reading';
 import type { EmbyEntry } from '../lib/emby';
+import type { HealthDay } from '../lib/health';
 import { filterPublishableMemos, parseMemoVisibilities } from '../lib/privacy';
 import { buildTimeline, readingDayTime } from '../lib/timeline';
 
@@ -18,6 +19,7 @@ import fluxLostJson from '../data/flux-lost.json';
 import memosJson from '../data/memos.json';
 import activitiesJson from '../data/activities.json';
 import readingJson from '../data/reading.json';
+import healthJson from '../data/health.json';
 import embyJson from '../data/emby.json';
 
 interface GhostAuthor {
@@ -49,6 +51,10 @@ export const neodb = neodbJson as unknown as NeoDBResponse;
 export const flux = fluxJson as unknown as FluxEntry[];
 export const fluxLost = fluxLostJson as unknown as FluxLostFeed[];
 export const stravaActivities = activitiesJson as unknown as Activity[];
+
+// 健康页：intervals.icu 每日 wellness（scripts/lib/sources/health.mjs 生成，按日期升序）。
+// 只读本地 JSON；页面自己筛「有身体数据」的日子。
+export const healthDays = healthJson as unknown as HealthDay[];
 
 // 隐私边界（M1）：来源侧（scripts/sync-data.mjs）落地前已过滤，这里再滤一次做双保险。
 // 即使有人手工把非公开条目塞回 memos.json，时间线 / 搜索 / RSS / /now 也拿不到。

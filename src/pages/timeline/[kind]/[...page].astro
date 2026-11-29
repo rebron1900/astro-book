@@ -13,9 +13,9 @@ import Top from '../../../components/ui/Top.astro';
 import Menu from '../../../components/layout/Menu.astro';
 
 export async function getStaticPaths() {
-    // 「阅读与影视」沿用 /timeline/reading/ 这个稳定地址，内容 = reading + media。
+    // 「阅读」与「观影」是两个独立栏目：/timeline/reading/（只有阅读）、/timeline/media/（只有影视）。
     // 书影音是否恢复由 store.ts 的 TIMELINE_INCLUDE_NEODB 控制（true 时重新生成 /timeline/neodb/）。
-    const kinds = ['post', 'memo', ...(TIMELINE_INCLUDE_NEODB ? ['neodb'] : []), 'strava', 'reading'];
+    const kinds = ['post', 'memo', ...(TIMELINE_INCLUDE_NEODB ? ['neodb'] : []), 'strava', 'reading', 'media'];
     const PAGE_SIZE = 10;
     // 按「天」切页（同一天不跨页）与栏目的 kind 映射都放在 src/lib/timeline.ts，
     // 页面只做路径生成；计数口径与页头共用同一套函数，避免各算一套。
@@ -75,7 +75,8 @@ const kindLabels: Record<string, string> = {
     memo: '随记',
     neodb: '书影音',
     strava: '运动',
-    reading: '阅读与影视'
+    reading: '阅读',
+    media: '观影'
 };
 const title = kindLabels[kind] ?? '时间线';
 ---

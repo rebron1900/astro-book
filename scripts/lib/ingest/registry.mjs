@@ -12,6 +12,7 @@ export const sources = {
     neodb: { module: '../sources/neodb.mjs', optional: false },
     flux: { module: '../sources/flux.mjs', optional: false },
     intervals: { module: '../sources/intervals.mjs', optional: false },
+    health: { module: '../sources/health.mjs', optional: true },
     map: { module: '../sources/map.mjs', optional: false },
     reading: { module: '../sources/reading.mjs', optional: true },
     rank: { module: '../sources/rank.mjs', optional: true },

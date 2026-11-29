@@ -1,0 +1,61 @@
+---
+import type { HealthEntry } from '../../lib/health';
+import { healthDateLabels } from '../../lib/health';
+import HealthCard from './HealthCard.astro';
+import '../../styles/pages/health.scss';
+
+/**
+ * 健康页时间线：与站内其它时间线共用同一套 ledger 几何（左日期 / 竖线 / 右内容），
+ * 卡片是运动卡的壳（HealthCard）。一天一行，只看有身体数据的日子。
+ */
+interface Props {
+    entries: HealthEntry[];
+}
+
+const { entries } = Astro.props as Props;
+const currentYear = Number(new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 4));
+
+/** 图标按当天最强的一件事选：睡了 → 月亮，走了 → 脚印，否则心跳 */
+function railIcon(entry: HealthEntry): string {
+    if (entry.day.sleepSecs !== null) return '#mi-sleep';
+    if (entry.day.steps !== null) return '#mi-steps';
+    return '#mi-heartrate';
+}
+---
+
+<div class="tl tl-ledger timeline-list health-timeline" data-health-list data-empty-text="这段时间没有健康记录。">
+    {
+        entries.map((entry) => {
+            const labels = healthDateLabels(entry.date, currentYear);
+            return (
+                <article class="ledger-row" data-kind="health" data-date-key={entry.date}>
+                    <div class="ledger-date">
+                        {labels.year && <span class="ledger-year">{labels.year}</span>}
+                        <time class="ledger-date-value" datetime={entry.date}>{labels.day}</time>
+                        <span class="ledger-weekday">{labels.weekday}</span>
+                    </div>
+
+                    <div class="ledger-rail" aria-hidden="true">
+                        <span class="rail-marker">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                <use href={railIcon(entry)} />
+                            </svg>
+                        </span>
+                    </div>
+
+                    <div class="ledger-body">
+                        <div class="ledger-content">
+                            <HealthCard entry={entry} />
+                        </div>
+                        <div class="card-foot">
+                            {/* wellness 是整天汇总（睡眠、步数没有具体时刻），不伪造 00:00 */}
+                            <time class="card-time" datetime={entry.date} title={`${entry.date} 当天的健康汇总（intervals.icu wellness）`}>
+                                {entry.date} 全天
+                            </time>
+                        </div>
+                    </div>
+                </article>
+            );
+        })
+    }
+</div>

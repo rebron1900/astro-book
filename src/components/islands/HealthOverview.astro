@@ -1,0 +1,31 @@
+---
+import MetricIcon from '../ui/MetricIcon.astro';
+import type { HealthOverviewCard } from '../../lib/health';
+
+/**
+ * 页头总览：最近 7 次记录的平均值。每张卡还是运动卡那套外壳（.strava-card），
+ * 只是没有指标网格，改成「标签 / 大数字 / 说明」三行。
+ */
+interface Props {
+    cards: HealthOverviewCard[];
+}
+
+const { cards } = Astro.props as Props;
+---
+
+<div class="health-overview" aria-label="最近的健康水平">
+    {
+        cards.map((card) => (
+            <div class:list={['strava-card', 'health-stat-card', `tone-${card.tone}`]}>
+                <div class="strava-content">
+                    <span class="health-stat-label">
+                        <MetricIcon kind={card.kind} />
+                        {card.label}
+                    </span>
+                    <strong class="health-stat-value">{card.value}</strong>
+                    <span class="health-stat-note">{card.note}</span>
+                </div>
+            </div>
+        ))
+    }
+</div>

@@ -134,12 +134,13 @@ describe('同日不跨页 + 北京时区分日', () => {
 describe('栏目映射与计数口径', () => {
     const entries = [post('p', 3), memo('m', 2), reading('2026-11-20'), media('e', 1)];
 
-    it('/timeline/reading/ = reading + media', () => {
-        expect(timelineForKind(entries, 'reading').map((entry) => entry.kind)).toEqual(['reading', 'media']);
+    it('/timeline/reading/ 只有阅读，/timeline/media/ 只有观影', () => {
+        expect(timelineForKind(entries, 'reading').map((entry) => entry.kind)).toEqual(['reading']);
+        expect(timelineForKind(entries, 'media').map((entry) => entry.kind)).toEqual(['media']);
         expect(timelineForKind(entries, 'post').map((entry) => entry.kind)).toEqual(['post']);
     });
 
-    it('计数 = 事件数，聚合栏目由两个 kind 相加', () => {
+    it('计数 = 事件数，阅读与观影各算各的（readingAndMedia 仍给总览用）', () => {
         const counts = countTimeline(entries);
         expect(counts).toMatchObject({ all: 4, post: 1, memo: 1, reading: 1, media: 1, readingAndMedia: 2 });
         // 与分页 total 同源：总条数就是事件数组长度

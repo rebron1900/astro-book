@@ -300,6 +300,31 @@ export const contracts = {
             source: 'string?'
         }
     },
+    // intervals.icu 每日 wellness → src/data/health.json：升序（健康页时间线从早到晚排好再反着渲染）
+    'intervals.health': {
+        version: 1,
+        file: 'health.json',
+        writeMode: 'replace',
+        key: 'id',
+        allowEmpty: false,
+        description: 'intervals.icu 每日 wellness（静息心率 / HRV / 睡眠 / 步数 / 体重 / 训练负荷），按日期升序',
+        orderBy: 'id',
+        orderDir: 'asc',
+        item: {
+            id: 'string',
+            updated: 'string?',
+            restingHR: 'number|null',
+            hrv: 'number|null',
+            sleepSecs: 'number|null',
+            sleepScore: 'number|null',
+            sleepQuality: 'number|null',
+            steps: 'number|null',
+            weight: 'number|null',
+            ctl: 'number|null',
+            atl: 'number|null',
+            ctlLoad: 'number|null'
+        }
+    },
     // RSS 订阅最新文章 → src/data/flux.json（友链页），按 update_timestamp 降序（由 flux-snapshot 保证）
     'flux.feed': {
         version: 1,
