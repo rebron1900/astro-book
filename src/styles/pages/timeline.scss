@@ -179,16 +179,23 @@
 
 /* content-visibility 自带绘制 containment，效果等同 overflow: clip：画到行外的部分会被裁掉。
    hover 时卡片上移 1px 并投一圈 18px 的阴影，而「同一天第 2 条起」的行（is-repeat）卡片
-   紧贴行顶（实测 0 / 14px），阴影上沿就被切成一条直线。
-   做法是在行内留出上沿空间：padding 把绘制盒撑开，等量的负 margin 再把行整体上移，
-   内容、日期栏、图标和竖线的绝对位置都不变（行间距仍等于 --ledger-row-gap）。
+   紧贴行顶（实测 0 / 14px），阴影上沿就会被切成一条直线。
+
+   做法：把这些行的「行间距」整段搬进行内当上内边距（margin 归零、padding = --ledger-row-gap）。
+   内容、日期栏、图标和连接线的绝对位置都不变；行的绘制盒向上多出 27px，阴影就有地方画了。
+   连接线也顺势改成画在这段内边距里（起点 0、长度 gap），整条线都落在行的 padding box 内，
+   不再被绘制 containment 裁到——线仍然从上一条内容底边连到本行内容顶边。
    不要去动 content-visibility（切 visible 会改变行的布局/包含方式，图标和线段会跳）。 */
 .ledger-row.is-repeat {
-    padding-block-start: 1.5rem;
+    padding-block-start: var(--ledger-row-gap);
 }
 
 .ledger-row + .ledger-row.is-repeat {
-    margin-block-start: calc(var(--ledger-row-gap) - 1.5rem);
+    margin-block-start: 0;
+}
+
+.ledger-row + .ledger-row.is-repeat::before {
+    inset-block-start: 0;
 }
 
 .timeline-list {
