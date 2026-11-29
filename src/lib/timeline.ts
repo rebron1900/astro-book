@@ -22,7 +22,8 @@ export const KIND_ORDER: Record<TimelineEntry['kind'], number> = {
     neodb: 2,
     strava: 3,
     reading: 4,
-    media: 5
+    media: 5,
+    health: 6
 };
 
 /** kind → 数据来源；去重键用「来源 + 稳定 id」，不用 kind 单独当来源。 */
@@ -32,7 +33,8 @@ export const KIND_SOURCE: Record<TimelineEntry['kind'], string> = {
     neodb: 'neodb.marks',
     strava: 'intervals.activities',
     reading: 'reading',
-    media: 'emby.viewing'
+    media: 'emby.viewing',
+    health: 'intervals.health'
 };
 
 /** 稳定的条目 id：缺 id 时退到该来源天然唯一的字段，绝不用下标/时间戳。
@@ -88,6 +90,9 @@ function rawEntryId(entry: TimelineEntry): string {
             return String(entry.data.date ?? '');
         case 'media':
             return String(entry.data.id ?? '');
+        case 'health':
+            // 健康一天一条，日期就是天然主键
+            return String(entry.data.id ?? '');
     }
 }
 
@@ -96,9 +101,9 @@ export function timelineKey(entry: TimelineEntry): string {
     return `${KIND_SOURCE[entry.kind]}:${timelineEntryId(entry)}`;
 }
 
-/** 只有日期、没有具体时刻的条目（目前是「当日阅读」）：同一天内要排在最前面。 */
+/** 只有日期、没有具体时刻的条目（当日阅读 / 当日健康）：同一天内要排在最前面。 */
 export function isDateOnlyEntry(entry: TimelineEntry): boolean {
-    return entry.kind === 'reading';
+    return entry.kind === 'reading' || entry.kind === 'health';
 }
 
 /**
@@ -197,13 +202,14 @@ export interface TimelineCounts {
     strava: number;
     reading: number;
     media: number;
+    health: number;
     /** 阅读 + 观影（两个栏目合计，仅用于「全部」页头这类总览文案） */
     readingAndMedia: number;
 }
 
 /** 计数口径：事件数（不是原始记录数、不是卡片数）。页头与分页 total 都读这里。 */
 export function countTimeline(entries: TimelineEntry[]): TimelineCounts {
-    const counts: TimelineCounts = { all: 0, post: 0, memo: 0, neodb: 0, strava: 0, reading: 0, media: 0, readingAndMedia: 0 };
+    const counts: TimelineCounts = { all: 0, post: 0, memo: 0, neodb: 0, strava: 0, reading: 0, media: 0, health: 0, readingAndMedia: 0 };
     for (const entry of entries) {
         counts.all += 1;
         if (entry.kind in counts) counts[entry.kind] += 1;

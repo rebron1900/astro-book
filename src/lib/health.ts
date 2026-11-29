@@ -1,17 +1,18 @@
 /**
- * 健康页（/health/）的数据整形与文案。
+ * 时间线「健康」卡的数据整形与文案。
  *
- * 数据源：intervals.icu 每日 wellness（`scripts/lib/sources/health.mjs` → `src/data/health.json`）。
- * 这里只做纯函数：把「一天一条的 wellness 记录」变成卡片需要的指标、标题与页头总览，
- * 方便单测，也保证页面与总览用同一套口径（睡眠换算、四舍五入、缺值跳过）。
+ * 数据源：intervals.icu 每日 wellness（`scripts/lib/sources/health.mjs` → `src/data/health.json`），
+ * 时间线里是一天一条（kind: 'health'），卡片复用运动卡的壳。
+ *
+ * 这里只做纯函数：把一条 wellness 记录变成卡片需要的指标、标题，方便单测，
+ * 也保证「睡眠换算、四舍五入、缺值跳过」只有一套口径。
  *
  * 数据边界（2026-11-29 实测上游）：
- * - 静息心率 / 睡眠 / 步数：2025-01 起有数据；
- * - 体重：上游只有 1 条（2026-11-02 73.5 kg），页面按「最近一次」显示，没记录就不显示；
- * - 体能（CTL）/ 疲劳（ATL）：每天的负荷推导值，2024-03 起连续。
+ * - 静息心率 / 睡眠 / 步数：2025-01 起有数据（分别 192 / 195 / 209 天）；
+ * - 体重：上游只有 1 条（2026-11-02 73.5 kg），有就显示，没有就不出现；
+ * - 体能（CTL）/ 疲劳（ATL）：每天都有（2024-03 起），不进卡片。
  */
 import type { MetricIconKind } from './metric-icons';
-import { cnDateParts } from './utils/help';
 
 export interface HealthDay {
     /** 北京时间日期 `YYYY-MM-DD`（intervals.icu 的 wellness id） */
@@ -36,24 +37,6 @@ export interface HealthStat {
     primary?: boolean;
 }
 
-export type HealthTone = 'heart' | 'hrv' | 'sleep' | 'steps' | 'weight' | 'load';
-
-export interface HealthOverviewCard {
-    tone: HealthTone;
-    label: string;
-    value: string;
-    note: string;
-    kind: MetricIconKind;
-}
-
-export interface HealthEntry {
-    date: string;
-    time: number;
-    day: HealthDay;
-    title: string;
-    stats: HealthStat[];
-}
-
 /** 日期型时间：北京时间当天 00:00 的 epoch（只用于排序/分页）。 */
 export function healthDayTime(date: string): number {
     return new Date(`${date}T00:00:00+08:00`).getTime();
@@ -74,7 +57,7 @@ export function sleepShort(secs: number | null): string {
     return rest === 0 ? `${hours}h` : `${hours}h${String(rest).padStart(2, '0')}m`;
 }
 
-/** 秒 → `7 小时 12 分`（页头总览这种有空间的地方用）。 */
+/** 秒 → `7 小时 12 分`（卡片标题用）。 */
 export function sleepLong(secs: number | null): string {
     if (secs === null || !Number.isFinite(secs) || secs <= 0) return '';
     const minutes = Math.round(secs / 60);
@@ -95,11 +78,12 @@ export function formatDecimal(value: number, digits = 1): string {
     return String(rounded);
 }
 
+/** 卡片里的指标：缺的指标直接不出现；primary 只标一个（心率优先，其次睡眠、步数）。 */
 export function dayStats(day: HealthDay): HealthStat[] {
     const stats: HealthStat[] = [];
+    const sleep = sleepShort(day.sleepSecs);
     if (day.restingHR !== null) stats.push({ label: '静息心率', value: `${formatInt(day.restingHR)} bpm`, kind: 'heartrate', primary: true });
     if (day.hrv !== null) stats.push({ label: 'HRV', value: `${formatInt(day.hrv)} ms`, kind: 'hrv' });
-    const sleep = sleepShort(day.sleepSecs);
     if (sleep) stats.push({ label: '睡眠', value: sleep, kind: 'sleep', primary: day.restingHR === null });
     if (day.sleepScore !== null) stats.push({ label: '睡眠评分', value: `${formatInt(day.sleepScore)} 分`, kind: 'score' });
     if (day.steps !== null) stats.push({ label: '步数', value: `${formatInt(day.steps)} 步`, kind: 'steps', primary: day.restingHR === null && !sleep });
@@ -119,94 +103,162 @@ export function dayTitle(day: HealthDay): string {
     return parts.join('，');
 }
 
-/** 时间线条目：只保留有身体数据的日子，按日期从新到旧。 */
-export function buildHealthEntries(days: HealthDay[]): HealthEntry[] {
-    return days
-        .filter(hasDailyHealth)
-        .map((day) => ({ date: day.id, time: healthDayTime(day.id), day, title: dayTitle(day), stats: dayStats(day) }))
-        .filter((entry) => entry.stats.length > 0)
-        .sort((a, b) => b.time - a.time);
+/* ==========================================================================
+   每日健康评级：把当天几个指标压成 0–100 分，再落到 5 级。
+   口径尽量用公开的、说得清的标准，且只跟「我自己」比：
+   - 睡眠时长 30 分：AASM/Sleep Research Society 对成年人的建议是 7 小时以上、
+     7–9 小时为健康区间（<6 小时与代谢/心血管风险上升相关）；9–10.5 小时轻微扣分，
+     超过 10.5 小时按「睡得偏久」计。
+   - 睡眠评分 10 分：直接用手表自己的 0–100 分（Garmin 的 sleep score 口径），没有就不计。
+   - 静息心率 20 分：跟之前 28 天的中位数比（个人基线），比基线低 3 bpm 以上满分，
+     高 8 bpm 以上接近 0。绝对心率受年龄/体质影响太大，跨人比较没有意义。
+   - HRV 15 分：同样跟 28 天中位数比，≥110% 满分，低于 70% 接近 0。
+   - 步数 25 分：WHO 2020 指南与后续队列研究都指向「7,000–8,000 步起收益趋缓」，活动量也是最可控的一项，
+     这里以 8,000 步为满分线，6,000 步 60 分，3,000 步以下很低。
+   缺的指标不按 0 算，而是把权重按比例分给其它指标（当天没有体重之类也不会被误判）。
+   ========================================================================== */
+
+export type HealthLevel = 1 | 2 | 3 | 4 | 5;
+
+/** 5 级：分数下限 + 标题（标题就是卡片上那句话）。 */
+export const HEALTH_LEVELS: { level: HealthLevel; min: number; title: string }[] = [
+    { level: 5, min: 85, title: '满血的一天' },
+    { level: 4, min: 70, title: '状态在线' },
+    { level: 3, min: 55, title: '不好不坏' },
+    { level: 2, min: 40, title: '有点透支' },
+    { level: 1, min: 0, title: '身体在喊停' }
+];
+
+export interface HealthRating {
+    /** 0–100，四舍五入 */
+    score: number;
+    level: HealthLevel;
+    title: string;
+    /** 一句说明：当天拖分的是哪一项 */
+    note: string;
+    /** 明细（title 提示用）：每项得分/满分 */
+    detail: string;
 }
 
-/** 最近 n 个「有该指标」的天（days 需升序，或其他顺序也无所谓——这里自己排序）。 */
-function recentValues(days: HealthDay[], key: 'restingHR' | 'hrv' | 'sleepSecs' | 'sleepScore' | 'steps', n: number): number[] {
-    return days
-        .filter((day) => day[key] !== null && Number.isFinite(day[key] as number))
-        .sort((a, b) => (a.id < b.id ? 1 : -1))
-        .slice(0, n)
-        .map((day) => day[key] as number);
+function clamp01(value: number): number {
+    return Math.max(0, Math.min(1, value));
 }
 
-function average(values: number[]): number {
-    return values.reduce((sum, value) => sum + value, 0) / values.length;
+export function levelOf(score: number): HealthLevel {
+    return (HEALTH_LEVELS.find((item) => score >= item.min)?.level ?? 1) as HealthLevel;
 }
 
-/** 最近一次体重（含日期标签 `MM-DD`）。 */
-export function latestWeight(days: HealthDay[]): { value: number; date: string } | null {
-    const day = [...days].filter((item) => item.weight !== null).sort((a, b) => (a.id < b.id ? 1 : -1))[0];
-    if (!day || day.weight === null) return null;
-    return { value: day.weight, date: day.id.slice(5) };
+/** 睡眠时长 → 0–1 */
+export function sleepDurationScore(secs: number): number {
+    const hours = secs / 3600;
+    if (hours < 4) return 0;
+    if (hours < 6) return clamp01(((hours - 4) / 2) * 0.55);
+    if (hours < 7) return 0.55 + (hours - 6) * 0.45;
+    if (hours <= 9) return 1;
+    if (hours <= 10.5) return 1 - ((hours - 9) / 1.5) * 0.3;
+    return 0.7;
 }
 
-/** 最近一天的 CTL / ATL（体能 / 疲劳）。 */
-export function latestLoad(days: HealthDay[]): { ctl: number; atl: number; date: string } | null {
-    const day = [...days].filter((item) => item.ctl !== null || item.atl !== null).sort((a, b) => (a.id < b.id ? 1 : -1))[0];
-    if (!day) return null;
-    return { ctl: day.ctl ?? 0, atl: day.atl ?? 0, date: day.id.slice(5) };
+/** 步数 → 0–1，8,000 步满分 */
+export function stepsScore(steps: number): number {
+    if (steps >= 8000) return 1;
+    if (steps >= 6000) return 0.6 + ((steps - 6000) / 2000) * 0.4;
+    if (steps >= 3000) return 0.25 + ((steps - 3000) / 3000) * 0.35;
+    return clamp01((steps / 3000) * 0.25);
 }
 
-/**
- * 页头总览：最近 7 次记录的平均值（按指标各取各的最近 7 次，缺记录的天不算 0）。
- * 没有数据时返回空数组，页面就不渲染那一块。
- */
-export function healthOverview(days: HealthDay[], windowSize = 7): HealthOverviewCard[] {
-    const cards: HealthOverviewCard[] = [];
-
-    const hr = recentValues(days, 'restingHR', windowSize);
-    if (hr.length) {
-        const note = hr.length > 1 ? `近 ${hr.length} 次均值 · 最低 ${formatInt(Math.min(...hr))}` : '最近一次';
-        cards.push({ tone: 'heart', label: '静息心率', value: `${formatInt(average(hr))} bpm`, note, kind: 'heartrate' });
-    }
-
-    const hrv = recentValues(days, 'hrv', windowSize);
-    if (hrv.length) {
-        cards.push({ tone: 'hrv', label: 'HRV', value: `${formatInt(average(hrv))} ms`, note: `近 ${hrv.length} 次均值`, kind: 'hrv' });
-    }
-
-    const sleep = recentValues(days, 'sleepSecs', windowSize);
-    const scores = recentValues(days, 'sleepScore', windowSize);
-    if (sleep.length) {
-        const note = scores.length ? `近 ${sleep.length} 晚均值 · 评分 ${formatInt(average(scores))}` : `近 ${sleep.length} 晚均值`;
-        cards.push({ tone: 'sleep', label: '睡眠', value: sleepLong(average(sleep)), note, kind: 'sleep' });
-    }
-
-    const steps = recentValues(days, 'steps', windowSize);
-    if (steps.length) {
-        cards.push({ tone: 'steps', label: '步数', value: `${formatInt(average(steps))} 步`, note: `近 ${steps.length} 天日均`, kind: 'steps' });
-    }
-
-    const weight = latestWeight(days);
-    if (weight) {
-        cards.push({ tone: 'weight', label: '体重', value: `${formatDecimal(weight.value)} kg`, note: `最近一次 · ${weight.date}`, kind: 'weight' });
-    }
-
-    const load = latestLoad(days);
-    if (load) {
-        cards.push({ tone: 'load', label: '体能 / 疲劳', value: `${formatDecimal(load.ctl)} / ${formatDecimal(load.atl)}`, note: `CTL / ATL · ${load.date}`, kind: 'pace' });
-    }
-
-    return cards;
+/** 静息心率 vs 28 天中位数 → 0–1（没有基线返回 null，不参与计分） */
+export function restingHrScore(value: number, median: number | null): number | null {
+    if (median === null) return null;
+    const delta = value - median;
+    if (delta <= -3) return 1;
+    if (delta <= 3) return 0.75;
+    if (delta <= 8) return 0.75 - ((delta - 3) / 5) * 0.5;
+    return clamp01(0.3 - (delta - 8) * 0.06);
 }
 
-const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+/** HRV vs 28 天中位数 → 0–1（没有基线返回 null） */
+export function hrvScore(value: number, median: number | null): number | null {
+    if (median === null || median <= 0) return null;
+    const ratio = value / median;
+    if (ratio >= 1.1) return 1;
+    if (ratio >= 0.9) return 0.75;
+    if (ratio >= 0.7) return 0.75 - ((0.9 - ratio) / 0.2) * 0.45;
+    return clamp01(0.35 - (0.7 - ratio) * 0.5);
+}
 
-/** 日期栏文案（与时间线一致：日、周几，跨年补年份）。 */
-export function healthDateLabels(date: string, currentYear: number) {
-    const parts = cnDateParts(healthDayTime(date));
-    return {
-        day: date.slice(5).replace('-', '.'),
-        weekday: WEEKDAYS[parts.weekday],
-        year: parts.year !== currentYear ? parts.year : null,
-        full: date
+function median(values: number[]): number | null {
+    if (!values.length) return null;
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/** 个人基线：该日之前 28 天（不含当天）的中位数，样本少于 7 天就认为没有基线。 */
+function baselineOf(days: HealthDay[], index: number, key: 'restingHR' | 'hrv'): number | null {
+    const values: number[] = [];
+    for (let cursor = Math.max(0, index - 28); cursor < index; cursor += 1) {
+        const value = days[cursor][key];
+        if (value !== null && Number.isFinite(value)) values.push(value);
+    }
+    return values.length >= 7 ? median(values) : null;
+}
+
+/** 至少要有这些权重的指标才评级（满分 100）：睡眠 30 + 心率 20 + 步数 25 = 75 起才够 */
+const MIN_COVERAGE = 60;
+
+const COMPONENTS = [
+    { key: 'sleep', weight: 30, label: '睡眠', weakLabel: '睡眠偏短' },
+    { key: 'sleepScore', weight: 10, label: '睡眠评分', weakLabel: '睡眠质量一般' },
+    { key: 'rhr', weight: 20, label: '静息心率', weakLabel: '静息心率高于基线' },
+    { key: 'hrv', weight: 15, label: 'HRV', weakLabel: 'HRV 低于基线' },
+    { key: 'steps', weight: 25, label: '步数', weakLabel: '步数偏少' }
+] as const;
+
+/** 当天评级（基线来自传进来的整天序列，序列需按日期升序）。 */
+export function rateHealthDay(days: HealthDay[], index: number): HealthRating | null {
+    const day = days[index];
+    if (!day || !hasDailyHealth(day)) return null;
+    const rhrBaseline = baselineOf(days, index, 'restingHR');
+    const hrvBaseline = baselineOf(days, index, 'hrv');
+
+    const values: Record<(typeof COMPONENTS)[number]['key'], number | null> = {
+        sleep: day.sleepSecs !== null ? sleepDurationScore(day.sleepSecs) : null,
+        sleepScore: day.sleepScore !== null ? clamp01(day.sleepScore / 100) : null,
+        rhr: day.restingHR !== null ? restingHrScore(day.restingHR, rhrBaseline) : null,
+        hrv: day.hrv !== null ? hrvScore(day.hrv, hrvBaseline) : null,
+        steps: day.steps !== null ? stepsScore(day.steps) : null
     };
+
+    let weighted = 0;
+    let totalWeight = 0;
+    const parts: string[] = [];
+    const weak: { ratio: number; label: string }[] = [];
+    for (const component of COMPONENTS) {
+        const value = values[component.key];
+        if (value === null) continue;
+        weighted += value * component.weight;
+        totalWeight += component.weight;
+        parts.push(`${component.label} ${Math.round(value * component.weight)}/${component.weight}`);
+        if (value < 0.7) weak.push({ ratio: value, label: component.weakLabel });
+    }
+    // 数据太少（例如只有步数、或只有睡眠）不评级：宁可显示原始数字，也不要拿半份数据评「满血」
+    if (totalWeight < MIN_COVERAGE) return null;
+
+    const score = Math.round((weighted / totalWeight) * 100);
+    const level = levelOf(score);
+    const title = HEALTH_LEVELS.find((item) => item.level === level)?.title ?? '';
+    const note = weak.length ? weak.sort((a, b) => a.ratio - b.ratio).slice(0, 2).map((item) => item.label).join(' · ') : '各项都在正常范围';
+    return { score, level, title, note, detail: `${score} 分 · ${parts.join(' · ')}` };
 }
+
+/** 整份 wellness 序列 → { 日期: 评级 }。 */
+export function buildHealthRatings(days: HealthDay[]): Record<string, HealthRating> {
+    const ratings: Record<string, HealthRating> = {};
+    days.forEach((day, index) => {
+        const rating = rateHealthDay(days, index);
+        if (rating) ratings[day.id] = rating;
+    });
+    return ratings;
+}
+

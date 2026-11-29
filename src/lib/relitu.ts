@@ -9,9 +9,9 @@
  */
 import { normalizeSlug } from './utils/help';
 
-export type RelituKind = 'post' | 'memo' | 'neodb' | 'reading' | 'strava' | 'media';
+export type RelituKind = 'post' | 'memo' | 'neodb' | 'reading' | 'strava' | 'media' | 'health';
 
-export const RELITU_KINDS: RelituKind[] = ['post', 'memo', 'neodb', 'strava', 'reading', 'media'];
+export const RELITU_KINDS: RelituKind[] = ['post', 'memo', 'neodb', 'strava', 'reading', 'media', 'health'];
 
 /** 与时间线左侧 rail-marker 使用同一套 Lucide 图标和颜色。 */
 export const RELITU_KIND_META: Record<RelituKind, { color: string; icon: string }> = {
@@ -34,6 +34,10 @@ export const RELITU_KIND_META: Record<RelituKind, { color: string; icon: string 
     strava: {
         color: 'color-mix(in srgb, #18794e 55%, var(--gray-500))',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg>'
+    },
+    health: {
+        color: 'color-mix(in srgb, #0d9488 62%, var(--gray-500))',
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>'
     },
     media: {
         color: 'color-mix(in srgb, #b3541e 55%, var(--gray-500))',
@@ -106,6 +110,12 @@ function entryTitle(entry: RelituEntryLike) {
     if (entry.kind === 'neodb') return data.item?.title_cn || data.item?.title || data.title || '一条书影音记录';
     if (entry.kind === 'reading') return `阅读 ${(data.books ?? []).map((b: any) => b.title).join('、')}`;
     if (entry.kind === 'media') return `${data.title ?? ''}${data.episodeCode ? ` ${data.episodeCode}` : ''}`;
+    if (entry.kind === 'health') {
+        const bits: string[] = [];
+        if (data.sleepSecs) bits.push(`睡眠 ${Math.round(data.sleepSecs / 3600)} 小时`);
+        if (data.steps !== null && data.steps !== undefined) bits.push(`${data.steps} 步`);
+        return `健康 ${bits.join(' · ')}`;
+    }
     return data.name || '一次运动';
 }
 
@@ -121,7 +131,8 @@ function entryHref(entry: RelituEntryLike) {
     if (entry.kind === 'memo') return '/now/';
     if (entry.kind === 'neodb') return goLink(data.item?.id);
     if (entry.kind === 'reading') return '/timeline/reading/';
-    if (entry.kind === 'media') return '/timeline/reading/';
+    if (entry.kind === 'media') return '/timeline/media/';
+    if (entry.kind === 'health') return '/timeline/health/';
     // 运动条目跳到 intervals.icu 的活动页；同步结果里已带 url，缺省时退回时间线页
     return goLink(data.url ?? '/activity/');
 }

@@ -24,6 +24,8 @@ const post = (id: string, time: number): TimelineEntry => ({ kind: 'post', time,
 const media = (id: string, time: number, playedPercent = 50): TimelineEntry =>
     ({ kind: 'media', time, data: { id, type: 'episode', title: 't', played: false, playedPercent, lastPlayedAt: time } }) as TimelineEntry;
 const reading = (date: string): TimelineEntry => ({ kind: 'reading', time: readingDayTime(date), data: { date } }) as TimelineEntry;
+const health = (date: string): TimelineEntry =>
+    ({ kind: 'health', time: readingDayTime(date), data: { id: date, restingHR: 55, hrv: 30, sleepSecs: 25200, sleepScore: 80, sleepQuality: 3, steps: 8000, weight: null, ctl: 10, atl: 3, ctlLoad: 0 } }) as TimelineEntry;
 
 describe('稳定全序排序', () => {
     it('time 相同按 kind 固定序、再按 id 字典序，不依赖输入顺序', () => {
@@ -132,17 +134,18 @@ describe('同日不跨页 + 北京时区分日', () => {
 });
 
 describe('栏目映射与计数口径', () => {
-    const entries = [post('p', 3), memo('m', 2), reading('2026-11-20'), media('e', 1)];
+    const entries = [post('p', 3), memo('m', 2), reading('2026-11-20'), media('e', 1), health('2026-11-20')];
 
     it('/timeline/reading/ 只有阅读，/timeline/media/ 只有观影', () => {
         expect(timelineForKind(entries, 'reading').map((entry) => entry.kind)).toEqual(['reading']);
         expect(timelineForKind(entries, 'media').map((entry) => entry.kind)).toEqual(['media']);
+        expect(timelineForKind(entries, 'health').map((entry) => entry.kind)).toEqual(['health']);
         expect(timelineForKind(entries, 'post').map((entry) => entry.kind)).toEqual(['post']);
     });
 
     it('计数 = 事件数，阅读与观影各算各的（readingAndMedia 仍给总览用）', () => {
         const counts = countTimeline(entries);
-        expect(counts).toMatchObject({ all: 4, post: 1, memo: 1, reading: 1, media: 1, readingAndMedia: 2 });
+        expect(counts).toMatchObject({ all: 5, post: 1, memo: 1, reading: 1, media: 1, health: 1, readingAndMedia: 2 });
         // 与分页 total 同源：总条数就是事件数组长度
         expect(paginateTimeline(entries, 10)[0]).toHaveLength(counts.all);
     });

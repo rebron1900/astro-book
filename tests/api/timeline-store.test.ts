@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { timeline, timelineVisible } from '../../src/api/store';
-import { compareTimelineEntries, countTimeline, paginateTimeline, readingDayTime, timelineKey } from '../../src/lib/timeline';
+import { compareTimelineEntries, countTimeline, isDateOnlyEntry, paginateTimeline, readingDayTime, timelineKey } from '../../src/lib/timeline';
+import { healthDayTime } from '../../src/lib/health';
 import { cnDateKey } from '../../src/lib/utils/help';
 import readingData from '../../src/data/reading.json';
 
@@ -27,6 +28,27 @@ describe('store 时间线规范（真实数据）', () => {
         }
         const days = readingData.days.map((day) => readingDayTime(day.date));
         expect(readings.map((entry) => entry.time)).toEqual(days);
+    });
+
+    it('健康条目：一天一条，排序时间 = 北京时间当天 00:00，且是「只有日期」的条目', () => {
+        const health = timeline.filter((entry) => entry.kind === 'health');
+        expect(health.length).toBeGreaterThan(100);
+        for (const entry of health) {
+            if (entry.kind !== 'health') continue;
+            expect(entry.time).toBe(healthDayTime(entry.data.id));
+            expect(isDateOnlyEntry(entry)).toBe(true);
+        }
+        // 同一天里有阅读时，两条「只有日期」的条目相邻且阅读在前（KIND_ORDER: reading 4 < health 6）
+        const days = new Map<string, string[]>();
+        for (const entry of timeline) {
+            if (!isDateOnlyEntry(entry)) continue;
+            const day = cnDateKey(entry.time);
+            days.set(day, [...(days.get(day) ?? []), entry.kind]);
+        }
+        for (const kinds of days.values()) {
+            if (kinds.length < 2) continue;
+            expect(kinds).toEqual([...kinds].sort((a, b) => (a === 'reading' ? -1 : 1)));
+        }
     });
 
     it('分页不丢条目、同日不跨页，总条数与页头计数同源', () => {

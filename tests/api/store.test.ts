@@ -5,6 +5,7 @@ import neodbData from '../../src/data/neodb.json';
 import activitiesData from '../../src/data/activities.json';
 import type { TimelineEntry } from '../../src/api/store';
 import { cnDateKey } from '../../src/lib/utils/help';
+import { isDateOnlyEntry } from '../../src/lib/timeline';
 
 // store.ts 在模块顶层 import src/data/*.json（同步脚本产物），
 // allContent 直接读取这些 JSON 合并 posts + memos 并按时间降序排序。
@@ -81,9 +82,9 @@ describe('timeline (store.ts)', () => {
             // 跨天：严格不升（新的一天在前面）
             expect(prevDay >= curDay).toBe(true);
             if (prevDay !== curDay) continue;
-            // 同一天：只有日期的条目（当日阅读）置顶，其余按时间降序
-            const prevDateOnly = prev.kind === 'reading';
-            const curDateOnly = cur.kind === 'reading';
+            // 同一天：只有日期的条目（当日阅读 / 当日健康）置顶，其余按时间降序
+            const prevDateOnly = isDateOnlyEntry(prev);
+            const curDateOnly = isDateOnlyEntry(cur);
             if (prevDateOnly !== curDateOnly) expect(prevDateOnly).toBe(true);
             else expect(prev.time).toBeGreaterThanOrEqual(cur.time);
         }

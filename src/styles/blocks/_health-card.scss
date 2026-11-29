@@ -1,0 +1,72 @@
+/* ==========================================================================
+   时间线「健康」卡片（/timeline/health/）
+   几何直接复用运动卡（blocks/_strava-card.scss）：只改色调与右上角的分数角标。
+   由 timeline.scss @import，只在渲染时间线的页面生效。
+   ========================================================================== */
+
+.health-card {
+    /* 2026-11-29 老板口径：底色用站内的标准卡片底色（.neodb-card / .reading-card 那套），
+       不要用主题色染背景；青绿只落在文字、图标和角标上 */
+    --strava-color: #0d9488;
+    background: var(--gray-100);
+}
+
+.health-card .strava-sport-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.health-badge {
+  --badge-color: var(--strava-color);
+  position: absolute;
+  inset-block-start: 0.55rem;
+  inset-inline-end: 0.6rem;
+  z-index: 2;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.3125rem;
+  background: color-mix(in srgb, var(--badge-color) 13%, transparent);
+  color: var(--badge-color);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  cursor: help;
+}
+
+/* 五级各自一色：分数一眼能分档，但只在这么小的面积上用色 */
+.health-badge.level-5 {
+  --badge-color: #16a34a;
+}
+.health-badge.level-4 {
+  --badge-color: #0d9488;
+}
+.health-badge.level-3 {
+  --badge-color: #b45309;
+}
+.health-badge.level-2 {
+  --badge-color: #c2410c;
+}
+.health-badge.level-1 {
+  --badge-color: #b91c1c;
+}
+
+/* 右上角被角标占了，标题行右侧留出它的位置 */
+.health-card .strava-title-row {
+  padding-inline-end: 2.1rem;
+}
+
+.health-card-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+}
+
+/* 时间轴图标（心跳 / 月亮 / 脚印） */
+.ledger-row[data-kind='health'] .rail-marker {
+    color: color-mix(in srgb, #0d9488 62%, var(--gray-500));
+}

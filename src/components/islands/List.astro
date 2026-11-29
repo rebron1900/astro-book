@@ -4,7 +4,7 @@ import type { TimelineEntry } from '../../api/store';
 import type { ReadingDayBook } from '../../lib/reading';
 import type { Post } from '@ts-ghost/content-api';
 import { normalizeSlug, cnDateKey, cnDayLabel, cnDateParts } from '../../lib/utils/help';
-import { timelineVisible, TIMELINE_INCLUDE_NEODB } from '../../api/store';
+import { healthRatings, timelineVisible, TIMELINE_INCLUDE_NEODB } from '../../api/store';
 import { countTimeline } from '../../lib/timeline';
 import { BookHeart, BookOpenText, Clapperboard, Footprints, LibraryBig, MessageCircle } from '@lucide/astro';
 import PostMeta from '../ui/PostMeta.astro';
@@ -14,6 +14,7 @@ import LedgerStrava from './LedgerStrava.astro';
 import LedgerReading from './LedgerReading.astro';
 import LedgerEmby from './LedgerEmby.astro';
 import LedgerEmbyGroup from './LedgerEmbyGroup.astro';
+import HealthCard from './HealthCard.astro';
 import NeodbCategoryIcon from '../ui/NeodbCategoryIcon.astro';
 import TimelineMonthList from './TimelineMonthList.astro';
 import '../../styles/pages/timeline.scss';
@@ -37,7 +38,7 @@ const isTimelinePage = page.data.some((item) => 'kind' in item);
 
 function isTimelineEntry(raw: RawItem): raw is TimelineEntry {
     const kind = (raw as { kind?: unknown }).kind;
-    return kind === 'post' || kind === 'memo' || kind === 'neodb' || kind === 'strava' || kind === 'reading' || kind === 'media';
+    return kind === 'post' || kind === 'memo' || kind === 'neodb' || kind === 'strava' || kind === 'reading' || kind === 'media' || kind === 'health';
 }
 
 function isMemo(raw: RawItem): raw is Memo {
@@ -75,7 +76,7 @@ const mediaCoverById = new Map<string, string | null>(
             entry.data.cover ?? (mediaCovers.length ? mediaCovers[index % mediaCovers.length] : null)
         ])
 );
-const activeKind = ['post', 'memo', ...(TIMELINE_INCLUDE_NEODB ? ['neodb'] : []), 'strava', 'reading', 'media'].includes(filterKind) ? filterKind : 'all';
+const activeKind = ['post', 'memo', ...(TIMELINE_INCLUDE_NEODB ? ['neodb'] : []), 'strava', 'health', 'reading', 'media'].includes(filterKind) ? filterKind : 'all';
 const filterHref = (kind: string) => (kind === 'all' ? '/' : `/timeline/${kind}/`);
 // 计数只算时间线可见数据（TIMELINE_INCLUDE_NEODB=false 时 neodb 已剔除）；
 // 「阅读」与「观影」各自一个栏目，各有各的条数。
@@ -109,6 +110,10 @@ const timelineIntros = {
     strava: {
         title: '用身体，把日子往前推一点。',
         copy: '这里是我跑步、徒步、骑行和游泳的轨迹。它们谈不上什么成绩，只是每一次出门、流汗和回来的证据；路很长，慢慢走。'
+    },
+    health: {
+        title: '身体每天说的话，都记在这里。',
+        copy: '静息心率、心率变异性、睡了多久、走了多少步——手表同步到 intervals.icu 的每日数据，一天汇总成一条。有些日子数据缺一块，就空着，不猜。'
     }
 };
 const intro = timelineIntros[activeKind as keyof typeof timelineIntros] ?? timelineIntros.all;
@@ -225,7 +230,7 @@ function excerptText(value: string | null | undefined, max = 150) {
                             <a class="timeline-intro-link" href="/activity/">
                                 在地图上看看这些路线 →
                             </a>
-                            <a class="timeline-intro-link" href="/health/">
+                            <a class="timeline-intro-link" href="/timeline/health/">
                                 每天的心率、睡眠和步数 →
                             </a>
                         </>
@@ -253,6 +258,7 @@ function excerptText(value: string | null | undefined, max = 150) {
                         <a class:list={['filter-chip', { 'is-active': activeKind === 'neodb' }]} href={filterHref('neodb')} aria-current={activeKind === 'neodb' ? 'page' : undefined}>书影音 <span data-count="neodb" data-total={timelineTotals.neodb}>{timelineTotals.neodb}</span></a>
                     )}
                     <a class:list={['filter-chip', { 'is-active': activeKind === 'strava' }]} href={filterHref('strava')} aria-current={activeKind === 'strava' ? 'page' : undefined}>运动 <span data-count="strava" data-total={timelineTotals.strava}>{timelineTotals.strava}</span></a>
+                    <a class:list={['filter-chip', { 'is-active': activeKind === 'health' }]} href={filterHref('health')} aria-current={activeKind === 'health' ? 'page' : undefined}>健康 <span data-count="health" data-total={timelineTotals.health}>{timelineTotals.health}</span></a>
                     <a class:list={['filter-chip', { 'is-active': activeKind === 'reading' }]} href={filterHref('reading')} aria-current={activeKind === 'reading' ? 'page' : undefined}>阅读 <span data-count="reading" data-total={timelineTotals.reading}>{timelineTotals.reading}</span></a>
                     <a class:list={['filter-chip', { 'is-active': activeKind === 'media' }]} href={filterHref('media')} aria-current={activeKind === 'media' ? 'page' : undefined}>观影 <span data-count="media" data-total={timelineTotals.media}>{timelineTotals.media}</span></a>
                 </div>
@@ -292,6 +298,12 @@ function excerptText(value: string | null | undefined, max = 150) {
                             {/* 阅读用书+心形，和文章的 BookOpenText 区分开 */}
                             {entry.kind === 'reading' && <BookHeart />}
                             {entry.kind === 'media' && <Clapperboard />}
+                            {/* 健康：睡了就看月亮，只有步数就看脚印，否则心跳 */}
+                            {entry.kind === 'health' && (
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                    <use href={entry.data.sleepSecs !== null ? '#mi-sleep' : entry.data.steps !== null ? '#mi-steps' : '#mi-heartrate'} />
+                                </svg>
+                            )}
                         </span>
                     </div>
 
@@ -336,6 +348,12 @@ function excerptText(value: string | null | undefined, max = 150) {
                             {entry.kind === 'reading' && entry.data.books.length > 10 && (
                                 <p class="reading-more">还有 {entry.data.books.length - 10} 本</p>
                             )}
+                            {/* 和运动卡一样的网格：单条只占左列 330，不拉成满宽 */}
+                            {entry.kind === 'health' && (
+                                <div class="strava-cards">
+                                    <HealthCard day={entry.data} rating={healthRatings[entry.data.id]} />
+                                </div>
+                            )}
                             {entry.kind === 'media' && mediaCards && (
                                 <div class="neodb-cards reading-cards emby-cards">
                                     {mediaCards.map((card) =>
@@ -367,6 +385,11 @@ function excerptText(value: string | null | undefined, max = 150) {
                                     title={`${entry.data.date} 当天累计阅读，数据只有日期没有具体时刻`}
                                 >
                                     {entry.data.date} 全天
+                                </time>
+                            ) : entry.kind === 'health' ? (
+                                /* 健康是整天汇总（睡眠、步数没有具体时刻），同样不伪造 00:00 */
+                                <time class="card-time" datetime={entry.data.id} title={`${entry.data.id} 当天的健康汇总（intervals.icu wellness）`}>
+                                    {entry.data.id} 全天
                                 </time>
                             ) : (
                                 <time class="card-time" datetime={new Date(entry.time).toISOString()} title={fullDate(entry.time)}>

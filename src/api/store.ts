@@ -4,6 +4,7 @@ import type { Settings } from './ghost';
 import type { Activity } from '../lib/activity-types';
 import type { ReadingData, ReadingDay } from '../lib/reading';
 import type { EmbyEntry } from '../lib/emby';
+import { buildHealthRatings, hasDailyHealth, healthDayTime } from '../lib/health';
 import type { HealthDay } from '../lib/health';
 import { filterPublishableMemos, parseMemoVisibilities } from '../lib/privacy';
 import { buildTimeline, readingDayTime } from '../lib/timeline';
@@ -52,10 +53,6 @@ export const flux = fluxJson as unknown as FluxEntry[];
 export const fluxLost = fluxLostJson as unknown as FluxLostFeed[];
 export const stravaActivities = activitiesJson as unknown as Activity[];
 
-// 健康页：intervals.icu 每日 wellness（scripts/lib/sources/health.mjs 生成，按日期升序）。
-// 只读本地 JSON；页面自己筛「有身体数据」的日子。
-export const healthDays = healthJson as unknown as HealthDay[];
-
 // 隐私边界（M1）：来源侧（scripts/sync-data.mjs）落地前已过滤，这里再滤一次做双保险。
 // 即使有人手工把非公开条目塞回 memos.json，时间线 / 搜索 / RSS / /now 也拿不到。
 // 放开范围只能通过 MEMOS_PUBLISH_VISIBILITIES 显式配置，默认仅 PUBLIC。
@@ -93,8 +90,10 @@ export type TimelineEntry =
     | { kind: 'strava'; time: number; data: Activity }
     // 阅读：一本书一天一条，data 是当天的书目明细（见 src/lib/reading.ts 的白名单输出）
     | { kind: 'reading'; time: number; data: ReadingDay }
-    // 影视：Emby 观看记录（一部电影 / 一集剧），与阅读合并成「阅读与影视」。
-    | { kind: 'media'; time: number; data: EmbyEntry };
+    // 影视：Emby 观看记录（一部电影 / 一集剧），时间线栏目是「观影」
+    | { kind: 'media'; time: number; data: EmbyEntry }
+    // 健康：intervals.icu 一天一条 wellness，只有日期没有时刻（与阅读一样按当天 00:00 入时间线）
+    | { kind: 'health'; time: number; data: HealthDay };
 
 // neodb.visibility: 0=public 1=unlisted 2=private；只展示明确标为公开（0）的标记。
 // 与 Memos 同一原则：缺字段/非法值一律当非公开，不兜底成 public（兜底公开等于默认泄露）。
@@ -110,6 +109,10 @@ export function isPublishableNeodbMark(mark: { visibility?: unknown } | null | u
 
 const neodbMarks = (neodbJson as unknown as NeoDBResponse).data.filter((m) => isPublishableNeodbMark(m));
 
+// 每日健康评级（0–100 → 5 级）：构建期算一次，卡片按日期取用。
+// 基线是「当天之前 28 天的中位数」，所以必须在整天序列上算，不能只看一天。
+export const healthRatings = buildHealthRatings(healthJson as unknown as HealthDay[]);
+
 export const timeline: TimelineEntry[] = buildTimeline([
     ...postsAll.map((p) => ({ kind: 'post' as const, time: new Date(p.published_at ?? p.created_at).getTime(), data: p })),
     ...memosAll.map((m) => ({ kind: 'memo' as const, time: m.createdTs * 1000, data: m })),
@@ -124,7 +127,11 @@ export const timeline: TimelineEntry[] = buildTimeline([
     // 影视：同步脚本只写入有观看时间的条目；按最后观看时间入时间线。
     ...embyEntries
         .filter((entry) => typeof entry.lastPlayedAt === 'number')
-        .map((entry) => ({ kind: 'media' as const, time: entry.lastPlayedAt as number, data: entry }))
+        .map((entry) => ({ kind: 'media' as const, time: entry.lastPlayedAt as number, data: entry })),
+    // 健康：只收有身体数据（静息心率 / 睡眠 / 步数 / 体重）的日子，按北京时间当天 00:00 入时间线
+    ...(healthJson as unknown as HealthDay[])
+        .filter(hasDailyHealth)
+        .map((day) => ({ kind: 'health' as const, time: healthDayTime(day.id), data: day }))
 ]);
 
 /**
