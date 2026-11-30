@@ -26,8 +26,9 @@ const thumbUrl = (raw: string): string => {
     const [base, query = ''] = raw.split('?');
     const ext = (base.match(/\.([a-z0-9]+)$/i)?.[1] ?? '').toLowerCase();
     if (!['jpg', 'jpeg', 'jfif', 'png', 'webp'].includes(ext)) return raw;
-    // .jfif / .jpeg 的缩略图只认 .jpg（实测 .jfif 后缀 404）
-    const suffixExt = ext === 'jpeg' || ext === 'jfif' ? 'jpg' : ext;
+    // 缩略图后缀只认两种：源图是 png → .png，其余（jpg/jpeg/jfif/webp）一律 .jpg。
+    // 实测 webp 源图加 .webp 后缀是 404，加 .jpg 才出图（24 KB 原图 → 20 KB / 200×300）。
+    const suffixExt = ext === 'png' ? 'png' : 'jpg';
     return `${base}.200x200_q85_autocrop_crop-scale.${suffixExt}${query ? `?${query}` : ''}`;
 };
 const coverSrc = mark.item.cover_image_url ? thumbUrl(String(mark.item.cover_image_url)) : '';

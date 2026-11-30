@@ -46,7 +46,7 @@ const mediaSrc = src
  * 响应 cache-control 一年，同一 URL 只做一次转换。
  * ------------------------------------------------------------------ */
 const R2_BASE = 'https://s3.996288.xyz/';
-const R2_WIDTHS = [240, 480, 960, 1280];
+const R2_WIDTHS = [240, 480, 960, 1280, 1920];
 const isR2 = mediaSrc.startsWith(R2_BASE) && !mediaSrc.includes('?');
 // 两种写法二选一：
 //   path  —— Cloudflare 原生路径，零配置（现在用的）：/cdn-cgi/image/width=640%2Cquality=80%2Cformat=auto/<路径>
@@ -96,11 +96,13 @@ const size = getSize(mediaSrc);
 
 // R2 原图按 240w 起跳，src 给一张中等尺寸，浏览器再按 srcset 自己挑
 const r2Src = isR2 ? r2Variant(mediaSrc, 640) : mediaSrc;
-const r2Srcset = isR2 ? generateImageSrcset(mediaSrc) : undefined;
-const srcset = isR2 ? r2Srcset : generateImageSrcset(mediaSrc);
+const srcset = generateImageSrcset(mediaSrc);
 const finalSrc = isR2 ? r2Src : encodeURI(mediaSrc);
-// 放大（medium-zoom）时拉 1280w，不在首屏拉
-const zoomSrc = isR2 ? r2Variant(mediaSrc, 1280) : undefined;
+/* 不要再写 data-zoom-src：medium-zoom 的 HD 是这个元素的 cloneNode，
+ * 带着 srcset/sizes 时 Chrome 会把它的 naturalWidth 按密度折算
+ * （240w 被选中 → 1280w 只报 960），灯箱就按 960 排版，宽屏下显小。
+ * 走 medium-zoom 自己的 srcset 分支（它会 removeAttribute('sizes')）时，
+ * HD 按 100vw 选最大候选，naturalWidth 就是真实宽度。 */
 const resolvedSizes = sizes ?? (isR2 ? '(max-width: 700px) 100vw, 700px' : undefined);
 ---
 
@@ -115,7 +117,6 @@ const resolvedSizes = sizes ?? (isR2 ? '(max-width: 700px) 100vw, 700px' : undef
             {...attrs}
             srcset={srcset}
             sizes={resolvedSizes}
-            data-zoom-src={zoomSrc}
             width={size.width}
             height={size.height}
         />
@@ -127,7 +128,6 @@ const resolvedSizes = sizes ?? (isR2 ? '(max-width: 700px) 100vw, 700px' : undef
             src={finalSrc}
             srcset={srcset}
             sizes={resolvedSizes}
-            data-zoom-src={zoomSrc}
             alt={alt ?? ''}
             {...attrs}
         />
