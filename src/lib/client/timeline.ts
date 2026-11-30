@@ -172,9 +172,14 @@ import initZoom from './zoom';
             : null;
 
         const setupReveal = (root = document, animate = true) => {
+            // 首屏里已经看得见的行不加动画：reveal-ready 会先把它设成 opacity .45 + translateY，
+            // 等 IntersectionObserver 回调再补 520ms 过渡，LCP 就是被这 0.5–1s 拖到 6 秒的。
+            // 只给首屏以下的行动画，观感一样（那些行本来就在视线外）。
+            const viewportBottom = window.innerHeight;
             root.querySelectorAll('.ledger-row:not([data-reveal-ready]), .timeline-month-row:not([data-reveal-ready])').forEach((row) => {
                 row.dataset.revealReady = 'true';
-                if (!animate || !revealObserver) {
+                const inFirstScreen = animate && row.getBoundingClientRect().top < viewportBottom;
+                if (!animate || !revealObserver || inFirstScreen) {
                     row.classList.add('is-visible');
                     return;
                 }
@@ -209,21 +214,28 @@ import initZoom from './zoom';
             return pageCache.get(url);
         };
 
-        const prefetchSeen = new Set();
-        const prefetchChain = (url, depth) => {
-            if (!url || depth <= 0 || prefetchSeen.has(url)) return;
-            prefetchSeen.add(url);
-            void fetchPage(url).then((html) => {
-                if (!html || depth <= 1) return;
-                const doc = new DOMParser().parseFromString(html, 'text/html');
-                const nextList = doc.querySelector('[data-timeline-list]');
-                const nextUrl = nextList?.getAttribute('data-next');
-                if (nextUrl) prefetchChain(nextUrl, depth - 1);
-            });
+        // 预取只做一页，而且延到空闲：以前首屏就顺着 data-next 连取 3 页（约 66 KB）
+        // 并且每页都 DOMParser 整篇 HTML，只为读下一个地址——那是移动端 List.js 八百多毫秒的主因。
+        // 现在改成"滚过之后/空闲时才预取下一页"，取到的 HTML 直接进 pageCache 复用，不解析。
+        const prefetched = new Set();
+        const prefetchNext = () => {
+            const url = list.dataset.next;
+            if (!url || prefetched.has(url)) return;
+            prefetched.add(url);
+            void fetchPage(url).catch(() => undefined);
         };
 
-        const prefetchNext = () => {
-            prefetchChain(list.dataset.next, 3);
+        let prefetchScheduled = false;
+        const schedulePrefetch = () => {
+            if (prefetchScheduled) return;
+            prefetchScheduled = true;
+            const run = () => {
+                if (!list.isConnected) return;
+                prefetchNext();
+            };
+            const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+            if (typeof idle === 'function') idle(run, { timeout: 4000 });
+            else window.setTimeout(run, 3000);
         };
 
         const loadNext = async () => {
@@ -291,7 +303,9 @@ import initZoom from './zoom';
 
         setupNewRows();
         refreshLoadStatus();
-        prefetchNext();
+        // 用户先滚一下（说明真的在看）或者空闲 4 秒后，再预取下一页
+        window.addEventListener('scroll', schedulePrefetch, { passive: true, once: true });
+        schedulePrefetch();
 
         let scrollTicking = false;
         const onWindowScroll = () => {
@@ -334,7 +348,7 @@ import initZoom from './zoom';
         if ('IntersectionObserver' in window) {
             loadObserver = new IntersectionObserver((entries) => {
                 if (entries.some((entry) => entry.isIntersecting)) void requestNext();
-            }, { rootMargin: '2800px 0px' });
+            }, { rootMargin: '1200px 0px' });
             loadObserver.observe(sentinel);
         }
 

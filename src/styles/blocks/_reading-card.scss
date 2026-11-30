@@ -132,7 +132,7 @@
 }
 
 /* 阅读进度条：卡片最底一行，横跨内容区整宽。
-   轨道只有 4px（.rd-progress 本体就是轨道，容器高度就是 4px）；
+   轨道就是那条 1px 细线（.rd-progress 本体同时是轨道和底槽，容器高度 1px）；
    轨道上下各留同一个 --rd-bar-space（8.8px），气泡挂到轨道下方，不再向上占位。
    颜色按进度分三档，只把档名挂在 [data-tier] 上，真实颜色复用系统 --hint-color-* 变量
    （阈值见 src/lib/reading.ts 的 PROGRESS_TIERS）。 */
@@ -144,7 +144,7 @@
     position: absolute;
     inset-inline: 0;
     inset-block-end: 0;
-    block-size: 4px;
+    block-size: 1px;
     margin: 0;
     border-radius: 0;
     background: var(--gray-200);
@@ -165,11 +165,11 @@
     --rd-bar: var(--hint-color-info);
 }
 
-/* 填充：纯色 1px 细线，贴在 4px 轨道最下沿（不是居中）；和气泡底色同一个变量 */
+/* 填充：纯色 1px 细线，和 1px 轨道重合（同一行、贴卡片最下沿）；和气泡底色同一个变量 */
 .reading-card .rd-progress-fill {
     display: block;
     block-size: 1px;
-    margin-block: 3px 0;
+    margin-block: 0;
     border-radius: 999px;
     background: var(--rd-bar);
 }
