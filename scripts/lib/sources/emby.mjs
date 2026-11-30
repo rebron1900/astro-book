@@ -129,7 +129,7 @@ export async function collect(ctx) {
             return;
         }
         try {
-            const result = await ctx.fetchBinary(`${base}/Items/${encodeURIComponent(coverKey)}/Images/Primary?maxWidth=780&quality=90`, { headers: { 'X-Emby-Token': key } }, 20000);
+            const result = await ctx.fetchBinary(`${base}/Items/${encodeURIComponent(coverKey)}/Images/Primary?maxWidth=320&quality=80`, { headers: { 'X-Emby-Token': key } }, 20000);
             if (!result.ok) {
                 coverOk.set(coverKey, false);
                 return;

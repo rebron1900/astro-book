@@ -6,6 +6,8 @@ export interface Props {
     alt?: string;
     class?: string;
     classNames?: string;
+    /** 让浏览器按实际显示宽度挑 srcset；不传按正文插图宽度算 */
+    sizes?: string;
 }
 const encode = (s: string) => encodeURI(s);
 type Size = { width: number; height: number };
@@ -30,12 +32,33 @@ function getSize(raw: string | undefined): Size | undefined {
     return undefined;
 }
 
-const { src, alt, class: className, classNames, ...attrs } = Astro.props;
+const { src, alt, class: className, classNames, sizes, ...attrs } = Astro.props;
 const resolvedClass = className ?? classNames;
 // Memos 旧域名会 302 到对象存储；直接使用最终 CDN 地址，避免图片在部分网络下长时间卡住。
 const mediaSrc = src
     .replace(/^https:\/\/social\.1900\.live\/fileserver\//, 'https://s3.996288.xyz/')
     .replace(/!\d+w$/, '');
+
+/* ------------------------------------------------------------------
+ * R2（s3.996288.xyz）走 Cloudflare Image Transformations，不落本地、也不用第三方的
+ * 处理后缀：`/cdn-cgi/image/width=640,quality=80,format=auto/<对象路径>`。
+ * 实测同一张 1 MB 原图 → 240w 4.8 KB / 640w 33 KB / 1280w 132 KB（浏览器下自动 AVIF），
+ * 响应 cache-control 一年，同一 URL 只做一次转换。
+ * ------------------------------------------------------------------ */
+const R2_BASE = 'https://s3.996288.xyz/';
+const R2_WIDTHS = [240, 480, 960, 1280];
+const isR2 = mediaSrc.startsWith(R2_BASE) && !mediaSrc.includes('?');
+// 两种写法二选一：
+//   path  —— Cloudflare 原生路径，零配置（现在用的）：/cdn-cgi/image/width=640%2Cquality=80%2Cformat=auto/<路径>
+//   suffix—— 和 cdn.1900.live 一模一样的 /<路径>!640w；前提是在 996288.xyz 上有一条 Transform Rule
+//            把 !<n>w 改写成上面的 path 形式。那条规则要 Zone → Transform Rules: Edit 权限。
+// 注意 path 形式里参数必须编码成 %2C：srcset 用逗号分隔候选，裸逗号会把一条 URL 拆成几条，
+// 浏览器会挑到“quality=80”这种半截地址（实测 naturalWidth 变 180、图也糊）。
+const R2_URL_STYLE: 'path' | 'suffix' = 'path';
+const r2Variant = (url: string, width: number) =>
+    R2_URL_STYLE === 'suffix'
+        ? `${url}!${width}w`
+        : `${R2_BASE}cdn-cgi/image/width=${width}%2Cquality=80%2Cformat=auto/${url.slice(R2_BASE.length)}`;
 
 const cdnUrl = import.meta.env.CDN_URL ?? '';
 const generateImageSrcset = (image: string) => {
@@ -55,6 +78,10 @@ const generateImageSrcset = (image: string) => {
             const updatedUrl = image.replace(/(w=)[^\&]+/, '$1' + width);
             imageSrcset.push(`${updatedUrl} ${width}w`);
         });
+    } else if (isR2) {
+        R2_WIDTHS.forEach((width) => {
+            imageSrcset.push(`${r2Variant(image, width)} ${width}w`);
+        });
     } else {
         imageSrcset.push(image);
     }
@@ -65,22 +92,43 @@ const generateImageSrcset = (image: string) => {
 // 只处理 cdn.1900.live 的图片
 const isCdn = mediaSrc && (mediaSrc.startsWith('https://cdn.1900.live/') || mediaSrc.match('unsplash.com')) ? true : false;
 const size = getSize(mediaSrc);
+
+// R2 原图按 240w 起跳，src 给一张中等尺寸，浏览器再按 srcset 自己挑
+const r2Src = isR2 ? r2Variant(mediaSrc, 640) : mediaSrc;
+const r2Srcset = isR2 ? generateImageSrcset(mediaSrc) : undefined;
+const srcset = isR2 ? r2Srcset : generateImageSrcset(mediaSrc);
+const finalSrc = isR2 ? r2Src : encodeURI(mediaSrc);
+// 放大（medium-zoom）时拉 1280w，不在首屏拉
+const zoomSrc = isR2 ? r2Variant(mediaSrc, 1280) : undefined;
+const resolvedSizes = sizes ?? (isR2 ? '(max-width: 700px) 100vw, 700px' : undefined);
 ---
 
 {
-    isCdn && size ? (
+    (isCdn && size) || (isR2 && size) ? (
         <img
             loading="lazy"
             decoding="async"
             class={resolvedClass ?? ''}
-            src={encodeURI(mediaSrc)}
+            src={finalSrc}
             alt={alt ?? ''}
             {...attrs}
-            srcset={generateImageSrcset(mediaSrc)}
+            srcset={srcset}
+            sizes={resolvedSizes}
+            data-zoom-src={zoomSrc}
             width={size.width}
             height={size.height}
         />
     ) : (
-        <img loading="lazy" decoding="async" class={resolvedClass ?? ''} src={encodeURI(mediaSrc)} srcset={generateImageSrcset(mediaSrc)} alt={alt ?? ''} />
+        <img
+            loading="lazy"
+            decoding="async"
+            class={resolvedClass ?? ''}
+            src={finalSrc}
+            srcset={srcset}
+            sizes={resolvedSizes}
+            data-zoom-src={zoomSrc}
+            alt={alt ?? ''}
+            {...attrs}
+        />
     )
 }

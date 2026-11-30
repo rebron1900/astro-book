@@ -35,7 +35,7 @@ const ratingText =
 <div class="reading-card-shell" data-tier={tier} style={watch.state !== 'watched' ? `--p: ${watch.barPercent}%` : undefined}>
 <div class="reading-card neodb-card emby-card" data-emby-state={watch.state}>
     <div class="cover">
-        {coverUrl ? <img src={coverUrl} alt={`${entry.title}封面`} loading="lazy" decoding="async" /> : <span aria-hidden="true">{entry.title.slice(0, 1)}</span>}
+        {coverUrl ? <img src={coverUrl} alt={`${entry.title}封面`} loading="lazy" decoding="async" width="320" height="480" /> : <span aria-hidden="true">{entry.title.slice(0, 1)}</span>}
     </div>
     <div class="media-info">
         <div class="reading-head">

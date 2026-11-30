@@ -59,7 +59,7 @@ const stateLabel = `${latest.title}，${entries.length} 集，最后一条 ${lat
     aria-label={stateLabel}
 >
     <div class="cover">
-        {coverUrl ? <img src={coverUrl} alt={`${latest.title}封面`} loading="lazy" decoding="async" /> : <span aria-hidden="true">{latest.title.slice(0, 1)}</span>}
+        {coverUrl ? <img src={coverUrl} alt={`${latest.title}封面`} loading="lazy" decoding="async" width="320" height="480" /> : <span aria-hidden="true">{latest.title.slice(0, 1)}</span>}
     </div>
     <div class="media-info">
         <div class="reading-head">

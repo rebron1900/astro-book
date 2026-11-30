@@ -14,12 +14,37 @@ const hasRating = rating > 0;
 const comment = typeof mark.comment_text === 'string' ? mark.comment_text.trim() : '';
 const brief = typeof mark.item.brief === 'string' ? mark.item.brief.trim() : '';
 const href = `/golink?target=${btoa(encodeURIComponent(mark.item.id ?? `https://neodb.social${mark.item.url}`))}`;
+
+/**
+ * NeoDB 官方缩略图：把 `.<窗>x<高>_q85_autocrop_crop-scale.<原扩展名>` **追加**在完整 URL 末尾。
+ * 实测 2000×3000 / 2.38 MB → 200×300 / 15.5 KB（7 天 immutable），只有 200x200 这一档存在；
+ * PNG 条目必须用 `.png` 结尾（用 .jpg 会 404）。卡片封面 3.8rem 宽、2:3，正好 2–3 倍。
+ */
+const THUMB_RE = /_autocrop_crop-scale\.[a-z]+$/i;
+const thumbUrl = (raw: string): string => {
+    if (!raw || THUMB_RE.test(raw)) return raw;
+    const [base, query = ''] = raw.split('?');
+    const ext = (base.match(/\.([a-z0-9]+)$/i)?.[1] ?? '').toLowerCase();
+    if (!['jpg', 'jpeg', 'jfif', 'png', 'webp'].includes(ext)) return raw;
+    // .jfif / .jpeg 的缩略图只认 .jpg（实测 .jfif 后缀 404）
+    const suffixExt = ext === 'jpeg' || ext === 'jfif' ? 'jpg' : ext;
+    return `${base}.200x200_q85_autocrop_crop-scale.${suffixExt}${query ? `?${query}` : ''}`;
+};
+const coverSrc = mark.item.cover_image_url ? thumbUrl(String(mark.item.cover_image_url)) : '';
 ---
 
 <div class="neodb-card">
     <div class="cover">
-        {mark.item.cover_image_url ? (
-            <img src={mark.item.cover_image_url} alt={`${title}封面`} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+        {coverSrc ? (
+            <img
+                src={coverSrc}
+                alt={`${title}封面`}
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+                width="200"
+                height="300"
+            />
         ) : (
             <span aria-hidden="true">{title.slice(0, 1)}</span>
         )}
