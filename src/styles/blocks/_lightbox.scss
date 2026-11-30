@@ -44,6 +44,8 @@ html.lb-open {
     border-radius: 0.4rem;
     opacity: 0;
     pointer-events: none;
+    /* 模糊会把图往盒子外洸出一圈光晕；裁在盒子里，只留内侧的柔和过渡 */
+    clip-path: inset(0 round 0.4rem);
     will-change: width, height, left, top, opacity;
     -webkit-user-select: none;
     user-select: none;
@@ -53,18 +55,31 @@ html.lb-open {
     display: none;
 }
 
-/* 等大图时转圈：圆环用页面底色，任何主题下都看得见 */
+/* 等大图时转圈：给一个半透明小黑圆做底，磨砂层亮的地方（白字、天空）也看得见 */
 .lb-spinner {
     position: absolute;
     inset: 0;
     z-index: 10002;
+    display: grid;
+    place-items: center;
     margin: auto;
-    inline-size: 1.6rem;
-    block-size: 1.6rem;
-    border: 2px solid color-mix(in srgb, var(--body-background) 26%, transparent);
-    border-top-color: color-mix(in srgb, var(--body-background) 92%, transparent);
+    inline-size: 2rem;
+    block-size: 2rem;
     border-radius: 50%;
+    background: rgb(0 0 0 / 0.38);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     pointer-events: none;
+}
+
+.lb-spinner::before {
+    content: '';
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 2px solid rgb(255 255 255 / 0.3);
+    border-top-color: rgb(255 255 255 / 0.95);
+    border-radius: 50%;
     animation: lb-spin 0.8s linear infinite;
 }
 

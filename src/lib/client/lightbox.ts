@@ -157,8 +157,9 @@ function setBox(box: { width: number; height: number; left: number; top: number 
         el.style.left = `${box.left}px`;
         el.style.top = `${box.top}px`;
     });
-    // 模糊量跟着尺寸走：小图轻一点（不然一点开就是一团糊），满屏时重一点，遮掉放大的像素感
-    p.thumb.style.filter = `blur(${Math.min(24, Math.max(3, box.width / 70)).toFixed(1)}px)`;
+    // 模糊量跟着尺寸走：小图轻一点（不然一点开就是一团糊），满屏时也控制在 8px 内，
+    // 再重就会糊成一片、并在图片四周渗出一圈光晕，看着像羽化过度
+    p.thumb.style.filter = `blur(${Math.min(8, Math.max(2, box.width / 150)).toFixed(1)}px)`;
 }
 
 function targetBoxOf(img: HTMLImageElement) {
@@ -204,11 +205,14 @@ function loadCurrent() {
     if (p.thumb.getAttribute('src') !== thumbSrc) p.thumb.src = thumbSrc;
     p.thumb.hidden = false;
     p.thumb.style.opacity = '1';
+    // 磨砂层上面转圈：大图还没到的这段时间给个明确的加载提示
+    p.spinner.hidden = false;
 
     const pre = new Image();
     pre.decoding = 'async';
     pre.onload = () => {
         if (token !== hdToken || !p) return;
+        p.spinner.hidden = true;
         p.img.src = hdSrc;
         p.img.style.opacity = '1';
         // 大图先淡入，磨砂层晚一点再退，中间不会露出空白
@@ -218,7 +222,9 @@ function loadCurrent() {
         }, 170);
     };
     pre.onerror = () => {
-        // 大图失败就停在磨砂版，至少还能看到内容
+        // 大图失败就停在磨砂版（至少还能看到内容），把转圈收掉
+        if (token !== hdToken || !p) return;
+        p.spinner.hidden = true;
     };
     pre.src = hdSrc;
 }
