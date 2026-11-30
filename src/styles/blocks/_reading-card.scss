@@ -165,11 +165,11 @@
     --rd-bar: var(--hint-color-info);
 }
 
-/* 填充：纯色 1px 细线，居中于 4px 轨道；和气泡底色同一个变量 */
+/* 填充：纯色 1px 细线，贴在 4px 轨道最下沿（不是居中）；和气泡底色同一个变量 */
 .reading-card .rd-progress-fill {
     display: block;
     block-size: 1px;
-    margin-block: 1.5px;
+    margin-block: 3px 0;
     border-radius: 999px;
     background: var(--rd-bar);
 }
@@ -186,13 +186,14 @@
 
 .reading-card-shell > .rd-progress-badge {
     position: absolute;
-    /* 挂在 shell 上（卡片外）：垂直居中压在 4px 进度条上，横向 = 填充末端 */
-    inset-block-end: 2px;
+    /* 挂在 shell 上（卡片外）：垂直居中压在 1px 填充线上（填充贴轨道下沿，线心在卡底上方 0.5px），
+       横向 = 填充末端 */
+    inset-block-end: 0.5px;
     inset-block-start: auto;
     inset-inline-start: var(--p, 0%);
     transform: translate(-50%, 50%);
     z-index: 2;
-    padding: 0.08rem 0.3rem;
+    padding: 0.06rem 0.26rem;
     border-radius: 0.25rem;
     background: var(--rd-bar);
     color: var(--rd-bar-ink);
@@ -200,9 +201,9 @@
     box-shadow:
         0 1px 3px rgb(0 0 0 / 0.18),
         0 2px 8px rgb(0 0 0 / 0.1);
-    font-size: 0.625rem;
-    font-weight: 650;
-    line-height: 1.2;
+    font-size: 0.5625rem;
+    font-weight: 700;
+    line-height: 1.25;
     white-space: nowrap;
     /* 卡片 hover 会向上抬 1px，气泡在卡片外面，要同步跟着抬，否则看着像掉队的 */
     transition: transform 160ms ease;
