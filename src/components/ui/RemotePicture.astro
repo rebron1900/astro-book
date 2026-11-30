@@ -54,9 +54,10 @@ const isR2 = mediaSrc.startsWith(R2_BASE) && !mediaSrc.includes('?');
 //            把 !<n>w 改写成上面的 path 形式。那条规则要 Zone → Transform Rules: Edit 权限。
 // 注意 path 形式里参数必须编码成 %2C：srcset 用逗号分隔候选，裸逗号会把一条 URL 拆成几条，
 // 浏览器会挑到“quality=80”这种半截地址（实测 naturalWidth 变 180、图也糊）。
-const R2_URL_STYLE: 'path' | 'suffix' = 'path';
+// 改成 true 即输出 …/xxx.jpeg!640w（前提：996288.xyz 上已有 !<n>w → cdn-cgi/image 的改写规则）
+const R2_USE_SUFFIX_SUGAR = false;
 const r2Variant = (url: string, width: number) =>
-    R2_URL_STYLE === 'suffix'
+    R2_USE_SUFFIX_SUGAR
         ? `${url}!${width}w`
         : `${R2_BASE}cdn-cgi/image/width=${width}%2Cquality=80%2Cformat=auto/${url.slice(R2_BASE.length)}`;
 
