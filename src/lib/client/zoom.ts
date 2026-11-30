@@ -1,4 +1,4 @@
-import { openLightbox } from './lightbox';
+import { openLightbox, resetLightbox } from './lightbox';
 
 /**
  * 把正文/随记/相册里的图片接上站内灯箱（src/lib/client/lightbox.ts）。
@@ -14,6 +14,9 @@ const SELECTOR = [
 ].join(', ');
 
 export default function initZoom() {
+    // 换页后先清掉上一页的灯箱节点与锁滚动状态（否则点图会没反应）
+    resetLightbox();
+
     const images = document.querySelectorAll<HTMLImageElement>(`${SELECTOR}:not([data-zoom-initialized])`);
     if (!images.length) return;
 

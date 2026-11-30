@@ -45,6 +45,9 @@ const ARROW_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const ARROW_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>';
 
 function build(): Parts {
+    // 换页时 Astro 会整体替换 body，旧节点可能还留在内存里；先清掉任何游离的 .lb
+    document.querySelectorAll('.lb').forEach((node) => node.remove());
+
     const root = document.createElement('div');
     root.className = 'lb';
     root.hidden = true;
@@ -212,7 +215,27 @@ function step(delta: number) {
     }, 110);
 }
 
+/**
+ * 重置：换页（ClientRouter）时调用。上一页的 .lb 节点会被 body 替换掉，
+ * 但模块里的 parts 还指着它，不重置的话下一次点击只会改到游离节点上，
+ * 同时 html 上的 lb-open（锁滚动）也留了下来——表现就是"点图片卡住、刷新才好"。
+ */
+export function resetLightbox() {
+    window.clearTimeout(closeTimer);
+    hdToken++;
+    document.querySelectorAll('.lb').forEach((node) => node.remove());
+    parts = null;
+    items = [];
+    index = 0;
+    isOpen = false;
+    window.removeEventListener('keydown', onKeydown);
+    document.documentElement.classList.remove('lb-open');
+    lastFocus = null;
+}
+
 export function openLightbox(source: HTMLImageElement, options: LightboxOptions = {}) {
+    // 节点被换页带走时（isConnected=false）视为没有实例
+    if (parts && !parts.root.isConnected) resetLightbox();
     const opts = { ...DEFAULTS, ...options };
     const container = source.closest(opts.groupSelector);
     items = container ? Array.from(container.querySelectorAll<HTMLImageElement>('img')) : [source];
