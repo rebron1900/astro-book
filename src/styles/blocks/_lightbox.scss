@@ -1,0 +1,157 @@
+/* 图片灯箱（src/lib/client/lightbox.ts）——层级与观感
+   遮罩 10000、图片 10001、按钮与计数 10002；和原来的 medium-zoom 保持一致，
+   测试 tests/lib/zoom.test.ts 守着"图片必须在遮罩之上"这一条。 */
+
+html.lb-open {
+    overflow: hidden;
+}
+
+.lb {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+}
+
+.lb-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 0.82);
+    opacity: 0;
+    animation: lb-fade-in 180ms ease forwards;
+}
+
+.lb-img {
+    position: absolute;
+    z-index: 10001;
+    display: block;
+    object-fit: contain;
+    border-radius: 0.4rem;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+    opacity: 0;
+    will-change: width, height, left, top;
+    cursor: zoom-out;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* 等大图时转圈：圆环用页面底色，任何主题下都看得见 */
+.lb-spinner {
+    position: absolute;
+    inset: 0;
+    z-index: 10002;
+    margin: auto;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    border: 2px solid color-mix(in srgb, var(--body-background) 26%, transparent);
+    border-top-color: color-mix(in srgb, var(--body-background) 92%, transparent);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: lb-spin 0.8s linear infinite;
+}
+
+.lb-spinner[hidden] {
+    display: none;
+}
+
+/* 上一张 / 下一张：和站内 .memo-photo-nav 同一套磨砂圆钮 */
+.lb-nav {
+    position: absolute;
+    inset-block-start: 50%;
+    z-index: 10002;
+    display: grid;
+    place-items: center;
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--body-background) 74%, transparent);
+    box-shadow:
+        0 2px 14px rgb(0 0 0 / 0.3),
+        inset 0 0 0 1px color-mix(in srgb, var(--gray-500) 30%, transparent);
+    color: var(--gray-700);
+    cursor: pointer;
+    transform: translateY(-50%);
+    backdrop-filter: blur(10px) saturate(1.28);
+    -webkit-backdrop-filter: blur(10px) saturate(1.28);
+    transition:
+        background 140ms ease,
+        color 140ms ease,
+        transform 140ms ease;
+}
+
+.lb-nav:hover {
+    background: color-mix(in srgb, var(--body-background) 92%, transparent);
+    color: var(--body-font-color);
+    transform: translateY(-50%) scale(1.06);
+}
+
+.lb-nav:active {
+    transform: translateY(-50%) scale(0.96);
+}
+
+.lb-nav:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+.lb-nav svg {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+}
+
+.lb-nav.is-prev {
+    inset-inline-start: 1.2rem;
+}
+
+.lb-nav.is-next {
+    inset-inline-end: 1.2rem;
+}
+
+.lb-nav[hidden] {
+    display: none;
+}
+
+/* 计数：只在多张时出现 */
+.lb-count {
+    position: absolute;
+    inset-block-end: 1.1rem;
+    inset-inline: 0;
+    z-index: 10002;
+    text-align: center;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, var(--body-background) 78%, transparent);
+}
+
+.lb-count[hidden] {
+    display: none;
+}
+
+@media (max-width: 34rem) {
+    .lb-nav {
+        inline-size: 2rem;
+        block-size: 2rem;
+    }
+
+    .lb-nav.is-prev {
+        inset-inline-start: 0.5rem;
+    }
+
+    .lb-nav.is-next {
+        inset-inline-end: 0.5rem;
+    }
+}
+
+@keyframes lb-fade-in {
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes lb-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

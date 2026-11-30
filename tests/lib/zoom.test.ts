@@ -18,8 +18,8 @@ function getLastNumericDeclaration(css: string, selector: string, property: stri
 describe('图片缩放全局样式', () => {
     it('放大图片的层级高于遮罩', () => {
         const css = compile('src/styles/book.scss', { style: 'expanded', quietDeps: true }).css;
-        const overlayZIndex = getLastNumericDeclaration(css, '.medium-zoom-overlay', 'z-index');
-        const imageZIndex = getLastNumericDeclaration(css, '.medium-zoom-image--opened', 'z-index');
+        const overlayZIndex = getLastNumericDeclaration(css, '.lb', 'z-index');
+        const imageZIndex = getLastNumericDeclaration(css, '.lb-img', 'z-index');
 
         expect(overlayZIndex).not.toBeNull();
         expect(imageZIndex).not.toBeNull();

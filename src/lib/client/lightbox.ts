@@ -1,0 +1,288 @@
+/**
+ * 站内图片灯箱（替代原 medium-zoom 运行时）。
+ *
+ * 为什么不直接用 medium-zoom：
+ * 1. 它的 data-zoom-src 分支要等大图下载完才 _animate()，网慢时点下去几秒没有任何反馈；
+ * 2. 没有同组图片的上一张/下一张。
+ * 这两件事都得改库内部逻辑，所以直接写成站内模块，外观沿用 medium-zoom 的观感：
+ * 从缩略图原位放大到视口内最大尺寸，关闭时缩回原位。
+ *
+ * 行为：
+ * - 点击立刻用已解码的缩略图开始放大（0 延迟），大图在后台加载，期间显示圆环加载态，
+ *   到达后淡入替换；
+ * - 同组图片（同一个 .memo-photo-stack / .memo-content / .markdown / .kg-gallery）可左右切换，
+ *   按钮是本主题的磨砂圆钮，也支持 ← → 和 Esc；
+ * - 打开时锁页面滚动，关闭后把焦点还给被点的缩略图。
+ */
+export type LightboxOptions = {
+    /** 同一组图片的容器选择器；命中最近的那个祖先即为一组 */
+    groupSelector?: string;
+};
+
+const DEFAULTS: Required<LightboxOptions> = {
+    groupSelector: '.memo-photo-stack, .memo-content, .markdown, .kg-gallery, .memo-media'
+};
+
+type Parts = {
+    root: HTMLDivElement;
+    overlay: HTMLDivElement;
+    img: HTMLImageElement;
+    spinner: HTMLDivElement;
+    prev: HTMLButtonElement;
+    next: HTMLButtonElement;
+    count: HTMLDivElement;
+};
+
+let parts: Parts | null = null;
+let items: HTMLImageElement[] = [];
+let index = 0;
+let closeTimer = 0;
+let isOpen = false;
+let lastFocus: HTMLElement | null = null;
+let hdToken = 0;
+
+const ARROW_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>';
+const ARROW_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>';
+
+function build(): Parts {
+    const root = document.createElement('div');
+    root.className = 'lb';
+    root.hidden = true;
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-label', '图片查看');
+
+    const overlay = document.createElement('div');
+    overlay.className = 'lb-overlay';
+
+    const img = document.createElement('img');
+    img.className = 'lb-img';
+    img.decoding = 'async';
+    img.draggable = false;
+
+    const spinner = document.createElement('div');
+    spinner.className = 'lb-spinner';
+    spinner.setAttribute('aria-hidden', 'true');
+
+    const prev = document.createElement('button');
+    prev.type = 'button';
+    prev.className = 'lb-nav is-prev';
+    prev.setAttribute('aria-label', '上一张');
+    prev.innerHTML = ARROW_PREV;
+
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'lb-nav is-next';
+    next.setAttribute('aria-label', '下一张');
+    next.innerHTML = ARROW_NEXT;
+
+    const count = document.createElement('div');
+    count.className = 'lb-count';
+
+    root.append(overlay, img, spinner, prev, next, count);
+    document.body.appendChild(root);
+
+    prev.addEventListener('click', (e) => {
+        e.stopPropagation();
+        step(-1);
+    });
+    next.addEventListener('click', (e) => {
+        e.stopPropagation();
+        step(1);
+    });
+    // 点遮罩关闭；点图片本身不关（避免误触）
+    overlay.addEventListener('click', () => close());
+
+    return { root, overlay, img, spinner, prev, next, count };
+}
+
+/**
+ * 目标尺寸：宽度上限 = 大图自身的宽度（避免把 100px 小图拉成满屏糊），
+ * 同时不超过视口 92%×90%。长宽比沿用元素自身的 natural 比例（srcset 下会被密度折算，
+ * 但比值不变）。大图宽度优先从 URL 里读（我们的 cdn-cgi/image 地址带 width=N，
+ * NeoDB 缩略图是 200x200），读不到才退回 naturalWidth。
+ */
+function fit(aspect: number, widthLimit: number) {
+    const vw = window.innerWidth * 0.92;
+    const vh = window.innerHeight * 0.9;
+    const width = Math.min(widthLimit, vw, vh * aspect);
+    const height = width / aspect;
+    return { width, height, left: (window.innerWidth - width) / 2, top: (window.innerHeight - height) / 2 };
+}
+
+function widthHint(url: string): number {
+    const byParam = url.match(/width=(\d+)/);
+    if (byParam) return Number(byParam[1]);
+    const bySize = url.match(/(\d+)x(\d+)_q\d+/);
+    if (bySize) return Number(bySize[1]);
+    return 0;
+}
+
+function setBox(box: { width: number; height: number; left: number; top: number }, animate: boolean) {
+    if (!parts) return;
+    const el = parts.img;
+    el.style.transition = animate ? 'width 260ms cubic-bezier(.22,.61,.36,1), height 260ms cubic-bezier(.22,.61,.36,1), left 260ms cubic-bezier(.22,.61,.36,1), top 260ms cubic-bezier(.22,.61,.36,1), opacity 180ms ease' : 'none';
+    el.style.width = `${box.width}px`;
+    el.style.height = `${box.height}px`;
+    el.style.left = `${box.left}px`;
+    el.style.top = `${box.top}px`;
+}
+
+function targetBoxOf(img: HTMLImageElement) {
+    const nw = img.naturalWidth || img.width || 1;
+    const nh = img.naturalHeight || nw / 1.5;
+    const aspect = nw / nh;
+    const limit = widthHint(bestCandidate(img)) || nw;
+    return fit(aspect, limit);
+}
+
+function syncNav() {
+    if (!parts) return;
+    const many = items.length > 1;
+    parts.prev.hidden = !many;
+    parts.next.hidden = !many;
+    parts.count.hidden = !many;
+    parts.count.textContent = many ? `${index + 1} / ${items.length}` : '';
+}
+
+/** 加载当前项的大图：先用缩略图顶上，大图到了再换，期间显示加载环 */
+function loadCurrent() {
+    if (!parts) return;
+    const source = items[index];
+    const el = parts.img;
+    const thumbSrc = source.currentSrc || source.src;
+    const hdSrc = (source as HTMLImageElement & { srcset?: string }).srcset ? bestCandidate(source) : thumbSrc;
+    const token = ++hdToken;
+
+    el.src = thumbSrc;
+    parts.spinner.hidden = false;
+
+    if (!hdSrc || hdSrc === thumbSrc) {
+        parts.spinner.hidden = true;
+        return;
+    }
+
+    const pre = new Image();
+    pre.decoding = 'async';
+    pre.onload = () => {
+        if (token !== hdToken || !parts) return;
+        el.src = hdSrc;
+        parts.spinner.hidden = true;
+    };
+    pre.onerror = () => {
+        if (token !== hdToken || !parts) return;
+        parts.spinner.hidden = true;
+    };
+    pre.src = hdSrc;
+}
+
+/** srcset 里挑一个按视口宽度最大但不夸张的候选（medium-zoom 的做法：100vw） */
+function bestCandidate(img: HTMLImageElement): string {
+    const srcset = img.getAttribute('srcset');
+    if (!srcset) return img.currentSrc || img.src;
+    const vw = Math.max(window.innerWidth, 1) * (window.devicePixelRatio || 1);
+    let best = { w: 0, url: img.currentSrc || img.src };
+    srcset.split(',').forEach((part) => {
+        const [url, descriptor] = part.trim().split(/\s+/);
+        const width = Number((descriptor || '').replace(/[^\d.]/g, ''));
+        if (!url || !width) return;
+        if (width <= vw && width > best.w) best = { w: width, url };
+        if (!best.w && width) best = { w: width, url };
+    });
+    return best.url;
+}
+
+function step(delta: number) {
+    if (!parts || items.length < 2) return;
+    index = (index + delta + items.length) % items.length;
+    hdToken++;
+    parts.img.style.opacity = '0';
+    window.setTimeout(() => {
+        if (!parts) return;
+        const box = targetBoxOf(items[index]);
+        parts.img.style.transition = 'none';
+        setBox(box, false);
+        loadCurrent();
+        requestAnimationFrame(() => {
+            if (!parts) return;
+            parts.img.style.opacity = '1';
+            setBox(box, true);
+        });
+        syncNav();
+    }, 110);
+}
+
+export function openLightbox(source: HTMLImageElement, options: LightboxOptions = {}) {
+    const opts = { ...DEFAULTS, ...options };
+    const container = source.closest(opts.groupSelector);
+    items = container ? Array.from(container.querySelectorAll<HTMLImageElement>('img')) : [source];
+    if (!items.includes(source)) items = [source];
+    index = Math.max(items.indexOf(source), 0);
+
+    if (!parts) parts = build();
+    const p = parts;
+    lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : source;
+
+    const rect = source.getBoundingClientRect();
+    p.img.style.transition = 'none';
+    p.img.style.opacity = '1';
+    setBox({ width: rect.width, height: rect.height, left: rect.left, top: rect.top }, false);
+    p.root.hidden = false;
+    isOpen = true;
+    document.documentElement.classList.add('lb-open');
+    window.clearTimeout(closeTimer);
+
+    requestAnimationFrame(() => {
+        setBox(targetBoxOf(source), true);
+        loadCurrent();
+    });
+
+    syncNav();
+    p.next.focus({ preventScroll: true });
+    window.addEventListener('keydown', onKeydown);
+    document.addEventListener('astro:before-swap', close, { once: true });
+}
+
+function onKeydown(event: KeyboardEvent) {
+    if (!isOpen) return;
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+    } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        step(-1);
+    } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        step(1);
+    }
+}
+
+export function close() {
+    if (!parts || !isOpen) return;
+    const p = parts;
+    const source = items[index];
+    isOpen = false;
+    window.removeEventListener('keydown', onKeydown);
+    document.documentElement.classList.remove('lb-open');
+    p.spinner.hidden = true;
+
+    const rect = source?.getBoundingClientRect();
+    if (rect && rect.width > 0) {
+        setBox({ width: rect.width, height: rect.height, left: rect.left, top: rect.top }, true);
+    } else {
+        p.img.style.opacity = '0';
+    }
+
+    closeTimer = window.setTimeout(() => {
+        p.root.hidden = true;
+        p.img.removeAttribute('src');
+        p.img.style.opacity = '0';
+    }, 240);
+
+    lastFocus?.focus?.({ preventScroll: true });
+    lastFocus = null;
+}
+
+export function isLightboxOpen() {
+    return isOpen;
+}

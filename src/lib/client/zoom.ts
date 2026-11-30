@@ -1,20 +1,31 @@
-import mediumZoom from 'medium-zoom';
+import { openLightbox } from './lightbox';
 
 /**
- * 初始化文章正文图片的 medium-zoom 放大功能。
+ * 把正文/随记/相册里的图片接上站内灯箱（src/lib/client/lightbox.ts）。
  * 用 data-zoom-initialized 标记防止重复绑定（SPA 导航时会重复调用）。
  * 排除 .og-card 内的图片（OG 卡片是链接跳转，不需要放大）。
  */
+const SELECTOR = [
+    '.markdown img:not(.og-card img)',
+    '.memo-content img',
+    '.memo-media img',
+    '.memo-photo-stack img',
+    '.ex-fp-row-media img'
+].join(', ');
+
 export default function initZoom() {
-    const images = document.querySelectorAll<HTMLImageElement>(
-        '.markdown img:not(.og-card img):not([data-zoom-initialized]), .memo-content img:not([data-zoom-initialized]), .memo-media img:not([data-zoom-initialized]), .memo-photo-stack img:not([data-zoom-initialized]), .ex-fp-row-media img:not([data-zoom-initialized])'
-    );
+    const images = document.querySelectorAll<HTMLImageElement>(`${SELECTOR}:not([data-zoom-initialized])`);
     if (!images.length) return;
 
     images.forEach((img) => {
-        mediumZoom(img, {
-            background: 'rgba(0,0,0,0.75)'
-        });
+        img.addEventListener('click', onClick);
         img.setAttribute('data-zoom-initialized', 'true');
     });
+}
+
+function onClick(event: MouseEvent) {
+    const img = event.currentTarget;
+    if (!(img instanceof HTMLImageElement)) return;
+    event.preventDefault();
+    openLightbox(img);
 }
