@@ -34,6 +34,25 @@ html.lb-open {
     user-select: none;
 }
 
+/* 磨砂占位层：垫在图片下面，只有缩略图（大图没到）时才露出来。
+   模糊量由 lightbox.ts 按当前尺寸写 inline style，这里只管位置与外观。 */
+.lb-thumb {
+    position: absolute;
+    z-index: 10000;
+    display: block;
+    object-fit: cover;
+    border-radius: 0.4rem;
+    opacity: 0;
+    pointer-events: none;
+    will-change: width, height, left, top, opacity;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.lb-thumb[hidden] {
+    display: none;
+}
+
 /* 等大图时转圈：圆环用页面底色，任何主题下都看得见 */
 .lb-spinner {
     position: absolute;

@@ -29,6 +29,8 @@ type Parts = {
     root: HTMLDivElement;
     overlay: HTMLDivElement;
     img: HTMLImageElement;
+    /** 磨砂占位层：大图没到之前用缩略图放大顶上 */
+    thumb: HTMLImageElement;
     spinner: HTMLDivElement;
     prev: HTMLButtonElement;
     next: HTMLButtonElement;
@@ -69,6 +71,15 @@ function build(): Parts {
     img.decoding = 'async';
     img.draggable = false;
 
+    // 磨砂层垫在图片下面：缩略图放大后像素感很强，模糊掉当占位，大图到了再淡出
+    const thumb = document.createElement('img');
+    thumb.className = 'lb-thumb';
+    thumb.alt = '';
+    thumb.setAttribute('aria-hidden', 'true');
+    thumb.decoding = 'async';
+    thumb.draggable = false;
+    thumb.hidden = true;
+
     const spinner = document.createElement('div');
     spinner.className = 'lb-spinner';
     spinner.setAttribute('aria-hidden', 'true');
@@ -88,7 +99,7 @@ function build(): Parts {
     const count = document.createElement('div');
     count.className = 'lb-count';
 
-    root.append(overlay, img, spinner, prev, next, count);
+    root.append(overlay, thumb, img, spinner, prev, next, count);
     document.body.appendChild(root);
 
     prev.addEventListener('click', (e) => {
@@ -108,7 +119,7 @@ function build(): Parts {
     root.addEventListener('touchstart', onTouchStart, { passive: true });
     root.addEventListener('touchmove', onTouchMove, { passive: true });
 
-    return { root, overlay, img, spinner, prev, next, count };
+    return { root, overlay, img, thumb, spinner, prev, next, count };
 }
 
 /**
@@ -133,14 +144,21 @@ function widthHint(url: string): number {
     return 0;
 }
 
+const BOX_TRANSITION =
+    'width 260ms cubic-bezier(.22,.61,.36,1), height 260ms cubic-bezier(.22,.61,.36,1), left 260ms cubic-bezier(.22,.61,.36,1), top 260ms cubic-bezier(.22,.61,.36,1), opacity 180ms ease, filter 260ms ease';
+
 function setBox(box: { width: number; height: number; left: number; top: number }, animate: boolean) {
     if (!parts) return;
-    const el = parts.img;
-    el.style.transition = animate ? 'width 260ms cubic-bezier(.22,.61,.36,1), height 260ms cubic-bezier(.22,.61,.36,1), left 260ms cubic-bezier(.22,.61,.36,1), top 260ms cubic-bezier(.22,.61,.36,1), opacity 180ms ease' : 'none';
-    el.style.width = `${box.width}px`;
-    el.style.height = `${box.height}px`;
-    el.style.left = `${box.left}px`;
-    el.style.top = `${box.top}px`;
+    const p = parts;
+    [p.img, p.thumb].forEach((el) => {
+        el.style.transition = animate ? BOX_TRANSITION : 'none';
+        el.style.width = `${box.width}px`;
+        el.style.height = `${box.height}px`;
+        el.style.left = `${box.left}px`;
+        el.style.top = `${box.top}px`;
+    });
+    // 模糊量跟着尺寸走：小图轻一点（不然一点开就是一团糊），满屏时重一点，遮掉放大的像素感
+    p.thumb.style.filter = `blur(${Math.min(24, Math.max(3, box.width / 70)).toFixed(1)}px)`;
 }
 
 function targetBoxOf(img: HTMLImageElement) {
@@ -160,33 +178,47 @@ function syncNav() {
     parts.count.textContent = many ? `${index + 1} / ${items.length}` : '';
 }
 
-/** 加载当前项的大图：先用缩略图顶上，大图到了再换，期间显示加载环 */
+/**
+ * 加载当前项：先用磨砂缩略图占位，大图到了再淡入替换。
+ * 缩略图就是最终图（站内图或已缓存同一张）时不走磨砂层，直接显示。
+ */
 function loadCurrent() {
     if (!parts) return;
+    const p = parts;
     const source = items[index];
-    const el = parts.img;
     const thumbSrc = source.currentSrc || source.src;
-    const hdSrc = (source as HTMLImageElement & { srcset?: string }).srcset ? bestCandidate(source) : thumbSrc;
+    const hdSrc = source.getAttribute('srcset') ? bestCandidate(source) : thumbSrc;
     const token = ++hdToken;
 
-    el.src = thumbSrc;
-    parts.spinner.hidden = false;
+    p.img.style.opacity = '0';
+    p.spinner.hidden = true;
 
     if (!hdSrc || hdSrc === thumbSrc) {
-        parts.spinner.hidden = true;
+        p.thumb.hidden = true;
+        p.thumb.style.opacity = '0';
+        p.img.src = thumbSrc;
+        p.img.style.opacity = '1';
         return;
     }
+
+    if (p.thumb.getAttribute('src') !== thumbSrc) p.thumb.src = thumbSrc;
+    p.thumb.hidden = false;
+    p.thumb.style.opacity = '1';
 
     const pre = new Image();
     pre.decoding = 'async';
     pre.onload = () => {
-        if (token !== hdToken || !parts) return;
-        el.src = hdSrc;
-        parts.spinner.hidden = true;
+        if (token !== hdToken || !p) return;
+        p.img.src = hdSrc;
+        p.img.style.opacity = '1';
+        // 大图先淡入，磨砂层晚一点再退，中间不会露出空白
+        window.setTimeout(() => {
+            if (token !== hdToken || !p) return;
+            p.thumb.style.opacity = '0';
+        }, 170);
     };
     pre.onerror = () => {
-        if (token !== hdToken || !parts) return;
-        parts.spinner.hidden = true;
+        // 大图失败就停在磨砂版，至少还能看到内容
     };
     pre.src = hdSrc;
 }
@@ -212,6 +244,7 @@ function step(delta: number) {
     index = (index + delta + items.length) % items.length;
     hdToken++;
     parts.img.style.opacity = '0';
+    parts.thumb.style.opacity = '0';
     window.setTimeout(() => {
         if (!parts) return;
         const box = targetBoxOf(items[index]);
@@ -220,7 +253,6 @@ function step(delta: number) {
         loadCurrent();
         requestAnimationFrame(() => {
             if (!parts) return;
-            parts.img.style.opacity = '1';
             setBox(box, true);
         });
         syncNav();
@@ -262,16 +294,18 @@ export function openLightbox(source: HTMLImageElement, options: LightboxOptions 
     scrollAccum = 0;
     const rect = source.getBoundingClientRect();
     p.img.style.transition = 'none';
-    p.img.style.opacity = '1';
+    p.img.style.opacity = '0';
+    p.thumb.style.transition = 'none';
     setBox({ width: rect.width, height: rect.height, left: rect.left, top: rect.top }, false);
     p.root.hidden = false;
     isOpen = true;
     document.documentElement.classList.add('lb-open');
     window.clearTimeout(closeTimer);
+    // 先铺上磨砂缩略图（就在原图位置），大图在后台加载；然后才开始放大
+    loadCurrent();
 
     requestAnimationFrame(() => {
         setBox(targetBoxOf(source), true);
-        loadCurrent();
     });
 
     syncNav();
@@ -326,6 +360,7 @@ export function close() {
     const source = items[index];
     isOpen = false;
     scrollAccum = 0;
+    hdToken++;
     window.removeEventListener('keydown', onKeydown);
     document.documentElement.classList.remove('lb-open');
     p.spinner.hidden = true;
@@ -341,6 +376,9 @@ export function close() {
         p.root.hidden = true;
         p.img.removeAttribute('src');
         p.img.style.opacity = '0';
+        p.thumb.hidden = true;
+        p.thumb.style.opacity = '0';
+        p.thumb.removeAttribute('src');
     }, 240);
 
     lastFocus?.focus?.({ preventScroll: true });
