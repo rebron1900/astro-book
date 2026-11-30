@@ -12,6 +12,8 @@
  *   到达后淡入替换；
  * - 同组图片（同一个 .memo-photo-stack / .memo-content / .markdown / .kg-gallery）可左右切换，
  *   按钮是本主题的磨砂圆钮，也支持 ← → 和 Esc；
+ * - 关闭方式沿用原 medium-zoom 的手感：点图片本身、点遮罩、按 Esc，或者滚动（滚轮/触屏滑动
+ *   超过 40px）都会缩回原位；滚动时页面是锁住的，所以缩回去的位置还是点开时那张缩略图；
  * - 打开时锁页面滚动，关闭后把焦点还给被点的缩略图。
  */
 export type LightboxOptions = {
@@ -40,6 +42,10 @@ let closeTimer = 0;
 let isOpen = false;
 let lastFocus: HTMLElement | null = null;
 let hdToken = 0;
+// 滚轮/触屏滚动的累计位移：超过 SCROLL_CLOSE（和 medium-zoom 的 scrollOffset 一样是 40px）就关闭
+let scrollAccum = 0;
+let touchStartY = 0;
+const SCROLL_CLOSE = 40;
 
 const ARROW_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>';
 const ARROW_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>';
@@ -93,8 +99,14 @@ function build(): Parts {
         e.stopPropagation();
         step(1);
     });
-    // 点遮罩关闭；点图片本身不关（避免误触）
+    // 点遮罩关闭，点放大的图片本身也关闭（cursor 本来就是 zoom-out）
     overlay.addEventListener('click', () => close());
+    img.addEventListener('click', () => close());
+
+    // 滚动关闭：页面是锁住的，所以不能靠 document 的 scroll 事件，直接听滚轮和触屏滑动
+    root.addEventListener('wheel', onWheel, { passive: true });
+    root.addEventListener('touchstart', onTouchStart, { passive: true });
+    root.addEventListener('touchmove', onTouchMove, { passive: true });
 
     return { root, overlay, img, spinner, prev, next, count };
 }
@@ -223,6 +235,7 @@ function step(delta: number) {
 export function resetLightbox() {
     window.clearTimeout(closeTimer);
     hdToken++;
+    scrollAccum = 0;
     document.querySelectorAll('.lb').forEach((node) => node.remove());
     parts = null;
     items = [];
@@ -246,6 +259,7 @@ export function openLightbox(source: HTMLImageElement, options: LightboxOptions 
     const p = parts;
     lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : source;
 
+    scrollAccum = 0;
     const rect = source.getBoundingClientRect();
     p.img.style.transition = 'none';
     p.img.style.opacity = '1';
@@ -264,6 +278,32 @@ export function openLightbox(source: HTMLImageElement, options: LightboxOptions 
     p.next.focus({ preventScroll: true });
     window.addEventListener('keydown', onKeydown);
     document.addEventListener('astro:before-swap', close, { once: true });
+}
+
+function onWheel(event: WheelEvent) {
+    if (!isOpen) return;
+    scrollAccum += Math.abs(event.deltaY) || Math.abs(event.deltaX);
+    if (scrollAccum > SCROLL_CLOSE) {
+        scrollAccum = 0;
+        close();
+    }
+}
+
+function onTouchStart(event: TouchEvent) {
+    const touch = event.touches[0];
+    if (!touch) return;
+    touchStartY = touch.clientY;
+    scrollAccum = 0;
+}
+
+function onTouchMove(event: TouchEvent) {
+    const touch = event.touches[0];
+    if (!touch || !isOpen) return;
+    scrollAccum = Math.abs(touch.clientY - touchStartY);
+    if (scrollAccum > SCROLL_CLOSE) {
+        scrollAccum = 0;
+        close();
+    }
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -285,6 +325,7 @@ export function close() {
     const p = parts;
     const source = items[index];
     isOpen = false;
+    scrollAccum = 0;
     window.removeEventListener('keydown', onKeydown);
     document.documentElement.classList.remove('lb-open');
     p.spinner.hidden = true;
