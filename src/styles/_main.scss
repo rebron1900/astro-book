@@ -329,6 +329,19 @@ ul.pagination {
     input.toggle:checked + label::after {
         content: '▾';
     }
+
+    /* 「配色」那一行：图标与文字同一档间距（对齐其它行里 .book-icon 的 0.5em 外边距），
+       图标直接当 flex 子项，不再包一层 span，尺寸和垂直居中跟路线牌的行一致 */
+    .book-theme .theme-toggle-main {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        min-inline-size: 0;
+
+        > svg {
+            flex: none;
+        }
+    }
 }
 
 // for RTL support
@@ -1061,6 +1074,19 @@ html {
 
         .book-section-flat > ul.book-collspan > li > a.current .book-icon {
             color: currentColor;
+        }
+
+        /* 「配色」那一行也按路线牌的行来：图标 1.15rem / 灰色，图标↔文字间距 0.6rem */
+        .book-theme .book-section-flat > ul.book-collspan > li > label svg {
+            flex: none;
+            inline-size: 1.15rem;
+            block-size: 1.15rem;
+            margin: 0;
+            color: var(--gray-700);
+        }
+
+        .book-theme .theme-toggle-main {
+            gap: 0.6rem;
         }
 
         /* 折叠子菜单：每一层缩进一档，行里不再自带层级缩进 */

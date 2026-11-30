@@ -16,9 +16,9 @@ const icon = animIconMarkup.palette ?? getSvg('theme');
         <ul class="book-collspan">
             <li>
                 <input type="checkbox" id="theme" class="toggle" />
-                <label for="theme" class="flex justify-between">
-                    <span role="button" class="flex align-center">
-                        <span set:html={icon}></span>
+                <label for="theme" class="theme-toggle flex justify-between">
+                    <span class="theme-toggle-main flex align-center" role="button">
+                        <Fragment set:html={icon} />
                         <span data-theme-label>{fallback}</span>
                     </span>
                 </label>
