@@ -7,19 +7,19 @@
    ========================================================================== */
 
 /* 划线入口：第一行右侧，跟分钟数同一行；不再是右上角绝对定位（避免预留窄条挤书名） */
+/* 划线入口：和时间线里其它角标（健康分数、进度气泡）同一套几何——
+   同字号/字重、同 0.25rem 圆角，不再是单独的胶囊按钮 */
 .reading-card .rd-tip-trigger {
+    @include card-badge;
     flex: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.18rem;
-    min-inline-size: 1.4rem;
-    block-size: 1.4rem;
-    padding: 0 0.3rem;
+    gap: 0.2rem;
+    min-inline-size: 1.3rem;
     border: 0;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--gray-100) 82%, transparent);
-    color: var(--gray-500);
+    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
+    color: var(--gray-700);
     cursor: pointer;
     transition:
         color 120ms ease-out,
@@ -27,18 +27,17 @@
 }
 
 .reading-card .rd-tip-trigger svg {
-    inline-size: 0.82rem;
-    block-size: 0.82rem;
+    inline-size: 0.72rem;
+    block-size: 0.72rem;
     flex: none;
 }
 
 /* 条数紧跟图标，视觉上只留「图标 数字」，不写「新增/条划线」 */
 .reading-card .rd-tip-count {
     color: inherit;
-    font-size: 0.6875rem;
-    font-weight: 650;
+    font: inherit;
     font-variant-numeric: tabular-nums;
-    line-height: 1;
+    line-height: inherit;
 }
 
 .reading-card .rd-tip-trigger:hover,
@@ -166,11 +165,12 @@
     --rd-bar: var(--hint-color-info);
 }
 
-/* 填充：纯色，和气泡底色同一个变量（截图里可直接读 hex 核对） */
+/* 填充：纯色 1px 细线，居中于 4px 轨道；和气泡底色同一个变量 */
 .reading-card .rd-progress-fill {
     display: block;
-    block-size: 100%;
-    border-radius: inherit;
+    block-size: 1px;
+    margin-block: 1.5px;
+    border-radius: 999px;
     background: var(--rd-bar);
 }
 

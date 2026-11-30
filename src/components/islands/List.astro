@@ -430,10 +430,12 @@ function excerptText(value: string | null | undefined, max = 150) {
     import { initReadingTips } from '../../lib/client/reading-tips';
     import { initReadingTruncation } from '../../lib/client/reading-truncation';
     import { initEmbyGroups } from '../../lib/client/emby-group';
+    import { initHealthTips } from '../../lib/client/health-tips';
 
     onPageLoad(initTimeline);
     onPageLoad(initReadingTips);
     onPageLoad(initReadingTruncation);
     onPageLoad(initEmbyGroups);
+    onPageLoad(initHealthTips);
 </script>
 

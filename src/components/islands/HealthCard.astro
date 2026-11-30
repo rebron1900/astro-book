@@ -20,7 +20,7 @@ const title = rating?.title ?? dayTitle(day);
 
 <div class="strava-card health-card" data-health-date={day.id}>
     {rating && (
-        <span class:list={['health-badge', `level-${rating.level}`]} title={rating.detail} aria-label={`${rating.score} 分，${rating.title}`}>
+        <span class:list={['health-badge', `level-${rating.level}`]} data-health-tip={rating.detail} data-health-tip-title={rating.title} aria-label={`${rating.score} 分，${rating.title}`}>
             {rating.score}
         </span>
     )}

@@ -20,20 +20,14 @@
 }
 
 .health-badge {
+  @include card-badge;
   --badge-color: var(--strava-color);
   position: absolute;
   inset-block-start: 0.55rem;
   inset-inline-end: 0.6rem;
   z-index: 2;
-  padding: 0.1rem 0.4rem;
-  border-radius: 0.3125rem;
   background: color-mix(in srgb, var(--badge-color) 13%, transparent);
   color: var(--badge-color);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.35;
   cursor: help;
 }
 
@@ -54,6 +48,25 @@
   --badge-color: #b91c1c;
 }
 
+/* 分数角标的 tippy 面板：标题 + 总分一行，其余各项得分逐行，比一整行中点串起来好读 */
+.health-tip-head {
+  margin: 0;
+  color: var(--body-font-color);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.health-tip-list {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--gray-700);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
 /* 右上角被角标占了，标题行右侧留出它的位置 */
 .health-card .strava-title-row {
   padding-inline-end: 2.1rem;
@@ -66,7 +79,4 @@
     letter-spacing: -0.01em;
 }
 
-/* 时间轴图标（心跳 / 月亮 / 脚印） */
-.ledger-row[data-kind='health'] .rail-marker {
-    color: color-mix(in srgb, #0d9488 62%, var(--gray-500));
-}
+/* 时间轴图标（心跳 / 月亮 / 脚印）：颜色统一在 blocks/_ledger.scss 按 kind 定义 */

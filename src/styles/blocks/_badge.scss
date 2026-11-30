@@ -1,0 +1,15 @@
+/* ==========================================================================
+   时间线卡片上的小角标（健康分数、阅读划线数）
+   两处共用同一套几何：同字号、同字重、同圆角 0.25rem（与进度气泡一致），
+   颜色由各自卡片决定。改这里，两处一起变。
+   ========================================================================== */
+
+@mixin card-badge {
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.25rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+}
