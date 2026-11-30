@@ -6,7 +6,7 @@ import GardenMenu from './GardenMenu.astro';
 import MenuOther from './MenuOther.astro';
 import MenuSearch from './MenuSearch.astro';
 import MenuTaxonomy from './MenuTaxonomy.astro';
-import MenuTheme from '../islands/MenuTheme';
+import MenuTheme from './MenuTheme.astro';
 
 const { site, title, tag, garden = false } = Astro.props;
 ---
@@ -14,7 +14,7 @@ const { site, title, tag, garden = false } = Astro.props;
 <nav data-garden={garden ? 'true' : undefined}>
     <Brand />
     <MenuSearch />
-    <MenuTheme client:load />
+    <MenuTheme />
 
     {garden ? (
         <>

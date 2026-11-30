@@ -1,0 +1,55 @@
+---
+import config from '../../config';
+import { getSvg } from '../../lib/utils/help';
+import { animIconMarkup } from '../../lib/animate-icons/markup';
+
+// 配色菜单：静态标记 + 一段原生脚本（src/lib/client/theme-menu.ts）。
+// 首屏先按最省事的方式渲染默认名，紧跟的 inline 脚本按 localStorage 纠正，
+// 避免已选其他主题的人硬刷新时先闪一下「自适应」。
+const fallback = config.themes[config.themes.length - 1].desc;
+const icon = animIconMarkup.palette ?? getSvg('theme');
+---
+
+<ul class="book-theme">
+    <li class="book-section-flat">
+        <span>配色</span>
+        <ul class="book-collspan">
+            <li>
+                <input type="checkbox" id="theme" class="toggle" />
+                <label for="theme" class="flex justify-between">
+                    <span role="button" class="flex align-center">
+                        <span set:html={icon}></span>
+                        <span data-theme-label>{fallback}</span>
+                    </span>
+                </label>
+                <ul>
+                    {
+                        config.themes.map((theme) => (
+                            <li role="menuitem" tabindex="0" data-theme-item={theme.name}>
+                                <span class="theme-item" data-themeinfo={theme.info}>
+                                    {theme.desc}
+                                </span>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </li>
+        </ul>
+    </li>
+</ul>
+
+<script is:inline>
+    // 首屏同步纠正主题名（本脚本就在标记后面，解析到这里就执行，不会闪默认名）
+    (() => {
+        const label = document.querySelector('[data-theme-label]');
+        const name = localStorage.name;
+        if (label && name) label.textContent = name;
+    })();
+</script>
+
+<script>
+    import { onPageLoad } from '../../lib/client/mount';
+    import initThemeMenu from '../../lib/client/theme-menu';
+
+    onPageLoad(initThemeMenu);
+</script>
