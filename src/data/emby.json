@@ -1,19 +1,36 @@
 [
   {
+    "id": "41033",
+    "type": "episode",
+    "title": "生命奇观",
+    "episodeCode": "S01E01",
+    "episodeTitle": "广西溶洞",
+    "overview": "洞穴曾经给了人类文明最初的庇护，现在该是我们庇护它的时候了。形态各异的钟乳石、垂吊“水晶珠帘”的幽帘虫、努力适应弱光环境的秋海棠......广西溶洞里的“生命奇观”远不止这些。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 10,
+    "seriesOverview": "《生命奇观》是由中国国家地理与哔哩哔哩联合出品的自然科普纪录片系列，由科普作者张辰亮（B站UP主@无穷小亮）全程出镜，带领观众深入鲜为人知的自然秘境，探索奇特的生命形态与生态现象。\n\n节目以实地探险、生物观察和科学解说相结合的方式，先后走进广西溶洞、马来西亚热带雨林、新疆荒漠、内蒙古高原、黄渤海湿地和川西山地，从地理、生物与生态等角度，展现生命的多样性、适应能力及其与自然环境之间的紧密联系。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1796047275000,
+    "imageTag": "c986099912e41924326708e73cf83fe2_639316667429748759",
+    "cover": "/emby-cover/40859.jpg"
+  },
+  {
     "id": "41459",
     "type": "episode",
     "title": "凡人修仙传",
     "episodeCode": "S01E202",
     "episodeTitle": "慕兰之战26",
-    "overview": "韩立再遇云露董萱儿！",
+    "overview": "异焰未解，阴火雷隐有推演；旧人相逢前尘翻涌，天南高层共论边烽，此番会面能否平稳收场…",
     "minutes": 20,
-    "rating": null,
+    "rating": 8,
     "seriesRating": 8.5,
     "seriesOverview": "看机智的凡人小子韩立如何稳健发展、步步为营，战魔道、夺至宝、驰骋星海、快意恩仇，成为纵横三界的强者。他日仙界重相逢，一声道友尽沧桑。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795954878000,
-    "imageTag": "7f250a7942220814a8886fc451c3ba13_639314864485955070",
+    "imageTag": "7f250a7942220814a8886fc451c3ba13_639316578886767323",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -22,6 +39,7 @@
     "title": "光阴之外",
     "episodeCode": "S01E50",
     "episodeTitle": "七峰之藏",
+    "overview": "异门司马茹携本命臂骨炼成的四火半分身前来，以“玩一场游戏” 为由向许青出手，七宗联盟一众天骄在外围旁观，都以为许青只有两火修为，此战必败。司马茹借七宗联盟令牌，短暂令护宗大阵失效，意图夺取许青一目。交手时，司马茹功法诡谲，阴风与诡异攻势接连袭来；许青展露三火筑基实力，催动金乌炼万灵，以金乌火海压制对方，硬扛其多重形态反扑。司马茹不敌，引爆分身借爆炸冲击送出本命臂骨试图脱身，许青依靠六爷赠予的元婴庇护玉简挡下危机，截下这根本命臂骨并炼化。炼化得来的魂力，助许青打通第九十一个法窍。旁观天骄看清许青真实底蕴，默默散去，七血瞳新一代天骄的排位就此改写。",
     "minutes": 22,
     "rating": null,
     "seriesRating": 9.3,
@@ -29,7 +47,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1795953692000,
-    "imageTag": "db53b4591f04e5ced675cab1f50168ec_639314837071200306",
+    "imageTag": "db53b4591f04e5ced675cab1f50168ec_639316555336198512",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -61,7 +79,7 @@
     "played": false,
     "playedPercent": 36,
     "lastPlayedAt": 1795791083000,
-    "imageTag": "34d12a05664d32b4447e8c52c63162a0_639315661897383673",
+    "imageTag": "34d12a05664d32b4447e8c52c63162a0_639316663919836328",
     "cover": "/emby-cover/40781.jpg"
   },
   {
@@ -77,7 +95,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795788148000,
-    "imageTag": "27a6782e356a5b39a8d6360c034f5363_639315661948509903",
+    "imageTag": "27a6782e356a5b39a8d6360c034f5363_639316663931396445",
     "cover": "/emby-cover/40781.jpg"
   },
   {
@@ -131,7 +149,8 @@
     "type": "episode",
     "title": "沧元图",
     "episodeCode": "S01E105",
-    "episodeTitle": "第 105 集",
+    "episodeTitle": "出发前跟你们说些事",
+    "overview": "猎圣大战拉开序幕，沧元祖师将阻止第七妖圣降临的重任托付给孟川等少年。祖师召见孟川，赠予无始身神通种子，助其触及时空因果法则。同时，柳七月苦修的凤凰同心秘术即将大成，欲与孟川共享力量、共担伤害。众人蓄势待发，准备潜入妖族内部打断铸圣流程",
     "minutes": 23,
     "rating": null,
     "seriesRating": 9.2,
@@ -139,6 +158,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1795756137000,
+    "imageTag": "5ceb29eb11b26a87c27e9287e04f48f0_639316575793555896",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -155,7 +175,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795756131000,
-    "imageTag": "eb71ab7725026ab9d042b9361fcaa687_639314861056476615",
+    "imageTag": "eb71ab7725026ab9d042b9361fcaa687_639316575761339660",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -202,7 +222,7 @@
     "played": false,
     "playedPercent": 88,
     "lastPlayedAt": 1795699241000,
-    "imageTag": "fcf1becaf2c32fd1ca62bdef9e7d05e7_639314885959277248",
+    "imageTag": "fcf1becaf2c32fd1ca62bdef9e7d05e7_639316598044751329",
     "cover": "/emby-cover/7812.jpg"
   },
   {
@@ -219,7 +239,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1795698922000,
-    "imageTag": "cd98c71a9f7f5c3575ffde6767dd5b6f_639314885940586751",
+    "imageTag": "cd98c71a9f7f5c3575ffde6767dd5b6f_639316598025491532",
     "cover": "/emby-cover/7812.jpg"
   },
   {
@@ -236,7 +256,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795697584000,
-    "imageTag": "54dafaaea34a71d07756b770790df727_639314947739319550",
+    "imageTag": "54dafaaea34a71d07756b770790df727_639316658081721556",
     "cover": "/emby-cover/30308.jpg"
   },
   {
@@ -253,7 +273,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795613657000,
-    "imageTag": "6c44bdbe8921d470a08932de458dffef_639314947727057889",
+    "imageTag": "6c44bdbe8921d470a08932de458dffef_639316658070339362",
     "cover": "/emby-cover/30308.jpg"
   },
   {
@@ -270,7 +290,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795610746000,
-    "imageTag": "61c432eec2999158c13eb3378d0b1f8d_639314947715256860",
+    "imageTag": "61c432eec2999158c13eb3378d0b1f8d_639316658058678920",
     "cover": "/emby-cover/30308.jpg"
   },
   {
@@ -287,7 +307,7 @@
     "played": false,
     "playedPercent": 16,
     "lastPlayedAt": 1795527150000,
-    "imageTag": "88d66968c11a4b905763848862741207_639314851510520738",
+    "imageTag": "88d66968c11a4b905763848862741207_639316567388872403",
     "cover": "/emby-cover/7791.jpg"
   },
   {
@@ -304,7 +324,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795526148000,
-    "imageTag": "93c9b26fc3f29aa323c88d3bdfdc4a61_639314851766755616",
+    "imageTag": "93c9b26fc3f29aa323c88d3bdfdc4a61_639316567560193520",
     "cover": "/emby-cover/7791.jpg"
   },
   {
@@ -321,7 +341,7 @@
     "played": false,
     "playedPercent": 88,
     "lastPlayedAt": 1795525127000,
-    "imageTag": "a0f1efb49d6062f21eefff9f591d8ce8_639314851315351578",
+    "imageTag": "a0f1efb49d6062f21eefff9f591d8ce8_639316567072175638",
     "cover": "/emby-cover/7791.jpg"
   },
   {
@@ -354,7 +374,7 @@
     "played": false,
     "playedPercent": 52,
     "lastPlayedAt": 1795438933000,
-    "imageTag": "355b9f9f69c13128ac58516576d4ee86_639314829641509675",
+    "imageTag": "355b9f9f69c13128ac58516576d4ee86_639316549618737451",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -371,7 +391,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795437559000,
-    "imageTag": "6e26f211ad7b64a73d493a869024159b_639314829537474943",
+    "imageTag": "6e26f211ad7b64a73d493a869024159b_639316549494125677",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -388,7 +408,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795435492000,
-    "imageTag": "389b96d23d01462ce3c74a9fe43b8d7a_639314829616231927",
+    "imageTag": "389b96d23d01462ce3c74a9fe43b8d7a_639316549590183262",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -405,7 +425,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795434192000,
-    "imageTag": "eb128796da94a2a8c0472dcdbcb361f9_639314829584413948",
+    "imageTag": "eb128796da94a2a8c0472dcdbcb361f9_639316549570317775",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -422,7 +442,7 @@
     "played": false,
     "playedPercent": 83,
     "lastPlayedAt": 1795358088000,
-    "imageTag": "64b43ce0bfd5be29dcbd4b195d0d84d2_639314829396916451",
+    "imageTag": "64b43ce0bfd5be29dcbd4b195d0d84d2_639316549323105368",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -439,7 +459,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795356863000,
-    "imageTag": "c2202f65874eacdf3e070d2ef61e86e9_639314829225520462",
+    "imageTag": "c2202f65874eacdf3e070d2ef61e86e9_639316549168920546",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -456,7 +476,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795355863000,
-    "imageTag": "e2f08f79d8d0629aacd65d056442305d_639314828976984112",
+    "imageTag": "e2f08f79d8d0629aacd65d056442305d_639316549046480291",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -473,7 +493,7 @@
     "played": false,
     "playedPercent": 11,
     "lastPlayedAt": 1795355839000,
-    "imageTag": "eba0e9f7b7017f9f627514ce6386be1b_639314829256873657",
+    "imageTag": "eba0e9f7b7017f9f627514ce6386be1b_639316549194929325",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -490,7 +510,7 @@
     "played": false,
     "playedPercent": 65,
     "lastPlayedAt": 1795355753000,
-    "imageTag": "ac09308c7ebf8ecb0bec169edcfda0fb_639314829005941936",
+    "imageTag": "ac09308c7ebf8ecb0bec169edcfda0fb_639316549096677127",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -507,7 +527,7 @@
     "played": false,
     "playedPercent": 16,
     "lastPlayedAt": 1795355671000,
-    "imageTag": "98294e9ad0935b759ed28756bf0ec0e9_639314829374599156",
+    "imageTag": "98294e9ad0935b759ed28756bf0ec0e9_639316549298306273",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -524,7 +544,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795354606000,
-    "imageTag": "1558132aadb14c8d9ba18e468f7997f7_639314829445322460",
+    "imageTag": "1558132aadb14c8d9ba18e468f7997f7_639316549357431170",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -605,7 +625,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795240976000,
-    "imageTag": "e7f300a466485ffc482fca8e050e0d8c_639314864452471305",
+    "imageTag": "e7f300a466485ffc482fca8e050e0d8c_639316578864224183",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -622,7 +642,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1795240354000,
-    "imageTag": "2ccfa8c61fcacaf2ede408faf62f2486_639314837021637948",
+    "imageTag": "2ccfa8c61fcacaf2ede408faf62f2486_639316555306800097",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -639,7 +659,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795239212000,
-    "imageTag": "4f0b15ae4cf8175ab14ad8055e502da5_639314836949754527",
+    "imageTag": "4f0b15ae4cf8175ab14ad8055e502da5_639316555280088047",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -672,7 +692,7 @@
     "played": false,
     "playedPercent": 61,
     "lastPlayedAt": 1795012232000,
-    "imageTag": "9b4050c1631b8bb054412a6458b6c9c4_639315195569280715",
+    "imageTag": "9b4050c1631b8bb054412a6458b6c9c4_639316562503233425",
     "cover": "/emby-cover/7787.jpg"
   },
   {
@@ -689,7 +709,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795011204000,
-    "imageTag": "332f5abaf3ef7c4df043ddaf41f7bfd0_639315195658372779",
+    "imageTag": "332f5abaf3ef7c4df043ddaf41f7bfd0_639316562617718896",
     "cover": "/emby-cover/7787.jpg"
   },
   {
@@ -706,7 +726,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795010084000,
-    "imageTag": "8ed438200cbb7dd8d46204083cd752bb_639315196127634190",
+    "imageTag": "8ed438200cbb7dd8d46204083cd752bb_639316563131768663",
     "cover": "/emby-cover/7787.jpg"
   },
   {
@@ -722,7 +742,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795008517000,
-    "imageTag": "99bca0492832740354b345957b849199_639316029286086289",
+    "imageTag": "99bca0492832740354b345957b849199_639316597675907811",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -738,7 +758,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795007226000,
-    "imageTag": "101c0672d482d7ad9caf8ecb76523a97_639316029260805305",
+    "imageTag": "101c0672d482d7ad9caf8ecb76523a97_639316597650817149",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -754,7 +774,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795006162000,
-    "imageTag": "49c2c2d24c32eb490b8fe70945a59492_639316029231403999",
+    "imageTag": "49c2c2d24c32eb490b8fe70945a59492_639316597593379302",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -770,7 +790,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795005087000,
-    "imageTag": "4e8f97d7adc1f8de3a37a2a84bbac797_639316029198602543",
+    "imageTag": "4e8f97d7adc1f8de3a37a2a84bbac797_639316597568535325",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -786,7 +806,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795003805000,
-    "imageTag": "75f6805b751d8dd85adfa3f1090ab011_639316028886862970",
+    "imageTag": "75f6805b751d8dd85adfa3f1090ab011_639316597292760275",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -802,7 +822,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795002634000,
-    "imageTag": "a87bac7f65f81bb4b0d2c4cb0e8958d0_639316028917510075",
+    "imageTag": "a87bac7f65f81bb4b0d2c4cb0e8958d0_639316597317521442",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -818,7 +838,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1795001629000,
-    "imageTag": "ef4ccd836d68c9ee32fd393b838b4c64_639316029142520053",
+    "imageTag": "ef4ccd836d68c9ee32fd393b838b4c64_639316597538891875",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -834,7 +854,7 @@
     "played": false,
     "playedPercent": 8,
     "lastPlayedAt": 1795001609000,
-    "imageTag": "1e58b814ce277b3d5a83df6cdc06b540_639316028790024429",
+    "imageTag": "1e58b814ce277b3d5a83df6cdc06b540_639316597189915428",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -850,7 +870,7 @@
     "played": false,
     "playedPercent": 21,
     "lastPlayedAt": 1795001411000,
-    "imageTag": "8be63701f17fd15a770319256bbc22b6_639316028952631143",
+    "imageTag": "8be63701f17fd15a770319256bbc22b6_639316597342682628",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -867,7 +887,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794924159000,
-    "imageTag": "2542a0e33f362ef9a20ce6d2d9297d07_639314944284484440",
+    "imageTag": "2542a0e33f362ef9a20ce6d2d9297d07_639316654834307741",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -884,7 +904,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794921644000,
-    "imageTag": "c9d35654d1ec792468db13fc9f17b4f3_639314944272817107",
+    "imageTag": "c9d35654d1ec792468db13fc9f17b4f3_639316654816138110",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -901,7 +921,7 @@
     "played": false,
     "playedPercent": 4,
     "lastPlayedAt": 1794921584000,
-    "imageTag": "0e4d1e413bf193d6e2387c962d7ae6b1_639314944320907885",
+    "imageTag": "0e4d1e413bf193d6e2387c962d7ae6b1_639316654887335124",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -918,7 +938,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794902400000,
-    "imageTag": "ffbfd807749b5508f8cbe5748b289cf0_639314944308644364",
+    "imageTag": "ffbfd807749b5508f8cbe5748b289cf0_639316654865864084",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -935,7 +955,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794899751000,
-    "imageTag": "2bff02d349c85094d2782bf1cddea3d6_639314944296055823",
+    "imageTag": "2bff02d349c85094d2782bf1cddea3d6_639316654853925584",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -952,7 +972,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794892009000,
-    "imageTag": "2dc76d5d659aedd42de01c4992f2a57d_639314944084939866",
+    "imageTag": "2dc76d5d659aedd42de01c4992f2a57d_639316654575387175",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -969,7 +989,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794889500000,
-    "imageTag": "50ffb869a730114ca5ea652fdba946c5_639314944097009841",
+    "imageTag": "50ffb869a730114ca5ea652fdba946c5_639316654587822393",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -986,7 +1006,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794844114000,
-    "imageTag": "34bce907b3f4fcdd5ec1e682084a750b_639314861033675583",
+    "imageTag": "34bce907b3f4fcdd5ec1e682084a750b_639316575718231082",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -995,7 +1015,7 @@
     "title": "凡人修仙传",
     "episodeCode": "S01E200",
     "episodeTitle": "慕兰之战24",
-    "overview": "紫灵揭秘坠魔谷秘辛，邀韩立同行。",
+    "overview": "紫灵一番叙话牵出别处之局，机缘藏于禁地深处，坠魔谷内危机丛生。前路未卜，韩立当如何取舍…",
     "minutes": 19,
     "rating": 6.5,
     "seriesRating": 8.5,
@@ -1003,7 +1023,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794843147000,
-    "imageTag": "d8792ac2676bea4024ce2dc46b749a42_639314864426998905",
+    "imageTag": "d8792ac2676bea4024ce2dc46b749a42_639316578841525137",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1012,7 +1032,7 @@
     "title": "凡人修仙传",
     "episodeCode": "S01E199",
     "episodeTitle": "慕兰之战23",
-    "overview": "合欢老魔震慑魔道六宗，韩立紫灵天南阔别重逢。",
+    "overview": "魔殿威压席卷，魔道六宗修士齐聚一堂；韩立再会旧友，故人前来所为何事…",
     "minutes": 21,
     "rating": null,
     "seriesRating": 8.5,
@@ -1020,7 +1040,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794841385000,
-    "imageTag": "2f9909f921bbb187f27474794b8ea8a7_639314864399991729",
+    "imageTag": "2f9909f921bbb187f27474794b8ea8a7_639316578817243963",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1037,7 +1057,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794838874000,
-    "imageTag": "a1258c22d5b086f27f5148662bf8257e_639314944119429947",
+    "imageTag": "a1258c22d5b086f27f5148662bf8257e_639316654612964902",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1054,7 +1074,7 @@
     "played": false,
     "playedPercent": 83,
     "lastPlayedAt": 1794748897000,
-    "imageTag": "7b0008d98c6a0203e6f36d1baa3a597e_639314944131204349",
+    "imageTag": "7b0008d98c6a0203e6f36d1baa3a597e_639316654625256176",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1071,7 +1091,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794746424000,
-    "imageTag": "1060ca5155b57a499a59bf6b6fbdc4e6_639314944108108754",
+    "imageTag": "1060ca5155b57a499a59bf6b6fbdc4e6_639316654599246898",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1088,7 +1108,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794672702000,
-    "imageTag": "0d345c6ad25a41c9360e8ecf506007e8_639314944143376739",
+    "imageTag": "0d345c6ad25a41c9360e8ecf506007e8_639316654637306012",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1105,7 +1125,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794670029000,
-    "imageTag": "ddf7bf6f6f0e7324e6c087f6f4bf53ea_639314944259702919",
+    "imageTag": "ddf7bf6f6f0e7324e6c087f6f4bf53ea_639316654804103546",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1122,7 +1142,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794667348000,
-    "imageTag": "19ecfb2471bd2cb7eb85dd0aa16721ab_639314944247584469",
+    "imageTag": "19ecfb2471bd2cb7eb85dd0aa16721ab_639316654784109902",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1139,7 +1159,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794664689000,
-    "imageTag": "4982d94cdef5e92619fe6d0defd7cc2a_639314944236864305",
+    "imageTag": "4982d94cdef5e92619fe6d0defd7cc2a_639316654772942231",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1156,7 +1176,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794662183000,
-    "imageTag": "145cd8e8d8e681546c35d4617fda3117_639314944224137271",
+    "imageTag": "145cd8e8d8e681546c35d4617fda3117_639316654751958343",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1173,7 +1193,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794659576000,
-    "imageTag": "4f616fc6dcb912b13cc32f1b53e45114_639314944200471066",
+    "imageTag": "4f616fc6dcb912b13cc32f1b53e45114_639316654719066187",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1190,7 +1210,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1794633824000,
-    "imageTag": "12ca1333e5112787771372d4220f9e28_639314836912232741",
+    "imageTag": "12ca1333e5112787771372d4220f9e28_639316555253886819",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -1201,13 +1221,13 @@
     "episodeTitle": "最后嘉年华",
     "overview": "噩梦般的嘉年华将众人聚在一起，而革浚面临着一个重大抉择。他能否彻底摆脱那份毫无前途的工作？",
     "minutes": 37,
-    "rating": 9.417,
+    "rating": 9.214,
     "seriesRating": 7.5,
     "seriesOverview": "负债累累的年轻男子接下了一家神秘机构提供的高薪兼职工作，却发现为了赚更多钱干的这份差事竟变成了一场噩梦。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794501644000,
-    "imageTag": "44c120b81b5731ed01b4ff0d6a360317_639314953823168507",
+    "imageTag": "44c120b81b5731ed01b4ff0d6a360317_639316664200064618",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1218,13 +1238,13 @@
     "episodeTitle": "夜场新世界",
     "overview": "革浚被警告说最后这份差事与以往截然不同，随后他参加了主题公园里的童话游行。在那里，他苦苦追寻的答案正等着他。",
     "minutes": 37,
-    "rating": 9.429,
+    "rating": 9.25,
     "seriesRating": 7.5,
     "seriesOverview": "负债累累的年轻男子接下了一家神秘机构提供的高薪兼职工作，却发现为了赚更多钱干的这份差事竟变成了一场噩梦。",
     "played": false,
     "playedPercent": 84,
     "lastPlayedAt": 1794500886000,
-    "imageTag": "7777195b605704d4a3db769f7340c0a0_639314953798539565",
+    "imageTag": "7777195b605704d4a3db769f7340c0a0_639316664165754982",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1241,7 +1261,7 @@
     "played": false,
     "playedPercent": 83,
     "lastPlayedAt": 1794500158000,
-    "imageTag": "0df4359dbd53e2fd8501031bace1737f_639314953751492086",
+    "imageTag": "0df4359dbd53e2fd8501031bace1737f_639316664110062448",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1252,13 +1272,13 @@
     "episodeTitle": "临床试验",
     "overview": "革浚伪装成另一名申请者参加了一项临床试验，期间竟与朋友偶遇，这单工作也因此演变成一场救援行动。",
     "minutes": 35,
-    "rating": 9.167,
+    "rating": 8.714,
     "seriesRating": 7.5,
     "seriesOverview": "负债累累的年轻男子接下了一家神秘机构提供的高薪兼职工作，却发现为了赚更多钱干的这份差事竟变成了一场噩梦。",
     "played": false,
     "playedPercent": 83,
     "lastPlayedAt": 1794499288000,
-    "imageTag": "d302ff0f4aa3f59e4efaa58967e9fc0b_639314953810593742",
+    "imageTag": "d302ff0f4aa3f59e4efaa58967e9fc0b_639316664178090230",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1275,7 +1295,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1794497976000,
-    "imageTag": "f5f85611e24a254cf75abe0bae3489cd_639314953739725649",
+    "imageTag": "f5f85611e24a254cf75abe0bae3489cd_639316664088901233",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1292,7 +1312,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1794497053000,
-    "imageTag": "735022cbb45c4d4ebf57b1f6dff92275_639314953775141583",
+    "imageTag": "735022cbb45c4d4ebf57b1f6dff92275_639316664132306789",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1309,7 +1329,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794495318000,
-    "imageTag": "212895fe7d2fbbf46278c7746c90d4e6_639314953786499961",
+    "imageTag": "212895fe7d2fbbf46278c7746c90d4e6_639316664143671615",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1326,7 +1346,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1794494831000,
-    "imageTag": "b154c7e48965f93d5050232e1ee2cfc6_639314953763703622",
+    "imageTag": "b154c7e48965f93d5050232e1ee2cfc6_639316664120892852",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1343,7 +1363,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794486859000,
-    "imageTag": "b9eb3602b7f7c99bc21502153a28b110_639314944188812708",
+    "imageTag": "b9eb3602b7f7c99bc21502153a28b110_639316654707516574",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1355,12 +1375,12 @@
     "overview": "艾辰不服，又从偏方入手，给自己熬治“看字就吐”的药，也给刘铮亮准备所谓治恐雪症的汤。她一口喝下苦药给刘铮亮打样，刘铮亮却把自己的那碗倒掉，因为他不喝成分不明的东西。艾辰吐到虚脱，才承认给刘铮亮那碗其实只是加了酱油的冬瓜汤，想做心理暗示。艾三看见女儿为刘铮亮折腾，原本想替她出头，最后却被刘铮亮点醒：米四的偷窃癖也该治。艾三第一次承认自己这些年只会严防死守，从没想过帮妻子从根上摆脱问题。彩柱子也站到艾三一边，拿监控录像和橡皮筋做“厌恶疗法”。被迫治病的米四一边骂人，一边被家人的笨拙关心逼得没了脾气。贾鑫带宫雪去火葬场值夜。宫雪看不见遗体，也不信鬼，就坐在保安室等他搬运完遗体下班；两人一起吃麻辣烫、骑车兜风，恋情不断升温。大兴安岭，张昊看不下去陈俊南逃避的样子，故意刺激他，两人扭打在一起，反倒让陈俊南将情绪发泄了出来，他向死去的束然大声喊着“对不起”，也终于让自己直面这次挫败。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": false,
     "playedPercent": 5,
     "lastPlayedAt": 1794139324000,
-    "imageTag": "74f91f2a4171562667d602a8a269cc31_639314943100879407",
+    "imageTag": "74f91f2a4171562667d602a8a269cc31_639316653512831649",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1372,12 +1392,12 @@
     "overview": "龙冬冬带车明明在省城饭局上应酬，表面为小西门找出路，实际也替车明明争取博士申请推荐信。他承认任何人都有追求理想的权利，愿意放车明明走，也算是自己给后辈铺路。贾鑫找到了新工作，去火葬场做夜班保安，开始接触尸体搬运工作。小西门召开全院大会，龙冬冬正式宣布医院进入撤销清算程序，众人回家等通知。车明明问起陈俊南，刘铮亮说自己也完全找不到他，陈俊南崩溃之下彻底失联了。医院虽然停摆，束然家属仍在急诊搭灵堂谈赔偿。刘铮亮去看徐灵，告诉她无论愧疚还是害怕，都要先活下去，这才是第一位的。小西门停摆后，电视台来采访。龙冬冬在镜头前发言，众多被小西门救过或照顾过的社区病人都冲到前面，替这家总被嫌弃的医院说话。失联的陈俊南躲去了大兴安岭找张昊，整日魂不守舍，但还是向刘铮亮电话报了平安。刘铮亮在家请客，本想小范围感谢几个人，结果老黄、吕秘书、童主任、护士们、龙冬冬等人陆续“不请自来”，饭局变成了小西门的散伙宴。酒后龙冬冬讲出老黄当年是优秀急诊外科医生，因矿难连续抢救失败而精神崩溃，落下了晕血的毛病。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": false,
     "playedPercent": 7,
     "lastPlayedAt": 1794139299000,
-    "imageTag": "16f91de54cd880fa84c86eb88eeaaab7_639314943090655318",
+    "imageTag": "16f91de54cd880fa84c86eb88eeaaab7_639316653501888183",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1394,7 +1414,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1794073295000,
-    "imageTag": "549541cbef44f673271177fc89e05667_639314861011474579",
+    "imageTag": "549541cbef44f673271177fc89e05667_639316575690616337",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -1411,7 +1431,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794026501000,
-    "imageTag": "da7e0e39a53b496d85e0d5bc1ec894a3_639314941030185796",
+    "imageTag": "da7e0e39a53b496d85e0d5bc1ec894a3_639316651474921996",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -1428,7 +1448,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793966842000,
-    "imageTag": "b8bf016db2e1a65027fe0f086221a1ec_639314940997435896",
+    "imageTag": "b8bf016db2e1a65027fe0f086221a1ec_639316651441192168",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -1445,7 +1465,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793854551000,
-    "imageTag": "170473f60877573a962545265d7371d7_639314941019414621",
+    "imageTag": "170473f60877573a962545265d7371d7_639316651463563275",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -1462,7 +1482,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793853503000,
-    "imageTag": "92efea903b8323514ecabaa261778865_639314941008359225",
+    "imageTag": "92efea903b8323514ecabaa261778865_639316651452199224",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -1490,12 +1510,12 @@
     "overview": "杜方的手术虽由第一医院团队主导，但原定的主刀医生恰巧在这时“因做饭伤了手”，最终还是刘铮亮来做。手术原本顺利，中途却突发恶性脑肿胀和出血。刘铮亮迅速判断是引流静脉闭塞、供血动脉未阻断，果断找到并离断供血动脉，化险为夷。手术成功后，第一医院开出职称平移、收入翻倍的条件挖他，刘铮亮却拒绝了。刘铮光再次决定去北京。艾辰反对，认为他根本没想清楚。刘铮亮却选择支持弟弟，甚至提出卖掉母亲留下的房子，给刘铮光当北京启动资金，这番支持的阵仗反而把刘铮光吓到了。临别时，宫奕给刘铮光多发了工资，宫雪祝他一路顺风，刘铮光把钱塞给宫雪，祝她早日找到心上人。贾鑫送刘铮光到高铁站，猜出他去北京也是为了挣钱给宫雪治眼睛。刘铮光嘴硬否认，却难掩情绪。刘铮亮在车站送走弟弟后，接到电话：杜方术后突发严重心梗，最终他只是短暂苏醒，和前妻与孩子告别后离世。",
     "minutes": 46,
     "rating": 8,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793710277000,
-    "imageTag": "786b43cec54b06046735369031179a10_639314943079951196",
+    "imageTag": "786b43cec54b06046735369031179a10_639316653490993821",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1507,12 +1527,12 @@
     "overview": "手术中，刘铮亮和车明明、陈俊南配合清除血肿和异物，意外发现杜方脑内肿瘤，可能压迫颞叶导致行为失控。刘铮亮建议警方重新鉴定，这场手术不只救命，也可能改写案件。手术成功完成后，刘铮亮听从龙冬冬的要求，为了帮助小西门医院进行宣传而接受记者采访。当记者问起他为何会选择当医生时，刘铮亮思绪万千，最终却只说高考时分数够了，自己没想那么多。陈俊南因向车明明表白失败而失落，在家向父母坦白自己喜欢的人不喜欢自己。老陈和周丽茹笨拙安慰他，反倒让他重新燃起“成为好医生”的念头。刘铮光送宫雪回家，并提出以后每天接送她，却被宫雪温和拒绝。宫雪坦言自己十岁时因烟花事故失明，早就决定不等别人来接，要自己走到想去的地方。这让刘铮光第一次真正理解她的独立，也第一次被拒绝得明明白白。不久后，刘铮光看见贾鑫被宫雪叫进休息室朗读《射雕英雄传》，两人之间产生暧昧，刘铮光只能把失落压在心里。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793707822000,
-    "imageTag": "29dec9237b96c1ade89a53cc9cf3fde5_639314943063037619",
+    "imageTag": "29dec9237b96c1ade89a53cc9cf3fde5_639316653480844085",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1523,7 +1543,7 @@
     "episodeTitle": "临时的同行者",
     "minutes": 10,
     "rating": null,
-    "seriesRating": 5.5,
+    "seriesRating": 5.3,
     "seriesOverview": "在这个世界，万物意识皆由微观粒⼦构成，而岚海少年林野天生自带 “招魂” 体质，是“游魂圈”公认的 “人体快捷酒店”，整日被附身闯祸、狼狈奔逃。偶遇能收服“游魂”的异能少女陈果后，他踏入超自然组织华净学院，卷入与东瀛邪派 “九菊一派” 的百年纷争。 这期间，他连番遭受离间陷害、信任崩塌，直至界门将启，全城危亡之际，林野以凡人执念硬撼完美克隆体，拼死守住岚海。然而就在大战落幕英雄陨落之际，九菊一派的新阴谋已在昆仑深处悄然铺开……",
     "played": false,
     "playedPercent": 13,
@@ -1538,7 +1558,7 @@
     "episodeTitle": "意识潮汐初次交汇",
     "minutes": 10,
     "rating": null,
-    "seriesRating": 5.5,
+    "seriesRating": 5.3,
     "seriesOverview": "在这个世界，万物意识皆由微观粒⼦构成，而岚海少年林野天生自带 “招魂” 体质，是“游魂圈”公认的 “人体快捷酒店”，整日被附身闯祸、狼狈奔逃。偶遇能收服“游魂”的异能少女陈果后，他踏入超自然组织华净学院，卷入与东瀛邪派 “九菊一派” 的百年纷争。 这期间，他连番遭受离间陷害、信任崩塌，直至界门将启，全城危亡之际，林野以凡人执念硬撼完美克隆体，拼死守住岚海。然而就在大战落幕英雄陨落之际，九菊一派的新阴谋已在昆仑深处悄然铺开……",
     "played": true,
     "playedPercent": 100,
@@ -1554,12 +1574,12 @@
     "overview": "刘铮亮在最后时刻拖着行李追上火车，说自己回来不是因为她，或者说，不只是因为她。刘铮亮说出自己的心路历程，原来他并没有收到桂林医院的回复，只是又想逃。真正让他转变的是周正，周正用自己的绝症反问他：既然你的病不会死，为什么不回家？刘铮亮用“痛苦和记忆无法分开”的理论解释自己逃避的逻辑，却被拾荒老太太顺手拿走豆奶瓶、倒掉豆奶的现实动作打断。这个荒诞瞬间让他明白：痛苦也许不能被理论消解，但人活着就还有选择。刘铮亮醒来后，决定和艾辰一起回抚城，至少试着熬过一个冬天。回到抚城后，刘铮亮对弟弟态度大转，不仅拥抱刘铮光，还说“很高兴见到你”，把刘铮光吓得以为他被妖怪附体。刘铮亮表示短则几个月，长则一辈子，自己要尽到哥哥的责任。刘铮光觉得很尴尬，他还是更适应之前的刘铮亮。刘铮光得知宫雪借钱给贾鑫，心里很不是滋味，跑去质问宫雪为什么“九进十三出”。宫雪说自己相信贾鑫，因为“声音好听，声音不会骗人”。吴总告诉刘铮光，她家需要钱，因为宫雪还需要治疗眼睛，刘铮光若有所思。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793623773000,
-    "imageTag": "4ca63b36fb5feb631d60435dfe11c4f4_639314943052477120",
+    "imageTag": "4ca63b36fb5feb631d60435dfe11c4f4_639316653471007288",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1571,12 +1591,12 @@
     "overview": "小西门急诊科，老吴头因呼吸衰竭入院，病情来得凶。车明明怀疑是肺结核，可常规检查阴性，呼吸科医生也不认可。只有陈俊南支持车明明的判断，为了证明车明明是对的，陈俊南连续三天跑第一医院送痰样做检测，最终验出了分枝杆菌，正是肺结核感染。车明明第一次在专业上得到他实实在在的帮助，激动地抱了他一下，这让陈俊南心动万分。另一边，龙冬冬被带走查账，小西门的裁撤危机越来越近。艾辰跟着刘铮亮一起住进了梦幻花园主题酒店，她向刘铮亮坦诚自己的心意，并表示希望能够带刘铮亮回到抚城。但刘铮亮却有些回避，他说自己不是怕艾辰，而是怕自己，怕自己始终没办法治好恐雪症，两人不欢而散。此时周正进来刚好看到这一幕，为了转换氛围，他说想带艾辰和刘铮亮去一个地方玩。周正带刘铮亮和艾辰去当抗日剧群演。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793621250000,
-    "imageTag": "49ee738c17d790bd70dcd25ea3c7b785_639314943035927770",
+    "imageTag": "49ee738c17d790bd70dcd25ea3c7b785_639316653460489904",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1593,7 +1613,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1793598026000,
-    "imageTag": "af454c74e6698461fdb3da2d2338ccca_639314836852229885",
+    "imageTag": "af454c74e6698461fdb3da2d2338ccca_639316555223515308",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -1610,7 +1630,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793595400000,
-    "imageTag": "1c7c9f49f6ee85d36cfd6da58b615a7f_639314940987379399",
+    "imageTag": "1c7c9f49f6ee85d36cfd6da58b615a7f_639316651430739347",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -1619,7 +1639,7 @@
     "title": "凡人修仙传",
     "episodeCode": "S01E198",
     "episodeTitle": "慕兰之战22",
-    "overview": "战事风波未平，鸾鸣宗凤冰邀韩立一叙！",
+    "overview": "敌营商谈暗起波澜，鸾鸣宗宗主凤冰传讯相邀韩立一会。局中人心难测，这场晤面所为何事…",
     "minutes": 20,
     "rating": 8,
     "seriesRating": 8.5,
@@ -1627,7 +1647,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793542411000,
-    "imageTag": "b5094dffe6deebe8d942fa6f7c784f16_639314864366884624",
+    "imageTag": "b5094dffe6deebe8d942fa6f7c784f16_639316578794306264",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1639,12 +1659,12 @@
     "overview": "老李突然从小西门走失。童主任动员大家一起寻找，艾辰、车明明、陈俊南等人分头行动，最终在建平厂废弃的铁路转盘旁找到了他。老李倾诉出他一辈子的苦闷：他年轻时本想下海做生意，却被父亲反对，托关系来到这里，干了一辈单调重复的工作，人生止步不前，如果再给他一次机会，他一定会选择另一条路。老李承认自己没有痴呆，只是害怕手术、害怕老了没人关心，才用装病折腾儿子。小李其实早已知道，却没有揭穿。父子在铁路转盘旁和解，老李决定回医院手术。老李的话也击中了艾辰，她决定不让自己后悔，做一次大胆的选择，当即买机票前往福州。小西门医院的手术台上，陈俊南靠哼唱车明明教他的二人转稳住了心态，顺利完成了老李的手术。刘铮光为了宫雪，最终留在了按摩店打工，贾鑫来看望他，临走时才吞吞吐吐说出自己丢了工作，想借刘铮光点钱，可刘铮光还没发工资。偶然经过的宫雪觉得贾鑫的声音很好听，私下里把贾鑫叫住，说她可以借钱，但又向贾鑫提了个条件。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793542263000,
-    "imageTag": "8d7eba38e6797eeeacee8537060469bc_639314943015075353",
+    "imageTag": "8d7eba38e6797eeeacee8537060469bc_639316653439734929",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1656,12 +1676,12 @@
     "overview": "周正借刘铮亮的掩护躲过了几个社会人士的追打，看到刘铮亮无处可去，带他住进自家的“梦幻花园”主题酒店。刘铮亮推门一看，自己住进了一间浮夸的情趣房。刘铮亮给陈俊南打电话，车明明和老黄也十分关心他的处境。陈俊南拿着手机躲去走廊，借机倾诉焦虑：童主任安排他上手术，他害怕犯错。刘铮亮说话耿直，完全不是开解人的料。陈俊南只好挂了电话，不过转手就给刘铮亮打了五千块钱。刘铮亮在异乡无处可去，又不愿回头，身边只有粉毛周正这个萍水相逢的年轻人。周正非常叛逆，口口声声说和母亲已“断绝关系”。周正觉得刘铮亮挺有意思，于是带他逛蚌埠、吃烧饼夹里脊、看南北分界线。刘铮亮在“南北”之间来回摇摆，恰好映照他的人生。小西门这边，车明明看不下去陈俊南的焦虑，教他唱二人转，以转移注意力，陈俊南对车明明更加着迷。刘铮光找工作受挫，想回花开富贵KTV，却因曾做殡葬被迷信的吴总赶走。失意的他偶遇盲人按摩店老板宫奕。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793539759000,
-    "imageTag": "e2593e4a5b54ed68a260fa56eee502cf_639314943025075826",
+    "imageTag": "e2593e4a5b54ed68a260fa56eee502cf_639316653449969099",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1673,12 +1693,12 @@
     "overview": "火车一路南下，刘铮亮以为自己终于将抚城的一切甩在身后。突然列车紧急广播寻找医生，刘铮亮挤进人群，看见一个孕妇痛得满头是汗，新的意外开始了。刘铮亮检查孕妇，判断她很可能早产，随即让列车员通知下一站准备救护车，并让孕妇左侧卧、抬高臀腿，安抚她和丈夫乔先生。列车到蚌埠站时，宋女士破水并发生脐带脱垂，情况急转直下。刘铮亮戴上无菌手套，用手将脐带推回并持续托住，跪在移动担架上，随担架一起上了救护车。刘铮亮在飞驰的救护车内完成了接生，到达医院时，医护人员打开后车门，只见刘铮亮浑身沾满血和羊水，抱着新生儿站在车里。母子平安后，刘铮亮才反应过来，他的行李已经随着列车离开。另一边，小西门迎来张娇出院。龙冬冬带着急诊全体医护在大厅为她送行，医院众人送上后续用药，张娇一家含泪离开。车明明把视频发给刘铮亮，想让他看到自己救下的病人真正回家。",
     "minutes": 46,
     "rating": 8,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793537281000,
-    "imageTag": "1d9dd82d2f82fa2a3e1ab32f9af27810_639314942997340889",
+    "imageTag": "1d9dd82d2f82fa2a3e1ab32f9af27810_639316653429555665",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1695,7 +1715,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793508398000,
-    "imageTag": "7c44cbe1949d1d47e62fac21b0b44468_639314940975508192",
+    "imageTag": "7c44cbe1949d1d47e62fac21b0b44468_639316651418208272",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -1728,7 +1748,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793455307000,
-    "imageTag": "587220d4756c8dcf55f411e171f10602_639314953534328432",
+    "imageTag": "587220d4756c8dcf55f411e171f10602_639316663851991983",
     "cover": "/emby-cover/40521.jpg"
   },
   {
@@ -1745,7 +1765,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793450394000,
-    "imageTag": "15c4cd5148c94ca55456c4b180275c31_639314940964626513",
+    "imageTag": "15c4cd5148c94ca55456c4b180275c31_639316651405594571",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -1762,7 +1782,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793449657000,
-    "imageTag": "178e096192149b5391017e8b5d5e7bea_639314940954145861",
+    "imageTag": "178e096192149b5391017e8b5d5e7bea_639316651395289260",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -1779,7 +1799,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793447141000,
-    "imageTag": "a2e3194234ee891f0029d11f33503a77_639314940942672085",
+    "imageTag": "a2e3194234ee891f0029d11f33503a77_639316651384213830",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -1826,7 +1846,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1793374547000,
-    "imageTag": "79774135e6b7a87bab04b907aaf2387f_639314860987633500",
+    "imageTag": "79774135e6b7a87bab04b907aaf2387f_639316575666822759",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -1843,7 +1863,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793374541000,
-    "imageTag": "c434a413ae54f3c65bf0bacc56c78c78_639314860954118862",
+    "imageTag": "c434a413ae54f3c65bf0bacc56c78c78_639316575645664762",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -1860,7 +1880,7 @@
     "played": false,
     "playedPercent": 31,
     "lastPlayedAt": 1793373542000,
-    "imageTag": "0026de7a19fc252612fd44ada54f6738_639314953209119148",
+    "imageTag": "0026de7a19fc252612fd44ada54f6738_639316663500872041",
     "cover": "/emby-cover/40446.jpg"
   },
   {
@@ -1872,12 +1892,12 @@
     "overview": "离开前，刘铮亮跟所有人都做了告别。他还去看了张娇，这个从濒死边缘被救回的女孩还不能说话，只能用眼神和笑容送别他。张娇母亲窦丽萍塞给他一个旧信封，里面是全家凑出的几百块感谢钱。刘铮亮收下，又转身存回张娇的账户。刘铮亮走出小西门，被等候在外的艾辰拽进花圈店，艾辰拿出啤酒和可乐，要和刘铮亮做最后的道别，然而气氛却从告别滑向暧昧，两人情不自禁吻在一起。刘铮亮临阵退缩，说自己身无分文，还有恐雪症，况且自己以后只能待在南方。艾辰却突然坦言自己也有“病”：她不识字。刘铮亮还是登上了去往福州的火车。车窗外的景色一路后退，他却始终忘不了艾辰。昨晚在花圈店里，艾辰把自己的过去摊开给他看：父亲艾三当年为米四顶罪入狱，米四却始终没能压住自己的偷窃癖，后来再次犯案被抓。年幼的艾辰无人照看，被心软的民警老李带回家中。可艾辰从小就有识字障碍，明明能背诗、会算数，却怎么也记不住字的形状，因此被老师误解，也被同学嘲笑。",
     "minutes": 46,
     "rating": 8,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793364608000,
-    "imageTag": "4fb339a3f578601814b891c1e63ed252_639314942987354044",
+    "imageTag": "4fb339a3f578601814b891c1e63ed252_639316653419426264",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1889,12 +1909,12 @@
     "overview": "艾辰用醒酒汤给刘铮亮醒酒，刘铮亮离开时突然想到那天如果自己不来这里吃饭，是不是就有可能能挽救邵楠的生命，看着他失落的背影，艾辰用殡葬人的朴素经验安慰他：人什么时候生、什么时候死，不是医生能完全决定的，那是阎王爷该琢磨的事。刘铮光决定从KTV离职，发现这里的服务员们其实也有温情，大家合唱《送别》送他离开。次日，张娇终于苏醒，小西门医院的所有医护都前来祝贺，众人鼓掌之际，刘铮亮却独自悄悄离开。他知道张娇醒了，按照约定，也就到了自己离开的时候。龙冬冬组织了一众人等进行挽留刘铮亮的“头脑风暴”，但是从白天到深夜，根本想不出一点办法，龙冬冬虽然可惜，但也只能按照约定放手。刘铮亮准备离开小西门时，被一个叫汪宗琪的疑难病人绊住。汪宗琪沉迷卜卦和偏方，见医院查不出病因，嚷着要出院回家“迎横财”。龙冬冬出面，用熟人式话术顺着汪宗琪的迷信逻辑聊，诱导出关键信息：汪宗琪曾用生猪尾巴治疥疮。刘铮亮和车明明据此判断可能是寄生虫感染，后续手术顺利取出病灶。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793361943000,
-    "imageTag": "7a8aa331fb7b8b86aacdac0395c4b69b_639314942977337623",
+    "imageTag": "7a8aa331fb7b8b86aacdac0395c4b69b_639316653409534326",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1906,12 +1926,12 @@
     "overview": "邵楠的丈夫姜超坚持认为只是急性肠胃炎，不愿验血，想省钱回家，刘铮亮只好开止泻药并要求留观。刘铮亮随后去街对面艾辰的花圈店吃饭补充体力，然而就是这片刻间隙，邵楠突发休克。刘铮亮冲回抢救室指挥抢救，但邵楠最终仍抢救无效死亡。第二天，邵楠弟弟邵杨带人抬棺闹医院，要求“庸医刘铮亮”下跪道歉。龙冬冬叮嘱刘铮亮不要露面，刘铮亮躲在杂物室里，被飞刀事故后遭围攻的记忆困住。车明明、陈俊南、老黄先后出面挡住闹事者，吴总也带着黑衣小弟来帮忙镇场，却被邵杨打回原形。最终，刘铮亮决定不再逃避，主动走到大厅承认自己是首诊医师。他提出尸检，以查清邵楠真正死因，并愿承担责任。姜超却煽动情绪，打断他关于验血的追问，指责他甩锅。闹事者一拥而上。危急时刻，刘铮光从厕所拿来拖把，滑稽又英勇地杀入，大喊着：“谁干我哥，我就干谁！”随即将拖把上的恶臭黄汤甩向闹事者，场面彻底混乱。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793282582000,
-    "imageTag": "173a50a146a1c404858e677ff4055e43_639314942967393100",
+    "imageTag": "173a50a146a1c404858e677ff4055e43_639316653399851098",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1923,12 +1943,12 @@
     "overview": "刘铮亮看到崔佳，想到了要去北京的刘铮光，忍不住劝弟弟别冲动，却又不 小心把话说难听了，刘铮光更坚定要去北京。 刘铮光到车站后却找不到身份证，没能上车。身份证其实在艾辰手里。艾辰 早就暗中站在刘铮亮这边，她不是要毁掉刘铮光的梦想，只是想替这对别扭兄弟 争取一点缓冲时间。 刘铮光被龙冬冬介绍到与小西门一墙之隔的“花开富贵 KTV”工作。KTV 老板吴总痴迷黑帮电影，身边配着黑西装助理，满嘴的“保护费”、“开战”， 把刘铮光吓得不轻。龙冬冬解释这只是吴总的怪癖：所谓保护费其实是房租，开 战是价格战。刘铮光开始在 KTV 做服务员，遇到各种离谱客人：寡居大姐拉着 他通宵唱歌，一会儿说他像亡夫，一会儿又说像儿子；广场舞团建的大爷大妈让 他不停倒水、热小菜。他累得崩溃，又误入贴满符文的 999 包房，联想到母亲生 前最恨封建迷信，越发想辞职。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793280048000,
-    "imageTag": "c24b4f9275acd50ef1ed7c44a980668e_639314942915075054",
+    "imageTag": "c24b4f9275acd50ef1ed7c44a980668e_639316653348558247",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1940,12 +1960,12 @@
     "overview": "三十出头的崔佳被丈夫用球棍重击头部，造成开放性颅脑损伤。陈俊南害怕 上手术台，不敢做刘铮亮的助手，刘铮亮只能叫车明明来配合。车明明在得知患 者是被丈夫用球棍砸伤后，认定她一定是遭遇了家暴，非常愤怒。刘铮亮冷静劝 她工作不要带情绪，会影响判断。手术从一侧开颅开始，依次进行清创、止血， 到了脑室穿刺的环节，刘铮亮决定让车明明来做。车明明十分紧张，总是找不对 穿刺方向，在刘铮亮的引导下，最终穿刺成功。崔佳保住了命，但也留下了两侧 颅骨缺损。 手术后，刘铮亮第一次肯定车明明，说她有机会考上博士。车明明面对刘铮 亮生硬的鼓励，笑称他不擅长道歉也不擅长道谢，但她听懂也接受了。陈俊南被 刘铮亮追问为什么当医生。他承认自己从来不是主动选择医学，而是一直被父亲 推着走，害怕手术，也害怕害人。刘铮亮一气之下说他不配当医生，话说得很重， 却也让陈俊南看见自己逃避了太久。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793277527000,
-    "imageTag": "aca11f2ee92a0eb6f315c3193f813823_639314942894033103",
+    "imageTag": "aca11f2ee92a0eb6f315c3193f813823_639316653328166952",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1957,12 +1977,12 @@
     "overview": "刘铮亮搬进龙冬冬准备的杂物间，面对车明明、张昊、老黄等同事的安慰视 若无睹，只会埋头看病，用工作麻痹自己。窗户上的一层层报纸挡住了雪，也挡 住了他不肯碰的悲伤。车明明和老黄跑去找院长帮忙，龙冬冬却说，钥匙在刘铮 亮自己手里，他不想打开的时候，别人谁也打不开。 张昊和车明明决定离婚，彻底离开小西门。当天，陈俊南来到小西门医院入 职，填补了这个空缺，他摆烂的个性和老黄不谋而合，同时也对勤奋努力的车明 明产生了兴趣。 刘铮亮心情郁闷，陈俊南劝他可以运动发泄情绪，他便来到小西门后院疯狂 跳绳。担心他的车明明过去安慰，却没想到被他一顿贬低。刘铮亮没想到车明明 受到自己的刺激，竟然痛哭起来，原来她家也有本难念的经，她和父亲车长海相依为命，车长海时而清醒，时而精神分裂，坚信自己是执行秘密任务的人员。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793193995000,
-    "imageTag": "a4b7983cbbee02c752b9ed98e56890c4_639314942866388328",
+    "imageTag": "a4b7983cbbee02c752b9ed98e56890c4_639316653307802619",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1974,12 +1994,12 @@
     "overview": "原来康升年轻时抛妻弃女，母亲病重时他也不管不问，康雅欣早已恨透了这 个父亲。龙冬冬没有苦口婆心的劝她，只告诉她，康升这把年纪就算做了手术也 无法再过风流的日子，这才是对他最好的“报复”。康雅欣终于签字，手术顺利 完成。 次日，刘铮亮前往陈俊南家吃饭，却不想撞见陈俊南跟父亲大吵，父子俩越 闹越凶最终不欢而散。刘铮亮在餐厅听好友诉苦，他告诉陈俊南，自己其实一直 很羡慕他。此时，刘铮亮接到了电话：李忠玲的遗体找到了。 冰河半融，李忠玲的遗体终于被发现，岸边围满看热闹的人。刘铮光赶到后 看到母亲遗体，当场崩溃晕倒，被救护车送走。刘铮亮和陈俊南坐在车里，迟迟 没有下去，刘铮亮看似冷静，实际上是不敢亲眼见证现实，陈俊南和艾辰哭得一 塌糊涂，刘铮亮却依然像旁观者一样，第一反应是询问何时能送殡仪馆，并提出 “不办葬礼，直接火化”。",
     "minutes": 46,
     "rating": 8,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793190577000,
-    "imageTag": "d0f5ebb3b4622d486679c73d72213777_639314942856308387",
+    "imageTag": "d0f5ebb3b4622d486679c73d72213777_639316653297482203",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -1996,7 +2016,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793184565000,
-    "imageTag": "6a7af3ee8dd9e6b6ffac883965e6548e_639314940919136163",
+    "imageTag": "6a7af3ee8dd9e6b6ffac883965e6548e_639316651360565351",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2013,7 +2033,7 @@
     "played": false,
     "playedPercent": 31,
     "lastPlayedAt": 1793113385000,
-    "imageTag": "09a34667105a8277cc6fb7ed317b9a79_639314953020026130",
+    "imageTag": "09a34667105a8277cc6fb7ed317b9a79_639316663277442087",
     "cover": "/emby-cover/40374.jpg"
   },
   {
@@ -2025,12 +2045,12 @@
     "overview": "艾辰一早来到小西门医院，直接向刘铮亮表达喜欢，却被刘铮亮当场拒绝， 气到崩溃，刘铮光和陈俊南见到这一幕瞬间爆笑。 张娇术后并未真正脱险。她出现高热、颈项强直，刘铮亮怀疑颅内感染。车 明明提醒他，张娇家经济条件有限，昂贵药物可能撑不住，刘铮亮却不肯因为钱 提前放弃治疗。 面对张娇的医药费难题，她父亲嘴上逞强，说给女儿用最好的药，转身却在 缴费窗口掏出一把五块十块的零钱，连一百多块的缺口都凑不齐。刘铮亮看见这 一幕，去找龙冬冬谈减免。龙冬冬先是拒绝，又被他拿张娇病例的宣传价值说动， 答应免掉四成费用，但条件是张娇没醒之前，刘铮亮不能走，后续治疗也要由他 继续盯着。随后，龙冬冬带他去看一间收拾好的杂物室，窗户被报纸糊得严严实 实，说是万一下雪，他可以躲在这里。刘铮亮想起小时候母亲也这样替他把窗户 一层层糊住，心里一时说不上是什么滋味。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793110783000,
-    "imageTag": "0f901bccd361a2aa4bcf5e116f94fa12_639314942956313299",
+    "imageTag": "0f901bccd361a2aa4bcf5e116f94fa12_639316653389203073",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2042,12 +2062,12 @@
     "overview": "面对孩子尚存的一线生机和张娇父母的跪地恳求，刘铮亮最终鼓起勇气，换 上刷手服准备进行手术。手术中，他和车明明艰难清创、止血，暂时稳定张娇生 命体征。可深部血肿是否继续清除，成为真正考验：清，患者可能会出现死亡风 险；不清，就是把风险留给术后。报警声响起，刘铮亮仿佛被旧日失败吞没，又 必须立刻做出选择。 刘铮亮最终压住恐惧，顽强地继续手术，在高压状态下进入近乎无我的工作 状态。鏖战数小时后，他走出手术室，告诉张娇父母：孩子暂时脱离危险。这个 结果让小西门众人和张娇家属都受到震动，艾辰震惊之余，对这位有“起死回生” 本事的人产生了强烈的敬佩和好感。 与此同时，艾辰一家的竞争对手徐捷开着豪华灵车来医院抢生意。艾辰不愿 让他得逞，和米四、艾三、刘铮光商量对策。众人设局让刘铮光假扮已故病人， 由米四伪装成死者家属，诱骗徐捷进行一桩假生意。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793108267000,
-    "imageTag": "f6dae5ba03b9a88126caf4b8953f9b93_639314942945793585",
+    "imageTag": "f6dae5ba03b9a88126caf4b8953f9b93_639316653379145420",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2059,12 +2079,12 @@
     "overview": "贾鑫带着母亲老段来看病。老段肚子疼、排尿困难，但为了省钱，坚持只输 液不检查，性格执拗没人能劝动。刘铮亮凭查体和化验判断老段很可能是输尿管 结石合并感染，情况已十分危险，刘铮亮的强硬态度震住了老段，勉强做了 B 超，结果证实一块 18 毫米的结石正卡在右侧输尿管下段。 老段不但不投诉，反而被他的硬气和专业折服，刘铮亮成功把人送去了泌尿 外科。张昊、车明明和老黄因此认定新来的很能干，刘铮亮装废物的计划还没开 始，就彻底失败了。 贾鑫把母亲从泌尿外科带回急诊，原来泌尿外科因为她情况麻烦、风险高， 特别难沟通，不愿手术。刘铮亮无奈之下只能建议老段前往上级医院，但老段却 说自己这辈子活够了。关键时刻龙冬冬点破小城医院每天面对的真实困境：有些 人不是不想活，而是穷到不敢选择昂贵治疗。老段嘴硬说自己不治，其实是怕拖 累儿子。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793079846000,
-    "imageTag": "41ea7e0a9b103a4165dd4062b38030bc_639314942935368649",
+    "imageTag": "41ea7e0a9b103a4165dd4062b38030bc_639316653369263262",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2076,12 +2096,12 @@
     "overview": "刘铮亮原本只想等弟弟刘铮光手术结束就回广东，却被龙冬冬堵在办公室。 龙冬冬一边烤肉一边拿合同和违约金压他，得知他患有恐雪症后，反而把这件事 当成新的把柄，威胁他敢走就毁掉他的行医生涯。 刘铮亮只好去找陈俊南求助。陈俊南给他出主意：既然小西门看中的是他的 本事，那就故意躺平、磨洋工，逼医院主动辞退他；还塞给他一套平板、零食和 颈枕，要他把“装废物”演到位。 刘铮亮回病房看刘铮光，才知道弟弟根本不在外企上班，而是在殡葬用品店 干活。刘铮亮认定这不是正经工作，想替弟弟另找出路。刘铮光故意使坏，让刘 铮亮去找自己的女老板艾辰谈辞职。不巧的是，这天是艾辰母亲米四出狱的日子， 艾辰和父亲艾三、弟弟彩柱子紧急赶往监狱，把刘铮亮晾在一边等了俩小时。",
     "minutes": 46,
     "rating": 8,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793075868000,
-    "imageTag": "d11b90df3ce9be667ed340ba70d30bec_639314942925121603",
+    "imageTag": "d11b90df3ce9be667ed340ba70d30bec_639316653359534544",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2093,12 +2113,12 @@
     "overview": "可现实情况是，刘铮亮已被深圳医院开除，执业范围成最大障碍；刘铮光也 坚决反对让这个“冷血”哥哥给自己开颅。刘铮亮向弟弟解释术中唤醒方案，越 解释越像恐吓，刘铮光听到“可能再也醒不过来”后更加恐惧。 陈俊南去找父亲，想解决执业地点问题，结果反被父亲一通教训。刘铮亮联 系外部专家无果，又在医院外看见黄牛拿他的照片冒充专家，深切体会到小城医 疗资源的混乱。 关键时刻，前一晚被刘铮亮救过的龙冬冬现身，原来他是小西门医院的院长。 龙冬冬看准刘铮亮的能力，提出小西门医院可以为他解决执业地点问题，让他合 法完成手术，但条件是刘铮亮得留在破败的小西门医院工作，刘铮亮为了救弟弟 只好先假装答应下来。 手术当天，冰河封冻，空中飘着雪花。小西门医院门口，众人冒雪等待。刘 铮亮被陈俊南用小凉快送来，为了不看到雪花，他用衣服蒙着头冲进了医院，准 备开始进行手术。手术台上的刘铮光，由于病灶紧贴语言功能区，要进行术中唤 醒对话。中途醒来的他戏称这是与哥哥“打开天窗说亮话”了。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793018499000,
-    "imageTag": "756d88d50e803b4c6930e0d6bccc62b2_639314942904732197",
+    "imageTag": "756d88d50e803b4c6930e0d6bccc62b2_639316653338263486",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2110,12 +2130,12 @@
     "overview": "刘铮亮曾是深圳神经外科青年骨干，却在一次飞刀中失败。因为手术当天下 雪，触发刘铮亮的童年阴影，严重影响了他的手术状态，加上患者本身潜在的心 脑血管疾病，最终手术失败。随后的鉴定、索赔、经纪人甩锅和医院处分，让刘 铮亮赔光积蓄并被开除。走投无路之下，他想卖车给前女友，却因忘拉手刹撞上 劳斯莱斯，最后连车也赔了出去。当晚，刘铮亮打电话回家，得知了母亲李忠玲 失踪的消息。 另一边，弟弟刘铮光在 1314 殡葬用品店工作，女店主艾辰既把他当员工， 也把他当家人看待。得知李忠玲失踪后，艾辰特意帮忙印了寻人启事，并给刘铮 光放了假。 刘铮光在张贴寻人启事的过程中和青年贾鑫起了冲突，贾鑫意外认出李忠玲 曾向他打听过冰窟窿。两人来到冰窟窿旁，李忠玲疑似投河自尽，刘铮光在悲痛 中又与贾鑫争吵上头，扭打到一起，事后两个直肠子反而由此结下了情义。",
     "minutes": 46,
     "rating": 8,
-    "seriesRating": 8.2,
+    "seriesRating": 7.8,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793015884000,
-    "imageTag": "13549b01980bcb26ced49d5574db309e_639314942883829152",
+    "imageTag": "13549b01980bcb26ced49d5574db309e_639316653318465466",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2132,7 +2152,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792991322000,
-    "imageTag": "582b3bcbf2bc9ca3ca5cdb0f35687d7e_639314940907908974",
+    "imageTag": "582b3bcbf2bc9ca3ca5cdb0f35687d7e_639316651348909035",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2149,7 +2169,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1792938361000,
-    "imageTag": "bdd9c1fc5e3673ca32cd14c39de44427_639314836804427609",
+    "imageTag": "bdd9c1fc5e3673ca32cd14c39de44427_639316555201981659",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -2166,7 +2186,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1792937287000,
-    "imageTag": "17eab6fb117c3f8dafab6bbdf8f3168d_639314835719215851",
+    "imageTag": "17eab6fb117c3f8dafab6bbdf8f3168d_639316554266401923",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -2176,7 +2196,7 @@
     "meta": "2026 · 剧情",
     "overview": "根据真实事件改编。喜马拉雅登山家丹增·诺盖与新西兰登山家埃德蒙·希拉里携手登顶珠穆朗玛峰，成为首批登顶者。在妻子达瓦和探险队秘书吉尔·亨德森的支持下，丹增争取加入英国登山队，在攀登过程中面对文化差异、阶级矛盾与高山险境。",
     "minutes": 126,
-    "rating": 8.2,
+    "rating": 8.1,
     "seriesRating": null,
     "seriesOverview": null,
     "played": true,
@@ -2199,7 +2219,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792904306000,
-    "imageTag": "0148703c019da12f37ea7f877c3a88ca_639314940896805932",
+    "imageTag": "0148703c019da12f37ea7f877c3a88ca_639316651337966567",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2231,7 +2251,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792853036000,
-    "imageTag": "fab8d5a785aa84eefa8e18dd8dd75ecf_639314864343604821",
+    "imageTag": "fab8d5a785aa84eefa8e18dd8dd75ecf_639316578767121539",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -2241,7 +2261,7 @@
     "meta": "2026 · 剧情",
     "overview": "20世纪90年代初的香港，打工仔万梓强一心渴望改变命运，在结识空姐骆嘉苑后，两人决定铤而走险，联手实施了一场巨额劫案。意外获得的财富让万梓强尝到了成功的滋味，也使他的野心不断膨胀，并逐渐卷入与富商陈辉延之间更加复杂的利益争斗。与此同时，内地警察亓宏刚与香港警察关苏辰始终没有放弃对万梓强的调查。随着两地警方逐渐掌握线索，万梓强在金钱、欲望与利益交织的犯罪漩涡中越陷越深，一场围绕巨额财富的警匪较量也逐渐升级……",
     "minutes": 160,
-    "rating": 7,
+    "rating": 6.9,
     "seriesRating": null,
     "seriesOverview": null,
     "played": true,
@@ -2264,7 +2284,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792822698000,
-    "imageTag": "deb8ce08354c7c125cfc1dad4eb4a655_639314940885536002",
+    "imageTag": "deb8ce08354c7c125cfc1dad4eb4a655_639316651327412957",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2281,7 +2301,7 @@
     "played": false,
     "playedPercent": 4,
     "lastPlayedAt": 1792736847000,
-    "imageTag": "9bd3da5c09c47b4fa6cf8bd266147073_639314940864179921",
+    "imageTag": "9bd3da5c09c47b4fa6cf8bd266147073_639316651305882153",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2298,7 +2318,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792736817000,
-    "imageTag": "96e71b8aea89027d379f585c3ad27f3e_639314940853265786",
+    "imageTag": "96e71b8aea89027d379f585c3ad27f3e_639316651294017020",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2331,7 +2351,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792733122000,
-    "imageTag": "342d975bb71435e9bdd8c385c15d341a_639314940874622794",
+    "imageTag": "342d975bb71435e9bdd8c385c15d341a_639316651316467554",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2348,7 +2368,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792681781000,
-    "imageTag": "eb69ec6643c311990144d36f41a2f844_639314885799604259",
+    "imageTag": "eb69ec6643c311990144d36f41a2f844_639316597800722501",
     "cover": "/emby-cover/7812.jpg"
   },
   {
@@ -2381,7 +2401,7 @@
     "played": false,
     "playedPercent": 27,
     "lastPlayedAt": 1792632784000,
-    "imageTag": "77811d8db73869d0cf65509f59c58bd9_639314941998161213",
+    "imageTag": "77811d8db73869d0cf65509f59c58bd9_639316652622180174",
     "cover": "/emby-cover/39420.jpg"
   },
   {
@@ -2458,7 +2478,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792588265000,
-    "imageTag": "f85e532075887624c056fd5c4ec4851a_639314940842492529",
+    "imageTag": "f85e532075887624c056fd5c4ec4851a_639316651283667502",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2475,7 +2495,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792559279000,
-    "imageTag": "c9535eed15194fdf723b132520549d0c_639314940829828876",
+    "imageTag": "c9535eed15194fdf723b132520549d0c_639316651269441804",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2612,7 +2632,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792503493000,
-    "imageTag": "f622d9d35e4c03ea11abd0c1caa0c657_639314940816899268",
+    "imageTag": "f622d9d35e4c03ea11abd0c1caa0c657_639316651257259267",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2629,7 +2649,7 @@
     "played": false,
     "playedPercent": 9,
     "lastPlayedAt": 1792481980000,
-    "imageTag": "cdbdbd5805a7e41b78540ac0a37b6a25_639314887066481078",
+    "imageTag": "cdbdbd5805a7e41b78540ac0a37b6a25_639316599131456340",
     "cover": "/emby-cover/39180.jpg"
   },
   {
@@ -2646,7 +2666,7 @@
     "played": false,
     "playedPercent": 5,
     "lastPlayedAt": 1792472074000,
-    "imageTag": "72e48466ce24ec9dd5c95fbed5a116c7_639314940806090803",
+    "imageTag": "72e48466ce24ec9dd5c95fbed5a116c7_639316651246440910",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2663,7 +2683,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792416033000,
-    "imageTag": "07020b55654f255d7f8894bd42436ffe_639314940784085308",
+    "imageTag": "07020b55654f255d7f8894bd42436ffe_639316651224000038",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2680,7 +2700,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792413179000,
-    "imageTag": "1b66b2a71135ceb0bd4e242fda4f8402_639314940794813972",
+    "imageTag": "1b66b2a71135ceb0bd4e242fda4f8402_639316651234680453",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2697,7 +2717,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792412510000,
-    "imageTag": "d4b09155f49253e337c2f78bdc9a31d8_639314940762349875",
+    "imageTag": "d4b09155f49253e337c2f78bdc9a31d8_639316651200276970",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2714,7 +2734,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792390184000,
-    "imageTag": "705849cc84eb16282c5692d49bd13fe2_639314940773148747",
+    "imageTag": "705849cc84eb16282c5692d49bd13fe2_639316651211719561",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2731,7 +2751,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792386192000,
-    "imageTag": "0fc427dce335cfe39d3fceb2f4a0c442_639314940706299157",
+    "imageTag": "0fc427dce335cfe39d3fceb2f4a0c442_639316651143636918",
     "cover": "/emby-cover/11581.jpg"
   }
 ]
