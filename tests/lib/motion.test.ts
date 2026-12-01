@@ -40,14 +40,15 @@ describe('全站动效规范', () => {
         expect(customScss).not.toContain('animation: rainbow');
     });
 
-    it('底栏滑块：无 VT 时走 GLIDE_DURATION 位移补间，有 VT 时只留 200ms 落地脉冲', () => {
+    it('底栏滑块：原生 VT 交给 after-swap + view-transition-group 滑动，无 VT 走 GLIDE_DURATION 补间', () => {
         const tabbarTs = readFileSync('src/lib/client/tabbar.ts', 'utf8');
-        // 位移补间只在没有原生 View Transitions 的环境里跑，时长跟 CSS 的 --motion-glide 对齐
+        // 无 VT 环境的位移补间时长跟 CSS 的 --motion-glide 对齐
         expect(tabbarTs).toContain('const GLIDE_DURATION = 300;');
-        // 有 VT 时位置已一步到位，拉伸只是落地回弹，不能再用 300ms
-        expect(tabbarTs).toContain("duration: instant ? 200 : GLIDE_DURATION");
-        // 一步到位只在「会被拍成快照」的环境里启用，否则等于拆掉顺滑手感
-        expect(tabbarTs).toContain('const instant = moving && barIsSnapshotted();');
+        // 原生 VT 在 astro:after-swap 内瞬间落位，让 ::view-transition-group(bk-glide) 完成左右弹性滑动
+        expect(tabbarTs).toContain("document.addEventListener('astro:after-swap'");
+        expect(tabbarTs).toContain('syncActive(true)');
+        expect(bookCss).toContain('.bk-tabs:not(.is-idle) .bk-glide');
+        expect(bookCss).toContain('::view-transition-group(bk-glide)');
     });
 
     it('scroll-reveal 使用独立 translate 属性，不抢占卡片 hover 的 transform', () => {

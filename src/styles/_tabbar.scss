@@ -324,12 +324,10 @@ html {
    整页一起滑走再滑回来——看起来就像底栏被重新加载了一遍。
    给它们各自取一个 view-transition-name（只在换页那一刻挂上，避免影响换主题的整页
    裁切动画），它们就退出 root 快照，页面滑走时留在原地。
-   滑块保留自己的名字，不再是为了「让浏览器把它补间过去」（有原生 VT 时它已经
-   一步到位，新旧快照位置相同，没有距离可插值），而是为了把它从 .bk-tabs 的快照
-   里单独摘出来：否则半透明的胶囊会跟着底栏快照一起淡入淡出。
-   注意：现阶段 ::view-transition-old(bk-tabs) 已设 opacity: 0（见下方），底栏压根
-   不做交叉淡入，所以这层名字目前只是零成本的冗余保险；哪天真要放开 old 快照的
-   淡出，它才重新起作用。别再按「旧标题会透上来」去查——在当前 CSS 下触发不到。
+   滑块保留自己的名字，负责在原生 View Transitions 期间把胶囊从旧格丝滑弹移到新格：
+   old 快照拍在旧格，`astro:after-swap` 时瞬间落位到新格供 new 快照截取，
+   浏览器用 `::view-transition-group(bk-glide)` 在 GPU 合成层完成 300ms 弹性平移动画。
+   `is-idle`（文章页等不属于任何一格）时摘掉名字，避免进出文章页时滑块凭空飞入/飞出。
    ========================================================================== */
 html[data-astro-transition] {
     .bk-bar {
@@ -344,7 +342,7 @@ html[data-astro-transition] {
         view-transition-name: bk-more;
     }
 
-    .bk-glide {
+    .bk-tabs:not(.is-idle) .bk-glide {
         view-transition-name: bk-glide;
     }
 }
@@ -372,9 +370,8 @@ html[data-astro-transition] {
     animation: none;
 }
 
-/* 滑块：新旧快照位置相同（点下去那刻就已一步到位），这里只避免它被当作
-   bk-tabs 快照的一部分参与交叉淡入；时长沿用整页过渡的同一个变量，
-   过渡一结束就能点，不把可交互时间拖到 520ms */
+/* 滑块：由浏览器原生在 old（旧格）与 new（新格）之间做 300ms 弹性左右滑动；
+   old 快照隐藏避免半透明胶囊叠加发浑，时长与整页过渡对齐，过渡一结束即可点 */
 ::view-transition-group(bk-glide) {
     animation-duration: var(--motion-glide);
     animation-timing-function: var(--ease-spring);

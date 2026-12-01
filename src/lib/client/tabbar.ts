@@ -3,11 +3,12 @@
  *
  * 1. 当前项：标签栏用 `transition:persist` 跨页保留（不再每次换页重建），所以服务端渲染的
  *    高亮在换页后不会刷新，这里按当前地址重算一次；
- * 2. 液态玻璃滑块：滑块是整格包住当前项的胶囊，换页/切换时从左滑到右，并在途中拉长一点；
- *    换页时底栏会被拍成 View Transition 的静态快照，快照里的补间会被冻在半路（看着像回闪），
- *    所以有原生 View Transitions 时滑块一步到位、只保留拉伸，没有快照的环境才走位移补间；
- * 3. 乐观响应：手指按下去的那一刻先把激活态和滑块移过去，等导航真的完成再按地址校正，
- *    不让「点了没反应」的空窗出现；导航失败/取消时靠 page-load 与兜底计时器复位；
+ * 2. 液态玻璃滑块：滑块是整格包住当前项的胶囊，换页/切换时从旧格弹性滑到新格；
+ *    有原生 View Transitions 时，点击先点亮目标格文字/图标，滑块留在旧格供 old 快照截取，
+ *    到 `astro:after-swap`（new 快照之前）瞬间落到新格，由 `::view-transition-group(bk-glide)`
+ *    原生完成左右弹性滑动（绝不半路冻结/回闪）；无原生 VT 时直接走 CSS 补间 + 拉伸；
+ * 3. 乐观响应：手指按下去的那一刻先给文字/图标激活反馈（无 VT 时连同滑块一起滑），
+ *    导航失败/取消时靠 page-load 与兜底计时器复位；
  * 4. 空闲预取：首屏空闲时把其余常驻入口取进缓存（省流量 / 2G 跳过），「更多」展开时
  *    再取浮层里的入口，`touchstart` 补一次同地址兜底。
  */
@@ -33,15 +34,26 @@ const reducedData = () => typeof window.matchMedia === 'function' && window.matc
 const tabItems = (nav: HTMLElement): HTMLElement[] => [...nav.querySelectorAll<HTMLElement>('.bk-tab')];
 
 /**
- * 换页期间底栏会不会被拍成静态快照：原生 View Transitions 一定是。
- * 快照里的东西在过渡那 300ms 内不会重画，正在跑的 CSS 补间会被冻在半路，
- * 所以这种环境下滑块必须一步到位（见 setSlider）。
+ * 换页期间底栏会不会走原生 View Transitions 快照。
+ * 走快照时滑块必须留到 `astro:after-swap` 再瞬间落位，交给 `::view-transition-group(bk-glide)`
+ * 做左右滑动（既保留丝滑平移动画，又彻底杜绝 CSS 补间被快照冻在半路的回闪）。
  */
 const barIsSnapshotted = (): boolean => typeof (document as Document & { startViewTransition?: unknown }).startViewTransition === 'function';
 
+/** 同步每格的激活态与 aria-current（不触碰滑块位置）。 */
+const applyActiveItem = (items: HTMLElement[], index: number): void => {
+    items.forEach((item, i) => {
+        const active = i === index;
+        item.classList.toggle('is-active', active);
+        if (active) item.setAttribute('aria-current', 'page');
+        else item.removeAttribute('aria-current');
+    });
+};
+
 /**
  * 落定滑块位置。`instant` 为真时绕开 CSS 补间：先临时关掉 transition、改完强制回流再还回去，
- * 这样 --bk-index 是「瞬间」变过去的，快照拍到的就是终点，不会出现回闪。
+ * 这样在 `astro:after-swap` 里 `--bk-index` 立刻落定到终点，new 快照拍到准确的新格位置，
+ * 由 `::view-transition-group(bk-glide)` 从 old（旧格）平滑补间到 new（新格）。
  */
 const setSlider = (nav: HTMLElement, index: number, instant: boolean): void => {
     const glide = nav.querySelector<HTMLElement>('.bk-glide');
@@ -66,21 +78,14 @@ const indexForPath = (items: HTMLElement[], pathname: string): number =>
 /**
  * 把激活态、`--bk-index`、图标动效、滑块拉伸一次性落定。
  * `animate` 为真是「真的换了格子」才动；首次渲染、地址没变都不该抖。
+ * `instantSlider` 为真时（`astro:after-swap`）跳过 CSS 补间直接落位，让 View Transition 演滑动。
  */
-const paint = (nav: HTMLElement, items: HTMLElement[], index: number, animate: boolean): void => {
-    items.forEach((item, i) => {
-        const active = i === index;
-        item.classList.toggle('is-active', active);
-        if (active) item.setAttribute('aria-current', 'page');
-        else item.removeAttribute('aria-current');
-    });
+const paint = (nav: HTMLElement, items: HTMLElement[], index: number, animate: boolean, instantSlider = false): void => {
+    applyActiveItem(items, index);
 
     const previous = Number.parseInt(nav.dataset.bkIndex ?? '', 10);
     const moving = animate && Number.isFinite(previous) && previous >= 0 && previous !== index;
-    // 有原生 View Transitions 时滑块一步到位，没有滑动过程，拉伸也就不再是「被拖过去」的
-    // 尾巴，收成一点落地回弹就好（幅度太大反而像跳了一下）。
-    const instant = moving && barIsSnapshotted();
-    setSlider(nav, index, instant);
+    setSlider(nav, index, instantSlider);
     nav.dataset.bkIndex = String(index);
     // 放在 setSlider 之后：is-idle 只动 opacity，不该被上面那次「临时无过渡」吃掉淡出
     nav.classList.toggle('is-idle', index < 0);
@@ -92,21 +97,24 @@ const paint = (nav: HTMLElement, items: HTMLElement[], index: number, animate: b
     // 不参与布局也不等待它；点的那一格如果已经在播，playAnimIcon 会直接忽略，不会抖两下。
     playAnimIcon(items[index]);
 
+    // 原生 View Transitions 期间滑块位移由 ::view-transition-group(bk-glide) 原生弹性完成，
+    // 这里不再对被快照遮住的真 DOM 叠加 fill.animate；无 VT 环境保留液态拉伸。
+    if (instantSlider) return;
+
     const fill = nav.querySelector<HTMLElement>('.bk-glide-fill');
     if (!fill || reducedMotion() || typeof fill.animate !== 'function') return;
 
-    // 往右走从左边拉长、往左走从右边拉长，才是「液体被拖过去」的方向感；
-    // 快照环境（instant）下没有滑动过程，只留一点落地回弹。
+    // 往右走从左边拉长、往左走从右边拉长，才是「液体被拖过去」的方向感
     fill.style.transformOrigin = index > previous ? 'left center' : 'right center';
-    const keyframes = instant
-        ? [{ transform: 'scaleX(1)' }, { transform: 'scaleX(1.08)', offset: 0.35 }, { transform: 'scaleX(1)' }]
-        : [
-              { transform: 'scaleX(1)' },
-              { transform: 'scaleX(1.18)', offset: 0.3 },
-              { transform: 'scaleX(0.98)', offset: 0.72 },
-              { transform: 'scaleX(1)' }
-          ];
-    fill.animate(keyframes, { duration: instant ? 200 : GLIDE_DURATION, easing: 'cubic-bezier(0.34, 1.22, 0.34, 1)' });
+    fill.animate(
+        [
+            { transform: 'scaleX(1)' },
+            { transform: 'scaleX(1.18)', offset: 0.3 },
+            { transform: 'scaleX(0.98)', offset: 0.72 },
+            { transform: 'scaleX(1)' }
+        ],
+        { duration: GLIDE_DURATION, easing: 'cubic-bezier(0.34, 1.22, 0.34, 1)' }
+    );
 };
 
 let optimisticTimer: number | null = null;
@@ -118,7 +126,7 @@ const clearOptimisticTimer = (): void => {
 };
 
 /** 按当前地址重算并落定激活态（幂等），同时结束乐观状态。 */
-const syncActive = (): void => {
+const syncActive = (instantSlider = false): void => {
     clearOptimisticTimer();
     const nav = document.querySelector<HTMLElement>('[data-bk-tabs]');
     if (!nav) return;
@@ -126,16 +134,23 @@ const syncActive = (): void => {
     const items = tabItems(nav);
     if (items.length === 0) return;
 
-    paint(nav, items, indexForPath(items, window.location.pathname), true);
+    paint(nav, items, indexForPath(items, window.location.pathname), true, instantSlider);
 };
 
 /**
- * 乐观位移：点击 / 导航开始的那一刻先把滑块和目标格点亮。
- * 真正的地址校正交给下一次 `astro:page-load`；导航没走成时由兜底计时器复位。
+ * 乐观反馈：点击 / 导航开始的那一刻先把目标格点亮。
+ * - 有原生 View Transitions 时：只点亮文字/图标，滑块留在旧格等 old 快照，
+ *   到 `astro:after-swap` 再瞬间落位，由浏览器原生 `::view-transition-group(bk-glide)` 左右滑过去；
+ * - 无原生 View Transitions 时：连同滑块一起走 CSS 补间。
  */
 const optimisticTo = (pathname: string, nav: HTMLElement, items: HTMLElement[]): void => {
     if (items.length === 0) return;
-    paint(nav, items, indexForPath(items, pathname), true);
+    const target = indexForPath(items, pathname);
+    if (barIsSnapshotted()) {
+        applyActiveItem(items, target);
+    } else {
+        paint(nav, items, target, true, false);
+    }
 
     clearOptimisticTimer();
     optimisticTimer = window.setTimeout(() => {
@@ -322,6 +337,12 @@ const bindNavigation = (): void => {
             return;
         }
         optimisticTo(path, nav, tabItems(nav));
+    });
+
+    // 原生 View Transitions 的 DOM 更新回调内（old 快照已拍完、new 快照之前）：
+    // 把滑块瞬间落到新格，让 ::view-transition-group(bk-glide) 丝滑左右补间过去
+    document.addEventListener('astro:after-swap', () => {
+        if (barIsSnapshotted()) syncActive(true);
     });
 
     // 触屏兜底：手指按下去就取，不等 click（部分机型 click 会晚 100ms+）
