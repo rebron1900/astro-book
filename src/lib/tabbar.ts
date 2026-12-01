@@ -94,7 +94,8 @@ export function resolveTabIndex(pathname: string, slots: TabSlot[]): number {
                   .filter(Boolean)
                   .some((url) => isTabUrlActive(pathname, url))
             : isTabUrlActive(pathname, slot.nav ?? '');
-        if (active) index = i;
+        // 先匹配优先，与 TabBar.astro 里的 findIndex 保持一致；多个格子同时命中时不看后一个
+        if (active && index < 0) index = i;
     });
     return index;
 }

@@ -130,4 +130,18 @@ describe('底栏/滑块的目标格', () => {
         expect(resolveTabIndex('/x/', [{}, { nav: '' }])).toBe(-1);
         expect(resolveTabIndex('/activity/', [])).toBe(-1);
     });
+
+    it('与服务端 buildTabBar 的激活格逐页一致（TabBar.astro 用 findIndex）', () => {
+        const paths = ['/', '/timeline/memo/', '/timeline/reading/', '/timeline/health/', '/activity/', '/activity/running/', '/douban/', '/garden/', '/garden/22-knowledge/', '/archives/2020/', '/tags/', '/2026/hello/'];
+        const navForSlots = buildTabBar(nav, '/');
+        const slotsFromBuild = [
+            ...navForSlots.tabs.map((item) => ({ nav: item.url })),
+            { moreNav: navForSlots.more.map((item) => item.url).join('|') }
+        ];
+        for (const path of paths) {
+            const built = buildTabBar(nav, path);
+            const server = [...built.tabs.map((item) => item.active), built.more.some((item) => item.active)].findIndex(Boolean);
+            expect({ path, index: resolveTabIndex(path, slotsFromBuild) }).toEqual({ path, index: server });
+        }
+    });
 });
