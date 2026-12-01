@@ -21,7 +21,9 @@ const title = rating?.title ?? dayTitle(day);
 <div class="strava-card health-card" data-health-date={day.id}>
     {rating && (
         <span class:list={['health-badge', `level-${rating.level}`]} data-health-tip={rating.detail} data-health-tip-title={rating.title} aria-label={`${rating.score} 分，${rating.title}`}>
-            {rating.score}
+            {/* 星标和阅读卡的划线图标同一套几何：跟着字号的 0.82em，stroke 继承，只做装饰 */}
+            <svg class="card-badge-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#mi-score"></use></svg>
+            <span class="health-badge-score">{rating.score}</span>
         </span>
     )}
     <div class="strava-content">

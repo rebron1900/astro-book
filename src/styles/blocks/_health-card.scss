@@ -67,9 +67,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 右上角被角标占了，标题行右侧留出它的位置 */
+/* 右上角被角标占了，标题行右侧留出它的位置（图标 + 两位分数 ≈ 2.4rem，再多留半格） */
 .health-card .strava-title-row {
-  padding-inline-end: 2.1rem;
+  padding-inline-end: 2.7rem;
 }
 
 .health-card-title {
