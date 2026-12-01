@@ -227,19 +227,7 @@ function excerptText(value: string | null | undefined, max = 150) {
         {showIntro && (
             <header class="timeline-intro">
                 <h2 class="timeline-intro-title">{intro.title}</h2>
-                <p class="timeline-intro-copy">
-                    {intro.copy}
-                    {activeKind === 'strava' && (
-                        <>
-                            <a class="timeline-intro-link" href="/activity/">
-                                地图与足迹 →
-                            </a>
-                            <a class="timeline-intro-link" href="/timeline/health/">
-                                每日健康数据 →
-                            </a>
-                        </>
-                    )}
-                </p>
+                <p class="timeline-intro-copy">{intro.copy}</p>
             </header>
         )}
 
