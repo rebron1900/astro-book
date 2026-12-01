@@ -56,6 +56,17 @@ if (post) {
 <link rel="icon" href="/logo.svg" />
 <link rel="canonical" href={og_url} />
 
+{/*
+    正文与卡片图片基本都在对象存储上（s3.996288.xyz），老图还在 cdn.1900.live，
+    外链图还有 images.unsplash.com。提前建连省掉 TLS/DNS 的往返，首图能早一点开始下载。
+    构建产物里 fetchpriority=high 的首图来源：cdn.1900.live 308 张、unsplash 136 张、
+    s3 0 张（2026-12-01 实测），所以两个图片主机都做 preconnect，unsplash 只做 dns-prefetch。
+    只做 preconnect，不预取资源本身，所以不会抢首屏 HTML/CSS 的带宽。
+*/}
+<link rel="preconnect" href="https://s3.996288.xyz" crossorigin />
+<link rel="preconnect" href="https://cdn.1900.live" crossorigin />
+<link rel="dns-prefetch" href="https://images.unsplash.com" />
+
 <script is:inline>
     const changeTheme = () => {
         const theme = localStorage.theme || 'auto';

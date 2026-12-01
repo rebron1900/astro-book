@@ -8,6 +8,8 @@ export interface Props {
     classNames?: string;
     /** 让浏览器按实际显示宽度挑 srcset；不传按正文插图宽度算 */
     sizes?: string;
+    /** 首屏 LCP 图（文章头图等）：不懒加载，并提示浏览器优先拉取 */
+    priority?: boolean;
 }
 const encode = (s: string) => encodeURI(s);
 type Size = { width: number; height: number };
@@ -32,7 +34,10 @@ function getSize(raw: string | undefined): Size | undefined {
     return undefined;
 }
 
-const { src, alt, class: className, classNames, sizes, ...attrs } = Astro.props;
+const { src, alt, class: className, classNames, sizes, priority = false, ...attrs } = Astro.props;
+// 有 priority 的图通常就是 LCP 元素：lazy 会把它推到最后才发现，多等一个 RTT。
+const loading = priority ? 'eager' : 'lazy';
+const fetchpriority = priority ? 'high' : undefined;
 const resolvedClass = className ?? classNames;
 // Memos 旧域名会 302 到对象存储；直接使用最终 CDN 地址，避免图片在部分网络下长时间卡住。
 const mediaSrc = src
@@ -109,7 +114,8 @@ const resolvedSizes = sizes ?? (isR2 ? '(max-width: 700px) 100vw, 700px' : undef
 {
     (isCdn && size) || (isR2 && size) ? (
         <img
-            loading="lazy"
+            loading={loading}
+            fetchpriority={fetchpriority}
             decoding="async"
             class={resolvedClass ?? ''}
             src={finalSrc}
@@ -122,7 +128,8 @@ const resolvedSizes = sizes ?? (isR2 ? '(max-width: 700px) 100vw, 700px' : undef
         />
     ) : (
         <img
-            loading="lazy"
+            loading={loading}
+            fetchpriority={fetchpriority}
             decoding="async"
             class={resolvedClass ?? ''}
             src={finalSrc}

@@ -35,7 +35,7 @@ const page = pages.find((post) => post.slug == 'about-now');
         {
             page?.feature_image && true && (
                 <figure class="kg-card kg-image-card kg-width-wide kg-card-hascaption">
-                    <RemotePicture src={page.feature_image} alt={page.feature_image_caption ?? undefined} />
+                    <RemotePicture src={page.feature_image} alt={page.feature_image_caption ?? undefined} priority={true} />
                     <figcaption>
                         <Fragment set:html={page.feature_image_caption} />
                         <Fragment set:html={page.feature_image_alt} />

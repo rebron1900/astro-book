@@ -42,7 +42,8 @@ const { post, isFeature } = Astro.props;
 {
     post.feature_image && isFeature && (
         <figure class="kg-card kg-image-card kg-width-wide kg-card-hascaption">
-            <RemotePicture src={post.feature_image} alt={post.feature_image_caption ?? undefined} />
+            {/* 文章头图就在 H1 下方，通常就是 LCP 元素：不懒加载、优先拉取 */}
+            <RemotePicture src={post.feature_image} alt={post.feature_image_caption ?? undefined} priority={true} />
             <figcaption>
                 <Fragment set:html={post.feature_image_caption} />
                 <Fragment set:html={post.feature_image_alt} />
