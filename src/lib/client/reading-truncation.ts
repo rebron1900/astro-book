@@ -52,19 +52,29 @@ function detach(el: Host): void {
 }
 
 function refresh(root: ParentNode = document): void {
-    root.querySelectorAll<Host>(SELECTOR).forEach((el) => {
+    const elements = Array.from(root.querySelectorAll<Host>(SELECTOR));
+    // 先一次性量完所有卡片（读），再统一挂 / 拆 tippy（写）。
+    // isTruncated 读 scrollWidth/scrollHeight，如果在同一个循环里创建 tippy，
+    // 每张卡都会让下一张卡的测量强制重排一次。
+    const states = elements.map((el) => {
         try {
-            // 集数区间有自己的「本组集数」面板，不再挂全文提示
-            if (el.closest('.emby-episode-range')) {
-                detach(el);
-                return;
-            }
-            if (isTruncated(el)) attach(el);
+            if (el.closest('.emby-episode-range')) return { el, action: 'detach' as const };
+            return { el, action: isTruncated(el) ? ('attach' as const) : ('detach' as const) };
+        } catch (error) {
+            console.warn('[reading-truncation] tooltip 测量失败', error);
+            return { el, action: 'skip' as const };
+        }
+    });
+
+    for (const { el, action } of states) {
+        if (action === 'skip') continue;
+        try {
+            if (action === 'attach') attach(el);
             else detach(el);
         } catch (error) {
             console.warn('[reading-truncation] tooltip 挂载失败', error);
         }
-    });
+    }
 }
 
 export function initReadingTruncation(): () => void {

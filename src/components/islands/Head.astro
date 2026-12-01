@@ -101,30 +101,54 @@ if (post) {
         changeTheme();
     });
 
+    // 首屏只做「必须马上能点」的初始化；gallery / cards / toc / tippy / 热力图预取
+    // 等第一帧画完、浏览器空闲后再补。换页时 astro:page-load 会在快照交换后立刻触发，
+    // 这时主线程正忙着排版新页面，把这些塞进同一段会直接拖慢首帧。
+    let generation = 0;
+    const scheduleIdle = (run: () => void) => {
+        const scheduled = generation;
+        const fire = () => {
+            if (scheduled !== generation) return;
+            run();
+        };
+        const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+        if (typeof idle === 'function') idle(fire, { timeout: 1200 });
+        else window.setTimeout(fire, 120);
+    };
+
+    document.addEventListener('astro:before-swap', () => {
+        generation += 1;
+    });
+
     document.addEventListener('astro:page-load', () => {
+        generation += 1;
+        // 图片缩放 / 回到顶部要能立刻响应，留在首帧
         initZoom();
         initBackToTop();
-        initGallery();
-        initHtmxPages();
-        void initCards();
-        initToc();
 
-        createTippy('.item-tippy', {
-            allowHTML: true,
-            interactive: true,
-            maxWidth: 'none',
-            theme: 'auto',
-            appendTo: () => document.body,
-            // 内容热力图：tippy 只在建实例时求值一次 content，数据是异步拉的，
-            // 所以真正的 HTML 在每次弹出时（onShow）重新算并写回。
-            content: (reference: Element) => (reference as HTMLElement).getAttribute('title') ?? '',
-            onShow(instance) {
-                const el = instance.reference as HTMLElement;
-                const html = relituContent(el.dataset.relituDay);
-                if (html) instance.setContent(html);
-            }
+        scheduleIdle(() => {
+            initGallery();
+            initHtmxPages();
+            void initCards();
+            initToc();
+
+            createTippy('.item-tippy', {
+                allowHTML: true,
+                interactive: true,
+                maxWidth: 'none',
+                theme: 'auto',
+                appendTo: () => document.body,
+                // 内容热力图：tippy 只在建实例时求值一次 content，数据是异步拉的，
+                // 所以真正的 HTML 在每次弹出时（onShow）重新算并写回。
+                content: (reference: Element) => (reference as HTMLElement).getAttribute('title') ?? '',
+                onShow(instance) {
+                    const el = instance.reference as HTMLElement;
+                    const html = relituContent(el.dataset.relituDay);
+                    if (html) instance.setContent(html);
+                }
+            });
+
+            prefetchRelitu();
         });
-
-        prefetchRelitu();
     });
 </script>

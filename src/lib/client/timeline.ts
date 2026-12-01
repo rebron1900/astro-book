@@ -18,14 +18,29 @@ import initZoom from './zoom';
         let loading = false;
 
         const setupMemoText = (root = document) => {
-            root.querySelectorAll('[data-memo-text]').forEach((box) => {
-                if (box.dataset.memoReady === 'true') return;
-                box.dataset.memoReady = 'true';
+            const items = Array.from(root.querySelectorAll('[data-memo-text]'))
+                .filter((box) => box.dataset.memoReady !== 'true')
+                .map((box) => {
+                    box.dataset.memoReady = 'true';
+                    const block = box.closest('.memo-block');
+                    const button = block?.querySelector('[data-memo-more]');
+                    if (!button) return null;
+                    const body = box.querySelector('.memo-content');
+                    return { box, button, body };
+                })
+                .filter(Boolean);
 
-                const block = box.closest('.memo-block');
-                const button = block?.querySelector('[data-memo-more]');
-                if (!button) return;
+            // 先把所有盒子的溢出状态量完（读），再统一写 class / aria（写）。
+            // 逐块「量一个、改一个」会让下一块的 scrollHeight 强制重排一次，列表越长越慢。
+            items.forEach(({ box, button }) => {
+                if (box.classList.contains('is-expanded')) return;
+                const overflow = box.scrollHeight > box.clientHeight + 2;
+                box.classList.toggle('is-collapsed', overflow);
+                button.hidden = !overflow;
+                button.setAttribute('aria-expanded', 'false');
+            });
 
+            items.forEach(({ box, button, body }) => {
                 const sync = () => {
                     if (box.classList.contains('is-expanded')) return;
                     const overflow = box.scrollHeight > box.clientHeight + 2;
@@ -34,13 +49,11 @@ import initZoom from './zoom';
                     button.setAttribute('aria-expanded', 'false');
                 };
 
-                const body = box.querySelector('.memo-content');
                 if (body && 'ResizeObserver' in window) {
                     new ResizeObserver(() => sync()).observe(body);
                 }
                 if (document.fonts?.ready) document.fonts.ready.then(sync);
                 window.addEventListener('load', sync);
-                sync();
 
                 button.addEventListener('click', () => {
                     const isExpanded = box.classList.contains('is-expanded');
@@ -176,9 +189,13 @@ import initZoom from './zoom';
             // 等 IntersectionObserver 回调再补 520ms 过渡，LCP 就是被这 0.5–1s 拖到 6 秒的。
             // 只给首屏以下的行动画，观感一样（那些行本来就在视线外）。
             const viewportBottom = window.innerHeight;
-            root.querySelectorAll('.ledger-row:not([data-reveal-ready]), .timeline-month-row:not([data-reveal-ready])').forEach((row) => {
+            const rows = Array.from(root.querySelectorAll('.ledger-row:not([data-reveal-ready]), .timeline-month-row:not([data-reveal-ready])'));
+            // 先把所有行的位置读出来（一次布局），再统一写 class。
+            // 边写 class 边 getBoundingClientRect 会让每一行都强制重排一次。
+            const tops = rows.map((row) => row.getBoundingClientRect().top);
+            rows.forEach((row, index) => {
                 row.dataset.revealReady = 'true';
-                const inFirstScreen = animate && row.getBoundingClientRect().top < viewportBottom;
+                const inFirstScreen = animate && tops[index] < viewportBottom;
                 if (!animate || !revealObserver || inFirstScreen) {
                     row.classList.add('is-visible');
                     return;
