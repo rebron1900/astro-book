@@ -111,12 +111,6 @@ class ExerciseMapInstance implements ExerciseMapController {
     private pendingFit: PendingFit | null = null;
     private dragging = false;
     private reducedMotion = false;
-    /**
-     * 手机 / 触屏：关掉 3D 地形与自动旋转。
-     * 地形要拉 DEM 瓦片 + 每帧 hillshade，自动旋转每帧 setBearing 整图重绘，
-     * 这两项在手机上是最贵的持续开销；路线本身仍然完整可见。
-     */
-    private lowPower = false;
     /** 地图是否在视口内：离屏时不跑自动旋转 */
     private visible = true;
     private visibilityObserver: IntersectionObserver | null = null;
@@ -187,7 +181,6 @@ class ExerciseMapInstance implements ExerciseMapController {
             // 触屏设备上关闭单指拖动：手指下滑应该滚页面，而不是把预览地图拖走
             const touchPrimary =
                 typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: none), (pointer: coarse)').matches;
-            this.lowPower = touchPrimary;
             // 1.38MB 的 mapbox-gl 到这一步才下载：首屏和换页动画都不再等它
             const gl = await loadMapbox();
             if (this.destroyed) return;
@@ -910,7 +903,7 @@ class ExerciseMapInstance implements ExerciseMapController {
             clearTimeout(this.rotateResumeTimer);
             this.rotateResumeTimer = null;
         }
-        if (this.destroyed || this.reducedMotion || this.lowPower || !this.visible || typeof requestAnimationFrame === 'undefined' || this.replaying) return;
+        if (this.destroyed || this.reducedMotion || !this.visible || typeof requestAnimationFrame === 'undefined' || this.replaying) return;
         this.rotateTimer = setTimeout(() => {
             this.rotateTimer = null;
             this.rotateLast = 0;
@@ -1012,16 +1005,6 @@ class ExerciseMapInstance implements ExerciseMapController {
     private applyTerrain(): void {
         const map = this.map;
         if (!map || this.destroyed || !this.styleReady) return;
-        // 手机不加载 DEM、不开地形：省掉地形瓦片和 hillshade 的持续绘制
-        if (this.lowPower) {
-            try {
-                map.setTerrain(null as unknown as undefined);
-                if (map.getLayer(HILLSHADE_LAYER)) map.setLayoutProperty(HILLSHADE_LAYER, 'visibility', 'none');
-            } catch {
-                // 样式还没就绪时忽略
-            }
-            return;
-        }
         try {
             if (!map.getSource(DEM_SOURCE)) {
                 map.addSource(DEM_SOURCE, {
@@ -1240,7 +1223,7 @@ class ExerciseMapInstance implements ExerciseMapController {
                 this.visible = next;
                 if (!next) {
                     this.stopAutoRotate();
-                } else if (!this.lowPower && this.scope.kind === 'record') {
+                } else if (this.scope.kind === 'record') {
                     this.startAutoRotate(600);
                 }
             },
