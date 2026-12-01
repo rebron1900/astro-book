@@ -16,8 +16,12 @@ import Columns from '../components/shortcode/Columns.astro';
 import Details from '../components/shortcode/Details.astro';
 import Link from '../components/shortcode/Link.astro';
 import OGCard from '../components/shortcode/OGCard.astro';
+import geojsonData from '../data/geojson.json';
 
 const page = pages.find((post) => post.slug == 'map');
+const placeCount = Array.isArray((geojsonData as { features?: unknown[] }).features)
+    ? (geojsonData as { features: unknown[] }).features.length
+    : 0;
 ---
 
 <BaseLayout post={page}>
@@ -28,8 +32,8 @@ const page = pages.find((post) => post.slug == 'map');
 
     <article slot="content" class="markdown book-article">
         <PageIntro
-            title="去过的每一处，都还在那儿。"
-            copy="地图上每个点，都是我确确实实站过的地方。放大一点，能看见山脊、河流，和那些当年走错的路。"
+            title="踩过点的那些坐标"
+            copy={`地图上标出来的 ${placeCount} 个点，都是我真去过并且顺手留了文章或照片的地方。拉近放大可以看到具体位置，点开标点就能直接翻到当时写下的游记和现场图。`}
         />
         <script>
             import initMap from '../lib/map';

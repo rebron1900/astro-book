@@ -81,42 +81,46 @@ const filterHref = (kind: string) => (kind === 'all' ? '/' : `/timeline/${kind}/
 // 计数只算时间线可见数据（TIMELINE_INCLUDE_NEODB=false 时 neodb 已剔除）；
 // 「阅读」与「观影」各自一个栏目，各有各的条数。
 const timelineTotals = countTimeline(timelineVisible);
+const neodbTotal = filterNav?.[0]?.count ?? timelineTotals.neodb;
 
 const timelineIntros = {
     all: {
-        title: '沿着时间，慢慢往下读。',
-        copy: '这里收录了博主的文章、随记、阅读与观影记录，也收录日常里值得留下的片段。所有内容按时间依次排列，左侧细线与类型图标标出每一天的开始；'
+        title: '今天又往脑袋里拧了点什么',
+        copy: `这个站叫「只是玩玩」，到现在已经攒下 ${timelineTotals.all} 条记录：${timelineTotals.post} 篇正经写完的长文、${timelineTotals.memo} 条随手冒出来的碎碎念，再混上平时读书、看片、出门运动和手表同步过来的日常数据。没做啥花哨分类，全都按时间倒序码在一起，往下滑就能看到我最近在折腾什么。`
     },
     post: {
-        title: '把想说的话，慢慢写下来。',
-        copy: '这里放着我认真写下的长文章。有些是关于技术、折腾和工具的记录，有些只是生活里绕不开的念头。写完就放在这里，等有缘的人路过时读一读。'
+        title: '难得写完的长文章',
+        copy: `目前一共存了 ${timelineTotals.post} 篇。大多是折腾软硬件踩完坑做的备忘、自建服务的实操笔记，偶尔也有实在憋不住的生活吐槽和复盘。相比随记，发在这里的至少都改过两遍错别字。`
     },
     memo: {
-        title: '随手记下，日子就有了回声。',
-        copy: '这里是一些没有来得及展开的片段：今天的天气、脑子里突然冒出的想法、路上看见的一棵树，以及那些不适合写成文章的小事。'
+        title: '没长成文章的半成品',
+        copy: `一共 ${timelineTotals.memo} 条，全是不成篇的碎碎念、突然冒出来的怪念头、随手拍的图和日常截屏。写博客嫌太短、发朋友圈又懒得解释前因后果的东西，最后都顺手丢到了这儿。`
     },
     neodb: {
-        title: '在别人的故事里，度过一些时间。',
-        copy: '这里记下我看过的电影、读过的书、追过的剧和听过的音乐。喜欢的会多写两句，不喜欢的也留个脚印，算是给自己的一份观影与阅读账本。'
+        title: '看过、读过、打过分',
+        copy: `从 NeoDB 同步过来的 ${neodbTotal} 条书影音游标记，相当于自己的精神口粮流水账。喜欢的片子和书会多啰嗦两句，看完觉得一般甚至踩雷的也照实打分，省得过两年忘了又点开重看。`
     },
     reading: {
-        title: '翻过的页，都算数。',
-        copy: '这里记下我每天读了什么书、读了多久、读到哪一页。一本书一天一张卡片，没有阅读记录的日子就不出现。'
+        title: '书页翻到哪了',
+        copy: `同步过来的 ${timelineTotals.reading} 条每日阅读记录，记着那天翻了哪本书、读了多久、进度推到哪一页，顺带收着划过的句子。有看书的日子才会冒出来，偷懒没翻页的天数就不装样子了。`
     },
     media: {
-        title: '看过的片，都算数。',
-        copy: '这里记下我看过的电影和剧集：哪天看的、看到第几集、看了多少分钟。一条观看记录一张卡片，同一天的影视会并排摆在一起。'
+        title: '最近看了哪些片',
+        copy: `一共 ${timelineTotals.media} 条自建 Emby 同步过来的观看流水，精确到哪天看了什么、追到第几集、看了几分钟。和书影音里的主观评分不同，这边只管诚实记录真实看片进度。`
     },
     strava: {
-        title: '用身体，把日子往前推一点。',
-        copy: '这里是我跑步、徒步、骑行和游泳的轨迹。它们谈不上什么成绩，只是每一次出门、流汗和回来的证据；路很长，慢慢走。'
+        title: '离开屏幕以后去了哪',
+        copy: `攒下来的 ${timelineTotals.strava} 次跑步、徒步、骑行和游泳记录，直接从运动手表拉取轨迹与配速。不算什么专业成绩，主要用来提醒自己别整天窝在椅子上，隔三差五还是得出去喘口气。`
     },
     health: {
-        title: '身体每天说的话，都记在这里。',
-        copy: '静息心率、心率变异性、睡了多久、走了多少步——手表同步到 intervals.icu 的每日数据，一天汇总成一条。有些日子数据缺一块，就空着，不猜。'
+        title: '身体每天交的小纸条',
+        copy: `从手表经 intervals.icu 同步过来的 ${timelineTotals.health} 天汇总，静息心率、HRV、睡眠时长和步数都在里头。熬夜了还是睡饱了，数字骗不了人；哪天忘戴表缺了数据就直接空着，不瞎补。`
     }
 };
-const intro = timelineIntros[activeKind as keyof typeof timelineIntros] ?? timelineIntros.all;
+const intro =
+    timelineIntros[filterKind as keyof typeof timelineIntros] ??
+    timelineIntros[activeKind as keyof typeof timelineIntros] ??
+    timelineIntros.all;
 const currentYear = cnDateParts(Date.now()).year;
 
 // 按真实类型收窄：分组后的条目一定是 strava 那条分支，data 才能当 Activity 用
@@ -228,10 +232,10 @@ function excerptText(value: string | null | undefined, max = 150) {
                     {activeKind === 'strava' && (
                         <>
                             <a class="timeline-intro-link" href="/activity/">
-                                在地图上看看这些路线 →
+                                地图与足迹 →
                             </a>
                             <a class="timeline-intro-link" href="/timeline/health/">
-                                每天的心率、睡眠和步数 →
+                                每日健康数据 →
                             </a>
                         </>
                     )}
@@ -403,7 +407,7 @@ function excerptText(value: string | null | undefined, max = 150) {
         })}
         </div>
         )}
-        <p class="timeline-empty" data-timeline-empty hidden>没有符合条件的记录。</p>
+        <p class="timeline-empty" data-timeline-empty hidden>这里暂时没有记录。</p>
     </>
 ) : (
     <div class="post-list">

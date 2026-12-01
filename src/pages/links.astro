@@ -57,13 +57,13 @@ const lostReasonLabels = { error: '抓取失败', empty: '暂无文章', disable
 
 <BaseLayout post={fullWidthPage} hideToc>
     <Head slot="head" post={page} site={settings} title={`${page?.title || '友邻'} | ${settings?.title} - ${settings?.description}`} />
-    <Header slot="header" title="友邻" subtitle={`${totalFriends} 位友邻的最新动态`} />
+    <Header slot="header" title="左邻右舍" subtitle={`${totalFriends} 个常逛的博客`} />
     <Menu slot="menu" />
 
     <article slot="content" class="markdown book-article pv-page">
         <PageIntro
-            title="去别人的院子里坐一会儿。"
-            copy="这里是我常去逛逛的地方。有人写技术，有人写生活，有人只是偶尔记下一阵风。顺着这些名字点过去，看看他们最近在做什么。"
+            title="网上认识的这群活人"
+            copy={`收藏着 ${totalFriends} 个我常去串门的独立博客，里面有写代码折腾服务器的，有拍胶片逛山野的，也有单纯记流水账的。通过 RSS 自动抓取更新，谁最近刚冒了泡就自动排到最前头。`}
         />
 
         <div class="pv-section-head">
@@ -103,12 +103,12 @@ const lostReasonLabels = { error: '抓取失败', empty: '暂无文章', disable
             ))}
         </div>
 
-        {entries.length === 0 && <p class="pv-empty">暂时没有读到友邻的新文章。</p>}
+        {entries.length === 0 && <p class="pv-empty">暂时没拉到友邻更新。</p>}
 
         {fluxLost.length > 0 && (
             <section class="pv-lost" aria-labelledby="pv-lost-title">
                 <h2 class="pv-lost-title" id="pv-lost-title"><Unplug /> 失联订阅</h2>
-                <p class="pv-lost-intro">下面这些订阅暂时没有新文章，可能只是很久没更新，也可能已经停更了。</p>
+                <p class="pv-lost-intro">下面这 {fluxLost.length} 个站点好久没新动静了，可能博主去忙现实生活了，也可能换了域名或者订阅源暂时拉不通。</p>
                 <ul class="pv-lost-grid">
                     {fluxLost.map((item) => (
                         <li class="pv-lost-item-card">

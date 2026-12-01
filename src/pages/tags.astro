@@ -44,6 +44,10 @@ publicTags.forEach((item) => {
 
 const tagTotal = publicTags.length;
 const postTotal = postIds.size;
+const topTagNames = publicTags
+    .slice(0, 3)
+    .map((item) => `#${item.name}`)
+    .join('、');
 ---
 
 <BaseLayout post={page}>
@@ -54,8 +58,8 @@ const postTotal = postIds.size;
 
     <div slot="content" class="markdown book-article tags-page">
         <PageIntro
-            title="散落的词，慢慢连成一张网。"
-            copy="写下的东西多了，就长出这些词。有的关于技术，有的关于生活，有的只是路上看见的一棵树；顺着一个词点进去，能读到一段连起来的时间。"
+            title="反复念叨的那些关键词"
+            copy={`写久了自然长出来的 ${tagTotal} 个公开标签，串起了 ${postTotal} 篇文章${topTagNames ? `，聊得最多的是 ${topTagNames}` : ''}。如果不想按时间漫无目的地刷，直接挑个顺眼的词点进去顺藤摸瓜最快。`}
         />
 
         <p class="tags-summary">

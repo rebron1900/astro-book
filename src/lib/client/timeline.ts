@@ -308,11 +308,11 @@ import initZoom from './zoom';
         const loadStatus = document.querySelector('[data-timeline-load-status]');
         const refreshLoadStatus = () => {
             if (!loadStatus) return;
-            loadStatus.textContent = list.dataset.next ? '继续向下滚动加载更多' : '已加载全部';
+            loadStatus.textContent = list.dataset.next ? '继续往早年翻…' : '已经翻到最底一层了';
         };
         const requestNext = async () => {
             if (loading) return false;
-            if (loadStatus) loadStatus.textContent = '正在加载…';
+            if (loadStatus) loadStatus.textContent = '正在翻下一页…';
             const loaded = await loadNext();
             refreshLoadStatus();
             return loaded;

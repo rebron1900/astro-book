@@ -20,6 +20,7 @@ import AlbumCard from '../../components/islands/AlbumCard.astro';
 
 const page = pages.find((post) => post.slug == 'albums');
 const albums = extractAlbumsFromPosts();
+const totalImages = albums.reduce((sum, album) => sum + album.images.length, 0);
 
 if (!page) {
     throw new Error('albums page not found');
@@ -34,8 +35,8 @@ if (!page) {
 
     <article slot="content" class="markdown book-article">
         <PageIntro
-            title="光落在某一天，就留了一张。"
-            copy="这里按时间收着一些照片。没有修图，也没有配文，只是那天刚好抬头，觉得该记下来。"
+            title="懒得配长文，直接看图"
+            copy={`从往期文章里按主题收拢出的 ${albums.length} 本相册，一共 ${totalImages} 张照片。大多是出门路上或换季时顺手按的快门，没怎么重度修图，挑喜欢的点进去看原图就行。`}
         />
         {
             page.html && (

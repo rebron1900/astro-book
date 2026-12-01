@@ -118,7 +118,6 @@ const maxProvince = Math.max(1, ...provinceRows.map((row) => row.count));
 
 const layoutPage = page ? { ...page, tags: (page.tags ?? []).filter((tag) => tag.slug !== 'hash-page-fullwidth') } : undefined;
 const years = footprint.stats.years;
-const note = `${footprint.stats.places} 个地点 · ${footprint.stats.articles} 篇游记${years ? ` · ${years[0]}—${years[1]}` : ''}`;
 ---
 
 <BaseLayout post={layoutPage}>
@@ -127,22 +126,21 @@ const note = `${footprint.stats.places} 个地点 · ${footprint.stats.articles}
         post={layoutPage}
         site={settings}
         title={`运动与足迹 | ${settings?.title} - ${settings?.description}`}
-        description="同一条时间线，两种看法：一边是每次出门的路线和成绩，一边是那些路线上真正站过的地方。"
+        description={`累计 ${records.length} 次运动轨迹与 ${footprint.stats.places} 个足迹坐标。`}
         og_url={`${import.meta.env.SITE}/activity/`}
     />
 
-    <Header slot="header" title="运动与足迹" subtitle="运动记录与足迹地图" />
+    <Header slot="header" title="运动与足迹" subtitle="运动轨迹与足迹地图" />
     <Menu slot="menu" />
 
     <article slot="content" class="exercise-page activity-page" data-activity-mode="exercise">
         <PageIntro
-            title="动起来的日子，都留下了痕迹。"
-            copy="同一条时间线，两种看法：一边是每次出门的路线和成绩，一边是那些路线上真正站过的地方。地图右上角可以随时换。"
-            note={note}
+            title="肉身离线记录"
+            copy={`把 ${records.length} 次出门运动的轨迹，和走过并写下记录的 ${footprint.stats.places} 个坐标塞进了同一页。点下面开关可以在「运动」和「足迹」之间来回切，看看平时除了盯着屏幕之外都跑去了哪些地方。`}
         />
 
         <p class="page-note">
-            <a href="/timeline/health/">每天的心率、睡眠和步数 →</a>
+            <a href="/timeline/health/">顺便看每日健康数据 →</a>
         </p>
 
         <div class="act-stage">

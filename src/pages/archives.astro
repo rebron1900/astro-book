@@ -35,8 +35,8 @@ const archivePosts = [...postsAll].sort(
 
     <div slot="content" class="markdown book-article archive-page">
         <PageIntro
-            title="把日子按年份摆好，方便回头。"
-            copy="写下的都在这里，从最近一年往前翻。每篇都带着当时的天气和心情，只是现在读起来，已经有点像别人的故事了。"
+            title="按年份封存的旧账"
+            copy={`一共 ${archivePosts.length} 篇文章，全部按年份倒序码在这儿。想翻某篇老折腾教程可以直接顺着年份往下找，偶尔点开早年写的东西，顺便围观一下那时候的自己。`}
         />
         {
             page?.html && (
