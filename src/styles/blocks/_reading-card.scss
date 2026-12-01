@@ -8,14 +8,11 @@
 
 /* 划线入口：第一行右侧，跟分钟数同一行；不再是右上角绝对定位（避免预留窄条挤书名） */
 /* 划线入口：和时间线里其它角标（健康分数、进度气泡）同一套几何——
-   同字号/字重、同 0.25rem 圆角，不再是单独的胶囊按钮 */
+   同字号/字重、同 0.25rem 圆角，不再是单独的胶囊按钮。间距/居中由 card-badge 给，
+   图标尺寸由 card-badge-icon 给（按字号缩放，和数字视觉高度对齐）。 */
 .reading-card .rd-tip-trigger {
     @include card-badge;
     flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.2rem;
     min-inline-size: 1.3rem;
     border: 0;
     background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
@@ -26,10 +23,11 @@
         background-color 120ms ease-out;
 }
 
-.reading-card .rd-tip-trigger svg {
-    inline-size: 0.72rem;
-    block-size: 0.72rem;
-    flex: none;
+/* 引号图标的墨迹只占外框 14/24，按统一 0.85em 会显得比数字小一圈，单独放到 1.1em，
+   墨迹高度（≈7.1px）和健康卡的星标（≈7.2px）对齐。 */
+.reading-card .rd-tip-trigger .card-badge-icon {
+    inline-size: 1.1em;
+    block-size: 1.1em;
 }
 
 /* 条数紧跟图标，视觉上只留「图标 数字」，不写「新增/条划线」 */
