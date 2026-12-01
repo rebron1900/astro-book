@@ -15,6 +15,8 @@ interface TimelineController {
     cardByDate: (date: string) => HTMLElement | undefined;
     cardInRange: (start: string, end: string) => HTMLElement | undefined;
     monthRow: (key: string) => HTMLElement | undefined;
+    /** 把 <template> 里更早的月份全部挂进来（选中旧记录 / 旧月份时用） */
+    ensureAll: () => void;
 }
 
 let controller: TimelineController | null = null;
@@ -55,24 +57,30 @@ function handleExternalSelect(event: Event) {
     const scope = detail.scope;
     controller.applyScope(scope);
 
+    // 更早的月份还在 <template> 里：先找一次，找不到就全部挂进来再找
+    const monthRow = (key: string) => controller?.monthRow(key) ?? (controller?.ensureAll(), controller?.monthRow(key));
+    const card = (id: string) => controller?.card(id) ?? (controller?.ensureAll(), controller?.card(id));
+    const cardByDate = (date: string) => controller?.cardByDate(date) ?? (controller?.ensureAll(), controller?.cardByDate(date));
+    const cardInRange = (start: string, end: string) => controller?.cardInRange(start, end) ?? (controller?.ensureAll(), controller?.cardInRange(start, end));
+
     if (scope.kind === 'record') {
-        controller.card(scope.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card(scope.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
     }
     if (scope.kind === 'month') {
-        controller.monthRow(`${scope.year}-${String(scope.month).padStart(2, '0')}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        monthRow(`${scope.year}-${String(scope.month).padStart(2, '0')}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
     }
     if (scope.kind === 'day') {
-        controller.cardByDate(scope.date)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        cardByDate(scope.date)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
     }
     if (scope.kind === 'week') {
-        controller.cardInRange(scope.date, addDays(weekStartOf(scope.date), 6))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        cardInRange(scope.date, addDays(weekStartOf(scope.date), 6))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
     }
     if (scope.kind === 'year') {
-        controller.monthRow(`${scope.year}-12`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        monthRow(`${scope.year}-12`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 }
 
@@ -81,25 +89,44 @@ function mountExerciseTimeline() {
     if (!root || root.dataset.bound === 'true') return;
     root.dataset.bound = 'true';
 
-    const months = Array.from(root.querySelectorAll<HTMLElement>('.ex-month-row'));
-    const cards = Array.from(root.querySelectorAll<HTMLElement>('.strava-card[data-exercise-id]'));
+    let months: HTMLElement[] = [];
+    let cards: HTMLElement[] = [];
+    let cardMonth = new Map<string, string>();
+    let currentSport = 'all';
 
-    // 和首页时间线一样：进入视口的月份行才播放淡入上浮，不再所有卡片在首屏一起动
-    const observer = ensureRevealObserver();
-    months.forEach((row) => {
-        if (row.dataset.revealReady) return;
-        row.dataset.revealReady = 'true';
-        if (!observer) {
-            row.classList.add('is-visible');
-            return;
-        }
-        row.classList.add('reveal-ready');
-        observer.observe(row);
-    });
+    // 首屏只渲染最近几个月，更早的组在 <template> 里；滚到末尾时整体挂进来。
+    // 每次挂载后重新收集节点并补入场观察，筛选 / 选中状态继续按新数组工作。
+    const observeMonths = () => {
+        const observer = ensureRevealObserver();
+        months.forEach((row) => {
+            if (row.dataset.revealReady) return;
+            row.dataset.revealReady = 'true';
+            if (!observer) {
+                row.classList.add('is-visible');
+                return;
+            }
+            row.classList.add('reveal-ready');
+            observer.observe(row);
+        });
+    };
+
+    const collect = () => {
+        months = Array.from(root.querySelectorAll<HTMLElement>('.ex-month-row'));
+        cards = Array.from(root.querySelectorAll<HTMLElement>('.strava-card[data-exercise-id]'));
+        cardMonth = new Map();
+        cards.forEach((card) => {
+            const id = card.dataset.exerciseId;
+            const section = card.closest<HTMLElement>('.ex-month-row');
+            if (id && section?.dataset.monthKey) cardMonth.set(id, section.dataset.monthKey);
+        });
+        observeMonths();
+    };
+    collect();
 
     // 运动类型筛选器跟着地图一起吸顶，而且位于 Solid 岛内，随时可能被重新挂载：
     // 用 document 级事件委托，避免绑定到旧按钮节点上导致「有时候点了没反应」。
     const applySportFilter = (sport: string) => {
+        currentSport = sport;
         document.querySelectorAll<HTMLElement>('[data-exercise-filter] .filter-chip').forEach((chip) => {
             chip.classList.toggle('is-active', (chip.dataset.sport ?? 'all') === sport);
         });
@@ -114,13 +141,6 @@ function mountExerciseTimeline() {
             else row.setAttribute('hidden', '');
         });
     };
-    const cardMonth = new Map<string, string>();
-    cards.forEach((card) => {
-        const id = card.dataset.exerciseId;
-        const section = card.closest<HTMLElement>('.ex-month-row');
-        if (id && section?.dataset.monthKey) cardMonth.set(id, section.dataset.monthKey);
-    });
-
     let currentScope: ExerciseScope = { kind: 'all' };
     try {
         currentScope = JSON.parse(root.dataset.initialScope || '{"kind":"all"}') as ExerciseScope;
@@ -220,13 +240,30 @@ function mountExerciseTimeline() {
     root.addEventListener('mouseout', onPointerOut);
     root.addEventListener('focusin', onFocusIn);
 
+    // 全量挂载：选中旧记录 / 旧月份时用，保证目标一定在 DOM 里
+    let allLoaded = false;
+    const loadAll = () => {
+        if (allLoaded) return;
+        allLoaded = true;
+        const more = root.querySelector<HTMLButtonElement>('[data-ex-more]');
+        const template = root.querySelector<HTMLTemplateElement>('[data-ex-more-template]');
+        if (!template) return;
+        root.insertBefore(template.content, more ?? null);
+        more?.remove();
+        template.remove();
+        collect();
+        applyScope(currentScope);
+        applySportFilter(currentSport);
+    };
+
     controller = {
         applyScope,
         applySportFilter,
         card: (id) => cards.find((item) => item.dataset.exerciseId === id),
         cardByDate: (date) => cards.find((item) => item.dataset.date === date),
         cardInRange: (start, end) => cards.find((item) => (item.dataset.date ?? '') >= start && (item.dataset.date ?? '') <= end),
-        monthRow: (key) => months.find((item) => item.dataset.monthKey === key)
+        monthRow: (key) => months.find((item) => item.dataset.monthKey === key),
+        ensureAll: loadAll
     };
 
     if (!externalBound) {
@@ -245,6 +282,54 @@ function mountExerciseTimeline() {
             revealDisabled = false;
         });
     }
+
+    // 末尾的「加载更早」：进入视口附近就自动展开，按钮保留给键盘 / 无 IO 环境。
+    const setupMore = () => {
+        const more = root.querySelector<HTMLButtonElement>('[data-ex-more]');
+        const template = root.querySelector<HTMLTemplateElement>('[data-ex-more-template]');
+        if (!more || !template) return;
+        // 每次只挂 3 个月，用户停在底部时再补下一块：避免一次插入 7 千个节点造成长任务
+        const CHUNK = 3;
+        const loadChunk = () => {
+            if (allLoaded) return;
+            const nodes = Array.from(template.content.children).slice(0, CHUNK);
+            if (!nodes.length) {
+                more.remove();
+                template.remove();
+                allLoaded = true;
+                return;
+            }
+            const fragment = document.createDocumentFragment();
+            nodes.forEach((node) => fragment.append(node));
+            root.insertBefore(fragment, more);
+            collect();
+            applyScope(currentScope);
+            applySportFilter(currentSport);
+            if (!template.content.children.length) {
+                more.remove();
+                template.remove();
+                allLoaded = true;
+                return;
+            }
+            // 用户已经停在底部、按钮还在视口附近：下一帧再补一块，直到填满一屏
+            if (more.getBoundingClientRect().top < window.innerHeight + 300) {
+                requestAnimationFrame(loadChunk);
+            }
+        };
+        more.addEventListener('click', loadAll);
+        if ('IntersectionObserver' in window) {
+            // 不 disconnect：每次按钮重新进入视口都要继续补下一块
+            const io = new IntersectionObserver(
+                (entries) => {
+                    if (!entries.some((entry) => entry.isIntersecting)) return;
+                    loadChunk();
+                },
+                { rootMargin: '200px 0px' }
+            );
+            io.observe(more);
+        }
+    };
+    setupMore();
 
     applyScope(currentScope);
     applySportFilter('all');
