@@ -425,6 +425,38 @@ describe('真实 imagemeta 模块（stub fetch，只补缺失项）', () => {
         expect(urls).toHaveLength(1);
     });
 
+    it('error_* 有 7 天保质期：过期重试并换成 size_*，新鲜失败不重试', async () => {
+        const root = makeProject();
+        const ghost = {
+            posts: [{ feature_image: 'https://cdn.1900.live/stale.png', html: '<p><img src="https://cdn.1900.live/fresh.png"></p>' }],
+            pages: []
+        };
+        writeFileSync(path.join(root, 'src/data/ghost.json'), JSON.stringify(ghost));
+        const eightDaysAgo = Date.now() - 8 * 24 * 60 * 60 * 1000;
+        writeFileSync(
+            path.join(root, 'src/data/image-meta.json'),
+            JSON.stringify({
+                'error_https://cdn.1900.live/stale.png': { timestamp: eightDaysAgo, error: 'timeout' },
+                'error_https://cdn.1900.live/fresh.png': { timestamp: Date.now() - 1000, error: 'timeout' }
+            })
+        );
+        const urls: string[] = [];
+        const fetchImpl = async (url: string) => {
+            urls.push(String(url));
+            return new Response(JSON.stringify({ width: 30, height: 40 }), { status: 200 });
+        };
+        const result = await runIngestSource('imagemeta', { projectRoot: root, log: quiet, fetchImpl });
+        expect(result.changed).toBe(1);
+        // 只重试过期的那张；1 秒前的失败仍算缓存
+        expect(urls).toHaveLength(1);
+        expect(urls[0]).toContain('stale.png');
+        const data = readJson(root, 'src/data/image-meta.json');
+        expect(data['size_https://cdn.1900.live/stale.png']).toEqual({ width: 30, height: 40 });
+        expect(data['error_https://cdn.1900.live/stale.png']).toBeUndefined();
+        expect(data['size_https://cdn.1900.live/fresh.png']).toBeUndefined();
+        expect(data['error_https://cdn.1900.live/fresh.png']).toMatchObject({ error: 'timeout' });
+    });
+
     it('缺少 ghost.json → 抛错，不写空索引', async () => {
         const root = makeProject();
         await expect(runIngestSource('imagemeta', { projectRoot: root, log: quiet })).rejects.toMatchObject({ code: 'upstream' });
@@ -541,6 +573,67 @@ describe('框架扩展：object 形状 / 数组字段 key 可省 / orderDir / ct
         });
         expect(result.outputs[0].count).toBe(1);
         expect(readJson(root, 'src/data/stat.json')[0].name).toBe(String(readFileSync(seed).length));
+    });
+});
+
+describe('执行器：附属产物与超时取消（批次 2）', () => {
+    it('契约校验失败 → 附属产物不落盘（以前在 collect 里立刻写）', async () => {
+        const root = makeProject();
+        const file = writeModule(
+            root,
+            'art-invalid',
+            { id: 'fake', optional: false, credentials: [], datasets: ['fake.data'], artifacts: [{ dir: 'public/covers' }] },
+            "ctx.writeArtifact('covers/x.jpg', Buffer.from('x'));\nreturn { outputs: [{ dataset: 'fake.data', data: [{ id: 'a', name: 1 }], complete: true }] };"
+        );
+        await expect(
+            runIngestSource('fake', { projectRoot: root, registry: { fake: { module: file, optional: false } }, contracts: contractFor('fake.data'), log: quiet })
+        ).rejects.toMatchObject({ code: 'contract' });
+        // 回归：以前 writeArtifact 在 collect 期间就写，契约失败后 public/covers/x.jpg 会留下来
+        expect(existsSync(path.join(root, 'public/covers/x.jpg'))).toBe(false);
+        expect(existsSync(path.join(root, 'src/data/out.json'))).toBe(false);
+    });
+
+    it('全部校验通过 → 附属产物与数据一起落盘', async () => {
+        const root = makeProject();
+        const file = writeModule(
+            root,
+            'art-ok',
+            { id: 'fake', optional: false, credentials: [], datasets: ['fake.data'], artifacts: [{ dir: 'public/covers' }] },
+            "ctx.writeArtifact('covers/y.jpg', Buffer.from('png-bytes'));\nreturn { outputs: [{ dataset: 'fake.data', data: [{ id: 'a', name: '1' }], complete: true }] };"
+        );
+        const result = await runIngestSource('fake', { projectRoot: root, registry: { fake: { module: file, optional: false } }, contracts: contractFor('fake.data'), log: quiet });
+        expect(result.changed).toBe(1);
+        expect(readFileSync(path.join(root, 'public/covers/y.jpg'), 'utf8')).toBe('png-bytes');
+    });
+
+    it('collect 超时后：ctx.signal 已 abort，晚到的 writeArtifact 被拒绝、不留半截产物', async () => {
+        const root = makeProject();
+        const probe = path.join(root, 'probe.txt');
+        const file = writeModule(
+            root,
+            'late-art',
+            { id: 'fake', optional: false, credentials: [], datasets: ['fake.data'], artifacts: [{ dir: 'public/covers' }] },
+            `await new Promise((resolve) => setTimeout(resolve, 40));
+const fs = await import('node:fs');
+let rejected = 'no';
+try { ctx.writeArtifact('covers/late.jpg', Buffer.from('x')); } catch (error) { rejected = String(error.code); }
+fs.writeFileSync(${JSON.stringify(probe)}, String(ctx.signal.aborted) + ':' + rejected);
+return { outputs: [{ dataset: 'fake.data', data: [{ id: 'a', name: '1' }], complete: true }] };`
+        );
+        await expect(
+            runIngestSource('fake', {
+                projectRoot: root,
+                registry: { fake: { module: file, optional: false } },
+                contracts: contractFor('fake.data'),
+                log: quiet,
+                timeoutMs: 10
+            })
+        ).rejects.toMatchObject({ code: 'upstream' });
+        // 等晚到的那段 collect 跑完，确认它被拦住
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        expect(readFileSync(probe, 'utf8')).toBe('true:upstream');
+        expect(existsSync(path.join(root, 'public/covers/late.jpg'))).toBe(false);
+        expect(existsSync(path.join(root, 'src/data/out.json'))).toBe(false);
     });
 });
 

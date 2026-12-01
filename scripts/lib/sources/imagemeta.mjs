@@ -7,10 +7,14 @@
  * 约定：
  * - 导入无副作用；不读 env；不写盘（只返回 dataset）；
  * - 输入是上一个源产出的 ghost.json，通过 ctx.readData('ghost.json') 读取，不直接碰文件系统；
- * - 已有记录（含 error_*）视为缓存，只补缺失项；因此重复运行是幂等的。
+ * - 已有 size_* 记录视为缓存，只补缺失项；error_* 也有保质期（7 天），过期后重试，避免一次失败永久缺尺寸。
+ *   同一输入重复运行仍是幂等的（失败的项只刷新时间戳）。
  */
 const CDN_PREFIX = 'https://cdn.1900.live/';
 const CONCURRENCY = 10;
+// 失败条目也要有保质期：一次抢限流/超时就被永久记住的话，那张图以后永远没有尺寸（构建期会抖一下）。
+// 7 天后再试一次；成功就换成 size_* 并删掉 error_*，仍失败就刷新时间戳继续等下一轮。
+const ERROR_RETRY_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const meta = {
     id: 'imagemeta',
@@ -44,7 +48,16 @@ export async function collect(ctx) {
     const urls = collectImageUrls(ghost);
     const existing = ctx.readData('image-meta.json') || {};
     const cdnUrls = urls.filter((url) => url.startsWith(CDN_PREFIX));
-    const toFetch = cdnUrls.filter((url) => !existing[`size_${url}`] && !existing[`error_${url}`]);
+    const now = Date.now();
+    const needsFetch = (url) => {
+        if (existing[`size_${url}`]) return false;
+        const errorEntry = existing[`error_${url}`];
+        if (!errorEntry) return true;
+        const recordedAt = Number(errorEntry.timestamp);
+        // 时间戳缺失/非数字视为陈旧：宁可多试一次，也不要永久缺尺寸
+        return !Number.isFinite(recordedAt) || now - recordedAt > ERROR_RETRY_MS;
+    };
+    const toFetch = cdnUrls.filter(needsFetch);
     ctx.log(`[imagemeta] 共 ${cdnUrls.length} 张 cdn 图片，需新获取 ${toFetch.length} 张`);
 
     let fetched = 0;
@@ -55,6 +68,7 @@ export async function collect(ctx) {
                 try {
                     const meta = await ctx.fetchJson(`${encodeURI(url)}!exif`, {}, 10000);
                     existing[`size_${url}`] = { width: meta.width, height: meta.height };
+                    delete existing[`error_${url}`];
                 } catch (error) {
                     existing[`error_${url}`] = { timestamp: Date.now(), error: error.message };
                 }
