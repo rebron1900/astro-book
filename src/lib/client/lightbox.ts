@@ -7,6 +7,8 @@
  *    打开期间隐藏页面原图，避免半透明遮罩下出现重影。
  * 2. 切换逻辑：带方向位移的零竞态切图、邻近大图静默预加载、桌面键盘（←/→/Home/End/Esc）
  *    与触控板横滑切图、移动端双轴锁定手势（左右滑切图、上下拖跟手关闭）。
+ *    切图与横滑一路上舞台不透明度恒为 1，只走位移——半透明的舞台会让遮罩背后的
+ *    页面缩略图透进大图，那是「图里出现黑色块」的真因。
  * 3. 加载过渡：按视口与 DPR 挑最合适清晰度，已缓存大图跳过磨砂与转圈直接显示；
  *    网络加载时先铺裁边磨砂缩略图，超过 160ms 才淡入转圈，decode() 完成后再淡入高清图，
  *    若真实宽高比与预估有偏差则平滑校准，大图失败时自动去模糊回退缩略图。
@@ -652,7 +654,6 @@ function step(delta: number, options: { fromDrag?: boolean } = {}) {
 
     p.stage.style.transition = `transform 220ms ${EASE_OUT}`;
     p.stage.style.transform = 'translate3d(0, 0, 0) scale(1)';
-    p.stage.style.opacity = '1';
 }
 
 function jumpTo(targetIndex: number) {
@@ -871,10 +872,11 @@ function onTouchMove(event: TouchEvent) {
     if (event.cancelable) event.preventDefault();
 
     if (dragAxis === 'x') {
+        // 横滑也只做位移，舞台不透明度恒为 1：一旦压暗，84% 遮罩后面的随记缩略图就会
+        // 透进大图，看着是「图中出现黑色块」。跟手位移本身已经足够表达「正在翻页」。
         const offsetX = items.length > 1 ? dx : dx * 0.22;
-        const opacity = items.length > 1 ? Math.max(0.65, 1 - Math.abs(dx) / (window.innerWidth * 1.4)) : 1;
         parts.stage.style.transform = `translate3d(${offsetX.toFixed(1)}px, 0, 0) scale(1)`;
-        parts.stage.style.opacity = opacity.toFixed(3);
+        parts.stage.style.opacity = '1';
     } else {
         const progress = Math.min(1, Math.abs(dy) / 360);
         const scale = Math.max(0.84, 1 - progress * 0.16);
