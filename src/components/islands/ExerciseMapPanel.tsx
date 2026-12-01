@@ -2,6 +2,7 @@ import { createSignal, onCleanup, onMount } from 'solid-js';
 import { ACTIVITY_MODE_EVENT, type ActivityModeDetail } from '../../lib/client/activity';
 import { floatingBarOffset } from '../../lib/client/bar-offset';
 import type { ExerciseHoverDetail, ExerciseRecord, ExerciseScope, ExerciseSelectDetail, SportKey } from '../../lib/exercise';
+import { activityRecords } from '../../lib/activity-records';
 import { EXERCISE_HOVER_EVENT, EXERCISE_SELECT_EVENT, SPORT_META, SPORT_ORDER } from '../../lib/exercise';
 import ExerciseMap from './ExerciseMap';
 
@@ -12,7 +13,8 @@ import ExerciseMap from './ExerciseMap';
  * - 与时间线、右侧统计通过 document 事件同步选中范围。
  */
 export interface ExerciseMapPanelProps {
-    records: ExerciseRecord[];
+    /** 不传就用共享的精简记录（/activity/ 两个 island 共用一份，见 lib/activity-records.ts） */
+    records?: ExerciseRecord[];
     initialScope: ExerciseScope;
     token: string;
     routesUrl: string;
@@ -21,6 +23,7 @@ export interface ExerciseMapPanelProps {
 }
 
 export default function ExerciseMapPanel(props: ExerciseMapPanelProps) {
+    const records = props.records ?? activityRecords;
     const [scope, setScope] = createSignal<ExerciseScope>(props.initialScope);
     const [hoverId, setHoverId] = createSignal<string | null>(null);
     const [stuck, setStuck] = createSignal(false);
@@ -30,9 +33,9 @@ export default function ExerciseMapPanel(props: ExerciseMapPanelProps) {
 
     // 运动类型筛选跟着地图一起吸顶：计数直接取自页面记录，不需要再单独传 props
     const counts = new Map<SportKey, number>();
-    for (const record of props.records) counts.set(record.sport, (counts.get(record.sport) ?? 0) + 1);
+    for (const record of records) counts.set(record.sport, (counts.get(record.sport) ?? 0) + 1);
     const filters = [
-        { key: 'all' as const, label: '全部', count: props.records.length },
+        { key: 'all' as const, label: '全部', count: records.length },
         ...SPORT_ORDER.filter((key) => (counts.get(key) ?? 0) > 0).map((key) => ({ key, label: SPORT_META[key].label, count: counts.get(key) ?? 0 }))
     ];
 
@@ -112,7 +115,7 @@ export default function ExerciseMapPanel(props: ExerciseMapPanelProps) {
             <div class="ex-map-sentinel" ref={sentinel} aria-hidden="true"></div>
             <div class="ex-map-hero" classList={{ 'is-stuck': stuck() }} data-ex-map-panel data-scope-kind={scope().kind} ref={hero}>
                 <ExerciseMap
-                    records={props.records}
+                    records={records}
                     token={props.token}
                     routesUrl={props.routesUrl}
                     scope={scope()}

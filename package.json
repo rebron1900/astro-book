@@ -5,7 +5,7 @@
     "scripts": {
         "dev": "astro dev",
         "start": "astro dev",
-        "build": "node scripts/build-anim-icons.mjs && astro build",
+        "build": "node scripts/build-anim-icons.mjs && node --experimental-strip-types scripts/build-activity-records.mjs && astro build",
         "preview": "astro preview",
         "astro": "astro",
         "test": "vitest run",

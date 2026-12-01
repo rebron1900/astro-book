@@ -154,9 +154,10 @@ const years = footprint.stats.years;
 
             <div class="act-mode act-mode--exercise">
                 <div class="ex-main">
+                    {/* 记录不再作为 props 内嵌：两个 island 共用 lib/activity-records.ts 的同一份
+                        （原本 MapPanel 87,969 + Sidebar 87,839 字符是同一份数据，重复了两次） */}
                     <ExerciseMapPanel
                         client:load
-                        records={records}
                         initialScope={initialScope}
                         token={mapToken}
                         routesUrl="/exercise-routes.json"
@@ -182,7 +183,7 @@ const years = footprint.stats.years;
 
     <Fragment slot="toc">
         <div class="act-side act-side--exercise">
-            <ExerciseSidebar client:visible records={records} initialScope={initialScope} />
+            <ExerciseSidebar client:visible initialScope={initialScope} />
         </div>
 
         <div class="act-side act-side--footprint">

@@ -1,5 +1,6 @@
 import { createSignal, onCleanup, onMount } from 'solid-js';
 import type { ExerciseHoverDetail, ExerciseRecord, ExerciseScope, ExerciseSelectDetail } from '../../lib/exercise';
+import { activityRecords } from '../../lib/activity-records';
 import { EXERCISE_HOVER_EVENT, EXERCISE_SELECT_EVENT } from '../../lib/exercise';
 import ExerciseStats from './ExerciseStats';
 
@@ -8,12 +9,13 @@ import ExerciseStats from './ExerciseStats';
  * 地图在中间内容区（ExerciseMapPanel），这里只负责统计与范围同步。
  */
 export interface ExerciseSidebarProps {
-    /** 页面内嵌的精简运动数据 */
-    records: ExerciseRecord[];
+    /** 不传就用共享的精简记录（/activity/ 两个 island 共用一份，见 lib/activity-records.ts） */
+    records?: ExerciseRecord[];
     initialScope: ExerciseScope;
 }
 
 export default function ExerciseSidebar(props: ExerciseSidebarProps) {
+    const records = props.records ?? activityRecords;
     const [scope, setScope] = createSignal<ExerciseScope>(props.initialScope);
     const [hoverId, setHoverId] = createSignal<string | null>(null);
 
@@ -43,7 +45,7 @@ export default function ExerciseSidebar(props: ExerciseSidebarProps) {
 
     return (
         <div class="ex-sidebar" data-exercise-sidebar data-ex-scope={scope().kind}>
-            <ExerciseStats records={props.records} scope={scope()} onSelect={(next) => select(next)} onHover={setHoverId} />
+            <ExerciseStats records={records} scope={scope()} onSelect={(next) => select(next)} onHover={setHoverId} />
         </div>
     );
 }
