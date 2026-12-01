@@ -639,15 +639,18 @@ function step(delta: number, options: { fromDrag?: boolean } = {}) {
         return;
     }
 
+    // 只做方向位移，不透明度始终为 1：舞台一旦半透明，画面背后的页面（包括随记卡片里
+    // 那条缩略图）就会透过大图显出来，看着就是「图中出现黑色块状区域」。位移 + 轻微缩放
+    // 已经足够表达方向，不需要靠降透明度。
     const enterOffset = (delta > 0 ? 1 : -1) * (options.fromDrag ? 56 : 30);
     p.stage.style.transition = 'none';
     p.stage.style.transform = `translate3d(${enterOffset}px, 0, 0) scale(0.985)`;
-    p.stage.style.opacity = '0.45';
+    p.stage.style.opacity = '1';
     p.overlay.style.opacity = '';
     p.root.classList.remove('is-dragging');
     void p.stage.offsetWidth;
 
-    p.stage.style.transition = `transform 220ms ${EASE_OUT}, opacity 200ms ease`;
+    p.stage.style.transition = `transform 220ms ${EASE_OUT}`;
     p.stage.style.transform = 'translate3d(0, 0, 0) scale(1)';
     p.stage.style.opacity = '1';
 }

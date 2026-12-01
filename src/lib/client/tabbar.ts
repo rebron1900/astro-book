@@ -80,9 +80,10 @@ const paint = (nav: HTMLElement, items: HTMLElement[], index: number, animate: b
     // 有原生 View Transitions 时滑块一步到位，没有滑动过程，拉伸也就不再是「被拖过去」的
     // 尾巴，收成一点落地回弹就好（幅度太大反而像跳了一下）。
     const instant = moving && barIsSnapshotted();
-    nav.dataset.bkIndex = String(index);
-    nav.classList.toggle('is-idle', index < 0);
     setSlider(nav, index, instant);
+    nav.dataset.bkIndex = String(index);
+    // 放在 setSlider 之后：is-idle 只动 opacity，不该被上面那次「临时无过渡」吃掉淡出
+    nav.classList.toggle('is-idle', index < 0);
 
     // 只有真的换了格子才动滑块；首次渲染（服务端已经把位置写对）不跑动画
     if (!moving || index < 0) return;
