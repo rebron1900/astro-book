@@ -25,6 +25,7 @@ export const meta = {
 
 export async function collect(ctx) {
     const { syncReading } = await import('../../sync-reading.mjs');
-    const data = await syncReading(ctx.env, { projectRoot: ctx.projectRoot, log: ctx.log.log });
+    // ctx.log 本身就是函数（带 .warn/.error），不是 console 对象：不要用 ctx.log.log
+    const data = await syncReading(ctx.env, { projectRoot: ctx.projectRoot, log: ctx.log });
     return { outputs: [{ dataset: 'reading.digest', data, complete: true }] };
 }

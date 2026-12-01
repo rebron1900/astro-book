@@ -153,7 +153,8 @@ async function collectGts(ctx) {
     const deduped = [...new Map(merged.map((memo) => [String(memo.id), memo])).values()];
     deduped.sort((a, b) => Number(b.createdTs) - Number(a.createdTs));
     ctx.log(`[memos] ${fullSync ? '全量' : '增量'}同步：拉取 ${fetched.length} 条，合并后 ${deduped.length} 条${stoppedEarly ? '（增量提前停止）' : ''}`);
-    return trimMemos(deduped, parseMemoVisibilities(ctx.env.MEMOS_PUBLISH_VISIBILITIES), ctx.log.log);
+    // ctx.log 本身就是函数（带 .warn/.error），不是 console 对象：不要用 ctx.log.log
+    return trimMemos(deduped, parseMemoVisibilities(ctx.env.MEMOS_PUBLISH_VISIBILITIES), ctx.log);
 }
 
 /**
@@ -184,7 +185,7 @@ async function collectLegacy(ctx) {
     return trimMemos(
         all.map((m) => ({ ...m, type: 'memo' })),
         parseMemoVisibilities(ctx.env.MEMOS_PUBLISH_VISIBILITIES),
-        ctx.log.log
+        ctx.log
     );
 }
 

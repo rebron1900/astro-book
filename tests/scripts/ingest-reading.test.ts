@@ -69,6 +69,20 @@ describe('reading：冻结输入等价（file:// 本地分片）', () => {
         expect(result.outputs[0]).toMatchObject({ dataset: 'reading.digest', file: 'reading.json', count: expected.days.length });
     });
 
+    it('日志走执行器注入的 log（ctx.log 是函数，不是 ctx.log.log）', async () => {
+        const webdav = makeWebdavRoot();
+        const root = makeProject();
+        const lines: string[] = [];
+        const logger = {
+            log: (message: unknown) => lines.push(String(message)),
+            warn: (message: unknown) => lines.push(String(message)),
+            error: (message: unknown) => lines.push(String(message))
+        };
+        await runIngestSource('reading', { projectRoot: root, env: { MODU_WEBDAV_URL: `file://${webdav}` }, log: logger });
+        // 回归：reading.mjs 以前传 ctx.log.log（undefined），syncReading 会退回裸 console.log，注入的日志器收不到。
+        expect(lines.some((line) => line.startsWith('[reading]'))).toBe(true);
+    });
+
     it('语义点：已删除的 book 与其 time 不计入、position 走 sync_id 关联成 progress、days 倒序', () => {
         expect(expected.totals).toEqual({ seconds: 2700, days: 2, books: 2 });
         expect(expected.books[0]).toMatchObject({ title: '夜航西飞', progress: 55 });

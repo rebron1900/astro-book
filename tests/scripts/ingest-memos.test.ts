@@ -93,6 +93,20 @@ describe('memos：冻结输入等价（旧实现在同一响应下的 golden）'
         expect(seen).toEqual(LEGACY_FIXTURE.requests);
     });
 
+    it('日志走执行器注入的 log（ctx.log 是函数，不是 ctx.log.log）', async () => {
+        const root = makeProject();
+        const lines: string[] = [];
+        const logger = {
+            log: (message: unknown) => lines.push(String(message)),
+            warn: (message: unknown) => lines.push(String(message)),
+            error: (message: unknown) => lines.push(String(message))
+        };
+        const { fetchImpl } = stubFetch(LEGACY_ROUTES);
+        await runIngestSource('memos', { projectRoot: root, env: {}, fetchImpl, log: logger });
+        // 回归：memos.mjs 以前把 ctx.log.log（undefined）传给 trimMemos，日志会退回裸 console.log。
+        expect(lines.some((line) => line.includes('[memos] 可见性过滤'))).toBe(true);
+    });
+
     it('隐私：非公开一条都不落地（golden 里只剩 3 条，private 被丢）', () => {
         expect(GTS_EXPECTED.map((memo: { id: string }) => memo.id)).toEqual(['s2', 's1', 'm-old']);
         for (const memo of GTS_EXPECTED) expect(memo.visibility).toBe('PUBLIC');
