@@ -4,6 +4,8 @@
  * 1. 当前项：标签栏用 `transition:persist` 跨页保留（不再每次换页重建），所以服务端渲染的
  *    高亮在换页后不会刷新，这里按当前地址重算一次；
  * 2. 液态玻璃滑块：滑块是整格包住当前项的胶囊，换页/切换时从左滑到右，并在途中拉长一点；
+ *    换页时底栏会被拍成 View Transition 的静态快照，快照里的补间会被冻在半路（看着像回闪），
+ *    所以有原生 View Transitions 时滑块一步到位、只保留拉伸，没有快照的环境才走位移补间；
  * 3. 乐观响应：手指按下去的那一刻先把激活态和滑块移过去，等导航真的完成再按地址校正，
  *    不让「点了没反应」的空窗出现；导航失败/取消时靠 page-load 与兜底计时器复位；
  * 4. 空闲预取：首屏空闲时把其余常驻入口取进缓存（省流量 / 2G 跳过），「更多」展开时
@@ -30,6 +32,30 @@ const reducedData = () => typeof window.matchMedia === 'function' && window.matc
 
 const tabItems = (nav: HTMLElement): HTMLElement[] => [...nav.querySelectorAll<HTMLElement>('.bk-tab')];
 
+/**
+ * 换页期间底栏会不会被拍成静态快照：原生 View Transitions 一定是。
+ * 快照里的东西在过渡那 300ms 内不会重画，正在跑的 CSS 补间会被冻在半路，
+ * 所以这种环境下滑块必须一步到位（见 setSlider）。
+ */
+const barIsSnapshotted = (): boolean => typeof (document as Document & { startViewTransition?: unknown }).startViewTransition === 'function';
+
+/**
+ * 落定滑块位置。`instant` 为真时绕开 CSS 补间：先临时关掉 transition、改完强制回流再还回去，
+ * 这样 --bk-index 是「瞬间」变过去的，快照拍到的就是终点，不会出现回闪。
+ */
+const setSlider = (nav: HTMLElement, index: number, instant: boolean): void => {
+    const glide = nav.querySelector<HTMLElement>('.bk-glide');
+    if (!instant || !glide) {
+        nav.style.setProperty('--bk-index', String(Math.max(index, 0)));
+        return;
+    }
+    glide.style.transition = 'none';
+    nav.style.setProperty('--bk-index', String(Math.max(index, 0)));
+    // 先让「无过渡」这一帧真正落定，再恢复 CSS 里的补间
+    void glide.offsetWidth;
+    glide.style.transition = '';
+};
+
 /** 某个地址该点亮第几格；-1 = 不属于任何一格（文章页等）。 */
 const indexForPath = (items: HTMLElement[], pathname: string): number =>
     resolveTabIndex(
@@ -50,13 +76,16 @@ const paint = (nav: HTMLElement, items: HTMLElement[], index: number, animate: b
     });
 
     const previous = Number.parseInt(nav.dataset.bkIndex ?? '', 10);
+    const moving = animate && Number.isFinite(previous) && previous >= 0 && previous !== index;
+    // 有原生 View Transitions 时滑块一步到位，没有滑动过程，拉伸也就不再是「被拖过去」的
+    // 尾巴，收成一点落地回弹就好（幅度太大反而像跳了一下）。
+    const instant = moving && barIsSnapshotted();
     nav.dataset.bkIndex = String(index);
     nav.classList.toggle('is-idle', index < 0);
-    nav.style.setProperty('--bk-index', String(Math.max(index, 0)));
+    setSlider(nav, index, instant);
 
     // 只有真的换了格子才动滑块；首次渲染（服务端已经把位置写对）不跑动画
-    if (!animate || index < 0) return;
-    if (!Number.isFinite(previous) || previous < 0 || previous === index) return;
+    if (!moving || index < 0) return;
 
     // 优先级：激活态（is-active / --bk-index）先落定，图标的播放只是叠加的装饰，
     // 不参与布局也不等待它；点的那一格如果已经在播，playAnimIcon 会直接忽略，不会抖两下。
@@ -65,12 +94,18 @@ const paint = (nav: HTMLElement, items: HTMLElement[], index: number, animate: b
     const fill = nav.querySelector<HTMLElement>('.bk-glide-fill');
     if (!fill || reducedMotion() || typeof fill.animate !== 'function') return;
 
-    // 往右走从左边拉长、往左走从右边拉长，才是「液体被拖过去」的方向感
+    // 往右走从左边拉长、往左走从右边拉长，才是「液体被拖过去」的方向感；
+    // 快照环境（instant）下没有滑动过程，只留一点落地回弹。
     fill.style.transformOrigin = index > previous ? 'left center' : 'right center';
-    fill.animate(
-        [{ transform: 'scaleX(1)' }, { transform: 'scaleX(1.18)', offset: 0.3 }, { transform: 'scaleX(0.98)', offset: 0.72 }, { transform: 'scaleX(1)' }],
-        { duration: GLIDE_DURATION, easing: 'cubic-bezier(0.34, 1.22, 0.34, 1)' }
-    );
+    const keyframes = instant
+        ? [{ transform: 'scaleX(1)' }, { transform: 'scaleX(1.08)', offset: 0.35 }, { transform: 'scaleX(1)' }]
+        : [
+              { transform: 'scaleX(1)' },
+              { transform: 'scaleX(1.18)', offset: 0.3 },
+              { transform: 'scaleX(0.98)', offset: 0.72 },
+              { transform: 'scaleX(1)' }
+          ];
+    fill.animate(keyframes, { duration: instant ? 200 : GLIDE_DURATION, easing: 'cubic-bezier(0.34, 1.22, 0.34, 1)' });
 };
 
 let optimisticTimer: number | null = null;
