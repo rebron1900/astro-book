@@ -98,6 +98,8 @@ if (post) {
     initTocViewTransition();
 
     document.addEventListener('astro:after-swap', () => {
+        // SPA 换页由 root View Transition 负责整体过渡，标记后跳过 .book-page-sequence 的二次区块入场
+        document.documentElement.classList.add('bk-spa');
         changeTheme();
     });
 

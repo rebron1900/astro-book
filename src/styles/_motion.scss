@@ -1,0 +1,42 @@
+/* ==========================================================================
+   全站动效规范（Motion Tokens）
+   - 全站共享统一的时长与缓动曲线，桌面与移动端保持一致的手感基线；
+   - 仅动画化合成友好属性（transform / opacity）或轻量边框/色彩变化；
+   - 在 prefers-reduced-motion: reduce 下统一关闭位移动画与循环动效。
+   ========================================================================== */
+:root {
+    --motion-instant: 120ms;
+    --motion-fast: 160ms;
+    --motion-base: 240ms;
+    --motion-slow: 320ms;
+    --motion-sheet: 340ms;
+    --motion-glide: 300ms;
+
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-smooth: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-spring: cubic-bezier(0.34, 1.22, 0.34, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+
+    .og-card,
+    .og-card .og-image img,
+    .og-card .bislight,
+    .bislight,
+    .footer-map,
+    .aspect-ratio iframe,
+    .aspect-ratio video,
+    .fold-button,
+    .book-toc-top strong,
+    .actives,
+    .post_like a.active svg {
+        animation: none !important;
+        transition: none !important;
+    }
+}

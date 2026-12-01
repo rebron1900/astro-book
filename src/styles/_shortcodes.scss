@@ -75,7 +75,9 @@
             padding: 1rem;
             border: solid 1px var(--gray-200);
             border-radius: var(--sb-size);
-            transition: all 0.3s ease;
+            transition:
+                border-color var(--motion-fast) var(--ease-out),
+                box-shadow var(--motion-fast) var(--ease-out);
             background-color: var(--gray-100);
         }
     }
@@ -91,11 +93,18 @@
         border: $padding-1 solid var(--gray-500);
         border-radius: $border-radius;
         cursor: pointer;
-        transition: 0.5s;
+        transition:
+            transform var(--motion-instant) var(--ease-out),
+            background-color var(--motion-fast) ease,
+            border-color var(--motion-fast) ease;
 
         &:hover {
             text-decoration: none;
             background-color: var(--gray-200);
+        }
+
+        &:active {
+            transform: scale(0.97);
         }
 
         &.info {

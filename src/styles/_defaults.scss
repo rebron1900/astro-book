@@ -294,7 +294,7 @@ $hint-colors: (
                     padding: 0 24px;
                     width: calc(100% + 48px);
                     display: inline-block;
-                    transition: background-color 0.5s;
+                    transition: background-color var(--motion-base);
 
                     background-color: var(--gray-200);
                 }
@@ -304,7 +304,7 @@ $hint-colors: (
                     padding: 0 24px;
                     width: calc(100% + 48px);
                     display: inline-block;
-                    transition: background-color 0.5s;
+                    transition: background-color var(--motion-base);
 
                     &::before {
                         position: absolute;
@@ -350,7 +350,7 @@ $hint-colors: (
                 padding: 0 24px;
                 width: calc(100% + 48px);
                 display: inline-block;
-                transition: background-color 0.5s;
+                transition: background-color var(--motion-base);
 
                 &:before {
                     position: absolute;

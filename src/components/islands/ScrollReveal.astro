@@ -16,8 +16,13 @@ const { selector } = Astro.props;
             (entries) => {
                 entries.forEach((entry) => {
                     if (!entry.isIntersecting) return;
-                    entry.target.classList.add('is-visible');
-                    observer.unobserve(entry.target);
+                    const target = entry.target;
+                    target.classList.add('is-visible');
+                    observer.unobserve(target);
+                    // 显隐动画结束后撤掉 .scroll-reveal，避免覆盖卡片原有的 hover / active transition
+                    window.setTimeout(() => {
+                        target.classList.remove('scroll-reveal', 'is-visible');
+                    }, 360);
                 });
             },
             { rootMargin: '0px 0px -5% 0px', threshold: 0.04 }

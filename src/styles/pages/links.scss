@@ -51,15 +51,19 @@
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
     text-decoration: none;
     transition:
-        border-color 160ms ease,
-        box-shadow 160ms ease,
-        transform 160ms ease;
+        border-color var(--motion-fast) var(--ease-out),
+        box-shadow var(--motion-fast) var(--ease-out),
+        transform var(--motion-fast) var(--ease-out);
 }
 
 .pv-page .pv-friend-card:hover {
     border-color: color-mix(in srgb, var(--color-link) 38%, var(--gray-200));
     box-shadow: 0 5px 18px rgb(0 0 0 / 0.06);
     transform: translateY(-1px);
+}
+
+.pv-page .pv-friend-card:active {
+    transform: translateY(0) scale(0.985);
 }
 
 .pv-page .pv-friend-top {
@@ -124,6 +128,11 @@
     margin-inline-start: auto;
     color: var(--gray-500);
     font-size: 0.8rem;
+    transition: transform var(--motion-fast) var(--ease-out);
+}
+
+.pv-page .pv-friend-card:hover .pv-arrow {
+    transform: translateX(2px);
 }
 
 .pv-page .pv-friend-latest {
@@ -272,20 +281,24 @@
     background: var(--gray-100);
     box-shadow: 0 5px 14px rgb(0 0 0 / 0.09);
     transition:
-        box-shadow 180ms ease,
-        transform 180ms ease;
+        box-shadow var(--motion-fast) var(--ease-out),
+        transform var(--motion-fast) var(--ease-out);
 }
 
 .pv-page .pv-media-cover img {
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-    transition: transform 220ms ease;
+    transition: transform var(--motion-base) var(--ease-out);
 }
 
 .pv-page .pv-media-card:hover .pv-media-cover {
     box-shadow: 0 10px 22px rgb(0 0 0 / 0.14);
     transform: translateY(-2px);
+}
+
+.pv-page .pv-media-card:active .pv-media-cover {
+    transform: translateY(0) scale(0.98);
 }
 
 .pv-page .pv-media-card:hover .pv-media-cover img {
@@ -425,13 +438,18 @@
     background: color-mix(in srgb, var(--body-background) 95%, var(--body-font-color));
     text-decoration: none;
     transition:
-        border-color 160ms ease,
-        background 160ms ease;
+        transform var(--motion-instant) var(--ease-out),
+        border-color var(--motion-fast) ease,
+        background var(--motion-fast) ease;
 }
 
 .pv-page .pv-collection-item:hover {
     border-color: color-mix(in srgb, var(--color-link) 36%, var(--gray-200));
     background: color-mix(in srgb, var(--body-background) 91%, var(--color-link));
+}
+
+.pv-page .pv-collection-item:active {
+    transform: scale(0.985);
 }
 
 .pv-page .pv-collection-cover {
@@ -688,13 +706,18 @@
     background: color-mix(in srgb, var(--body-background) 95%, var(--body-font-color));
     text-decoration: none;
     transition:
-        border-color 160ms ease,
-        background 160ms ease;
+        transform var(--motion-instant) var(--ease-out),
+        border-color var(--motion-fast) ease,
+        background var(--motion-fast) ease;
 }
 
 .pv-page .pv-month-card:hover {
     border-color: color-mix(in srgb, var(--color-link) 36%, var(--gray-200));
     background: color-mix(in srgb, var(--body-background) 91%, var(--color-link));
+}
+
+.pv-page .pv-month-card:active {
+    transform: scale(0.985);
 }
 
 .pv-page .pv-month-cover {
@@ -965,9 +988,14 @@
     line-height: 1.2;
     cursor: pointer;
     transition:
-        color 150ms ease,
-        background 150ms ease,
-        border-color 150ms ease;
+        transform var(--motion-instant) var(--ease-out),
+        color var(--motion-fast) ease,
+        background var(--motion-fast) ease,
+        border-color var(--motion-fast) ease;
+}
+
+.pv-page .pv-filter:active {
+    transform: scale(0.96);
 }
 
 .pv-page .pv-filter span {
@@ -1015,5 +1043,29 @@
 @media (max-width: 34rem) {
     .pv-page .pv-lost-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pv-page .pv-friend-card,
+    .pv-page .pv-arrow,
+    .pv-page .pv-media-cover,
+    .pv-page .pv-media-cover img,
+    .pv-page .pv-collection-item,
+    .pv-page .pv-month-card,
+    .pv-page .pv-filter {
+        transition: none;
+    }
+
+    .pv-page .pv-friend-card:hover,
+    .pv-page .pv-friend-card:active,
+    .pv-page .pv-friend-card:hover .pv-arrow,
+    .pv-page .pv-media-card:hover .pv-media-cover,
+    .pv-page .pv-media-card:active .pv-media-cover,
+    .pv-page .pv-media-card:hover .pv-media-cover img,
+    .pv-page .pv-collection-item:active,
+    .pv-page .pv-month-card:active,
+    .pv-page .pv-filter:active {
+        transform: none;
     }
 }

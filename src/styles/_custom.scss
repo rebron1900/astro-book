@@ -48,7 +48,7 @@
     margin-top: auto;
 
     strong {
-        transition: opacity 0.3s;
+        transition: opacity var(--motion-base) var(--ease-out);
     }
 }
 
@@ -98,7 +98,6 @@
 
 .atk-content {
     line-height: 1.5;
-    transition: all 0.3s ease;
 
     .artalk code,
     .atk-layer-wrap code {
@@ -116,40 +115,26 @@
     object-fit: contain;
 }
 
-@keyframes fade-in {
+@keyframes page-fade-in {
     from {
         opacity: 0;
+        transform: translateY(10px);
     }
 }
 
-@keyframes fade-out {
+@keyframes page-fade-out {
     to {
         opacity: 0;
-    }
-}
-
-@keyframes slide-from-right {
-    from {
-        transform: translateY(-50px) scale(1);
-    }
-}
-
-@keyframes slide-to-left {
-    to {
-        transform: translateY(50px) scale(1);
+        transform: translateY(-6px);
     }
 }
 
 ::view-transition-old(root) {
-    animation:
-        90ms cubic-bezier(0.4, 0, 1, 1) both fade-out,
-        300ms cubic-bezier(0.4, 0, 0.2, 1) both slide-to-left;
+    animation: 130ms cubic-bezier(0.4, 0, 1, 1) both page-fade-out;
 }
 
 ::view-transition-new(root) {
-    animation:
-        210ms cubic-bezier(0, 0, 0.2, 1) 90ms both fade-in,
-        300ms cubic-bezier(0.4, 0, 0.2, 1) both slide-from-right;
+    animation: 220ms var(--ease-out) 30ms both page-fade-in;
 }
 
 .book-title {
@@ -443,7 +428,6 @@ pre:focus-within > .copy-button {
     --vp-c-brand-dark: #008269;
     --vp-c-brand-darker: #005d47;
     --vp-c-brand-next: #009ff7;
-    animation: rainbow 40s linear infinite;
 }
 
 .toc-relitu {
@@ -491,7 +475,9 @@ pre:focus-within > .copy-button {
     margin-top: 20px;
     margin-bottom: 20px;
     border-radius: var(--sb-size);
-    transition: all 0.3s ease;
+    transition:
+        border-color var(--motion-fast) var(--ease-out),
+        box-shadow var(--motion-fast) var(--ease-out);
 }
 
 .fold-button {
@@ -513,6 +499,10 @@ pre:focus-within > .copy-button {
     line-height: 1;
     transform: translateX(-50%);
     user-select: none;
+    transition:
+        color var(--motion-instant) var(--ease-out),
+        border-color var(--motion-instant) var(--ease-out),
+        transform var(--motion-instant) var(--ease-out);
 
     svg {
         inline-size: 0.75rem;
@@ -523,6 +513,10 @@ pre:focus-within > .copy-button {
     &:hover {
         color: var(--body-font-color);
         border-color: var(--gray-500);
+    }
+
+    &:active {
+        transform: translateX(-50%) scale(0.96);
     }
 
     &:focus-visible {
@@ -1039,8 +1033,7 @@ h3.card-title {
     &:hover {
         iframe,
         video {
-            border: solid 1px var(--gray-500);
-            transition: all 0.5s;
+            border-color: var(--gray-500);
         }
     }
 
@@ -1048,7 +1041,7 @@ h3.card-title {
     video {
         border: solid 1px var(--gray-200);
         border-radius: var(--sb-size);
-        transition: all 0.5s;
+        transition: border-color var(--motion-fast) var(--ease-out);
     }
 }
 
@@ -1056,7 +1049,7 @@ h3.card-title {
 #activitypub {
     &.loaded {
         opacity: 1;
-        transition: all 0.5s;
+        transition: opacity var(--motion-base) var(--ease-out);
     }
 
     .discussion-meta {
@@ -1123,28 +1116,28 @@ h3.card-title {
     }
 }
 
-// 页面级内容按 DOM 顺序进入；嵌套组件内部不重复执行动画。
-$page-sequence-start-delay: 40ms;
-$page-sequence-step: 45ms;
-$page-sequence-max-items: 12;
+// 仅首次冷启动加载按 DOM 顺序轻快浮入；SPA 换页交由 root View Transition，避免二次闪烁。
+$page-sequence-start-delay: 0ms;
+$page-sequence-step: 28ms;
+$page-sequence-max-items: 6;
 
 .book-page-sequence {
     display: contents;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .book-page-sequence > :not(script, style, template) {
+    html:not(.bk-spa) .book-page-sequence > :not(script, style, template) {
         opacity: 0;
-        animation: book-page-block-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: book-page-block-enter var(--motion-base) var(--ease-out) both;
     }
 
     @for $index from 1 through $page-sequence-max-items {
-        .book-page-sequence > :not(script, style, template):nth-child(#{$index}) {
+        html:not(.bk-spa) .book-page-sequence > :not(script, style, template):nth-child(#{$index}) {
             animation-delay: $page-sequence-start-delay + ($index - 1) * $page-sequence-step;
         }
     }
 
-    .book-page-sequence > :not(script, style, template):nth-child(n + #{$page-sequence-max-items + 1}) {
+    html:not(.bk-spa) .book-page-sequence > :not(script, style, template):nth-child(n + #{$page-sequence-max-items + 1}) {
         animation-delay: $page-sequence-start-delay + ($page-sequence-max-items - 1) * $page-sequence-step;
     }
 }
@@ -1152,7 +1145,7 @@ $page-sequence-max-items: 12;
 @keyframes book-page-block-enter {
     from {
         opacity: 0;
-        transform: translateY(0.75rem);
+        transform: translateY(0.5rem);
     }
 
     to {
@@ -1171,22 +1164,28 @@ $page-sequence-max-items: 12;
     color: inherit;
     max-width: 100%;
     margin: 1.5rem 0;
-    transition: all 0.3s ease;
+    transition:
+        border-color var(--motion-fast) var(--ease-out),
+        box-shadow var(--motion-fast) var(--ease-out),
+        transform var(--motion-fast) var(--ease-out);
 
     &:hover {
-        box-shadow: 0px 0px 30px 0px rgba(0, 0, 0, 0.1);
-        border: 1px solid var(--gray-700);
-        transition: all 0.3s ease;
+        box-shadow: 0 5px 18px rgb(0 0 0 / 0.06);
+        border-color: color-mix(in srgb, var(--color-link) 38%, var(--gray-200));
+        transform: translateY(-1px);
 
         img {
-            filter: brightness(1.2);
-            transition: all 0.3s ease;
+            transform: scale(1.03);
+            filter: brightness(1.06);
         }
 
         .bislight {
-            opacity: 0.8;
-            transition: all 0.5s;
+            opacity: 0.75;
         }
+    }
+
+    &:active {
+        transform: translateY(0) scale(0.992);
     }
 
     .og-image {
@@ -1201,7 +1200,9 @@ $page-sequence-max-items: 12;
         width: 80px;
         height: 90px;
         object-position: top;
-        transition: all 0.3s ease;
+        transition:
+            transform var(--motion-base) var(--ease-out),
+            filter var(--motion-fast) var(--ease-out);
     }
 
     p {
@@ -1261,25 +1262,14 @@ $page-sequence-max-items: 12;
     z-index: -1;
     margin-top: 0;
     scale: 1;
-    transition: all 0.5s;
+    transition:
+        opacity var(--motion-base) var(--ease-out),
+        transform var(--motion-slow) var(--ease-out);
 }
 
-@keyframes breathe {
-    0% {
-        transform: scale(1.1);
-    }
-    50% {
-        transform: scale(0.8);
-    }
-    100% {
-        transform: scale(1.1);
-    }
-}
-
-.site-logo {
-    .bislight {
-        animation: breathe 4s ease-in-out infinite;
-    }
+.book-brand:hover .site-logo .bislight {
+    opacity: 0.65;
+    transform: scale(1.08);
 }
 
 /* 友邻页：失联订阅（无最新文章 / 抓取失败的订阅） */

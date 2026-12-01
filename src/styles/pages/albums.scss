@@ -19,11 +19,17 @@
         overflow: hidden;
         background: var(--body-background);
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        transition: all 0.3s ease;
+        transition:
+            transform var(--motion-fast) var(--ease-out),
+            box-shadow var(--motion-fast) var(--ease-out);
 
         &:hover {
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        &:active {
+            transform: translateY(0) scale(0.985);
         }
 
         img {
@@ -31,7 +37,7 @@
             height: auto;
             display: block;
             object-fit: cover;
-            transition: transform 0.3s ease;
+            transition: transform var(--motion-base) var(--ease-out);
 
             &:hover {
                 transform: scale(1.02);
@@ -52,4 +58,17 @@
 
 .astro-masonry-grid {
     gap: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .masonry-item .image-wrapper,
+    .masonry-item .image-wrapper img {
+        transition: none;
+    }
+
+    .masonry-item .image-wrapper:hover,
+    .masonry-item .image-wrapper:active,
+    .masonry-item .image-wrapper img:hover {
+        transform: none;
+    }
 }

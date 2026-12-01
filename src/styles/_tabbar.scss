@@ -53,8 +53,8 @@ html {
         backdrop-filter: blur(16px) saturate(1.8);
         -webkit-tap-highlight-color: transparent;
         transition:
-            transform 240ms cubic-bezier(0.32, 0.72, 0, 1),
-            opacity 180ms ease;
+            transform var(--motion-base) var(--ease-sheet),
+            opacity var(--motion-fast) ease;
     }
 
     /* 抽屉打开时底栏让位（只动 transform / opacity），不让它从抽屉底下露出半截 */
@@ -73,9 +73,9 @@ html {
         inline-size: calc((100% - 0.4rem) / var(--bk-count, 5));
         transform: translate3d(calc(var(--bk-index, 0) * 100%), 0, 0);
         transition:
-            /* 带一点过冲的弹性：滑到目标后轻轻回弹，像液体被拖过去 */
-            transform 520ms cubic-bezier(0.34, 1.22, 0.34, 1),
-            opacity 180ms ease;
+            /* 带一点过冲的弹性：滑到目标后轻轻回弹，与 ::view-transition-group(bk-glide) 对齐 300ms */
+            transform var(--motion-glide) var(--ease-spring),
+            opacity var(--motion-fast) ease;
         pointer-events: none;
     }
 
@@ -121,8 +121,8 @@ html {
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
         transition:
-            transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
-            color 160ms ease;
+            transform var(--motion-instant) var(--ease-out),
+            color var(--motion-fast) ease;
     }
 
     .bk-tab:active {
@@ -182,7 +182,7 @@ html {
         background: rgb(0 0 0 / 0.34);
         opacity: 0;
         cursor: pointer;
-        transition: opacity 220ms ease;
+        transition: opacity var(--motion-base) ease;
     }
 
     .bk-more-sheet {
@@ -197,7 +197,7 @@ html {
             0 18px 48px rgb(0 0 0 / 0.28),
             0 2px 6px rgb(0 0 0 / 0.08);
         transform: translateY(calc(100% + 1rem));
-        transition: transform 340ms cubic-bezier(0.32, 0.72, 0, 1);
+        transition: transform var(--motion-sheet) var(--ease-sheet);
     }
 
     html.bk-more-open {
@@ -251,11 +251,14 @@ html {
         line-height: 1.35;
         text-decoration: none;
         -webkit-tap-highlight-color: transparent;
-        transition: background-color 140ms ease;
+        transition:
+            background-color var(--motion-fast) ease,
+            transform var(--motion-instant) var(--ease-out);
     }
 
     .bk-more-list a:active {
         background: color-mix(in srgb, var(--gray-200) 65%, transparent);
+        transform: scale(0.985);
     }
 
     .bk-more-list a.is-active {
@@ -301,11 +304,13 @@ html {
         .bk-tabs,
         .bk-glide,
         .bk-more-sheet,
-        .bk-more-scrim {
+        .bk-more-scrim,
+        .bk-more-list a {
             transition: none;
         }
 
-        .bk-tab:active {
+        .bk-tab:active,
+        .bk-more-list a:active {
             transform: none;
         }
     }
@@ -365,8 +370,8 @@ html[data-astro-transition] {
 /* 滑块：从旧格子补间到新格子（盒子自己插值）。
    时长跟整页过渡对齐（300ms），过渡一结束就能点，不把可交互时间拖到 520ms */
 ::view-transition-group(bk-glide) {
-    animation-duration: 300ms;
-    animation-timing-function: cubic-bezier(0.34, 1.22, 0.34, 1);
+    animation-duration: var(--motion-glide);
+    animation-timing-function: var(--ease-spring);
 }
 
 ::view-transition-old(bk-glide) {

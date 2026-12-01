@@ -10,7 +10,7 @@ import { isActiveUrl } from '../utils/active-url';
 import { onPageLoad } from './mount';
 import { bindAnimIcons, playAnimIcon } from './anim-icons';
 
-const GLIDE_DURATION = 520;
+const GLIDE_DURATION = 300;
 
 const reducedMotion = () =>
     typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

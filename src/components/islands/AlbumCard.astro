@@ -63,7 +63,9 @@ const { name, slug, coverImages, postCount, imageCount } = album;
         border-radius: 8px;
         overflow: hidden;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        transition: all 0.4s ease;
+        transition:
+            transform var(--motion-slow, 320ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+            box-shadow var(--motion-fast, 160ms) ease;
         transform-origin: center;
     }
 
@@ -74,7 +76,7 @@ const { name, slug, coverImages, postCount, imageCount } = album;
     }
 
     .album-card:hover .album-image {
-        transform: translateX(0) translateY(0) rotate(0deg) scale(1.1) !important;
+        transform: translateX(0) translateY(0) rotate(0deg) scale(1.06) !important;
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
     }
 
@@ -84,6 +86,23 @@ const { name, slug, coverImages, postCount, imageCount } = album;
 
     .album-card:hover .image-3 {
         transform: translateX(-10px) translateY(10px) rotate(-5deg) !important;
+    }
+
+    .album-card:active .album-image {
+        transform: translateX(0) translateY(0) scale(0.98) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .album-image {
+            transition: none;
+        }
+
+        .album-card:hover .album-image,
+        .album-card:hover .image-2,
+        .album-card:hover .image-3,
+        .album-card:active .album-image {
+            transform: none !important;
+        }
     }
 
     .no-images {
