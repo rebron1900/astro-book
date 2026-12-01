@@ -1,61 +1,131 @@
-/* 图片灯箱（src/lib/client/lightbox.ts）——层级与观感
-   遮罩 10000、图片 10001、按钮与计数 10002；和原来的 medium-zoom 保持一致，
+/* 图片灯箱（src/lib/client/lightbox.ts）——层级、GPU 合成动效与加载过渡
+   遮罩根容器 10000、图片 10001、按钮与计数 10002；
    测试 tests/lib/zoom.test.ts 守着"图片必须在遮罩之上"这一条。 */
 
 html.lb-open {
     overflow: hidden;
 }
 
+img[data-lb-source='hidden'] {
+    visibility: hidden !important;
+}
+
 .lb {
     position: fixed;
     inset: 0;
     z-index: 10000;
+    outline: none;
+    touch-action: none;
+    overscroll-behavior: contain;
 }
 
+.lb[hidden] {
+    display: none;
+}
+
+/* 遮罩随 .is-open / .is-closing 双向平滑淡入淡出，关闭不再闪断 */
 .lb-overlay {
     position: absolute;
     inset: 0;
-    background: rgb(0 0 0 / 0.82);
+    background: rgb(0 0 0 / 0.84);
     opacity: 0;
-    animation: lb-fade-in 180ms ease forwards;
+    transition: opacity var(--motion-base, 240ms) var(--ease-out, ease);
 }
 
-.lb-img {
-    position: absolute;
+.lb.is-open .lb-overlay {
+    opacity: 1;
+}
+
+.lb.is-closing .lb-overlay {
+    opacity: 0;
+    transition-duration: 210ms;
+}
+
+/* 舞台层：负责居中排版、方向切图位移与移动端跟手拖拽 */
+.lb-stage {
+    position: fixed;
+    inset: 0;
     z-index: 10001;
-    display: block;
-    object-fit: contain;
-    border-radius: 0.4rem;
-    box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
-    opacity: 0;
-    will-change: width, height, left, top;
-    cursor: zoom-out;
-    -webkit-user-select: none;
-    user-select: none;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    will-change: transform, opacity;
 }
 
-/* 磨砂占位层：垫在图片下面，只有缩略图（大图没到）时才露出来。
-   模糊量由 lightbox.ts 按当前尺寸写 inline style，这里只管位置与外观。 */
+/* 画框层：始终按目标宽高占位，开关全走 GPU transform + clip-path 共享元素过渡 */
+.lb-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.45rem;
+    box-shadow: 0 24px 64px rgb(0 0 0 / 0.48);
+    background: rgb(16 16 18 / 0.35);
+    pointer-events: auto;
+    cursor: zoom-out;
+    transform-origin: center center;
+    will-change: transform, clip-path;
+}
+
+/* 磨砂占位层：垫在高清图下面，放大 1.04 倍避免模糊边缘发暗，框体 overflow:hidden 裁净外溢 */
 .lb-thumb {
     position: absolute;
+    inset: 0;
     z-index: 10000;
     display: block;
+    inline-size: 100%;
+    block-size: 100%;
     object-fit: cover;
-    border-radius: 0.4rem;
     opacity: 0;
     pointer-events: none;
-    /* 模糊会把图往盒子外洸出一圈光晕；裁在盒子里，只留内侧的柔和过渡 */
-    clip-path: inset(0 round 0.4rem);
-    will-change: width, height, left, top, opacity;
+    filter: blur(var(--lb-blur, 5px));
+    transform: scale(1.04);
+    transition:
+        filter var(--motion-base, 240ms) var(--ease-out, ease),
+        transform var(--motion-base, 240ms) var(--ease-out, ease);
     -webkit-user-select: none;
     user-select: none;
+}
+
+.lb-thumb.is-visible {
+    opacity: 1;
+}
+
+/* 大图失败时优雅去模糊，至少保留清晰的缩略图可看 */
+.lb-thumb.is-clear {
+    filter: blur(0px);
+    transform: scale(1);
 }
 
 .lb-thumb[hidden] {
     display: none;
 }
 
-/* 等大图时转圈：给一个半透明小黑圆做底，磨砂层亮的地方（白字、天空）也看得见 */
+/* 高清图：仅在淡入（.is-loaded）时启用 opacity 过渡；切走清类瞬间归零避免上一张残影 */
+.lb-img {
+    position: absolute;
+    inset: 0;
+    z-index: 10001;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: none;
+    cursor: zoom-out;
+    will-change: opacity;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.lb-img.is-loaded {
+    opacity: 1;
+    transition: opacity 220ms var(--ease-out, ease);
+}
+
+.lb-img.is-instant {
+    transition: none;
+}
+
+/* 延迟加载指示器：超过 160ms 未完成才淡入，已缓存或秒开时不晃眼 */
 .lb-spinner {
     position: absolute;
     inset: 0;
@@ -63,31 +133,41 @@ html.lb-open {
     display: grid;
     place-items: center;
     margin: auto;
-    inline-size: 2rem;
-    block-size: 2rem;
+    inline-size: 2.1rem;
+    block-size: 2.1rem;
     border-radius: 50%;
-    background: rgb(0 0 0 / 0.38);
-    box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+    background: rgb(0 0 0 / 0.42);
+    box-shadow: 0 2px 12px rgb(0 0 0 / 0.28);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     pointer-events: none;
+    opacity: 0;
+    transform: scale(0.88);
+    transition:
+        opacity var(--motion-fast, 160ms) var(--ease-out, ease),
+        transform var(--motion-fast, 160ms) var(--ease-out, ease);
+}
+
+.lb-spinner.is-visible {
+    opacity: 1;
+    transform: scale(1);
 }
 
 .lb-spinner::before {
     content: '';
     inline-size: 1rem;
     block-size: 1rem;
-    border: 2px solid rgb(255 255 255 / 0.3);
+    border: 2px solid rgb(255 255 255 / 0.28);
     border-top-color: rgb(255 255 255 / 0.95);
     border-radius: 50%;
-    animation: lb-spin 0.8s linear infinite;
+    animation: lb-spin 0.75s linear infinite;
 }
 
 .lb-spinner[hidden] {
     display: none;
 }
 
-/* 上一张 / 下一张：和站内 .memo-photo-nav 同一套磨砂圆钮 */
+/* 上一张 / 下一张：与站内磨砂圆钮一致，随灯箱开合和拖拽渐隐渐现 */
 .lb-nav {
     position: absolute;
     inset-block-start: 50%;
@@ -105,13 +185,22 @@ html.lb-open {
         inset 0 0 0 1px color-mix(in srgb, var(--gray-500) 30%, transparent);
     color: var(--gray-700);
     cursor: pointer;
-    transform: translateY(-50%);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) scale(0.92);
     backdrop-filter: blur(10px) saturate(1.28);
     -webkit-backdrop-filter: blur(10px) saturate(1.28);
     transition:
-        background 140ms ease,
-        color 140ms ease,
-        transform 140ms ease;
+        opacity var(--motion-fast, 160ms) var(--ease-out, ease),
+        background var(--motion-fast, 160ms) ease,
+        color var(--motion-fast, 160ms) ease,
+        transform var(--motion-fast, 160ms) var(--ease-out, ease);
+}
+
+.lb.is-open:not(.is-dragging) .lb-nav {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(-50%) scale(1);
 }
 
 .lb-nav:hover {
@@ -121,7 +210,7 @@ html.lb-open {
 }
 
 .lb-nav:active {
-    transform: translateY(-50%) scale(0.96);
+    transform: translateY(-50%) scale(0.95);
 }
 
 .lb-nav:focus-visible {
@@ -146,7 +235,7 @@ html.lb-open {
     display: none;
 }
 
-/* 计数：只在多张时出现 */
+/* 计数：只在多张时出现，随灯箱开合和拖拽渐隐渐现 */
 .lb-count {
     position: absolute;
     inset-block-end: 1.1rem;
@@ -156,7 +245,18 @@ html.lb-open {
     font-size: 0.75rem;
     letter-spacing: 0.02em;
     font-variant-numeric: tabular-nums;
-    color: color-mix(in srgb, var(--body-background) 78%, transparent);
+    color: color-mix(in srgb, var(--body-background) 82%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+        opacity var(--motion-fast, 160ms) var(--ease-out, ease),
+        transform var(--motion-fast, 160ms) var(--ease-out, ease);
+}
+
+.lb.is-open:not(.is-dragging) .lb-count {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 .lb-count[hidden] {
@@ -178,9 +278,16 @@ html.lb-open {
     }
 }
 
-@keyframes lb-fade-in {
-    to {
-        opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+    .lb-overlay,
+    .lb-stage,
+    .lb-frame,
+    .lb-thumb,
+    .lb-img,
+    .lb-spinner,
+    .lb-nav,
+    .lb-count {
+        transition: none !important;
     }
 }
 

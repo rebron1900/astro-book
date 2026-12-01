@@ -1,33 +1,57 @@
 /**
  * 站内图片灯箱（替代原 medium-zoom 运行时）。
  *
- * 为什么不直接用 medium-zoom：
- * 1. 它的 data-zoom-src 分支要等大图下载完才 _animate()，网慢时点下去几秒没有任何反馈；
- * 2. 没有同组图片的上一张/下一张。
- * 这两件事都得改库内部逻辑，所以直接写成站内模块，外观沿用 medium-zoom 的观感：
- * 从缩略图原位放大到视口内最大尺寸，关闭时缩回原位。
- *
- * 行为：
- * - 点击立刻用已解码的缩略图开始放大（0 延迟），大图在后台加载，期间显示圆环加载态，
- *   到达后淡入替换；
- * - 同组图片（同一个 .memo-photo-stack / .memo-content / .markdown / .kg-gallery）可左右切换，
- *   按钮是本主题的磨砂圆钮，也支持 ← → 和 Esc；
- * - 关闭方式沿用原 medium-zoom 的手感：点图片本身、点遮罩、按 Esc，或者滚动（滚轮/触屏滑动
- *   超过 40px）都会缩回原位；滚动时页面是锁住的，所以缩回去的位置还是点开时那张缩略图；
- * - 打开时锁页面滚动，关闭后把焦点还给被点的缩略图。
+ * 三项核心体验设计：
+ * 1. GPU 合成动效（FLIP）：外框始终按目标尺寸排版，开关全走 transform + clip-path，
+ *    不再动画化 width/height/left/top，裁切缩略图也能无拉伸贴合原位展开与收回；
+ *    打开期间隐藏页面原图，避免半透明遮罩下出现重影。
+ * 2. 切换逻辑：带方向位移的零竞态切图、邻近大图静默预加载、桌面键盘（←/→/Home/End/Esc）
+ *    与触控板横滑切图、移动端双轴锁定手势（左右滑切图、上下拖跟手关闭）。
+ * 3. 加载过渡：按视口与 DPR 挑最合适清晰度，已缓存大图跳过磨砂与转圈直接显示；
+ *    网络加载时先铺裁边磨砂缩略图，超过 160ms 才淡入转圈，decode() 完成后再淡入高清图，
+ *    若真实宽高比与预估有偏差则平滑校准，大图失败时自动去模糊回退缩略图。
  */
 export type LightboxOptions = {
     /** 同一组图片的容器选择器；命中最近的那个祖先即为一组 */
     groupSelector?: string;
 };
 
+export type BoxRect = {
+    width: number;
+    height: number;
+    left: number;
+    top: number;
+};
+
+export type SourceRect = {
+    width: number;
+    height: number;
+    left: number;
+    top: number;
+    right?: number;
+    bottom?: number;
+};
+
+export type FlipGeometry = {
+    transform: string;
+    clipPath: string;
+    scale: number;
+};
+
+export type CandidateResult = {
+    url: string;
+    width: number;
+};
+
 const DEFAULTS: Required<LightboxOptions> = {
-    groupSelector: '.memo-photo-stack, .memo-content, .markdown, .kg-gallery, .memo-media'
+    groupSelector: '.memo-photo-stack, .memo-media, .ex-fp-row-media, .kg-gallery, .memo-content, .markdown'
 };
 
 type Parts = {
     root: HTMLDivElement;
     overlay: HTMLDivElement;
+    stage: HTMLDivElement;
+    frame: HTMLDivElement;
     img: HTMLImageElement;
     /** 磨砂占位层：大图没到之前用缩略图放大顶上 */
     thumb: HTMLImageElement;
@@ -37,20 +61,298 @@ type Parts = {
     count: HTMLDivElement;
 };
 
+const SCROLL_CLOSE = 48;
+const WHEEL_STEP_THRESHOLD = 55;
+const WHEEL_STEP_COOLDOWN_MS = 320;
+const WHEEL_IDLE_RESET_MS = 180;
+const SPINNER_DELAY_MS = 160;
+const OPEN_DURATION_MS = 280;
+const CLOSE_DURATION_MS = 230;
+const HD_FADE_MS = 220;
+const MAX_CACHED_URLS = 120;
+const FRAME_RADIUS_PX = 7.2;
+
+const EASE_SHEET = 'cubic-bezier(0.32, 0.72, 0, 1)';
+const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+const ARROW_PREV =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>';
+const ARROW_NEXT =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>';
+
 let parts: Parts | null = null;
 let items: HTMLImageElement[] = [];
 let index = 0;
-let closeTimer = 0;
 let isOpen = false;
+let currentBox: BoxRect = { width: 1, height: 1, left: 0, top: 0 };
+let hiddenSource: HTMLImageElement | null = null;
 let lastFocus: HTMLElement | null = null;
-let hdToken = 0;
-// 滚轮/触屏滚动的累计位移：超过 SCROLL_CLOSE（和 medium-zoom 的 scrollOffset 一样是 40px）就关闭
-let scrollAccum = 0;
-let touchStartY = 0;
-const SCROLL_CLOSE = 40;
 
-const ARROW_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>';
-const ARROW_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>';
+let hdToken = 0;
+let closeTimer = 0;
+let openFinishTimer = 0;
+let spinnerTimer = 0;
+let thumbHideTimer = 0;
+let resizeRaf = 0;
+
+// 桌面滚轮/触控板状态
+let wheelYAccum = 0;
+let wheelXAccum = 0;
+let wheelResetTimer = 0;
+let lastWheelStepAt = 0;
+
+// 移动端双轴跟手拖拽状态
+type DragAxis = 'none' | 'x' | 'y';
+let dragAxis: DragAxis = 'none';
+let dragStartX = 0;
+let dragStartY = 0;
+let dragLastX = 0;
+let dragLastY = 0;
+let dragStartAt = 0;
+let dragActive = false;
+
+// 已加载完成的高清图 URL 集合，切回旧图或预加载命中时跳过磨砂和转圈
+const loadedUrls = new Set<string>();
+const preloadingUrls = new Set<string>();
+
+function rememberLoadedUrl(url: string) {
+    if (!url) return;
+    if (loadedUrls.has(url)) {
+        loadedUrls.delete(url);
+    } else if (loadedUrls.size >= MAX_CACHED_URLS) {
+        const oldest = loadedUrls.values().next().value;
+        if (oldest) loadedUrls.delete(oldest);
+    }
+    loadedUrls.add(url);
+}
+
+function prefersReducedMotion(): boolean {
+    return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        : false;
+}
+
+/**
+ * 目标尺寸：宽度上限 = 大图自身宽度（避免把小图硬拉满屏糊），
+ * 同时不超过视口 92% × 90%。
+ */
+export function fitBox(aspect: number, widthLimit: number, viewportWidth: number, viewportHeight: number): BoxRect {
+    const safeAspect = Number.isFinite(aspect) && aspect > 0 ? aspect : 1.5;
+    const vw = Math.max(viewportWidth, 1) * 0.92;
+    const vh = Math.max(viewportHeight, 1) * 0.9;
+    const maxW = Number.isFinite(widthLimit) && widthLimit > 0 ? widthLimit : vw;
+    const width = Math.max(1, Math.min(maxW, vw, vh * safeAspect));
+    const height = Math.max(1, width / safeAspect);
+    return {
+        width,
+        height,
+        left: (viewportWidth - width) / 2,
+        top: (viewportHeight - height) / 2
+    };
+}
+
+/** 从常见图片 CDN URL 中提取宽度提示 */
+export function extractWidthHint(url: string): number {
+    if (!url) return 0;
+    const byCdnCgi = url.match(/(?:^|[,/?&%])width=(\d+)/i);
+    if (byCdnCgi) return Number(byCdnCgi[1]);
+    const byBang = url.match(/!(\d+)w(?:$|[?#])/i);
+    if (byBang) return Number(byBang[1]);
+    const byQueryW = url.match(/[?&]w=(\d+)/i);
+    if (byQueryW) return Number(byQueryW[1]);
+    const bySize = url.match(/(\d+)x(\d+)_q\d+/i);
+    if (bySize) return Number(bySize[1]);
+    return 0;
+}
+
+/**
+ * 从 srcset 中按视口宽度与 DPR 选出最合适的高清候选：
+ * 优先取「大于等于目标像素宽度」的最小候选（保证 Retina 屏清晰又不浪费流量），
+ * 若所有候选都小于目标宽度，则取最大候选。
+ */
+export function selectBestCandidate(
+    srcset: string | null,
+    fallbackUrl: string,
+    viewportWidth: number,
+    devicePixelRatio = 1
+): CandidateResult {
+    if (!srcset) {
+        return { url: fallbackUrl, width: extractWidthHint(fallbackUrl) };
+    }
+    const dpr = Math.min(Math.max(devicePixelRatio || 1, 1), 2);
+    const targetWidth = Math.min(Math.max(viewportWidth, 1) * dpr, 2048);
+    const candidates: CandidateResult[] = [];
+
+    srcset.split(',').forEach((part) => {
+        const tokens = part.trim().split(/\s+/);
+        const url = tokens[0];
+        const descriptor = tokens[1] || '';
+        if (!url) return;
+        let width = 0;
+        if (descriptor.endsWith('w')) {
+            width = Number(descriptor.slice(0, -1));
+        } else if (descriptor.endsWith('x')) {
+            const mult = Number(descriptor.slice(0, -1));
+            if (Number.isFinite(mult) && mult > 0) {
+                width = Math.round(Math.max(viewportWidth, 1) * mult);
+            }
+        } else {
+            width = extractWidthHint(url);
+        }
+        if (Number.isFinite(width) && width > 0) {
+            candidates.push({ url, width });
+        }
+    });
+
+    if (!candidates.length) {
+        return { url: fallbackUrl, width: extractWidthHint(fallbackUrl) };
+    }
+
+    candidates.sort((a, b) => a.width - b.width);
+    const sufficient = candidates.find((item) => item.width >= targetWidth);
+    return sufficient ?? candidates[candidates.length - 1];
+}
+
+/**
+ * 计算共享元素 FLIP 初始/结束几何：
+ * 使用等比 scale + 对称 clip-path inset，使被 object-fit: cover 裁切过的缩略图
+ * 展开/收回时与原图位置、裁切框和圆角精确贴合，全程零拉伸、零重排。
+ */
+export function computeFlipTransform(sourceRect: SourceRect, targetBox: BoxRect, sourceRadiusPx = 0): FlipGeometry {
+    const bw = Math.max(targetBox.width, 1);
+    const bh = Math.max(targetBox.height, 1);
+    const rw = Math.max(sourceRect.width, 1);
+    const rh = Math.max(sourceRect.height, 1);
+
+    const dx = sourceRect.left + rw / 2 - (targetBox.left + bw / 2);
+    const dy = sourceRect.top + rh / 2 - (targetBox.top + bh / 2);
+    const scale = Math.max(0.05, Math.max(rw / bw, rh / bh));
+
+    const insetX = Math.max(0, (bw - rw / scale) / 2);
+    const insetY = Math.max(0, (bh - rh / scale) / 2);
+    const maxRadius = Math.min(bw, bh) / 2;
+    const radius = Math.min(maxRadius, Math.max(0, sourceRadiusPx) / scale);
+
+    return {
+        transform: `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`,
+        clipPath: `inset(${insetY.toFixed(2)}px ${insetX.toFixed(2)}px ${insetY.toFixed(2)}px ${insetX.toFixed(2)}px round ${radius.toFixed(2)}px)`,
+        scale
+    };
+}
+
+/** 判断原缩略图当前是否仍在视口可见区域内（用于决定关闭时是回弹原位还是原地柔缩淡出） */
+export function isRectVisibleInViewport(rect: SourceRect | null | undefined, viewportWidth: number, viewportHeight: number): boolean {
+    if (!rect || rect.width <= 0 || rect.height <= 0) return false;
+    const right = rect.right ?? rect.left + rect.width;
+    const bottom = rect.bottom ?? rect.top + rect.height;
+    return right > 0 && bottom > 0 && rect.left < viewportWidth && rect.top < viewportHeight;
+}
+
+function bestCandidate(img: HTMLImageElement): CandidateResult {
+    const fallback = img.currentSrc || img.src;
+    return selectBestCandidate(img.getAttribute('srcset'), fallback, window.innerWidth, window.devicePixelRatio || 1);
+}
+
+function readAttrDimension(img: HTMLImageElement, attr: 'width' | 'height'): number {
+    const raw = img.getAttribute(attr);
+    const num = raw ? Number(raw) : 0;
+    return Number.isFinite(num) && num > 0 ? num : 0;
+}
+
+function targetBoxOf(img: HTMLImageElement, overrideWidth?: number, overrideHeight?: number): BoxRect {
+    const nw = overrideWidth || img.naturalWidth || readAttrDimension(img, 'width') || img.width || 1;
+    const nh = overrideHeight || img.naturalHeight || readAttrDimension(img, 'height') || img.height || nw / 1.5;
+    const aspect = nw / Math.max(nh, 1);
+    const candidate = bestCandidate(img);
+    const limit = overrideWidth || candidate.width || extractWidthHint(candidate.url) || nw;
+    return fitBox(aspect, limit, window.innerWidth, window.innerHeight);
+}
+
+function setHiddenSource(source: HTMLImageElement | null) {
+    if (hiddenSource === source) return;
+    if (hiddenSource) {
+        hiddenSource.removeAttribute('data-lb-source');
+    }
+    hiddenSource = source;
+    if (hiddenSource) {
+        hiddenSource.setAttribute('data-lb-source', 'hidden');
+    }
+}
+
+function collectGroupItems(source: HTMLImageElement, groupSelector: string): HTMLImageElement[] {
+    const container = source.closest(groupSelector);
+    if (!container) return [source];
+    const list = Array.from(container.querySelectorAll<HTMLImageElement>('img')).filter((img) => {
+        if (img === source) return true;
+        if (img.closest('.og-card, .lb')) return false;
+        if (img.getAttribute('aria-hidden') === 'true' || img.hasAttribute('data-lb-ignore')) return false;
+        return Boolean(img.currentSrc || img.getAttribute('src'));
+    });
+    return list.includes(source) ? list : [source];
+}
+
+function clearLoadingTimers() {
+    window.clearTimeout(spinnerTimer);
+    window.clearTimeout(thumbHideTimer);
+    spinnerTimer = 0;
+    thumbHideTimer = 0;
+}
+
+function clearTransitionTimers() {
+    window.clearTimeout(closeTimer);
+    window.clearTimeout(openFinishTimer);
+    closeTimer = 0;
+    openFinishTimer = 0;
+}
+
+function applyFrameSize(box: BoxRect, animate = false) {
+    if (!parts) return;
+    currentBox = box;
+    const p = parts;
+    if (animate && !prefersReducedMotion()) {
+        p.frame.style.transition = `width 220ms ${EASE_OUT}, height 220ms ${EASE_OUT}`;
+    } else if (!animate) {
+        p.frame.style.transition = 'none';
+    }
+    p.frame.style.width = `${box.width.toFixed(2)}px`;
+    p.frame.style.height = `${box.height.toFixed(2)}px`;
+    const blurPx = Math.min(7, Math.max(2, box.width / 160)).toFixed(1);
+    p.thumb.style.setProperty('--lb-blur', `${blurPx}px`);
+}
+
+function resetStageTransform(animate: boolean) {
+    if (!parts) return;
+    const p = parts;
+    p.stage.style.transition = animate && !prefersReducedMotion()
+        ? `transform 220ms ${EASE_OUT}, opacity 200ms ease`
+        : 'none';
+    p.stage.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    p.stage.style.opacity = '1';
+    p.overlay.style.transition = animate && !prefersReducedMotion() ? 'opacity 200ms ease' : '';
+    p.overlay.style.opacity = '';
+    p.root.classList.remove('is-dragging');
+}
+
+function hideSpinner() {
+    if (!parts) return;
+    window.clearTimeout(spinnerTimer);
+    spinnerTimer = 0;
+    parts.spinner.classList.remove('is-visible');
+    parts.spinner.hidden = true;
+}
+
+function scheduleSpinner(token: number) {
+    if (!parts) return;
+    window.clearTimeout(spinnerTimer);
+    spinnerTimer = window.setTimeout(() => {
+        if (token !== hdToken || !parts || !isOpen) return;
+        parts.spinner.hidden = false;
+        requestAnimationFrame(() => {
+            if (token !== hdToken || !parts || !isOpen) return;
+            parts.spinner.classList.add('is-visible');
+        });
+    }, SPINNER_DELAY_MS);
+}
 
 function build(): Parts {
     // 换页时 Astro 会整体替换 body，旧节点可能还留在内存里；先清掉任何游离的 .lb
@@ -59,6 +361,7 @@ function build(): Parts {
     const root = document.createElement('div');
     root.className = 'lb';
     root.hidden = true;
+    root.tabIndex = -1;
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
     root.setAttribute('aria-label', '图片查看');
@@ -66,12 +369,13 @@ function build(): Parts {
     const overlay = document.createElement('div');
     overlay.className = 'lb-overlay';
 
-    const img = document.createElement('img');
-    img.className = 'lb-img';
-    img.decoding = 'async';
-    img.draggable = false;
+    const stage = document.createElement('div');
+    stage.className = 'lb-stage';
 
-    // 磨砂层垫在图片下面：缩略图放大后像素感很强，模糊掉当占位，大图到了再淡出
+    const frame = document.createElement('div');
+    frame.className = 'lb-frame';
+
+    // 磨砂层垫在图片下面：缩略图放大后像素感很强，模糊掉当占位，大图解码后再淡出
     const thumb = document.createElement('img');
     thumb.className = 'lb-thumb';
     thumb.alt = '';
@@ -80,9 +384,18 @@ function build(): Parts {
     thumb.draggable = false;
     thumb.hidden = true;
 
+    const img = document.createElement('img');
+    img.className = 'lb-img';
+    img.decoding = 'async';
+    img.draggable = false;
+
     const spinner = document.createElement('div');
     spinner.className = 'lb-spinner';
     spinner.setAttribute('aria-hidden', 'true');
+    spinner.hidden = true;
+
+    frame.append(thumb, img, spinner);
+    stage.append(frame);
 
     const prev = document.createElement('button');
     prev.type = 'button';
@@ -98,8 +411,9 @@ function build(): Parts {
 
     const count = document.createElement('div');
     count.className = 'lb-count';
+    count.setAttribute('aria-live', 'polite');
 
-    root.append(overlay, thumb, img, spinner, prev, next, count);
+    root.append(overlay, stage, prev, next, count);
     document.body.appendChild(root);
 
     prev.addEventListener('click', (e) => {
@@ -110,64 +424,22 @@ function build(): Parts {
         e.stopPropagation();
         step(1);
     });
+
     // 点遮罩关闭，点放大的图片本身也关闭（cursor 本来就是 zoom-out）
     overlay.addEventListener('click', () => close());
-    img.addEventListener('click', () => close());
+    frame.addEventListener('click', (e) => {
+        e.stopPropagation();
+        close();
+    });
 
-    // 滚动关闭：页面是锁住的，所以不能靠 document 的 scroll 事件，直接听滚轮和触屏滑动
+    // 滚轮/触控板与移动端手势
     root.addEventListener('wheel', onWheel, { passive: true });
     root.addEventListener('touchstart', onTouchStart, { passive: true });
-    root.addEventListener('touchmove', onTouchMove, { passive: true });
+    root.addEventListener('touchmove', onTouchMove, { passive: false });
+    root.addEventListener('touchend', onTouchEnd, { passive: true });
+    root.addEventListener('touchcancel', onTouchCancel, { passive: true });
 
-    return { root, overlay, img, thumb, spinner, prev, next, count };
-}
-
-/**
- * 目标尺寸：宽度上限 = 大图自身的宽度（避免把 100px 小图拉成满屏糊），
- * 同时不超过视口 92%×90%。长宽比沿用元素自身的 natural 比例（srcset 下会被密度折算，
- * 但比值不变）。大图宽度优先从 URL 里读（我们的 cdn-cgi/image 地址带 width=N，
- * NeoDB 缩略图是 200x200），读不到才退回 naturalWidth。
- */
-function fit(aspect: number, widthLimit: number) {
-    const vw = window.innerWidth * 0.92;
-    const vh = window.innerHeight * 0.9;
-    const width = Math.min(widthLimit, vw, vh * aspect);
-    const height = width / aspect;
-    return { width, height, left: (window.innerWidth - width) / 2, top: (window.innerHeight - height) / 2 };
-}
-
-function widthHint(url: string): number {
-    const byParam = url.match(/width=(\d+)/);
-    if (byParam) return Number(byParam[1]);
-    const bySize = url.match(/(\d+)x(\d+)_q\d+/);
-    if (bySize) return Number(bySize[1]);
-    return 0;
-}
-
-const BOX_TRANSITION =
-    'width 260ms cubic-bezier(.22,.61,.36,1), height 260ms cubic-bezier(.22,.61,.36,1), left 260ms cubic-bezier(.22,.61,.36,1), top 260ms cubic-bezier(.22,.61,.36,1), opacity 180ms ease, filter 260ms ease';
-
-function setBox(box: { width: number; height: number; left: number; top: number }, animate: boolean) {
-    if (!parts) return;
-    const p = parts;
-    [p.img, p.thumb].forEach((el) => {
-        el.style.transition = animate ? BOX_TRANSITION : 'none';
-        el.style.width = `${box.width}px`;
-        el.style.height = `${box.height}px`;
-        el.style.left = `${box.left}px`;
-        el.style.top = `${box.top}px`;
-    });
-    // 模糊量跟着尺寸走：小图轻一点（不然一点开就是一团糊），满屏时也控制在 8px 内，
-    // 再重就会糊成一片、并在图片四周渗出一圈光晕，看着像羽化过度
-    p.thumb.style.filter = `blur(${Math.min(8, Math.max(2, box.width / 150)).toFixed(1)}px)`;
-}
-
-function targetBoxOf(img: HTMLImageElement) {
-    const nw = img.naturalWidth || img.width || 1;
-    const nh = img.naturalHeight || nw / 1.5;
-    const aspect = nw / nh;
-    const limit = widthHint(bestCandidate(img)) || nw;
-    return fit(aspect, limit);
+    return { root, overlay, stage, frame, img, thumb, spinner, prev, next, count };
 }
 
 function syncNav() {
@@ -179,90 +451,237 @@ function syncNav() {
     parts.count.textContent = many ? `${index + 1} / ${items.length}` : '';
 }
 
+function preloadIndex(targetIdx: number) {
+    const source = items[targetIdx];
+    if (!source) return;
+    const { url } = bestCandidate(source);
+    const thumbSrc = source.currentSrc || source.src;
+    if (!url || url === thumbSrc || loadedUrls.has(url) || preloadingUrls.has(url)) return;
+
+    preloadingUrls.add(url);
+    const pre = new Image();
+    pre.decoding = 'async';
+    pre.onload = () => {
+        preloadingUrls.delete(url);
+        rememberLoadedUrl(url);
+    };
+    pre.onerror = () => {
+        preloadingUrls.delete(url);
+    };
+    pre.src = url;
+}
+
+function preloadNeighbors() {
+    if (items.length < 2) return;
+    preloadIndex((index + 1) % items.length);
+    if (items.length > 2) {
+        preloadIndex((index - 1 + items.length) % items.length);
+    }
+}
+
+function revealHdImage(token: number, hdSrc: string, naturalWidth: number, naturalHeight: number, instant: boolean) {
+    if (token !== hdToken || !parts || !isOpen) return;
+    const p = parts;
+    hideSpinner();
+
+    // 若高清图真实宽高比与预估偏差超过 2%，平滑校准框体比例
+    if (naturalWidth > 0 && naturalHeight > 0) {
+        const expectedAspect = currentBox.width / Math.max(currentBox.height, 1);
+        const actualAspect = naturalWidth / naturalHeight;
+        if (Math.abs(actualAspect - expectedAspect) / expectedAspect > 0.02) {
+            const refined = targetBoxOf(items[index], naturalWidth, naturalHeight);
+            applyFrameSize(refined, !instant);
+        }
+    }
+
+    p.img.alt = items[index]?.alt || '';
+    if (p.img.getAttribute('src') !== hdSrc) {
+        p.img.src = hdSrc;
+    }
+
+    if (instant || prefersReducedMotion()) {
+        p.img.classList.add('is-instant', 'is-loaded');
+        p.thumb.hidden = true;
+        p.thumb.classList.remove('is-visible', 'is-clear');
+        return;
+    }
+
+    p.img.classList.remove('is-instant');
+    requestAnimationFrame(() => {
+        if (token !== hdToken || !parts || !isOpen) return;
+        p.img.classList.add('is-loaded');
+        thumbHideTimer = window.setTimeout(() => {
+            if (token !== hdToken || !parts) return;
+            p.thumb.classList.remove('is-visible', 'is-clear');
+            p.thumb.hidden = true;
+        }, HD_FADE_MS + 20);
+    });
+}
+
 /**
- * 加载当前项：先用磨砂缩略图占位，大图到了再淡入替换。
- * 缩略图就是最终图（站内图或已缓存同一张）时不走磨砂层，直接显示。
+ * 加载当前项：
+ * - 若高清图与缩略图相同或已命中缓存：直接解码呈现，不闪磨砂也不闪转圈；
+ * - 否则先铺磨砂缩略图占位，160ms 后仍未完成才淡入转圈；
+ * - 高清图下载并 decode() 完成后再淡入替换；失败时去掉缩略图模糊做优雅兜底。
  */
 function loadCurrent() {
     if (!parts) return;
     const p = parts;
     const source = items[index];
+    if (!source) return;
+
     const thumbSrc = source.currentSrc || source.src;
-    const hdSrc = source.getAttribute('srcset') ? bestCandidate(source) : thumbSrc;
+    const candidate = bestCandidate(source);
+    const hdSrc = source.getAttribute('srcset') ? candidate.url : thumbSrc;
     const token = ++hdToken;
 
-    p.img.style.opacity = '0';
-    p.spinner.hidden = true;
+    clearLoadingTimers();
+    hideSpinner();
+    p.img.classList.remove('is-loaded', 'is-instant');
+    p.thumb.classList.remove('is-clear');
 
     if (!hdSrc || hdSrc === thumbSrc) {
         p.thumb.hidden = true;
-        p.thumb.style.opacity = '0';
-        p.img.src = thumbSrc;
-        p.img.style.opacity = '1';
+        p.thumb.classList.remove('is-visible');
+        revealHdImage(token, thumbSrc, source.naturalWidth, source.naturalHeight, true);
+        preloadNeighbors();
         return;
     }
 
-    if (p.thumb.getAttribute('src') !== thumbSrc) p.thumb.src = thumbSrc;
-    p.thumb.hidden = false;
-    p.thumb.style.opacity = '1';
-    // 磨砂层上面转圈：大图还没到的这段时间给个明确的加载提示
-    p.spinner.hidden = false;
-
     const pre = new Image();
     pre.decoding = 'async';
-    pre.onload = () => {
-        if (token !== hdToken || !p) return;
-        p.spinner.hidden = true;
-        p.img.src = hdSrc;
-        p.img.style.opacity = '1';
-        // 大图先淡入，磨砂层晚一点再退，中间不会露出空白
-        window.setTimeout(() => {
-            if (token !== hdToken || !p) return;
-            p.thumb.style.opacity = '0';
-        }, 170);
+
+    const finishLoad = () => {
+        rememberLoadedUrl(hdSrc);
+        const finalize = () => {
+            if (token !== hdToken || !parts || !isOpen) return;
+            const wasInstant = p.thumb.hidden;
+            revealHdImage(token, hdSrc, pre.naturalWidth, pre.naturalHeight, wasInstant);
+            preloadNeighbors();
+        };
+        if (typeof pre.decode === 'function') {
+            pre.decode().then(finalize, finalize);
+        } else {
+            finalize();
+        }
     };
-    pre.onerror = () => {
-        // 大图失败就停在磨砂版（至少还能看到内容），把转圈收掉
-        if (token !== hdToken || !p) return;
-        p.spinner.hidden = true;
+
+    const handleError = () => {
+        if (token !== hdToken || !parts || !isOpen) return;
+        hideSpinner();
+        // 大图加载失败：把磨砂层清晰化作为可查看兜底，不让用户一直看糊图
+        if (thumbSrc) {
+            if (p.thumb.getAttribute('src') !== thumbSrc) p.thumb.src = thumbSrc;
+            p.thumb.hidden = false;
+            p.thumb.classList.add('is-visible', 'is-clear');
+        }
     };
+
+    // 已知在缓存里时，直接走无闪烁快路径
+    if (loadedUrls.has(hdSrc)) {
+        p.thumb.hidden = true;
+        p.thumb.classList.remove('is-visible');
+        pre.onload = finishLoad;
+        pre.onerror = handleError;
+        pre.src = hdSrc;
+        if (pre.complete && pre.naturalWidth > 0) {
+            finishLoad();
+        }
+        return;
+    }
+
+    if (thumbSrc) {
+        if (p.thumb.getAttribute('src') !== thumbSrc) p.thumb.src = thumbSrc;
+        p.thumb.hidden = false;
+        p.thumb.classList.add('is-visible');
+    } else {
+        p.thumb.hidden = true;
+        p.thumb.classList.remove('is-visible');
+    }
+
+    pre.onload = finishLoad;
+    pre.onerror = handleError;
     pre.src = hdSrc;
+
+    // 浏览器磁盘/内存缓存里瞬间就绪时，跳过转圈并直接快切
+    if (pre.complete && pre.naturalWidth > 0) {
+        p.thumb.hidden = true;
+        p.thumb.classList.remove('is-visible');
+        finishLoad();
+        return;
+    }
+
+    scheduleSpinner(token);
 }
 
-/** srcset 里挑一个按视口宽度最大但不夸张的候选（medium-zoom 的做法：100vw） */
-function bestCandidate(img: HTMLImageElement): string {
-    const srcset = img.getAttribute('srcset');
-    if (!srcset) return img.currentSrc || img.src;
-    const vw = Math.max(window.innerWidth, 1) * (window.devicePixelRatio || 1);
-    let best = { w: 0, url: img.currentSrc || img.src };
-    srcset.split(',').forEach((part) => {
-        const [url, descriptor] = part.trim().split(/\s+/);
-        const width = Number((descriptor || '').replace(/[^\d.]/g, ''));
-        if (!url || !width) return;
-        if (width <= vw && width > best.w) best = { w: width, url };
-        if (!best.w && width) best = { w: width, url };
+function step(delta: number, options: { fromDrag?: boolean } = {}) {
+    if (!parts || !isOpen || items.length < 2) return;
+    const p = parts;
+    const nextIndex = (index + delta + items.length) % items.length;
+    if (nextIndex === index) return;
+
+    index = nextIndex;
+    clearTransitionTimers();
+
+    const nextSource = items[index];
+    setHiddenSource(nextSource);
+
+    // 切图立即更新目标尺寸和导航计数，不黑屏等待
+    p.frame.style.transition = 'none';
+    p.frame.style.transform = '';
+    p.frame.style.clipPath = '';
+    applyFrameSize(targetBoxOf(nextSource), false);
+    syncNav();
+    loadCurrent();
+
+    if (prefersReducedMotion()) {
+        resetStageTransform(false);
+        return;
+    }
+
+    const enterOffset = (delta > 0 ? 1 : -1) * (options.fromDrag ? 56 : 30);
+    p.stage.style.transition = 'none';
+    p.stage.style.transform = `translate3d(${enterOffset}px, 0, 0) scale(0.985)`;
+    p.stage.style.opacity = '0.45';
+    p.overlay.style.opacity = '';
+    p.root.classList.remove('is-dragging');
+    void p.stage.offsetWidth;
+
+    p.stage.style.transition = `transform 220ms ${EASE_OUT}, opacity 200ms ease`;
+    p.stage.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    p.stage.style.opacity = '1';
+}
+
+function jumpTo(targetIndex: number) {
+    if (!parts || !isOpen || items.length < 2) return;
+    const clamped = Math.max(0, Math.min(items.length - 1, targetIndex));
+    if (clamped === index) return;
+    const delta = clamped > index ? 1 : -1;
+    index = (clamped - delta + items.length) % items.length;
+    step(delta);
+}
+
+function onResize() {
+    if (!isOpen || !parts || resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        if (!isOpen || !parts) return;
+        const source = items[index];
+        if (!source) return;
+        const naturalW = parts.img.classList.contains('is-loaded') ? parts.img.naturalWidth : 0;
+        const naturalH = parts.img.classList.contains('is-loaded') ? parts.img.naturalHeight : 0;
+        applyFrameSize(targetBoxOf(source, naturalW || undefined, naturalH || undefined), false);
     });
-    return best.url;
 }
 
-function step(delta: number) {
-    if (!parts || items.length < 2) return;
-    index = (index + delta + items.length) % items.length;
-    hdToken++;
-    parts.img.style.opacity = '0';
-    parts.thumb.style.opacity = '0';
-    window.setTimeout(() => {
-        if (!parts) return;
-        const box = targetBoxOf(items[index]);
-        parts.img.style.transition = 'none';
-        setBox(box, false);
-        loadCurrent();
-        requestAnimationFrame(() => {
-            if (!parts) return;
-            setBox(box, true);
-        });
-        syncNav();
-    }, 110);
+/**
+ * 仅在节点已从 DOM 脱离（例如 SPA 换页后）时清理旧引用，
+ * 避免无限滚动增量绑定图片时误杀正在打开的灯箱。
+ */
+export function cleanupDetachedLightbox() {
+    if (parts && !parts.root.isConnected) {
+        resetLightbox();
+    }
 }
 
 /**
@@ -271,79 +690,231 @@ function step(delta: number) {
  * 同时 html 上的 lb-open（锁滚动）也留了下来——表现就是"点图片卡住、刷新才好"。
  */
 export function resetLightbox() {
-    window.clearTimeout(closeTimer);
+    clearTransitionTimers();
+    clearLoadingTimers();
+    window.clearTimeout(wheelResetTimer);
+    if (resizeRaf) {
+        cancelAnimationFrame(resizeRaf);
+        resizeRaf = 0;
+    }
     hdToken++;
-    scrollAccum = 0;
+    wheelYAccum = 0;
+    wheelXAccum = 0;
+    dragActive = false;
+    dragAxis = 'none';
+    setHiddenSource(null);
     document.querySelectorAll('.lb').forEach((node) => node.remove());
     parts = null;
     items = [];
     index = 0;
     isOpen = false;
     window.removeEventListener('keydown', onKeydown);
+    window.removeEventListener('resize', onResize);
     document.documentElement.classList.remove('lb-open');
     lastFocus = null;
 }
 
 export function openLightbox(source: HTMLImageElement, options: LightboxOptions = {}) {
-    // 节点被换页带走时（isConnected=false）视为没有实例
     if (parts && !parts.root.isConnected) resetLightbox();
+
     const opts = { ...DEFAULTS, ...options };
-    const container = source.closest(opts.groupSelector);
-    items = container ? Array.from(container.querySelectorAll<HTMLImageElement>('img')) : [source];
-    if (!items.includes(source)) items = [source];
+    items = collectGroupItems(source, opts.groupSelector);
     index = Math.max(items.indexOf(source), 0);
 
     if (!parts) parts = build();
     const p = parts;
-    lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : source;
 
-    scrollAccum = 0;
-    const rect = source.getBoundingClientRect();
-    p.img.style.transition = 'none';
-    p.img.style.opacity = '0';
-    p.thumb.style.transition = 'none';
-    setBox({ width: rect.width, height: rect.height, left: rect.left, top: rect.top }, false);
+    clearTransitionTimers();
+    clearLoadingTimers();
+    lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : source;
+    wheelYAccum = 0;
+    wheelXAccum = 0;
+    dragActive = false;
+    dragAxis = 'none';
+
+    const sourceRect = source.getBoundingClientRect();
+    const sourceRadius = parseFloat(window.getComputedStyle(source).borderRadius) || 0;
+    const box = targetBoxOf(source);
+
+    p.root.classList.remove('is-open', 'is-closing', 'is-dragging');
     p.root.hidden = false;
     isOpen = true;
     document.documentElement.classList.add('lb-open');
-    window.clearTimeout(closeTimer);
-    // 先铺上磨砂缩略图（就在原图位置），大图在后台加载；然后才开始放大
+    setHiddenSource(source);
+
+    resetStageTransform(false);
+    applyFrameSize(box, false);
     loadCurrent();
-
-    requestAnimationFrame(() => {
-        setBox(targetBoxOf(source), true);
-    });
-
     syncNav();
-    p.next.focus({ preventScroll: true });
+
+    const reduced = prefersReducedMotion();
+    if (!reduced && isRectVisibleInViewport(sourceRect, window.innerWidth, window.innerHeight)) {
+        const flip = computeFlipTransform(sourceRect, box, sourceRadius);
+        p.frame.style.transition = 'none';
+        p.frame.style.transform = flip.transform;
+        p.frame.style.clipPath = flip.clipPath;
+        p.frame.style.opacity = '1';
+        void p.frame.offsetWidth;
+
+        requestAnimationFrame(() => {
+            if (!parts || !isOpen) return;
+            p.root.classList.add('is-open');
+            p.frame.style.transition = `transform ${OPEN_DURATION_MS}ms ${EASE_SHEET}, clip-path ${OPEN_DURATION_MS}ms ${EASE_SHEET}`;
+            p.frame.style.transform = 'translate3d(0, 0, 0) scale(1)';
+            p.frame.style.clipPath = `inset(0px round ${FRAME_RADIUS_PX}px)`;
+
+            openFinishTimer = window.setTimeout(() => {
+                if (!parts || !isOpen) return;
+                p.frame.style.transition = '';
+                p.frame.style.transform = '';
+                p.frame.style.clipPath = '';
+            }, OPEN_DURATION_MS + 20);
+        });
+    } else {
+        p.frame.style.transition = 'none';
+        p.frame.style.transform = reduced ? 'none' : 'scale(0.95)';
+        p.frame.style.clipPath = '';
+        p.frame.style.opacity = reduced ? '1' : '0';
+        void p.frame.offsetWidth;
+
+        requestAnimationFrame(() => {
+            if (!parts || !isOpen) return;
+            p.root.classList.add('is-open');
+            p.frame.style.transition = reduced ? 'none' : `transform 200ms ${EASE_OUT}, opacity 180ms ease`;
+            p.frame.style.transform = 'scale(1)';
+            p.frame.style.opacity = '1';
+        });
+    }
+
+    p.root.focus({ preventScroll: true });
     window.addEventListener('keydown', onKeydown);
-    document.addEventListener('astro:before-swap', close, { once: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    document.addEventListener('astro:before-swap', resetLightbox, { once: true });
 }
 
 function onWheel(event: WheelEvent) {
     if (!isOpen) return;
-    scrollAccum += Math.abs(event.deltaY) || Math.abs(event.deltaX);
-    if (scrollAccum > SCROLL_CLOSE) {
-        scrollAccum = 0;
+    window.clearTimeout(wheelResetTimer);
+    wheelResetTimer = window.setTimeout(() => {
+        wheelYAccum = 0;
+        wheelXAccum = 0;
+    }, WHEEL_IDLE_RESET_MS);
+
+    const absX = Math.abs(event.deltaX);
+    const absY = Math.abs(event.deltaY);
+
+    // 触控板明显横向滑动：多图时切图（带冷却防连跳）
+    if (items.length > 1 && absX > absY * 1.5 && absX > 4) {
+        const now = performance.now();
+        if (now - lastWheelStepAt < WHEEL_STEP_COOLDOWN_MS) return;
+        wheelXAccum += event.deltaX;
+        if (Math.abs(wheelXAccum) >= WHEEL_STEP_THRESHOLD) {
+            const dir = wheelXAccum > 0 ? 1 : -1;
+            wheelXAccum = 0;
+            wheelYAccum = 0;
+            lastWheelStepAt = now;
+            step(dir);
+        }
+        return;
+    }
+
+    wheelYAccum += absY;
+    if (wheelYAccum >= SCROLL_CLOSE) {
+        wheelYAccum = 0;
+        wheelXAccum = 0;
         close();
     }
 }
 
 function onTouchStart(event: TouchEvent) {
+    if (!isOpen || event.touches.length !== 1) {
+        dragActive = false;
+        dragAxis = 'none';
+        return;
+    }
     const touch = event.touches[0];
-    if (!touch) return;
-    touchStartY = touch.clientY;
-    scrollAccum = 0;
+    dragActive = true;
+    dragAxis = 'none';
+    dragStartX = touch.clientX;
+    dragStartY = touch.clientY;
+    dragLastX = touch.clientX;
+    dragLastY = touch.clientY;
+    dragStartAt = performance.now();
 }
 
 function onTouchMove(event: TouchEvent) {
-    const touch = event.touches[0];
-    if (!touch || !isOpen) return;
-    scrollAccum = Math.abs(touch.clientY - touchStartY);
-    if (scrollAccum > SCROLL_CLOSE) {
-        scrollAccum = 0;
-        close();
+    if (!isOpen || !parts || !dragActive) return;
+    if (event.touches.length !== 1) {
+        dragActive = false;
+        dragAxis = 'none';
+        resetStageTransform(true);
+        return;
     }
+
+    const touch = event.touches[0];
+    const dx = touch.clientX - dragStartX;
+    const dy = touch.clientY - dragStartY;
+    dragLastX = touch.clientX;
+    dragLastY = touch.clientY;
+
+    if (dragAxis === 'none') {
+        if (Math.hypot(dx, dy) < 8) return;
+        dragAxis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
+        parts.root.classList.add('is-dragging');
+        parts.stage.style.transition = 'none';
+        parts.overlay.style.transition = 'none';
+    }
+
+    if (event.cancelable) event.preventDefault();
+
+    if (dragAxis === 'x') {
+        const offsetX = items.length > 1 ? dx : dx * 0.22;
+        const opacity = items.length > 1 ? Math.max(0.65, 1 - Math.abs(dx) / (window.innerWidth * 1.4)) : 1;
+        parts.stage.style.transform = `translate3d(${offsetX.toFixed(1)}px, 0, 0) scale(1)`;
+        parts.stage.style.opacity = opacity.toFixed(3);
+    } else {
+        const progress = Math.min(1, Math.abs(dy) / 360);
+        const scale = Math.max(0.84, 1 - progress * 0.16);
+        const overlayOpacity = Math.max(0.18, 1 - progress * 0.82);
+        parts.stage.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+        parts.overlay.style.opacity = overlayOpacity.toFixed(3);
+    }
+}
+
+function onTouchEnd() {
+    if (!isOpen || !parts || !dragActive) return;
+    dragActive = false;
+    const axis = dragAxis;
+    dragAxis = 'none';
+    if (axis === 'none') return;
+
+    const dx = dragLastX - dragStartX;
+    const dy = dragLastY - dragStartY;
+    const elapsed = Math.max(1, performance.now() - dragStartAt);
+
+    if (axis === 'x' && items.length > 1) {
+        const threshold = Math.min(72, window.innerWidth * 0.18);
+        const velocity = Math.abs(dx) / elapsed;
+        if (Math.abs(dx) >= threshold || (velocity > 0.35 && Math.abs(dx) > 24)) {
+            step(dx < 0 ? 1 : -1, { fromDrag: true });
+            return;
+        }
+    } else if (axis === 'y') {
+        const velocity = Math.abs(dy) / elapsed;
+        if (Math.abs(dy) >= 76 || (velocity > 0.45 && Math.abs(dy) > 28)) {
+            close({ dragY: dy });
+            return;
+        }
+    }
+
+    resetStageTransform(true);
+}
+
+function onTouchCancel() {
+    if (!dragActive) return;
+    dragActive = false;
+    dragAxis = 'none';
+    resetStageTransform(true);
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -357,35 +928,84 @@ function onKeydown(event: KeyboardEvent) {
     } else if (event.key === 'ArrowRight') {
         event.preventDefault();
         step(1);
+    } else if (event.key === 'Home' && items.length > 1) {
+        event.preventDefault();
+        jumpTo(0);
+    } else if (event.key === 'End' && items.length > 1) {
+        event.preventDefault();
+        jumpTo(items.length - 1);
     }
 }
 
-export function close() {
+export function close(options: { dragY?: number } = {}) {
     if (!parts || !isOpen) return;
     const p = parts;
     const source = items[index];
     isOpen = false;
-    scrollAccum = 0;
+    dragActive = false;
+    dragAxis = 'none';
+    wheelYAccum = 0;
+    wheelXAccum = 0;
     hdToken++;
-    window.removeEventListener('keydown', onKeydown);
-    document.documentElement.classList.remove('lb-open');
-    p.spinner.hidden = true;
 
+    clearTransitionTimers();
+    clearLoadingTimers();
+    hideSpinner();
+    window.removeEventListener('keydown', onKeydown);
+    window.removeEventListener('resize', onResize);
+    document.documentElement.classList.remove('lb-open');
+
+    p.root.classList.remove('is-open', 'is-dragging');
+    p.root.classList.add('is-closing');
+    p.overlay.style.transition = '';
+    p.overlay.style.opacity = '';
+
+    const reduced = prefersReducedMotion();
     const rect = source?.getBoundingClientRect();
-    if (rect && rect.width > 0) {
-        setBox({ width: rect.width, height: rect.height, left: rect.left, top: rect.top }, true);
+    const canFlipBack =
+        !reduced &&
+        options.dragY === undefined &&
+        isRectVisibleInViewport(rect, window.innerWidth, window.innerHeight);
+
+    if (canFlipBack && rect && source) {
+        const sourceRadius = parseFloat(window.getComputedStyle(source).borderRadius) || 0;
+        const flip = computeFlipTransform(rect, currentBox, sourceRadius);
+        p.frame.style.transition = 'none';
+        p.frame.style.clipPath = `inset(0px round ${FRAME_RADIUS_PX}px)`;
+        void p.frame.offsetWidth;
+
+        p.frame.style.transition = `transform ${CLOSE_DURATION_MS}ms ${EASE_SHEET}, clip-path ${CLOSE_DURATION_MS}ms ${EASE_SHEET}`;
+        p.frame.style.transform = flip.transform;
+        p.frame.style.clipPath = flip.clipPath;
+    } else if (!reduced && options.dragY !== undefined) {
+        const dir = options.dragY >= 0 ? 1 : -1;
+        const exitY = options.dragY + dir * 90;
+        p.stage.style.transition = `transform ${CLOSE_DURATION_MS}ms ${EASE_OUT}, opacity ${CLOSE_DURATION_MS - 30}ms ease`;
+        p.stage.style.transform = `translate3d(0, ${exitY.toFixed(1)}px, 0) scale(0.86)`;
+        p.stage.style.opacity = '0';
     } else {
-        p.img.style.opacity = '0';
+        p.frame.style.transition = reduced ? 'none' : `transform 190ms ${EASE_OUT}, opacity 170ms ease`;
+        p.frame.style.transform = reduced ? 'none' : 'scale(0.93)';
+        p.frame.style.opacity = '0';
     }
 
+    const duration = reduced ? 0 : CLOSE_DURATION_MS;
     closeTimer = window.setTimeout(() => {
+        setHiddenSource(null);
+        if (!parts) return;
         p.root.hidden = true;
+        p.root.classList.remove('is-closing');
+        p.frame.style.transition = '';
+        p.frame.style.transform = '';
+        p.frame.style.clipPath = '';
+        p.frame.style.opacity = '';
+        resetStageTransform(false);
+        p.img.classList.remove('is-loaded', 'is-instant');
         p.img.removeAttribute('src');
-        p.img.style.opacity = '0';
         p.thumb.hidden = true;
-        p.thumb.style.opacity = '0';
+        p.thumb.classList.remove('is-visible', 'is-clear');
         p.thumb.removeAttribute('src');
-    }, 240);
+    }, duration);
 
     lastFocus?.focus?.({ preventScroll: true });
     lastFocus = null;
