@@ -26,6 +26,13 @@ export const meta = {
 export async function collect(ctx) {
     const { syncReading } = await import('../../sync-reading.mjs');
     // ctx.log 本身就是函数（带 .warn/.error），不是 console 对象：不要用 ctx.log.log
-    const data = await syncReading(ctx.env, { projectRoot: ctx.projectRoot, log: ctx.log });
+    // dryRun / signal 必须透传：syncReading 会写 src/assets/reading-cover（执行器的写盘闸门管不到它），
+    // 漏传 dryRun 会让 --dry-run 仍然落封面；漏传 signal 会让超时取消后继续写封面。
+    const data = await syncReading(ctx.env, {
+        projectRoot: ctx.projectRoot,
+        log: ctx.log,
+        dryRun: ctx.dryRun === true,
+        signal: ctx.signal
+    });
     return { outputs: [{ dataset: 'reading.digest', data, complete: true }] };
 }

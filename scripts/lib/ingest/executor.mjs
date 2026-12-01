@@ -167,7 +167,7 @@ export async function loadSource(name, registry = defaultRegistry, contracts = d
     return { meta, collect: mod.collect };
 }
 
-function buildContext({ name, meta, env, log, projectRoot, dataDir, dryRun, timeoutMs, fetchImpl, artifacts, contracts }) {
+function buildContext({ name, meta, env, log, projectRoot, dataDir, dryRun, timeoutMs, fetchImpl, artifacts, contracts, isCancelled, signal }) {
     const declared = [...(meta.credentials || []), ...(meta.optionalCredentials || [])];
     const injected = {};
     for (const key of declared) {
@@ -204,6 +204,12 @@ function buildContext({ name, meta, env, log, projectRoot, dataDir, dryRun, time
         return { ok: bytes.length > 0, status: response.status, statusText: response.statusText || '', bytes };
     };
 
+    /**
+     * 附属产物先只登记，等契约校验全部通过后再落盘（见 stageArtifacts）。
+     * 以前在 collect 里立刻写：collect 超时/后续校验失败时封面已经落到 public/，
+     * 属于「半截写入」，与规范 §4「失败不做半截写入」冲突。
+     */
+    const pendingArtifacts = [];
     const writeArtifact = (relativePath, bytes) => {
         const normalized = String(relativePath).replace(/^public\//, '').replace(/^\/+/, '');
         if (!normalized || normalized.includes('..') || path.isAbsolute(normalized)) {
@@ -213,15 +219,53 @@ function buildContext({ name, meta, env, log, projectRoot, dataDir, dryRun, time
         if (!artifactDirs.includes(dir)) {
             throw makeError(`附属产物目录「${dir}」未在 meta.artifacts 声明`, 'artifact');
         }
-        const file = path.join(projectRoot, 'public', normalized);
-        if (dryRun) {
-            artifacts.push(normalized);
-            return { written: false, dryRun: true, path: `/public/${normalized}` };
-        }
-        mkdirSync(path.dirname(file), { recursive: true });
-        writeFileSync(file, bytes);
+        // 超时后 collect 仍在事件循环里跑：晚到的写盘请求必须拒绝，不能再落地
+        if (isCancelled()) throw makeError('collect 已超时/取消，拒绝写入附属产物', 'upstream');
         artifacts.push(normalized);
-        return { written: true, path: `/public/${normalized}` };
+        if (dryRun) return { written: false, dryRun: true, path: `/public/${normalized}` };
+        pendingArtifacts.push({ relativePath: normalized, bytes });
+        return { written: false, pending: true, path: `/public/${normalized}` };
+    };
+
+    /**
+     * 契约全部通过后：附属产物先写成本目录下的 `.tmp-<pid>`，返回待 rename 的条目。
+     * 只要还没 rename，目标文件就一个字节都没动；调用方（runIngestSource）负责在
+     * 数据 rename 成功后再逐个 rename 产物，失败则连数据一起回滚。
+     * 这里写 temp 中途失败必须自己清干净，不能把半截 temp 留给调用方。
+     * 旧字节在写 temp 前读好：产物 rename 失败时按它还原（覆盖前先备份）。
+     */
+    const stageArtifacts = () => {
+        if (dryRun || pendingArtifacts.length === 0) {
+            pendingArtifacts.length = 0;
+            return [];
+        }
+        const staged = [];
+        try {
+            for (const artifact of pendingArtifacts) {
+                const file = path.join(projectRoot, 'public', artifact.relativePath);
+                const dir = path.dirname(file);
+                mkdirSync(dir, { recursive: true });
+                // 先读旧字节：目标被目录占住（EISDIR）在这里就暴露，数据还没动
+                const previous = existsSync(file) ? readFileSync(file) : null;
+                // 同一目录内同名产物重复登记时 temp 不能撞名（撞名会让 rename 误报 ENOENT）
+                const temp = path.join(dir, `.${path.basename(file)}.${staged.length}.tmp-${process.pid}`);
+                // 先登记再写：写一半失败时这个 temp 也要删掉
+                staged.push({ target: file, temp, previous });
+                writeFileSync(temp, artifact.bytes);
+            }
+        } catch (error) {
+            for (const entry of staged) {
+                try {
+                    rmSync(entry.temp, { force: true });
+                } catch {
+                    // 清理失败不掩盖原始错误
+                }
+            }
+            pendingArtifacts.length = 0;
+            throw error;
+        }
+        pendingArtifacts.length = 0;
+        return staged;
     };
 
     return {
@@ -253,10 +297,12 @@ function buildContext({ name, meta, env, log, projectRoot, dataDir, dryRun, time
             },
             writeArtifact,
             dryRun,
+            signal,
             now: () => Date.now(),
             state: readState(projectRoot).sources[name] || {}
         },
-        secrets
+        secrets,
+        stageArtifacts
     };
 }
 
@@ -290,14 +336,34 @@ export async function runIngestSource(name, options = {}) {
 
     try {
         const artifacts = [];
-        const { ctx, secrets } = buildContext({ name, meta, env, log, projectRoot, dataDir, dryRun, fetchImpl, artifacts, contracts });
+        // 超时后 collect 不会被真正打断（Node 没有抢占式取消），用标记 + AbortSignal 让晚到的写盘/请求自行退出
+        const abortController = new AbortController();
+        let cancelled = false;
+        const { ctx, secrets, stageArtifacts } = buildContext({
+            name,
+            meta,
+            env,
+            log,
+            projectRoot,
+            dataDir,
+            dryRun,
+            fetchImpl,
+            artifacts,
+            contracts,
+            isCancelled: () => cancelled,
+            signal: abortController.signal
+        });
         const startedAt = Date.now();
 
         let result;
         let timeoutTimer;
         try {
             const timeoutPromise = new Promise((_, reject) => {
-                timeoutTimer = setTimeout(() => reject(makeError(`collect 超时（${formatTimeout(timeoutMs)}）`, 'upstream')), timeoutMs);
+                timeoutTimer = setTimeout(() => {
+                    cancelled = true;
+                    abortController.abort();
+                    reject(makeError(`collect 超时（${formatTimeout(timeoutMs)}）`, 'upstream'));
+                }, timeoutMs);
             });
             result = await Promise.race([collect(ctx), timeoutPromise]);
         } catch (error) {
@@ -339,41 +405,91 @@ export async function runIngestSource(name, options = {}) {
             planned.push({ datasetId, contract, data, count: validation.count, file: contract.file });
         }
 
-        // 2) 全部通过后再写：先写临时文件，再逐个 rename
+        // 2) 全部通过后再写：数据与附属产物都先写本目录临时文件，rename 阶段才换掉目标
         const written = [];
         for (const item of planned) {
             const file = path.join(dataDir, item.file);
             const json = serialize(item.data);
-            const previous = existsSync(file) ? readFileSync(file, 'utf8') : null;
+            let previous;
+            try {
+                // 旧数据读不出来（EISDIR/EACCES 等）也算数据问题，不能带默认 code 冒到调用方
+                previous = existsSync(file) ? readFileSync(file, 'utf8') : null;
+            } catch (error) {
+                throw makeError(`读取旧数据失败（${sanitize(error.message, secrets)}）：${item.file}`, 'read');
+            }
             item.unchanged = previous === json;
             item.json = json;
+            // 回滚用：rename 中途失败时按这份旧内容还原（null = 本次新建，回滚时删掉）
+            item.previous = previous;
             written.push(item);
         }
 
+        // 3) 数据 temp、产物 temp 都写好，再依次 rename：数据与附属产物同生共死
         let changed = 0;
         if (!dryRun) {
-            const temps = [];
+            const dataTemps = [];
+            const replacedData = [];
+            const replacedArtifacts = [];
+            let stagedArtifacts = [];
+            // 失败文案按阶段区分，调用方只认 code: 'write'，语义不变
+            let phase = 'data-temp';
             try {
                 for (const item of written) {
                     if (item.unchanged) continue;
                     mkdirSync(dataDir, { recursive: true });
                     const temp = path.join(dataDir, `.${item.file}.tmp-${process.pid}`);
                     writeFileSync(temp, item.json, 'utf8');
-                    temps.push({ temp, target: path.join(dataDir, item.file), item });
+                    dataTemps.push({ temp, target: path.join(dataDir, item.file), item });
                 }
-                for (const { temp, target } of temps) {
-                    renameSync(temp, target);
+                phase = 'artifact-temp';
+                // 写 temp 失败由 stageArtifacts 自己清干净后再抛
+                stagedArtifacts = stageArtifacts();
+                phase = 'data-rename';
+                for (const entry of dataTemps) {
+                    renameSync(entry.temp, entry.target);
+                    replacedData.push(entry);
                     changed += 1;
                 }
+                phase = 'artifact-rename';
+                for (const entry of stagedArtifacts) {
+                    renameSync(entry.temp, entry.target);
+                    replacedArtifacts.push(entry);
+                }
             } catch (error) {
-                for (const { temp } of temps) {
+                // 1) 已 rename 的产物按旧字节还原（旧文件不存在 → 删掉本次新建），不留新封面配旧数据
+                for (const entry of replacedArtifacts.reverse()) {
+                    try {
+                        if (entry.previous === null) rmSync(entry.target, { force: true });
+                        else writeFileSync(entry.target, entry.previous);
+                    } catch {
+                        // 还原失败不掩盖原始错误
+                    }
+                }
+                // 2) 多文件 rename 不天然原子：已替换的数据按旧内容还原，不能留一半新一半旧
+                for (const entry of replacedData.reverse()) {
+                    try {
+                        if (entry.item.previous === null) rmSync(entry.target, { force: true });
+                        else writeFileSync(entry.target, entry.item.previous, 'utf8');
+                    } catch {
+                        // 还原失败不掩盖原始错误
+                    }
+                }
+                // 3) 清掉所有还没 rename 的 temp（数据 + 产物；已 rename 的 temp 早就不存在）
+                for (const { temp } of [...dataTemps, ...stagedArtifacts]) {
                     try {
                         rmSync(temp, { force: true });
                     } catch {
                         // 清理失败不掩盖原始错误
                     }
                 }
-                throw makeError(`写盘失败：${sanitize(error.message, secrets)}`, 'write');
+                const detail = sanitize(error.message, secrets);
+                const message =
+                    phase === 'artifact-temp'
+                        ? `附属产物写盘失败：${detail}`
+                        : phase === 'data-temp'
+                          ? `写盘失败（临时文件写入失败，目标文件未动）：${detail}`
+                          : `写盘失败（已尝试回滚已替换文件）：${detail}`;
+                throw makeError(message, 'write');
             }
         }
 

@@ -64,18 +64,40 @@ function authHeaders(rawUrl, env) {
     return { Authorization: `Basic ${Buffer.from(`${user ?? ''}:${pass ?? ''}`).toString('base64')}` };
 }
 
-async function dav(url, method, env, headers = {}, body) {
+/** 取消原因转成 AbortError（保留调用方给的原因，便于上层区分「取消」与「封面失败」）。 */
+function abortedError(signal) {
+    const reason = signal?.reason;
+    if (reason instanceof Error) return reason;
+    const error = new Error('阅读同步已取消');
+    error.name = 'AbortError';
+    return error;
+}
+
+/** 长循环 / 写盘前检查取消：超时后 collect 不会被真正打断，只能靠这里自己退出。 */
+function throwIfAborted(signal) {
+    if (signal?.aborted) throw abortedError(signal);
+}
+
+/** 单请求 30s 超时 + 调用方取消信号（两者任一触发即中止）。 */
+function requestSignal(signal) {
+    const timeout = AbortSignal.timeout(30000);
+    if (!signal) return timeout;
+    return typeof AbortSignal.any === 'function' ? AbortSignal.any([timeout, signal]) : signal;
+}
+
+async function dav(url, method, env, headers = {}, body, signal) {
     return fetch(url, {
         method,
         headers: { ...authHeaders(url, env), ...headers },
         body,
-        signal: AbortSignal.timeout(30000)
+        signal: requestSignal(signal)
     });
 }
 
 /** PROPFIND Depth:1 → [{ name, href }]，只要文件。 */
-async function listDir(url, env) {
-    const res = await dav(url, 'PROPFIND', env, { Depth: '1', 'Content-Type': 'application/xml' }, '<?xml version="1.0"?><propfind xmlns="DAV:"><prop><getcontentlength/></prop></propfind>');
+async function listDir(url, env, signal) {
+    throwIfAborted(signal);
+    const res = await dav(url, 'PROPFIND', env, { Depth: '1', 'Content-Type': 'application/xml' }, '<?xml version="1.0"?><propfind xmlns="DAV:"><prop><getcontentlength/></prop></propfind>', signal);
     if (res.status === 404) return [];
     if (!res.ok) throw new Error(`PROPFIND ${safeUrl(url)} → HTTP ${res.status} ${res.statusText}`);
     const xml = await res.text();
@@ -88,8 +110,9 @@ async function listDir(url, env) {
     return out;
 }
 
-async function getBinary(url, env) {
-    const res = await dav(url, 'GET', env, { Accept: 'application/octet-stream' });
+async function getBinary(url, env, signal) {
+    throwIfAborted(signal);
+    const res = await dav(url, 'GET', env, { Accept: 'application/octet-stream' }, undefined, signal);
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`GET ${safeUrl(url)} → HTTP ${res.status} ${res.statusText}`);
     const buf = Buffer.from(await res.arrayBuffer());
@@ -127,7 +150,7 @@ function collectLocal(rootPath) {
     return files;
 }
 
-async function downloadShards(env, workDir, log) {
+async function downloadShards(env, workDir, log, signal) {
     const root = requireEnv(env, 'MODU_WEBDAV_URL').replace(/\/+$/, '');
     if (root.startsWith('file://')) {
         const files = collectLocal(fileURLToPath(root));
@@ -138,14 +161,16 @@ async function downloadShards(env, workDir, log) {
     const logRootUrl = `${root}/${MODU_DIR}/${LOG_DIR}/`;
     const files = [];
     for (const ch of SHARD_CHARS) {
+        throwIfAborted(signal);
         const dirUrl = `${logRootUrl}${ch}/`;
-        const shards = (await listDir(dirUrl, env)).filter((e) => e.name.endsWith('.db'));
+        const shards = (await listDir(dirUrl, env, signal)).filter((e) => e.name.endsWith('.db'));
         if (shards.length === 0) continue;
         for (let i = 0; i < shards.length; i += CONCURRENCY) {
+            throwIfAborted(signal);
             const batch = shards.slice(i, i + CONCURRENCY);
             const got = await Promise.all(
                 batch.map(async (entry) => {
-                    const buf = await getBinary(resolveHref(root, entry.href), env);
+                    const buf = await getBinary(resolveHref(root, entry.href), env, signal);
                     if (!buf) return null;
                     const file = path.join(workDir, `${ch}_${entry.name}`);
                     writeFileSync(file, buf);
@@ -252,17 +277,7 @@ export function cleanAppliedData(data, overrides) {
  * 跟着 book 记录的 cover_path 抓封面并压成 webp。
  * 拉不到 / sharp 不可用 / 压缩失败一律跳过（返回空），绝不让同步失败。
  */
-async function syncCovers(env, root, records, projectRoot, log) {
-    let sharp;
-    try {
-        sharp = (await import('sharp')).default;
-    } catch {
-        log('[reading] 未安装 sharp，跳过封面压缩');
-        return 0;
-    }
-    const outDir = path.join(projectRoot, 'src/assets/reading-cover');
-    mkdirSync(outDir, { recursive: true });
-
+async function syncCovers(env, root, records, projectRoot, log, { dryRun = false, signal } = {}) {
     // file_md5 → cover_path（只用于取封面，不写进 JSON）
     const wanted = new Map();
     for (const record of records) {
@@ -278,24 +293,46 @@ async function syncCovers(env, root, records, projectRoot, log) {
         if (coverPath && md5) wanted.set(md5, coverPath);
     }
     if (wanted.size === 0) return 0;
+    throwIfAborted(signal);
+
+    // dry-run：封面目录是执行器写盘闸门之外的自写盘，必须在这里就跳过——不建目录、不写文件。
+    if (dryRun) {
+        log(`[reading] dry-run：跳过封面写盘（${wanted.size} 张待处理）`);
+        return 0;
+    }
+
+    let sharp;
+    try {
+        sharp = (await import('sharp')).default;
+    } catch {
+        log('[reading] 未安装 sharp，跳过封面压缩');
+        return 0;
+    }
+    const outDir = path.join(projectRoot, 'src/assets/reading-cover');
+    throwIfAborted(signal);
+    mkdirSync(outDir, { recursive: true });
 
     const { coverKeyOf } = await import('../src/lib/reading.ts');
     let done = 0;
     let bytes = 0;
     for (const [md5, coverPath] of wanted) {
+        throwIfAborted(signal);
         // 实测 payload.cover_path 自带目录前缀（"cover/xxx.png"），服务器实际位于 <root>/modu/data/cover/<文件名>。
         const fileName = path.basename(coverPath);
         const url = /^https?:/i.test(coverPath) ? coverPath : absoluteHref(root, `/${MODU_DIR}/${COVER_DIR}/${encodeURIComponent(fileName)}`);
         try {
-            const buf = await getBinary(url, env);
+            const buf = await getBinary(url, env, signal);
             if (!buf) continue;
             // 文件名必须等于 reading.json 里的 cover 键（coverKeyOf(file_md5)），否则页面找不到封面。
             const key = coverKeyOf(md5);
             const webp = await sharp(buf).resize({ width: COVER_WIDTH, withoutEnlargement: true }).webp({ quality: COVER_QUALITY }).toBuffer();
+            throwIfAborted(signal);
             writeFileSync(path.join(outDir, `${key}.webp`), webp);
             done += 1;
             bytes += webp.length;
         } catch (error) {
+            // 取消不是「封面失败」：不能吞掉后继续跑，也不能把 AbortError 记成普通封面跳过。
+            if (signal?.aborted) throw abortedError(signal);
             log(`[reading] 封面跳过 ${coverPath}：${String(error.message).split('\n')[0]}`);
         }
     }
@@ -310,12 +347,16 @@ async function syncCovers(env, root, records, projectRoot, log) {
 export async function syncReading(env = process.env, options = {}) {
     const log = options.log ?? ((line) => console.log(line));
     const projectRoot = options.projectRoot ?? process.cwd();
+    const dryRun = options.dryRun === true;
+    const signal = options.signal;
     const { buildReadingData, mergeSyncRows } = await import('../src/lib/reading.ts');
     const workDir = mkdtempSync(path.join(tmpdir(), 'astro-book-modu-'));
     try {
-        const files = await downloadShards(env, workDir, log);
+        throwIfAborted(signal);
+        const files = await downloadShards(env, workDir, log, signal);
         const rows = [];
         for (const meta of files) {
+            throwIfAborted(signal);
             for (const record of queryDb(meta.file, log)) rows.push({ db: meta.name, record });
         }
         log(`[reading] ${files.length} 个分片共 ${rows.length} 行`);
@@ -325,7 +366,7 @@ export async function syncReading(env = process.env, options = {}) {
         if (merged.length === 0) throw new Error('分片里没有 time/book/note 记录，拒绝写入空阅读数据');
 
         const root = requireEnv(env, 'MODU_WEBDAV_URL').replace(/\/+$/, '');
-        if (!root.startsWith('file://')) await syncCovers(env, root, merged, projectRoot, log);
+        if (!root.startsWith('file://')) await syncCovers(env, root, merged, projectRoot, log, { dryRun, signal });
 
         const overrides = readOverrides(projectRoot);
         // 同一本书被多次导入（file_md5 不同）会拆成多个 sync_id；聚合时就按清洗后的书名归并，

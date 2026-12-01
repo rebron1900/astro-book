@@ -1,10 +1,11 @@
-import { describe, expect, it, afterEach } from 'vitest';
+import { describe, expect, it, afterEach, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
 import { runIngestSource } from '../../scripts/lib/ingest/executor.mjs';
+import { syncReading } from '../../scripts/sync-reading.mjs';
 import { validateDataset } from '../../scripts/lib/ingest/validate.mjs';
 import { classifyFailure } from '../../scripts/sync-data.mjs';
 
@@ -52,6 +53,7 @@ function makeProject(): string {
 }
 
 afterEach(() => {
+    vi.unstubAllGlobals();
     for (const root of tempRoots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
@@ -135,5 +137,138 @@ describe('reading：兼容导出', () => {
         const mod = await import('../../scripts/sync-reading.mjs');
         expect(typeof mod.syncReading).toBe('function');
         expect(typeof mod.cleanAppliedData).toBe('function');
+    });
+});
+
+/**
+ * 封面写盘副作用回归。
+ *
+ * 封面是 syncReading 自己写到 src/assets/reading-cover 的，绕过执行器的写盘闸门，
+ * 所以 --dry-run 和取消都必须由 syncReading 自己拦住。这里用可控的假 WebDAV
+ * （PROPFIND + GET 内存响应，无需真实凭据）驱动真实代码路径。
+ */
+const MODU_ROOT = 'https://dav.example.test/dav';
+// 由 sharp 现造的 2×3 PNG（1×1 的常见 base64 在本机 libpng 上解不开）
+const TINY_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVQImWM4IadxQk6DAYUCAEZHBlUI5Zn7AAAAAElFTkSuQmCC', 'base64');
+
+/** 有封面记录的分片：b1 带 cover_path，其余沿用 golden 的冻结输入。 */
+function makeCoverShard(): Buffer {
+    const seed = readFileSync(path.join(FIXTURES, 'seed.sql'), 'utf8').replace('"cover_path":""', '"cover_path":"cover/a.png"');
+    const webdav = makeWebdavRoot(seed);
+    return readFileSync(path.join(webdav, 'modu', 'record-log-v1', 'a', 'shard1.db'));
+}
+
+function multistatus(hrefs: string[]): string {
+    return `<?xml version="1.0" encoding="utf-8"?>\n<D:multistatus xmlns:D="DAV:">${hrefs
+        .map((href) => `<D:response><D:href>${href}</D:href></D:response>`)
+        .join('')}</D:multistatus>`;
+}
+
+/** 假 WebDAV：只认 /dav 下的分片目录、分片和封面；所有请求记入 calls。 */
+function stubWebdav(db: Buffer, onCover?: (init: { signal?: AbortSignal | null }) => void | Promise<void>) {
+    const calls: string[] = [];
+    const impl = async (input: any, init: any = {}) => {
+        const url = String(typeof input === 'string' ? input : input?.url);
+        const method = String(init?.method ?? 'GET').toUpperCase();
+        calls.push(`${method} ${url}`);
+        if (method === 'PROPFIND') {
+            const hrefs = url.endsWith('/a/')
+                ? ['/dav/modu/record-log-v1/a/', '/dav/modu/record-log-v1/a/shard1.db']
+                : [];
+            return new Response(multistatus(hrefs), { status: 207, headers: { 'content-type': 'application/xml' } });
+        }
+        if (url === `${MODU_ROOT}/modu/record-log-v1/a/shard1.db`) return new Response(db, { status: 200 });
+        if (url.includes('/modu/data/cover/')) {
+            await onCover?.(init);
+            return new Response(TINY_PNG, { status: 200, headers: { 'content-type': 'image/png' } });
+        }
+        return new Response('', { status: 404 });
+    };
+    vi.stubGlobal('fetch', impl);
+    return { calls };
+}
+
+const coverDirOf = (root: string) => path.join(root, 'src', 'assets', 'reading-cover');
+
+function coverFiles(root: string): string[] {
+    const dir = coverDirOf(root);
+    return existsSync(dir) ? readdirSync(dir) : [];
+}
+
+describe('reading：dry-run 与取消不写封面', () => {
+    it('dry-run：数据完整，但不建 reading-cover、不发封面请求、不写 reading.json', async () => {
+        const db = makeCoverShard();
+        const { calls } = stubWebdav(db);
+        const root = makeProject();
+        const lines: string[] = [];
+        const logger = { log: (m: unknown) => lines.push(String(m)), warn: (m: unknown) => lines.push(String(m)), error: (m: unknown) => lines.push(String(m)) };
+
+        const result = await runIngestSource('reading', {
+            projectRoot: root,
+            env: { MODU_WEBDAV_URL: MODU_ROOT },
+            log: logger,
+            dryRun: true
+        });
+        const { generatedAt, ...dryRest } = result.outputs[0].data;
+
+        expect(generatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+        expect(dryRest.totals).toEqual(expected.totals);
+        expect(dryRest.books.map((b: { title: string }) => b.title)).toEqual(['夜航西飞', '人类简史']);
+        // 有封面记录的书写出 cover 键（数据照常），但磁盘上不落封面
+        expect(dryRest.books[0].cover).toMatch(/^[0-9a-f]{12}$/);
+        expect(existsSync(coverDirOf(root))).toBe(false);
+        expect(coverFiles(root)).toEqual([]);
+        expect(existsSync(path.join(root, 'src/data/reading.json'))).toBe(false);
+        expect(calls.some((call) => call.includes('/modu/data/cover/'))).toBe(false);
+        expect(lines.some((line) => line.includes('dry-run：跳过封面写盘'))).toBe(true);
+    });
+
+    it('同一分片：常规流程写 1 张封面，data 与 dry-run 完全一致', async () => {
+        const db = makeCoverShard();
+        stubWebdav(db);
+        const dryRoot = makeProject();
+        const dry = await runIngestSource('reading', { projectRoot: dryRoot, env: { MODU_WEBDAV_URL: MODU_ROOT }, log: quiet, dryRun: true });
+        const { generatedAt: _dryAt, ...dryRest } = dry.outputs[0].data;
+
+        const realRoot = makeProject();
+        const real = await runIngestSource('reading', { projectRoot: realRoot, env: { MODU_WEBDAV_URL: MODU_ROOT }, log: quiet });
+        const { generatedAt: _realAt, ...realRest } = real.outputs[0].data;
+
+        expect(realRest).toEqual(dryRest);
+        expect(coverFiles(realRoot)).toHaveLength(1);
+        expect(coverFiles(realRoot)[0]).toMatch(/^[0-9a-f]{12}\.webp$/);
+        expect(coverFiles(dryRoot)).toEqual([]);
+    });
+
+    it('取封面途中取消：不写封面，并抛 AbortError（不当成普通封面跳过吞掉）', async () => {
+        const db = makeCoverShard();
+        const controller = new AbortController();
+        stubWebdav(db, () => {
+            controller.abort();
+            throw Object.assign(new Error('aborted by test'), { name: 'AbortError' });
+        });
+        const root = makeProject();
+        const lines: string[] = [];
+
+        await expect(
+            syncReading({ MODU_WEBDAV_URL: MODU_ROOT }, { projectRoot: root, log: (line: string) => lines.push(line), signal: controller.signal })
+        ).rejects.toThrow(/abort/i);
+
+        expect(coverFiles(root)).toEqual([]);
+        expect(lines.some((line) => line.includes('封面跳过'))).toBe(false);
+    });
+
+    it('已取消的信号：直接抛 AbortError，不建目录、不读分片', async () => {
+        const db = makeCoverShard();
+        const { calls } = stubWebdav(db);
+        const root = makeProject();
+        const controller = new AbortController();
+        controller.abort();
+
+        await expect(
+            syncReading({ MODU_WEBDAV_URL: MODU_ROOT }, { projectRoot: root, log: quiet.log, signal: controller.signal })
+        ).rejects.toThrow(/abort/i);
+        expect(existsSync(coverDirOf(root))).toBe(false);
+        expect(calls).toEqual([]);
     });
 });
