@@ -81,3 +81,70 @@ describe('底栏预取：插入 link', () => {
         }
     });
 });
+
+describe('底栏预取：门与 DOM 去重', () => {
+    type FakeLink = { rel?: string; as?: string; href?: string };
+    const ORIGIN = 'https://example.test';
+
+    /** 只实现 prefetchDocument 用到的三样：createElement、head.append、head.querySelectorAll。 */
+    const mountFakeDom = (pathname: string) => {
+        const links: FakeLink[] = [];
+        const created: FakeLink[] = [];
+        const head = {
+            append: (el: FakeLink) => links.push(el),
+            querySelectorAll: () => links.filter((link) => link.rel === 'prefetch' && link.as === 'document')
+        };
+        (globalThis as { document?: unknown }).document = {
+            createElement: () => {
+                const el: FakeLink = {};
+                created.push(el);
+                return el;
+            },
+            head
+        };
+        (globalThis as { window?: unknown }).window = { location: { pathname, href: `${ORIGIN}${pathname}` } };
+        return {
+            links,
+            created,
+            /** 模拟 ClientRouter 换页：head 重建，之前插的 link 全没了 */
+            rebuildHead: () => links.splice(0, links.length)
+        };
+    };
+
+    const unmountFakeDom = () => {
+        delete (globalThis as { document?: unknown }).document;
+        delete (globalThis as { window?: unknown }).window;
+        resetPrefetchCache();
+    };
+
+    it('当前页永不预取（点自己这一格、浮层里含当前页都走这里）', () => {
+        const dom = mountFakeDom('/activity/');
+        try {
+            resetPrefetchCache();
+            expect(prefetchDocument('/activity/')).toBe(false);
+            expect(prefetchDocument('/activity')).toBe(false); // 尾斜杠不同也是同一页
+            expect(dom.created).toHaveLength(0);
+            expect(dom.links).toHaveLength(0);
+            // 别的页照常取
+            expect(prefetchDocument('/douban/')).toBe(true);
+            expect(dom.links).toHaveLength(1);
+        } finally {
+            unmountFakeDom();
+        }
+    });
+
+    it('换页后 head 被重建时补插，不因内存记过就跳过', () => {
+        const dom = mountFakeDom('/activity/');
+        try {
+            resetPrefetchCache();
+            expect(prefetchDocument('/douban/')).toBe(true);
+            expect(prefetchDocument('/douban/')).toBe(false); // 同一页里不重复
+            dom.rebuildHead();
+            expect(prefetchDocument('/douban/')).toBe(true); // 换页后补回来
+            expect(dom.links.map((link) => link.href)).toEqual(['/douban/']);
+            expect(dom.created).toHaveLength(2);
+        } finally {
+            unmountFakeDom();
+        }
+    });
+});

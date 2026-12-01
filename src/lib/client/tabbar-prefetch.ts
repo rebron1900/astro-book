@@ -71,15 +71,50 @@ export function pickPrefetchTargets(pathname: string, urls: (string | undefined 
     return picked;
 }
 
-/** 已经插过 link 的地址；模块级，跨页保留（浏览器缓存是否还在由浏览器决定）。 */
+/** 已经插过 link 的地址；模块级，跨页保留。真正作数的是 head 里那条 link，见 `linkInHead`。 */
 const prefetched = new Set<string>();
 
-/** 插入一条低优先级预取；同一地址只插一次。返回是否真的插了。 */
+/** 当前页面的路径；没有 window（node 单测）时返回 null。 */
+const currentPath = (): string | null => {
+    if (typeof window === 'undefined') return null;
+    const pathname = window.location?.pathname;
+    return typeof pathname === 'string' && pathname !== '' ? normalize(pathname) : null;
+};
+
+/**
+ * head 里是否已经有这个地址的预取 link。
+ * 返回 null 表示没法核对（没有 querySelectorAll 的极简环境），调用方按「已插过」处理。
+ * 必须看 DOM：ClientRouter 换页会重建 head，内存集合记着「取过了」但 link 已经不在了。
+ */
+const linkInHead = (key: string): boolean | null => {
+    if (typeof document === 'undefined') return null;
+    const head = document.head as HTMLElement | undefined;
+    if (!head || typeof head.querySelectorAll !== 'function') return null;
+
+    const base = typeof window !== 'undefined' ? window.location?.href : undefined;
+    for (const link of head.querySelectorAll<HTMLLinkElement>('link[rel="prefetch"][as="document"]')) {
+        const raw = typeof link.getAttribute === 'function' ? (link.getAttribute('href') ?? '') : link.href;
+        try {
+            if (normalize(new URL(raw, base).pathname) === key) return true;
+        } catch {
+            continue;
+        }
+    }
+    return false;
+};
+
+/** 插入一条低优先级预取；当前页永不预取，同一地址在 head 里只留一条。返回是否真的插了。 */
 export function prefetchDocument(path: string): boolean {
     if (typeof document === 'undefined') return false;
     const key = normalize(path);
-    if (prefetched.has(key)) return false;
-    prefetched.add(key);
+    // 硬规则 3：当前页永不预取（点自己这一格、浮层里含当前页时都走这里）
+    if (key === currentPath()) return false;
+
+    if (prefetched.has(key)) {
+        const present = linkInHead(key);
+        if (present !== false) return false;
+        // head 被换页重建过：内存记录作废，往下重新插一条
+    }
 
     const link = document.createElement('link');
     link.rel = 'prefetch';
@@ -87,6 +122,7 @@ export function prefetchDocument(path: string): boolean {
     // 用原始路径：静态站的 /activity/ 与 /activity 不是一个地址，去掉尾斜杠会 404/多一跳
     link.href = path;
     document.head.append(link);
+    prefetched.add(key);
     return true;
 }
 
@@ -99,107 +135,4 @@ export function resetPrefetchCache(): void {
 export function currentConnection(): NetworkInformationLike | undefined {
     if (typeof navigator === 'undefined') return undefined;
     return (navigator as Navigator & { connection?: NetworkInformationLike }).connection;
-}
-
-/* ------------------------------------------------------------------ */
-/* 页面内接线：空闲预取常驻入口、展开「更多」时取浮层入口、touchstart 兜底 */
-/* ------------------------------------------------------------------ */
-
-/** 空闲预取的兜底延迟（没有 requestIdleCallback 的浏览器）。 */
-const IDLE_FALLBACK_MS = 1500;
-const IDLE_TIMEOUT_MS = 2500;
-
-/** 用户明确省流量（Save-Data / 减少数据用量）时不预取。 */
-const reducedData = (): boolean =>
-    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-data: reduce)').matches;
-
-/** 站内地址才算数（外链点了也不会走 ClientRouter）。 */
-const sameOriginPath = (link: HTMLAnchorElement): string | null => {
-    try {
-        const url = new URL(link.href, window.location.href);
-        return url.origin === window.location.origin ? url.pathname : null;
-    } catch {
-        return null;
-    }
-};
-
-/** 网络允许时插一条预取；省流量模式下什么都不做。 */
-const prefetchPath = (path: string): void => {
-    if (!shouldPrefetch(currentConnection()) || reducedData()) return;
-    prefetchDocument(path);
-};
-
-/** 底栏或「更多」浮层里的链接；返回 null 表示这次事件与我们无关。 */
-const navLinkOf = (target: EventTarget | null): HTMLAnchorElement | null => {
-    const element = target instanceof Element ? target : null;
-    const link = element?.closest<HTMLAnchorElement>('a[href]') ?? null;
-    if (!link) return null;
-    const nav = document.querySelector<HTMLElement>('[data-bk-tabs]');
-    const sheet = document.getElementById('bk-more-sheet');
-    if (!nav || (!nav.contains(link) && !sheet?.contains(link))) return null;
-    if (link.target && link.target !== '_self') return null;
-    if (link.hasAttribute('download')) return null;
-    return link;
-};
-
-/** 常驻入口的空闲预取；返回取消函数，换页时把还没跑的任务撤掉。 */
-const scheduleTabPrefetch = (): (() => void) => {
-    const nav = document.querySelector<HTMLElement>('[data-bk-tabs]');
-    if (!nav) return () => {};
-
-    const urls = [...nav.querySelectorAll<HTMLElement>('.bk-tab[data-nav]')].map((item) => item.dataset.nav);
-
-    const run = () => {
-        // 换页后旧 nav 可能已经不在文档里；桌面端底栏 display:none 时也不预取
-        if (!nav.isConnected || nav.getClientRects().length === 0) return;
-        if (!shouldPrefetch(currentConnection()) || reducedData()) return;
-        for (const path of pickPrefetchTargets(window.location.pathname, urls)) prefetchDocument(path);
-    };
-
-    let idleId: number | null = null;
-    let timer: number | null = null;
-    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
-        .requestIdleCallback;
-    if (typeof idle === 'function') idleId = idle(run, { timeout: IDLE_TIMEOUT_MS });
-    else timer = window.setTimeout(run, IDLE_FALLBACK_MS);
-
-    return () => {
-        if (idleId !== null && typeof cancelIdleCallback === 'function') cancelIdleCallback(idleId);
-        if (timer !== null) window.clearTimeout(timer);
-    };
-};
-
-/** 「更多」浮层里的入口：展开的那一刻再取，收起时不占带宽。 */
-export function prefetchMoreLinks(sheet: HTMLElement): void {
-    for (const link of sheet.querySelectorAll<HTMLAnchorElement>('.bk-more-list a[href]')) {
-        const path = sameOriginPath(link);
-        if (path) prefetchPath(path);
-    }
-}
-
-/** 触屏兜底：手指按下去就取，不等 click（部分机型 click 会晚 100ms+）。 */
-let touchBound = false;
-
-const bindTouchPrefetch = (): void => {
-    if (touchBound) return;
-    touchBound = true;
-    document.addEventListener(
-        'touchstart',
-        (event) => {
-            const link = navLinkOf(event.target);
-            if (!link) return;
-            const path = sameOriginPath(link);
-            if (path) prefetchPath(path);
-        },
-        { capture: true, passive: true }
-    );
-};
-
-/**
- * 每次 `astro:page-load` 调用：排一次常驻入口的空闲预取。
- * 返回清理函数（换页时撤掉还没执行的空闲任务）；触屏监听只绑一次。
- */
-export function bindTabPrefetch(): () => void {
-    bindTouchPrefetch();
-    return scheduleTabPrefetch();
 }
