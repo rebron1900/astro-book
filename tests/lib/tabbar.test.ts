@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildTabBar, stripNavEmoji, TAB_PRIMARY } from '../../src/lib/tabbar';
+import { buildTabBar, resolveTabIndex, stripNavEmoji, TAB_PRIMARY } from '../../src/lib/tabbar';
 
 const nav = [
     { url: '/', label: '首页 🏠' },
@@ -61,7 +61,13 @@ describe('底部导航装配', () => {
     it('空配置与非法条目不会炸', () => {
         expect(buildTabBar(undefined, '/').tabs).toEqual([]);
         expect(buildTabBar([], '/').more).toEqual([]);
-        const { more } = buildTabBar([{ url: '/x/', label: '' }, { url: '', label: '空地址' }] as never, '/x/');
+        const { more } = buildTabBar(
+            [
+                { url: '/x/', label: '' },
+                { url: '', label: '空地址' }
+            ] as never,
+            '/x/'
+        );
         expect(more[0]).toEqual({ url: '/x/', label: '', short: '', active: true });
     });
 
@@ -80,5 +86,48 @@ describe('菜单名去 emoji', () => {
     it('没有 emoji 的名称原样保留', () => {
         expect(stripNavEmoji('Tags 📌')).toBe('Tags');
         expect(stripNavEmoji('归档')).toBe('归档');
+    });
+});
+
+describe('底栏/滑块的目标格', () => {
+    // 与 TabBar.astro 渲染出来的 data-nav / data-more-nav 顺序一致
+    const slots = [
+        { nav: '/' },
+        { nav: '/timeline/memo/' },
+        { nav: '/activity/' },
+        { nav: '/douban/' },
+        { moreNav: '/links/|/about/|/garden/|/archives/|/tags/' }
+    ];
+
+    it('常驻入口命中各自的格子', () => {
+        expect(resolveTabIndex('/', slots)).toBe(0);
+        expect(resolveTabIndex('/timeline/reading/', slots)).toBe(1);
+        expect(resolveTabIndex('/activity/', slots)).toBe(2);
+        expect(resolveTabIndex('/douban/', slots)).toBe(3);
+    });
+
+    it('「更多」里的地址点亮「更多」这一格', () => {
+        expect(resolveTabIndex('/garden/', slots)).toBe(4);
+        expect(resolveTabIndex('/garden/22-knowledge/', slots)).toBe(4);
+        expect(resolveTabIndex('/tags/', slots)).toBe(4);
+    });
+
+    it('时间线各频道都算 Now（与服务端渲染的高亮一致）', () => {
+        expect(resolveTabIndex('/timeline/health/', slots)).toBe(1);
+        expect(resolveTabIndex('/timeline/memo/2/', slots)).toBe(1);
+    });
+
+    it('前缀属于「更多」里的入口时点亮「更多」', () => {
+        expect(resolveTabIndex('/archives/2020/', slots)).toBe(4);
+    });
+
+    it('不属于任何一格的页面返回 -1（滑块隐藏）', () => {
+        expect(resolveTabIndex('/2026/hello/', slots)).toBe(-1);
+        expect(resolveTabIndex('/2025/01/post/', slots)).toBe(-1);
+    });
+
+    it('空格子不会命中，也不会抛错', () => {
+        expect(resolveTabIndex('/x/', [{}, { nav: '' }])).toBe(-1);
+        expect(resolveTabIndex('/activity/', [])).toBe(-1);
     });
 });

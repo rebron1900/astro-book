@@ -27,8 +27,7 @@ export const TAB_PRIMARY: string[] = ['/', '/timeline/memo/', '/activity/', '/do
 const keyOf = (url: string): string => normalizePath(url);
 
 /** 键统一按 normalizePath 处理，写配置时带不带尾斜杠都能命中。 */
-const byPath = <T>(map: Record<string, T>): Record<string, T> =>
-    Object.fromEntries(Object.entries(map).map(([url, value]) => [keyOf(url), value]));
+const byPath = <T>(map: Record<string, T>): Record<string, T> => Object.fromEntries(Object.entries(map).map(([url, value]) => [keyOf(url), value]));
 
 /** 底栏短标签。没配的入口退回菜单名。 */
 const SHORT_LABELS = byPath({
@@ -49,7 +48,8 @@ const EMOJI_SEQ = /(\p{RI}\p{RI}|\p{Emoji}[\uFE0F\uFE0E]?(\p{Emoji_Modifier}|\u2
 /** 去掉菜单名末尾的 emoji，留下纯文字。 */
 export const stripNavEmoji = (label: string): string => label.replace(EMOJI_SEQ, '').trim();
 
-const isTabActive = (pathname: string, url: string): boolean =>
+/** 一个入口是否点亮：自身路径 + 它代表的整片区域（如 /timeline/ 各频道都算 Now）。 */
+export const isTabUrlActive = (pathname: string, url: string): boolean =>
     isActiveUrl(pathname, url) || (ALIASES[keyOf(url)] ?? []).some((alias) => isActiveUrl(pathname, alias));
 
 export function buildTabBar(nav: NavLink[] | undefined, pathname: string): { tabs: TabItem[]; more: TabItem[] } {
@@ -69,12 +69,32 @@ export function buildTabBar(nav: NavLink[] | undefined, pathname: string): { tab
 
     const tabs = TAB_PRIMARY.map((url) => byKey.get(keyOf(url)))
         .filter((item): item is TabItem => Boolean(item))
-        .map((item) => ({ ...item, active: isTabActive(pathname, item.url) }));
+        .map((item) => ({ ...item, active: isTabUrlActive(pathname, item.url) }));
 
     const primaryKeys = new Set(tabs.map((item) => keyOf(item.url)));
-    const more = items
-        .filter((item) => !primaryKeys.has(keyOf(item.url)))
-        .map((item) => ({ ...item, active: isActiveUrl(pathname, item.url) }));
+    const more = items.filter((item) => !primaryKeys.has(keyOf(item.url))).map((item) => ({ ...item, active: isActiveUrl(pathname, item.url) }));
 
     return { tabs, more };
+}
+
+/** 一个底栏格子在 DOM 上暴露的身份：普通入口是 `data-nav`，「更多」是 `data-more-nav`（`|` 分隔）。 */
+export interface TabSlot {
+    nav?: string;
+    moreNav?: string;
+}
+
+/** 某个地址该点亮第几格；-1 = 不属于任何一格（文章页等），底栏滑块应当隐藏。 */
+export function resolveTabIndex(pathname: string, slots: TabSlot[]): number {
+    let index = -1;
+    slots.forEach((slot, i) => {
+        const moreUrls = slot.moreNav;
+        const active = moreUrls
+            ? moreUrls
+                  .split('|')
+                  .filter(Boolean)
+                  .some((url) => isTabUrlActive(pathname, url))
+            : isTabUrlActive(pathname, slot.nav ?? '');
+        if (active) index = i;
+    });
+    return index;
 }
