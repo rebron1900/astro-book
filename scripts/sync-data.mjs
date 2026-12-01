@@ -231,8 +231,22 @@ async function main() {
     const run = await runSources(sources, { env, site, dryRun, write: writeJson });
     for (const w of run.warnings) console.warn(`[warn] 可选源 ${w}`);
 
+    if (!dryRun) {
+        rebuildActivityRecords();
+    }
+
     console.log(dryRun ? 'dry-run 完成（未写盘）' : `同步完成，${run.changed} 个文件有变化`);
     return { failed: run.failed, exitCode: run.exitCode };
+}
+
+// activities.json 变了必须同时重算 activity-records.json（/activity/ 两个 island 共用）。
+// 以前只在 `yarn build` 前生成：定时同步提交 activities.json 后，下一次 CI 先跑 `yarn test`，
+// 一致性测试会发现快照落后一版（2026-12-02 的 Run #630 就是这样挂的）。
+function rebuildActivityRecords() {
+    execFileSync(process.execPath, ['--experimental-strip-types', path.join(ROOT, 'scripts', 'build-activity-records.mjs')], {
+        cwd: ROOT,
+        stdio: 'inherit'
+    });
 }
 
 if (isMain) main().then(({ failed, exitCode }) => {

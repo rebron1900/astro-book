@@ -113,11 +113,29 @@ const neodbMarks = (neodbJson as unknown as NeoDBResponse).data.filter((m) => is
 // 基线是「当天之前 28 天的中位数」，所以必须在整天序列上算，不能只看一天。
 export const healthRatings = buildHealthRatings(healthJson as unknown as HealthDay[]);
 
+/**
+ * 运动开始时间：优先用上游带时区的 UTC 字段 `start_date`。
+ * `start_date_local` 是不带时区的墙上时间，直接 `new Date()` 会按运行环境时区解析；
+ * CI runner 是 UTC，晚上的活动会被解析成「未来」，被时间线的未来护栏丢弃。
+ * 缺 `start_date` 时才回退到本地时间，并明确按北京时间（+08:00）解释。
+ */
+export function stravaStartTime(activity: Pick<Activity, 'start_date' | 'start_date_local'>): number {
+    const utc = activity.start_date?.trim();
+    if (utc) {
+        const parsed = Date.parse(utc);
+        if (Number.isFinite(parsed)) return parsed;
+    }
+    const local = activity.start_date_local?.trim().replace(' ', 'T');
+    if (!local) return NaN;
+    const zoned = /(?:[zZ]|[+-]\d{2}:?\d{2})$/.test(local) ? local : `${local}+08:00`;
+    return Date.parse(zoned);
+}
+
 export const timeline: TimelineEntry[] = buildTimeline([
     ...postsAll.map((p) => ({ kind: 'post' as const, time: new Date(p.published_at ?? p.created_at).getTime(), data: p })),
     ...memosAll.map((m) => ({ kind: 'memo' as const, time: m.createdTs * 1000, data: m })),
     ...neodbMarks.map((m) => ({ kind: 'neodb' as const, time: new Date(m.created_time).getTime(), data: m })),
-    ...stravaActivities.map((a) => ({ kind: 'strava' as const, time: new Date(a.start_date_local.replace(' ', 'T')).getTime(), data: a })),
+    ...stravaActivities.map((a) => ({ kind: 'strava' as const, time: stravaStartTime(a), data: a })),
     // 阅读按「北京时间当天 00:00」入时间线（只用于排序/分页，不反推成时刻），一天一条
     ...(readingData.days ?? []).map((day) => ({
         kind: 'reading' as const,

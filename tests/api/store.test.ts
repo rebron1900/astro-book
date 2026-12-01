@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { allContent, postsAll, timeline } from '../../src/api/store';
+import { allContent, postsAll, stravaStartTime, timeline } from '../../src/api/store';
 import memosAll from '../../src/data/memos.json';
 import neodbData from '../../src/data/neodb.json';
 import activitiesData from '../../src/data/activities.json';
@@ -90,12 +90,21 @@ describe('timeline (store.ts)', () => {
         }
     });
 
-    it('strava entries parse start_date_local ("YYYY-MM-DD HH:MM:SS" local) into ms', () => {
+    it('strava entries use the zoned UTC start_date (CI runs in UTC)', () => {
         const strava = timeline.filter((e): e is Extract<TimelineEntry, { kind: 'strava' }> => e.kind === 'strava');
         expect(strava.length).toBeGreaterThan(0);
-        // 与 store.ts 同样的解析口径独立复核
         const a = activitiesData[0];
-        const expected = new Date(a.start_date_local.replace(' ', 'T')).getTime();
+        const expected = Date.parse(a.start_date);
         expect(strava.find((e) => e.data.id === a.id)?.time).toBe(expected);
+        // 每一场运动都必须与带时区的 start_date 一致，不能按本机时区猜本地字符串
+        for (const entry of strava) {
+            expect(entry.time).toBe(Date.parse(entry.data.start_date));
+        }
+    });
+
+    it('falls back to +08:00 only when start_date is unusable', () => {
+        expect(stravaStartTime({ start_date: '', start_date_local: '2026-12-01 21:11:54' })).toBe(
+            Date.parse('2026-12-01T21:11:54+08:00')
+        );
     });
 });
