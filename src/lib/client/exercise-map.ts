@@ -111,6 +111,15 @@ class ExerciseMapInstance implements ExerciseMapController {
     private pendingFit: PendingFit | null = null;
     private dragging = false;
     private reducedMotion = false;
+    /**
+     * 手机 / 触屏：关掉 3D 地形与自动旋转。
+     * 地形要拉 DEM 瓦片 + 每帧 hillshade，自动旋转每帧 setBearing 整图重绘，
+     * 这两项在手机上是最贵的持续开销；路线本身仍然完整可见。
+     */
+    private lowPower = false;
+    /** 地图是否在视口内：离屏时不跑自动旋转 */
+    private visible = true;
+    private visibilityObserver: IntersectionObserver | null = null;
     /** 吸顶紧凑状态；非 3D 范围在高度过渡结束后会重新取景 */
     private compact = false;
     private compactTimer: ReturnType<typeof setTimeout> | null = null;
@@ -178,6 +187,7 @@ class ExerciseMapInstance implements ExerciseMapController {
             // 触屏设备上关闭单指拖动：手指下滑应该滚页面，而不是把预览地图拖走
             const touchPrimary =
                 typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+            this.lowPower = touchPrimary;
             // 1.38MB 的 mapbox-gl 到这一步才下载：首屏和换页动画都不再等它
             const gl = await loadMapbox();
             if (this.destroyed) return;
@@ -227,6 +237,7 @@ class ExerciseMapInstance implements ExerciseMapController {
 
         this.observeSize();
         this.observeTheme();
+        this.observeVisibility();
 
         // 样式一直加载不出来（token 无效、网络不通）时兜底提示，避免一直空白
         this.readyTimer = setTimeout(() => {
@@ -286,6 +297,10 @@ class ExerciseMapInstance implements ExerciseMapController {
         if (this.themeObserver) {
             this.themeObserver.disconnect();
             this.themeObserver = null;
+        }
+        if (this.visibilityObserver) {
+            this.visibilityObserver.disconnect();
+            this.visibilityObserver = null;
         }
 
         const map = this.map;
@@ -895,7 +910,7 @@ class ExerciseMapInstance implements ExerciseMapController {
             clearTimeout(this.rotateResumeTimer);
             this.rotateResumeTimer = null;
         }
-        if (this.destroyed || this.reducedMotion || typeof requestAnimationFrame === 'undefined' || this.replaying) return;
+        if (this.destroyed || this.reducedMotion || this.lowPower || !this.visible || typeof requestAnimationFrame === 'undefined' || this.replaying) return;
         this.rotateTimer = setTimeout(() => {
             this.rotateTimer = null;
             this.rotateLast = 0;
@@ -906,7 +921,7 @@ class ExerciseMapInstance implements ExerciseMapController {
                 // 每帧 setBearing = 每帧整图重绘；按时间节流，角度按经过时间补偿
                 if (this.rotateLast === 0) this.rotateLast = now;
                 const elapsed = now - this.rotateLast;
-                if (this.scope.kind === 'record' && !this.dragging && elapsed >= ROTATE_STEP_MS) {
+                if (this.visible && this.scope.kind === 'record' && !this.dragging && elapsed >= ROTATE_STEP_MS) {
                     this.rotateLast = now;
                     try {
                         map.setBearing((map.getBearing() + ROTATE_DEG_PER_MS * elapsed) % 360);
@@ -997,6 +1012,16 @@ class ExerciseMapInstance implements ExerciseMapController {
     private applyTerrain(): void {
         const map = this.map;
         if (!map || this.destroyed || !this.styleReady) return;
+        // 手机不加载 DEM、不开地形：省掉地形瓦片和 hillshade 的持续绘制
+        if (this.lowPower) {
+            try {
+                map.setTerrain(null as unknown as undefined);
+                if (map.getLayer(HILLSHADE_LAYER)) map.setLayoutProperty(HILLSHADE_LAYER, 'visibility', 'none');
+            } catch {
+                // 样式还没就绪时忽略
+            }
+            return;
+        }
         try {
             if (!map.getSource(DEM_SOURCE)) {
                 map.addSource(DEM_SOURCE, {
@@ -1203,6 +1228,25 @@ class ExerciseMapInstance implements ExerciseMapController {
         } catch {
             // 样式切换失败就保持现状，下一次主题变化再试
         }
+    }
+
+    private observeVisibility(): void {
+        const container = this.options.container;
+        if (!container || typeof IntersectionObserver === 'undefined') return;
+        this.visibilityObserver = new IntersectionObserver(
+            ([entry]) => {
+                const next = entry?.isIntersecting ?? true;
+                if (next === this.visible) return;
+                this.visible = next;
+                if (!next) {
+                    this.stopAutoRotate();
+                } else if (!this.lowPower && this.scope.kind === 'record') {
+                    this.startAutoRotate(600);
+                }
+            },
+            { threshold: 0 }
+        );
+        this.visibilityObserver.observe(container);
     }
 
     private observeSize(): void {
