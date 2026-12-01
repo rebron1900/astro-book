@@ -9,6 +9,7 @@
 import { isActiveUrl } from '../utils/active-url';
 import { onPageLoad } from './mount';
 import { bindAnimIcons, playAnimIcon } from './anim-icons';
+import { bindTabPrefetch, prefetchMoreLinks } from './tabbar-prefetch';
 
 const GLIDE_DURATION = 300;
 
@@ -91,6 +92,7 @@ const bindMoreSheet = () => {
 
     const open = () => {
         setOpen(true);
+        prefetchMoreLinks(sheet);
         // 焦点落到面板第一项，键盘和读屏才跟得上；等一帧让面板先变成可见
         requestAnimationFrame(() => {
             sheet.querySelector<HTMLElement>('.bk-more-list a')?.focus({ preventScroll: true });
@@ -153,6 +155,11 @@ export function bindTabBar(): void {
     onPageLoad(() => {
         syncActive();
         bindAnimIcons();
-        return bindMoreSheet();
+        const cancelPrefetch = bindTabPrefetch();
+        const cleanupSheet = bindMoreSheet();
+        return () => {
+            cancelPrefetch();
+            cleanupSheet();
+        };
     });
 }
