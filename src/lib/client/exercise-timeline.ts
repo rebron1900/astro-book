@@ -21,6 +21,7 @@ interface TimelineController {
 
 let controller: TimelineController | null = null;
 let externalBound = false;
+let moreCleanup: (() => void) | null = null;
 /** 月份行的入场观察器：和首页时间线共用同一套 reveal-ready / is-visible 规则 */
 let revealObserver: IntersectionObserver | null = null;
 let revealDisabled = false;
@@ -123,9 +124,11 @@ function mountExerciseTimeline() {
     };
     collect();
 
+    let scheduleMoreCheck = () => {};
+
     // 运动类型筛选器跟着地图一起吸顶，而且位于 Solid 岛内，随时可能被重新挂载：
     // 用 document 级事件委托，避免绑定到旧按钮节点上导致「有时候点了没反应」。
-    const applySportFilter = (sport: string) => {
+    const applySportFilter = (sport: string, checkMore = true) => {
         currentSport = sport;
         document.querySelectorAll<HTMLElement>('[data-exercise-filter] .filter-chip').forEach((chip) => {
             chip.classList.toggle('is-active', (chip.dataset.sport ?? 'all') === sport);
@@ -140,6 +143,7 @@ function mountExerciseTimeline() {
             if (visible) row.removeAttribute('hidden');
             else row.setAttribute('hidden', '');
         });
+        if (checkMore) scheduleMoreCheck();
     };
     let currentScope: ExerciseScope = { kind: 'all' };
     try {
@@ -245,6 +249,8 @@ function mountExerciseTimeline() {
     const loadAll = () => {
         if (allLoaded) return;
         allLoaded = true;
+        moreCleanup?.();
+        moreCleanup = null;
         const more = root.querySelector<HTMLButtonElement>('[data-ex-more]');
         const template = root.querySelector<HTMLTemplateElement>('[data-ex-more-template]');
         if (!template) return;
@@ -253,12 +259,12 @@ function mountExerciseTimeline() {
         template.remove();
         collect();
         applyScope(currentScope);
-        applySportFilter(currentSport);
+        applySportFilter(currentSport, false);
     };
 
     controller = {
         applyScope,
-        applySportFilter,
+        applySportFilter: (sport) => applySportFilter(sport, true),
         card: (id) => cards.find((item) => item.dataset.exerciseId === id),
         cardByDate: (date) => cards.find((item) => item.dataset.date === date),
         cardInRange: (start, end) => cards.find((item) => (item.dataset.date ?? '') >= start && (item.dataset.date ?? '') <= end),
@@ -277,6 +283,8 @@ function mountExerciseTimeline() {
         });
         document.addEventListener('astro:before-swap', () => {
             controller = null;
+            moreCleanup?.();
+            moreCleanup = null;
             revealObserver?.disconnect();
             revealObserver = null;
             revealDisabled = false;
@@ -290,13 +298,56 @@ function mountExerciseTimeline() {
         if (!more || !template) return;
         // 每次只挂 3 个月，用户停在底部时再补下一块：避免一次插入 7 千个节点造成长任务
         const CHUNK = 3;
+        const LOAD_MARGIN_PX = 300;
+        let checkRaf = 0;
+        let io: IntersectionObserver | null = null;
+        let ro: ResizeObserver | null = null;
+
+        const cleanup = () => {
+            if (checkRaf) {
+                cancelAnimationFrame(checkRaf);
+                checkRaf = 0;
+            }
+            io?.disconnect();
+            io = null;
+            ro?.disconnect();
+            ro = null;
+        };
+        moreCleanup?.();
+        moreCleanup = cleanup;
+
+        const finishMore = () => {
+            allLoaded = true;
+            cleanup();
+            if (moreCleanup === cleanup) moreCleanup = null;
+            more.remove();
+            template.remove();
+        };
+
+        const isMoreNearViewport = () => {
+            if (allLoaded || !more.isConnected) return false;
+            const rect = more.getBoundingClientRect();
+            // 父级处于 display:none（如切换到足迹模式）时宽高为 0，不触发加载
+            if (rect.width === 0 && rect.height === 0) return false;
+            return rect.top < window.innerHeight + LOAD_MARGIN_PX;
+        };
+
+        // 统一推迟到下一帧再量位置：新挂载的 .ex-month-row 带 content-visibility:auto
+        // （contain-intrinsic-size: auto 560px），同步量会把 1 张卡的月份算成 560px，
+        // 误以为已经填满一屏而停载；等渲染解冻或 ResizeObserver 收到高度回缩后再补下一块。
+        scheduleMoreCheck = () => {
+            if (allLoaded || checkRaf) return;
+            checkRaf = requestAnimationFrame(() => {
+                checkRaf = 0;
+                if (isMoreNearViewport()) loadChunk();
+            });
+        };
+
         const loadChunk = () => {
             if (allLoaded) return;
             const nodes = Array.from(template.content.children).slice(0, CHUNK);
             if (!nodes.length) {
-                more.remove();
-                template.remove();
-                allLoaded = true;
+                finishMore();
                 return;
             }
             const fragment = document.createDocumentFragment();
@@ -304,29 +355,35 @@ function mountExerciseTimeline() {
             root.insertBefore(fragment, more);
             collect();
             applyScope(currentScope);
-            applySportFilter(currentSport);
-            if (!template.content.children.length) {
-                more.remove();
-                template.remove();
-                allLoaded = true;
+            applySportFilter(currentSport, false);
+            const remaining = template.content.children.length;
+            if (!remaining) {
+                finishMore();
                 return;
             }
-            // 用户已经停在底部、按钮还在视口附近：下一帧再补一块，直到填满一屏
-            if (more.getBoundingClientRect().top < window.innerHeight + 300) {
-                requestAnimationFrame(loadChunk);
-            }
+            more.textContent = `加载更早的记录（${remaining} 个月）`;
+            scheduleMoreCheck();
         };
+
         more.addEventListener('click', loadAll);
         if ('IntersectionObserver' in window) {
             // 不 disconnect：每次按钮重新进入视口都要继续补下一块
-            const io = new IntersectionObserver(
+            io = new IntersectionObserver(
                 (entries) => {
                     if (!entries.some((entry) => entry.isIntersecting)) return;
-                    loadChunk();
+                    scheduleMoreCheck();
                 },
-                { rootMargin: '200px 0px' }
+                { rootMargin: `${LOAD_MARGIN_PX}px 0px` }
             );
             io.observe(more);
+        }
+        if ('ResizeObserver' in window) {
+            // 月份解除 content-visibility 占位高度回缩、或筛选导致列表变矮时，
+            // 按钮可能一直处于 intersecting 状态不会再触发 IO，这里兜底续载。
+            ro = new ResizeObserver(() => {
+                scheduleMoreCheck();
+            });
+            ro.observe(root);
         }
     };
     setupMore();
