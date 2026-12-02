@@ -20480,7 +20480,7 @@
           }
         ],
         "type": "TVSeason",
-        "brief": "进入《迷宫饭》弱肉强食的世界，不想被吃，就要勇敢开吃。\n地下城深处，莱欧斯的妹妹惨遭炎龙吞噬，莱欧斯自己也差点没命，好不容易才逃出生天。\n现在，他决定要重返地牢，但他的钱和粮食却都还留在地下城深处。眼看妹妹困在龙肚里，随时都可能被消化殆尽，莱欧斯决定边走边猎食！无论是史莱姆、蛇怪、宝箱怪，甚至恶龙，来一个吃一个，来两个吃一双！\n冒险者，前进吧！勇闯地牢深处，吃光所有挡路的魔物。",
+        "brief": "Adventuring knight Laios Touden leads a small party through a seemingly endless dungeon, a subterranean maze full of dangerous monsters and precarious traps. Through the use of advanced magic, an explorer can sometimes be resurrected, allowing them to learn from past mistakes and give traversing the dungeon another go. However, when a powerful dragon eats Falin, Laios' spellcasting sister, she sends her brother and his companions back to the beginning to save them from permanent ends.\n\nThough strapped for cash and equipment, Laios resolves to fight his way through the dungeon and rescue Falin before she can be digested by the dragon. Despite some of Laios' allies abandoning him, two remain by his side: elven mage Marcille Donato and halfling locksmith Chilchuck Tims. Due to their lack of funds, the party faces the daunting prospect of starving before being able to complete their quest. However, they find salvation in Senshi, a dwarven warrior with a penchant for cooking and safely eating defeated monsters.\n\nWith Senshi's culinary expertise, Laios and his companions struggle through the dungeon while learning about gourmet dining—and each other—along the way.\n",
         "title_cn": "迷宫饭"
       },
       "created_time": "2024-04-29T21:09:38Z",
@@ -72458,7 +72458,7 @@
       "rating_grade": 10,
       "item": {
         "id": "https://neodb.social/movie/6QIOui8zy8l5KevLzhVAsq",
-        "title": "Tombstone for Fireflies",
+        "title": "Grave of the Fireflies",
         "category": "movie",
         "cover_image_url": "https://neodb.social/m/movie/2021/09/1568b6bb78-724a-4dc6-b529-5f49617a2cb1.jpg",
         "url": "/movie/6QIOui8zy8l5KevLzhVAsq",
@@ -72487,10 +72487,6 @@
           {
             "lang": "sw",
             "text": "Hotaru no haka"
-          },
-          {
-            "lang": "en",
-            "text": "Tombstone for Fireflies"
           },
           {
             "lang": "en",
