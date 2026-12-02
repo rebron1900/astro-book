@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T07:48:54.655Z",
+  "generatedAt": "2026-12-02T15:09:50.646Z",
   "source": "modureader-webdav",
   "totals": {
     "seconds": 67275,
@@ -66,7 +66,7 @@
       "days": 3,
       "author": "[美] 比尔·博内特 / [美] 戴夫·伊万斯",
       "cover": "9c7a96d70d07",
-      "progress": 38
+      "progress": 43
     },
     {
       "title": "怀孕呵护指南",
@@ -221,8 +221,8 @@
           ],
           "author": "[美] 比尔·博内特 / [美] 戴夫·伊万斯",
           "cover": "9c7a96d70d07",
-          "progress": 38,
-          "progressEst": 38
+          "progress": 43,
+          "progressEst": 43
         }
       ]
     },
@@ -309,8 +309,8 @@
           ],
           "author": "[美] 比尔·博内特 / [美] 戴夫·伊万斯",
           "cover": "9c7a96d70d07",
-          "progress": 38,
-          "progressEst": 31
+          "progress": 43,
+          "progressEst": 35
         }
       ]
     },
@@ -439,8 +439,8 @@
           ],
           "author": "[美] 比尔·博内特 / [美] 戴夫·伊万斯",
           "cover": "9c7a96d70d07",
-          "progress": 38,
-          "progressEst": 15
+          "progress": 43,
+          "progressEst": 17
         },
         {
           "title": "于谦动物园 (于谦)",
@@ -2058,6 +2058,7 @@
   "warnings": [
     "同名书归并 2026-06-22：「Steve Jobs in Exile 史蒂夫·乔布斯流放记」并入了另一份 153 秒的重复记录（书名相同，封面 59cec6920145）",
     "同名书归并 2026-09-18：「高性价比人生指南」并入了另一份 46 秒的重复记录（书名相同，封面 ffd7cd60aa02）",
+    "丢弃 1 条日期越界或缺少日期的记录",
     "忽略 38 张当日不足 2 分钟的卡片"
   ]
 }
