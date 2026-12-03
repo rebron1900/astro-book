@@ -12232,12 +12232,8 @@
             "text": "The Gorge"
           },
           {
-            "lang": "zh-cn",
-            "text": "禁谷"
-          },
-          {
             "lang": "ko",
-            "text": "'더 캐니언' - The Gorge"
+            "text": "더 캐니언"
           },
           {
             "lang": "ja",
@@ -12266,18 +12262,6 @@
           {
             "lang": "zh-tw",
             "text": "禁谷"
-          },
-          {
-            "lang": "zh",
-            "text": "禁谷"
-          },
-          {
-            "lang": "ja",
-            "text": "深い谷の間"
-          },
-          {
-            "lang": "ko",
-            "text": "더 고지"
           }
         ],
         "type": "Movie",
@@ -27894,6 +27878,10 @@
           {
             "lang": "en",
             "text": "The Knockout"
+          },
+          {
+            "lang": "en",
+            "text": "Punch Out"
           }
         ],
         "type": "TVSeason",
