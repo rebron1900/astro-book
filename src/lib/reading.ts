@@ -7,7 +7,8 @@
  * 注意：不存在 `database8.db`；每次都必须枚举分片目录，新书会新建分片。
  *
  * 记录形态（真实数据核过）：
- * - kind='time'     `{ book_id: "md5:<file_md5>", date: "YYYY-MM-DD", reading_time: <秒>, round }`
+ * - kind='time'     `{ book_id: "md5:<file_md5>", date: "YYYY-MM-DD" | "YYYY-MM-DDTHH:MM:SS", reading_time: <秒>, round }`
+ *                   （modureader ≥1.3.13 每次阅读独立一条，`date` 为本地开始时刻；旧数据为纯日期）
  * - kind='book'     `{ title, author, cover_path, file_md5, … }`，其 sync_id 就是 `md5:<file_md5>`
  * - kind='position' `{ last_read_position, reading_percentage }`，payload 里没有 book_id，靠 sync_id 关联
  * - kind='note'     `{ book_id, chapter, content, reader_note, color, create_time }`；note 的 sync_id 不是书 id
@@ -78,12 +79,24 @@ export interface ReadingDayBook {
     progressEst?: number;
     /** 封面键：sha256(file_md5) 前 12 位，不是 file_md5 本身。取不到就省略。 */
     cover?: string;
+    /**
+     * 当天该书最后一次阅读的结束时间戳（Unix ms，跨午夜时夹紧到当天 23:59:59 北京时间，
+     * 保证与 `date` 归属同一自然日）。旧版纯日期记录没有时刻，省略该字段。
+     */
+    lastReadAt?: number;
+    /**
+     * 当天各次阅读时段（北京时间，按开始时刻升序，如 `["08:15–08:40", "21:30–22:05"]`）。
+     * 旧版纯日期记录没有时刻，省略该字段。
+     */
+    intervals?: string[];
     highlights: ReadingHighlight[];
 }
 
 export interface ReadingDay {
     date: string;
     seconds: number;
+    /** 当天所有入选书目中最晚的阅读结束时间戳（Unix ms）；旧版纯日期数据省略。 */
+    lastReadAt?: number;
     books: ReadingDayBook[];
 }
 
@@ -195,6 +208,8 @@ function parsePayload(raw: unknown): Record<string, unknown> | null {
 }
 
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const DATETIME_RE = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/;
+const CN_OFFSET_MS = 8 * 3600 * 1000;
 
 function isIsoDate(value: string): boolean {
     const m = DATE_RE.exec(value);
@@ -202,6 +217,58 @@ function isIsoDate(value: string): boolean {
     const [, y, mo, d] = m;
     const dt = new Date(Date.UTC(Number(y), Number(mo) - 1, Number(d)));
     return dt.getUTCFullYear() === Number(y) && dt.getUTCMonth() === Number(mo) - 1 && dt.getUTCDate() === Number(d);
+}
+
+/**
+ * 解析 `kind='time'` 的 `payload.date`：
+ * - 旧版纯日期：`YYYY-MM-DD` → `{ date, startedAtMs: null }`
+ * - 新版（modureader ≥1.3.13）：`YYYY-MM-DDTHH:MM:SS`（或空格分隔、可选时区）→ `{ date, startedAtMs }`
+ *   不带时区后缀时按北京时间（+08:00）解释，避免 UTC CI runner 偏移。
+ */
+export function parseReadingTimeDate(raw: string): { date: string; startedAtMs: number | null } | null {
+    const text = raw.trim();
+    if (!text) return null;
+    if (DATE_RE.test(text)) {
+        return isIsoDate(text) ? { date: text, startedAtMs: null } : null;
+    }
+    const m = DATETIME_RE.exec(text);
+    if (!m) return null;
+    const [, y, mo, d, hh, mi, ss = '00', tz] = m;
+    const dayPart = `${y}-${mo}-${d}`;
+    if (!isIsoDate(dayPart)) return null;
+    const h = Number(hh);
+    const min = Number(mi);
+    const sec = Number(secStr(ss));
+    if (h > 23 || min > 59 || sec > 59) return null;
+    const zone = tz ? (tz === 'Z' ? 'Z' : tz.includes(':') ? tz : `${tz.slice(0, 3)}:${tz.slice(3)}`) : '+08:00';
+    const ms = Date.parse(`${dayPart}T${hh}:${mi}:${ss}${zone}`);
+    if (!Number.isFinite(ms)) return null;
+    const cnDate = new Date(ms + CN_OFFSET_MS).toISOString().slice(0, 10);
+    return { date: cnDate, startedAtMs: ms };
+}
+
+function secStr(ss: string): string {
+    return ss || '00';
+}
+
+function formatCnHm(ms: number): string {
+    const d = new Date(ms + CN_OFFSET_MS);
+    return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+}
+
+function formatSessionInterval(dayIso: string, startMs: number, seconds: number): string {
+    const endMs = startMs + Math.max(0, seconds) * 1000;
+    const startLabel = formatCnHm(startMs);
+    const endDay = new Date(endMs + CN_OFFSET_MS).toISOString().slice(0, 10);
+    const endLabel = endDay === dayIso ? formatCnHm(endMs) : `${endDay.slice(5)} ${formatCnHm(endMs)}`;
+    return `${startLabel}–${endLabel}`;
+}
+
+/** 把结束时刻夹紧到 `dayIso` 的北京时间当天（23:59:59），避免跨午夜阅读把卡片推到次日。 */
+function clampToBeijingDay(dayIso: string, ms: number): number {
+    const dayStart = Date.parse(`${dayIso}T00:00:00+08:00`);
+    const dayEnd = dayStart + 86400 * 1000 - 1000;
+    return Math.min(Math.max(ms, dayStart), dayEnd);
 }
 
 export const EARLY_DATE_FLOOR = '2000-01-01';
@@ -424,23 +491,33 @@ export function buildReadingData(
         notesByDayBook.set(key, list);
     }
 
-    // 3) time：按 (日期, 书) 累加秒数
-    const dayMap = new Map<string, Map<string, number>>();
+    // 3) time：按 (日期, 书) 累加秒数，并保留带时刻的阅读时段（modureader ≥1.3.13）
+    interface DayBookBucket {
+        seconds: number;
+        sessions: { startMs: number; seconds: number }[];
+    }
+    const dayMap = new Map<string, Map<string, DayBookBucket>>();
     for (const record of records) {
         if (record.kind !== KIND_TIME || isDeleted(record.deleted)) continue;
         const payload = parsePayload(record.payload);
         if (!payload) continue;
-        const date = asText(payload.date).trim();
-        if (!isPlausibleDate(date, todayIso)) {
+        const parsedDate = parseReadingTimeDate(asText(payload.date));
+        if (!parsedDate || !isPlausibleDate(parsedDate.date, todayIso)) {
             droppedDates += 1;
             continue;
         }
+        const { date, startedAtMs } = parsedDate;
         const bookId = asText(payload.book_id).trim();
         if (!bookId || deletedBooks.has(bookId)) continue;
         const seconds = Math.max(0, Math.round(asNumber(payload.reading_time)));
         if (seconds === 0) continue;
-        const booksOfDay = dayMap.get(date) ?? new Map<string, number>();
-        booksOfDay.set(bookId, (booksOfDay.get(bookId) ?? 0) + seconds);
+        const booksOfDay = dayMap.get(date) ?? new Map<string, DayBookBucket>();
+        const bucket = booksOfDay.get(bookId) ?? { seconds: 0, sessions: [] };
+        bucket.seconds += seconds;
+        if (startedAtMs !== null) {
+            bucket.sessions.push({ startMs: startedAtMs, seconds });
+        }
+        booksOfDay.set(bookId, bucket);
         dayMap.set(date, booksOfDay);
     }
 
@@ -489,13 +566,14 @@ export function buildReadingData(
             // 当日按清洗后书名归并
             // 告警要能看出「并进来的是哪一份」：原始书名 + 封面键 + 那一份的秒数，
             // 否则两条都叫同一个名字、读起来像 bug。
-            const byDayTitle = new Map<string, { bookId: string; title: string; seconds: number }>();
+            const byDayTitle = new Map<string, { bookId: string; title: string; seconds: number; sessions: { startMs: number; seconds: number }[] }>();
             const mergedToday: string[] = [];
-            for (const [bookId, seconds] of booksOfDay) {
+            for (const [bookId, bucket] of booksOfDay) {
+                const { seconds, sessions } = bucket;
                 const title = titleOf(bookId);
                 const st = byDayTitle.get(title);
                 if (!st) {
-                    byDayTitle.set(title, { bookId, title, seconds });
+                    byDayTitle.set(title, { bookId, title, seconds, sessions: [...sessions] });
                     continue;
                 }
                 const meta = bookById.get(bookId);
@@ -504,6 +582,7 @@ export function buildReadingData(
                 mergedToday.push(`${date}：「${title}」并入了另一份 ${seconds} 秒的重复记录（${extra}）`);
                 if (seconds > st.seconds) st.bookId = bookId; // 封面取时长较长那条
                 st.seconds += seconds;
+                st.sessions.push(...sessions);
             }
             for (const line of mergedToday) {
                 warnings.push(`同名书归并 ${line}`);
@@ -515,7 +594,7 @@ export function buildReadingData(
             droppedShortCards += byDayTitle.size - keptToday.length;
 
             const books: ReadingDayBook[] = keptToday
-                .map(({ bookId, title, seconds }) => {
+                .map(({ bookId, title, seconds, sessions }) => {
                     const meta = bookById.get(bookId);
                     // 不在这里截断：卡片要显示「还有 N 条」，截断在渲染层做（renderHighlights）
                     // 同一本书的多个 sync_id 都要合并（按清洗后书名，去重后保留首次出现的章节 / 批注）
@@ -550,12 +629,24 @@ export function buildReadingData(
                     if (position) entry.progress = position.pct;
                     const description = descriptionOf(title);
                     if (description) entry.description = description;
+                    if (sessions.length > 0) {
+                        const ordered = [...sessions].sort((a, b) => a.startMs - b.startMs);
+                        const latestEnd = Math.max(...ordered.map((s) => s.startMs + s.seconds * 1000));
+                        entry.lastReadAt = clampToBeijingDay(date, latestEnd);
+                        entry.intervals = ordered.map((s) => formatSessionInterval(date, s.startMs, s.seconds));
+                    }
                     return entry;
                 })
                 .sort((a, b) => b.seconds - a.seconds || a.title.localeCompare(b.title));
             const daySeconds = books.reduce((sum, b) => sum + b.seconds, 0);
+            const dayLastReadAt = books.reduce<number | undefined>(
+                (max, b) => (typeof b.lastReadAt === 'number' ? (max === undefined ? b.lastReadAt : Math.max(max, b.lastReadAt)) : max),
+                undefined
+            );
             totalSeconds += daySeconds;
-            return { date, seconds: daySeconds, books };
+            const dayEntry: ReadingDay = { date, seconds: daySeconds, books };
+            if (dayLastReadAt !== undefined) dayEntry.lastReadAt = dayLastReadAt;
+            return dayEntry;
         })
         .filter((day) => day.books.length > 0)
         .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));

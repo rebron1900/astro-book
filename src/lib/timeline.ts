@@ -101,9 +101,13 @@ export function timelineKey(entry: TimelineEntry): string {
     return `${KIND_SOURCE[entry.kind]}:${timelineEntryId(entry)}`;
 }
 
-/** 只有日期、没有具体时刻的条目（当日阅读 / 当日健康）：同一天内要排在最前面。 */
+/** 只有日期、没有具体时刻的条目（当日健康，以及旧版纯日期的阅读记录）：同一天内排在最前面。 */
 export function isDateOnlyEntry(entry: TimelineEntry): boolean {
-    return entry.kind === 'reading' || entry.kind === 'health';
+    if (entry.kind === 'health') return true;
+    if (entry.kind === 'reading') {
+        return typeof entry.data.lastReadAt !== 'number' || !Number.isFinite(entry.data.lastReadAt);
+    }
+    return false;
 }
 
 /**
@@ -240,7 +244,15 @@ export function paginateTimeline(entries: TimelineEntry[], pageSize: number): Ti
     return pages;
 }
 
-/** 阅读的日期型时间：北京时间当天 00:00 的 epoch（只用于排序/分页，不展示成时刻）。 */
+/** 阅读的日期型时间：北京时间当天 00:00 的 epoch（旧版纯日期数据兜底，不展示成时刻）。 */
 export function readingDayTime(date: string): number {
     return new Date(`${date}T00:00:00+08:00`).getTime();
+}
+
+/** 阅读条目入时间线的排序时刻：有 `lastReadAt`（modureader ≥1.3.13）用真实结束时刻，旧数据回退当天 00:00。 */
+export function readingEntryTime(day: { date: string; lastReadAt?: number }): number {
+    if (typeof day.lastReadAt === 'number' && Number.isFinite(day.lastReadAt)) {
+        return day.lastReadAt;
+    }
+    return readingDayTime(day.date);
 }

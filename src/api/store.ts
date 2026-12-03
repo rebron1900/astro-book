@@ -7,7 +7,7 @@ import type { EmbyEntry } from '../lib/emby';
 import { buildHealthRatings, hasDailyHealth, healthDayTime } from '../lib/health';
 import type { HealthDay } from '../lib/health';
 import { filterPublishableMemos, parseMemoVisibilities } from '../lib/privacy';
-import { buildTimeline, readingDayTime } from '../lib/timeline';
+import { buildTimeline, readingEntryTime } from '../lib/timeline';
 
 // 从本地同步的 JSON 读取数据（方案 B：GitHub Action 定时同步，构建零网络依赖）。
 // JSON 由 scripts/sync-data.mjs 生成，提交进仓库。
@@ -136,10 +136,10 @@ export const timeline: TimelineEntry[] = buildTimeline([
     ...memosAll.map((m) => ({ kind: 'memo' as const, time: m.createdTs * 1000, data: m })),
     ...neodbMarks.map((m) => ({ kind: 'neodb' as const, time: new Date(m.created_time).getTime(), data: m })),
     ...stravaActivities.map((a) => ({ kind: 'strava' as const, time: stravaStartTime(a), data: a })),
-    // 阅读按「北京时间当天 00:00」入时间线（只用于排序/分页，不反推成时刻），一天一条
+    // 阅读：新版（modureader ≥1.3.13）有精确结束时刻，按真实时刻入时间线；旧版纯日期回退北京时间当天 00:00
     ...(readingData.days ?? []).map((day) => ({
         kind: 'reading' as const,
-        time: readingDayTime(day.date),
+        time: readingEntryTime(day),
         data: day
     })),
     // 影视：同步脚本只写入有观看时间的条目；按最后观看时间入时间线。

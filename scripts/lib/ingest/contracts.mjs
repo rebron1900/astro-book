@@ -234,6 +234,7 @@ export const contracts = {
                 item: {
                     date: 'string',
                     seconds: 'number',
+                    lastReadAt: 'number?',
                     books: {
                         type: 'array',
                         item: {
@@ -244,7 +245,9 @@ export const contracts = {
                             cover: 'string?',
                             description: 'string?',
                             progress: 'number|null?',
-                            progressEst: 'number?'
+                            progressEst: 'number?',
+                            lastReadAt: 'number?',
+                            intervals: 'array?'
                         }
                     }
                 }

@@ -5,7 +5,9 @@ import {
     countTimeline,
     dedupeTimeline,
     paginateTimeline,
+    isDateOnlyEntry,
     readingDayTime,
+    readingEntryTime,
     timelineEntryId,
     isFingerprintId,
     timelineKey,
@@ -127,9 +129,23 @@ describe('同日不跨页 + 北京时区分日', () => {
         expect(pages).toHaveLength(1);
     });
 
-    it('阅读日期型：北京时间当天 00:00 的 epoch，日键一致', () => {
+    it('阅读日期型：北京时间当天 00:00 的 epoch，日键一致；有 lastReadAt 时按真实时刻排', () => {
         expect(readingDayTime('2026-11-26')).toBe(Date.UTC(2026, 10, 25, 16, 0, 0));
         expect(cnDateKey(readingDayTime('2026-11-26'))).toBe('2026-11-26');
+
+        const ts = Date.parse('2026-11-26T21:30:00+08:00');
+        expect(readingEntryTime({ date: '2026-11-26' })).toBe(readingDayTime('2026-11-26'));
+        expect(readingEntryTime({ date: '2026-11-26', lastReadAt: ts })).toBe(ts);
+
+        const legacyReading = reading('2026-11-26');
+        const timedReading: TimelineEntry = { kind: 'reading', time: ts, data: { date: '2026-11-26', seconds: 1200, lastReadAt: ts, books: [] } };
+        expect(isDateOnlyEntry(legacyReading)).toBe(true);
+        expect(isDateOnlyEntry(timedReading)).toBe(false);
+
+        const morningMemo = memo('m-am', Date.parse('2026-11-26T09:00:00+08:00'));
+        const nightMemo = memo('m-pm', Date.parse('2026-11-26T22:30:00+08:00'));
+        const built = buildTimeline([morningMemo, timedReading, nightMemo], { now: Date.parse('2026-11-27T00:00:00+08:00') });
+        expect(built.map((e) => e.kind)).toEqual(['memo', 'reading', 'memo']);
     });
 });
 

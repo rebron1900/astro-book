@@ -49,6 +49,8 @@ const progressLabel =
         : isCompleted
           ? `《${book.title}》阅读进度 100%，已读完`
           : `《${book.title}》阅读进度 ${progressText}${isEstimated ? '，按阅读时长推算' : '，取自最后一次同步'}`;
+const intervals = book.intervals ?? [];
+const statTitle = intervals.length > 0 ? `${shortDuration(book.seconds)} · ${intervals.join('、')}` : shortDuration(book.seconds);
 // 划线入口的可访问名写全，视觉上只留图标 + 数字
 const highlightsLabel = `${highlights.length} 条划线`;
 ---
@@ -61,7 +63,7 @@ const highlightsLabel = `${highlights.length} 条划线`;
     <div class="media-info">
         <div class="reading-head">
             <p class="reading-stats">
-                <span class="rd-stat" title={shortDuration(book.seconds)}>{isCompleted ? '已读完' : `已读 ${minutes} 分钟`}</span>
+                <span class="rd-stat" title={statTitle}>{isCompleted ? '已读完' : `已读 ${minutes} 分钟`}</span>
             </p>
             {hasHighlights && (
                 <button

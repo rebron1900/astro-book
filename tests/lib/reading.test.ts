@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildReadingData, compareVersion, emptyReadingData, formatDuration, isPlausibleDate, mergeSyncRows, progressTier, readingStreak, showsProgressBadge, MAX_HIGHLIGHTS, MIN_DAY_SECONDS, type ModuSyncRecord } from '../../src/lib/reading';
+import { buildReadingData, compareVersion, emptyReadingData, formatDuration, isPlausibleDate, mergeSyncRows, parseReadingTimeDate, progressTier, readingStreak, showsProgressBadge, MAX_HIGHLIGHTS, MIN_DAY_SECONDS, type ModuSyncRecord } from '../../src/lib/reading';
 
 const NOW = new Date('2026-11-24T06:00:00Z');
 const BOOK_A = 'md5:aaaa1111bbbb2222';
@@ -514,5 +514,67 @@ describe('showsProgressBadge', () => {
     it('没有进度数据时不出气泡', () => {
         expect(showsProgressBadge(null, null)).toBe(false);
         expect(showsProgressBadge(null, 42)).toBe(false);
+    });
+});
+
+describe('modureader ≥1.3.13 精确到分钟的时间戳', () => {
+    it('parseReadingTimeDate 同时支持旧纯日期与新 ISO / 空格时间戳', () => {
+        expect(parseReadingTimeDate('2026-12-01')).toEqual({ date: '2026-12-01', startedAtMs: null });
+        expect(parseReadingTimeDate('2026-12-02T21:15:30')).toEqual({
+            date: '2026-12-02',
+            startedAtMs: Date.parse('2026-12-02T21:15:30+08:00')
+        });
+        expect(parseReadingTimeDate('2026-12-02 08:05:00')).toEqual({
+            date: '2026-12-02',
+            startedAtMs: Date.parse('2026-12-02T08:05:00+08:00')
+        });
+        expect(parseReadingTimeDate('2026-12-02T16:30:00Z')).toEqual({
+            date: '2026-12-03',
+            startedAtMs: Date.parse('2026-12-02T16:30:00Z')
+        });
+        expect(parseReadingTimeDate('2026-12-02T25:00:00')).toBeNull();
+        expect(parseReadingTimeDate('bad-date')).toBeNull();
+    });
+
+    it('同日多次阅读聚合出 lastReadAt 与按开始时间升序的 intervals，且新旧格式可共存', () => {
+        const rows: ModuSyncRecord[] = [
+            row('book', BOOK_A, { title: '夜航西飞', file_md5: 'aaaa1111bbbb2222' }),
+            row('book', BOOK_B, { title: '人类简史', file_md5: 'cccc3333dddd4444' }),
+            // 晚间那段先写入，早间那段后写入：intervals 仍须按开始时间升序
+            row('time', 's1', { book_id: BOOK_A, date: '2026-11-23T21:30:00', reading_time: 1800, round: 1 }),
+            row('time', 's2', { book_id: BOOK_A, date: '2026-11-23T08:15:00', reading_time: 900, round: 1 }),
+            // 同日另一本书是旧版纯日期
+            row('time', 's3', { book_id: BOOK_B, date: '2026-11-23', reading_time: 600, round: 1 }),
+            // 纯旧日期那一天不输出 lastReadAt / intervals
+            row('time', 's4', { book_id: BOOK_B, date: '2026-11-22', reading_time: 600, round: 1 })
+        ];
+        const data = buildReadingData(rows, { now: NOW });
+        const d23 = data.days.find((d) => d.date === '2026-11-23')!;
+        const bookA = d23.books.find((b) => b.title === '夜航西飞')!;
+        const bookB = d23.books.find((b) => b.title === '人类简史')!;
+        const expectedEnd = Date.parse('2026-11-23T22:00:00+08:00');
+
+        expect(bookA.seconds).toBe(2700);
+        expect(bookA.lastReadAt).toBe(expectedEnd);
+        expect(bookA.intervals).toEqual(['08:15–08:30', '21:30–22:00']);
+        expect(bookB.lastReadAt).toBeUndefined();
+        expect(bookB.intervals).toBeUndefined();
+        expect(d23.lastReadAt).toBe(expectedEnd);
+
+        const d22 = data.days.find((d) => d.date === '2026-11-22')!;
+        expect(d22.lastReadAt).toBeUndefined();
+        expect(d22.books[0].lastReadAt).toBeUndefined();
+        expect(d22.books[0].intervals).toBeUndefined();
+    });
+
+    it('跨午夜阅读的 lastReadAt 夹紧在当天 23:59:59，避免时间线错位到次日', () => {
+        const rows: ModuSyncRecord[] = [
+            row('book', BOOK_A, { title: '夜航西飞', file_md5: 'aaaa1111bbbb2222' }),
+            row('time', 'midnight', { book_id: BOOK_A, date: '2026-11-23T23:50:00', reading_time: 1200, round: 1 })
+        ];
+        const data = buildReadingData(rows, { now: NOW });
+        const d23 = data.days.find((d) => d.date === '2026-11-23')!;
+        expect(d23.lastReadAt).toBe(Date.parse('2026-11-23T23:59:59+08:00'));
+        expect(d23.books[0].intervals).toEqual(['23:50–11-24 00:10']);
     });
 });

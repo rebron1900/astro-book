@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { timeline, timelineVisible } from '../../src/api/store';
-import { compareTimelineEntries, countTimeline, isDateOnlyEntry, paginateTimeline, readingDayTime, timelineKey } from '../../src/lib/timeline';
+import { compareTimelineEntries, countTimeline, isDateOnlyEntry, paginateTimeline, readingEntryTime, timelineKey } from '../../src/lib/timeline';
 import { healthDayTime } from '../../src/lib/health';
 import { cnDateKey } from '../../src/lib/utils/help';
 import readingData from '../../src/data/reading.json';
@@ -18,15 +18,15 @@ describe('store 时间线规范（真实数据）', () => {
         expect(new Set(keys).size).toBe(keys.length);
     });
 
-    it('阅读条目的排序时间 = 北京时间当天 00:00', () => {
+    it('阅读条目的排序时间：有 lastReadAt 用真实时刻，旧数据回退北京时间当天 00:00', () => {
         const readings = timeline.filter((entry) => entry.kind === 'reading');
         expect(readings.length).toBeGreaterThan(0);
         for (const entry of readings) {
             if (entry.kind !== 'reading') continue;
-            expect(entry.time).toBe(readingDayTime(entry.data.date));
+            expect(entry.time).toBe(readingEntryTime(entry.data));
             expect(cnDateKey(entry.time)).toBe(entry.data.date);
         }
-        const days = readingData.days.map((day) => readingDayTime(day.date));
+        const days = readingData.days.map((day) => readingEntryTime(day));
         expect(readings.map((entry) => entry.time)).toEqual(days);
     });
 

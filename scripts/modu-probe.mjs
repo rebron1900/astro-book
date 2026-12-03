@@ -280,7 +280,7 @@ async function main() {
                 say(`  ${f.name}: clock ${r.clock_min ?? '—'} … ${r.clock_max ?? '—'}`);
                 report.timestamps[f.name] = { clock_min: r.clock_min, clock_max: r.clock_max };
             }
-            const d = queryDb(f.file, "SELECT json_extract(payload,'$.date') AS date, COUNT(*) AS n FROM modu_sync_records WHERE kind='time' GROUP BY date ORDER BY date DESC LIMIT 5");
+            const d = queryDb(f.file, "SELECT substr(json_extract(payload,'$.date'), 1, 10) AS date, COUNT(*) AS n FROM modu_sync_records WHERE kind='time' GROUP BY date ORDER BY date DESC LIMIT 5");
             if (d.length) {
                 say(`    最近 5 个阅读日: ${d.map((x) => `${x.date}(${x.n})`).join('  ')}`);
                 report.timestamps[f.name] = { ...(report.timestamps[f.name] ?? {}), recent_days: d };
