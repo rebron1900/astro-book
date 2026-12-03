@@ -1,16 +1,68 @@
 [
   {
-    "title": "继续完善说说脚本",
-    "url": "https://090909.top/2026/12/03/%E7%BB%A7%E7%BB%AD%E5%AE%8C%E5%96%84%E8%AF%B4%E8%AF%B4%E8%84%9A%E6%9C%AC/",
-    "published_at": "2026-12-03T06:11:06Z",
-    "created_at": "2026-12-03T07:03:21.118412Z",
+    "title": "没有洗手间的饭店",
+    "url": "https://blog.solazy.me/20261203/",
+    "published_at": "2026-12-03T13:00:00Z",
+    "created_at": "2026-12-03T15:03:20.399977Z",
+    "feed": {
+      "id": 172,
+      "site_url": "https://blog.solazy.me",
+      "title": "So!azy"
+    },
+    "feed_id": 172,
+    "update_timestamp": 1796302800000
+  },
+  {
+    "title": "被喊帅哥之后，我亮出了微信余额",
+    "url": "https://www.rpzm.com/life/10315.html",
+    "published_at": "2026-12-03T12:13:07Z",
+    "created_at": "2026-12-03T15:03:19.281472Z",
+    "feed": {
+      "id": 191,
+      "site_url": "https://blog.rpzm.com",
+      "title": "如品之茗"
+    },
+    "feed_id": 191,
+    "update_timestamp": 1796299987000
+  },
+  {
+    "title": "遇到一条好狗",
+    "url": "https://090909.top/2026/12/03/%E9%81%87%E5%88%B0%E4%B8%80%E6%9D%A1%E5%A5%BD%E7%8B%97/",
+    "published_at": "2026-12-03T10:21:16Z",
+    "created_at": "2026-12-03T11:03:21.203121Z",
     "feed": {
       "id": 208,
       "site_url": "http://090909.top",
       "title": "Liang's Dyog"
     },
     "feed_id": 208,
-    "update_timestamp": 1796278266000
+    "update_timestamp": 1796293276000
+  },
+  {
+    "title": "Amber 琥珀（amber.pub）开发日志 #3：中英文自动留白、划线金句卡片、原创像素表情包与隐私统计上线",
+    "url": "https://wind.ink/archives/10950",
+    "published_at": "2026-12-03T09:42:09Z",
+    "created_at": "2026-12-03T11:03:20.678423Z",
+    "feed": {
+      "id": 82,
+      "site_url": "https://wind.ink",
+      "title": "风清的精神角落"
+    },
+    "feed_id": 82,
+    "update_timestamp": 1796290929000
+  },
+  {
+    "title": "几款Ai agent的试用体会",
+    "url": "https://www.iliu.org/posts/agent-compare/",
+    "published_at": "2026-12-03T08:40:00Z",
+    "created_at": "2026-12-03T10:03:24.382577Z",
+    "feed": {
+      "id": 214,
+      "site_url": "https://www.iliu.org",
+      "title": "Home on 老刘博客"
+    },
+    "feed_id": 214,
+    "update_timestamp": 1796287200000
   },
   {
     "title": "人类的尾巴",
@@ -76,19 +128,6 @@
     },
     "feed_id": 135,
     "update_timestamp": 1796227200000
-  },
-  {
-    "title": "Amber 琥珀（amber.pub）开发日志 #2：驯服“野生 RSS”、代码防腐重构与全站体验再升级",
-    "url": "https://wind.ink/archives/10947",
-    "published_at": "2026-12-02T10:34:10Z",
-    "created_at": "2026-12-02T11:03:19.455296Z",
-    "feed": {
-      "id": 82,
-      "site_url": "https://wind.ink",
-      "title": "风清的精神角落"
-    },
-    "feed_id": 82,
-    "update_timestamp": 1796207650000
   },
   {
     "title": "话疗",
@@ -169,19 +208,6 @@
     "update_timestamp": 1796133842000
   },
   {
-    "title": "清者无法自清",
-    "url": "https://blog.solazy.me/20261201/",
-    "published_at": "2026-12-01T14:00:00Z",
-    "created_at": "2026-12-01T16:03:19.702541Z",
-    "feed": {
-      "id": 172,
-      "site_url": "https://blog.solazy.me",
-      "title": "So!azy"
-    },
-    "feed_id": 172,
-    "update_timestamp": 1796133600000
-  },
-  {
     "title": "从韩国满分考生作弊，到 AI 代理生成博客文章，「博客圈子」的游戏还有公平吗？",
     "url": "https://www.suiyan.cc/blog/20261201192859",
     "published_at": "2026-12-01T11:28:59Z",
@@ -232,6 +258,19 @@
     },
     "feed_id": 57,
     "update_timestamp": 1796092920000
+  },
+  {
+    "title": "为博客配图，我折腾出了一个橙橙",
+    "url": "https://www.weisay.com/blog/chengcheng-illustrations.html",
+    "published_at": "2026-12-01T01:18:17Z",
+    "created_at": "2026-12-03T16:03:19.515478Z",
+    "feed": {
+      "id": 42,
+      "site_url": "https://www.weisay.com",
+      "title": "威言威语"
+    },
+    "feed_id": 42,
+    "update_timestamp": 1796087897000
   },
   {
     "title": "自建 Artalk 评论系统的全过程",
@@ -310,19 +349,6 @@
     },
     "feed_id": 186,
     "update_timestamp": 1796030040000
-  },
-  {
-    "title": "看《四渡》，想起初一的郭老师",
-    "url": "https://www.iliu.org/posts/si-du-and-my-chinese-teacher/",
-    "published_at": "2026-11-30T06:30:00Z",
-    "created_at": "2026-11-30T09:03:24.606839Z",
-    "feed": {
-      "id": 214,
-      "site_url": "https://www.iliu.org",
-      "title": "Home on 老刘博客"
-    },
-    "feed_id": 214,
-    "update_timestamp": 1796020200000
   },
   {
     "title": "为一碟醋包一桌饺",
@@ -533,19 +559,6 @@
     "update_timestamp": 1795661716000
   },
   {
-    "title": "在上海金属玩具博物馆，翻出小时候的记忆",
-    "url": "https://www.weisay.com/blog/childhood-toys.html",
-    "published_at": "2026-11-25T02:29:43Z",
-    "created_at": "2026-11-25T07:03:19.650439Z",
-    "feed": {
-      "id": 42,
-      "site_url": "https://www.weisay.com",
-      "title": "威言威语"
-    },
-    "feed_id": 42,
-    "update_timestamp": 1795573783000
-  },
-  {
     "title": "6000+评论用户画像，看看GPT怎么说？",
     "url": "https://blog.2broear.com/notes/23-11-2026_comment-user-profile",
     "published_at": "2026-11-23T13:48:48Z",
@@ -622,19 +635,6 @@
     },
     "feed_id": 21,
     "update_timestamp": 1795104802000
-  },
-  {
-    "title": "Receive length errors 错误记录",
-    "url": "https://www.rpzm.com/work/9926.html",
-    "published_at": "2026-11-19T09:35:10Z",
-    "created_at": "2026-11-19T11:03:20.171508Z",
-    "feed": {
-      "id": 191,
-      "site_url": "https://blog.rpzm.com",
-      "title": "如品之茗"
-    },
-    "feed_id": 191,
-    "update_timestamp": 1795080910000
   },
   {
     "title": "[译] 看不见的形状：上下文菜单与子菜单的几何学",
