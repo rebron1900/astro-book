@@ -696,11 +696,6 @@
     will-change: transform;
 }
 
-.memo-photo:first-child img {
-    transform: rotate(0deg);
-    transform-origin: left center;
-}
-
 .memo-photo.is-right img {
     transform: translateX(1.25rem) rotate(var(--tilt, 0deg));
 }
