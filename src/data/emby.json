@@ -1,10 +1,27 @@
 [
   {
+    "id": "41731",
+    "type": "movie",
+    "title": "鲸口脱险",
+    "meta": "2026 · 惊悚",
+    "overview": "一场突如其来的意外，让他被巨鲸吞入腹中。受困于漆黑鲸腹之中，他仅剩 一小时氧气。在与时间赛跑、与恐惧正面交锋的同时，父亲留给他的技能，或许正是他逃出生天的唯一希望。",
+    "minutes": 106,
+    "rating": 6.5,
+    "seriesRating": null,
+    "seriesOverview": null,
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1796391664000,
+    "imageTag": "231d3233b273aa2bbf2414d7d6142a61_639316512526466169",
+    "cover": "/emby-cover/41731.jpg"
+  },
+  {
     "id": "42053",
     "type": "episode",
     "title": "多喜一家人",
     "episodeCode": "S01E25",
-    "episodeTitle": "第 25 集",
+    "episodeTitle": "扎破的套",
+    "overview": "赛多喜大寿那天闻佳音没有出现，赛多喜很不高兴；赛秀亮坐在寿宴桌上，看着父亲阴沉的脸，忽然读懂赛多喜真正在意的是这个家有没有人替他把\"赛\"字续下去。他决定和杨美帆要一个孩子，但杨美帆不想要——两人曾一起决定不生孩子，那时候赛秀亮有体面工作，有跟杨美帆平起平坐的底气。可破产之后他的心态彻底塌了：杨美帆越独立，他越自卑；她越能随时抽身走人，他越觉得这段婚姻攥不住。他没有把恐惧说出口，而是选了最卑鄙的方式——偷偷把避孕套扎破，想用孩子把杨美帆一辈子绑在身边。杨美帆发现后与他大吵一场，看清赛秀亮已把赛多喜那套\"把身边的人当成工具来攥住\"的逻辑学得比他自己承认的还要深，两人的婚姻走到尽头，离了婚。",
     "minutes": 46,
     "rating": null,
     "seriesRating": 8.5,
@@ -12,6 +29,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796352304000,
+    "imageTag": "0cc5a2044604771702e67e1955d1bd34_639319785302950095",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -19,7 +37,8 @@
     "type": "episode",
     "title": "多喜一家人",
     "episodeCode": "S01E24",
-    "episodeTitle": "第 24 集",
+    "episodeTitle": "六百万的价",
+    "overview": "闻佳音对瓶吹完酒，把离婚协议书拍在桌上，赛秀明跪在客厅求原谅被她一句话骂了出去。赛多喜躺在病床上盘算的仍是一件事：马来娇肚子里的孩子赛家得认得养，但马来娇这个人不能进门——血脉他要，闻佳音这个不计回报的劳动力他也不想放，赛家的脸面他还要保住。闻佳音拎着行李箱进门，拿出离婚协议书开口要分六百万拆迁款，赛多喜眼神当场就变了。第一个跳出来反对的不是赛秀河，而是赛秀亮，这一反对暴露了他最深的一层变化：他开始\"理解\"父亲为什么非要一个孙子，可这份理解没有变成拒绝，反而变成了继承——他反对闻佳音拿走六百万，不是缺钱，而是越来越像赛多喜，用人朝前不用人朝后，家里的人可以算计，家里的钱不能外流。",
     "minutes": 46,
     "rating": null,
     "seriesRating": 8.5,
@@ -27,6 +46,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796349524000,
+    "imageTag": "8c06fa6661b9122774c8d6cd6c565fcb_639319785247712618",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -34,7 +54,8 @@
     "type": "episode",
     "title": "多喜一家人",
     "episodeCode": "S01E23",
-    "episodeTitle": "第 23 集",
+    "episodeTitle": "遗书未写完的楼顶",
+    "overview": "赛秀亮失联多日，杨美帆找肖蒙打听才知他根本没出差，赛多喜查账发现拆迁款几天前已被全部取走。众人分头寻找，赛秀亮在小旅馆醒来，被巨额亏损压得喘不过气，提笔写遗书，没写完便恍恍惚惚上了楼顶；杨美帆通过公共监控找到住处，冲进房间只剩未写完的遗书。楼顶风大，赛多喜一下跪了下去哭求，赛秀亮望着满脸泪水的家人终于转身，他到底还是放不下这个家。回家后赛多喜反而看开了，只说一家人平安比什么都重要。当晚马久成跟女儿商量搬家避开赛秀明，他并不知道马来娇已察觉自己怀孕。转天赛多喜带赛秀利去餐馆，拿出宋引娣亲手做的鞋劝他别怨恨生母，赛秀利怎么也不肯收。",
     "minutes": 46,
     "rating": null,
     "seriesRating": 8.5,
@@ -42,6 +63,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796346908000,
+    "imageTag": "72ddcb71b863a82780df5077326bcfb9_639319785196345169",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -49,7 +71,8 @@
     "type": "episode",
     "title": "多喜一家人",
     "episodeCode": "S01E22",
-    "episodeTitle": "第 22 集",
+    "episodeTitle": "跪下去的父亲",
+    "overview": "赛秀亮为堵两百万窟窿，把攥在手里的拆迁款全砸进股市，赔得血本无归，留下遗书赤脚站上天台。赛多喜拖着病体在寒风里给这个最偏爱的儿子跪下求他下来，杨美帆那一声\"秀亮\"喊出来，赛家这艘船的每一根桅杆都在往不同方向倒。另一边，闻佳音跟着赛秀明出门，亲眼看见丈夫和马来娇约会的场面，天当场塌了下来，赛秀明跪下磕头；赛多喜第二天清早带着长子去马家，嘴上说是让两人断了，可这一趟走下来，赛秀明在马家挨的耳光、受的羞辱，比他这些年攒下的体面加起来都多。赛秀利那边，宋引娣以\"表妹\"身份住进赛家后在饭桌上一次次给小五夹鸡腿，那份过于明显的照顾让赛多喜起了疑，闻佳音瞒不住，说出宋引娣是赛秀利的亲妈。",
     "minutes": 46,
     "rating": null,
     "seriesRating": 8.5,
@@ -57,6 +80,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796344293000,
+    "imageTag": "8ecc3c62aacaf24f6aab2bfee3a1ac1b_639319785140163617",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -73,7 +97,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796341677000,
-    "imageTag": "fb1c4725b5095cfa910449674f2c1fb1_639318918504360777",
+    "imageTag": "fb1c4725b5095cfa910449674f2c1fb1_639319784412508982",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -90,7 +114,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796339157000,
-    "imageTag": "26e0952699605a63a08f11bf428f89ea_639318918464878731",
+    "imageTag": "26e0952699605a63a08f11bf428f89ea_639319784322225822",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -107,7 +131,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796336638000,
-    "imageTag": "0b91c22405ef4193e1a99a3fd006e68d_639318918484570131",
+    "imageTag": "0b91c22405ef4193e1a99a3fd006e68d_639319784364748415",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -124,7 +148,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796334111000,
-    "imageTag": "d528f67a6a3b90a22ca31144034de4b6_639318918616799128",
+    "imageTag": "d528f67a6a3b90a22ca31144034de4b6_639319784581876796",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -141,7 +165,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796331585000,
-    "imageTag": "d7ee66dcf4a427daeae483ac0d41aff9_639318918843740070",
+    "imageTag": "d7ee66dcf4a427daeae483ac0d41aff9_639319785168937364",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -158,7 +182,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796329062000,
-    "imageTag": "27dad6f2d709a4958aec26a5469b4028_639318918567965776",
+    "imageTag": "27dad6f2d709a4958aec26a5469b4028_639319784498992972",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -175,7 +199,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796326704000,
-    "imageTag": "b518d90771e1a05db2d25a6f742ae127_639318918521321661",
+    "imageTag": "b518d90771e1a05db2d25a6f742ae127_639319784437850446",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -192,7 +216,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796324189000,
-    "imageTag": "0cde45851f593ff47d4be4e651f34488_639318918594882098",
+    "imageTag": "0cde45851f593ff47d4be4e651f34488_639319784537794762",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -209,7 +233,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796323656000,
-    "imageTag": "9b7f121869ce03ad308024fdde9b92a8_639318918554203374",
+    "imageTag": "9b7f121869ce03ad308024fdde9b92a8_639319784468079197",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -226,7 +250,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796321143000,
-    "imageTag": "0ed7c411a583a89938a0479c18ee6811_639318918743896299",
+    "imageTag": "0ed7c411a583a89938a0479c18ee6811_639319784898958666",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -243,7 +267,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796318627000,
-    "imageTag": "cafa2eb2d59125a32cb73df85e6b7ab0_639318918832027996",
+    "imageTag": "cafa2eb2d59125a32cb73df85e6b7ab0_639319785113995248",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -260,7 +284,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796316112000,
-    "imageTag": "f5a3c1d9a361f927a11ff167ee8998ad_639318918805105238",
+    "imageTag": "f5a3c1d9a361f927a11ff167ee8998ad_639319785039457921",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -277,7 +301,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796313594000,
-    "imageTag": "41a21ae90ec4e9e7aba55939639c3801_639318918703206931",
+    "imageTag": "41a21ae90ec4e9e7aba55939639c3801_639319784799068172",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -294,7 +318,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796311067000,
-    "imageTag": "e93f84d9efeb3b719f511a4d80e36442_639318918819426842",
+    "imageTag": "e93f84d9efeb3b719f511a4d80e36442_639319785081060637",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -311,7 +335,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796308539000,
-    "imageTag": "814e0e9e1d9f9f4c27e7adfd0cdc0bf1_639318918779087216",
+    "imageTag": "814e0e9e1d9f9f4c27e7adfd0cdc0bf1_639319784970894754",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -328,24 +352,8 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796306011000,
-    "imageTag": "2cdf9d8012475d59fbbaa35c6f14b5e8_639318918649492372",
+    "imageTag": "2cdf9d8012475d59fbbaa35c6f14b5e8_639319784697362125",
     "cover": "/emby-cover/41692.jpg"
-  },
-  {
-    "id": "41731",
-    "type": "movie",
-    "title": "鲸口脱险",
-    "meta": "2026 · 惊悚",
-    "overview": "一场突如其来的意外，让他被巨鲸吞入腹中。受困于漆黑鲸腹之中，他仅剩 一小时氧气。在与时间赛跑、与恐惧正面交锋的同时，父亲留给他的技能，或许正是他逃出生天的唯一希望。",
-    "minutes": 106,
-    "rating": 6.5,
-    "seriesRating": null,
-    "seriesOverview": null,
-    "played": false,
-    "playedPercent": 4,
-    "lastPlayedAt": 1796289721000,
-    "imageTag": "231d3233b273aa2bbf2414d7d6142a61_639316512526466169",
-    "cover": "/emby-cover/41731.jpg"
   },
   {
     "id": "41716",
@@ -361,7 +369,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796219667000,
-    "imageTag": "1de093a284d96f23a2f46f976e922604_639318918633081999",
+    "imageTag": "1de093a284d96f23a2f46f976e922604_639319784622113563",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -378,7 +386,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796217176000,
-    "imageTag": "2a15dbccb83ccbadc3c6822582fc418f_639318918727685276",
+    "imageTag": "2a15dbccb83ccbadc3c6822582fc418f_639319783752224076",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -395,7 +403,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796214665000,
-    "imageTag": "a9e25c79dafb092da104326296596597_639318918682017298",
+    "imageTag": "a9e25c79dafb092da104326296596597_639319784743239260",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -412,7 +420,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796134749000,
-    "imageTag": "dd1d81f06d5ef3de3d3e07d2d44680ad_639318918793466030",
+    "imageTag": "dd1d81f06d5ef3de3d3e07d2d44680ad_639319785006672330",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -429,7 +437,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796133510000,
-    "imageTag": "9178e329cc96d5b5b605442e4fd71c8d_639318918760449183",
+    "imageTag": "9178e329cc96d5b5b605442e4fd71c8d_639319784931063672",
     "cover": "/emby-cover/41692.jpg"
   },
   {
