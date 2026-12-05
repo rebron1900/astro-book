@@ -1,5 +1,35 @@
 [
   {
+    "id": "42073",
+    "type": "episode",
+    "title": "火旺",
+    "episodeCode": "S01E02",
+    "episodeTitle": "第 2 集",
+    "minutes": 1,
+    "rating": null,
+    "seriesRating": null,
+    "seriesOverview": "改编自另类修仙小说《道诡异仙》。诡异的天道，异常的仙佛，是真？是假？ 陷入迷惘的李火旺无法分辨。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1796471873000,
+    "cover": "/emby-cover/42068.jpg"
+  },
+  {
+    "id": "42072",
+    "type": "episode",
+    "title": "火旺",
+    "episodeCode": "S01E01",
+    "episodeTitle": "第 1 集",
+    "minutes": 1,
+    "rating": null,
+    "seriesRating": null,
+    "seriesOverview": "改编自另类修仙小说《道诡异仙》。诡异的天道，异常的仙佛，是真？是假？ 陷入迷惘的李火旺无法分辨。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1796471798000,
+    "cover": "/emby-cover/42068.jpg"
+  },
+  {
     "id": "42057",
     "type": "episode",
     "title": "光阴之外",
@@ -568,7 +598,7 @@
     "played": false,
     "playedPercent": 36,
     "lastPlayedAt": 1795791083000,
-    "imageTag": "34d12a05664d32b4447e8c52c63162a0_639316663919836328",
+    "imageTag": "34d12a05664d32b4447e8c52c63162a0_639320840988000176",
     "cover": "/emby-cover/40781.jpg"
   },
   {
@@ -584,7 +614,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795788148000,
-    "imageTag": "27a6782e356a5b39a8d6360c034f5363_639316663931396445",
+    "imageTag": "27a6782e356a5b39a8d6360c034f5363_639320841057533118",
     "cover": "/emby-cover/40781.jpg"
   },
   {
