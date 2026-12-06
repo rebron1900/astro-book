@@ -9803,10 +9803,6 @@
             "text": "발레리나"
           },
           {
-            "lang": "fr",
-            "text": "Ballerina"
-          },
-          {
             "lang": "es",
             "text": "Ballerina, del universo de John Wick"
           },
@@ -9823,58 +9819,6 @@
             "text": "捍衛任務：復仇芭蕾"
           },
           {
-            "lang": "zh-cn",
-            "text": "疾速追杀外传：芭蕾杀姬"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "芭蕾猎杀"
-          },
-          {
-            "lang": "en",
-            "text": "Ballerina"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "捍卫任务：复仇芭蕾(台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "芭蕾女杀手"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "芭蕾舞女"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "杀神John Wick外传：芭蕾杀姬(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "芭蕾杀机"
-          },
-          {
-            "lang": "ja",
-            "text": "From the World of John Wick: Ballerina"
-          },
-          {
-            "lang": "pt",
-            "text": "From the World of John Wick: Ballerina"
-          },
-          {
-            "lang": "de",
-            "text": "From the World of John Wick: Ballerina"
-          },
-          {
-            "lang": "es",
-            "text": "Ballerina"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "殺神John Wick外傳：芭蕾殺姬"
-          },
-          {
             "lang": "it",
             "text": "Ballerina"
           },
@@ -9883,12 +9827,8 @@
             "text": "From the World of John Wick: Ballerina"
           },
           {
-            "lang": "fr",
-            "text": "John Wick : Ballerina"
-          },
-          {
             "lang": "ja",
-            "text": "John Wick Presents: Ballerina"
+            "text": "バレリーナ：The World of John Wick"
           },
           {
             "lang": "pt",
@@ -9901,42 +9841,10 @@
           {
             "lang": "fr",
             "text": "John Wick Presents: Ballerina"
-          },
-          {
-            "lang": "es",
-            "text": "John Wick Presents: Ballerina"
-          },
-          {
-            "lang": "en",
-            "text": "John Wick Presents: Ballerina"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "John Wick Presents: Ballerina"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "芭蕾杀手"
-          },
-          {
-            "lang": "zh",
-            "text": "捍衛任務：復仇芭蕾"
           },
           {
             "lang": "zh-sg",
             "text": "捍卫任务：复仇芭蕾"
-          },
-          {
-            "lang": "de",
-            "text": "Ballerina"
-          },
-          {
-            "lang": "pt",
-            "text": "Ballerina"
-          },
-          {
-            "lang": "ja",
-            "text": "バレリーナ"
           }
         ],
         "type": "Movie",
@@ -12608,6 +12516,42 @@
           {
             "lang": "en",
             "text": "Ne Zha 2"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "哪吒之魔童闹海"
+          },
+          {
+            "lang": "fr",
+            "text": "Ne Zha 2"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Ne Zha 2: O Renascer da Alma"
+          },
+          {
+            "lang": "x",
+            "text": "Nezha: Zhi Mo Tong Nao Hai"
+          },
+          {
+            "lang": "x",
+            "text": "Ne Zha: The Devil Boy in the Sea"
+          },
+          {
+            "lang": "pl",
+            "text": "Ne Zha 2: W krainie potworów"
+          },
+          {
+            "lang": "pt",
+            "text": "Ne Zha 2: O Renascer da Alma"
+          },
+          {
+            "lang": "vi",
+            "text": "Nézhā zhī Mótóng nào hǎi"
+          },
+          {
+            "lang": "x",
+            "text": "Nezha Zhi Mo Tong Nao Hai"
           }
         ],
         "type": "Movie",
@@ -17554,6 +17498,18 @@
           {
             "lang": "ja",
             "text": "ア・クワイエット・プレイス"
+          },
+          {
+            "lang": "fr",
+            "text": "A Quiet Place"
+          },
+          {
+            "lang": "it",
+            "text": "A Quiet Place - Un posto tranquillo"
+          },
+          {
+            "lang": "da",
+            "text": "A Quiet Place"
           }
         ],
         "type": "Movie",
@@ -51072,7 +51028,7 @@
         "id": "https://neodb.social/movie/1QgmUXvlmFRCUuSV6GnJZg",
         "title": "Pulp Fiction",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/13b02a5173-c0fe-4f14-8178-f32a13ff7ff7.jpg",
+        "cover_image_url": "https://neodb.social/m/item/movie/2026/12/05/9c90b4cf-b0a9-4fce-9bb0-9431d4ae81f7.jpeg",
         "url": "/movie/1QgmUXvlmFRCUuSV6GnJZg",
         "uuid": "1QgmUXvlmFRCUuSV6GnJZg",
         "localized_title": [
