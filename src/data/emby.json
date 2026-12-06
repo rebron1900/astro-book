@@ -1,5 +1,54 @@
 [
   {
+    "id": "41723",
+    "type": "episode",
+    "title": "多喜一家人",
+    "episodeCode": "S01E07",
+    "episodeTitle": "工地被监理陷害？大嫂出手阻止灾祸",
+    "overview": "赛多喜隐瞒病情，向女婿金景然打听“朋友”患癌的治疗办法。赛秀明带工程队帮马来娇家修围墙，与阻拦者发生冲突，赛秀亮在混乱中受轻伤。闻佳音给郭海峰未婚妻手缝婚纱，对方投桃报李，提醒她工地被掺了海沙。闻佳音迅速赶到工地，恩威并施逼会计杨庆有连夜运走海沙，替工程队避开大祸。事后赛多喜虽消除疑心，却仍不放心将账本交给闻佳音。",
+    "minutes": 47,
+    "rating": null,
+    "seriesRating": 8.5,
+    "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1796535953000,
+    "imageTag": "814e0e9e1d9f9f4c27e7adfd0cdc0bf1_639321533767517819",
+    "cover": "/emby-cover/41692.jpg"
+  },
+  {
+    "id": "41717",
+    "type": "episode",
+    "title": "多喜一家人",
+    "episodeCode": "S01E06",
+    "episodeTitle": "老头刚分到千万拆迁款就确诊绝症？",
+    "overview": "中秋家宴散场后，赛家兄妹间的矛盾彻底摆上台面。老三赛秀河与老四赛千金互相指责，老三意识到自己被大嫂闻佳音当枪使，老四则埋怨老三挑事让二哥难堪。老大赛秀明看着满地狼藉，对弟妹们坐享其成、让妻子闻佳音独自操劳感到失望。另一边，赛秀亮离开家后去见岳父岳母，二老支持他放手创业，并点出赛多喜发火是因为把儿子的稳定工作看作安身立命的底气。",
+    "minutes": 47,
+    "rating": null,
+    "seriesRating": 8.5,
+    "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1796533459000,
+    "imageTag": "2cdf9d8012475d59fbbaa35c6f14b5e8_639321533538787158",
+    "cover": "/emby-cover/41692.jpg"
+  },
+  {
+    "id": "42070",
+    "type": "episode",
+    "title": "火旺",
+    "episodeCode": "S01E03",
+    "episodeTitle": "第 3 集",
+    "minutes": 1,
+    "rating": null,
+    "seriesRating": null,
+    "seriesOverview": "改编自另类修仙小说《道诡异仙》。诡异的天道，异常的仙佛，是真？是假？ 陷入迷惘的李火旺无法分辨。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1796533441000,
+    "cover": "/emby-cover/42068.jpg"
+  },
+  {
     "id": "42073",
     "type": "episode",
     "title": "火旺",
@@ -107,7 +156,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796352304000,
-    "imageTag": "0cc5a2044604771702e67e1955d1bd34_639320676332913656",
+    "imageTag": "0cc5a2044604771702e67e1955d1bd34_639321534137552672",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -124,7 +173,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796349524000,
-    "imageTag": "8c06fa6661b9122774c8d6cd6c565fcb_639320676296232363",
+    "imageTag": "8c06fa6661b9122774c8d6cd6c565fcb_639321534089220776",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -141,7 +190,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796346908000,
-    "imageTag": "72ddcb71b863a82780df5077326bcfb9_639320676267522420",
+    "imageTag": "72ddcb71b863a82780df5077326bcfb9_639321534057531338",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -158,7 +207,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796344293000,
-    "imageTag": "8ecc3c62aacaf24f6aab2bfee3a1ac1b_639320676210308385",
+    "imageTag": "8ecc3c62aacaf24f6aab2bfee3a1ac1b_639321533992032244",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -175,7 +224,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796341677000,
-    "imageTag": "fb1c4725b5095cfa910449674f2c1fb1_639320675425287941",
+    "imageTag": "fb1c4725b5095cfa910449674f2c1fb1_639321533276567680",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -192,7 +241,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796339157000,
-    "imageTag": "26e0952699605a63a08f11bf428f89ea_639320675363029166",
+    "imageTag": "26e0952699605a63a08f11bf428f89ea_639321533213423036",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -209,7 +258,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796336638000,
-    "imageTag": "0b91c22405ef4193e1a99a3fd006e68d_639320675402829688",
+    "imageTag": "0b91c22405ef4193e1a99a3fd006e68d_639321533239972311",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -226,7 +275,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796334111000,
-    "imageTag": "d528f67a6a3b90a22ca31144034de4b6_639320675622557008",
+    "imageTag": "d528f67a6a3b90a22ca31144034de4b6_639321533476716652",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -243,7 +292,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796331585000,
-    "imageTag": "d7ee66dcf4a427daeae483ac0d41aff9_639320676244517763",
+    "imageTag": "d7ee66dcf4a427daeae483ac0d41aff9_639321534027108391",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -260,7 +309,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796329062000,
-    "imageTag": "27dad6f2d709a4958aec26a5469b4028_639320675537477238",
+    "imageTag": "27dad6f2d709a4958aec26a5469b4028_639321533368732092",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -277,7 +326,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796326704000,
-    "imageTag": "b518d90771e1a05db2d25a6f742ae127_639320675465193893",
+    "imageTag": "b518d90771e1a05db2d25a6f742ae127_639321533310477824",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -294,7 +343,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796324189000,
-    "imageTag": "0cde45851f593ff47d4be4e651f34488_639320675577279893",
+    "imageTag": "0cde45851f593ff47d4be4e651f34488_639321533429144300",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -311,7 +360,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796323656000,
-    "imageTag": "9b7f121869ce03ad308024fdde9b92a8_639320675503511421",
+    "imageTag": "9b7f121869ce03ad308024fdde9b92a8_639321533344018082",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -328,7 +377,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796321143000,
-    "imageTag": "0ed7c411a583a89938a0479c18ee6811_639320675884776119",
+    "imageTag": "0ed7c411a583a89938a0479c18ee6811_639321533682121732",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -345,7 +394,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796318627000,
-    "imageTag": "cafa2eb2d59125a32cb73df85e6b7ab0_639320676175999974",
+    "imageTag": "cafa2eb2d59125a32cb73df85e6b7ab0_639321533959221892",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -362,7 +411,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796316112000,
-    "imageTag": "f5a3c1d9a361f927a11ff167ee8998ad_639320676112503856",
+    "imageTag": "f5a3c1d9a361f927a11ff167ee8998ad_639321533858922080",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -379,7 +428,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796313594000,
-    "imageTag": "41a21ae90ec4e9e7aba55939639c3801_639320675777161788",
+    "imageTag": "41a21ae90ec4e9e7aba55939639c3801_639321533610350494",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -396,41 +445,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796311067000,
-    "imageTag": "e93f84d9efeb3b719f511a4d80e36442_639320676148065503",
-    "cover": "/emby-cover/41692.jpg"
-  },
-  {
-    "id": "41723",
-    "type": "episode",
-    "title": "多喜一家人",
-    "episodeCode": "S01E07",
-    "episodeTitle": "工地被监理陷害？大嫂出手阻止灾祸",
-    "overview": "赛多喜隐瞒病情，向女婿金景然打听“朋友”患癌的治疗办法。赛秀明带工程队帮马来娇家修围墙，与阻拦者发生冲突，赛秀亮在混乱中受轻伤。闻佳音给郭海峰未婚妻手缝婚纱，对方投桃报李，提醒她工地被掺了海沙。闻佳音迅速赶到工地，恩威并施逼会计杨庆有连夜运走海沙，替工程队避开大祸。事后赛多喜虽消除疑心，却仍不放心将账本交给闻佳音。",
-    "minutes": 47,
-    "rating": null,
-    "seriesRating": 8.5,
-    "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
-    "played": true,
-    "playedPercent": 100,
-    "lastPlayedAt": 1796308539000,
-    "imageTag": "814e0e9e1d9f9f4c27e7adfd0cdc0bf1_639320676031620111",
-    "cover": "/emby-cover/41692.jpg"
-  },
-  {
-    "id": "41717",
-    "type": "episode",
-    "title": "多喜一家人",
-    "episodeCode": "S01E06",
-    "episodeTitle": "老头刚分到千万拆迁款就确诊绝症？",
-    "overview": "中秋家宴散场后，赛家兄妹间的矛盾彻底摆上台面。老三赛秀河与老四赛千金互相指责，老三意识到自己被大嫂闻佳音当枪使，老四则埋怨老三挑事让二哥难堪。老大赛秀明看着满地狼藉，对弟妹们坐享其成、让妻子闻佳音独自操劳感到失望。另一边，赛秀亮离开家后去见岳父岳母，二老支持他放手创业，并点出赛多喜发火是因为把儿子的稳定工作看作安身立命的底气。",
-    "minutes": 47,
-    "rating": null,
-    "seriesRating": 8.5,
-    "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
-    "played": true,
-    "playedPercent": 100,
-    "lastPlayedAt": 1796306011000,
-    "imageTag": "2cdf9d8012475d59fbbaa35c6f14b5e8_639320675704114589",
+    "imageTag": "e93f84d9efeb3b719f511a4d80e36442_639321533894872634",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -447,7 +462,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796219667000,
-    "imageTag": "1de093a284d96f23a2f46f976e922604_639320675668738780",
+    "imageTag": "1de093a284d96f23a2f46f976e922604_639321533507987437",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -464,7 +479,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796217176000,
-    "imageTag": "2a15dbccb83ccbadc3c6822582fc418f_639320675826970637",
+    "imageTag": "2a15dbccb83ccbadc3c6822582fc418f_639321533655712608",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -481,7 +496,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796214665000,
-    "imageTag": "a9e25c79dafb092da104326296596597_639320675742583368",
+    "imageTag": "a9e25c79dafb092da104326296596597_639321533581669157",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -498,7 +513,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796134749000,
-    "imageTag": "dd1d81f06d5ef3de3d3e07d2d44680ad_639320676062038007",
+    "imageTag": "dd1d81f06d5ef3de3d3e07d2d44680ad_639321533804892859",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -515,7 +530,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796133510000,
-    "imageTag": "9178e329cc96d5b5b605442e4fd71c8d_639320675979281934",
+    "imageTag": "9178e329cc96d5b5b605442e4fd71c8d_639321533735756339",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1211,7 +1226,7 @@
     "played": false,
     "playedPercent": 61,
     "lastPlayedAt": 1795012232000,
-    "imageTag": "9b4050c1631b8bb054412a6458b6c9c4_639316562503233425",
+    "imageTag": "9b4050c1631b8bb054412a6458b6c9c4_639321264821805001",
     "cover": "/emby-cover/7787.jpg"
   },
   {
@@ -1228,7 +1243,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795011204000,
-    "imageTag": "332f5abaf3ef7c4df043ddaf41f7bfd0_639316562617718896",
+    "imageTag": "332f5abaf3ef7c4df043ddaf41f7bfd0_639321264924814428",
     "cover": "/emby-cover/7787.jpg"
   },
   {
@@ -1245,7 +1260,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795010084000,
-    "imageTag": "8ed438200cbb7dd8d46204083cd752bb_639316563131768663",
+    "imageTag": "8ed438200cbb7dd8d46204083cd752bb_639321260941471327",
     "cover": "/emby-cover/7787.jpg"
   },
   {

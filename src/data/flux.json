@@ -1,16 +1,107 @@
 [
   {
-    "title": "≡ 023｜AI 对于写作真的有危害吗？",
-    "url": "https://mobius.blog/26387.html",
-    "published_at": "2026-12-06T01:30:00Z",
-    "created_at": "2026-12-06T02:03:21.29468Z",
+    "title": "碎片2026年12月6日",
+    "url": "https://acevs.com/5411/",
+    "published_at": "2026-12-06T10:09:56Z",
+    "created_at": "2026-12-06T11:03:26.345585Z",
+    "feed": {
+      "id": 149,
+      "site_url": "https://acevs.com",
+      "title": "ACEVS"
+    },
+    "feed_id": 149,
+    "update_timestamp": 1796551796000
+  },
+  {
+    "title": "内容并置「记性」：遗忘、删除和记忆力",
+    "url": "https://blog.feng.pub/12202610134.html",
+    "published_at": "2026-12-06T09:45:27Z",
+    "created_at": "2026-12-06T10:03:31.039417Z",
+    "feed": {
+      "id": 76,
+      "site_url": "https://feng.pub",
+      "title": "阿锋的小宇宙"
+    },
+    "feed_id": 76,
+    "update_timestamp": 1796550327000
+  },
+  {
+    "title": "TC分享第 310 期",
+    "url": "http://study.tczhong.com/post/sharing/tcsharing_310/",
+    "published_at": "2026-12-06T08:42:38Z",
+    "created_at": "2026-12-06T10:03:22.30206Z",
+    "feed": {
+      "id": 118,
+      "site_url": "http://study.tczhong.com",
+      "title": "Learn More"
+    },
+    "feed_id": 118,
+    "update_timestamp": 1796546558000
+  },
+  {
+    "title": "年末个人理财 checklist",
+    "url": "https://blog.douchi.space/personal-finance-year-end-checklist/",
+    "published_at": "2026-12-06T08:20:00Z",
+    "created_at": "2026-12-06T10:03:20.554054Z",
+    "feed": {
+      "id": 55,
+      "site_url": "https://proxy-json.123404321.xyz",
+      "title": "椒盐豆豉"
+    },
+    "feed_id": 55,
+    "update_timestamp": 1796545200000
+  },
+  {
+    "title": "RSS聚合平台有点变味了",
+    "url": "https://hxy.cc/rsspt.html",
+    "published_at": "2026-12-06T08:10:23Z",
+    "created_at": "2026-12-06T10:03:21.387253Z",
+    "feed": {
+      "id": 105,
+      "site_url": "https://www.hary.cc",
+      "title": "韩情脉脉"
+    },
+    "feed_id": 105,
+    "update_timestamp": 1796544623000
+  },
+  {
+    "title": "是过去的你帮了你",
+    "url": "https://090909.top/2026/12/06/%E6%98%AF%E8%BF%87%E5%8E%BB%E7%9A%84%E4%BD%A0%E5%B8%AE%E4%BA%86%E4%BD%A0/",
+    "published_at": "2026-12-06T07:55:33Z",
+    "created_at": "2026-12-06T09:03:20.83593Z",
+    "feed": {
+      "id": 208,
+      "site_url": "http://090909.top",
+      "title": "Liang's Dyog"
+    },
+    "feed_id": 208,
+    "update_timestamp": 1796543733000
+  },
+  {
+    "title": "又捧又杀",
+    "url": "https://mobius.blog/26417.html",
+    "published_at": "2026-12-06T06:30:00Z",
+    "created_at": "2026-12-06T08:03:21.459243Z",
     "feed": {
       "id": 137,
       "site_url": "https://onojyun.com",
       "title": "莫比乌斯"
     },
     "feed_id": 137,
-    "update_timestamp": 1796520600000
+    "update_timestamp": 1796538600000
+  },
+  {
+    "title": "读《看透本质》",
+    "url": "https://www.iliu.org/posts/essence-book/",
+    "published_at": "2026-12-06T02:00:00Z",
+    "created_at": "2026-12-06T03:03:25.249897Z",
+    "feed": {
+      "id": 214,
+      "site_url": "https://www.iliu.org",
+      "title": "Home on 老刘博客"
+    },
+    "feed_id": 214,
+    "update_timestamp": 1796522400000
   },
   {
     "title": "Shizue+Strata+Qwen4-35B-A3B-Compact本地模型在浏览器里也终于可以硬气一把了",
@@ -24,6 +115,32 @@
     },
     "feed_id": 204,
     "update_timestamp": 1796518193000
+  },
+  {
+    "title": "相信人类的智慧和韧性",
+    "url": "https://tumutanzi.com/archives/17664/",
+    "published_at": "2026-12-05T16:00:00Z",
+    "created_at": "2026-12-06T05:03:19.695231Z",
+    "feed": {
+      "id": 135,
+      "site_url": "https://tumutanzi.com",
+      "title": "土木坛子"
+    },
+    "feed_id": 135,
+    "update_timestamp": 1796486400000
+  },
+  {
+    "title": "周末流水账 1205",
+    "url": "https://blog.solazy.me/20261205/",
+    "published_at": "2026-12-05T15:30:00Z",
+    "created_at": "2026-12-06T06:03:19.98547Z",
+    "feed": {
+      "id": 172,
+      "site_url": "https://blog.solazy.me",
+      "title": "So!azy"
+    },
+    "feed_id": 172,
+    "update_timestamp": 1796484600000
   },
   {
     "title": "说不完的以前",
@@ -52,19 +169,6 @@
     "update_timestamp": 1796482980000
   },
   {
-    "title": "合理裁剪 LXGW 字体",
-    "url": "https://090909.top/2026/12/05/%E5%90%88%E7%90%86%E8%A3%81%E5%89%AA-LXGW-%E5%AD%97%E4%BD%93/",
-    "published_at": "2026-12-05T14:47:25Z",
-    "created_at": "2026-12-05T17:03:21.100189Z",
-    "feed": {
-      "id": 208,
-      "site_url": "http://090909.top",
-      "title": "Liang's Dyog"
-    },
-    "feed_id": 208,
-    "update_timestamp": 1796482045000
-  },
-  {
     "title": "游惠州植物园、西湖、合江楼、水东街等",
     "url": "https://www.jfsay.com/archives/6267.html",
     "published_at": "2026-12-05T12:43:30Z",
@@ -78,6 +182,19 @@
     "update_timestamp": 1796474610000
   },
   {
+    "title": "《KaffaWeb.八柱》规划",
+    "url": "https://kaffa.im/kaffaweb-bazhu.html",
+    "published_at": "2026-12-05T08:57:00Z",
+    "created_at": "2026-12-06T04:03:20.766275Z",
+    "feed": {
+      "id": 127,
+      "site_url": "https://kaffa.im",
+      "title": "Kaffa.im"
+    },
+    "feed_id": 127,
+    "update_timestamp": 1796461020000
+  },
+  {
     "title": "随笔心情",
     "url": "http://www.xulog.cn/index.php?act=pl&id=1255",
     "published_at": "2026-12-05T08:06:04Z",
@@ -89,19 +206,6 @@
     },
     "feed_id": 192,
     "update_timestamp": 1796457964000
-  },
-  {
-    "title": "国际歌",
-    "url": "https://acevs.com/5409/",
-    "published_at": "2026-12-05T08:03:54Z",
-    "created_at": "2026-12-05T09:03:26.457563Z",
-    "feed": {
-      "id": 149,
-      "site_url": "https://acevs.com",
-      "title": "ACEVS"
-    },
-    "feed_id": 149,
-    "update_timestamp": 1796457834000
   },
   {
     "title": "秋染蠡湖健步时",
@@ -141,19 +245,6 @@
     },
     "feed_id": 144,
     "update_timestamp": 1796407403000
-  },
-  {
-    "title": "别为倒霉付两次账",
-    "url": "https://blog.solazy.me/20261204/",
-    "published_at": "2026-12-04T15:30:00Z",
-    "created_at": "2026-12-05T10:03:20.678344Z",
-    "feed": {
-      "id": 172,
-      "site_url": "https://blog.solazy.me",
-      "title": "So!azy"
-    },
-    "feed_id": 172,
-    "update_timestamp": 1796398200000
   },
   {
     "title": "猫片",
@@ -247,19 +338,6 @@
     "update_timestamp": 1796290929000
   },
   {
-    "title": "几款Ai agent的试用体会",
-    "url": "https://www.iliu.org/posts/agent-compare/",
-    "published_at": "2026-12-03T08:40:00Z",
-    "created_at": "2026-12-03T10:03:24.382577Z",
-    "feed": {
-      "id": 214,
-      "site_url": "https://www.iliu.org",
-      "title": "Home on 老刘博客"
-    },
-    "feed_id": 214,
-    "update_timestamp": 1796287200000
-  },
-  {
     "title": "PicView图览 跨平台图片查看工具  — 造轮子系列（2）",
     "url": "https://zhongxiaojie.cn/post/2571/",
     "published_at": "2026-12-03T01:45:20Z",
@@ -271,19 +349,6 @@
     },
     "feed_id": 86,
     "update_timestamp": 1796262320000
-  },
-  {
-    "title": "10条用好AI的简明实战经验技巧",
-    "url": "https://tumutanzi.com/archives/17663/",
-    "published_at": "2026-12-02T16:00:00Z",
-    "created_at": "2026-12-03T01:03:19.862331Z",
-    "feed": {
-      "id": 135,
-      "site_url": "https://tumutanzi.com",
-      "title": "土木坛子"
-    },
-    "feed_id": 135,
-    "update_timestamp": 1796227200000
   },
   {
     "title": "话疗",
@@ -377,19 +442,6 @@
     "update_timestamp": 1796121790000
   },
   {
-    "title": "关我辟事 Vol.59：终点未至",
-    "url": "https://blog.douchi.space/spark-joy-digest-2026-11/",
-    "published_at": "2026-12-01T07:48:00Z",
-    "created_at": "2026-12-01T08:03:19.222003Z",
-    "feed": {
-      "id": 55,
-      "site_url": "https://proxy-json.123404321.xyz",
-      "title": "椒盐豆豉"
-    },
-    "feed_id": 55,
-    "update_timestamp": 1796111280000
-  },
-  {
     "title": "为博客配图，我折腾出了一个橙橙",
     "url": "https://www.weisay.com/blog/chengcheng-illustrations.html",
     "published_at": "2026-12-01T01:18:17Z",
@@ -468,19 +520,6 @@
     "update_timestamp": 1796002890000
   },
   {
-    "title": "TC分享第 309 期",
-    "url": "http://study.tczhong.com/post/sharing/tcsharing_309/",
-    "published_at": "2026-11-29T23:43:44Z",
-    "created_at": "2026-11-30T01:03:21.066031Z",
-    "feed": {
-      "id": 118,
-      "site_url": "http://study.tczhong.com",
-      "title": "Learn More"
-    },
-    "feed_id": 118,
-    "update_timestamp": 1795995824000
-  },
-  {
     "title": "关于破冰、同频与感情",
     "url": "https://innei.in/notes/222",
     "published_at": "2026-11-29T18:13:26Z",
@@ -494,19 +533,6 @@
     "update_timestamp": 1795976006000
   },
   {
-    "title": "电动车换电池，周末小记",
-    "url": "https://hxy.cc/huandianchi.html",
-    "published_at": "2026-11-29T14:10:11Z",
-    "created_at": "2026-11-29T16:03:19.673039Z",
-    "feed": {
-      "id": 105,
-      "site_url": "https://www.hary.cc",
-      "title": "韩情脉脉"
-    },
-    "feed_id": 105,
-    "update_timestamp": 1795961411000
-  },
-  {
     "title": "1.10.0: 新增订阅源发现、用 AI 阅读和宽屏三栏阅读",
     "url": "https://rss.anyant.com/changelog?version=1.10.0",
     "published_at": "2026-11-29T00:00:00Z",
@@ -518,19 +544,6 @@
     },
     "feed_id": 71,
     "update_timestamp": 1795910400000
-  },
-  {
-    "title": "我有一个AI他叫阿枢，这家伙想当我叔还会PUA",
-    "url": "https://blog.feng.pub/11202610124.html",
-    "published_at": "2026-11-28T15:10:28Z",
-    "created_at": "2026-11-28T16:03:18.946274Z",
-    "feed": {
-      "id": 76,
-      "site_url": "https://feng.pub",
-      "title": "阿锋的小宇宙"
-    },
-    "feed_id": 76,
-    "update_timestamp": 1795878628000
   },
   {
     "title": "那就叫“浪里歌德”吧",
@@ -1417,18 +1430,6 @@
     },
     "feed_id": 97,
     "update_timestamp": 1777148700000
-  },
-  {
-    "title": "寻找数据源头",
-    "url": "https://kaffa.im/find-data-source.html",
-    "published_at": "2026-04-15T21:52:00+08:00",
-    "feed": {
-      "id": 127,
-      "site_url": "https://kaffa.im",
-      "title": "Kaffa.im"
-    },
-    "feed_id": 127,
-    "update_timestamp": 1776261120000
   },
   {
     "title": "给你的OpenClaw接入超强的搜索插件",

@@ -13987,16 +13987,16 @@
   },
   {
     "id": "2026-12-06",
-    "updated": "2026-12-06T01:00:17.385+00:00",
+    "updated": "2026-12-06T11:09:03.439+00:00",
     "restingHR": 67,
     "hrv": null,
     "sleepSecs": 15840,
     "sleepScore": 51,
     "sleepQuality": 4,
-    "steps": 396,
+    "steps": 10297,
     "weight": null,
-    "ctl": 14.9,
-    "atl": 22.6,
-    "ctlLoad": 0
+    "ctl": 17.7,
+    "atl": 38.4,
+    "ctlLoad": 119
   }
 ]
