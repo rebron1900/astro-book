@@ -296,7 +296,8 @@ import initZoom from './zoom';
                         list.append(row);
                     });
                 }
-                list.dataset.next = nextList.getAttribute('data-next') || '';
+                const nextNext = nextList.getAttribute('data-next') || '';
+                list.dataset.next = nextNext === nextUrl ? '' : nextNext;
                 setupNewRows();
                 prefetchNext();
                 return true;
@@ -307,16 +308,44 @@ import initZoom from './zoom';
             }
         };
 
+        const sentinel = document.createElement('div');
+        sentinel.className = 'timeline-sentinel';
+        sentinel.setAttribute('aria-hidden', 'true');
+        list.after(sentinel);
+
+        const loadMoreButton = list.dataset.loadMore === 'true' ? document.createElement('button') : null;
         const loadStatus = document.querySelector('[data-timeline-load-status]');
         const refreshLoadStatus = () => {
             if (!loadStatus) return;
             loadStatus.textContent = list.dataset.next ? '继续往早年翻…' : '已经翻到最底一层了';
         };
+
+        const PRELOAD_MARGIN_PX = 1200;
+        let fillCheckRaf = 0;
+        const isSentinelNearViewport = () => {
+            if (!list.isConnected || !list.dataset.next || !sentinel.isConnected) return false;
+            const rect = sentinel.getBoundingClientRect();
+            // 隐藏容器下 rect 全 0，不触发加载
+            if (rect.top === 0 && rect.bottom === 0 && rect.width === 0 && rect.height === 0) return false;
+            return rect.top <= window.innerHeight + PRELOAD_MARGIN_PX;
+        };
+        const scheduleFillCheck = () => {
+            if (fillCheckRaf || loading || !list.dataset.next) return;
+            fillCheckRaf = requestAnimationFrame(() => {
+                fillCheckRaf = 0;
+                if (isSentinelNearViewport()) void requestNext();
+            });
+        };
+
         const requestNext = async () => {
-            if (loading) return false;
+            if (loading || !list.dataset.next) return false;
             if (loadStatus) loadStatus.textContent = '正在翻下一页…';
             const loaded = await loadNext();
             refreshLoadStatus();
+            if (loadMoreButton) loadMoreButton.hidden = !list.dataset.next;
+            // 大屏上加载完一页后哨兵可能仍在视口/预加载区内，IO 不会二次回调且页面可能无滚动条，
+            // 下一帧重测位置并在仍未填满时继续补载。
+            if (loaded && list.dataset.next) scheduleFillCheck();
             return loaded;
         };
 
@@ -337,21 +366,17 @@ import initZoom from './zoom';
             });
         };
         window.addEventListener('scroll', onWindowScroll, { passive: true });
+        window.addEventListener('resize', scheduleFillCheck, { passive: true });
 
         const hidePagination = () => document.querySelector('.book-pagination')?.setAttribute('hidden', '');
         hidePagination();
         window.addEventListener('load', hidePagination);
 
-        const sentinel = document.createElement('div');
-        sentinel.className = 'timeline-sentinel';
-        sentinel.setAttribute('aria-hidden', 'true');
-        list.after(sentinel);
-
-        const loadMoreButton = list.dataset.loadMore === 'true' ? document.createElement('button') : null;
         if (loadMoreButton) {
             loadMoreButton.type = 'button';
             loadMoreButton.className = 'timeline-load-more';
             loadMoreButton.textContent = '加载更多';
+            loadMoreButton.hidden = !list.dataset.next;
             loadMoreButton.addEventListener('click', async () => {
                 loadMoreButton.disabled = true;
                 loadMoreButton.textContent = '加载中…';
@@ -367,15 +392,32 @@ import initZoom from './zoom';
         if ('IntersectionObserver' in window) {
             loadObserver = new IntersectionObserver((entries) => {
                 if (entries.some((entry) => entry.isIntersecting)) void requestNext();
-            }, { rootMargin: '1200px 0px' });
+            }, { rootMargin: `${PRELOAD_MARGIN_PX}px 0px` });
             loadObserver.observe(sentinel);
         }
 
+        let resizeObserver = null;
+        if ('ResizeObserver' in window) {
+            resizeObserver = new ResizeObserver(() => {
+                scheduleFillCheck();
+            });
+            resizeObserver.observe(list);
+        }
+
+        // 首屏挂载后检查一次，确保大屏无滚动条时也能自动补满视口
+        scheduleFillCheck();
+
         // 导航前清掉上一页残留的 window 监听 / observer，避免 detached 列表继续请求
         activeCleanup = () => {
+            if (fillCheckRaf) {
+                cancelAnimationFrame(fillCheckRaf);
+                fillCheckRaf = 0;
+            }
             window.removeEventListener('scroll', onWindowScroll);
+            window.removeEventListener('resize', scheduleFillCheck);
             window.removeEventListener('load', hidePagination);
             loadObserver?.disconnect();
+            resizeObserver?.disconnect();
             activeCleanup = null;
         };
         };
