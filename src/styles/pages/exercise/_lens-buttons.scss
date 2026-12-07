@@ -1,0 +1,55 @@
+/* ==========================================================================
+   地图上的玻璃小按钮：按住时整枚「上浮」成透镜
+   --------------------------------------------------------------------------
+   与底部导航同一套手感（src/lib/client/lens.ts 负责在按下时补上 --bk-bend）：
+   按下去的那一刻玻璃面膨胀一点、边缘高光收紧、落影变深，松手落回。
+   共性写在这里，各按钮原来的尺寸 / 颜色规则留在自己的文件里。
+   ========================================================================== */
+$lens-buttons: '.ex-fp-hud-btn', '.ex-fp-filter-btn', '.ex-map-reset', '.ex-map-play', '.ex-map-replay-control';
+
+/* 按住的膨胀用同一段弹性曲线，落回时轻轻过冲 */
+@each $button in $lens-buttons {
+    #{$button} {
+        transform-origin: center;
+        transition:
+            color 160ms ease,
+            border-color 160ms ease,
+            background 160ms ease,
+            transform var(--motion-glide) var(--ease-spring),
+            box-shadow var(--motion-base) var(--ease-out);
+    }
+
+    #{$button}.is-lens-pressed {
+        transform: scale(1.08, 1.18);
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.7),
+            0 6px 16px rgb(20 30 60 / 0.24);
+    }
+
+    /* 鼠标悬停先轻轻抬一点，按下再明显上浮 */
+    #{$button}:hover:not(.is-lens-pressed) {
+        transform: scale(1.035);
+    }
+
+    /* 关掉动效时不上浮（也不挪位置），只保留颜色反馈 */
+    @media (prefers-reduced-motion: reduce) {
+        #{$button} {
+            transition:
+                color 160ms ease,
+                border-color 160ms ease,
+                background 160ms ease;
+        }
+
+        #{$button}.is-lens-pressed {
+            transform: none;
+        }
+    }
+}
+
+/* 轨迹地图上的那几枚按钮：玻璃面改由透镜滤镜接管（没有 --bk-bend 时退回原来的模糊） */
+.ex-map-reset,
+.ex-map-play,
+.ex-map-replay-control {
+    backdrop-filter: var(--bk-bend, var(--ex-map-blur));
+    -webkit-backdrop-filter: var(--bk-bend, var(--ex-map-blur));
+}

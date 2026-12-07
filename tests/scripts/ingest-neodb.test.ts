@@ -5,6 +5,7 @@ import path from 'node:path';
 
 import { runIngestSource } from '../../scripts/lib/ingest/executor.mjs';
 import { validateDataset } from '../../scripts/lib/ingest/validate.mjs';
+import { needsBriefEnrichment, pickBriefText } from '../../scripts/lib/sources/neodb.mjs';
 
 /**
  * neodb 源迁移验收。
@@ -143,5 +144,39 @@ describe('neodb：跨源跳转剥掉 Authorization', () => {
         expect(seenHeaders[0].authorization).toMatch(/^Bearer /);
         expect(seenHeaders[1].authorization).toBeUndefined();
         expect(result.outputs[0].count).toBe(expected.data.length);
+    });
+});
+
+describe('neodb：简介优先中文', () => {
+    it('条目自带的中文本地化简介优先于英文 brief', () => {
+        const localized = [
+            { lang: 'en', text: 'Scientists have discovered how to hop human consciousness into robotic animals.' },
+            { lang: 'zh-cn', text: '梅宝利用意识上传技术，把自己的思维注入一只机械河狸体内，闯进了动物王国。' }
+        ];
+        const picked = pickBriefText('Scientists have discovered how to hop human consciousness.', 'A long English description that should not be used here.', localized);
+        expect(picked).toBe('梅宝利用意识上传技术，把自己的思维注入一只机械河狸体内，闯进了动物王国。');
+    });
+
+    it('没有本地化简介时，中文 brief / description 优先于英文原文', () => {
+        expect(pickBriefText('一部讲河狸的中文简介，够长够用的一段话，读起来也还算通顺。', 'An English description.', undefined)).toContain('河狸');
+        expect(pickBriefText('English brief.', '中文的详细简介，讲清楚了这是一部什么样的片子，也交代了主要人物。', [])).toContain('中文的详细简介');
+    });
+
+    it('完全拿不到中文时沿用英文（比卡片只剩标题强）', () => {
+        expect(pickBriefText('A film about a girl and a beaver.', undefined, [])).toBe('A film about a girl and a beaver.');
+    });
+
+    it('只有占位台词的中文简介不算数', () => {
+        const picked = pickBriefText('A film directed by Daniel Chong', undefined, [{ lang: 'zh-cn', text: '2026年动画电影' }]);
+        expect(picked).toBeUndefined();
+    });
+
+    it('需要补简介的判定：没查过才查，查过的不再重复请求', () => {
+        expect(needsBriefEnrichment({ comment_text: null, item: { uuid: 'u1' } })).toBe(true);
+        expect(needsBriefEnrichment({ comment_text: null, item: { uuid: 'u1', brief: 'English brief.' } })).toBe(true);
+        expect(needsBriefEnrichment({ comment_text: null, item: { uuid: 'u1', brief: '中文简介', brief_zh: true } })).toBe(false);
+        expect(needsBriefEnrichment({ comment_text: null, item: { uuid: 'u1', brief: 'English brief.', brief_zh: false } })).toBe(false);
+        // 有短评的不用补
+        expect(needsBriefEnrichment({ comment_text: '自己写的短评', item: { uuid: 'u1' } })).toBe(false);
     });
 });

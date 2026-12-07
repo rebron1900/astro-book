@@ -22,7 +22,7 @@ export const meta = {
 
 // NeoDB 条目消费字段（douban 页）
 // brief：没有短评的标记用它当卡片的回退文案（作品简介），同步时按需从条目接口补齐
-const NEODB_ITEM_FIELDS = ['id', 'title', 'category', 'cover_image_url', 'url', 'uuid', 'localized_title', 'type', 'brief'];
+const NEODB_ITEM_FIELDS = ['id', 'title', 'category', 'cover_image_url', 'url', 'uuid', 'localized_title', 'type', 'brief', 'brief_zh'];
 const NEODB_MARK_FIELDS = ['post_id', 'shelf', 'type', 'title', 'comment_text', 'rating_grade', 'item', 'created_time', 'visibility'];
 
 function pick(obj, fields) {
@@ -95,49 +95,87 @@ export function normalizeBrief(text) {
  */
 const STUB_BRIEF = /^(?:a\s+)?(?:film|movie|tv\s*(?:series|show)|book|novel|album|podcast|game)\b[^。.!?]{0,40}?\b(?:directed|written|created|produced|by)\b/i;
 
-/** 从 brief / description 里挑一段能用的简介；都是占位台词就返回 undefined */
-export function pickBriefText(brief, description) {
-    const candidates = [normalizeBrief(brief), normalizeBrief(description)];
-    const usable = (text) => Boolean(text) && !(text.length < 90 && STUB_BRIEF.test(text));
-    const [shortBrief, desc] = candidates;
-    const briefOk = usable(shortBrief);
-    const descOk = usable(desc);
-    // brief 只是一句话、description 更长时用 description
-    if (briefOk && !(descOk && shortBrief.length < 80 && desc.length > shortBrief.length + 40)) return shortBrief;
-    if (descOk) return desc;
+/** 中文的占位简介：「2026年动画电影」「由某某执导的电影」这种一句话标签 */
+const STUB_BRIEF_ZH = /^(?:(?:\d{4}\s*年|由[^，。\s]{1,12}(?:执导|导演|编剧|主演|创作|制作))?[^，。\s]{0,8}?)(?:电影|影片|电视剧|剧集|动漫|动画片|动画|短片|图书|书|小说|专辑|游戏)[。.]?$/;
+const isShortStubBrief = (text) => text.length < 26 && STUB_BRIEF_ZH.test(text.trim());
+
+const usableBrief = (text) => Boolean(text) && !(text.length < 90 && (STUB_BRIEF.test(text) || isShortStubBrief(text)));
+const isChineseText = (text) => typeof text === 'string' && /[\u4e00-\u9fff]/.test(text);
+
+/**
+ * NeoDB 的 brief / description 常是英文原文（上游按界面语言给默认值），
+ * 中文简介单独放在 localized_description 里，按语言分条。这里按中文优先级取第一条能用的。
+ */
+export function pickChineseLocalizedDescription(localized) {
+    if (!Array.isArray(localized)) return undefined;
+    for (const lang of CHINESE_TITLE_LANGS) {
+        for (const entry of localized) {
+            if (entry?.lang !== lang) continue;
+            const text = normalizeBrief(entry.text);
+            if (text && isChineseText(text)) return text;
+        }
+    }
     return undefined;
+}
+
+/** brief 只是一句话、description 更长时用 description */
+function pickLongerUsable(first, second) {
+    const firstOk = usableBrief(first);
+    const secondOk = usableBrief(second);
+    if (firstOk && !(secondOk && first.length < 80 && second.length > first.length + 40)) return first;
+    if (secondOk) return second;
+    return undefined;
+}
+
+/** 从本地化简介 / brief / description 里挑一段能用的简介，中文优先；都是占位台词就返回 undefined */
+export function pickBriefText(brief, description, localizedDescription) {
+    const localized = pickChineseLocalizedDescription(localizedDescription);
+    if (usableBrief(localized)) return localized;
+
+    const shortBrief = normalizeBrief(brief);
+    const desc = normalizeBrief(description);
+    // brief / description 本身就是中文的，优先于英文原文
+    const chinese = [shortBrief, desc].filter((text) => text && isChineseText(text));
+    const pickedChinese = pickLongerUsable(chinese[0], chinese[1]);
+    if (pickedChinese) return pickedChinese;
+
+    // 没有中文简介时沿用原文：英文也比卡片只剩标题强
+    return pickLongerUsable(shortBrief, desc);
 }
 
 /** 判断一个已存的简介是不是占位台词（回填脚本用它清理旧数据） */
 export function isStubBrief(text) {
     const flat = normalizeBrief(text);
-    return Boolean(flat) && flat.length < 90 && STUB_BRIEF.test(flat);
+    return Boolean(flat) && flat.length < 90 && (STUB_BRIEF.test(flat) || isShortStubBrief(flat));
 }
 
 /**
  * 没有短评的标记，补一段作品简介当卡片回退文案。
  *
- * 走 NeoDB 公开的条目接口（不需要 token），已经有 brief 的不再请求——
+ * 走 NeoDB 公开的条目接口（不需要 token），核对过简介语言的不再请求——
  * 增量同步时只有新标记会发请求。失败只记数不抛出：简介是锦上添花，
  * 不该让整个书影音同步因此失败。
  */
 export async function enrichBriefs(marks, { apiBase, fetchJson, log }, { gapMs = 120, attempts = 2 } = {}) {
-    const targets = marks.filter((mark) => !String(mark?.comment_text ?? '').trim() && mark?.item?.uuid && !mark.item.brief);
+    const targets = marks.filter(needsBriefEnrichment);
     if (targets.length === 0) return 0;
 
     const fetchDetail = async (category, uuid) =>
         fetchJson(`${apiBase}/${encodeURIComponent(category)}/${encodeURIComponent(uuid)}`, { headers: { Accept: 'application/json', 'User-Agent': 'astro-book-sync' } }, 20000);
 
     let filled = 0;
+    let chinese = 0;
     let failed = 0;
     for (const mark of targets) {
         const { category, uuid } = mark.item;
         let brief;
         let parentUuid;
+        let checked = false;
         for (let attempt = 1; attempt <= attempts && !brief; attempt += 1) {
             try {
                 const detail = await fetchDetail(category, uuid);
-                brief = pickBriefText(detail?.brief, detail?.description);
+                checked = true;
+                brief = pickBriefText(detail?.brief, detail?.description, detail?.localized_description);
                 parentUuid = typeof detail?.parent_uuid === 'string' ? detail.parent_uuid : undefined;
             } catch {
                 // 都重试一次：上游偶发超时/限流，单条失败不影响整体
@@ -148,21 +186,40 @@ export async function enrichBriefs(marks, { apiBase, fetchJson, log }, { gapMs =
         if (!brief && parentUuid) {
             try {
                 const parent = await fetchDetail(category, parentUuid);
-                brief = pickBriefText(parent?.brief, parent?.description);
+                checked = true;
+                brief = pickBriefText(parent?.brief, parent?.description, parent?.localized_description);
             } catch {
                 // 父级取不到就当没有简介
             }
         }
         if (brief) {
             mark.item.brief = brief;
+            mark.item.brief_zh = isChineseText(brief);
+            if (mark.item.brief_zh) chinese += 1;
             filled += 1;
         } else {
+            // 确实查过、但没有可用简介：记下来，下次同步不再重复请求
+            if (checked) mark.item.brief_zh = false;
             failed += 1;
         }
         if (gapMs > 0) await new Promise((resolve) => setTimeout(resolve, gapMs));
     }
-    log?.(`[neodb] 简介补齐：需要 ${targets.length} 条，补上 ${filled} 条${failed ? `，失败 ${failed} 条` : ''}`);
+    log?.(
+        `[neodb] 简介补齐：需要 ${targets.length} 条，补上 ${filled} 条（中文 ${chinese} 条）${failed ? `，失败 ${failed} 条` : ''}`
+    );
     return filled;
+}
+
+/**
+ * 这条标记还要不要去条目接口补简介？
+ * 没有简介的要补；旧数据里只有外文简介（没记 brief_zh）的要再核一次中文，
+ * 已经核对过的（brief_zh 有值）不再重复请求。
+ */
+export function needsBriefEnrichment(mark) {
+    if (String(mark?.comment_text ?? '').trim()) return false;
+    const item = mark?.item;
+    if (!item?.uuid) return false;
+    return item.brief_zh !== true && item.brief_zh !== false;
 }
 
 export async function collect(ctx) {

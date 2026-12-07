@@ -125,8 +125,8 @@
     line-height: 1;
     cursor: pointer;
     box-shadow: var(--ex-fp-shadow);
-    backdrop-filter: var(--ex-fp-blur);
-    -webkit-backdrop-filter: var(--ex-fp-blur);
+    backdrop-filter: var(--bk-bend, var(--ex-fp-blur));
+    -webkit-backdrop-filter: var(--bk-bend, var(--ex-fp-blur));
     transition:
         color 160ms ease,
         border-color 160ms ease;
@@ -815,8 +815,8 @@
     cursor: pointer;
     pointer-events: auto;
     box-shadow: var(--ex-fp-shadow);
-    backdrop-filter: var(--ex-fp-blur);
-    -webkit-backdrop-filter: var(--ex-fp-blur);
+    backdrop-filter: var(--bk-bend, var(--ex-fp-blur));
+    -webkit-backdrop-filter: var(--bk-bend, var(--ex-fp-blur));
     transition:
         color 160ms ease,
         border-color 160ms ease;

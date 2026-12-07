@@ -41,19 +41,45 @@
 
 /* 激活态滑块：容器左右各 0.18rem 内边距 + 中间 0.15rem 缝，正好顶满一个按钮 */
 .act-thumb {
+    --act-shift: 0px;
+    --act-sx: 1;
+    --act-sy: 1;
     position: absolute;
     inset-block: 0.18rem;
     inset-inline-start: 0.18rem;
     z-index: 0;
     inline-size: calc((100% - 0.51rem) / 2);
     border-radius: 999px;
-    background: var(--body-font-color);
-    transform: translateX(0);
-    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    background: color-mix(in srgb, var(--body-font-color) 76%, transparent);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.24),
+        inset 0 -1px 1px rgb(0 0 0 / 0.06),
+        0 2px 10px rgb(0 0 0 / 0.18);
+    -webkit-backdrop-filter: blur(6px) saturate(1.5);
+    backdrop-filter: blur(6px) saturate(1.5);
+    transform: translateX(var(--act-shift)) scale(var(--act-sx), var(--act-sy));
+    transform-origin: center;
+    transition:
+        transform 360ms var(--ease-spring),
+        background var(--motion-base) var(--ease-out),
+        box-shadow var(--motion-base) var(--ease-out);
+    will-change: transform;
 }
 
 .activity-page[data-activity-mode='footprint'] .act-thumb {
-    transform: translateX(calc(100% + 0.15rem));
+    --act-shift: calc(100% + 0.15rem);
+}
+
+/* 按住时滑块上浮一点，玻璃面接管背后的地图 */
+.act-switch.is-lens-pressed .act-thumb {
+    --act-sx: 1.07;
+    --act-sy: 1.16;
+    background: color-mix(in srgb, var(--body-font-color) 68%, transparent);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.3),
+        0 6px 14px rgb(0 0 0 / 0.22);
+    -webkit-backdrop-filter: var(--bk-bend, blur(3px) saturate(1.5));
+    backdrop-filter: var(--bk-bend, blur(3px) saturate(1.5));
 }
 
 .act-switch-btn {
@@ -489,20 +515,42 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-side--footprint {
 }
 
 /* 和顶部「运动 / 足迹」同一套滑块：选中底不再是文字自己的背景，而是滑动的胶囊 */
-.act-tabs-head::before {
-    content: '';
+.act-tabs-thumb {
+    --act-shift: 0px;
+    --act-sx: 1;
+    --act-sy: 1;
     position: absolute;
     inset-block: 0.15rem;
     inset-inline-start: 0.15rem;
     z-index: 0;
     inline-size: calc((100% - 0.42rem) / 2);
     border-radius: 999px;
-    background: var(--body-font-color);
-    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    background: color-mix(in srgb, var(--body-font-color) 76%, transparent);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.24),
+        inset 0 -1px 1px rgb(0 0 0 / 0.06),
+        0 2px 10px rgb(0 0 0 / 0.16);
+    -webkit-backdrop-filter: blur(6px) saturate(1.5);
+    backdrop-filter: blur(6px) saturate(1.5);
+    transform: translateX(var(--act-shift)) scale(var(--act-sx), var(--act-sy));
+    transform-origin: center;
+    transition:
+        transform 360ms var(--ease-spring),
+        background var(--motion-base) var(--ease-out),
+        box-shadow var(--motion-base) var(--ease-out);
+    will-change: transform;
 }
 
-#act-dist-province:checked ~ .act-tabs-head::before {
-    transform: translateX(calc(100% + 0.12rem));
+#act-dist-province:checked ~ .act-tabs-head .act-tabs-thumb {
+    --act-shift: calc(100% + 0.12rem);
+}
+
+.act-tabs-head.is-lens-pressed .act-tabs-thumb {
+    --act-sx: 1.06;
+    --act-sy: 1.14;
+    background: color-mix(in srgb, var(--body-font-color) 68%, transparent);
+    -webkit-backdrop-filter: var(--bk-bend, blur(3px) saturate(1.5));
+    backdrop-filter: var(--bk-bend, blur(3px) saturate(1.5));
 }
 
 .act-tabs-tab {
@@ -621,7 +669,7 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-side--footprint {
     .act-switch-btn,
     .act-thumb,
     .act-tabs-tab,
-    .act-tabs-head::before,
+    .act-tabs-thumb,
     .act-mode--footprint .ex-fp-map-wrap {
         transition: none;
     }

@@ -15,6 +15,7 @@
 import { resolveTabIndex } from '../tabbar';
 import { onPageLoad } from './mount';
 import { bindAnimIcons, playAnimIcon } from './anim-icons';
+import { bindLenses } from './lens';
 import { currentConnection, pickPrefetchTargets, prefetchDocument, shouldPrefetch } from './tabbar-prefetch';
 
 const GLIDE_DURATION = 300;
@@ -370,9 +371,11 @@ export function bindTabBar(): void {
         bindAnimIcons();
         const cancelPrefetch = scheduleTabPrefetch();
         const cleanupSheet = bindMoreSheet();
+        const stopLens = bindLenses();
         return () => {
             cancelPrefetch();
             cleanupSheet();
+            stopLens();
         };
     });
 }

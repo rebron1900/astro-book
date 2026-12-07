@@ -58,6 +58,7 @@ const activeIndex = [...tabs.map((item) => item.active), moreActive].findIndex(B
                 <a
                     class:list={['bk-tab', { 'is-active': item.active }]}
                     href={item.url}
+                    draggable="false"
                     data-nav={item.url}
                     aria-current={item.active ? 'page' : undefined}
                 >

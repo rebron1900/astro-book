@@ -462,6 +462,61 @@ describe('真实 imagemeta 模块（stub fetch，只补缺失项）', () => {
         await expect(runIngestSource('imagemeta', { projectRoot: root, log: quiet })).rejects.toMatchObject({ code: 'upstream' });
         expect(existsSync(path.join(root, 'src/data/image-meta.json'))).toBe(false);
     });
+
+    it('Memos 图片用 Range 取头字节解析尺寸：只收 image 资源、统一写成对象存储 key', async () => {
+        const root = makeProject();
+        writeFileSync(path.join(root, 'src/data/ghost.json'), JSON.stringify({ posts: [], pages: [] }));
+        writeFileSync(
+            path.join(root, 'src/data/memos.json'),
+            JSON.stringify([
+                {
+                    id: 'm1',
+                    resourceList: [
+                        { type: 'image', externalLink: 'https://social.1900.live/fileserver/s1/attachment/original/p.jpeg' },
+                        { type: 'video', externalLink: 'https://social.1900.live/fileserver/s1/attachment/original/v.mp4' }
+                    ]
+                },
+                { id: 'm2', resourceList: [{ type: 'image', externalLink: 'https://other.test/x.png' }] }
+            ])
+        );
+        const png = Buffer.alloc(33);
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(png, 0);
+        png.writeUInt32BE(13, 8);
+        png.write('IHDR', 12, 'latin1');
+        png.writeUInt32BE(1080, 16);
+        png.writeUInt32BE(1920, 20);
+        const calls: Array<{ url: string; range?: string }> = [];
+        const fetchImpl = async (url: string, options: { headers?: unknown } = {}) => {
+            const pairs = Array.isArray(options.headers) ? (options.headers as Array<[string, string]>) : [];
+            const range = pairs.find(([name]) => name.toLowerCase() === 'range')?.[1];
+            calls.push({ url: String(url), range });
+            if (String(url).includes('p.jpeg')) return new Response(png, { status: 206 });
+            return new Response('nope', { status: 404 });
+        };
+        await runIngestSource('imagemeta', { projectRoot: root, log: quiet, fetchImpl });
+        const data = readJson(root, 'src/data/image-meta.json');
+        expect(data['size_https://s3.996288.xyz/s1/attachment/original/p.jpeg']).toEqual({ width: 1080, height: 1920 });
+        expect(calls).toHaveLength(1);
+        expect(calls[0].url).toBe('https://s3.996288.xyz/s1/attachment/original/p.jpeg');
+        expect(calls[0].range).toBe(`bytes=0-${64 * 1024 - 1}`);
+        // 视频和非 Memos 域名的图片不探
+        expect(Object.keys(data).filter((key) => key.includes('v.mp4') || key.includes('other.test'))).toEqual([]);
+    });
+
+    it('Memos 图片探测失败记 error_*（带保质期），不写假尺寸', async () => {
+        const root = makeProject();
+        writeFileSync(path.join(root, 'src/data/ghost.json'), JSON.stringify({ posts: [], pages: [] }));
+        writeFileSync(
+            path.join(root, 'src/data/memos.json'),
+            JSON.stringify([{ id: 'm1', resourceList: [{ type: 'image', externalLink: 'https://social.1900.live/fileserver/s1/attachment/original/gone.png' }] }])
+        );
+        const fetchImpl = async () => new Response('missing', { status: 404 });
+        const result = await runIngestSource('imagemeta', { projectRoot: root, log: quiet, fetchImpl });
+        expect(result.changed).toBe(1);
+        const data = readJson(root, 'src/data/image-meta.json');
+        expect(data['size_https://s3.996288.xyz/s1/attachment/original/gone.png']).toBeUndefined();
+        expect(data['error_https://s3.996288.xyz/s1/attachment/original/gone.png']).toMatchObject({ error: expect.stringContaining('404') });
+    });
 });
 
 describe('新增来源演示：只加模块 + registry 一行 + 契约，不改 executor', () => {

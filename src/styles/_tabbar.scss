@@ -52,6 +52,9 @@ html {
         -webkit-backdrop-filter: blur(16px) saturate(1.8);
         backdrop-filter: blur(16px) saturate(1.8);
         -webkit-tap-highlight-color: transparent;
+        /* 横向拖动交给透镜，纵向仍然滚页面（否则手机上按住一拖就被浏览器当成滚动取消） */
+        touch-action: pan-y;
+        user-select: none;
         transition:
             transform var(--motion-base) var(--ease-sheet),
             opacity var(--motion-fast) ease;
@@ -64,22 +67,42 @@ html {
         pointer-events: none;
     }
 
-    /* ---------- 液态玻璃滑块：整格包住当前项 ---------- */
+    /* ---------- 液态玻璃透镜：整格包住当前项，按住上浮、可拖动 ---------- */
     .bk-glide {
         position: absolute;
         inset-block: 0.2rem;
         inset-inline-start: 0.2rem;
         z-index: 0;
         inline-size: calc((100% - 0.4rem) / var(--bk-count, 5));
-        transform: translate3d(calc(var(--bk-index, 0) * 100%), 0, 0);
+        /* 位移 + 膨胀：换页时位移由 View Transition 接管，按住时由 --bk-sx/--bk-sy 上浮 */
+        transform: translate3d(calc(var(--bk-index, 0) * 100% + var(--bk-drag, 0px)), 0, 0)
+            scale(var(--bk-sx, 1), var(--bk-sy, 1));
+        transform-origin: center;
         transition:
             /* 带一点过冲的弹性：滑到目标后轻轻回弹，与 ::view-transition-group(bk-glide) 对齐 300ms */
             transform var(--motion-glide) var(--ease-spring),
             opacity var(--motion-fast) ease;
         pointer-events: none;
+        will-change: transform;
     }
 
-    /* 这一页不属于任何一格（文章页等）：滑块先藏起来，别停在首页上 */
+    /*
+     * 透镜的玻璃面只在按住 / 拖动时才接管 backdrop：位移图是一张 SVG 滤镜，
+     * 平时挂在面上会让每次滚动都多跑一遍滤镜；松手后回到只有渐变填充的选中态，
+     * 滑页时不增加任何逐帧开销。
+     */
+    .bk-tabs.is-lifted .bk-glide,
+    .bk-tabs.is-dragging .bk-glide {
+        -webkit-backdrop-filter: var(--bk-bend, blur(2px) saturate(1.5));
+        backdrop-filter: var(--bk-bend, blur(2px) saturate(1.5));
+    }
+
+    /* 拖动时跟着手指走，不要补间；松手再交回弹性 */
+    .bk-tabs.is-dragging .bk-glide {
+        transition: none;
+    }
+
+    /* 这一页不属于任何一格（文章页等）：透镜先藏起来，别停在首页上 */
     .bk-tabs.is-idle .bk-glide {
         opacity: 0;
     }
@@ -100,6 +123,22 @@ html {
             0 2px 8px color-mix(in srgb, var(--color-link) 20%, transparent);
         transform-origin: left center;
         will-change: transform;
+        transition:
+            box-shadow var(--motion-base) var(--ease-out),
+            background var(--motion-base) var(--ease-out);
+    }
+
+    /* 上浮：玻璃面变亮一点、边缘高光收紧、投出 iOS 那种柔和的落影 */
+    .bk-tabs.is-lifted .bk-glide-fill {
+        background: linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--color-link) 28%, transparent),
+            color-mix(in srgb, var(--color-link) 16%, transparent)
+        );
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.8),
+            inset 0 -1px 2px rgb(0 0 0 / 0.06),
+            0 7px 16px color-mix(in srgb, var(--color-link) 26%, rgb(20 30 60 / 0.18));
     }
 
     .bk-tab {
@@ -120,6 +159,7 @@ html {
         line-height: 1;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
+        -webkit-user-drag: none;
         transition:
             transform var(--motion-instant) var(--ease-out),
             color var(--motion-fast) ease;
@@ -312,6 +352,11 @@ html {
         .bk-tab:active,
         .bk-more-list a:active {
             transform: none;
+        }
+
+        /* 关掉动效时不上浮（也不膨胀），但按住拖动照样跟手 */
+        .bk-tabs.is-lifted .bk-glide {
+            transform: translate3d(calc(var(--bk-index, 0) * 100% + var(--bk-drag, 0px)), 0, 0);
         }
     }
 }

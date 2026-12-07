@@ -16,7 +16,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { enrichBriefs } from './lib/sources/neodb.mjs';
+import { enrichBriefs, needsBriefEnrichment } from './lib/sources/neodb.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = path.join(ROOT, 'src', 'data', 'neodb.json');
@@ -36,8 +36,8 @@ const fetchJson = async (url, options = {}, timeout = 20000) => {
 const payload = JSON.parse(readFileSync(FILE, 'utf8'));
 const marks = Array.isArray(payload.data) ? payload.data : [];
 
-// 只处理「没有短评、也还没有简介」的条目；enrichBriefs 自己也会再筛一次。
-const targets = marks.filter((mark) => !String(mark?.comment_text ?? '').trim() && mark?.item?.uuid && !mark.item.brief);
+// 只处理「没有短评、且还没核对过中文简介」的条目；enrichBriefs 自己也会再筛一次。
+const targets = marks.filter(needsBriefEnrichment);
 const scoped = limit > 0 ? targets.slice(0, limit) : targets;
 
 console.log(`没有短评的条目 ${targets.length} 条，本次处理 ${scoped.length} 条${dryRun ? '（dry-run）' : ''}`);
