@@ -15,19 +15,11 @@ interface Props {
 const { pct, complete = false } = Astro.props;
 const value = clampRingPercent(pct);
 const head = complete ? null : pointOnCoverRing(value);
-const gleamLen = Number(Math.min(10, Math.max(0, value * 0.6)).toFixed(2));
-const gleamTravel = Number(Math.max(0, value - gleamLen).toFixed(2));
 ---
 
 <svg class="rd-cover-ring" viewBox={COVER_RING_VIEWBOX} fill="none" aria-hidden="true">
     <path class="rd-ring-track" d={COVER_RING_PATH} pathLength="100" />
     <path class="rd-ring-fill" d={COVER_RING_PATH} pathLength="100" style={`stroke-dasharray: ${value} 100`} />
-    <path
-        class="rd-ring-gleam"
-        d={COVER_RING_PATH}
-        pathLength="100"
-        style={`--gleam-len: ${gleamLen}; --gleam-travel: ${gleamTravel}`}
-    />
     {head && (
         <g class="rd-ring-head" style={`transform-origin: ${head.x}px ${head.y}px`}>
             <circle class="rd-ring-pulse" cx={head.x} cy={head.y} r="3.2" />

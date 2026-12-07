@@ -155,14 +155,6 @@
         filter 220ms ease;
 }
 
-.rd-ring-gleam {
-    stroke: color-mix(in srgb, #ffffff 80%, var(--rd-bar));
-    stroke-width: 2.6;
-    stroke-linecap: round;
-    stroke-dasharray: 0 100;
-    opacity: 0;
-}
-
 .rd-ring-head {
     transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -214,16 +206,11 @@
         box-shadow 200ms ease;
 }
 
-/* hover / 键盘聚焦：描边加粗泛光、扫光、圆点波纹放大、气泡微抬 */
+/* hover / 键盘聚焦：描边加粗泛光、圆点波纹放大、气泡微抬 */
 .reading-card:hover .rd-ring-fill,
 .reading-card:focus-within .rd-ring-fill {
     stroke-width: 2.85;
     filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--rd-bar) 52%, transparent));
-}
-
-.reading-card:hover .rd-ring-gleam,
-.reading-card:focus-within .rd-ring-gleam {
-    animation: rd-gleam-sweep 640ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .reading-card:hover .rd-ring-head,
@@ -242,25 +229,6 @@
     box-shadow:
         0 0 0 1.5px var(--rd-card-bg),
         0 2px 6px color-mix(in srgb, var(--rd-bar) 40%, transparent);
-}
-
-@keyframes rd-gleam-sweep {
-    0% {
-        opacity: 0;
-        stroke-dasharray: var(--gleam-len, 0) 100;
-        stroke-dashoffset: 0;
-    }
-    18% {
-        opacity: 0.92;
-    }
-    85% {
-        opacity: 0.78;
-    }
-    100% {
-        opacity: 0;
-        stroke-dasharray: var(--gleam-len, 0) 100;
-        stroke-dashoffset: calc(var(--gleam-travel, 0) * -1);
-    }
 }
 
 @keyframes rd-dot-ripple {
