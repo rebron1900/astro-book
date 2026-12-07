@@ -123,6 +123,9 @@
 .rd-cover-wrap > .cover {
     inline-size: 100%;
     block-size: 100%;
+}
+
+.rd-cover-wrap:not(.is-complete) > .cover {
     outline: none;
 }
 
@@ -244,8 +247,8 @@
 @keyframes rd-gleam-sweep {
     0% {
         opacity: 0;
-        stroke-dasharray: 10 100;
-        stroke-dashoffset: 10;
+        stroke-dasharray: var(--gleam-len, 0) 100;
+        stroke-dashoffset: 0;
     }
     18% {
         opacity: 0.92;
@@ -255,8 +258,8 @@
     }
     100% {
         opacity: 0;
-        stroke-dasharray: 10 100;
-        stroke-dashoffset: calc(var(--gleam-end) * -1);
+        stroke-dasharray: var(--gleam-len, 0) 100;
+        stroke-dashoffset: calc(var(--gleam-travel, 0) * -1);
     }
 }
 

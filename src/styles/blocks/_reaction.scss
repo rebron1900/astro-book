@@ -53,7 +53,7 @@
     transition: transform var(--motion-fast, 140ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
 .rx-card:hover > .rx-dock,
-.rx-card:focus-within > .rx-dock,
+.rx-card:has(:focus-visible) > .rx-dock,
 .rx-card.is-picker-open > .rx-dock {
     transform: translateY(-1px);
 }
@@ -156,9 +156,11 @@
 /* 添加按钮在最后面：默认 0 宽 + 0 透明（平时不占右侧空间、完全隐形），hover 丝滑展开 */
 .rx-trigger {
     appearance: none;
+    box-sizing: border-box;
     pointer-events: none;
-    display: grid;
-    place-items: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     inline-size: 0;
     block-size: 22px;
     margin-inline-start: 0;
@@ -168,6 +170,7 @@
     background: var(--rx-surface);
     box-shadow: none;
     color: var(--gray-500);
+    line-height: 0;
     cursor: pointer;
     opacity: 0;
     overflow: hidden;
@@ -182,12 +185,13 @@
         background-color 140ms ease;
 }
 .rx-trigger svg {
-    width: 13px;
-    height: 13px;
+    display: block;
+    width: 14px;
+    height: 14px;
     flex: none;
 }
 .rx-card:hover > .rx-dock .rx-trigger,
-.rx-card:focus-within > .rx-dock .rx-trigger,
+.rx-card:has(:focus-visible) > .rx-dock .rx-trigger,
 .rx-card.is-picker-open > .rx-dock .rx-trigger {
     inline-size: 22px;
     border-width: 1px;
@@ -198,7 +202,7 @@
 }
 /* 只有左侧已有胶囊时才加 4px 间距；0 反应卡片直接贴 right:10px */
 .rx-card:hover > .rx-dock .rx-pills:not(:empty) + .rx-trigger,
-.rx-card:focus-within > .rx-dock .rx-pills:not(:empty) + .rx-trigger,
+.rx-card:has(:focus-visible) > .rx-dock .rx-pills:not(:empty) + .rx-trigger,
 .rx-card.is-picker-open > .rx-dock .rx-pills:not(:empty) + .rx-trigger {
     margin-inline-start: 4px;
 }
@@ -210,22 +214,6 @@
 }
 .rx-trigger:active {
     transform: scale(0.9);
-}
-
-/* 触屏（没有 hover 且主指针是粗指针）：+ 按钮常显，否则完全点不到；
-   桌面（含无鼠标的浏览器）仍保持默认隐藏——严格对齐已定版的零噪音基线。 */
-@media (hover: none) and (pointer: coarse) {
-    .rx-trigger {
-        inline-size: 22px;
-        border-width: 1px;
-        box-shadow: var(--rx-shadow);
-        opacity: 1;
-        transform: scale(1);
-        pointer-events: auto;
-    }
-    .rx-dock .rx-pills:not(:empty) + .rx-trigger {
-        margin-inline-start: 4px;
-    }
 }
 
 /* ==========================================================================

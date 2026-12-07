@@ -436,10 +436,12 @@ export function initReactions(): (() => void) | void {
 
     function onMouseOver(event: MouseEvent): void {
         const target = event.target instanceof Element ? event.target : null;
-        const wrap = target?.closest('.rd-cover-wrap.is-complete');
-        if (!wrap) return;
+        const card = target?.closest('.reading-card');
+        if (!card) return;
         const from = event.relatedTarget;
-        if (from instanceof Node && wrap.contains(from)) return;
+        if (from instanceof Node && card.contains(from)) return;
+        const wrap = card.querySelector('.rd-cover-wrap.is-complete');
+        if (!wrap) return;
         burstCompleteChecks(wrap);
     }
 

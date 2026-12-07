@@ -11,7 +11,9 @@
 import { embyCardState, type EmbyEntry } from '../../lib/emby';
 import { progressTier } from '../../lib/reading';
 import { mediaGroupRid } from '../../lib/reactions';
-import ReactionCard from './ReactionCard.astro';
+import { clampRingPercent } from '../../lib/cover-ring';
+import CoverRing from './CoverRing.astro';
+import ReactionDock from './ReactionDock.astro';
 
 interface Props {
     entries: EmbyEntry[];
@@ -30,6 +32,8 @@ const lead = [...entries].sort((a, b) => {
 })[0];
 const rid = mediaGroupRid(date, latest.title, lead?.id);
 const watch = embyCardState(latest);
+const isCompleted = watch.state === 'watched';
+const ringPercent = clampRingPercent(watch.barPercent);
 const ratingValue =
     latest.seriesRating ??
     latest.rating ??
@@ -63,15 +67,24 @@ const overview = latest.overview ?? latest.seriesOverview;
 const stateLabel = `${latest.title}，${entries.length} 集，最后一条 ${latest.episodeCode ?? ''} ${watch.label}`;
 ---
 
-<ReactionCard rid={rid}>
+<div class="reading-card-shell rx-card rd-cover-mode" data-rid={rid}>
 <div
     class="reading-card neodb-card emby-card emby-group"
     data-emby-state={watch.state}
     data-episode-count={entries.length}
     aria-label={stateLabel}
 >
-    <div class="cover">
-        {coverUrl ? <img src={coverUrl} alt={`${latest.title}封面`} loading="lazy" decoding="async" width="320" height="480" /> : <span aria-hidden="true">{latest.title.slice(0, 1)}</span>}
+    <div
+        class:list={['rd-cover-wrap', { 'is-complete': isCompleted }]}
+        style={`--p-num: ${ringPercent}`}
+        aria-label={stateLabel}
+        role="img"
+    >
+        <div class="cover">
+            {coverUrl ? <img src={coverUrl} alt={`${latest.title}封面`} loading="lazy" decoding="async" width="320" height="480" /> : <span aria-hidden="true">{latest.title.slice(0, 1)}</span>}
+        </div>
+        {!isCompleted && <CoverRing pct={ringPercent} complete={false} />}
+        {!isCompleted && watch.bubble && <span class="rd-cover-bubble" title={stateLabel}>{watch.bubble}</span>}
     </div>
     <div class="media-info">
         <div class="reading-head">
@@ -119,4 +132,5 @@ const stateLabel = `${latest.title}，${entries.length} 集，最后一条 ${lat
         </div>
     </template>
 </div>
-</ReactionCard>
+<ReactionDock rid={rid} />
+</div>
