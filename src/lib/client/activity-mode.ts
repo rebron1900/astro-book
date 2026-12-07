@@ -25,7 +25,7 @@ export default function initActivityMode(): () => void {
      * 不用 IntersectionObserver 回调里的 entry.isIntersecting —— 那个值可能在切模式、
      * 布局刚变的那一刻就过期了，拿它覆盖 DOM 会让地图已经吸顶却没有投影（或反过来）。
      */
-    const stickyBySentinel = (sentinel: Element | null) => (sentinel ? sentinel.getBoundingClientRect().bottom <= floatingBarOffset() : false);
+    const stickyBySentinel = (sentinel: Element | null) => (sentinel ? sentinel.getBoundingClientRect().bottom <= floatingBarOffset() + 0.5 : false);
 
     /** 切模式时按当前滚动位置确定新地图的吸顶态，避免 display:none → block 时误判 */
     const syncStuckState = (mode: string) => {

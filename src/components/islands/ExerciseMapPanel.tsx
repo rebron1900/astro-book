@@ -74,13 +74,28 @@ export default function ExerciseMapPanel(props: ExerciseMapPanelProps) {
         // 用哨兵元素判断「是否已经吸顶」：滚过哨兵后给 hero 加 .is-stuck。
         // 状态只从哨兵当前位置算，不采信 entry.isIntersecting：切模式瞬间那一份 entry
         // 可能还是地图隐藏时的旧值，写进去就会出现「已经悬浮却没有投影」。
+        // 移动端顶栏占 ~65px，IntersectionObserver(rootMargin: 0) 只在哨兵跨过 y=0 时回调，
+        // 会导致下滚晚 65px 切换、上滚回顶后彻底不回调而卡死在悬浮态——因此必须挂 rAF 节流的 scroll/resize 同步。
         const syncStuck = () => {
             if (!sentinel || !hero) return;
             // display:none 时 rect 恒为 0，算出来的是假状态；等切回来时由 ACTIVITY_MODE_EVENT 补同步
             if (!hero.offsetParent) return;
             // 吸顶位置 = 视口顶部 + 移动端悬浮顶栏，判断也要按这个偏移（桌面端为 0）
-            setStuck(sentinel.getBoundingClientRect().bottom <= floatingBarOffset());
+            setStuck(sentinel.getBoundingClientRect().bottom <= floatingBarOffset() + 0.5);
         };
+
+        let stuckFrame = 0;
+        const scheduleSyncStuck = () => {
+            if (stuckFrame) return;
+            stuckFrame = requestAnimationFrame(() => {
+                stuckFrame = 0;
+                syncStuck();
+            });
+        };
+
+        syncStuck();
+        window.addEventListener('scroll', scheduleSyncStuck, { passive: true });
+        window.addEventListener('resize', scheduleSyncStuck, { passive: true });
 
         let observer: IntersectionObserver | null = null;
         if (sentinel && typeof IntersectionObserver !== 'undefined') {
@@ -105,6 +120,9 @@ export default function ExerciseMapPanel(props: ExerciseMapPanelProps) {
             document.removeEventListener(EXERCISE_SELECT_EVENT, handleSelect);
             document.removeEventListener(EXERCISE_HOVER_EVENT, handleHover);
             window.removeEventListener('resize', handleViewportResize);
+            window.removeEventListener('scroll', scheduleSyncStuck);
+            window.removeEventListener('resize', scheduleSyncStuck);
+            if (stuckFrame) cancelAnimationFrame(stuckFrame);
             if (resizeTimer) clearTimeout(resizeTimer);
             observer?.disconnect();
         });

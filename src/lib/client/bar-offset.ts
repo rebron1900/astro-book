@@ -23,4 +23,6 @@ export function resetFloatingBarOffset(): void {
 if (typeof window !== 'undefined') {
     window.addEventListener('resize', resetFloatingBarOffset);
     window.addEventListener('orientationchange', resetFloatingBarOffset);
+    window.visualViewport?.addEventListener('resize', resetFloatingBarOffset);
+    document.addEventListener('astro:page-load', resetFloatingBarOffset);
 }
