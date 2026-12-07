@@ -61,9 +61,37 @@ function bootstrap(): void {
     if (g[BOOTSTRAP]) return;
     g[BOOTSTRAP] = true;
 
-    const show = (event: Event) => {
+    const HOVER_DELAY_MS = 240;
+    const pending = new WeakMap<Host, ReturnType<typeof setTimeout>>();
+
+    const cancelPending = (el: Host) => {
+        const timer = pending.get(el);
+        if (timer !== undefined) {
+            clearTimeout(timer);
+            pending.delete(el);
+        }
+    };
+
+    const showNow = (event: Event) => {
         const el = targetOf(event);
-        if (el) ensure(el)?.show();
+        if (!el) return;
+        cancelPending(el);
+        ensure(el)?.show();
+    };
+
+    const showDelayed = (event: Event) => {
+        const el = targetOf(event);
+        if (!el) return;
+        const from = (event as PointerEvent).relatedTarget;
+        if (from instanceof Node && el.contains(from)) return;
+        cancelPending(el);
+        pending.set(
+            el,
+            setTimeout(() => {
+                pending.delete(el);
+                if (el.isConnected) ensure(el)?.show();
+            }, HOVER_DELAY_MS)
+        );
     };
 
     const hide = (event: Event) => {
@@ -71,17 +99,19 @@ function bootstrap(): void {
         if (!el) return;
         const next = (event as PointerEvent | FocusEvent).relatedTarget;
         if (next instanceof Node && el.contains(next)) return;
+        cancelPending(el);
         (el._tippy ?? owned.get(el))?.hide();
     };
 
-    document.addEventListener('pointerover', show);
+    document.addEventListener('pointerover', showDelayed);
     document.addEventListener('pointerout', hide);
-    document.addEventListener('focusin', show);
+    document.addEventListener('focusin', showNow);
     document.addEventListener('focusout', hide);
 
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
         document.querySelectorAll<Host>(SELECTOR).forEach((el) => {
+            cancelPending(el);
             const inst = el._tippy ?? owned.get(el);
             if (inst?.state.isVisible) inst.hide();
         });

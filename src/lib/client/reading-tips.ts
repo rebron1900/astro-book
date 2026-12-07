@@ -77,6 +77,7 @@ function attach(btn: TippyHost): void {
         // reading-hl 只是这一个面板的限定（限高滚动），卡片外观仍由全局 .tippy-box 决定
         theme: 'reading-hl',
         interactive: true,
+        delay: [240, 120],
         appendTo: () => document.body,
         maxWidth: 'min(26rem, 92vw)',
         onCreate(instance) {

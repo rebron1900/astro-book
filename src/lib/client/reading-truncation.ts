@@ -38,6 +38,7 @@ function attach(el: Host): void {
         appendTo: () => document.body,
         maxWidth: 'min(26rem, 92vw)',
         interactive: false,
+        delay: [320, 0],
         onShow(instance) {
             // 文本可能在字体加载后变化，每次显示前同步一次
             instance.setContent(el.textContent ?? '');

@@ -10,8 +10,11 @@ type TippyTarget = string | Element | Element[];
 const instances: Instance[] = [];
 const MAX_INSTANCES = 80;
 
+const DEFAULT_DELAY: [number, number] = [260, 0];
+
 export function createTippy(targets: TippyTarget, options: Partial<Props> = {}): Instance[] {
-    const result = tippy(targets as Parameters<typeof tippy>[0], options as Parameters<typeof tippy>[1]);
+    const merged: Partial<Props> = options.delay === undefined ? { delay: DEFAULT_DELAY, ...options } : options;
+    const result = tippy(targets as Parameters<typeof tippy>[0], merged as Parameters<typeof tippy>[1]);
     const created: Instance[] = Array.isArray(result) ? result : [result];
     instances.push(...created);
 
