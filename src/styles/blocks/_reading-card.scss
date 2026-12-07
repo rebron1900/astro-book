@@ -57,6 +57,29 @@
     gap: 0.4rem;
 }
 
+/* 卡片主信息：分钟数 / 集数 / 划线数，统一小字、同一字号 */
+.reading-card .reading-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.18rem 0.55rem;
+    margin: 0;
+    min-inline-size: 0;
+}
+
+.reading-card .rd-stat {
+    color: var(--gray-600);
+    font-size: 0.75rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    /* 统计行只占一行：集数区间太长时省略，完整内容看 title 或悬停面板 */
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* 影视卡：第一行右侧的评分，和 neodb 卡片同一套 .rating（★ 8.6 /10）；
    状态仍由轨道填充、颜色和气泡表达。 */
 .reading-head .rating {
