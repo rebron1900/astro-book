@@ -12642,5 +12642,41 @@
   "size_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01K44THZTV0Q2TVYRPE4Y69C12.png": {
     "width": 753,
     "height": 381
+  },
+  "error_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01M94GH3DXVM3HVRBQK5N32W54.jpeg": {
+    "timestamp": 1796649975742,
+    "error": "图片头字节里没有可识别的尺寸"
+  },
+  "error_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01M95B4P51PHP40HV2PQF7C7T7.jpeg": {
+    "timestamp": 1796649975754,
+    "error": "图片头字节里没有可识别的尺寸"
+  },
+  "error_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01M95B3KA1VC0K4WH7QG13N6A8.jpeg": {
+    "timestamp": 1796649975759,
+    "error": "图片头字节里没有可识别的尺寸"
+  },
+  "error_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01M95B44G9PQPXX8SDMKPR2GE1.jpeg": {
+    "timestamp": 1796649975766,
+    "error": "图片头字节里没有可识别的尺寸"
+  },
+  "error_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01M95B5CZ1RFT8H0A04MHWHK2P.jpeg": {
+    "timestamp": 1796649975772,
+    "error": "图片头字节里没有可识别的尺寸"
+  },
+  "error_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01M92ZNED0QCHB92VJ9A44FKSS.jpeg": {
+    "timestamp": 1796649975826,
+    "error": "图片头字节里没有可识别的尺寸"
+  },
+  "error_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01M96ZFXEZAZHKWVKYNKZC48Q7.jpeg": {
+    "timestamp": 1796649975827,
+    "error": "图片头字节里没有可识别的尺寸"
+  },
+  "size_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01M971RMFWP0B130NGXB2SQX7Z.jpeg": {
+    "width": 1216,
+    "height": 2640
+  },
+  "error_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01M91PA8VVFF5M8GM9F7Y0S70G.jpeg": {
+    "timestamp": 1796649976626,
+    "error": "图片头字节里没有可识别的尺寸"
   }
 }
