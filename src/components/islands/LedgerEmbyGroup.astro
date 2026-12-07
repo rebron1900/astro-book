@@ -10,14 +10,25 @@
  */
 import { embyCardState, type EmbyEntry } from '../../lib/emby';
 import { progressTier } from '../../lib/reading';
+import { mediaGroupRid } from '../../lib/reactions';
+import ReactionCard from './ReactionCard.astro';
 
 interface Props {
     entries: EmbyEntry[];
     coverUrl?: string | null;
+    /** 这一组所属的自然日（北京时间），与集数增减无关 */
+    date: string;
 }
 
-const { entries, coverUrl = null } = Astro.props;
+const { entries, coverUrl = null, date } = Astro.props;
 const latest = entries[0];
+// entries 是时间倒序（entries[0] 是最新一集）；lead 取最早一集，追加新集时 rid 不变。
+const lead = [...entries].sort((a, b) => {
+    const ta = a.lastPlayedAt ?? Number.POSITIVE_INFINITY;
+    const tb = b.lastPlayedAt ?? Number.POSITIVE_INFINITY;
+    return ta === tb ? (a.episodeCode ?? '').localeCompare(b.episodeCode ?? '') : ta - tb;
+})[0];
+const rid = mediaGroupRid(date, latest.title, lead?.id);
 const watch = embyCardState(latest);
 const ratingValue =
     latest.seriesRating ??
@@ -52,6 +63,7 @@ const overview = latest.overview ?? latest.seriesOverview;
 const stateLabel = `${latest.title}，${entries.length} 集，最后一条 ${latest.episodeCode ?? ''} ${watch.label}`;
 ---
 
+<ReactionCard rid={rid}>
 <div
     class="reading-card neodb-card emby-card emby-group"
     data-emby-state={watch.state}
@@ -107,3 +119,4 @@ const stateLabel = `${latest.title}，${entries.length} 集，最后一条 ${lat
         </div>
     </template>
 </div>
+</ReactionCard>

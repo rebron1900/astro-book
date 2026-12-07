@@ -123,6 +123,8 @@ import initZoom from './zoom';
                 }
 
                 const setPhotoSize = (photo) => {
+                    // 构建期已按同步期的尺寸定好宽高（data-sized），这里再测一遍只会白跳一下
+                    if (photo.dataset.sized === 'true') return;
                     const image = photo.querySelector('img');
                     if (!image) return;
                     const naturalWidth = image.naturalWidth;

@@ -8,6 +8,7 @@
 @import '../blocks/health-card';
 @import '../blocks/ledger';
 @import '../blocks/reading-card';
+@import '../blocks/reaction';
 .timeline-intro {
     max-inline-size: 44rem;
     margin-block: 0.3rem 1.45rem;
@@ -381,7 +382,8 @@
 
 .card-foot {
     display: flex;
-    justify-content: flex-end;
+    /* 时间戳靠左下角：右下角让给 Reaction 角标（inset-inline-end: 10px） */
+    justify-content: flex-start;
     margin-block-start: 0.55rem;
 }
 .card-time {
@@ -670,6 +672,14 @@
     block-size: var(--photo-height, 5.56rem);
     margin: 0;
     padding: 0;
+}
+
+/* 同步期已拿到尺寸的照片：构建期就定好宽高（高 112px，宽 = 高 × 真实朝向比例），
+   图片未加载完时占位就是最终形状，不会再「先横后竖」跳一下；
+   没尺寸的老图仍由 JS 在 load 后补，行为不变。 */
+.memo-photo[data-sized='true'] {
+    block-size: var(--photo-height, 7rem);
+    inline-size: var(--photo-width, calc(var(--photo-height, 7rem) * var(--photo-ratio, 1.61803398875)));
 }
 
 .memo-photo + .memo-photo {
@@ -983,6 +993,10 @@
         inline-size: var(--photo-width, 7.5rem);
         block-size: var(--photo-height, 4.64rem);
     }
+    .memo-photo[data-sized='true'] {
+        block-size: var(--photo-height, 5.625rem);
+        inline-size: var(--photo-width, calc(var(--photo-height, 5.625rem) * var(--photo-ratio, 1.61803398875)));
+    }
     .memo-photo + .memo-photo {
         margin-inline-start: -1.2rem;
     }
@@ -1077,16 +1091,15 @@
     line-height: inherit;
 }
 
-/* 阅读卡片两行：封面/文字占满上方，进度条紧跟内容贴底。
-   卡片不被行高拉伸（align-self: start），否则短卡会在简介与轨道之间留出一条空带；
-   轨道上方 8.8px 由自己的 margin 给出，下方 8.8px 只由卡片 padding-block-end 承担，
-   不再叠加两份空间；气泡越出卡片下边的部分落在卡片下方的空白里。 */
+/* 阅读卡片两行：封面/文字占满上方（进度改为封面描边圆环）。
+   上下内边距统一 0.75rem，对称；卡片不被行高拉伸（align-self: start），
+   否则短卡会在简介与封面色环之间留出一条空带。 */
 .reading-cards .reading-card {
     align-self: start;
     align-content: start;
     grid-template-rows: minmax(0, 1fr) auto;
     row-gap: 0;
-    padding-block-end: 0.55rem;
+    padding-block: 0.75rem;
 }
 
 /* 窄屏（≤30rem）书名会被压到 95px 左右（≈6 个字，不可读）：书名独行、作者另起一行小字。 */

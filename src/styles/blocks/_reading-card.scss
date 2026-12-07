@@ -74,8 +74,8 @@
 }
 
 
-/* 卡片外壳：进度条要贴卡片底边（由卡片自己的 overflow 裁圆角/描边），
-   比例气泡必须画在卡片外面才不会被裁掉，所以气泡挂在 shell 上、按 --p 定位。 */
+/* 卡片外壳：封面描边圆环 + 底部迷你气泡都画在卡片上/外缘，
+   Reaction 角标挂在卡片外的 shell 上，互不遮挡。 */
 .reading-card-shell {
     position: relative;
     display: grid;
@@ -87,131 +87,166 @@
     overflow: hidden;
 }
 
-/* 分档色带在 shell 上也定义一份：气泡挂在 shell 上，取不到卡片内的变量 */
-.reading-card-shell {
-    --rd-bar: var(--hint-color-info);
+/* 封面外包一层：给描边圆环（inset -3px）和底部气泡（底中 -4px）做定位上下文 */
+.rd-cover-wrap {
+    position: relative;
+    align-self: start;
+    inline-size: 3.8rem;
+    aspect-ratio: 2 / 3;
+    --rd-bar: var(--hint-color-info, #3b82f6);
     --rd-bar-ink: #fff;
 }
 
-.reading-card-shell[data-tier='danger'] {
-    --rd-bar: var(--hint-color-danger);
+.rd-cover-wrap > .cover {
+    inline-size: 100%;
+    block-size: 100%;
+    outline: none;
 }
 
-.reading-card-shell[data-tier='warning'] {
-    --rd-bar: var(--hint-color-warning);
-    --rd-bar-ink: #1b1b1b;
-}
-
-.reading-card-shell[data-tier='info'] {
-    --rd-bar: var(--hint-color-info);
-}
-
-/* 卡片主信息：一分钟数 / 集数 / 划线数，统一小字、同一字号 */
-.reading-card .reading-stats {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.18rem 0.55rem;
-    margin: 0;
-    min-inline-size: 0;
-}
-
-.reading-card .rd-stat {
-    color: var(--gray-600);
-    font-size: 0.75rem;
-    font-weight: 400;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.4;
-    /* 统计行只占一行：集数区间太长时省略，完整内容看 title 或悬停面板 */
-    min-inline-size: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* 阅读进度条：卡片最底一行，横跨内容区整宽。
-   轨道就是那条 1px 细线（.rd-progress 本体同时是轨道和底槽，容器高度 1px）；
-   轨道上下各留同一个 --rd-bar-space（8.8px），气泡挂到轨道下方，不再向上占位。
-   颜色按进度分三档，只把档名挂在 [data-tier] 上，真实颜色复用系统 --hint-color-* 变量
-   （阈值见 src/lib/reading.ts 的 PROGRESS_TIERS）。 */
-.reading-card .rd-progress {
-    --rd-bar: var(--hint-color-info);
-    --rd-bar-ink: #fff;
-    /* 绝对定位在卡片底部内缘：不参与布局，有进度条和没进度条的卡片同高。
-       横向铺满整张卡片（不是内容区），端头不做圆角——圆角和描边由卡片的 overflow:hidden 裁。 */
+/* 描边圆环：几何见 lib/cover-ring.ts（viewBox 0 0 66 98），颜色统一站点主蓝色 */
+.rd-cover-ring {
     position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    block-size: 1px;
-    margin: 0;
-    border-radius: 0;
-    background: var(--gray-200);
-    font-variant-numeric: tabular-nums;
+    inset: -3px;
+    inline-size: calc(100% + 6px);
+    block-size: calc(100% + 6px);
+    overflow: visible;
+    pointer-events: none;
+    z-index: 2;
 }
 
-/* 分档 → 语义色；黄色底用深色字（白字对比度不够 4.5:1） */
-.reading-card .rd-progress[data-tier='danger'] {
-    --rd-bar: var(--hint-color-danger);
+.rd-ring-track {
+    stroke: var(--rd-ring-track);
+    stroke-width: 1.75;
+    transition: stroke 180ms ease;
 }
 
-.reading-card .rd-progress[data-tier='warning'] {
-    --rd-bar: var(--hint-color-warning);
-    --rd-bar-ink: #1b1b1b;
+.rd-ring-fill {
+    stroke: var(--rd-bar);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    transition:
+        stroke-width 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        filter 220ms ease;
 }
 
-.reading-card .rd-progress[data-tier='info'] {
-    --rd-bar: var(--hint-color-info);
+.rd-ring-gleam {
+    stroke: color-mix(in srgb, #ffffff 80%, var(--rd-bar));
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-dasharray: 0 100;
+    opacity: 0;
 }
 
-/* 填充：纯色 1px 细线，和 1px 轨道重合（同一行、贴卡片最下沿）；和气泡底色同一个变量 */
-.reading-card .rd-progress-fill {
-    display: block;
-    block-size: 1px;
-    margin-block: 0;
+.rd-ring-head {
+    transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 圆点底衬用卡片底色，盖住轨道，让端点看起来是「浮」在圆环上的 */
+.rd-ring-dot-halo {
+    fill: var(--rd-card-bg);
+}
+
+.rd-ring-dot {
+    fill: var(--rd-bar);
+}
+
+.rd-ring-pulse {
+    fill: none;
+    stroke: var(--rd-bar);
+    stroke-width: 1.5;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+/* 迷你进度气泡：固定在封面底部正中，向封面内侧收起（-4px），不向下挤占卡片底边距 */
+.rd-cover-bubble {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: -4px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5px 4px;
     border-radius: 999px;
     background: var(--rd-bar);
-}
-
-/* 百分比气泡：挂在轨道下方（4px 间隙），小三角朝上指向轨道。
-   气泡中心严格等于填充末端（inset-inline-start: var(--p) + translateX(-50%)），
-   0% / 100% 也精确对准；为此允许气泡左右越出卡片——卡片内边距 12px、气泡半宽约 17px，
-   越界约 5px，落在列间距（12.8px）里，不进邻居卡片也不出视口。
-   下方只留一份空间（卡片 padding-block-end 8.8px），气泡底部越出卡片约 9.7px，
-   落在卡片下方 81.9px 的空白里；z-index 保证越界部分不被相邻卡片底色盖住。 */
-.reading-card:has(.rd-progress-badge) {
-    z-index: 1;
-}
-
-.reading-card-shell > .rd-progress-badge {
-    position: absolute;
-    /* 挂在 shell 上（卡片外）：垂直居中压在 1px 填充线上（填充贴轨道下沿，线心在卡底上方 0.5px），
-       横向 = 填充末端 */
-    inset-block-end: 0.5px;
-    inset-block-start: auto;
-    inset-inline-start: var(--p, 0%);
-    transform: translate(-50%, 50%);
-    z-index: 2;
-    padding: 0.06rem 0.26rem;
-    border-radius: 0.25rem;
-    background: var(--rd-bar);
     color: var(--rd-bar-ink);
-    /* 一点阴影：气泡浮在卡片下沿之上，避免与下方内容糊在一起 */
-    box-shadow:
-        0 1px 3px rgb(0 0 0 / 0.18),
-        0 2px 8px rgb(0 0 0 / 0.1);
-    font-size: 0.5625rem;
+    font-size: 0.46875rem;
     font-weight: 700;
-    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -0.02em;
     white-space: nowrap;
-    /* 卡片 hover 会向上抬 1px，气泡在卡片外面，要同步跟着抬，否则看着像掉队的 */
-    transition: transform 160ms ease;
+    transform: translateX(-50%);
+    transform-origin: center bottom;
+    box-shadow:
+        0 0 0 1.5px var(--rd-card-bg),
+        0 1px 2.5px rgb(0 0 0 / 0.16);
+    transition:
+        transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 200ms ease;
 }
 
-.reading-card-shell:has(> .reading-card:hover) > .rd-progress-badge,
-.reading-card-shell:has(> .reading-card:focus-within) > .rd-progress-badge {
-    transform: translate(-50%, calc(50% - 1px));
+/* hover / 键盘聚焦：描边加粗泛光、扫光、圆点波纹放大、气泡微抬 */
+.reading-card:hover .rd-ring-fill,
+.reading-card:focus-within .rd-ring-fill {
+    stroke-width: 2.85;
+    filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--rd-bar) 52%, transparent));
 }
 
+.reading-card:hover .rd-ring-gleam,
+.reading-card:focus-within .rd-ring-gleam {
+    animation: rd-gleam-sweep 640ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.reading-card:hover .rd-ring-head,
+.reading-card:focus-within .rd-ring-head {
+    transform: scale(1.28);
+}
+
+.reading-card:hover .rd-ring-pulse,
+.reading-card:focus-within .rd-ring-pulse {
+    animation: rd-dot-ripple 720ms cubic-bezier(0.16, 0.84, 0.32, 1) 110ms forwards;
+}
+
+.reading-card:hover .rd-cover-bubble,
+.reading-card:focus-within .rd-cover-bubble {
+    transform: translateX(-50%) translateY(-1px) scale(1.06);
+    box-shadow:
+        0 0 0 1.5px var(--rd-card-bg),
+        0 2px 6px color-mix(in srgb, var(--rd-bar) 40%, transparent);
+}
+
+@keyframes rd-gleam-sweep {
+    0% {
+        opacity: 0;
+        stroke-dasharray: 10 100;
+        stroke-dashoffset: 10;
+    }
+    18% {
+        opacity: 0.92;
+    }
+    85% {
+        opacity: 0.78;
+    }
+    100% {
+        opacity: 0;
+        stroke-dasharray: 10 100;
+        stroke-dashoffset: calc(var(--gleam-end) * -1);
+    }
+}
+
+@keyframes rd-dot-ripple {
+    0% {
+        opacity: 0.85;
+        transform: scale(0.9);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(2.6);
+    }
+}
 
 /* 书籍简介：没有简介时整行不渲染，卡片自动收回到书名 + 作者 */
 .reading-card .reading-desc {

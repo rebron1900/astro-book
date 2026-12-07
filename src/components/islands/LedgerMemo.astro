@@ -6,11 +6,33 @@ import IFrameSlot from '../ui/IFrameSlot.astro';
 import RemotePicture from '../ui/RemotePicture.astro';
 import Columns from '../shortcode/Columns.astro';
 import Link from '../shortcode/Link.astro';
+import imageMeta from '../../data/image-meta.json';
+import ReactionCard from './ReactionCard.astro';
+import { memoRid } from '../../lib/reactions';
 
 const { memo } = Astro.props;
+const rid = memoRid(memo.id);
 const resources = memo.resourceList ?? [];
 /** @type {Array<any>} */
 const visibleResources = resources.slice(0, 9);
+
+// 图片尺寸在同步期已落地（image-meta.json），这里在构建时就把宽高比例写进卡片：
+// 图片还没加载完，占位就已经是竖的，不会先横后竖地跳。
+const PHOTO_RATIO = 1.61803398875;
+const MEMOS_PREFIX = 'https://social.1900.live/fileserver/';
+const R2_PREFIX = 'https://s3.996288.xyz/';
+
+/** @param {any} resource */
+function photoRatio(resource) {
+    if (!resource || resource.type !== 'image') return null;
+    const raw = resource.externalLink || resource.link || resource.filename;
+    if (!raw) return null;
+    // 和 RemotePicture 用同一把 key：先改写对象存储前缀，再去掉 !<n>w 后缀
+    const media = (raw.startsWith(MEMOS_PREFIX) ? R2_PREFIX + raw.slice(MEMOS_PREFIX.length) : raw).replace(/!\d+w$/, '');
+    const size = imageMeta[`size_${media}`];
+    if (!size || !size.width || !size.height) return null;
+    return size.width >= size.height ? PHOTO_RATIO : 1 / PHOTO_RATIO;
+}
 
 
 
@@ -36,6 +58,7 @@ function photoTilt(id, index) {
 
 ---
 
+<ReactionCard rid={rid} wrapClass="rx-card--fit">
 <div class="memo-block">
     <div class="memo-text-wrap">
         <div class="memo-text" data-memo-text>
@@ -63,8 +86,14 @@ function photoTilt(id, index) {
     {visibleResources.length > 0 && (
         <div class="memo-photo-gallery" data-photo-gallery>
             <div class="memo-photo-stack">
-                {visibleResources.map((resource, index) => (
-                    <figure class="memo-photo" style={`--tilt:${photoTilt(memo.id, index)};`}>
+                {visibleResources.map((resource, index) => {
+                    const ratio = photoRatio(resource);
+                    return (
+                    <figure
+                        class="memo-photo"
+                        data-sized={ratio ? 'true' : undefined}
+                        style={`--tilt:${photoTilt(memo.id, index)};${ratio ? `--photo-ratio:${ratio};` : ''}`}
+                    >
                         {resource.type === 'image' && (
                             <RemotePicture
                                 src={resource.externalLink}
@@ -80,7 +109,8 @@ function photoTilt(id, index) {
                             </video>
                         )}
                     </figure>
-                ))}
+                    );
+                })}
             </div>
             <button class="memo-photo-nav is-prev" type="button" data-photo-nav="prev" aria-label="看上一张图片" title="上一张" hidden>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -95,3 +125,4 @@ function photoTilt(id, index) {
         </div>
     )}
 </div>
+</ReactionCard>

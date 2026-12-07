@@ -1,6 +1,8 @@
 ---
 import MetricIcon from '../ui/MetricIcon.astro';
 import { dayStats, dayTitle, type HealthDay, type HealthRating } from '../../lib/health';
+import ReactionCard from './ReactionCard.astro';
+import { healthRid } from '../../lib/reactions';
 
 /**
  * 时间线「健康」卡：视觉完全沿用运动卡（.strava-card / .strava-stats），只把颜色换成健康页的玫瑰色，
@@ -14,10 +16,12 @@ interface Props {
 }
 
 const { day, rating } = Astro.props as Props;
+const rid = healthRid(day.id);
 const stats = dayStats(day);
 const title = rating?.title ?? dayTitle(day);
 ---
 
+<ReactionCard rid={rid}>
 <div class="strava-card health-card" data-health-date={day.id}>
     {rating && (
         <span class:list={['health-badge', `level-${rating.level}`]} data-health-tip={rating.detail} data-health-tip-title={rating.title} aria-label={`${rating.score} 分，${rating.title}`}>
@@ -49,3 +53,4 @@ const title = rating?.title ?? dayTitle(day);
         </dl>
     </div>
 </div>
+</ReactionCard>

@@ -1,0 +1,19 @@
+---
+/**
+ * 用相对定位包一层卡片，让 Reaction 角标（绝对定位）不被卡片自己的 overflow 裁掉。
+ * `wrapClass` 目前只用于随记：rx-card--fit 让外层跟气泡一样宽。
+ */
+import ReactionDock from './ReactionDock.astro';
+
+interface Props {
+    rid: string;
+    wrapClass?: string;
+}
+
+const { rid, wrapClass = '' } = Astro.props;
+---
+
+<div class:list={['rx-card', wrapClass]} data-rid={rid}>
+    <slot />
+    <ReactionDock rid={rid} />
+</div>

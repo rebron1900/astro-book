@@ -4,9 +4,9 @@
  *
  * 主信息是这一天的阅读量：第一行是分钟数（左）+ 划线图标与条数（右），书名与作者同一行
  * （书名可省略、作者先限宽 46%），下面是两行简介。
- * 进度条在卡片最底部、横跨内容区整宽，只有 4px 细条，轨道上下各留 8.8px；百分比做成小气泡挂在
- * 轨道下方（absolute、不进文档流）。条和气泡按进度取语义色（见 PROGRESS_TIERS）：
- * <34% 红、34–66% 黄、≥67% 蓝。真实进度已到 100%（即最后一天）的卡照样留满条（蓝），但不出气泡、不显示 100%。
+ * 进度改为封面外缘的描边圆环（与单条观影共用 lib/cover-ring.ts 的几何）：统一站点主蓝色，
+ * 从封面底部迷你气泡左侧起步顺时针绕行，末尾带圆点；已读完留闭合满环、不出气泡、
+ * hover 封面飘出 ✓ 粒子。旧卡片底部 1px 进度条与气泡已退场。
  * 进度口径：position 只有「最后一次同步」那个点是真的，其余日期按累计阅读时长推算，
  * 推算值前加 `≈`，aria-label / title 里写明「按阅读时长推算」。
  * 划线入口是 SVG 引号图标 + 条数，和分钟数同一行、靠右；悬停或键盘聚焦弹出面板，
@@ -16,7 +16,11 @@
  */
 import { renderHighlights, shortDuration } from '../../lib/reading-highlights';
 import { TextQuote } from '@lucide/astro';
-import { progressTier, showsProgressBadge, type ReadingDayBook } from '../../lib/reading';
+import type { ReadingDayBook } from '../../lib/reading';
+import { readingRid } from '../../lib/reactions';
+import { clampRingPercent } from '../../lib/cover-ring';
+import CoverRing from './CoverRing.astro';
+import ReactionDock from './ReactionDock.astro';
 
 interface Props {
     book: ReadingDayBook;
@@ -26,6 +30,7 @@ interface Props {
 }
 
 const { book, date, index, coverUrl = null } = Astro.props;
+const rid = readingRid(date, book);
 const highlights = book.highlights ?? [];
 const highlightsHtml = renderHighlights(highlights, date);
 const hasHighlights = highlights.length > 0;
@@ -37,12 +42,9 @@ const shownProgress = typeof book.progressEst === 'number' ? book.progressEst : 
 const isEstimated = shownProgress !== null && shownProgress !== realProgress;
 const progressText = shownProgress === null ? '' : `${isEstimated ? '≈' : ''}${shownProgress}%`;
 // 已读完：真实快照和推算值都到 100（即最后一次同步那天）才认，避免把推算满当成读完。
-// 已读完：真实快照和推算值都到 100（即最后一次同步那天）才认，避免把推算满当成读完；
-// 读完的卡照样留满条（蓝），只是不出气泡、不显示 100%（判据集中在 showsProgressBadge）。
-const showBadge = showsProgressBadge(shownProgress, realProgress);
-const isCompleted = shownProgress !== null && !showBadge;
-// 颜色分档只算出一个名字（danger/warning/info），具体颜色由 CSS 映射到 --hint-color-*。
-const tier = shownProgress === null ? null : progressTier(shownProgress);
+const isCompleted = shownProgress === 100 && realProgress === 100;
+const hasRing = shownProgress !== null;
+const ringPercent = clampRingPercent(shownProgress);
 const progressLabel =
     shownProgress === null
         ? ''
@@ -55,11 +57,26 @@ const statTitle = intervals.length > 0 ? `${shortDuration(book.seconds)} · ${in
 const highlightsLabel = `${highlights.length} 条划线`;
 ---
 
-<div class="reading-card-shell" data-tier={tier} style={shownProgress !== null ? `--p: ${shownProgress}%` : undefined}>
+<div class="reading-card-shell rx-card rd-cover-mode" data-rid={rid}>
 <div class="reading-card neodb-card">
-    <div class="cover">
-        {coverUrl ? <img src={coverUrl} alt={`${book.title}封面`} loading="lazy" decoding="async" /> : <span aria-hidden="true">{book.title.slice(0, 1)}</span>}
-    </div>
+    {hasRing ? (
+        <div
+            class:list={['rd-cover-wrap', { 'is-complete': isCompleted }]}
+            style={`--p-num: ${ringPercent}`}
+            aria-label={progressLabel}
+            role="img"
+        >
+            <div class="cover">
+                {coverUrl ? <img src={coverUrl} alt={`${book.title}封面`} loading="lazy" decoding="async" /> : <span aria-hidden="true">{book.title.slice(0, 1)}</span>}
+            </div>
+            <CoverRing pct={ringPercent} complete={isCompleted} />
+            {!isCompleted && <span class="rd-cover-bubble" title={progressLabel}>{progressText}</span>}
+        </div>
+    ) : (
+        <div class="cover">
+            {coverUrl ? <img src={coverUrl} alt={`${book.title}封面`} loading="lazy" decoding="async" /> : <span aria-hidden="true">{book.title.slice(0, 1)}</span>}
+        </div>
+    )}
     <div class="media-info">
         <div class="reading-head">
             <p class="reading-stats">
@@ -86,11 +103,6 @@ const highlightsLabel = `${highlights.length} 条划线`;
         </h2>
         {book.description && <p class="reading-desc">{book.description}</p>}
     </div>
-    {shownProgress !== null && !isCompleted && (
-        <div class="rd-progress" role="img" aria-label={progressLabel} title={progressLabel} data-tier={tier} style={`--p: ${shownProgress}%`}>
-            <span class="rd-progress-fill" style={`inline-size: ${shownProgress}%`}></span>
-        </div>
-    )}
 </div>
-{showBadge && shownProgress !== null && !isCompleted && <span class="rd-progress-badge" aria-hidden="true">{progressText}</span>}
+<ReactionDock rid={rid} />
 </div>

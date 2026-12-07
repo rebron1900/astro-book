@@ -1,0 +1,296 @@
+/**
+ * 时间线 Reaction：表情白名单、rid 生成与纯状态迁移。
+ *
+ * 这一层不碰 DOM，服务端渲染（Astro 组件算 rid）和浏览器脚本（乐观更新）共用，
+ * 也便于单测。后端契约见 reaction-integration-brief：
+ * - rid 必须匹配 /^[a-z][a-z0-9_-]{1,15}:[A-Za-z0-9._:@-]{1,160}$/；
+ * - 同一条目多次构建 rid 不变（日期 / ULID / uuid 等稳定字段做后缀）；
+ * - POST 的 emoji 字段传 id（heart/thumbs/…），不传 emoji 字符。
+ */
+
+export interface ReactionEmoji {
+    id: string;
+    emoji: string;
+    label: string;
+    tint: string;
+}
+
+/** UI 默认展示的 6 个表情，顺序即面板顺序。服务端另认 mind/coffee，前端默认不展示。 */
+export const REACTION_EMOJIS: readonly ReactionEmoji[] = [
+    { id: 'heart', emoji: '❤️', label: '喜欢', tint: '#f43f5e' },
+    { id: 'thumbs', emoji: '👍', label: '赞', tint: '#3b82f6' },
+    { id: 'joy', emoji: '😂', label: '笑死', tint: '#f59e0b' },
+    { id: 'tada', emoji: '🎉', label: '恭喜', tint: '#a855f7' },
+    { id: 'eyes', emoji: '👀', label: '围观', tint: '#06b6d4' },
+    { id: 'fire', emoji: '🔥', label: '燃', tint: '#f97316' }
+] as const;
+
+export const REACTION_EMOJI_IDS: readonly string[] = REACTION_EMOJIS.map((item) => item.id);
+
+/** 后端强校验的 rid 格式；生成后必须能通过。 */
+export const REACTION_RID_RE = /^[a-z][a-z0-9_-]{1,15}:[A-Za-z0-9._:@-]{1,160}$/;
+
+/** Callit Worker（冻结契约）。可以用 PUBLIC_REACTIONS_API_BASE 覆盖，便于本地联调。 */
+export const REACTION_API_BASE = 'https://less.190102.xyz:4433';
+
+/** 单个 GET 批量查询上限（后端约束）。 */
+export const REACTION_BATCH_SIZE = 40;
+
+/** localStorage 里只记「本浏览器点过哪些表情」，key 固定 rx:v1。 */
+export const REACTION_STORE_KEY = 'rx:v1';
+
+function normalizePrefix(prefix: string): string {
+    const clean = String(prefix ?? '')
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, '');
+    const withLetter = clean && /^[a-z]/.test(clean) ? clean : clean ? `rx${clean}` : 'rx';
+    if (withLetter.length >= 2) return withLetter.slice(0, 16);
+    return `${withLetter}x`.slice(0, 16);
+}
+
+/** 把任意字段压成 rid 后缀允许的字符：不安全字符一律换成 '-'，限长 160。 */
+export function sanitizeRidToken(value: unknown): string {
+    const clean = String(value ?? '')
+        .replace(/[^A-Za-z0-9._:@-]+/g, '-')
+        .replace(/^[-:]+|[-:]+$/g, '')
+        .slice(0, 160);
+    return clean || 'x';
+}
+
+/**
+ * 生成稳定 rid：`prefix:token[:token…]`。
+ * 多段用 ':' 连接（正则允许），空段丢弃；最终仍不合法时回退到 'x'。
+ */
+export function ridFor(prefix: string, ...parts: Array<string | number | null | undefined>): string {
+    const tokens = parts
+        .map((part) => (part === null || part === undefined ? '' : String(part).trim()))
+        .filter(Boolean)
+        .map(sanitizeRidToken);
+    const suffix = (tokens.length ? tokens.join(':') : 'x').slice(0, 160);
+    return `${normalizePrefix(prefix)}:${suffix}`;
+}
+
+/** FNV-1a 32 位，输出 8 位十六进制；给没有稳定 id 的书籍做后备键。 */
+export function hashKey(text: string): string {
+    let hash = 2166136261;
+    for (let index = 0; index < text.length; index += 1) {
+        hash ^= text.charCodeAt(index);
+        hash = Math.imul(hash, 16777619);
+    }
+    return `b${(hash >>> 0).toString(16).padStart(8, '0')}`;
+}
+
+export interface ReadingBookKeySource {
+    title?: string;
+    author?: string;
+    cover?: string;
+}
+
+/**
+ * 书籍稳定键：语义键优先——`标题 + 作者` 的哈希，封面重新生成/重新导入都不影响。
+ * 只有标题缺失时才退回封面键（再缺就退回固定 hash，避免空后缀）。
+ */
+export function readingBookKey(book: ReadingBookKeySource): string {
+    const title = typeof book.title === 'string' ? book.title.trim() : '';
+    if (title) {
+        const author = typeof book.author === 'string' ? book.author.trim() : '';
+        return hashKey(`${title}\u0000${author}`);
+    }
+    const cover = typeof book.cover === 'string' ? book.cover.trim() : '';
+    return cover || hashKey('reading:\u0000untitled');
+}
+
+/** 随记：memo:<memo.id>（ULID）。 */
+export function memoRid(id: string): string {
+    return ridFor('memo', id);
+}
+
+/** 阅读：reading:<date>:<书籍稳定键>，同一天可有多本书，各自一张卡。 */
+export function readingRid(date: string, book: ReadingBookKeySource): string {
+    return ridFor('reading', date, readingBookKey(book));
+}
+
+/** 单条观影：media:<emby entry.id>。 */
+export function mediaRid(entryId: string): string {
+    return ridFor('media', entryId);
+}
+
+/**
+ * 多集聚合：media:group:<date>:<剧名哈希>:<leadEntryId>。
+ * lead 取该组最早一集（不是最新一集）：正常追加到末尾不换键；跨页也不依赖页内序号。
+ * 序号方案已废弃——它按页重置，同一天同剧分到多页时会重复。
+ * 与单条 media:<entry.id> 也不会撞键（聚合键是多段带冒号，Emby 条目 id 不含冒号）。
+ */
+export function mediaGroupRid(date: string, seriesTitle: string, leadEntryId?: string | null): string {
+    const title = typeof seriesTitle === 'string' ? seriesTitle.trim() : '';
+    const key = title ? hashKey(`series\u0000${title}`) : hashKey(`series\u0000${date}`);
+    const lead = typeof leadEntryId === 'string' ? leadEntryId.trim() : '';
+    const tail = lead ? sanitizeRidToken(lead) : hashKey(`${date}\u0000${title}`);
+    return ridFor('media', 'group', date, key, tail);
+}
+
+/** 文章：post:<slug>。 */
+export function postRid(slug: string): string {
+    return ridFor('post', slug);
+}
+
+/** 运动：strava:<activity.id>。 */
+export function stravaRid(activityId: string): string {
+    return ridFor('strava', activityId);
+}
+
+/** 健康：health:<day.id>（北京日期）。 */
+export function healthRid(dayId: string): string {
+    return ridFor('health', dayId);
+}
+
+export interface NeodbRidSource {
+    id?: unknown;
+    item?: { id?: unknown; uuid?: unknown };
+}
+
+/** 书影音：neodb:<item.uuid 或 item.id>；URL 会被压成合法后缀。 */
+export function neodbRid(mark: NeodbRidSource): string {
+    const item = mark?.item ?? {};
+    return ridFor('neodb', (item.uuid ?? item.id ?? mark?.id) as string | undefined);
+}
+
+/* ------------------------------------------------------------------------- */
+/* 纯状态迁移：浏览器脚本用乐观更新，失败用调用方保存的快照回滚。            */
+/* ------------------------------------------------------------------------- */
+
+export interface ReactionEntry {
+    /** emoji id → 计数；0 计数不保留。 */
+    counts: Record<string, number>;
+    /** emoji id → 本浏览器是否点过。 */
+    mine: Record<string, boolean>;
+}
+
+export interface ToggleResult {
+    entry: ReactionEntry;
+    op: 'add' | 'remove';
+    delta: 1 | -1;
+}
+
+export function emptyReactionEntry(): ReactionEntry {
+    return { counts: {}, mine: {} };
+}
+
+export function cloneReactionEntry(entry: ReactionEntry): ReactionEntry {
+    return { counts: { ...entry.counts }, mine: { ...entry.mine } };
+}
+
+function sanitizeCount(value: unknown): number {
+    const count = typeof value === 'number' ? value : Number(value);
+    if (!Number.isFinite(count) || count <= 0) return 0;
+    return Math.min(Number.MAX_SAFE_INTEGER, Math.floor(count));
+}
+
+/** 本地切换一次：点过就减（最低 0），没点过就加；返回新条目与要发给后端的 op。 */
+export function toggleReaction(entry: ReactionEntry, emojiId: string): ToggleResult {
+    const wasMine = Boolean(entry.mine[emojiId]);
+    const current = sanitizeCount(entry.counts[emojiId]);
+    const counts = { ...entry.counts };
+    const mine = { ...entry.mine };
+    if (wasMine) {
+        const next = Math.max(0, current - 1);
+        if (next === 0) delete counts[emojiId];
+        else counts[emojiId] = next;
+        delete mine[emojiId];
+        return { entry: { counts, mine }, op: 'remove', delta: -1 };
+    }
+    counts[emojiId] = current + 1;
+    mine[emojiId] = true;
+    return { entry: { counts, mine }, op: 'add', delta: 1 };
+}
+
+/** 用服务端返回的准确计数覆盖某个表情；0 计数移除。 */
+export function setReactionCount(entry: ReactionEntry, emojiId: string, count: unknown): ReactionEntry {
+    const safe = sanitizeCount(count);
+    const counts = { ...entry.counts };
+    if (safe === 0) delete counts[emojiId];
+    else counts[emojiId] = safe;
+    return { counts, mine: { ...entry.mine } };
+}
+
+/**
+ * 批量 GET 的结果合并：服务端计数是权威值，但保留本地点过的状态；
+ * 本地点过而服务端还是 0（POST 没落库）时至少显示 1，避免「点过却没有」。
+ */
+export function mergeServerCounts(
+    entry: ReactionEntry,
+    serverCounts: Record<string, unknown> | null | undefined
+): ReactionEntry {
+    const counts: Record<string, number> = {};
+    for (const id of REACTION_EMOJI_IDS) {
+        const safe = sanitizeCount(serverCounts?.[id]);
+        if (safe > 0) counts[id] = safe;
+    }
+    for (const [id, value] of Object.entries(serverCounts ?? {})) {
+        if (id in counts) continue;
+        const safe = sanitizeCount(value);
+        if (safe > 0) counts[id] = safe;
+    }
+    for (const id of Object.keys(entry.mine)) {
+        if (!entry.mine[id]) continue;
+        if (!counts[id]) counts[id] = 1;
+    }
+    return { counts, mine: { ...entry.mine } };
+}
+
+/** 角标展示顺序：默认表情顺序在前，其余有计数的在后；只留下 count>0 的。 */
+export function visibleReactionIds(entry: ReactionEntry): string[] {
+    const ordered = [
+        ...REACTION_EMOJI_IDS,
+        ...Object.keys(entry.counts).filter((id) => !REACTION_EMOJI_IDS.includes(id))
+    ];
+    return ordered.filter((id) => sanitizeCount(entry.counts[id]) > 0);
+}
+
+/** 批量查询切块（默认 40 个 rid 一组）。 */
+export function chunkRids(rids: readonly string[], size = REACTION_BATCH_SIZE): string[][] {
+    const limit = Math.max(1, Math.floor(size));
+    const chunks: string[][] = [];
+    for (let index = 0; index < rids.length; index += limit) {
+        chunks.push(rids.slice(index, index + limit));
+    }
+    return chunks;
+}
+
+/** 读取 localStorage 的 rx:v1：只接受 { rid: { emojiId: true } }，其它形状一律丢弃。 */
+export function parseMineStore(raw: string | null | undefined): Record<string, Record<string, boolean>> {
+    if (!raw) return {};
+    let parsed: unknown;
+    try {
+        parsed = JSON.parse(raw);
+    } catch {
+        return {};
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const result: Record<string, Record<string, boolean>> = {};
+    for (const [rid, value] of Object.entries(parsed as Record<string, unknown>)) {
+        if (!REACTION_RID_RE.test(rid)) continue;
+        if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+        const mine: Record<string, boolean> = {};
+        for (const [emojiId, flag] of Object.entries(value as Record<string, unknown>)) {
+            if (flag === true && (REACTION_EMOJI_IDS.includes(emojiId) || /^[a-z][a-z0-9_-]{0,31}$/.test(emojiId))) {
+                mine[emojiId] = true;
+            }
+        }
+        if (Object.keys(mine).length) result[rid] = mine;
+    }
+    return result;
+}
+
+/** 序列化当前点过状态（只存 true，空条目省略）。 */
+export function serializeMineStore(entries: Record<string, ReactionEntry>): string {
+    const payload: Record<string, Record<string, boolean>> = {};
+    for (const [rid, entry] of Object.entries(entries)) {
+        const mine: Record<string, boolean> = {};
+        for (const [emojiId, flag] of Object.entries(entry.mine)) {
+            if (flag) mine[emojiId] = true;
+        }
+        if (Object.keys(mine).length) payload[rid] = mine;
+    }
+    return JSON.stringify(payload);
+}

@@ -5,11 +5,15 @@
  * 顶部行：片长（电影=全片，剧集=该集）；右侧是状态角标（看过 / 看到 42% / 刚开始）。
  * 标题行：电影=片名 + 「2024 · 剧情」；剧集=剧名 + 「S02E05 · 集名」。
  * 简介两行钳制（.reading-desc），截断才挂 tippy——直接复用 reading-truncation，不另写。
- * 底部轨道 4px、上下各 8.8px；气泡挂轨道下方、中心对准填充末端，规则与阅读卡一致。
+ * 进度与阅读卡共用封面描边圆环（lib/cover-ring.ts）：统一主蓝色、底中气泡、末尾圆点；
+ * 已看完留闭合满环、无气泡，hover 封面飘出 ✓ 粒子。旧底部 4px 轨道与气泡已退场。
  * 状态判定集中在 src/lib/emby.ts 的 embyCardState()。
  */
 import { embyCardState, type EmbyEntry } from '../../lib/emby';
-import { progressTier } from '../../lib/reading';
+import { mediaRid } from '../../lib/reactions';
+import { clampRingPercent } from '../../lib/cover-ring';
+import CoverRing from './CoverRing.astro';
+import ReactionDock from './ReactionDock.astro';
 
 interface Props {
     entry: EmbyEntry;
@@ -17,8 +21,10 @@ interface Props {
 }
 
 const { entry, coverUrl = null } = Astro.props;
+const rid = mediaRid(entry.id);
 const watch = embyCardState(entry);
-const tier = progressTier(watch.barPercent);
+const isCompleted = watch.state === 'watched';
+const ringPercent = clampRingPercent(watch.barPercent);
 const watchedMinutes =
     entry.minutes === null ? null : Math.max(0, Math.round(entry.minutes * (watch.barPercent / 100)));
 // 电影不再展示「年份 · 类型」副标题；剧集把季集号（如 S01E05 · 集名）并入统计行，标题后不再挂副标题
@@ -32,10 +38,19 @@ const ratingText =
     ratingValue === null ? null : Number.isInteger(ratingValue) ? String(ratingValue) : ratingValue.toFixed(1);
 ---
 
-<div class="reading-card-shell" data-tier={tier} style={watch.state !== 'watched' ? `--p: ${watch.barPercent}%` : undefined}>
+<div class="reading-card-shell rx-card rd-cover-mode" data-rid={rid}>
 <div class="reading-card neodb-card emby-card" data-emby-state={watch.state}>
-    <div class="cover">
-        {coverUrl ? <img src={coverUrl} alt={`${entry.title}封面`} loading="lazy" decoding="async" width="320" height="480" /> : <span aria-hidden="true">{entry.title.slice(0, 1)}</span>}
+    <div
+        class:list={['rd-cover-wrap', { 'is-complete': isCompleted }]}
+        style={`--p-num: ${ringPercent}`}
+        aria-label={stateLabel}
+        role="img"
+    >
+        <div class="cover">
+            {coverUrl ? <img src={coverUrl} alt={`${entry.title}封面`} loading="lazy" decoding="async" width="320" height="480" /> : <span aria-hidden="true">{entry.title.slice(0, 1)}</span>}
+        </div>
+        <CoverRing pct={ringPercent} complete={isCompleted} />
+        {!isCompleted && watch.bubble && <span class="rd-cover-bubble" title={stateLabel}>{watch.bubble}</span>}
     </div>
     <div class="media-info">
         <div class="reading-head">
@@ -57,11 +72,6 @@ const ratingText =
         </h2>
         {overview && <p class="reading-desc">{overview}</p>}
     </div>
-    {watch.state !== 'watched' && (
-        <div class="rd-progress" role="img" aria-label={stateLabel} title={stateLabel} data-tier={tier} style={`--p: ${watch.barPercent}%`}>
-            <span class="rd-progress-fill" style={`inline-size: ${watch.barPercent}%`}></span>
-        </div>
-    )}
 </div>
-{watch.state !== 'watched' && watch.bubble && <span class="rd-progress-badge" aria-hidden="true">{watch.bubble}</span>}
+<ReactionDock rid={rid} />
 </div>

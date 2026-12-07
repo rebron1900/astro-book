@@ -1,0 +1,211 @@
+import { describe, expect, it } from 'vitest';
+import {
+    REACTION_EMOJI_IDS,
+    REACTION_RID_RE,
+    chunkRids,
+    emptyReactionEntry,
+    hashKey,
+    healthRid,
+    mediaGroupRid,
+    mediaRid,
+    memoRid,
+    mergeServerCounts,
+    neodbRid,
+    parseMineStore,
+    postRid,
+    readingBookKey,
+    readingRid,
+    ridFor,
+    sanitizeRidToken,
+    serializeMineStore,
+    setReactionCount,
+    stravaRid,
+    toggleReaction,
+    visibleReactionIds,
+    type ReactionEntry
+} from '../../src/lib/reactions';
+import { COVER_RING_PATH, clampRingPercent, pointOnCoverRing } from '../../src/lib/cover-ring';
+
+describe('rid 生成', () => {
+    it('所有卡片 rid 都匹配后端强校验正则', () => {
+        const rids = [
+            memoRid('01M8ZQQ0RATDS342ZWZFRJAV8V'),
+            readingRid('2026-11-29', { title: '于谦动物园', author: '于谦', cover: '9c7a96d70d07' }),
+            mediaRid('42053'),
+            mediaGroupRid('2026-12-04', '多喜一家人'),
+            postRid('295-xiao-xue'),
+            stravaRid('i207689801'),
+            healthRid('2026-11-30'),
+            neodbRid({ item: { id: 'https://neodb.social/book/66LZtgsltgHL4KYcuZephb', uuid: '66LZtgsltgHL4KYcuZephb' } })
+        ];
+        for (const rid of rids) expect(rid).toMatch(REACTION_RID_RE);
+        expect(new Set(rids).size).toBe(rids.length);
+    });
+
+    it('同一输入多次生成 rid 不变（构建稳定）', () => {
+        const book = { title: '人生设计课', author: '比尔·博内特', cover: '9c7a96d70d07' };
+        expect(readingRid('2026-12-02', book)).toBe(readingRid('2026-12-02', { ...book }));
+        expect(readingRid('2026-12-02', book)).toBe(`reading:2026-12-02:${readingBookKey(book)}`);
+        expect(memoRid('ABC123')).toBe('memo:ABC123');
+    });
+
+    it('同一天不同书 / 同一书不同天 rid 不同', () => {
+        const a = { title: '书 A', cover: '11aa22bb33cc' };
+        const b = { title: '书 B', cover: '44dd55ee66ff' };
+        expect(readingRid('2026-12-02', a)).not.toBe(readingRid('2026-12-02', b));
+        expect(readingRid('2026-12-02', a)).not.toBe(readingRid('2026-12-01', a));
+    });
+
+    it('阅读键用标题+作者，封面换掉 rid 不变；只有标题缺失才退回封面', () => {
+        const key = readingBookKey({ title: '夜航西飞', author: '柏瑞尔·马卡姆' });
+        expect(key).toMatch(/^b[0-9a-f]{8}$/);
+        expect(key).toBe(readingBookKey({ title: '夜航西飞', author: '柏瑞尔·马卡姆' }));
+        expect(key).not.toBe(readingBookKey({ title: '夜航西飞', author: '别人' }));
+
+        const base = { title: '人生设计课', author: '比尔·博内特' };
+        expect(readingRid('2026-12-02', { ...base, cover: 'aaaaaaaaaaaa' })).toBe(
+            readingRid('2026-12-02', { ...base, cover: 'bbbbbbbbbbbb' })
+        );
+        expect(readingBookKey({ title: '', cover: 'aaaaaaaaaaaa' })).toBe('aaaaaaaaaaaa');
+        expect(readingBookKey({ title: '', cover: '' })).toBe(hashKey('reading:\u0000untitled'));
+        expect(hashKey('x')).not.toBe(hashKey('y'));
+    });
+
+    it('多集聚合 rid 以 lead 集 id 区分：同日同剧不同组不撞、追加新集不变', () => {
+        // 同一天同剧被分页/随记拆成多张卡：lead 不同 → rid 不同（跨页也唯一）
+        const a = mediaGroupRid('2026-12-04', '多喜一家人', '41710');
+        const b = mediaGroupRid('2026-12-04', '多喜一家人', '41694');
+        expect(a).not.toBe(b);
+        // 正常追加一集：lead 不变 → rid 不变
+        expect(mediaGroupRid('2026-12-04', '多喜一家人', '41710')).toBe(a);
+        // 日期、剧名不同则不同
+        expect(mediaGroupRid('2026-12-03', '多喜一家人', '41710')).not.toBe(a);
+        expect(mediaGroupRid('2026-12-04', '漫长的季节', '41710')).not.toBe(a);
+        // 与单条 media:<entry.id> 不撞键
+        expect(a).not.toBe(mediaRid('41710'));
+        expect(a).toContain(':group:');
+        expect(a.endsWith(':41710')).toBe(true);
+        // lead 缺失时用日期+剧名 hash 兜底，仍稳定且不空段
+        const fallback = mediaGroupRid('2026-12-04', '多喜一家人');
+        expect(fallback).toBe(mediaGroupRid('2026-12-04', '多喜一家人'));
+        expect(fallback).not.toBe(a);
+        expect(fallback).toMatch(REACTION_RID_RE);
+        expect(a).toMatch(REACTION_RID_RE);
+    });
+
+    it('把 URL 等不安全字符压成合法后缀并限长', () => {
+        const rid = neodbRid({ item: { id: 'https://neodb.social/book/abc?x=1#y' } });
+        expect(rid).toMatch(REACTION_RID_RE);
+        expect(rid).toContain('https:-neodb.social-book-abc');
+        expect(sanitizeRidToken('a/b c')).toBe('a-b-c');
+        expect(sanitizeRidToken('///')).toBe('x');
+        const long = ridFor('memo', 'a'.repeat(500));
+        expect(long.length).toBeLessThanOrEqual(167);
+        expect(long).toMatch(REACTION_RID_RE);
+    });
+
+    it('后缀为空也能生成合法 rid', () => {
+        expect(ridFor('memo', '', null)).toBe('memo:x');
+        expect(ridFor('Bad Prefix!', 'ok')).toMatch(REACTION_RID_RE);
+    });
+});
+
+describe('Reaction 纯状态', () => {
+    it('点一次加一、再点减一，计数为 0 时移除', () => {
+        let entry = emptyReactionEntry();
+        const add = toggleReaction(entry, 'heart');
+        expect(add.op).toBe('add');
+        expect(add.entry.counts.heart).toBe(1);
+        expect(add.entry.mine.heart).toBe(true);
+
+        entry = add.entry;
+        const remove = toggleReaction(entry, 'heart');
+        expect(remove.op).toBe('remove');
+        expect(remove.entry.counts.heart).toBeUndefined();
+        expect(remove.entry.mine.heart).toBeUndefined();
+    });
+
+    it('服务端计数覆盖后本地“点过”状态保留；0 计数不展示', () => {
+        let entry: ReactionEntry = { counts: { heart: 3 }, mine: { heart: true } };
+        entry = setReactionCount(entry, 'heart', 4);
+        expect(entry).toEqual({ counts: { heart: 4 }, mine: { heart: true } });
+        entry = setReactionCount(entry, 'heart', 0);
+        expect(entry.counts.heart).toBeUndefined();
+        expect(entry.mine.heart).toBe(true);
+    });
+
+    it('批量 GET 合并：保留点过状态，未知 id 也接受，非法计数丢弃', () => {
+        const entry: ReactionEntry = { counts: { heart: 2 }, mine: { heart: true, fire: true } };
+        const merged = mergeServerCounts(entry, { heart: 5, joy: 1, eyes: 0, mind: 2, bad: -3 });
+        expect(merged.counts).toEqual({ heart: 5, joy: 1, fire: 1, mind: 2 });
+        expect(merged.mine).toEqual({ heart: true, fire: true });
+    });
+
+    it('角标顺序按默认表情顺序，其余计数在后，只保留 >0', () => {
+        const entry: ReactionEntry = { counts: { fire: 1, heart: 3, mind: 2, joy: 0 }, mine: {} };
+        expect(visibleReactionIds(entry)).toEqual(['heart', 'fire', 'mind']);
+    });
+
+    it('批量查询按 40 个一组切块', () => {
+        const rids = Array.from({ length: 95 }, (_, index) => `memo:${index}`);
+        const chunks = chunkRids(rids);
+        expect(chunks.map((chunk) => chunk.length)).toEqual([40, 40, 15]);
+        expect(chunks.flat()).toEqual(rids);
+        expect(chunkRids([])).toEqual([]);
+        expect(chunkRids(['a', 'b'], 1)).toEqual([['a'], ['b']]);
+    });
+
+    it('localStorage 只接受 { rid: { emojiId: true } }，坏数据不抛错', () => {
+        const raw = JSON.stringify({
+            'memo:abc': { heart: true, fire: false },
+            'bad rid!': { heart: true },
+            'reading:2026-01-01:cov': { heart: 'yes' },
+            'health:2026-01-01': { heart: true }
+        });
+        const parsed = parseMineStore(raw);
+        expect(parsed).toEqual({
+            'memo:abc': { heart: true },
+            'health:2026-01-01': { heart: true }
+        });
+        expect(parseMineStore('not json')).toEqual({});
+        expect(parseMineStore(null)).toEqual({});
+        expect(parseMineStore('[1,2]')).toEqual({});
+    });
+
+    it('序列化只存 true，空条目不写', () => {
+        const text = serializeMineStore({
+            'memo:a': { counts: { heart: 2 }, mine: { heart: true, joy: false } },
+            'memo:b': { counts: {}, mine: {} }
+        });
+        expect(JSON.parse(text)).toEqual({ 'memo:a': { heart: true } });
+    });
+
+    it('默认表情白名单是 6 个，id 固定', () => {
+        expect(REACTION_EMOJI_IDS).toEqual(['heart', 'thumbs', 'joy', 'tada', 'eyes', 'fire']);
+    });
+});
+
+describe('封面进度环几何', () => {
+    it('0% 从底中出发、50% 在顶边中点、100% 回到起点', () => {
+        expect(pointOnCoverRing(0)).toEqual({ x: 33, y: 96, deg: 180 });
+        const mid = pointOnCoverRing(50);
+        expect(mid.x).toBeCloseTo(33, 1);
+        expect(mid.y).toBeCloseTo(2, 1);
+        expect(pointOnCoverRing(100)).toEqual({ x: 33, y: 96, deg: 180 });
+    });
+
+    it('越界值夹紧，路径覆盖完整圆角矩形', () => {
+        expect(clampRingPercent(-20)).toBe(0);
+        expect(clampRingPercent(140)).toBe(100);
+        expect(clampRingPercent(Number.NaN)).toBe(0);
+        expect(COVER_RING_PATH.startsWith('M 33,96')).toBe(true);
+        expect(COVER_RING_PATH.trim().endsWith('Z')).toBe(true);
+        for (const pct of [5, 25, 33.3, 66, 92]) {
+            const point = pointOnCoverRing(pct);
+            expect(point.x).toBeGreaterThanOrEqual(-0.01);
+            expect(point.x).toBeLessThanOrEqual(66.01);
+            expect(point.y).toBeGreaterThanOrEqual(-0.01);
+            expect(point.y).toBeLessThanOrEqual(98.01);
+        }
+    });
+});

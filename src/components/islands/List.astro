@@ -15,6 +15,8 @@ import LedgerReading from './LedgerReading.astro';
 import LedgerEmby from './LedgerEmby.astro';
 import LedgerEmbyGroup from './LedgerEmbyGroup.astro';
 import HealthCard from './HealthCard.astro';
+import ReactionCard from './ReactionCard.astro';
+import { postRid, stravaRid } from '../../lib/reactions';
 import NeodbCategoryIcon from '../ui/NeodbCategoryIcon.astro';
 import TimelineMonthList from './TimelineMonthList.astro';
 import '../../styles/pages/timeline.scss';
@@ -192,6 +194,7 @@ function mediaCardsOf(group: MediaEntry[]): MediaCard[] {
     }
     return cards;
 }
+
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
 function dateAt(time: number) {
@@ -304,6 +307,7 @@ function excerptText(value: string | null | undefined, max = 150) {
                             {entry.kind === 'memo' && <LedgerMemo memo={entry.data} />}
 
                             {entry.kind === 'post' && (
+                                <ReactionCard rid={postRid(entry.data.slug)}>
                                 <article class="ledger-post timeline-post-card">
                                     <div class="timeline-post-content">
                                         <h2 class="book-title">
@@ -315,6 +319,7 @@ function excerptText(value: string | null | undefined, max = 150) {
                                         )}
                                     </div>
                                 </article>
+                                </ReactionCard>
                             )}
 
                             {neodbGroup ? (
@@ -350,7 +355,7 @@ function excerptText(value: string | null | undefined, max = 150) {
                                 <div class="neodb-cards reading-cards emby-cards">
                                     {mediaCards.map((card) =>
                                         card.kind === 'group' ? (
-                                            <LedgerEmbyGroup entries={card.entries.map((item) => item.data)} coverUrl={mediaCoverById.get(card.entries[0].data.id) ?? null} />
+                                            <LedgerEmbyGroup entries={card.entries.map((item) => item.data)} date={dateKey(entry.time)} coverUrl={mediaCoverById.get(card.entries[0].data.id) ?? null} />
                                         ) : (
                                             <LedgerEmby entry={card.entry.data} coverUrl={mediaCoverById.get(card.entry.data.id) ?? null} />
                                         )
@@ -362,7 +367,9 @@ function excerptText(value: string | null | undefined, max = 150) {
                             {entry.kind === 'strava' && (
                                 <div class:list={['strava-cards', { 'is-group': Boolean(stravaGroup) }]}>
                                     {(stravaGroup ?? [entry]).map((groupEntry) => (
-                                        <LedgerStrava activity={groupEntry.data} metricIcons sketchMaxPoints={32} />
+                                        <ReactionCard rid={stravaRid(groupEntry.data.id)}>
+                                            <LedgerStrava activity={groupEntry.data} metricIcons sketchMaxPoints={32} />
+                                        </ReactionCard>
                                     ))}
                                 </div>
                             )}
@@ -423,11 +430,13 @@ function excerptText(value: string | null | undefined, max = 150) {
     import { initReadingTruncation } from '../../lib/client/reading-truncation';
     import { initEmbyGroups } from '../../lib/client/emby-group';
     import { initHealthTips } from '../../lib/client/health-tips';
+    import { initReactions } from '../../lib/client/reactions';
 
     onPageLoad(initTimeline);
     onPageLoad(initReadingTips);
     onPageLoad(initReadingTruncation);
     onPageLoad(initEmbyGroups);
     onPageLoad(initHealthTips);
+    onPageLoad(initReactions);
 </script>
 

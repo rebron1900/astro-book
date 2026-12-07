@@ -1,8 +1,11 @@
 ---
 import { normalizeData } from '../../lib/utils/help';
 import NeodbCategoryIcon from '../ui/NeodbCategoryIcon.astro';
+import ReactionCard from './ReactionCard.astro';
+import { neodbRid } from '../../lib/reactions';
 
 const { mark } = Astro.props;
+const rid = neodbRid(mark);
 const title = mark.item.title_cn || mark.item.title || mark.item.display_title || '';
 const categoryMap: Record<string, string> = { movie: '电影', tv: '剧集', book: '书籍', game: '游戏', music: '音乐', podcast: '播客', performance: '演出' };
 const actionMap: Record<string, string> = { movie: '看过', tv: '看过', book: '读过', game: '玩过', music: '听过', podcast: '听过', performance: '看过' };
@@ -34,6 +37,7 @@ const thumbUrl = (raw: string): string => {
 const coverSrc = mark.item.cover_image_url ? thumbUrl(String(mark.item.cover_image_url)) : '';
 ---
 
+<ReactionCard rid={rid}>
 <div class="neodb-card">
     <div class="cover">
         {coverSrc ? (
@@ -68,3 +72,4 @@ const coverSrc = mark.item.cover_image_url ? thumbUrl(String(mark.item.cover_ima
         )}
     </div>
 </div>
+</ReactionCard>

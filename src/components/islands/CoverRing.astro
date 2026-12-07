@@ -1,0 +1,31 @@
+---
+/**
+ * 封面描边进度环：轨道 + 进度 + hover 扫光 + 末尾圆点（已完成不画圆点）。
+ * 几何集中在 lib/cover-ring.ts，这里只负责把数值写进 SVG。
+ */
+import { COVER_RING_PATH, COVER_RING_VIEWBOX, clampRingPercent, pointOnCoverRing } from '../../lib/cover-ring';
+
+interface Props {
+    /** 0–100 */
+    pct: number;
+    /** 已读完 / 已看完：闭合满环、无气泡、无圆点 */
+    complete?: boolean;
+}
+
+const { pct, complete = false } = Astro.props;
+const value = clampRingPercent(pct);
+const head = complete ? null : pointOnCoverRing(value);
+---
+
+<svg class="rd-cover-ring" viewBox={COVER_RING_VIEWBOX} fill="none" aria-hidden="true">
+    <path class="rd-ring-track" d={COVER_RING_PATH} pathLength="100" />
+    <path class="rd-ring-fill" d={COVER_RING_PATH} pathLength="100" style={`stroke-dasharray: ${value} 100`} />
+    <path class="rd-ring-gleam" d={COVER_RING_PATH} pathLength="100" style={`--gleam-end: ${value}`} />
+    {head && (
+        <g class="rd-ring-head" style={`transform-origin: ${head.x}px ${head.y}px`}>
+            <circle class="rd-ring-pulse" cx={head.x} cy={head.y} r="3.2" />
+            <circle class="rd-ring-dot-halo" cx={head.x} cy={head.y} r="4.1" />
+            <circle class="rd-ring-dot" cx={head.x} cy={head.y} r="2.5" />
+        </g>
+    )}
+</svg>
