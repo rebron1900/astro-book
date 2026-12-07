@@ -437,7 +437,8 @@ export function initReactions(): (() => void) | void {
     function onMouseOver(event: MouseEvent): void {
         const target = event.target instanceof Element ? event.target : null;
         const card = target?.closest('.reading-card');
-        if (!card) return;
+        // 已看完的观影卡不播 hover ✓ 粒子，仅保留给已读完的阅读卡
+        if (!card || card.classList.contains('emby-card')) return;
         const from = event.relatedTarget;
         if (from instanceof Node && card.contains(from)) return;
         const wrap = card.querySelector('.rd-cover-wrap.is-complete');
