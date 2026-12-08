@@ -115,27 +115,6 @@ ul.pagination {
     position: relative;
 }
 
-/* 宽屏适度放宽三列总宽（排除自带 95% 宽的 .full-width 页面） */
-@media screen and (min-width: 1440px) {
-    .container:not(.full-width) {
-        max-width: 88rem;
-    }
-}
-
-@media screen and (min-width: 1800px) {
-    .container:not(.full-width) {
-        max-width: 92rem;
-    }
-}
-
-/* 宽屏下为长文 / 笔记正文保留舒适阅读行宽（连同页脚、评论区对齐居中；
-   .book-page-sequence 为 display: contents，需作用在其直接子元素上）；
-   时间线、运动与足迹、地图等列表/画布类页面不受限，完整吃满中间列 */
-.container:not(.full-width) .book-page-sequence:has(> .book-article):not(:has(#map)) > :not(script, style, template) {
-    max-width: 50rem;
-    margin-inline: auto;
-}
-
 .book-icon {
     height: 1em;
     margin-inline-end: 0.5em;
