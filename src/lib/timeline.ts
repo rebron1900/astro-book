@@ -222,23 +222,40 @@ export function countTimeline(entries: TimelineEntry[]): TimelineCounts {
     return counts;
 }
 
+/** List.astro 中同一天相邻条目会合成同一行（.ledger-row）的类型。 */
+const SAME_DAY_GROUPED_KINDS = new Set<TimelineEntry['kind']>(['media', 'strava', 'neodb']);
+
 /**
- * 按「天」切页：页内累计到 pageSize 且下一条换了天，才开新页。
- * 这样同一天的多条记录（含多集合成的聚合卡）永远不会被拆到两页。
+ * 按「展示行数 + 天」切页：
+ * - 同日相邻的 media / strava / neodb 在页面上会合并成 1 行，只计 1 个行额度，
+ *   避免一天连看十几集剧把整页吃光、导致大屏首屏只剩两三行；
+ * - 页内累计到 pageSize 行且下一条换了天，才开新页，确保同一天永远不被拆到两页。
  */
 export function paginateTimeline(entries: TimelineEntry[], pageSize: number): TimelineEntry[][] {
     if (pageSize <= 0) throw new Error('pageSize 必须为正数');
     const pages: TimelineEntry[][] = [];
     let current: TimelineEntry[] = [];
+    let rowCount = 0;
     let lastDay: string | null = null;
+    let lastKind: TimelineEntry['kind'] | null = null;
     for (const entry of entries) {
         const day = cnDateKey(entry.time);
-        if (current.length >= pageSize && day !== lastDay) {
+        if (rowCount >= pageSize && day !== lastDay) {
             pages.push(current);
             current = [];
+            rowCount = 0;
+            lastDay = null;
+            lastKind = null;
         }
+        const mergesWithPrev =
+            current.length > 0 &&
+            day === lastDay &&
+            entry.kind === lastKind &&
+            SAME_DAY_GROUPED_KINDS.has(entry.kind);
+        if (!mergesWithPrev) rowCount += 1;
         current.push(entry);
         lastDay = day;
+        lastKind = entry.kind;
     }
     if (current.length) pages.push(current);
     return pages;

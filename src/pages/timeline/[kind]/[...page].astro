@@ -16,7 +16,7 @@ export async function getStaticPaths() {
     // 「阅读」与「观影」是两个独立栏目：/timeline/reading/（只有阅读）、/timeline/media/（只有影视）。
     // 书影音是否恢复由 store.ts 的 TIMELINE_INCLUDE_NEODB 控制（true 时重新生成 /timeline/neodb/）。
     const kinds = ['post', 'memo', ...(TIMELINE_INCLUDE_NEODB ? ['neodb'] : []), 'strava', 'health', 'reading', 'media'];
-    const PAGE_SIZE = 10;
+    const PAGE_SIZE = 20;
     // 按「天」切页（同一天不跨页）与栏目的 kind 映射都放在 src/lib/timeline.ts，
     // 页面只做路径生成；计数口径与页头共用同一套函数，避免各算一套。
 

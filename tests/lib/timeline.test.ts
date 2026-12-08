@@ -129,6 +129,25 @@ describe('同日不跨页 + 北京时区分日', () => {
         expect(pages).toHaveLength(1);
     });
 
+    it('同日连续多条 media 合成 1 行计费，不会吃光整页行数', () => {
+        const day1 = Date.parse('2026-11-26T20:00:00+08:00');
+        const day2 = Date.parse('2026-11-25T20:00:00+08:00');
+        const day3 = Date.parse('2026-11-24T20:00:00+08:00');
+        const entries = [
+            media('ep-1', day1),
+            media('ep-2', day1 - 1000),
+            media('ep-3', day1 - 2000),
+            media('ep-4', day1 - 3000),
+            media('ep-5', day2),
+            media('ep-6', day3)
+        ];
+        // pageSize=2 按展示行数切：day1（4集=1行）+ day2（1行）= 第 1 页，day3 = 第 2 页
+        const pages = paginateTimeline(entries, 2);
+        expect(pages).toHaveLength(2);
+        expect(pages[0]).toHaveLength(5);
+        expect(pages[1]).toHaveLength(1);
+    });
+
     it('阅读日期型：北京时间当天 00:00 的 epoch，日键一致；有 lastReadAt 时按真实时刻排', () => {
         expect(readingDayTime('2026-11-26')).toBe(Date.UTC(2026, 10, 25, 16, 0, 0));
         expect(cnDateKey(readingDayTime('2026-11-26'))).toBe('2026-11-26');

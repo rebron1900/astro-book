@@ -1,6 +1,7 @@
 ---
-import type { GetStaticPathsOptions } from 'astro';
 import { timelineVisible, settings } from '../api/store';
+import type { TimelineEntry } from '../api/store';
+import { paginateTimeline } from '../lib/timeline';
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Head from '../components/islands/Head.astro';
@@ -12,9 +13,36 @@ import Header from '../components/layout/Header.astro';
 import Top from '../components/ui/Top.astro';
 import Menu from '../components/layout/Menu.astro';
 
-export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
-    return paginate(timelineVisible, {
-        pageSize: 10
+export async function getStaticPaths() {
+    const PAGE_SIZE = 20;
+    const pages = paginateTimeline(timelineVisible, PAGE_SIZE);
+    const urlFor = (n: number) => (n === 1 ? '/' : `/${n}`);
+    let offset = 0;
+
+    return pages.map((data: TimelineEntry[], index: number) => {
+        const number = index + 1;
+        const start = offset;
+        const end = offset + data.length - 1;
+        offset += data.length;
+        return {
+            params: { page: number === 1 ? undefined : String(number) },
+            props: {
+                page: {
+                    data,
+                    url: {
+                        current: urlFor(number),
+                        prev: number > 1 ? urlFor(number - 1) : undefined,
+                        next: number < pages.length ? urlFor(number + 1) : undefined
+                    },
+                    currentPage: number,
+                    lastPage: pages.length,
+                    start,
+                    end,
+                    total: timelineVisible.length,
+                    size: PAGE_SIZE
+                }
+            }
+        };
     });
 }
 

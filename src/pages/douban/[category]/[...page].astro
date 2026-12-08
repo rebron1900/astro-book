@@ -9,7 +9,7 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
     return categories.flatMap((category) =>
         paginate(
             neodbEntries.filter((entry) => entry.data.item.category === category),
-            { params: { category }, pageSize: 10 }
+            { params: { category }, pageSize: 24 }
         )
     );
 }
