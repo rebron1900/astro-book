@@ -1,5 +1,20 @@
 [
   {
+    "id": "42097",
+    "type": "episode",
+    "title": "多喜一家人",
+    "episodeCode": "S01E29",
+    "episodeTitle": "第 29 集",
+    "minutes": 47,
+    "rating": null,
+    "seriesRating": 8.5,
+    "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1796702394000,
+    "cover": "/emby-cover/41692.jpg"
+  },
+  {
     "id": "42076",
     "type": "episode",
     "title": "多喜一家人",
@@ -9,9 +24,9 @@
     "rating": null,
     "seriesRating": 8.5,
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
-    "played": false,
-    "playedPercent": 38,
-    "lastPlayedAt": 1796648748000,
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1796699593000,
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -26,7 +41,7 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796645921000,
+    "lastPlayedAt": 1796696774000,
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -41,7 +56,7 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796643369000,
+    "lastPlayedAt": 1796694235000,
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -57,8 +72,8 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796640683000,
-    "imageTag": "0cc5a2044604771702e67e1955d1bd34_639322391937106679",
+    "lastPlayedAt": 1796691555000,
+    "imageTag": "0cc5a2044604771702e67e1955d1bd34_639322692732679065",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -74,8 +89,8 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796638004000,
-    "imageTag": "8c06fa6661b9122774c8d6cd6c565fcb_639322391901785048",
+    "lastPlayedAt": 1796688877000,
+    "imageTag": "8c06fa6661b9122774c8d6cd6c565fcb_639322692724309313",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -91,8 +106,8 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796635488000,
-    "imageTag": "72ddcb71b863a82780df5077326bcfb9_639322391869823573",
+    "lastPlayedAt": 1796686362000,
+    "imageTag": "72ddcb71b863a82780df5077326bcfb9_639322692698427924",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -108,25 +123,9 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796632974000,
-    "imageTag": "8ecc3c62aacaf24f6aab2bfee3a1ac1b_639322391806579838",
+    "lastPlayedAt": 1796683849000,
+    "imageTag": "8ecc3c62aacaf24f6aab2bfee3a1ac1b_639322692652145437",
     "cover": "/emby-cover/41692.jpg"
-  },
-  {
-    "id": "41415",
-    "type": "episode",
-    "title": "一斩苍穹",
-    "episodeCode": "S01E19",
-    "episodeTitle": "我们双“休”吧（烈女怕缠郎）",
-    "minutes": 22,
-    "rating": null,
-    "seriesRating": 8.5,
-    "seriesOverview": "从小努力，立志成为仙人，却不料先天缺乏灵根，无缘仙途，还被拐入诈骗园区，九死一生……转我50灵石，聆听我的复仇上位计划",
-    "played": false,
-    "playedPercent": 57,
-    "lastPlayedAt": 1796631567000,
-    "imageTag": "3613dc1fcbdfe7b9510335240c43d5ee_639322069077455039",
-    "cover": "/emby-cover/7811.jpg"
   },
   {
     "id": "41710",
@@ -141,8 +140,8 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796630464000,
-    "imageTag": "fb1c4725b5095cfa910449674f2c1fb1_639322391001057739",
+    "lastPlayedAt": 1796681339000,
+    "imageTag": "fb1c4725b5095cfa910449674f2c1fb1_639322692460503445",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -158,8 +157,8 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796627946000,
-    "imageTag": "26e0952699605a63a08f11bf428f89ea_639322390933397123",
+    "lastPlayedAt": 1796678821000,
+    "imageTag": "26e0952699605a63a08f11bf428f89ea_639322692444979025",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -175,8 +174,8 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796625419000,
-    "imageTag": "0b91c22405ef4193e1a99a3fd006e68d_639322390965984159",
+    "lastPlayedAt": 1796676303000,
+    "imageTag": "0b91c22405ef4193e1a99a3fd006e68d_639322692452264173",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -192,8 +191,8 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796622890000,
-    "imageTag": "d528f67a6a3b90a22ca31144034de4b6_639322391176356853",
+    "lastPlayedAt": 1796673777000,
+    "imageTag": "d528f67a6a3b90a22ca31144034de4b6_639322692510732031",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -209,8 +208,8 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796620365000,
-    "imageTag": "d7ee66dcf4a427daeae483ac0d41aff9_639322391842351717",
+    "lastPlayedAt": 1796671252000,
+    "imageTag": "d7ee66dcf4a427daeae483ac0d41aff9_639322692671516725",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -226,8 +225,8 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796617842000,
-    "imageTag": "27dad6f2d709a4958aec26a5469b4028_639322391110989874",
+    "lastPlayedAt": 1796668729000,
+    "imageTag": "27dad6f2d709a4958aec26a5469b4028_639322692485336450",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -243,8 +242,8 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796615484000,
-    "imageTag": "b518d90771e1a05db2d25a6f742ae127_639322391040505317",
+    "lastPlayedAt": 1796666373000,
+    "imageTag": "b518d90771e1a05db2d25a6f742ae127_639322692467895508",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -260,25 +259,9 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796612969000,
-    "imageTag": "0cde45851f593ff47d4be4e651f34488_639322391144871693",
+    "lastPlayedAt": 1796663856000,
+    "imageTag": "0cde45851f593ff47d4be4e651f34488_639322692501842471",
     "cover": "/emby-cover/41692.jpg"
-  },
-  {
-    "id": "42080",
-    "type": "episode",
-    "title": "从姑获鸟开始之龙城风云",
-    "episodeCode": "S01E01",
-    "episodeTitle": "河间瘦虎",
-    "minutes": 19,
-    "rating": null,
-    "seriesRating": 5.5,
-    "seriesOverview": "天赋超群的习武者李阎由于身患绝症，只剩下几个月的生命。他在身陷绝境时意外遇到了一个自称“貘”的男人，被送入“阎浮果树”的一颗果实中。李阎必须在时限内完成系统发布的三个任务，并通过拳赛赚钱换取阎浮点数以购买能够治愈绝症的药剂。随着深入了解自己所在的龙渊城寨，李阎被逐渐卷入城寨内的争端，还察觉到有其他阎浮行走在暗中与自己竞争。突破重重困难后，李阎终于成功完成任务，也获得了新生。",
-    "played": false,
-    "playedPercent": 15,
-    "lastPlayedAt": 1796611448000,
-    "imageTag": "e99aa47aa40997c4145f209ddb326d24_639321882885160439",
-    "cover": "/emby-cover/42078.jpg"
   },
   {
     "id": "41712",
@@ -293,8 +276,8 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796610459000,
-    "imageTag": "9b7f121869ce03ad308024fdde9b92a8_639322391075146914",
+    "lastPlayedAt": 1796661347000,
+    "imageTag": "9b7f121869ce03ad308024fdde9b92a8_639322692476575977",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -310,9 +293,57 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796607947000,
-    "imageTag": "0ed7c411a583a89938a0479c18ee6811_639322391448252796",
+    "lastPlayedAt": 1796658829000,
+    "imageTag": "0ed7c411a583a89938a0479c18ee6811_639322692560700514",
     "cover": "/emby-cover/41692.jpg"
+  },
+  {
+    "id": "42096",
+    "type": "episode",
+    "title": "一斩苍穹",
+    "episodeCode": "S01E21",
+    "episodeTitle": "还有本地人吗（叫我阿sir）",
+    "minutes": 21,
+    "rating": null,
+    "seriesRating": 8.5,
+    "seriesOverview": "从小努力，立志成为仙人，却不料先天缺乏灵根，无缘仙途，还被拐入诈骗园区，九死一生……转我50灵石，聆听我的复仇上位计划",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1796658558000,
+    "imageTag": "32d6e92d4d110f8e56ca9a6766e5ce1f_639322658959543071",
+    "cover": "/emby-cover/7811.jpg"
+  },
+  {
+    "id": "41691",
+    "type": "episode",
+    "title": "一斩苍穹",
+    "episodeCode": "S01E20",
+    "episodeTitle": "我，就是灵人（而你们，也没什么不同）",
+    "minutes": 20,
+    "rating": null,
+    "seriesRating": 8.5,
+    "seriesOverview": "从小努力，立志成为仙人，却不料先天缺乏灵根，无缘仙途，还被拐入诈骗园区，九死一生……转我50灵石，聆听我的复仇上位计划",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1796657469000,
+    "imageTag": "e2ab0d3de22331c57f59c01a6419daec_639322658948654017",
+    "cover": "/emby-cover/7811.jpg"
+  },
+  {
+    "id": "41415",
+    "type": "episode",
+    "title": "一斩苍穹",
+    "episodeCode": "S01E19",
+    "episodeTitle": "我们双“休”吧（烈女怕缠郎）",
+    "minutes": 22,
+    "rating": null,
+    "seriesRating": 8.5,
+    "seriesOverview": "从小努力，立志成为仙人，却不料先天缺乏灵根，无缘仙途，还被拐入诈骗园区，九死一生……转我50灵石，聆听我的复仇上位计划",
+    "played": false,
+    "playedPercent": 89,
+    "lastPlayedAt": 1796657054000,
+    "imageTag": "3613dc1fcbdfe7b9510335240c43d5ee_639322658938893615",
+    "cover": "/emby-cover/7811.jpg"
   },
   {
     "id": "41727",
@@ -327,8 +358,8 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796605430000,
-    "imageTag": "cafa2eb2d59125a32cb73df85e6b7ab0_639322391758146446",
+    "lastPlayedAt": 1796656296000,
+    "imageTag": "cafa2eb2d59125a32cb73df85e6b7ab0_639322692621543791",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -344,9 +375,25 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796564052000,
-    "imageTag": "f5a3c1d9a361f927a11ff167ee8998ad_639322391676231484",
+    "lastPlayedAt": 1796653782000,
+    "imageTag": "f5a3c1d9a361f927a11ff167ee8998ad_639322692601196644",
     "cover": "/emby-cover/41692.jpg"
+  },
+  {
+    "id": "42080",
+    "type": "episode",
+    "title": "从姑获鸟开始之龙城风云",
+    "episodeCode": "S01E01",
+    "episodeTitle": "河间瘦虎",
+    "minutes": 19,
+    "rating": null,
+    "seriesRating": 5.5,
+    "seriesOverview": "天赋超群的习武者李阎由于身患绝症，只剩下几个月的生命。他在身陷绝境时意外遇到了一个自称“貘”的男人，被送入“阎浮果树”的一颗果实中。李阎必须在时限内完成系统发布的三个任务，并通过拳赛赚钱换取阎浮点数以购买能够治愈绝症的药剂。随着深入了解自己所在的龙渊城寨，李阎被逐渐卷入城寨内的争端，还察觉到有其他阎浮行走在暗中与自己竞争。突破重重困难后，李阎终于成功完成任务，也获得了新生。",
+    "played": false,
+    "playedPercent": 15,
+    "lastPlayedAt": 1796611448000,
+    "imageTag": "e99aa47aa40997c4145f209ddb326d24_639322659944895370",
+    "cover": "/emby-cover/42078.jpg"
   },
   {
     "id": "41719",
@@ -362,7 +409,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796561469000,
-    "imageTag": "41a21ae90ec4e9e7aba55939639c3801_639322391342919262",
+    "imageTag": "41a21ae90ec4e9e7aba55939639c3801_639322692544273653",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -379,7 +426,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796558938000,
-    "imageTag": "e93f84d9efeb3b719f511a4d80e36442_639322391715816465",
+    "imageTag": "e93f84d9efeb3b719f511a4d80e36442_639322692609709477",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -396,7 +443,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796558743000,
-    "imageTag": "814e0e9e1d9f9f4c27e7adfd0cdc0bf1_639322391560953209",
+    "imageTag": "814e0e9e1d9f9f4c27e7adfd0cdc0bf1_639322692584581801",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -413,7 +460,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796533459000,
-    "imageTag": "2cdf9d8012475d59fbbaa35c6f14b5e8_639322391253008571",
+    "imageTag": "2cdf9d8012475d59fbbaa35c6f14b5e8_639322692527982870",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -421,14 +468,16 @@
     "type": "episode",
     "title": "火旺",
     "episodeCode": "S01E03",
-    "episodeTitle": "第 3 集",
+    "episodeTitle": "向死而生",
+    "overview": "确认幻觉之物能带入现实后，李火旺不再想\"报告医生\"，反而盘算起靠这门\"特异功能\"发财，回清风观的第一件事就是盯上玄阳师兄腰间的玉佩并趁夜偷走。就在他得手欲逃时，撞见玄阳带着一群人乌泱泱走来，要把他拽走——由此被卷入丹阳子的炼丹局深处。",
     "minutes": 1,
-    "rating": null,
-    "seriesRating": null,
+    "rating": 6,
+    "seriesRating": 8.7,
     "seriesOverview": "改编自另类修仙小说《道诡异仙》。诡异的天道，异常的仙佛，是真？是假？ 陷入迷惘的李火旺无法分辨。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796533441000,
+    "imageTag": "309663e1b9270416daca891713db9239_639322659903647655",
     "cover": "/emby-cover/42068.jpg"
   },
   {
@@ -436,14 +485,16 @@
     "type": "episode",
     "title": "火旺",
     "episodeCode": "S01E02",
-    "episodeTitle": "第 2 集",
+    "episodeTitle": "丹阳子",
+    "overview": "李火旺在清风观杂役群里目睹丹阳子起炉炼丹、把人当药引，他靠不断默念\"医生说都是幻觉\"强行稳住自己。回到现实病房后，他却发现异世界用过的捣药罐和那颗糖真的出现在手边——虚幻之物被带回了现实，他的病似乎正在失控。",
     "minutes": 1,
-    "rating": null,
-    "seriesRating": null,
+    "rating": 7,
+    "seriesRating": 8.7,
     "seriesOverview": "改编自另类修仙小说《道诡异仙》。诡异的天道，异常的仙佛，是真？是假？ 陷入迷惘的李火旺无法分辨。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796471873000,
+    "imageTag": "64ad20b65374332d2c41988f20fb9ba5_639322659921194426",
     "cover": "/emby-cover/42068.jpg"
   },
   {
@@ -451,14 +502,16 @@
     "type": "episode",
     "title": "火旺",
     "episodeCode": "S01E01",
-    "episodeTitle": "第 1 集",
+    "episodeTitle": "李火旺",
+    "overview": "精神病院里的李火旺一闭眼便坠入诡异道观“清风观”，被丹阳子抓来当炼丹药引，靠现编功法苟活并反让师父爆体、残魂入体。现实与道诡世界伤痛互通，他睁眼闭眼皆分不清自己究竟是疯子还是心素修士，开篇即甩出“我分不清，我真的分不清”的迷惘底色。",
     "minutes": 1,
-    "rating": null,
-    "seriesRating": null,
+    "rating": 6,
+    "seriesRating": 8.7,
     "seriesOverview": "改编自另类修仙小说《道诡异仙》。诡异的天道，异常的仙佛，是真？是假？ 陷入迷惘的李火旺无法分辨。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796471798000,
+    "imageTag": "898a7e11866ee42ddf434951d2c54177_639322659912436530",
     "cover": "/emby-cover/42068.jpg"
   },
   {
@@ -466,7 +519,8 @@
     "type": "episode",
     "title": "光阴之外",
     "episodeCode": "S01E51",
-    "episodeTitle": "第 51 集",
+    "episodeTitle": "除恶务尽",
+    "overview": "捕凶司启动全城宵禁，展开针对夜鸠的绝密抓捕行动，许青带队清剿据点，不少党羽相继落网，可夜鸠首领提前悄无声息遁走，线索戛然而止。众人意识到内部藏有内鬼，后许青接到消息，说与凌云剑宗有关，众人本以为会爆发冲突，不料周启凡十分识趣，主动随同许青前往捕凶司。。。",
     "minutes": 22,
     "rating": null,
     "seriesRating": 9.3,
@@ -474,7 +528,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1796470644000,
-    "imageTag": "92dbbe44b273d622442122d17d4cdadd_639320378693320644",
+    "imageTag": "92dbbe44b273d622442122d17d4cdadd_639322623850800379",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -485,12 +539,13 @@
     "episodeTitle": "慕兰之战27",
     "overview": "慕兰赌斗战书已至，边界之战一触即发！",
     "minutes": 21,
-    "rating": null,
+    "rating": 8.5,
     "seriesRating": 8.5,
     "seriesOverview": "看机智的凡人小子韩立如何稳健发展、步步为营，战魔道、夺至宝、驰骋星海、快意恩仇，成为纵横三界的强者。他日仙界重相逢，一声道友尽沧桑。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796469456000,
+    "imageTag": "30a9bf4e9f158edec2b8d622095c7e1b_639322648872640331",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -514,9 +569,9 @@
     "type": "movie",
     "title": "鲸口脱险",
     "meta": "2026 · 惊悚",
-    "overview": "一场突如其来的意外，让他被巨鲸吞入腹中。受困于漆黑鲸腹之中，他仅剩 一小时氧气。在与时间赛跑、与恐惧正面交锋的同时，父亲留给他的技能，或许正是他逃出生天的唯一希望。",
+    "overview": "杰伊的父亲痴迷大海，却与儿子的关系日渐生疏。父亲去世后，杰伊前往加州中部海岸潜水，只为寻找父亲的遗骨，却意外被一头巨型抹香鲸吞入腹中。幽暗、狭窄、黏腻的鲸腹之内，他携带的氧气仅够维持一小时。时间的每一秒流逝，都意味着生机正被一点点吞噬，没有救援，更没有退路——50层楼深度的深海死寂，与巨兽体内的压迫交织成一张密不透风的死亡罗网，杰伊必须在这前所未有的绝境之中，与时间赛跑、与恐惧对抗，为自己杀出一条生路。",
     "minutes": 106,
-    "rating": 6.5,
+    "rating": 7.2,
     "seriesRating": null,
     "seriesOverview": null,
     "played": true,
@@ -539,7 +594,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796219667000,
-    "imageTag": "1de093a284d96f23a2f46f976e922604_639322391226833908",
+    "imageTag": "1de093a284d96f23a2f46f976e922604_639322692519578297",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -556,7 +611,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796217176000,
-    "imageTag": "2a15dbccb83ccbadc3c6822582fc418f_639322391404082083",
+    "imageTag": "2a15dbccb83ccbadc3c6822582fc418f_639322692552460070",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -573,7 +628,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796214665000,
-    "imageTag": "a9e25c79dafb092da104326296596597_639322391288196194",
+    "imageTag": "a9e25c79dafb092da104326296596597_639322692535789213",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -590,7 +645,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796134749000,
-    "imageTag": "dd1d81f06d5ef3de3d3e07d2d44680ad_639322391638169083",
+    "imageTag": "dd1d81f06d5ef3de3d3e07d2d44680ad_639322692593019751",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -607,7 +662,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796133510000,
-    "imageTag": "9178e329cc96d5b5b605442e4fd71c8d_639322391507239831",
+    "imageTag": "9178e329cc96d5b5b605442e4fd71c8d_639322692575633068",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -624,7 +679,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796047275000,
-    "imageTag": "c986099912e41924326708e73cf83fe2_639316667429748759",
+    "imageTag": "c986099912e41924326708e73cf83fe2_639322701068864783",
     "cover": "/emby-cover/40859.jpg"
   },
   {
@@ -641,7 +696,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795954878000,
-    "imageTag": "7f250a7942220814a8886fc451c3ba13_639320389558588357",
+    "imageTag": "7f250a7942220814a8886fc451c3ba13_639322648848119120",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -658,7 +713,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1795953692000,
-    "imageTag": "db53b4591f04e5ced675cab1f50168ec_639320378195764656",
+    "imageTag": "db53b4591f04e5ced675cab1f50168ec_639322623811838426",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -690,7 +745,7 @@
     "played": false,
     "playedPercent": 36,
     "lastPlayedAt": 1795791083000,
-    "imageTag": "34d12a05664d32b4447e8c52c63162a0_639321796123993398",
+    "imageTag": "34d12a05664d32b4447e8c52c63162a0_639322698583240400",
     "cover": "/emby-cover/40781.jpg"
   },
   {
@@ -706,7 +761,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795788148000,
-    "imageTag": "27a6782e356a5b39a8d6360c034f5363_639321796132917154",
+    "imageTag": "27a6782e356a5b39a8d6360c034f5363_639322698592128840",
     "cover": "/emby-cover/40781.jpg"
   },
   {
@@ -744,7 +799,7 @@
     "type": "movie",
     "title": "野兽之心",
     "meta": "2026 · 冒险",
-    "overview": "一名前陆军特种部队士兵与他退役战犬在阿拉斯加深处遭遇坠机事故后，这对老搭档必须在环境严酷的极地荒野中相互扶持，为生存而战。",
+    "overview": "在一场惨烈的坠机事故后，前特种部队军官詹姆斯·贝尔蒙特与他的军犬奥丁绝处逢生，被困于极寒险恶的阿拉斯加荒野。面对严酷极端的自然天险，一人一犬陷入了一场生死一线的极限求生战。",
     "minutes": 101,
     "rating": 7.9,
     "seriesRating": null,
@@ -769,7 +824,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1795756137000,
-    "imageTag": "5ceb29eb11b26a87c27e9287e04f48f0_639319483172826081",
+    "imageTag": "5ceb29eb11b26a87c27e9287e04f48f0_639322646528799626",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -786,7 +841,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795756131000,
-    "imageTag": "eb71ab7725026ab9d042b9361fcaa687_639319483143255585",
+    "imageTag": "eb71ab7725026ab9d042b9361fcaa687_639322646501513473",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -833,7 +888,7 @@
     "played": false,
     "playedPercent": 88,
     "lastPlayedAt": 1795699241000,
-    "imageTag": "fcf1becaf2c32fd1ca62bdef9e7d05e7_639318172155001162",
+    "imageTag": "fcf1becaf2c32fd1ca62bdef9e7d05e7_639322659088566554",
     "cover": "/emby-cover/7812.jpg"
   },
   {
@@ -850,7 +905,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1795698922000,
-    "imageTag": "cd98c71a9f7f5c3575ffde6767dd5b6f_639318172138139760",
+    "imageTag": "cd98c71a9f7f5c3575ffde6767dd5b6f_639322659080222508",
     "cover": "/emby-cover/7812.jpg"
   },
   {
@@ -867,7 +922,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795697584000,
-    "imageTag": "54dafaaea34a71d07756b770790df727_639316658081721556",
+    "imageTag": "54dafaaea34a71d07756b770790df727_639322694461115521",
     "cover": "/emby-cover/30308.jpg"
   },
   {
@@ -884,7 +939,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795613657000,
-    "imageTag": "6c44bdbe8921d470a08932de458dffef_639316658070339362",
+    "imageTag": "6c44bdbe8921d470a08932de458dffef_639322694451880344",
     "cover": "/emby-cover/30308.jpg"
   },
   {
@@ -901,7 +956,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795610746000,
-    "imageTag": "61c432eec2999158c13eb3378d0b1f8d_639316658058678920",
+    "imageTag": "61c432eec2999158c13eb3378d0b1f8d_639322694442959881",
     "cover": "/emby-cover/30308.jpg"
   },
   {
@@ -918,7 +973,7 @@
     "played": false,
     "playedPercent": 16,
     "lastPlayedAt": 1795527150000,
-    "imageTag": "88d66968c11a4b905763848862741207_639316567388872403",
+    "imageTag": "88d66968c11a4b905763848862741207_639322638506888022",
     "cover": "/emby-cover/7791.jpg"
   },
   {
@@ -952,7 +1007,7 @@
     "played": false,
     "playedPercent": 88,
     "lastPlayedAt": 1795525127000,
-    "imageTag": "a0f1efb49d6062f21eefff9f591d8ce8_639316567072175638",
+    "imageTag": "a0f1efb49d6062f21eefff9f591d8ce8_639322638340079773",
     "cover": "/emby-cover/7791.jpg"
   },
   {
@@ -985,7 +1040,7 @@
     "played": false,
     "playedPercent": 52,
     "lastPlayedAt": 1795438933000,
-    "imageTag": "355b9f9f69c13128ac58516576d4ee86_639316549618737451",
+    "imageTag": "355b9f9f69c13128ac58516576d4ee86_639322616634512189",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1002,7 +1057,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795437559000,
-    "imageTag": "6e26f211ad7b64a73d493a869024159b_639316549494125677",
+    "imageTag": "6e26f211ad7b64a73d493a869024159b_639322616527681739",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1019,7 +1074,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795435492000,
-    "imageTag": "389b96d23d01462ce3c74a9fe43b8d7a_639316549590183262",
+    "imageTag": "389b96d23d01462ce3c74a9fe43b8d7a_639322616604222004",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1036,7 +1091,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795434192000,
-    "imageTag": "eb128796da94a2a8c0472dcdbcb361f9_639316549570317775",
+    "imageTag": "eb128796da94a2a8c0472dcdbcb361f9_639322616586460667",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1053,7 +1108,7 @@
     "played": false,
     "playedPercent": 83,
     "lastPlayedAt": 1795358088000,
-    "imageTag": "64b43ce0bfd5be29dcbd4b195d0d84d2_639316549323105368",
+    "imageTag": "64b43ce0bfd5be29dcbd4b195d0d84d2_639322616283111263",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1070,7 +1125,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795356863000,
-    "imageTag": "c2202f65874eacdf3e070d2ef61e86e9_639316549168920546",
+    "imageTag": "c2202f65874eacdf3e070d2ef61e86e9_639322616103598309",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1087,7 +1142,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795355863000,
-    "imageTag": "e2f08f79d8d0629aacd65d056442305d_639316549046480291",
+    "imageTag": "e2f08f79d8d0629aacd65d056442305d_639322616358495838",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1104,7 +1159,7 @@
     "played": false,
     "playedPercent": 11,
     "lastPlayedAt": 1795355839000,
-    "imageTag": "eba0e9f7b7017f9f627514ce6386be1b_639316549194929325",
+    "imageTag": "eba0e9f7b7017f9f627514ce6386be1b_639322616128084763",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1121,7 +1176,7 @@
     "played": false,
     "playedPercent": 65,
     "lastPlayedAt": 1795355753000,
-    "imageTag": "ac09308c7ebf8ecb0bec169edcfda0fb_639316549096677127",
+    "imageTag": "ac09308c7ebf8ecb0bec169edcfda0fb_639322616410396257",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1138,7 +1193,7 @@
     "played": false,
     "playedPercent": 16,
     "lastPlayedAt": 1795355671000,
-    "imageTag": "98294e9ad0935b759ed28756bf0ec0e9_639316549298306273",
+    "imageTag": "98294e9ad0935b759ed28756bf0ec0e9_639322616254113840",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1155,7 +1210,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795354606000,
-    "imageTag": "1558132aadb14c8d9ba18e468f7997f7_639316549357431170",
+    "imageTag": "1558132aadb14c8d9ba18e468f7997f7_639322616319321410",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1236,7 +1291,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795240976000,
-    "imageTag": "e7f300a466485ffc482fca8e050e0d8c_639320389519583727",
+    "imageTag": "e7f300a466485ffc482fca8e050e0d8c_639322648807437109",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1253,7 +1308,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1795240354000,
-    "imageTag": "2ccfa8c61fcacaf2ede408faf62f2486_639320378165982382",
+    "imageTag": "2ccfa8c61fcacaf2ede408faf62f2486_639322623762002222",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -1270,7 +1325,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795239212000,
-    "imageTag": "4f0b15ae4cf8175ab14ad8055e502da5_639320378110251928",
+    "imageTag": "4f0b15ae4cf8175ab14ad8055e502da5_639322623734034523",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -1303,7 +1358,7 @@
     "played": false,
     "playedPercent": 61,
     "lastPlayedAt": 1795012232000,
-    "imageTag": "9b4050c1631b8bb054412a6458b6c9c4_639321264821805001",
+    "imageTag": "9b4050c1631b8bb054412a6458b6c9c4_639322632319501826",
     "cover": "/emby-cover/7787.jpg"
   },
   {
@@ -1320,7 +1375,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795011204000,
-    "imageTag": "332f5abaf3ef7c4df043ddaf41f7bfd0_639321264924814428",
+    "imageTag": "332f5abaf3ef7c4df043ddaf41f7bfd0_639322632426627133",
     "cover": "/emby-cover/7787.jpg"
   },
   {
@@ -1337,7 +1392,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795010084000,
-    "imageTag": "8ed438200cbb7dd8d46204083cd752bb_639321260941471327",
+    "imageTag": "8ed438200cbb7dd8d46204083cd752bb_639322632953834832",
     "cover": "/emby-cover/7787.jpg"
   },
   {
@@ -1353,7 +1408,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795008517000,
-    "imageTag": "99bca0492832740354b345957b849199_639322069035830015",
+    "imageTag": "99bca0492832740354b345957b849199_639322658928475723",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -1369,7 +1424,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795007226000,
-    "imageTag": "101c0672d482d7ad9caf8ecb76523a97_639322068975970262",
+    "imageTag": "101c0672d482d7ad9caf8ecb76523a97_639322658915785194",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -1385,7 +1440,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795006162000,
-    "imageTag": "49c2c2d24c32eb490b8fe70945a59492_639322068936848421",
+    "imageTag": "49c2c2d24c32eb490b8fe70945a59492_639322658905438819",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -1401,7 +1456,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795005087000,
-    "imageTag": "4e8f97d7adc1f8de3a37a2a84bbac797_639322068873226161",
+    "imageTag": "4e8f97d7adc1f8de3a37a2a84bbac797_639322658894251779",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -1417,7 +1472,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795003805000,
-    "imageTag": "75f6805b751d8dd85adfa3f1090ab011_639322068376222035",
+    "imageTag": "75f6805b751d8dd85adfa3f1090ab011_639322658781074913",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -1433,7 +1488,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795002634000,
-    "imageTag": "a87bac7f65f81bb4b0d2c4cb0e8958d0_639322068426992306",
+    "imageTag": "a87bac7f65f81bb4b0d2c4cb0e8958d0_639322658794191142",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -1449,7 +1504,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1795001629000,
-    "imageTag": "ef4ccd836d68c9ee32fd393b838b4c64_639322068813122597",
+    "imageTag": "ef4ccd836d68c9ee32fd393b838b4c64_639322658872585125",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -1465,7 +1520,7 @@
     "played": false,
     "playedPercent": 8,
     "lastPlayedAt": 1795001609000,
-    "imageTag": "1e58b814ce277b3d5a83df6cdc06b540_639322068196053556",
+    "imageTag": "1e58b814ce277b3d5a83df6cdc06b540_639322658739599908",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -1481,7 +1536,7 @@
     "played": false,
     "playedPercent": 21,
     "lastPlayedAt": 1795001411000,
-    "imageTag": "8be63701f17fd15a770319256bbc22b6_639322068507268202",
+    "imageTag": "8be63701f17fd15a770319256bbc22b6_639322658808408253",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -1498,7 +1553,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794924159000,
-    "imageTag": "2542a0e33f362ef9a20ce6d2d9297d07_639316654834307741",
+    "imageTag": "2542a0e33f362ef9a20ce6d2d9297d07_639322692153251420",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1515,7 +1570,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794921644000,
-    "imageTag": "c9d35654d1ec792468db13fc9f17b4f3_639316654816138110",
+    "imageTag": "c9d35654d1ec792468db13fc9f17b4f3_639322692137317579",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1532,7 +1587,7 @@
     "played": false,
     "playedPercent": 4,
     "lastPlayedAt": 1794921584000,
-    "imageTag": "0e4d1e413bf193d6e2387c962d7ae6b1_639316654887335124",
+    "imageTag": "0e4d1e413bf193d6e2387c962d7ae6b1_639322692178999848",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1549,7 +1604,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794902400000,
-    "imageTag": "ffbfd807749b5508f8cbe5748b289cf0_639316654865864084",
+    "imageTag": "ffbfd807749b5508f8cbe5748b289cf0_639322692170599391",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1566,7 +1621,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794899751000,
-    "imageTag": "2bff02d349c85094d2782bf1cddea3d6_639316654853925584",
+    "imageTag": "2bff02d349c85094d2782bf1cddea3d6_639322692162200882",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1583,7 +1638,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794892009000,
-    "imageTag": "2dc76d5d659aedd42de01c4992f2a57d_639316654575387175",
+    "imageTag": "2dc76d5d659aedd42de01c4992f2a57d_639322691997151409",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1600,7 +1655,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794889500000,
-    "imageTag": "50ffb869a730114ca5ea652fdba946c5_639316654587822393",
+    "imageTag": "50ffb869a730114ca5ea652fdba946c5_639322692006337872",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1617,7 +1672,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794844114000,
-    "imageTag": "34bce907b3f4fcdd5ec1e682084a750b_639319483121632580",
+    "imageTag": "34bce907b3f4fcdd5ec1e682084a750b_639322646490642631",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -1634,7 +1689,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794843147000,
-    "imageTag": "d8792ac2676bea4024ce2dc46b749a42_639320389486443825",
+    "imageTag": "d8792ac2676bea4024ce2dc46b749a42_639322648796716580",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1651,7 +1706,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794841385000,
-    "imageTag": "2f9909f921bbb187f27474794b8ea8a7_639320389444941061",
+    "imageTag": "2f9909f921bbb187f27474794b8ea8a7_639322648786796090",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1668,7 +1723,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794838874000,
-    "imageTag": "a1258c22d5b086f27f5148662bf8257e_639316654612964902",
+    "imageTag": "a1258c22d5b086f27f5148662bf8257e_639322692023219835",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1685,7 +1740,7 @@
     "played": false,
     "playedPercent": 83,
     "lastPlayedAt": 1794748897000,
-    "imageTag": "7b0008d98c6a0203e6f36d1baa3a597e_639316654625256176",
+    "imageTag": "7b0008d98c6a0203e6f36d1baa3a597e_639322692031930690",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1702,7 +1757,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794746424000,
-    "imageTag": "1060ca5155b57a499a59bf6b6fbdc4e6_639316654599246898",
+    "imageTag": "1060ca5155b57a499a59bf6b6fbdc4e6_639322692015120376",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1719,7 +1774,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794672702000,
-    "imageTag": "0d345c6ad25a41c9360e8ecf506007e8_639316654637306012",
+    "imageTag": "0d345c6ad25a41c9360e8ecf506007e8_639322692040833267",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1736,7 +1791,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794670029000,
-    "imageTag": "ddf7bf6f6f0e7324e6c087f6f4bf53ea_639316654804103546",
+    "imageTag": "ddf7bf6f6f0e7324e6c087f6f4bf53ea_639322692129593260",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1753,7 +1808,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794667348000,
-    "imageTag": "19ecfb2471bd2cb7eb85dd0aa16721ab_639316654784109902",
+    "imageTag": "19ecfb2471bd2cb7eb85dd0aa16721ab_639322692120532817",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1770,7 +1825,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794664689000,
-    "imageTag": "4982d94cdef5e92619fe6d0defd7cc2a_639316654772942231",
+    "imageTag": "4982d94cdef5e92619fe6d0defd7cc2a_639322692112322026",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1787,7 +1842,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794662183000,
-    "imageTag": "145cd8e8d8e681546c35d4617fda3117_639316654751958343",
+    "imageTag": "145cd8e8d8e681546c35d4617fda3117_639322692103120463",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1804,7 +1859,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794659576000,
-    "imageTag": "4f616fc6dcb912b13cc32f1b53e45114_639316654719066187",
+    "imageTag": "4f616fc6dcb912b13cc32f1b53e45114_639322692085650117",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1821,7 +1876,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1794633824000,
-    "imageTag": "12ca1333e5112787771372d4220f9e28_639320378082621688",
+    "imageTag": "12ca1333e5112787771372d4220f9e28_639322623692512441",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -1832,13 +1887,13 @@
     "episodeTitle": "最后嘉年华",
     "overview": "噩梦般的嘉年华将众人聚在一起，而革浚面临着一个重大抉择。他能否彻底摆脱那份毫无前途的工作？",
     "minutes": 37,
-    "rating": 9.214,
-    "seriesRating": 7.5,
+    "rating": 9.063,
+    "seriesRating": 7.6,
     "seriesOverview": "负债累累的年轻男子接下了一家神秘机构提供的高薪兼职工作，却发现为了赚更多钱干的这份差事竟变成了一场噩梦。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794501644000,
-    "imageTag": "44c120b81b5731ed01b4ff0d6a360317_639316664200064618",
+    "imageTag": "44c120b81b5731ed01b4ff0d6a360317_639322698773186822",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1849,13 +1904,13 @@
     "episodeTitle": "夜场新世界",
     "overview": "革浚被警告说最后这份差事与以往截然不同，随后他参加了主题公园里的童话游行。在那里，他苦苦追寻的答案正等着他。",
     "minutes": 37,
-    "rating": 9.25,
-    "seriesRating": 7.5,
+    "rating": 9.111,
+    "seriesRating": 7.6,
     "seriesOverview": "负债累累的年轻男子接下了一家神秘机构提供的高薪兼职工作，却发现为了赚更多钱干的这份差事竟变成了一场噩梦。",
     "played": false,
     "playedPercent": 84,
     "lastPlayedAt": 1794500886000,
-    "imageTag": "7777195b605704d4a3db769f7340c0a0_639316664165754982",
+    "imageTag": "7777195b605704d4a3db769f7340c0a0_639322698756318686",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1866,13 +1921,13 @@
     "episodeTitle": "沉默墙",
     "overview": "带着重重疑团，革浚接受了一份建筑工地的夜班工作，并发现了神秘机构背后真正恐怖真相。",
     "minutes": 34,
-    "rating": 9.429,
-    "seriesRating": 7.5,
+    "rating": 9.125,
+    "seriesRating": 7.6,
     "seriesOverview": "负债累累的年轻男子接下了一家神秘机构提供的高薪兼职工作，却发现为了赚更多钱干的这份差事竟变成了一场噩梦。",
     "played": false,
     "playedPercent": 83,
     "lastPlayedAt": 1794500158000,
-    "imageTag": "0df4359dbd53e2fd8501031bace1737f_639316664110062448",
+    "imageTag": "0df4359dbd53e2fd8501031bace1737f_639322698723961626",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1884,12 +1939,12 @@
     "overview": "革浚伪装成另一名申请者参加了一项临床试验，期间竟与朋友偶遇，这单工作也因此演变成一场救援行动。",
     "minutes": 35,
     "rating": 8.714,
-    "seriesRating": 7.5,
+    "seriesRating": 7.6,
     "seriesOverview": "负债累累的年轻男子接下了一家神秘机构提供的高薪兼职工作，却发现为了赚更多钱干的这份差事竟变成了一场噩梦。",
     "played": false,
     "playedPercent": 83,
     "lastPlayedAt": 1794499288000,
-    "imageTag": "d302ff0f4aa3f59e4efaa58967e9fc0b_639316664178090230",
+    "imageTag": "d302ff0f4aa3f59e4efaa58967e9fc0b_639322698764497322",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1900,13 +1955,13 @@
     "episodeTitle": "午夜幻想电影院",
     "overview": "在得知革浚新工作和那家机构的情况后，妹妹智允出于好奇去了他的夜班现场。在那里，她最恐惧的东西成了真。",
     "minutes": 40,
-    "rating": 8.429,
-    "seriesRating": 7.5,
+    "rating": 8.563,
+    "seriesRating": 7.6,
     "seriesOverview": "负债累累的年轻男子接下了一家神秘机构提供的高薪兼职工作，却发现为了赚更多钱干的这份差事竟变成了一场噩梦。",
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1794497976000,
-    "imageTag": "f5f85611e24a254cf75abe0bae3489cd_639316664088901233",
+    "imageTag": "f5f85611e24a254cf75abe0bae3489cd_639322698715884528",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1917,13 +1972,13 @@
     "episodeTitle": "送奶Vlog",
     "overview": "革浚发誓再也不接危险的工作了，结果一份薪酬高达最低工资200倍的送奶差事找上门来。这一次，无论面临什么状况，他都做好了万全准备。",
     "minutes": 39,
-    "rating": 9.364,
-    "seriesRating": 7.5,
+    "rating": 9.375,
+    "seriesRating": 7.6,
     "seriesOverview": "负债累累的年轻男子接下了一家神秘机构提供的高薪兼职工作，却发现为了赚更多钱干的这份差事竟变成了一场噩梦。",
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1794497053000,
-    "imageTag": "735022cbb45c4d4ebf57b1f6dff92275_639316664132306789",
+    "imageTag": "735022cbb45c4d4ebf57b1f6dff92275_639322698739759444",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1934,13 +1989,13 @@
     "episodeTitle": "与白面小丑同行",
     "overview": "上一单工作结束后，惊恐又疑惑的革浚得到了一个新的机会，但有一条奇怪规则：绝不能让那个小丑离开视线。",
     "minutes": 40,
-    "rating": 8.875,
-    "seriesRating": 7.5,
+    "rating": 9,
+    "seriesRating": 7.6,
     "seriesOverview": "负债累累的年轻男子接下了一家神秘机构提供的高薪兼职工作，却发现为了赚更多钱干的这份差事竟变成了一场噩梦。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794495318000,
-    "imageTag": "212895fe7d2fbbf46278c7746c90d4e6_639316664143671615",
+    "imageTag": "212895fe7d2fbbf46278c7746c90d4e6_639322698747915739",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1951,13 +2006,13 @@
     "episodeTitle": "便利店员工守则",
     "overview": "负债累累、走投无路的卞革浚接受了一份报酬为最低时薪50倍便利店工作，然后很快就知道了原因。",
     "minutes": 45,
-    "rating": 7.893,
-    "seriesRating": 7.5,
+    "rating": 8.033,
+    "seriesRating": 7.6,
     "seriesOverview": "负债累累的年轻男子接下了一家神秘机构提供的高薪兼职工作，却发现为了赚更多钱干的这份差事竟变成了一场噩梦。",
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1794494831000,
-    "imageTag": "b154c7e48965f93d5050232e1ee2cfc6_639316664120892852",
+    "imageTag": "b154c7e48965f93d5050232e1ee2cfc6_639322698731821705",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -1974,7 +2029,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794486859000,
-    "imageTag": "b9eb3602b7f7c99bc21502153a28b110_639316654707516574",
+    "imageTag": "b9eb3602b7f7c99bc21502153a28b110_639322692077183681",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -1991,7 +2046,7 @@
     "played": false,
     "playedPercent": 5,
     "lastPlayedAt": 1794139324000,
-    "imageTag": "74f91f2a4171562667d602a8a269cc31_639316653512831649",
+    "imageTag": "74f91f2a4171562667d602a8a269cc31_639322691268623563",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2008,7 +2063,7 @@
     "played": false,
     "playedPercent": 7,
     "lastPlayedAt": 1794139299000,
-    "imageTag": "16f91de54cd880fa84c86eb88eeaaab7_639316653501888183",
+    "imageTag": "16f91de54cd880fa84c86eb88eeaaab7_639322691261589305",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2025,7 +2080,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1794073295000,
-    "imageTag": "549541cbef44f673271177fc89e05667_639319483093038197",
+    "imageTag": "549541cbef44f673271177fc89e05667_639322646458305830",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -2037,12 +2092,12 @@
     "overview": "魏娆与宿敌一同陷入致命陷阱，为了最终了结恩怨，她不惜赌上一切。但她所付出的牺牲，能否拯救京城？",
     "minutes": 41,
     "rating": 6.5,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794026501000,
-    "imageTag": "da7e0e39a53b496d85e0d5bc1ec894a3_639316651474921996",
+    "imageTag": "da7e0e39a53b496d85e0d5bc1ec894a3_639322689863310709",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2054,12 +2109,12 @@
     "overview": "府中暗藏的背叛逐渐蔓延，宫中的对手则利用虚假指控陷害魏娆，精心策划了一场残酷的公开羞辱。",
     "minutes": 48,
     "rating": 7,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793966842000,
-    "imageTag": "b8bf016db2e1a65027fe0f086221a1ec_639316651441192168",
+    "imageTag": "b8bf016db2e1a65027fe0f086221a1ec_639322689839470796",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2071,12 +2126,12 @@
     "overview": "边境动乱将陆琢引入致命埋伏，叛军则攻入珠玉府，迫使魏娆在宫中背水一战。",
     "minutes": 41,
     "rating": 6.5,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793854551000,
-    "imageTag": "170473f60877573a962545265d7371d7_639316651463563275",
+    "imageTag": "170473f60877573a962545265d7371d7_639322689856119661",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2088,12 +2143,12 @@
     "overview": "动乱席卷各地，皇室成员纷纷出逃，魏娆也因此意外获得机会，在一场危险的权力博弈中反击敌人。",
     "minutes": 50,
     "rating": 7,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793853503000,
-    "imageTag": "92efea903b8323514ecabaa261778865_639316651452199224",
+    "imageTag": "92efea903b8323514ecabaa261778865_639322689848014319",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2126,7 +2181,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793710277000,
-    "imageTag": "786b43cec54b06046735369031179a10_639316653490993821",
+    "imageTag": "786b43cec54b06046735369031179a10_639322691254268896",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2143,7 +2198,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793707822000,
-    "imageTag": "29dec9237b96c1ade89a53cc9cf3fde5_639316653480844085",
+    "imageTag": "29dec9237b96c1ade89a53cc9cf3fde5_639322691246229307",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2190,7 +2245,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793623773000,
-    "imageTag": "4ca63b36fb5feb631d60435dfe11c4f4_639316653471007288",
+    "imageTag": "4ca63b36fb5feb631d60435dfe11c4f4_639322691238908067",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2207,7 +2262,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793621250000,
-    "imageTag": "49ee738c17d790bd70dcd25ea3c7b785_639316653460489904",
+    "imageTag": "49ee738c17d790bd70dcd25ea3c7b785_639322691231546261",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2224,7 +2279,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1793598026000,
-    "imageTag": "af454c74e6698461fdb3da2d2338ccca_639320378046204196",
+    "imageTag": "af454c74e6698461fdb3da2d2338ccca_639322623637909701",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -2236,12 +2291,12 @@
     "overview": "宫中的要求考验着魏娆的决心，而府邸附近突发的疫情迫使她争分夺秒地封锁大门，以免恐慌蔓延。",
     "minutes": 46,
     "rating": 7,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793595400000,
-    "imageTag": "1c7c9f49f6ee85d36cfd6da58b615a7f_639316651430739347",
+    "imageTag": "1c7c9f49f6ee85d36cfd6da58b615a7f_639322689832348227",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2258,7 +2313,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793542411000,
-    "imageTag": "b5094dffe6deebe8d942fa6f7c784f16_639320389405548767",
+    "imageTag": "b5094dffe6deebe8d942fa6f7c784f16_639322648772155366",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -2275,7 +2330,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793542263000,
-    "imageTag": "8d7eba38e6797eeeacee8537060469bc_639316653439734929",
+    "imageTag": "8d7eba38e6797eeeacee8537060469bc_639322691216134962",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2292,7 +2347,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793539759000,
-    "imageTag": "e2593e4a5b54ed68a260fa56eee502cf_639316653449969099",
+    "imageTag": "e2593e4a5b54ed68a260fa56eee502cf_639322691223736118",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2309,7 +2364,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793537281000,
-    "imageTag": "1d9dd82d2f82fa2a3e1ab32f9af27810_639316653429555665",
+    "imageTag": "1d9dd82d2f82fa2a3e1ab32f9af27810_639322691208825023",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2321,12 +2376,12 @@
     "overview": "一场日食拉近了魏娆与陆濯的距离，但魏娆过去的一桩骇人秘密，以及春宴上收到的敌意警告，都让她的未来蒙上阴影。",
     "minutes": 46,
     "rating": 6.5,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793508398000,
-    "imageTag": "7c44cbe1949d1d47e62fac21b0b44468_639316651418208272",
+    "imageTag": "7c44cbe1949d1d47e62fac21b0b44468_639322689822908887",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2336,7 +2391,7 @@
     "meta": "2026 · 科幻",
     "overview": "支援人员前往扑救山火，通讯也随之中断。湖浦派出所所长范锡与警员成爱奋力保护村中老人，而进入山中追踪怪物的成基等人反遭猎杀。由无知引发的灾难逐渐演变为一场席卷宇宙的悲剧.",
     "minutes": 157,
-    "rating": 6.9,
+    "rating": 7,
     "seriesRating": null,
     "seriesOverview": null,
     "played": true,
@@ -2359,7 +2414,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793455307000,
-    "imageTag": "587220d4756c8dcf55f411e171f10602_639316663851991983",
+    "imageTag": "587220d4756c8dcf55f411e171f10602_639322698518454457",
     "cover": "/emby-cover/40521.jpg"
   },
   {
@@ -2371,12 +2426,12 @@
     "overview": "落魄皇子面临惩罚，魏娆则设法避开宫中的审查。与此同时，联姻算计与秘密结盟接连浮现，威胁着她与陆濯的未来。",
     "minutes": 52,
     "rating": 7,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793450394000,
-    "imageTag": "15c4cd5148c94ca55456c4b180275c31_639316651405594571",
+    "imageTag": "15c4cd5148c94ca55456c4b180275c31_639322689815388548",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2388,12 +2443,12 @@
     "overview": "魏娆发现府中竟藏着一处关押人质的隐秘院落。在陆濯制造混乱掩护下，她大胆突袭，成功营救被囚禁的人。",
     "minutes": 49,
     "rating": 7,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793449657000,
-    "imageTag": "178e096192149b5391017e8b5d5e7bea_639316651395289260",
+    "imageTag": "178e096192149b5391017e8b5d5e7bea_639322689807828207",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2405,12 +2460,12 @@
     "overview": "皇室成员遭到流放，朝廷顿时陷入动荡。与此同时，魏娆出席一场盛大宴会，而越来越多的证据逐渐揭开府中一连串绑架案的真相。",
     "minutes": 49,
     "rating": 7,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793447141000,
-    "imageTag": "a2e3194234ee891f0029d11f33503a77_639316651384213830",
+    "imageTag": "a2e3194234ee891f0029d11f33503a77_639322689800052468",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2457,7 +2512,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1793374547000,
-    "imageTag": "79774135e6b7a87bab04b907aaf2387f_639319483071971699",
+    "imageTag": "79774135e6b7a87bab04b907aaf2387f_639322646449840614",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -2474,7 +2529,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793374541000,
-    "imageTag": "c434a413ae54f3c65bf0bacc56c78c78_639319483064219626",
+    "imageTag": "c434a413ae54f3c65bf0bacc56c78c78_639322646436719966",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -2491,7 +2546,7 @@
     "played": false,
     "playedPercent": 31,
     "lastPlayedAt": 1793373542000,
-    "imageTag": "0026de7a19fc252612fd44ada54f6738_639316663500872041",
+    "imageTag": "0026de7a19fc252612fd44ada54f6738_639322698266410299",
     "cover": "/emby-cover/40446.jpg"
   },
   {
@@ -2508,7 +2563,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793364608000,
-    "imageTag": "4fb339a3f578601814b891c1e63ed252_639316653419426264",
+    "imageTag": "4fb339a3f578601814b891c1e63ed252_639322691193739731",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2525,7 +2580,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793361943000,
-    "imageTag": "7a8aa331fb7b8b86aacdac0395c4b69b_639316653409534326",
+    "imageTag": "7a8aa331fb7b8b86aacdac0395c4b69b_639322691186585113",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2542,7 +2597,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793282582000,
-    "imageTag": "173a50a146a1c404858e677ff4055e43_639316653399851098",
+    "imageTag": "173a50a146a1c404858e677ff4055e43_639322691180104750",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2559,7 +2614,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793280048000,
-    "imageTag": "c24b4f9275acd50ef1ed7c44a980668e_639316653348558247",
+    "imageTag": "c24b4f9275acd50ef1ed7c44a980668e_639322691130455876",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2576,7 +2631,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793277527000,
-    "imageTag": "aca11f2ee92a0eb6f315c3193f813823_639316653328166952",
+    "imageTag": "aca11f2ee92a0eb6f315c3193f813823_639322691114446481",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2593,7 +2648,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793193995000,
-    "imageTag": "a4b7983cbbee02c752b9ed98e56890c4_639316653307802619",
+    "imageTag": "a4b7983cbbee02c752b9ed98e56890c4_639322691093589325",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2610,7 +2665,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793190577000,
-    "imageTag": "d0f5ebb3b4622d486679c73d72213777_639316653297482203",
+    "imageTag": "d0f5ebb3b4622d486679c73d72213777_639322691086458445",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2622,12 +2677,12 @@
     "overview": "魏娆意外获得盟友相助之际，韩家的隐秘财富也浮出水面。韩辽设局陷害她，但新的证据可能揭穿他的罪行。",
     "minutes": 55,
     "rating": 6.5,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793184565000,
-    "imageTag": "6a7af3ee8dd9e6b6ffac883965e6548e_639316651360565351",
+    "imageTag": "6a7af3ee8dd9e6b6ffac883965e6548e_639322689783555298",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2644,7 +2699,7 @@
     "played": false,
     "playedPercent": 31,
     "lastPlayedAt": 1793113385000,
-    "imageTag": "09a34667105a8277cc6fb7ed317b9a79_639316663277442087",
+    "imageTag": "09a34667105a8277cc6fb7ed317b9a79_639322698131886100",
     "cover": "/emby-cover/40374.jpg"
   },
   {
@@ -2661,7 +2716,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793110783000,
-    "imageTag": "0f901bccd361a2aa4bcf5e116f94fa12_639316653389203073",
+    "imageTag": "0f901bccd361a2aa4bcf5e116f94fa12_639322691172383609",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2678,7 +2733,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793108267000,
-    "imageTag": "f6dae5ba03b9a88126caf4b8953f9b93_639316653379145420",
+    "imageTag": "f6dae5ba03b9a88126caf4b8953f9b93_639322691163632361",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2695,7 +2750,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793079846000,
-    "imageTag": "41ea7e0a9b103a4165dd4062b38030bc_639316653369263262",
+    "imageTag": "41ea7e0a9b103a4165dd4062b38030bc_639322691150999134",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2712,7 +2767,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793075868000,
-    "imageTag": "d11b90df3ce9be667ed340ba70d30bec_639316653359534544",
+    "imageTag": "d11b90df3ce9be667ed340ba70d30bec_639322691137989316",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2729,7 +2784,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793018499000,
-    "imageTag": "756d88d50e803b4c6930e0d6bccc62b2_639316653338263486",
+    "imageTag": "756d88d50e803b4c6930e0d6bccc62b2_639322691122662153",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2746,7 +2801,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793015884000,
-    "imageTag": "13549b01980bcb26ced49d5574db309e_639316653318465466",
+    "imageTag": "13549b01980bcb26ced49d5574db309e_639322691106830565",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2758,12 +2813,12 @@
     "overview": "宫廷阴谋迫使众人为争娶魏娆而展开武斗，身负重伤的陆濯仍不得不迎战韩辽。然而，这场胜利却要付出惨痛的代价。",
     "minutes": 49,
     "rating": 7,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792991322000,
-    "imageTag": "582b3bcbf2bc9ca3ca5cdb0f35687d7e_639316651348909035",
+    "imageTag": "582b3bcbf2bc9ca3ca5cdb0f35687d7e_639322689775810403",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2780,7 +2835,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1792938361000,
-    "imageTag": "bdd9c1fc5e3673ca32cd14c39de44427_639320378015079775",
+    "imageTag": "bdd9c1fc5e3673ca32cd14c39de44427_639322623599947797",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -2797,7 +2852,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1792937287000,
-    "imageTag": "17eab6fb117c3f8dafab6bbdf8f3168d_639320377032791521",
+    "imageTag": "17eab6fb117c3f8dafab6bbdf8f3168d_639322622376921664",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -2825,12 +2880,12 @@
     "overview": "重获自由的魏娆收留难民，走投无路的韩辽则试图重新博取她的好感。然而，一场家族病患再度引发了旧日宅斗纷争。",
     "minutes": null,
     "rating": 7,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792904306000,
-    "imageTag": "0148703c019da12f37ea7f877c3a88ca_639316651337966567",
+    "imageTag": "0148703c019da12f37ea7f877c3a88ca_639322689768290635",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2862,7 +2917,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792853036000,
-    "imageTag": "fab8d5a785aa84eefa8e18dd8dd75ecf_639320389215391703",
+    "imageTag": "fab8d5a785aa84eefa8e18dd8dd75ecf_639322648733633463",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -2872,7 +2927,7 @@
     "meta": "2026 · 剧情",
     "overview": "20世纪90年代初的香港，打工仔万梓强一心渴望改变命运，在结识空姐骆嘉苑后，两人决定铤而走险，联手实施了一场巨额劫案。意外获得的财富让万梓强尝到了成功的滋味，也使他的野心不断膨胀，并逐渐卷入与富商陈辉延之间更加复杂的利益争斗。与此同时，内地警察亓宏刚与香港警察关苏辰始终没有放弃对万梓强的调查。随着两地警方逐渐掌握线索，万梓强在金钱、欲望与利益交织的犯罪漩涡中越陷越深，一场围绕巨额财富的警匪较量也逐渐升级……",
     "minutes": 160,
-    "rating": 6.9,
+    "rating": 7,
     "seriesRating": null,
     "seriesOverview": null,
     "played": true,
@@ -2890,12 +2945,12 @@
     "overview": "随着她的敌人接连遭遇厄运，魏娆与李贵妃展开了一场冷酷的对峙。李贵妃向她提出最后一个要求，而她也获得了皇帝准予和离的恩旨。",
     "minutes": 51,
     "rating": 7,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792822698000,
-    "imageTag": "deb8ce08354c7c125cfc1dad4eb4a655_639316651327412957",
+    "imageTag": "deb8ce08354c7c125cfc1dad4eb4a655_639322689760796662",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2907,12 +2962,12 @@
     "overview": "君黛作伪证、伪造信物，令朝廷上下纷纷转而针对魏娆。此时，陆濯奉命离开，魏娆顿时陷入孤立无援的境地。",
     "minutes": 49,
     "rating": 7,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": false,
     "playedPercent": 4,
     "lastPlayedAt": 1792736847000,
-    "imageTag": "9bd3da5c09c47b4fa6cf8bd266147073_639316651305882153",
+    "imageTag": "9bd3da5c09c47b4fa6cf8bd266147073_639322689745594442",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2924,12 +2979,12 @@
     "overview": "魏娆借一场精心策划的火灾揭开了重重黑幕，并向老夫人揭穿了府中的内奸，吓得惊慌失措的对手们纷纷投奔郭夫人。",
     "minutes": 50,
     "rating": 7,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792736817000,
-    "imageTag": "96e71b8aea89027d379f585c3ad27f3e_639316651294017020",
+    "imageTag": "96e71b8aea89027d379f585c3ad27f3e_639322689738145064",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2939,7 +2994,7 @@
     "meta": "2026 · 犯罪",
     "overview": "南宋年间，秦桧把持朝政，派遣麾下缇骑四处镇压抗金义士。七里铺发生一起惨案，金国使者等四十一人遇害，唯一幸存的文官沈放因此被怀疑是凶手。缇骑统领袁寒亭奉命追查，而下落不明的二十八万两白银也引来各路江湖人士。众人齐聚驿站，试图从看似手无缚鸡之力的沈放身上找到答案，却始终无法将他拿下，反而接连有高手离奇丧命。面对朝廷追捕与江湖围堵，沈放声称凶案另有其人，而随着各方势力相互猜忌、不断交锋，这桩血案背后的疑团也变得越来越复杂……",
     "minutes": 98,
-    "rating": 7.5,
+    "rating": 7.6,
     "seriesRating": null,
     "seriesOverview": null,
     "played": true,
@@ -2957,12 +3012,12 @@
     "overview": "一场混乱的宴席演变成互相指责的风暴，深埋多年的谎言被一一揭开，心碎的魏娆只能独自面对随之而来的后果。",
     "minutes": 58,
     "rating": 7,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792733122000,
-    "imageTag": "342d975bb71435e9bdd8c385c15d341a_639316651316467554",
+    "imageTag": "342d975bb71435e9bdd8c385c15d341a_639322689753465755",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2979,7 +3034,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792681781000,
-    "imageTag": "eb69ec6643c311990144d36f41a2f844_639318171998451533",
+    "imageTag": "eb69ec6643c311990144d36f41a2f844_639322659007113168",
     "cover": "/emby-cover/7812.jpg"
   },
   {
@@ -3012,7 +3067,7 @@
     "played": false,
     "playedPercent": 27,
     "lastPlayedAt": 1792632784000,
-    "imageTag": "77811d8db73869d0cf65509f59c58bd9_639316652622180174",
+    "imageTag": "77811d8db73869d0cf65509f59c58bd9_639322690590031418",
     "cover": "/emby-cover/39420.jpg"
   },
   {
@@ -3084,12 +3139,12 @@
     "overview": "魏娆的慷慨之举为她赢得了京城上下的好感，韩辽却对妻子施以暴力。陆濯则任命新的将领，负责训练军队。",
     "minutes": 54,
     "rating": 6,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792588265000,
-    "imageTag": "f85e532075887624c056fd5c4ec4851a_639316651283667502",
+    "imageTag": "f85e532075887624c056fd5c4ec4851a_639322689730624725",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3101,12 +3156,12 @@
     "overview": "面对李贵妃下达的致命最后通牒，魏娆设法拖延时间。与此同时，她的对手不惜杀人灭口，韩辽则煽动民间动乱。",
     "minutes": 49,
     "rating": 7,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792559279000,
-    "imageTag": "c9535eed15194fdf723b132520549d0c_639316651269441804",
+    "imageTag": "c9535eed15194fdf723b132520549d0c_639322689721291457",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3238,12 +3293,12 @@
     "overview": "魏娆面临朝中权贵的严峻威胁，幸得陆濯及时相助。然而，一道突如其来的圣旨却让她的秘密面临曝光的危险。",
     "minutes": 51,
     "rating": 7,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792503493000,
-    "imageTag": "f622d9d35e4c03ea11abd0c1caa0c657_639316651257259267",
+    "imageTag": "f622d9d35e4c03ea11abd0c1caa0c657_639322689712743919",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3260,7 +3315,7 @@
     "played": false,
     "playedPercent": 9,
     "lastPlayedAt": 1792481980000,
-    "imageTag": "cdbdbd5805a7e41b78540ac0a37b6a25_639316599131456340",
+    "imageTag": "cdbdbd5805a7e41b78540ac0a37b6a25_639322659602481079",
     "cover": "/emby-cover/39180.jpg"
   },
   {
@@ -3272,12 +3327,12 @@
     "overview": "陆濯因嫉妒而与魏娆达成约定。与此同时，魏娆苦苦寻觅多年的兄长终于与她重逢，却因此引起了韩辽的注意，为她招来危险。",
     "minutes": 55,
     "rating": 6,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": false,
     "playedPercent": 5,
     "lastPlayedAt": 1792472074000,
-    "imageTag": "72e48466ce24ec9dd5c95fbed5a116c7_639316651246440910",
+    "imageTag": "72e48466ce24ec9dd5c95fbed5a116c7_639322689705437038",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3289,12 +3344,12 @@
     "overview": "魏娆在寿宴上献艺时，四面八方的暗藏威胁接踵而至，但她凭借过人的机智，反将敌人设下的致命陷阱变成了对付他们的利器。",
     "minutes": 49,
     "rating": 6.5,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792416033000,
-    "imageTag": "07020b55654f255d7f8894bd42436ffe_639316651224000038",
+    "imageTag": "07020b55654f255d7f8894bd42436ffe_639322689688782838",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3306,12 +3361,12 @@
     "overview": "魏娆精心筹办了一场盛大的寿宴，赢得众人称赞。与此同时，陆濯暗中策划了一场以蝴蝶为媒介的阴谋，危险正悄然逼近她的院落。",
     "minutes": 52,
     "rating": 6,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792413179000,
-    "imageTag": "1b66b2a71135ceb0bd4e242fda4f8402_639316651234680453",
+    "imageTag": "1b66b2a71135ceb0bd4e242fda4f8402_639322689696807171",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3323,12 +3378,12 @@
     "overview": "从藏书阁大火中死里逃生后，魏娆试图藏起一封密信。陆濯注意到她手上的老茧，开始对她起疑。",
     "minutes": 52,
     "rating": 6.5,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792412510000,
-    "imageTag": "d4b09155f49253e337c2f78bdc9a31d8_639316651200276970",
+    "imageTag": "d4b09155f49253e337c2f78bdc9a31d8_639322689673495892",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3340,12 +3395,12 @@
     "overview": "陆濯险些得知一个足以致命的秘密，魏娆的丫鬟随即帮她掩盖真相。一次按礼数拜访魏家的行程，却演变成一场致命的陷阱。",
     "minutes": 53,
     "rating": 6,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792390184000,
-    "imageTag": "705849cc84eb16282c5692d49bd13fe2_639316651211719561",
+    "imageTag": "705849cc84eb16282c5692d49bd13fe2_639322689680778721",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3357,12 +3412,12 @@
     "overview": "执意留下的冒充者魏娆做出痛苦牺牲，以博取陆濯的信任。与此同时，一场精心策划的阴谋也开始浮出水面。",
     "minutes": 54,
     "rating": 6,
-    "seriesRating": 7.6,
+    "seriesRating": 7.1,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792386192000,
-    "imageTag": "0fc427dce335cfe39d3fceb2f4a0c442_639316651143636918",
+    "imageTag": "0fc427dce335cfe39d3fceb2f4a0c442_639322689623569581",
     "cover": "/emby-cover/11581.jpg"
   }
 ]
