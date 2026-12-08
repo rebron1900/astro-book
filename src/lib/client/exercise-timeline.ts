@@ -7,6 +7,7 @@
  */
 import type { ExerciseHoverDetail, ExerciseScope, ExerciseSelectDetail } from '../exercise';
 import { EXERCISE_HOVER_EVENT, EXERCISE_SELECT_EVENT, addDays, scopeKey, weekStartOf } from '../exercise';
+import { scrollActiveFilterChip } from './filter-chips';
 
 interface TimelineController {
     applyScope: (scope: ExerciseScope) => void;
@@ -132,6 +133,9 @@ function mountExerciseTimeline() {
         currentSport = sport;
         document.querySelectorAll<HTMLElement>('[data-exercise-filter] .filter-chip').forEach((chip) => {
             chip.classList.toggle('is-active', (chip.dataset.sport ?? 'all') === sport);
+        });
+        document.querySelectorAll<HTMLElement>('[data-exercise-filter] .filter-chips').forEach((container) => {
+            scrollActiveFilterChip(container, { behavior: 'smooth' });
         });
         cards.forEach((card) => {
             const match = sport === 'all' || card.dataset.sport === sport;

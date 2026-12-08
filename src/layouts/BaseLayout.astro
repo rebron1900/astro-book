@@ -74,7 +74,10 @@ const isFullWidth = post && (post.slug?.includes('albums') || post.tags?.some((t
 </html>
 
 <script>
+    import { onPageLoad } from '../lib/client/mount';
     import { bindMobileDrawers } from '../lib/client/mobile-drawers';
+    import { initFilterChipsFocus } from '../lib/client/filter-chips';
 
     bindMobileDrawers();
+    onPageLoad(initFilterChipsFocus);
 </script>

@@ -9,6 +9,15 @@ html {
     scroll-behavior: smooth;
     touch-action: manipulation;
 
+    /* 大屏阶梯放大根字号：全站基于 rem，三列比例、字号与卡片密度等比提升 */
+    @media screen and (min-width: 1680px) {
+        font-size: 17px;
+    }
+
+    @media screen and (min-width: 2200px) {
+        font-size: 18px;
+    }
+
     * {
         text-shadow: 0 0 0.75px var(--gray-500);
     }
@@ -104,6 +113,27 @@ ul.pagination {
     max-width: $container-max-width;
     margin: 0 auto;
     position: relative;
+}
+
+/* 宽屏适度放宽三列总宽（排除自带 95% 宽的 .full-width 页面） */
+@media screen and (min-width: 1440px) {
+    .container:not(.full-width) {
+        max-width: 88rem;
+    }
+}
+
+@media screen and (min-width: 1800px) {
+    .container:not(.full-width) {
+        max-width: 92rem;
+    }
+}
+
+/* 宽屏下为长文 / 笔记正文保留舒适阅读行宽（连同页脚、评论区对齐居中；
+   .book-page-sequence 为 display: contents，需作用在其直接子元素上）；
+   时间线、运动与足迹、地图等列表/画布类页面不受限，完整吃满中间列 */
+.container:not(.full-width) .book-page-sequence:has(> .book-article):not(:has(#map)) > :not(script, style, template) {
+    max-width: 50rem;
+    margin-inline: auto;
 }
 
 .book-icon {
