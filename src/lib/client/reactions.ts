@@ -90,7 +90,6 @@ export function initReactions(): (() => void) | void {
     document.body.appendChild(popover);
 
     let open: PopoverTarget | null = null;
-    const checkCooldown = new WeakMap<Element, number>();
 
     const seqOf = (rid: string): number => seq.get(rid) ?? 0;
 
@@ -177,7 +176,10 @@ export function initReactions(): (() => void) | void {
                 button.dataset.label = meta.label;
                 button.setAttribute('aria-pressed', String(mine));
                 button.setAttribute('aria-label', meta.label);
-                button.textContent = meta.emoji;
+                const emojiSpan = document.createElement('span');
+                emojiSpan.className = 'rx-opt-emoji';
+                emojiSpan.textContent = meta.emoji;
+                button.appendChild(emojiSpan);
                 return button;
             })
         );
@@ -256,38 +258,6 @@ export function initReactions(): (() => void) | void {
             document.body.appendChild(particle);
             window.setTimeout(() => particle.remove(), 760);
         }
-    }
-
-    /** 已读完 / 已看完的封面 hover：飘出 ✓ 粒子（850ms 冷却，避免鼠标划过连发）。 */
-    function burstCompleteChecks(wrap: Element): void {
-        if (reduceMotion()) return;
-        const now = Date.now();
-        if (now - (checkCooldown.get(wrap) ?? 0) < 850) return;
-        checkCooldown.set(wrap, now);
-
-        const rect = wrap.getBoundingClientRect();
-        const glyphs = ['✓', '✓', '✦', '✓', '✓'];
-        glyphs.forEach((glyph, index) => {
-            const particle = document.createElement('span');
-            particle.className = 'rd-check-particle';
-            particle.setAttribute('aria-hidden', 'true');
-            particle.textContent = glyph;
-            const frac = (index + 0.5) / glyphs.length;
-            const startX = rect.left + rect.width * (0.12 + frac * 0.76);
-            const startY = rect.top + (index % 2 === 0 ? 4 : 14);
-            const dx = (frac - 0.5) * 34 + (Math.random() * 10 - 5);
-            const dy = -(20 + Math.random() * 18);
-            particle.style.left = `${startX.toFixed(1)}px`;
-            particle.style.top = `${startY.toFixed(1)}px`;
-            particle.style.fontSize = `${(glyph === '✦' ? 9 : 11 + Math.random() * 3).toFixed(1)}px`;
-            particle.style.setProperty('--dx', `${dx.toFixed(1)}px`);
-            particle.style.setProperty('--dy', `${dy.toFixed(1)}px`);
-            particle.style.setProperty('--rot', `${(Math.random() * 32 - 16).toFixed(1)}deg`);
-            particle.style.setProperty('--dur', `${Math.round(620 + Math.random() * 180)}ms`);
-            particle.style.animationDelay = `${index * 45}ms`;
-            document.body.appendChild(particle);
-            window.setTimeout(() => particle.remove(), 950);
-        });
     }
 
     /* ---------------------------- 网络 ---------------------------- */
@@ -434,18 +404,6 @@ export function initReactions(): (() => void) | void {
         if (open) positionPopover();
     }
 
-    function onMouseOver(event: MouseEvent): void {
-        const target = event.target instanceof Element ? event.target : null;
-        const card = target?.closest('.reading-card');
-        // 已看完的观影卡不播 hover ✓ 粒子，仅保留给已读完的阅读卡
-        if (!card || card.classList.contains('emby-card')) return;
-        const from = event.relatedTarget;
-        if (from instanceof Node && card.contains(from)) return;
-        const wrap = card.querySelector('.rd-cover-wrap.is-complete');
-        if (!wrap) return;
-        burstCompleteChecks(wrap);
-    }
-
     function bindNewDocks(): void {
         const fresh: string[] = [];
         document.querySelectorAll<HTMLElement>('.rx-dock[data-rx-dock]').forEach((dock) => {
@@ -463,7 +421,6 @@ export function initReactions(): (() => void) | void {
 
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', onKeydown);
-    document.addEventListener('mouseover', onMouseOver);
     window.addEventListener('scroll', onScrollOrResize, { passive: true });
     window.addEventListener('resize', onScrollOrResize, { passive: true });
     window.addEventListener('timeline:updated', onTimelineUpdated);
@@ -473,12 +430,11 @@ export function initReactions(): (() => void) | void {
     return () => {
         document.removeEventListener('click', onClick);
         document.removeEventListener('keydown', onKeydown);
-        document.removeEventListener('mouseover', onMouseOver);
         window.removeEventListener('scroll', onScrollOrResize);
         window.removeEventListener('resize', onScrollOrResize);
         window.removeEventListener('timeline:updated', onTimelineUpdated);
         open = null;
         popover.remove();
-        document.querySelectorAll('.rx-particle, .rd-check-particle').forEach((node) => node.remove());
+        document.querySelectorAll('.rx-particle').forEach((node) => node.remove());
     };
 }

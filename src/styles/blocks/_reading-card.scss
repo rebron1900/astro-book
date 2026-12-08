@@ -225,7 +225,7 @@
 
 .reading-card:hover .rd-cover-bubble,
 .reading-card:focus-within .rd-cover-bubble {
-    transform: translateX(-50%) translateY(-1px) scale(1.06);
+    transform: translateX(-50%) translateY(-1px);
     box-shadow:
         0 0 0 1.5px var(--rd-card-bg),
         0 2px 6px color-mix(in srgb, var(--rd-bar) 40%, transparent);

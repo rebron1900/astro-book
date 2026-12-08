@@ -30,9 +30,14 @@
 //        url('fonts/roboto-mono-v13-latin-regular.woff') format('woff'); /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
 // }
 
-/* 正文统一衬线：与 _defaults.scss 的 body 保持一致（这里的规则后加载，覆盖上面那条无衬线） */
+/* 正文默认字体：中文衬线优先，回退系统无衬线 */
 body {
     font-family:
+        'Noto Serif TC',
+        'Noto Serif SC',
+        Georgia,
+        STSong,
+        serif,
         -apple-system,
         BlinkMacSystemFont,
         'Segoe UI',
