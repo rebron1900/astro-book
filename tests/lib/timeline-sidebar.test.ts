@@ -1,0 +1,225 @@
+import { describe, expect, it } from 'vitest';
+import type { TimelineEntry } from '../../src/api/store';
+import { buildTimelineSidebarModel } from '../../src/lib/timeline-sidebar';
+
+const NOW = new Date('2026-12-08T10:00:00+08:00');
+const DAY = 24 * 60 * 60 * 1000;
+
+describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
+    it('post 输出版记、首页风格热力图、权重标签云、近期文章与往年今日', () => {
+        const entries: TimelineEntry[] = [
+            {
+                kind: 'post',
+                time: NOW.getTime() - DAY,
+                data: { id: 'p1', slug: 'a', title: '长文甲', html: '<p>一二三四五六七八九十</p>', reading_time: 3, type: 'post' } as never
+            },
+            {
+                kind: 'post',
+                time: Date.parse('2025-12-08T10:00:00+08:00'),
+                data: { id: 'p2', slug: 'b', title: '往年今日文', html: '<p>内容测试</p>', reading_time: 2, type: 'post' } as never
+            }
+        ];
+        const model = buildTimelineSidebarModel('post', entries, {
+            now: NOW,
+            tags: [{ name: '技术', slug: 'tech', visibility: 'public', count: { posts: 5 } } as never]
+        });
+        expect(model.kind).toBe('post');
+        if (model.kind !== 'post') return;
+        expect(model.totalPosts).toBe(2);
+        expect(model.yearSpan).toBe('2025–2026');
+        expect(model.relituColumns).toHaveLength(9);
+        expect(model.relituColumns.every((col) => col.length === 7)).toBe(true);
+        expect(model.tagCloud[0]).toMatchObject({ name: '技术', weight: 3, href: '/tag/tech/' });
+        expect(model.recentPosts[0]?.title).toBe('长文甲');
+        expect(model.onThisDay[0]).toMatchObject({ title: '往年今日文', dateLabel: '2025.12.08', exact: true });
+    });
+
+    it('memo 输出首页同款热力图、近期随手拍、随手一翻池与往年今日', () => {
+        const entries: TimelineEntry[] = [
+            {
+                kind: 'memo',
+                time: Date.parse('2026-12-07T22:30:00+08:00'),
+                data: {
+                    id: 'm1',
+                    content: '<p>今天傍晚风很舒服，出门绕着河边走了一大圈。</p>',
+                    resourceList: [{ type: 'image', externalLink: 'https://s3.996288.xyz/a.jpg' }]
+                } as never
+            },
+            {
+                kind: 'memo',
+                time: Date.parse('2026-12-06T22:10:00+08:00'),
+                data: {
+                    id: 'm2',
+                    content: '<p><span class="h-card"><a href="https://e5n.cc/@eallion" class="u-url mention">@<span>eallion</span></a></span> 回复消息不进盲盒</p>',
+                    resourceList: []
+                } as never
+            },
+            {
+                kind: 'memo',
+                time: Date.parse('2025-12-08T10:00:00+08:00'),
+                data: {
+                    id: 'm3',
+                    content: '<p>往年今日的原创随记，字数足够长可以进随手一翻池子。</p>',
+                    resourceList: []
+                } as never
+            }
+        ];
+        const model = buildTimelineSidebarModel('memo', entries, {
+            now: NOW,
+            imageMeta: { 'size_https://s3.996288.xyz/a.jpg': { width: 800, height: 600 } }
+        });
+        expect(model.kind).toBe('memo');
+        if (model.kind !== 'memo') return;
+        expect(model.relituColumns).toHaveLength(9);
+        expect(model.relituColumns.every((col) => col.length === 7)).toBe(true);
+        expect(model.withMedia).toBe(1);
+        expect(model.photoPool).toHaveLength(1);
+        expect(model.photoPool[0]?.thumbSrc).toContain('cdn-cgi/image/width=240');
+        expect(model.photoPool[0]?.fullText).toContain('今天傍晚风很舒服');
+        expect(model.randomPool).toHaveLength(2);
+        expect(model.randomPool[0]?.dateLabel).toBe('2026.12.07');
+        expect(model.onThisDay[0]).toMatchObject({ dateLabel: '2025.12.08' });
+    });
+
+    it('reading 输出案头书架与完整书摘池', () => {
+        const longQuote =
+            '在设计人生时，最有效的一个方法就是设计多种人生计划并持续迭代。现在，请你想象一下，然后写出三种截然不同的五年计划，看看哪一种最让你兴奋、最有能量，也最贴近你真实的内在价值观。';
+        const entries: TimelineEntry[] = [
+            {
+                kind: 'reading',
+                time: NOW.getTime() - DAY,
+                data: {
+                    date: '2026-12-07',
+                    seconds: 1800,
+                    books: [
+                        {
+                            title: '人生设计课',
+                            author: '比尔',
+                            seconds: 1800,
+                            progress: 53,
+                            highlights: [
+                                { chapter: '第一章', content: longQuote, readerNote: '', date: '2026-12-07' },
+                                { chapter: '第二章', content: '原型设计就是用最小成本向真实世界发问。', readerNote: '', date: '2026-12-07' }
+                            ]
+                        }
+                    ]
+                } as never
+            }
+        ];
+        const model = buildTimelineSidebarModel('reading', entries, { now: NOW });
+        expect(model.kind).toBe('reading');
+        if (model.kind !== 'reading') return;
+        expect(model.shelf[0]).toMatchObject({ title: '人生设计课', progress: 53 });
+        expect(model.excerpts).toHaveLength(2);
+        expect(model.excerpts[0]?.bookTitle).toBe('人生设计课');
+        expect(model.excerpts[0]?.content).toBe(longQuote);
+    });
+
+    it('media 输出放映总览、随机放映片池、24 小时观影时段与双视角榜单', () => {
+        const entries: TimelineEntry[] = [
+            {
+                kind: 'media',
+                time: NOW.getTime() - DAY,
+                data: {
+                    id: '1',
+                    type: 'episode',
+                    title: '剧甲',
+                    episodeCode: 'S01E02',
+                    minutes: 45,
+                    seriesRating: 8.6,
+                    seriesOverview: '一段剧情简介',
+                    played: true,
+                    playedPercent: 100
+                } as never
+            },
+            {
+                kind: 'media',
+                time: NOW.getTime() - 2 * DAY,
+                data: {
+                    id: '2',
+                    type: 'episode',
+                    title: '剧甲',
+                    episodeCode: 'S01E01',
+                    minutes: 45,
+                    seriesRating: 8.6,
+                    played: true,
+                    playedPercent: 100
+                } as never
+            },
+            {
+                kind: 'media',
+                time: NOW.getTime() - 3 * DAY,
+                data: {
+                    id: '3',
+                    type: 'movie',
+                    title: '电影乙',
+                    meta: '2024 · 剧情',
+                    minutes: 100,
+                    rating: 7.4,
+                    overview: '电影简介',
+                    played: false,
+                    playedPercent: 40
+                } as never
+            }
+        ];
+        const model = buildTimelineSidebarModel('media', entries, { now: NOW });
+        expect(model.kind).toBe('media');
+        if (model.kind !== 'media') return;
+        expect(model.stats).toMatchObject({ seriesCount: 1, movieCount: 1, seriesPct: 50, titles: 2, totalEntries: 3 });
+        expect(model.reelPool).toHaveLength(2);
+        expect(model.reelPool[0]).toMatchObject({ title: '剧甲', rating: '8.6', overview: '一段剧情简介' });
+        expect(model.hours).toHaveLength(24);
+        expect(model.topByHours[0]).toMatchObject({ title: '剧甲', valueLabel: '1.5h', pct: 100 });
+        expect(model.topRated[0]).toMatchObject({ title: '剧甲', valueLabel: '8.6' });
+    });
+
+    it('health 输出 28 天节律、可切换体征示波器、体能平衡与身体极值，strava 输出里程碑与 12 月柱图', () => {
+        const healthEntries: TimelineEntry[] = [
+            {
+                kind: 'health',
+                time: NOW.getTime() - DAY,
+                data: { id: '2026-12-07', restingHR: 58, hrv: 42, sleepSecs: 27000, sleepScore: 80, sleepQuality: 2, steps: 8500, weight: null, ctl: 18.2, atl: 24.5, ctlLoad: 45 }
+            },
+            {
+                kind: 'health',
+                time: NOW.getTime() - 2 * DAY,
+                data: { id: '2026-12-06', restingHR: 60, hrv: 38, sleepSecs: 25200, sleepScore: 76, sleepQuality: 2, steps: 7200, weight: null, ctl: 17.5, atl: 21.0, ctlLoad: 30 }
+            }
+        ];
+        const hModel = buildTimelineSidebarModel('health', healthEntries, {
+            now: NOW,
+            healthRatings: {
+                '2026-12-07': { score: 86, level: 5, title: '满血的一天', note: '各项都在正常范围', detail: '86 分' },
+                '2026-12-06': { score: 74, level: 4, title: '状态在线', note: '步数偏少', detail: '74 分' }
+            }
+        });
+        expect(hModel.kind).toBe('health');
+        if (hModel.kind === 'health') {
+            expect(hModel.latestRating).toMatchObject({ title: '满血的一天', score: 86, level: 5, date: '12.07' });
+            expect(hModel.strip28).toHaveLength(28);
+            expect(hModel.strip28[27]).toMatchObject({ date: '2026-12-07', level: 5 });
+            expect(hModel.ratingShares.length).toBe(2);
+            expect(hModel.vitalTabs.map((t) => t.key)).toEqual(['sleep', 'rhr', 'hrv', 'steps']);
+            expect(hModel.vitalTabs[0]?.path).toMatch(/^M.*C/);
+            expect(hModel.vitalTabs[1]?.latest).toBe('58 bpm');
+            expect(hModel.form).toMatchObject({ ctl: 18.2, atl: 24.5, tsb: -6.3, status: '状态平衡' });
+            expect(hModel.extremes.map((e) => e.label)).toEqual(['最长一觉', '最低静息', '最高 HRV', '暴走纪录']);
+        }
+
+        const stravaEntries: TimelineEntry[] = [
+            { kind: 'strava', time: NOW.getTime() - DAY, data: { id: 'a1', name: '晨跑', distance: 5200, moving_time: 1800, type: 'Run', elevation_gain: 45 } as never },
+            { kind: 'strava', time: NOW.getTime() - 2 * DAY, data: { id: 'a2', name: '爬楼训练', distance: 0, moving_time: 1200, type: 'StairStepper', elevation_gain: 120 } as never }
+        ];
+        const sModel = buildTimelineSidebarModel('strava', stravaEntries, { now: NOW });
+        expect(sModel.kind).toBe('strava');
+        if (sModel.kind === 'strava') {
+            expect(sModel.totalKm).toBe('5.2');
+            expect(sModel.monthBars).toHaveLength(12);
+            const latestBar = sModel.monthBars[11];
+            expect(latestBar).toMatchObject({ km: 5.2, count: 2, kmPct: 100, countPct: 100 });
+            expect(latestBar?.title).toContain('2 次');
+            expect(sModel.sports.map((s) => s.label)).toEqual(['跑步', '爬楼']);
+            expect(sModel.sports[0]?.pct).toBe(100);
+        }
+    });
+});

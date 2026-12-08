@@ -10,6 +10,7 @@ const SELECTOR = [
     '.memo-content img',
     '.memo-media img',
     '.memo-photo-stack img',
+    '.tside-memo-photos img',
     '.ex-fp-row-media img'
 ].join(', ');
 

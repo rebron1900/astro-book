@@ -1,0 +1,1943 @@
+---
+import { BookOpen, Film, RefreshCw, Star } from '@lucide/astro';
+import { healthRatings, reading, tags, timelineVisible } from '../../api/store';
+import imageMeta from '../../data/image-meta.json';
+import { timelineForKind } from '../../lib/timeline';
+import { buildTimelineSidebarModel } from '../../lib/timeline-sidebar';
+
+const { kind } = Astro.props as { kind: string };
+
+const coverModules = import.meta.glob<{ default: { src: string } }>('../../assets/reading-cover/*.webp', { eager: true });
+const readingCoverByKey = new Map<string, string>();
+for (const [file, mod] of Object.entries(coverModules)) {
+    const key = file.split('/').pop()?.replace(/\.webp$/, '') ?? '';
+    if (key) readingCoverByKey.set(key, mod.default.src);
+}
+
+const items = timelineForKind(timelineVisible, kind);
+const model = buildTimelineSidebarModel(kind, items, {
+    reading,
+    tags,
+    healthRatings,
+    imageMeta: imageMeta as Record<string, { width?: number; height?: number } | undefined>
+});
+
+---
+
+<div class="tside" data-kind={model.kind}>
+    {/* ===================== 1. 文章：书斋目录 · 编辑部索引风 ===================== */}
+    {
+        model.kind === 'post' && (
+            <>
+                <div class="toc-relitu tside-toc-relitu">
+                    <strong>文章热力图</strong>
+                    <div class="relitu-container">
+                        {model.relituColumns.map((column) => (
+                            <div class="grid-column">
+                                {column.map((cell) => (
+                                    <div class="grid-item">
+                                        <div
+                                            role="link"
+                                            title={cell.title}
+                                            style={cell.style}
+                                            class:list={['item-info', { 'current-item': cell.isToday, 'item-tippy': cell.count > 0 }]}
+                                            data-relitu-day={cell.count > 0 ? cell.date : undefined}
+                                            data-relitu-kind={cell.count > 0 ? 'post' : undefined}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                    <div class="relitu-count">
+                        共 <strong>{model.totalPosts}</strong> 篇长文 · 约 {model.totalCharsWan} 万字
+                    </div>
+                </div>
+
+                {model.tagCloud.length > 0 && (
+                    <>
+                        <hr class="tside-divider" />
+                        <section class="tside-section" aria-label="主题标签">
+                            <header class="tside-head">
+                                <h2 class="tside-title">常写主题</h2>
+                            </header>
+                            <div class="tside-tagcloud">
+                                {model.tagCloud.map((tag) => (
+                                    <a class="tside-tag" data-weight={tag.weight} href={tag.href} title={`${tag.name} · ${tag.count} 篇`}>
+                                        <span>#{tag.name}</span>
+                                        <small>{tag.count}</small>
+                                    </a>
+                                ))}
+                            </div>
+                            <div class="tside-section-foot">
+                                <a class="tside-foot-link" href="/tags/">
+                                    全部标签 →
+                                </a>
+                            </div>
+                        </section>
+                    </>
+                )}
+
+                {model.recentPosts.length > 0 && (
+                    <>
+                        <hr class="tside-divider" />
+                        <section class="tside-section" aria-label="最近发布">
+                            <header class="tside-head">
+                                <h2 class="tside-title">最近发布</h2>
+                            </header>
+                            <ol class="tside-toc-posts">
+                                {model.recentPosts.map((post) => (
+                                    <li>
+                                        <a href={post.href}>{post.title}</a>
+                                        <span class="tside-toc-post-meta">{post.meta}</span>
+                                    </li>
+                                ))}
+                            </ol>
+                        </section>
+                    </>
+                )}
+
+                {model.onThisDay.length > 0 && (
+                    <>
+                        <hr class="tside-divider" />
+                        <section class="tside-section" aria-label="往年今日">
+                            <header class="tside-head">
+                                <h2 class="tside-title">往年今日</h2>
+                            </header>
+                            <ul class="tside-old-posts" data-on-this-day="3">
+                                {model.onThisDay.map((post, index) => (
+                                    <li data-exact={post.exact ? '1' : '0'} hidden={index >= 3}>
+                                        <span class:list={['tside-old-year', { 'is-exact': post.exact }]}>{post.dateLabel}</span>
+                                        <a href={post.href} title={post.title}>
+                                            {post.title}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                            <div class="tside-section-foot">
+                                <a class="tside-foot-link" href="/archives/">
+                                    查看全部归档 →
+                                </a>
+                            </div>
+                        </section>
+                    </>
+                )}
+            </>
+        )
+    }
+
+    {/* ===================== 2. 随记：热力图 · 随手拍 · 话题 · 往年碎片 ===================== */}
+    {
+        model.kind === 'memo' && (
+            <>
+                <div class="toc-relitu tside-toc-relitu">
+                    <strong>随记热力图</strong>
+                    <div class="relitu-container">
+                        {model.relituColumns.map((column) => (
+                            <div class="grid-column">
+                                {column.map((cell) => (
+                                    <div class="grid-item">
+                                        <div
+                                            role="link"
+                                            title={cell.title}
+                                            style={cell.style}
+                                            class:list={['item-info', { 'current-item': cell.isToday, 'item-tippy': cell.count > 0 }]}
+                                            data-relitu-day={cell.count > 0 ? cell.date : undefined}
+                                            data-relitu-kind={cell.count > 0 ? 'memo' : undefined}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                    <div class="relitu-count">
+                        共 <strong>{model.totalMemos}</strong> 条随记 · 活跃 {model.activeDays} 天
+                    </div>
+                </div>
+
+                {model.photoPool.length > 0 && (
+                    <>
+                        <hr class="tside-divider" />
+                        <section class="tside-section" aria-label="随机随手拍" data-memo-photos>
+                            <header class="tside-head">
+                                <h2 class="tside-title">随手拍</h2>
+                                {model.photoPool.length > 9 ? (
+                                    <button type="button" class="tside-flip-btn" data-memo-photo-shuffle aria-label="换一批随机随手拍">
+                                        <RefreshCw size={10} aria-hidden="true" />
+                                        <span>换一批</span>
+                                    </button>
+                                ) : (
+                                    <span class="tside-meta">{model.withMedia} 条含图</span>
+                                )}
+                            </header>
+                            <div class="tside-memo-photos">
+                                {model.photoPool.slice(0, 9).map((photo) => (
+                                    <figure
+                                        class="tside-memo-photo"
+                                        data-memo-photo-date={photo.dateLabel}
+                                        data-memo-photo-text={photo.fullText}
+                                    >
+                                        <img
+                                            src={photo.thumbSrc}
+                                            srcset={photo.srcset}
+                                            sizes="80px"
+                                            alt={photo.alt}
+                                            class="tside-memo-photo-img"
+                                            loading="lazy"
+                                            decoding="async"
+                                            referrerpolicy="no-referrer"
+                                        />
+                                    </figure>
+                                ))}
+                            </div>
+                            <script type="application/json" is:inline data-memo-photo-pool set:html={JSON.stringify(model.photoPool)} />
+                        </section>
+                    </>
+                )}
+
+                {model.randomPool.length > 0 && (
+                    <>
+                        <hr class="tside-divider" />
+                        <section class="tside-section" aria-label="记忆虫洞" data-memo-random>
+                            <header class="tside-head">
+                                <h2 class="tside-title">记忆虫洞</h2>
+                                {model.randomPool.length > 1 && (
+                                    <button type="button" class="tside-flip-btn" data-memo-flip aria-label="穿越到另一条随机随记">
+                                        <RefreshCw size={10} aria-hidden="true" />
+                                        <span>穿越</span>
+                                    </button>
+                                )}
+                            </header>
+                            <div class="tside-wormhole" data-wormhole-card role="button" tabindex="0" aria-label="点击穿越到另一条随记">
+                                <span class="tside-wormhole-stars" aria-hidden="true" />
+                                <span class="tside-wormhole-stars tside-wormhole-stars--near" aria-hidden="true" />
+                                <span class="tside-wormhole-vortex" aria-hidden="true" />
+                                <span class="tside-wormhole-streaks" aria-hidden="true" />
+                                <span class="tside-wormhole-pulse" aria-hidden="true" />
+                                <div class="tside-wormhole-meta">
+                                    <span class="tside-wormhole-dot" aria-hidden="true" />
+                                    <span class="tside-wormhole-date" data-memo-date>
+                                        {model.randomPool[0].dateLabel}
+                                    </span>
+                                    <span class="tside-wormhole-ago" data-memo-ago />
+                                </div>
+                                <p class="tside-wormhole-text" data-memo-text>
+                                    {model.randomPool[0].text}
+                                </p>
+                            </div>
+                            <script type="application/json" is:inline data-memo-pool set:html={JSON.stringify(model.randomPool)} />
+                        </section>
+                    </>
+                )}
+
+                {model.onThisDay.length > 0 && (
+                    <>
+                        <hr class="tside-divider" />
+                        <section class="tside-section" aria-label="往年今日">
+                            <header class="tside-head">
+                                <h2 class="tside-title">往年今日</h2>
+                            </header>
+                            <ul class="tside-memo-old" data-on-this-day="3">
+                                {model.onThisDay.map((memo, index) => (
+                                    <li data-exact="1" hidden={index >= 3}>
+                                        <span class="tside-old-year is-exact">{memo.dateLabel}</span>
+                                        <p class="tside-memo-old-text">{memo.text}</p>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    </>
+                )}
+            </>
+        )
+    }
+
+    {/* ===================== 3. 阅读：书房汇总 · 案头书架 · 随机书摘 · 久读排行 ===================== */}
+    {
+        model.kind === 'reading' && (
+            <>
+                <section class="tside-section" aria-label="书房汇总">
+                    <header class="tside-head">
+                        <h2 class="tside-title">书房汇总</h2>
+                        <span class="tside-meta">{model.stats.highlights} 条划线</span>
+                    </header>
+                    <dl class="tside-inline-stats tside-inline-stats--quad">
+                        <div>
+                            <dt>累计时长</dt>
+                            <dd>{model.stats.hours}</dd>
+                        </div>
+                        <div>
+                            <dt>阅读天数</dt>
+                            <dd>{model.stats.days}</dd>
+                        </div>
+                        <div>
+                            <dt>读过书目</dt>
+                            <dd>{model.stats.books}</dd>
+                        </div>
+                        <div
+                            class:list={[{ 'is-tip-host': model.finishedTitles.length > 0 }]}
+                            data-reading-tip={
+                                model.finishedTitles.length > 0
+                                    ? `已读完：${model.finishedTitles.map((t) => `《${t}》`).join('、')}`
+                                    : undefined
+                            }
+                        >
+                            <dt>已读完</dt>
+                            <dd>{model.stats.finished}</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="tside-section" aria-label="案头在读">
+                    <header class="tside-head">
+                        <h2 class="tside-title">案头书架</h2>
+                        <span class="tside-meta">近期在读</span>
+                    </header>
+                    <ul class="tside-shelf">
+                        {model.shelf.map((book) => {
+                            const coverSrc = book.coverKey ? readingCoverByKey.get(book.coverKey) : undefined;
+                            return (
+                                <li class="tside-book" title={`${book.title}${book.author ? ` · ${book.author}` : ''}`}>
+                                    <div class="tside-book-cover">
+                                        {coverSrc ? (
+                                            <img src={coverSrc} alt="" loading="lazy" decoding="async" />
+                                        ) : (
+                                            <BookOpen size={14} aria-hidden="true" />
+                                        )}
+                                    </div>
+                                    <div class="tside-book-body">
+                                        <span class="tside-book-title">{book.title}</span>
+                                        {book.author && <span class="tside-book-author">{book.author}</span>}
+                                        <div class="tside-book-prog">
+                                            <span class="tside-book-track">
+                                                <span class="tside-book-fill" style={`--w: ${book.progress}%`} />
+                                            </span>
+                                            <span class="tside-book-pct">{book.progress}%</span>
+                                        </div>
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
+
+                {model.excerpts.length > 0 && (
+                    <section class="tside-section" aria-label="随机书摘" data-reading-excerpts>
+                        <header class="tside-head">
+                            <h2 class="tside-title">随手一摘</h2>
+                            {model.excerpts.length > 2 ? (
+                                <button type="button" class="tside-flip-btn" data-reading-excerpt-shuffle aria-label="换一批随机书摘">
+                                    <RefreshCw size={10} aria-hidden="true" />
+                                    <span>换一批</span>
+                                </button>
+                            ) : (
+                                <span class="tside-meta">{model.stats.highlights} 条划线</span>
+                            )}
+                        </header>
+                        <div class="tside-bookmarks">
+                            {model.excerpts.slice(0, 2).map((item) => (
+                                <figure class="tside-bookmark" data-reading-excerpt-card>
+                                    <blockquote
+                                        data-reading-excerpt-quote
+                                        data-excerpt-content={item.content}
+                                        data-excerpt-book={item.bookTitle}
+                                        data-excerpt-chapter={item.chapter ?? ''}
+                                        data-excerpt-date={item.date}
+                                    >
+                                        “{item.content}”
+                                    </blockquote>
+                                    <figcaption data-reading-excerpt-book>——《{item.bookTitle}》</figcaption>
+                                </figure>
+                            ))}
+                        </div>
+                        <script type="application/json" is:inline data-reading-excerpt-pool set:html={JSON.stringify(model.excerpts)} />
+                    </section>
+                )}
+
+                {model.topBooks.length > 0 && (
+                    <section class="tside-section" aria-label="投入最久的书">
+                        <header class="tside-head">
+                            <h2 class="tside-title">久读排行</h2>
+                            <span class="tside-meta">累计时长</span>
+                        </header>
+                        <ul class="tside-spine-bars">
+                            {model.topBooks.map((book) => (
+                                <li title={`${book.title} · ${book.hoursLabel}（${book.days} 天）`}>
+                                    <div class="tside-spine-top">
+                                        <span class="tside-spine-title">{book.title}</span>
+                                        <span class="tside-spine-val">{book.hoursLabel}</span>
+                                    </div>
+                                    <span class="tside-hbar-track">
+                                        <span class="tside-hbar-fill" style={`--w: ${book.pct}%`} />
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+            </>
+        )
+    }
+
+    {/* ===================== 4. 观影：放映总览 · 随机放映 · 观影时段 · 片库榜单 ===================== */}
+    {
+        model.kind === 'media' && (
+            <>
+                <section class="tside-section" aria-label="放映总览">
+                    <header class="tside-head">
+                        <h2 class="tside-title">放映总览</h2>
+                    </header>
+                    <dl class="tside-inline-stats tside-inline-stats--quad">
+                        <div class="is-tip-host" data-media-tip={`按实看进度折算，共 ${model.stats.totalEntries} 次播放`}>
+                            <dt>累计片长</dt>
+                            <dd>{model.stats.hours}</dd>
+                        </div>
+                        <div
+                            class:list={[{ 'is-tip-host': Boolean(model.stats.dateSpan) }]}
+                            data-media-tip={model.stats.dateSpan ? `统计跨度：${model.stats.dateSpan}` : undefined}
+                        >
+                            <dt>观影天数</dt>
+                            <dd>{model.stats.days}</dd>
+                        </div>
+                        <div
+                            class="is-tip-host"
+                            data-media-tip={`剧集 ${model.stats.seriesCount} 部 · 电影 ${model.stats.movieCount} 部`}
+                        >
+                            <dt>看过作品</dt>
+                            <dd>{model.stats.titles}</dd>
+                        </div>
+                        <div
+                            class:list={[{ 'is-tip-host': model.stats.ratedCount > 0 }]}
+                            data-media-tip={
+                                model.stats.ratedCount > 0
+                                    ? `已评分 ${model.stats.ratedCount} 部${model.stats.maxRating ? ` · 最高 ${model.stats.maxRating}` : ''}`
+                                    : undefined
+                            }
+                        >
+                            <dt>平均评分</dt>
+                            <dd>{model.stats.avgRating ?? '—'}</dd>
+                        </div>
+                    </dl>
+                    {model.stats.titles > 0 && (
+                        <div class="tside-media-mix">
+                            <div
+                                class="tside-media-mixbar"
+                                role="img"
+                                aria-label={`剧集 ${model.stats.seriesCount} 部，电影 ${model.stats.movieCount} 部`}
+                            >
+                                <span class="is-series" style={`--w: ${model.stats.seriesPct}%`} />
+                                <span class="is-movie" />
+                            </div>
+                            <div class="tside-media-mixlegend">
+                                <span>剧集 {model.stats.seriesCount} 部</span>
+                                <span>电影 {model.stats.movieCount} 部</span>
+                            </div>
+                        </div>
+                    )}
+                </section>
+
+                {model.reelPool.length > 0 && (
+                    <section class="tside-section" aria-label="随机放映" data-media-reel>
+                        <header class="tside-head">
+                            <h2 class="tside-title">随机放映</h2>
+                            {model.reelPool.length > 1 && (
+                                <button type="button" class="tside-flip-btn" data-media-reel-shuffle aria-label="随机换一部作品">
+                                    <RefreshCw size={10} aria-hidden="true" />
+                                    <span>换一部</span>
+                                </button>
+                            )}
+                        </header>
+                        <div class="tside-reel-stage" data-reel-stage>
+                            <div class="tside-reel-poster" data-reel-poster>
+                                {model.reelPool[0].cover ? (
+                                    <img
+                                        src={model.reelPool[0].cover}
+                                        alt={model.reelPool[0].title}
+                                        loading="lazy"
+                                        decoding="async"
+                                        data-reel-img
+                                    />
+                                ) : (
+                                    <span class="tside-reel-fallback" data-reel-fallback>
+                                        <Film size={16} aria-hidden="true" />
+                                    </span>
+                                )}
+                            </div>
+                            <div class="tside-reel-info">
+                                <h3 class="tside-reel-title" data-reel-title>
+                                    {model.reelPool[0].title}
+                                </h3>
+                                <div class="tside-reel-meta">
+                                    <span data-reel-meta>{model.reelPool[0].meta}</span>
+                                    <span class="tside-reel-rating" data-reel-rating hidden={!model.reelPool[0].rating}>
+                                        <Star size={10} aria-hidden="true" />
+                                        <span data-reel-rating-val>{model.reelPool[0].rating ?? ''}</span>
+                                    </span>
+                                </div>
+                                <div class="tside-reel-foot" data-reel-foot>
+                                    {model.reelPool[0].footprint}
+                                </div>
+                                <div class="tside-reel-prog" data-reel-prog hidden={model.reelPool[0].progressPct === undefined}>
+                                    <span
+                                        class="tside-reel-prog-fill"
+                                        data-reel-prog-fill
+                                        style={`--w: ${model.reelPool[0].progressPct ?? 0}%`}
+                                    />
+                                </div>
+                                <p
+                                    class="tside-reel-overview"
+                                    data-reel-overview
+                                    data-overview-title={model.reelPool[0].title}
+                                    data-overview-text={model.reelPool[0].overview ?? ''}
+                                    hidden={!model.reelPool[0].overview}
+                                >
+                                    {model.reelPool[0].overview ?? ''}
+                                </p>
+                            </div>
+                        </div>
+                        {model.reelPool.length > 1 && (
+                            <div class="tside-reel-strip" role="tablist" aria-label="胶片选片条" data-reel-strip>
+                                {model.reelPool.slice(0, 5).map((item, idx) => (
+                                    <button
+                                        type="button"
+                                        class:list={['tside-reel-frame', { 'is-active': idx === 0 }]}
+                                        role="tab"
+                                        aria-selected={idx === 0 ? 'true' : 'false'}
+                                        aria-label={item.title}
+                                        data-reel-frame={idx}
+                                    >
+                                        {item.cover ? (
+                                            <img src={item.cover} alt="" loading="lazy" decoding="async" />
+                                        ) : (
+                                            <span class="tside-reel-frame-text">{item.title.slice(0, 2)}</span>
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                        <script type="application/json" is:inline data-media-reel-pool set:html={JSON.stringify(model.reelPool)} />
+                    </section>
+                )}
+
+                <section class="tside-section" aria-label="24 小时观影时段" data-media-wave data-peak-label={model.peakLabel}>
+                    <header class="tside-head">
+                        <h2 class="tside-title">观影时段</h2>
+                        <span class="tside-meta" data-wave-readout hidden />
+                    </header>
+                    <div class="tside-cinema-wave" data-wave-bars role="img" aria-label={`24 小时观影分布，${model.peakLabel}`}>
+                        {model.hours.map((slot) => (
+                            <span
+                                class:list={['tside-wave-col', `is-${slot.period}`, { 'is-peak': slot.isPeak, 'is-empty': slot.count === 0 }]}
+                                data-wave-hour={slot.label}
+                                data-wave-count={slot.count}
+                            >
+                                <span class="tside-wave-bar" style={`--h: ${slot.pct}%`} />
+                            </span>
+                        ))}
+                    </div>
+                    <div class="tside-wave-axis" aria-hidden="true">
+                        <span>00</span>
+                        <span>06</span>
+                        <span>12</span>
+                        <span>18</span>
+                        <span>23</span>
+                    </div>
+                    {model.periodSummary.length > 0 && (
+                        <div
+                            class="tside-wave-summary is-tip-host"
+                            data-media-tip="按北京时间统计：日间 06–17h · 夜场 18–23h · 深夜 00–05h"
+                        >
+                            {model.periodSummary.map((p) => (
+                                <span class="tside-wave-pill">
+                                    <i class={`is-${p.tone}`} aria-hidden="true" />
+                                    {p.label} {p.pct}%
+                                </span>
+                            ))}
+                        </div>
+                    )}
+                </section>
+
+                {(model.topByHours.length > 0 || model.topRated.length > 0) && (
+                    <section
+                        class="tside-section tside-mranks"
+                        aria-label="片库榜单"
+                        data-media-ranks
+                        data-rank={model.topByHours.length > 0 ? 'hours' : 'rated'}
+                    >
+                        <header class="tside-head">
+                            <h2 class="tside-title">片库榜单</h2>
+                        </header>
+                        {model.topByHours.length > 0 && model.topRated.length > 0 && (
+                            <div
+                                class="tside-vtabs"
+                                role="tablist"
+                                aria-label="切换片库榜单"
+                                data-media-rank-tabs
+                                style="--tab-count: 2; --tab-idx: 0;"
+                            >
+                                <span class="tside-vtabs-thumb" aria-hidden="true" />
+                                <button type="button" role="tab" aria-selected="true" class="tside-vtab is-active" data-rank-tab="hours">
+                                    久看
+                                </button>
+                                <button type="button" role="tab" aria-selected="false" class="tside-vtab" data-rank-tab="rated">
+                                    高分
+                                </button>
+                            </div>
+                        )}
+
+                        {model.topByHours.length > 0 && (
+                            <ul class="tside-spine-bars" data-rank-panel="hours">
+                                {model.topByHours.map((item) => (
+                                    <li class="is-tip-host" data-media-tip={item.tip}>
+                                        <div class="tside-spine-top">
+                                            <span class="tside-spine-title">{item.title}</span>
+                                            <span class="tside-spine-val">{item.valueLabel}</span>
+                                        </div>
+                                        <span class="tside-hbar-track">
+                                            <span class="tside-hbar-fill" style={`--w: ${item.pct}%`} />
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+
+                        {model.topRated.length > 0 && (
+                            <ul
+                                class="tside-spine-bars"
+                                data-rank-panel="rated"
+                                hidden={model.topByHours.length > 0}
+                            >
+                                {model.topRated.map((item) => (
+                                    <li class="is-tip-host" data-media-tip={item.tip}>
+                                        <div class="tside-spine-top">
+                                            <span class="tside-spine-title">{item.title}</span>
+                                            <span class="tside-rated-score">
+                                                <Star size={10} aria-hidden="true" />
+                                                {item.valueLabel}
+                                            </span>
+                                        </div>
+                                        <span class="tside-hbar-track">
+                                            <span class="tside-hbar-fill is-rating" style={`--w: ${item.pct}%`} />
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                )}
+            </>
+        )
+    }
+
+    {/* ===================== 5. 运动：运动手表 · 里程碑仪表盘风 ===================== */}
+    {
+        model.kind === 'strava' && (
+            <>
+                <section class="tside-hero" aria-label="累计里程">
+                    <header class="tside-head">
+                        <h2 class="tside-title">累计里程</h2>
+                    </header>
+                    <div class="tside-hero-val">
+                        <strong>{model.totalKm}</strong>
+                        <small>km</small>
+                    </div>
+                    <p class="tside-hero-sub">
+                        {model.totalCount} 次 · {model.totalHours} · 爬升 {model.totalElevM.toLocaleString('en-US')} m
+                    </p>
+                </section>
+
+                <hr class="tside-divider" />
+
+                <section class="tside-section" aria-label="近 12 个月里程与运动次数">
+                    <header class="tside-head">
+                        <h2 class="tside-title">近 12 个月</h2>
+                        <span class="tside-vbars-legend" aria-hidden="true">
+                            <span class="tside-vbars-legend-item">
+                                <i class="is-km" />
+                                里程
+                            </span>
+                            <span class="tside-vbars-legend-item">
+                                <i class="is-count" />
+                                次数
+                            </span>
+                        </span>
+                    </header>
+                    <div class="tside-vbars tside-vbars--dual">
+                        {model.monthBars.map((bar) => (
+                            <div class="tside-vbar-col" title={bar.title}>
+                                <span class="tside-vbar-pair">
+                                    <span class="tside-vbar-track">
+                                        <span class="tside-vbar-fill tside-vbar-fill--km" style={`--h: ${bar.kmPct}%`} />
+                                    </span>
+                                    <span class="tside-vbar-track">
+                                        <span class="tside-vbar-fill tside-vbar-fill--count" style={`--h: ${bar.countPct}%`} />
+                                    </span>
+                                </span>
+                                <span class="tside-vbar-label">{bar.label}</span>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                {model.records.length > 0 && (
+                    <>
+                        <hr class="tside-divider" />
+                        <section class="tside-section" aria-label="个人最佳纪录">
+                            <header class="tside-head">
+                                <h2 class="tside-title">个人最佳</h2>
+                            </header>
+                            <dl class="tside-pr-grid">
+                                {model.records.map((rec) => (
+                                    <div class="tside-pr-item">
+                                        <dt>{rec.label}</dt>
+                                        <dd>{rec.value}</dd>
+                                        <span class="tside-pr-note">{rec.note}</span>
+                                    </div>
+                                ))}
+                            </dl>
+                        </section>
+                    </>
+                )}
+
+                {model.sports.length > 0 && (
+                    <>
+                        <hr class="tside-divider" />
+                        <section class="tside-section" aria-label="运动分类">
+                            <header class="tside-head">
+                                <h2 class="tside-title">运动分类</h2>
+                                <span class="tside-meta">按次数</span>
+                            </header>
+                            <ul class="tside-hbars tside-hbars--sports">
+                                {model.sports.map((sport) => (
+                                    <li title={`${sport.label} · ${sport.count} 次`}>
+                                        <span class="tside-hbar-label" title={sport.label}>
+                                            {sport.label}
+                                        </span>
+                                        <span class="tside-hbar-track">
+                                            <span class="tside-hbar-fill" style={`--w: ${sport.pct}%`} />
+                                        </span>
+                                        <span class="tside-hbar-val">{sport.count} 次</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    </>
+                )}
+
+                {model.recentActs.length > 0 && (
+                    <>
+                        <hr class="tside-divider" />
+                        <section class="tside-section" aria-label="最近运动">
+                            <header class="tside-head">
+                                <h2 class="tside-title">最近动静</h2>
+                            </header>
+                            <ul class="tside-recent-acts">
+                                {model.recentActs.map((act) => (
+                                    <li>
+                                        <div class="tside-act-top">
+                                            <span class="tside-act-name" title={act.name}>
+                                                {act.name}
+                                            </span>
+                                            <span class="tside-meta">{act.date}</span>
+                                        </div>
+                                        <span class="tside-act-meta">{act.meta}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    </>
+                )}
+
+                <hr class="tside-divider" />
+
+                <a class="tside-foot-link" href="/activity/">
+                    运动与足迹完整看板 →
+                </a>
+            </>
+        )
+    }
+
+    {/* ===================== 6. 健康：身体仪表盘 · 交互体征示波器 · 体能平衡仪 · 身体极值 ===================== */}
+    {
+        model.kind === 'health' && (
+            <>
+                {/* 1) 身体状态：环形 Readiness */}
+                {model.latestRating && (
+                    <section class="tside-section" aria-label="身体状态">
+                        <header class="tside-head">
+                            <h2 class="tside-title">身体状态</h2>
+                        </header>
+                        <div class="tside-hhero" data-level={model.latestRating.level}>
+                            <div class="tside-hring" aria-label={`最近状态评分 ${model.latestRating.score} 分`}>
+                                <svg viewBox="0 0 64 64" aria-hidden="true">
+                                    <circle class="tside-hring-track" cx="32" cy="32" r="25" />
+                                    <circle
+                                        class="tside-hring-fill"
+                                        cx="32"
+                                        cy="32"
+                                        r="25"
+                                        stroke-dasharray="157.08"
+                                        stroke-dashoffset={(157.08 * (1 - model.latestRating.score / 100)).toFixed(2)}
+                                    />
+                                </svg>
+                                <span class="tside-hring-val">{model.latestRating.score}</span>
+                            </div>
+                            <div class="tside-hhero-body">
+                                <div class="tside-hhero-top">
+                                    <strong class="tside-hhero-title">{model.latestRating.title}</strong>
+                                    <span class="tside-meta">{model.latestRating.date}</span>
+                                </div>
+                                <p class="tside-hhero-note">{model.latestRating.note}</p>
+                                <p class="tside-hhero-sub">
+                                    {model.avg14Score !== undefined && <>近 14 日均 {model.avg14Score} 分 · </>}已记 {model.totalDays} 天
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                )}
+
+                {/* 2) 近期节律：近 28 天色块矩阵 + 全期评级占比细条 */}
+                {(model.strip28.length > 0 || model.ratingShares.length > 0) && (
+                    <section class="tside-section" aria-label="近期节律">
+                        <header class="tside-head">
+                            <h2 class="tside-title">近期节律</h2>
+                            <span class="tside-hstrip-legend" aria-hidden="true">
+                                <i data-level="1" />
+                                <i data-level="2" />
+                                <i data-level="3" />
+                                <i data-level="4" />
+                                <i data-level="5" />
+                            </span>
+                        </header>
+
+                        {model.strip28.length > 0 && (
+                            <div class="tside-hstrip" role="list" aria-label="近 28 天每日健康状态">
+                                {model.strip28.map((day) => (
+                                    <span
+                                        class="tside-hstrip-cell"
+                                        role="listitem"
+                                        data-level={day.level}
+                                        data-health-tip={day.title}
+                                        aria-label={day.title}
+                                    />
+                                ))}
+                            </div>
+                        )}
+
+                        {model.ratingShares.length > 0 && (
+                            <div class="tside-hshares" aria-label="全期状态分布占比">
+                                <div class="tside-hshares-bar">
+                                    {model.ratingShares.map((seg) => (
+                                        <span
+                                            class="tside-hshares-seg"
+                                            data-level={seg.level}
+                                            style={`--w: ${seg.pct}%`}
+                                            data-health-tip={`${seg.label} · ${seg.count} 天 (${seg.pct}%)`}
+                                        />
+                                    ))}
+                                </div>
+                                <div class="tside-hshares-meta">
+                                    {model.ratingShares.slice(0, 3).map((seg) => (
+                                        <span>
+                                            <i data-level={seg.level} />
+                                            {seg.label} {Math.round(seg.pct)}%
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </section>
+                )}
+
+                {/* 2) 可切换体征示波器：睡眠 / 心率 / HRV / 步数（无框平铺） */}
+                {model.vitalTabs.length > 0 && (
+                    <section
+                        class="tside-section tside-vscope"
+                        aria-label="体征趋势"
+                        data-health-scope
+                        data-metric={model.vitalTabs[0].key}
+                    >
+                        <header class="tside-head">
+                            <h2 class="tside-title">体征趋势</h2>
+                        </header>
+                        <div
+                            class="tside-vtabs"
+                            role="tablist"
+                            aria-label="切换体征指标"
+                            data-vital-tabs
+                            style={`--tab-count: ${model.vitalTabs.length}; --tab-idx: 0;`}
+                        >
+                            <span class="tside-vtabs-thumb" aria-hidden="true" />
+                            {model.vitalTabs.map((tab, idx) => (
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    class:list={['tside-vtab', { 'is-active': idx === 0 }]}
+                                    aria-selected={idx === 0 ? 'true' : 'false'}
+                                    data-vital-tab={tab.key}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        {(() => {
+                            const firstTab = model.vitalTabs[0];
+                            const lastPt = firstTab.points[firstTab.points.length - 1];
+                            const hasBand = firstTab.bandTopY !== undefined && firstTab.bandBottomY !== undefined;
+                            return (
+                                <div class="tside-vscope-body">
+                                    <div class="tside-vscope-readout">
+                                        <div class="tside-vscope-main">
+                                            <strong data-vital-val>{firstTab.latest}</strong>
+                                            {firstTab.deltaLabel && (
+                                                <span class="tside-vscope-delta" data-vital-delta data-tone={firstTab.deltaTone ?? 'neutral'}>
+                                                    {firstTab.deltaLabel}
+                                                </span>
+                                            )}
+                                            {!firstTab.deltaLabel && (
+                                                <span class="tside-vscope-delta" data-vital-delta hidden />
+                                            )}
+                                        </div>
+                                        <span class="tside-vscope-date" data-vital-date>
+                                            {firstTab.latestDate}
+                                        </span>
+                                    </div>
+
+                                    <div class="tside-vscope-chart" data-vital-chart>
+                                        <svg viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true">
+                                            <rect
+                                                class:list={['tside-vscope-band', { 'is-hidden': !hasBand }]}
+                                                data-vital-band
+                                                x="0"
+                                                y={hasBand ? firstTab.bandTopY : 0}
+                                                width="200"
+                                                height={hasBand ? Math.max(0, (firstTab.bandBottomY ?? 0) - (firstTab.bandTopY ?? 0)) : 0}
+                                            />
+                                            <line
+                                                class:list={['tside-vscope-ref', { 'is-hidden': firstTab.refY === undefined }]}
+                                                data-vital-ref
+                                                x1="0"
+                                                x2="200"
+                                                y1={firstTab.refY ?? 0}
+                                                y2={firstTab.refY ?? 0}
+                                            />
+                                            <line
+                                                class="tside-vscope-cursor is-hidden"
+                                                data-vital-cursor
+                                                x1={lastPt.x}
+                                                x2={lastPt.x}
+                                                y1="4"
+                                                y2="60"
+                                            />
+                                            <path class="tside-vscope-area" data-vital-area d={firstTab.areaPath} />
+                                            <path class="tside-vscope-line" data-vital-line d={firstTab.path} />
+                                            <circle class="tside-vscope-halo" data-vital-halo cx={lastPt.x} cy={lastPt.y} r="5.5" />
+                                            <circle class="tside-vscope-dot" data-vital-dot cx={lastPt.x} cy={lastPt.y} r="2.6" />
+                                        </svg>
+                                    </div>
+
+                                    <div class="tside-vscope-foot">
+                                        <span>
+                                            近30天 <strong data-vital-r30>{firstTab.recent30Label}</strong>
+                                        </span>
+                                        <span>
+                                            全期 <strong data-vital-all>{firstTab.allAvgLabel}</strong>
+                                        </span>
+                                        {firstTab.refLabel && (
+                                            <span class="tside-vscope-refnote" data-vital-reflabel>
+                                                {firstTab.refLabel}
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })()}
+
+                        <script type="application/json" is:inline data-health-vitals set:html={JSON.stringify(model.vitalTabs)} />
+                    </section>
+                )}
+
+                {/* 3) 体能与恢复平衡仪（CTL / ATL / TSB） */}
+                {model.form && (
+                    <section class="tside-section" aria-label="体能与恢复状态">
+                        <header class="tside-head">
+                            <h2 class="tside-title">体能平衡</h2>
+                            <span class="tside-form-badge" data-tone={model.form.tone}>
+                                {model.form.status} · {model.form.tsbLabel}
+                            </span>
+                        </header>
+                        <div
+                            class="tside-form-gauge"
+                            role="img"
+                            aria-label={`恢复盈余 TSB ${model.form.tsbLabel}，${model.form.status}`}
+                        >
+                            <span class="tside-form-track">
+                                <span class="tside-form-zero" style={`--z: ${model.form.zeroPct}%`} />
+                                <span
+                                    class="tside-form-pin"
+                                    data-tone={model.form.tone}
+                                    style={`--p: ${model.form.markerPct}%`}
+                                />
+                            </span>
+                            <div class="tside-form-scale">
+                                <span>疲劳</span>
+                                <span>平衡</span>
+                                <span>充沛</span>
+                            </div>
+                        </div>
+                        <dl class="tside-form-nums">
+                            <div data-health-tip="长期体能负荷（CTL，42 天指数移动平均）">
+                                <dt>体能 CTL</dt>
+                                <dd>{model.form.ctl}</dd>
+                            </div>
+                            <div data-health-tip="短期疲劳负荷（ATL，7 天指数移动平均）">
+                                <dt>疲劳 ATL</dt>
+                                <dd>{model.form.atl}</dd>
+                            </div>
+                        </dl>
+                    </section>
+                )}
+
+                {/* 4) 身体极值 2×2 */}
+                {model.extremes.length > 0 && (
+                    <section class="tside-section" aria-label="身体极值纪录">
+                        <header class="tside-head">
+                            <h2 class="tside-title">身体极值</h2>
+                        </header>
+                        <dl class="tside-pr-grid">
+                            {model.extremes.map((rec) => (
+                                <div class="tside-pr-item">
+                                    <dt>{rec.label}</dt>
+                                    <dd>{rec.value}</dd>
+                                    <span class="tside-pr-note">{rec.date}</span>
+                                </div>
+                            ))}
+                        </dl>
+                    </section>
+                )}
+            </>
+        )
+    }
+
+    {/* ===================== 兜底 ===================== */}
+    {
+        model.kind === 'fallback' && (
+            <section class="tside-section" aria-label="分类概览">
+                <header class="tside-head">
+                    <h2 class="tside-title">分类概览</h2>
+                    {model.yearSpan && <span class="tside-meta">{model.yearSpan}</span>}
+                </header>
+                <dl class="tside-inline-stats">
+                    <div>
+                        <dt>累计记录</dt>
+                        <dd>{model.total}</dd>
+                    </div>
+                    <div>
+                        <dt>活跃天数</dt>
+                        <dd>{model.activeDays}</dd>
+                    </div>
+                </dl>
+            </section>
+        )
+    }
+</div>
+
+<script>
+    import { escapeHtml } from '../../lib/client/dom';
+    import { onPageLoad } from '../../lib/client/mount';
+    import { createTippy } from '../../lib/client/tippy';
+
+    onPageLoad(() => {
+        document.querySelectorAll<HTMLUListElement>('ul[data-on-this-day]').forEach((list) => {
+            const limit = Number(list.dataset.onThisDay) || 3;
+            const items = Array.from(list.querySelectorAll<HTMLLIElement>(':scope > li'));
+            if (items.length <= limit) {
+                items.forEach((li) => (li.hidden = false));
+                return;
+            }
+            const shuffle = <T,>(arr: T[]): T[] => {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i -= 1) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            };
+            const exact = items.filter((li) => li.dataset.exact === '1');
+            const near = items.filter((li) => li.dataset.exact !== '1');
+            const picked = new Set<HTMLLIElement>([...shuffle(exact), ...shuffle(near)].slice(0, limit));
+            items.forEach((li) => {
+                li.hidden = !picked.has(li);
+            });
+        });
+
+        document.querySelectorAll<HTMLElement>('[data-memo-random]').forEach((section) => {
+            const poolEl = section.querySelector<HTMLScriptElement>('script[data-memo-pool]');
+            const cardEl = section.querySelector<HTMLElement>('[data-wormhole-card]');
+            const dateEl = section.querySelector<HTMLElement>('[data-memo-date]');
+            const agoEl = section.querySelector<HTMLElement>('[data-memo-ago]');
+            const textEl = section.querySelector<HTMLElement>('[data-memo-text]');
+            const btn = section.querySelector<HTMLButtonElement>('[data-memo-flip]');
+            if (!poolEl || !cardEl || !dateEl || !textEl) return;
+
+            let pool: Array<{ text: string; dateLabel: string }> = [];
+            try {
+                pool = JSON.parse(poolEl.textContent || '[]');
+            } catch {
+                return;
+            }
+            if (!pool.length) return;
+
+            const formatAgo = (label: string): string => {
+                const [y, m, d] = label.split('.').map(Number);
+                if (!y || !m || !d) return '';
+                const diffDays = Math.floor((Date.now() - new Date(y, m - 1, d).getTime()) / 86400000);
+                if (diffDays <= 0) return '今天';
+                if (diffDays < 30) return `${diffDays} 天前`;
+                if (diffDays < 365) return `${Math.floor(diffDays / 30)} 个月前`;
+                const years = (diffDays / 365).toFixed(1).replace(/\.0$/, '');
+                return `${years} 年前`;
+            };
+
+            let current = Math.floor(Math.random() * pool.length);
+            let warping = false;
+
+            const render = (idx: number) => {
+                const item = pool[idx];
+                if (!item) return;
+                dateEl.textContent = item.dateLabel;
+                if (agoEl) agoEl.textContent = formatAgo(item.dateLabel);
+                textEl.textContent = item.text;
+            };
+            render(current);
+
+            const triggerWarp = () => {
+                if (pool.length <= 1 || warping) return;
+                warping = true;
+
+                let next = Math.floor(Math.random() * (pool.length - 1));
+                if (next >= current) next += 1;
+                current = next;
+                const target = pool[current];
+
+                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (reduced) {
+                    render(current);
+                    warping = false;
+                    return;
+                }
+
+                if (btn) {
+                    btn.classList.remove('is-spinning');
+                    void btn.offsetWidth;
+                    btn.classList.add('is-spinning');
+                }
+
+                cardEl.classList.remove('is-warping-in');
+                cardEl.classList.add('is-warping-out');
+
+                // 日期辉光管滚轮跳变
+                let ticks = 0;
+                const scrambleTimer = window.setInterval(() => {
+                    ticks += 1;
+                    const randYear = 2021 + Math.floor(Math.random() * 6);
+                    const randMonth = String(1 + Math.floor(Math.random() * 12)).padStart(2, '0');
+                    const randDay = String(1 + Math.floor(Math.random() * 28)).padStart(2, '0');
+                    dateEl.textContent = `${randYear}.${randMonth}.${randDay}`;
+                    if (ticks >= 5) window.clearInterval(scrambleTimer);
+                }, 38);
+
+                window.setTimeout(() => {
+                    window.clearInterval(scrambleTimer);
+                    if (target) render(current);
+                    cardEl.classList.remove('is-warping-out');
+                    cardEl.classList.add('is-warping-in');
+                    window.setTimeout(() => {
+                        cardEl.classList.remove('is-warping-in');
+                        warping = false;
+                    }, 340);
+                }, 200);
+            };
+
+            if (!section.dataset.bound && pool.length > 1) {
+                section.dataset.bound = '1';
+                btn?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    triggerWarp();
+                });
+                cardEl.addEventListener('click', triggerWarp);
+                cardEl.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        triggerWarp();
+                    }
+                });
+            }
+        });
+
+        document.querySelectorAll<HTMLElement>('[data-memo-photos]').forEach((section) => {
+            const poolEl = section.querySelector<HTMLScriptElement>('script[data-memo-photo-pool]');
+            const figures = Array.from(section.querySelectorAll<HTMLElement>('.tside-memo-photo'));
+            const btn = section.querySelector<HTMLButtonElement>('[data-memo-photo-shuffle]');
+            if (!poolEl || !figures.length) return;
+
+            type PhotoEntry = { src: string; thumbSrc: string; srcset?: string; alt: string; fullText: string; dateLabel: string };
+            let pool: PhotoEntry[] = [];
+            try {
+                pool = JSON.parse(poolEl.textContent || '[]');
+            } catch {
+                return;
+            }
+            if (!pool.length) return;
+
+            const brokenUrls = new Set<string>();
+            const currentUrls = new Set<string>();
+            let busy = false;
+
+            const buildPhotoTip = (el: HTMLElement): string => {
+                const date = el.dataset.memoPhotoDate ?? '';
+                const text = el.dataset.memoPhotoText ?? '';
+                const dateHtml = date ? `<div class="tside-photo-tip-date">${escapeHtml(date)}</div>` : '';
+                const bodyHtml = text
+                    ? `<div class="tside-photo-tip-body">${escapeHtml(text)}</div>`
+                    : `<div class="tside-photo-tip-body is-empty">无配文随手拍</div>`;
+                return `<div class="tside-photo-tip">${dateHtml}${bodyHtml}</div>`;
+            };
+
+            // 随手拍 Tippy 原文浮层（动态读取 data 属性，换一批后自动同步新原文）
+            createTippy('.tside-memo-photo', {
+                allowHTML: true,
+                maxWidth: 260,
+                theme: 'auto',
+                placement: 'left',
+                appendTo: () => document.body,
+                content: (ref: Element) => buildPhotoTip(ref as HTMLElement),
+                onShow(instance) {
+                    instance.setContent(buildPhotoTip(instance.reference as HTMLElement));
+                }
+            });
+
+            const preloadThumb = (url: string): Promise<boolean> =>
+                new Promise((resolve) => {
+                    const loader = new Image();
+                    loader.referrerPolicy = 'no-referrer';
+                    let done = false;
+                    const finish = (ok: boolean) => {
+                        if (done) return;
+                        done = true;
+                        if (!ok) brokenUrls.add(url);
+                        resolve(ok);
+                    };
+                    const timer = window.setTimeout(() => finish(false), 2200);
+                    loader.onload = () => {
+                        window.clearTimeout(timer);
+                        if (typeof loader.decode === 'function') loader.decode().then(() => finish(true), () => finish(true));
+                        else finish(true);
+                    };
+                    loader.onerror = () => {
+                        window.clearTimeout(timer);
+                        finish(false);
+                    };
+                    loader.src = url;
+                });
+
+            const shuffledCandidates = (excludeCurrent: boolean): PhotoEntry[] => {
+                const alive = pool.filter((item) => !brokenUrls.has(item.thumbSrc));
+                const fresh = excludeCurrent ? alive.filter((item) => !currentUrls.has(item.thumbSrc)) : alive;
+                const source = fresh.length >= figures.length ? [...fresh] : [...alive];
+                for (let i = source.length - 1; i > 0; i -= 1) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [source[i], source[j]] = [source[j], source[i]];
+                }
+                return source;
+            };
+
+            const pickValidBatch = async (excludeCurrent: boolean): Promise<PhotoEntry[]> => {
+                const candidates = shuffledCandidates(excludeCurrent);
+                const batch = candidates.slice(0, figures.length);
+                const reserves = candidates.slice(figures.length);
+                const results = await Promise.all(batch.map((item) => preloadThumb(item.thumbSrc)));
+                const valid: PhotoEntry[] = [];
+                batch.forEach((item, i) => {
+                    if (results[i]) valid.push(item);
+                });
+                // 若有图加载失败，立刻从备选池递补，确保九宫格无 404 裂图
+                for (const fallback of reserves) {
+                    if (valid.length >= figures.length) break;
+                    if (await preloadThumb(fallback.thumbSrc)) valid.push(fallback);
+                }
+                return valid.length ? valid : batch;
+            };
+
+            const setFigure = (fig: HTMLElement, item: PhotoEntry) => {
+                const img = fig.querySelector<HTMLImageElement>('img');
+                if (!img) return;
+                fig.dataset.memoPhotoDate = item.dateLabel;
+                fig.dataset.memoPhotoText = item.fullText;
+                img.alt = item.alt;
+                img.src = item.thumbSrc;
+                if (item.srcset) img.srcset = item.srcset;
+                else img.removeAttribute('srcset');
+            };
+
+            const applyDirect = (chosen: PhotoEntry[]) => {
+                currentUrls.clear();
+                figures.forEach((fig, idx) => {
+                    const item = chosen[idx];
+                    if (!item) return;
+                    currentUrls.add(item.thumbSrc);
+                    setFigure(fig, item);
+                });
+            };
+
+            const swapWithTransition = async () => {
+                if (busy || pool.length <= figures.length) return;
+                busy = true;
+                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+                if (btn) {
+                    btn.classList.add('is-loading');
+                    btn.classList.remove('is-spinning');
+                    void btn.offsetWidth;
+                    btn.classList.add('is-spinning');
+                }
+
+                const chosen = await pickValidBatch(true);
+
+                if (reduced) {
+                    applyDirect(chosen);
+                    btn?.classList.remove('is-loading');
+                    busy = false;
+                    return;
+                }
+
+                currentUrls.clear();
+                chosen.forEach((item) => currentUrls.add(item.thumbSrc));
+
+                figures.forEach((fig, idx) => {
+                    const item = chosen[idx];
+                    if (!item) return;
+                    const row = Math.floor(idx / 3);
+                    const col = idx % 3;
+                    const delay = (row + col) * 42;
+
+                    window.setTimeout(() => {
+                        fig.classList.add('is-swapping');
+                        window.setTimeout(() => {
+                            setFigure(fig, item);
+                            requestAnimationFrame(() => {
+                                fig.classList.remove('is-swapping');
+                            });
+                        }, 150);
+                    }, delay);
+                });
+
+                window.setTimeout(() => {
+                    btn?.classList.remove('is-loading');
+                    busy = false;
+                }, 4 * 42 + 340);
+            };
+
+            // 首屏也做一次随机抽取（跳过缓存里已知失效的 URL）
+            if (pool.length > figures.length) {
+                applyDirect(shuffledCandidates(false).slice(0, figures.length));
+            }
+
+            // 单图加载失败兜底：万一首屏某张图异常，立即无缝替换为池里另一张
+            figures.forEach((fig) => {
+                const img = fig.querySelector<HTMLImageElement>('img');
+                if (!img || img.dataset.errBound) return;
+                img.dataset.errBound = '1';
+                img.addEventListener('error', () => {
+                    brokenUrls.add(img.currentSrc || img.src);
+                    const replacement = shuffledCandidates(true)[0];
+                    if (replacement) {
+                        currentUrls.add(replacement.thumbSrc);
+                        setFigure(fig, replacement);
+                    }
+                });
+            });
+
+            if (btn && !btn.dataset.bound && pool.length > figures.length) {
+                btn.dataset.bound = '1';
+                btn.addEventListener('click', () => {
+                    void swapWithTransition();
+                });
+            }
+        });
+
+        // 阅读页：已读完书单 Tippy 提示
+        if (document.querySelector('[data-reading-tip]')) {
+            createTippy('[data-reading-tip]', {
+                theme: 'auto',
+                placement: 'top',
+                maxWidth: 260,
+                appendTo: () => document.body,
+                content: (ref: Element) => (ref as HTMLElement).dataset.readingTip ?? ''
+            });
+        }
+
+        // 阅读页：随手一摘（随机抽取 + 过长书摘 Tippy 原文浮层）
+        document.querySelectorAll<HTMLElement>('[data-reading-excerpts]').forEach((section) => {
+            const poolEl = section.querySelector<HTMLScriptElement>('script[data-reading-excerpt-pool]');
+            const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-reading-excerpt-card]'));
+            const btn = section.querySelector<HTMLButtonElement>('[data-reading-excerpt-shuffle]');
+            if (!poolEl || !cards.length) return;
+
+            type ExcerptEntry = { content: string; bookTitle: string; chapter?: string; date: string };
+            type TippyHost = HTMLElement & { _tippy?: { setContent: (c: string) => void; destroy: () => void } };
+
+            let pool: ExcerptEntry[] = [];
+            try {
+                pool = JSON.parse(poolEl.textContent || '[]');
+            } catch {
+                return;
+            }
+            if (!pool.length) return;
+
+            const currentContents = new Set<string>();
+
+            const buildExcerptTip = (el: HTMLElement): string => {
+                const content = el.dataset.excerptContent ?? '';
+                const book = el.dataset.excerptBook ?? '';
+                const chapter = el.dataset.excerptChapter ?? '';
+                const metaParts = [book ? `《${book}》` : '', chapter].filter(Boolean);
+                const metaHtml = metaParts.length ? `<div class="tside-excerpt-tip-meta">${escapeHtml(metaParts.join(' · '))}</div>` : '';
+                return `<div class="tside-excerpt-tip"><div class="tside-excerpt-tip-body">“${escapeHtml(content)}”</div>${metaHtml}</div>`;
+            };
+
+            const syncExcerptTooltips = () => {
+                cards.forEach((card) => {
+                    const quote = card.querySelector<TippyHost>('[data-reading-excerpt-quote]');
+                    if (!quote) return;
+                    const truncated = quote.scrollHeight > quote.clientHeight + 1;
+                    quote.classList.toggle('is-truncated', truncated);
+                    if (truncated) {
+                        quote.setAttribute('tabindex', '0');
+                        if (quote._tippy) {
+                            quote._tippy.setContent(buildExcerptTip(quote));
+                        } else {
+                            createTippy(quote, {
+                                allowHTML: true,
+                                interactive: true,
+                                maxWidth: 300,
+                                theme: 'auto',
+                                placement: 'left',
+                                appendTo: () => document.body,
+                                content: (ref: Element) => buildExcerptTip(ref as HTMLElement),
+                                onShow(instance) {
+                                    instance.setContent(buildExcerptTip(instance.reference as HTMLElement));
+                                }
+                            });
+                        }
+                    } else {
+                        if (quote._tippy) quote._tippy.destroy();
+                        quote.removeAttribute('tabindex');
+                    }
+                });
+            };
+
+            const pickBatch = (excludeCurrent: boolean): ExcerptEntry[] => {
+                const fresh = excludeCurrent ? pool.filter((item) => !currentContents.has(item.content)) : pool;
+                const source = fresh.length >= cards.length ? [...fresh] : [...pool];
+                for (let i = source.length - 1; i > 0; i -= 1) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [source[i], source[j]] = [source[j], source[i]];
+                }
+                // 优先挑不同书目的书摘
+                const chosen: ExcerptEntry[] = [];
+                const usedBooks = new Set<string>();
+                for (const item of source) {
+                    if (chosen.length >= cards.length) break;
+                    if (!usedBooks.has(item.bookTitle)) {
+                        usedBooks.add(item.bookTitle);
+                        chosen.push(item);
+                    }
+                }
+                for (const item of source) {
+                    if (chosen.length >= cards.length) break;
+                    if (!chosen.includes(item)) chosen.push(item);
+                }
+                return chosen;
+            };
+
+            const applyBatch = (chosen: ExcerptEntry[]) => {
+                currentContents.clear();
+                cards.forEach((card, idx) => {
+                    const item = chosen[idx];
+                    if (!item) return;
+                    currentContents.add(item.content);
+                    const quote = card.querySelector<HTMLElement>('[data-reading-excerpt-quote]');
+                    const bookEl = card.querySelector<HTMLElement>('[data-reading-excerpt-book]');
+                    if (quote) {
+                        quote.textContent = `“${item.content}”`;
+                        quote.dataset.excerptContent = item.content;
+                        quote.dataset.excerptBook = item.bookTitle;
+                        quote.dataset.excerptChapter = item.chapter ?? '';
+                        quote.dataset.excerptDate = item.date;
+                    }
+                    if (bookEl) {
+                        bookEl.textContent = `——《${item.bookTitle}》`;
+                    }
+                });
+                requestAnimationFrame(syncExcerptTooltips);
+            };
+
+            if (pool.length > cards.length) {
+                applyBatch(pickBatch(false));
+            } else {
+                requestAnimationFrame(syncExcerptTooltips);
+            }
+
+            if (document.fonts?.ready) {
+                document.fonts.ready.then(() => requestAnimationFrame(syncExcerptTooltips)).catch(() => undefined);
+            }
+
+            if (btn && !btn.dataset.bound && pool.length > cards.length) {
+                btn.dataset.bound = '1';
+                btn.addEventListener('click', () => {
+                    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    if (!reduced) {
+                        btn.classList.remove('is-spinning');
+                        void btn.offsetWidth;
+                        btn.classList.add('is-spinning');
+                    }
+                    applyBatch(pickBatch(true));
+                });
+            }
+        });
+
+        // 健康页：28 天状态矩阵 / 分布条 / CTL-ATL Tippy 提示
+        if (document.querySelector('[data-health-tip]')) {
+            createTippy('[data-health-tip]', {
+                theme: 'auto',
+                placement: 'top',
+                appendTo: () => document.body,
+                content: (ref: Element) => (ref as HTMLElement).dataset.healthTip ?? ''
+            });
+        }
+
+        // 健康页：可切换体征示波器（Tab 切换 + 曲线逐日悬停读数）
+        document.querySelectorAll<HTMLElement>('[data-health-scope]').forEach((scope) => {
+            if (scope.dataset.bound) return;
+            scope.dataset.bound = '1';
+
+            const dataEl = scope.querySelector<HTMLScriptElement>('script[data-health-vitals]');
+            if (!dataEl) return;
+
+            type VitalPoint = { date: string; fullDate: string; value: number; formatted: string; x: number; y: number };
+            type VitalTab = {
+                key: string;
+                label: string;
+                latest: string;
+                latestDate: string;
+                deltaLabel?: string;
+                deltaTone?: string;
+                recent30Label: string;
+                allAvgLabel: string;
+                refLabel?: string;
+                path: string;
+                areaPath: string;
+                refY?: number;
+                bandTopY?: number;
+                bandBottomY?: number;
+                points: VitalPoint[];
+            };
+
+            let tabs: VitalTab[] = [];
+            try {
+                tabs = JSON.parse(dataEl.textContent || '[]');
+            } catch {
+                return;
+            }
+            if (!tabs.length) return;
+
+            const byKey = new Map(tabs.map((t) => [t.key, t]));
+            const tabListEl = scope.querySelector<HTMLElement>('[data-vital-tabs]');
+            const tabBtns = Array.from(scope.querySelectorAll<HTMLButtonElement>('[data-vital-tab]'));
+            const valEl = scope.querySelector<HTMLElement>('[data-vital-val]');
+            const deltaEl = scope.querySelector<HTMLElement>('[data-vital-delta]');
+            const dateEl = scope.querySelector<HTMLElement>('[data-vital-date]');
+            const r30El = scope.querySelector<HTMLElement>('[data-vital-r30]');
+            const allEl = scope.querySelector<HTMLElement>('[data-vital-all]');
+            const refLabelEl = scope.querySelector<HTMLElement>('[data-vital-reflabel]');
+            const chartEl = scope.querySelector<HTMLElement>('[data-vital-chart]');
+            const bandEl = scope.querySelector<SVGRectElement>('[data-vital-band]');
+            const refEl = scope.querySelector<SVGLineElement>('[data-vital-ref]');
+            const cursorEl = scope.querySelector<SVGLineElement>('[data-vital-cursor]');
+            const areaEl = scope.querySelector<SVGPathElement>('[data-vital-area]');
+            const lineEl = scope.querySelector<SVGPathElement>('[data-vital-line]');
+            const haloEl = scope.querySelector<SVGCircleElement>('[data-vital-halo]');
+            const dotEl = scope.querySelector<SVGCircleElement>('[data-vital-dot]');
+
+            let activeTab = tabs[0];
+
+            const setPointVisual = (pt: VitalPoint, showCursor: boolean) => {
+                if (dotEl) {
+                    dotEl.setAttribute('cx', String(pt.x));
+                    dotEl.setAttribute('cy', String(pt.y));
+                }
+                if (haloEl) {
+                    haloEl.setAttribute('cx', String(pt.x));
+                    haloEl.setAttribute('cy', String(pt.y));
+                }
+                if (cursorEl) {
+                    cursorEl.setAttribute('x1', String(pt.x));
+                    cursorEl.setAttribute('x2', String(pt.x));
+                    cursorEl.classList.toggle('is-hidden', !showCursor);
+                }
+            };
+
+            const restoreLatest = () => {
+                const lastPt = activeTab.points[activeTab.points.length - 1];
+                if (valEl) valEl.textContent = activeTab.latest;
+                if (dateEl) dateEl.textContent = activeTab.latestDate;
+                if (deltaEl) {
+                    if (activeTab.deltaLabel) {
+                        deltaEl.textContent = activeTab.deltaLabel;
+                        deltaEl.dataset.tone = activeTab.deltaTone ?? 'neutral';
+                        deltaEl.hidden = false;
+                    } else {
+                        deltaEl.hidden = true;
+                    }
+                }
+                if (lastPt) setPointVisual(lastPt, false);
+            };
+
+            const selectTab = (key: string) => {
+                const next = byKey.get(key);
+                if (!next) return;
+                activeTab = next;
+                scope.dataset.metric = next.key;
+                const activeIdx = tabBtns.findIndex((b) => b.dataset.vitalTab === next.key);
+                if (tabListEl && activeIdx >= 0) {
+                    tabListEl.style.setProperty('--tab-idx', String(activeIdx));
+                }
+                tabBtns.forEach((b) => {
+                    const on = b.dataset.vitalTab === next.key;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+                if (r30El) r30El.textContent = next.recent30Label;
+                if (allEl) allEl.textContent = next.allAvgLabel;
+                if (refLabelEl) {
+                    refLabelEl.textContent = next.refLabel ?? '';
+                    refLabelEl.hidden = !next.refLabel;
+                }
+                if (bandEl) {
+                    const hasBand = next.bandTopY !== undefined && next.bandBottomY !== undefined;
+                    bandEl.classList.toggle('is-hidden', !hasBand);
+                    if (hasBand) {
+                        bandEl.setAttribute('y', String(next.bandTopY));
+                        bandEl.setAttribute('height', String(Math.max(0, (next.bandBottomY ?? 0) - (next.bandTopY ?? 0))));
+                    }
+                }
+                if (refEl) {
+                    const hasRef = next.refY !== undefined;
+                    refEl.classList.toggle('is-hidden', !hasRef);
+                    if (hasRef) {
+                        refEl.setAttribute('y1', String(next.refY));
+                        refEl.setAttribute('y2', String(next.refY));
+                    }
+                }
+                if (areaEl) areaEl.setAttribute('d', next.areaPath);
+                if (lineEl) lineEl.setAttribute('d', next.path);
+                restoreLatest();
+            };
+
+            tabBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (btn.dataset.vitalTab) selectTab(btn.dataset.vitalTab);
+                });
+            });
+
+            if (chartEl) {
+                const scrubAt = (clientX: number) => {
+                    const rect = chartEl.getBoundingClientRect();
+                    if (!rect.width || !activeTab.points.length) return;
+                    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                    const idx = Math.round(ratio * (activeTab.points.length - 1));
+                    const pt = activeTab.points[idx];
+                    if (!pt) return;
+                    if (valEl) valEl.textContent = pt.formatted;
+                    if (dateEl) dateEl.textContent = pt.date;
+                    if (deltaEl) deltaEl.hidden = true;
+                    setPointVisual(pt, true);
+                };
+
+                chartEl.addEventListener('pointermove', (e) => scrubAt(e.clientX));
+                chartEl.addEventListener('pointerdown', (e) => scrubAt(e.clientX));
+                chartEl.addEventListener('pointerleave', restoreLatest);
+            }
+        });
+
+        // 观影页：总览 / 榜单 / 时段 Tippy 提示
+        if (document.querySelector('[data-media-tip]')) {
+            createTippy('[data-media-tip]', {
+                theme: 'auto',
+                placement: 'top',
+                maxWidth: 260,
+                appendTo: () => document.body,
+                content: (ref: Element) => (ref as HTMLElement).dataset.mediaTip ?? ''
+            });
+        }
+
+        // 观影页：随机放映（5 帧胶片选片条 + 随机换一部 + 剧情简介 Tippy）
+        document.querySelectorAll<HTMLElement>('[data-media-reel]').forEach((section) => {
+            if (section.dataset.bound) return;
+            section.dataset.bound = '1';
+
+            const poolEl = section.querySelector<HTMLScriptElement>('script[data-media-reel-pool]');
+            if (!poolEl) return;
+
+            type ReelEntry = {
+                title: string;
+                kind: 'series' | 'movie';
+                kindLabel: string;
+                cover?: string;
+                rating?: string;
+                meta: string;
+                footprint: string;
+                progressPct?: number;
+                overview?: string;
+            };
+            type TippyHost = HTMLElement & { _tippy?: { setContent: (c: string) => void; destroy: () => void } };
+
+            let pool: ReelEntry[] = [];
+            try {
+                pool = JSON.parse(poolEl.textContent || '[]');
+            } catch {
+                return;
+            }
+            if (!pool.length) return;
+
+            const stageEl = section.querySelector<HTMLElement>('[data-reel-stage]');
+            const posterEl = section.querySelector<HTMLElement>('[data-reel-poster]');
+            const titleEl = section.querySelector<HTMLElement>('[data-reel-title]');
+            const metaEl = section.querySelector<HTMLElement>('[data-reel-meta]');
+            const ratingWrap = section.querySelector<HTMLElement>('[data-reel-rating]');
+            const ratingVal = section.querySelector<HTMLElement>('[data-reel-rating-val]');
+            const footEl = section.querySelector<HTMLElement>('[data-reel-foot]');
+            const progWrap = section.querySelector<HTMLElement>('[data-reel-prog]');
+            const progFill = section.querySelector<HTMLElement>('[data-reel-prog-fill]');
+            const overviewEl = section.querySelector<TippyHost>('[data-reel-overview]');
+            const frameBtns = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-reel-frame]'));
+            const shuffleBtn = section.querySelector<HTMLButtonElement>('[data-media-reel-shuffle]');
+
+            let currentFrames: ReelEntry[] = pool.slice(0, Math.max(1, frameBtns.length));
+            let activeIdx = 0;
+
+            const buildOverviewTip = (el: HTMLElement): string => {
+                const title = el.dataset.overviewTitle ?? '';
+                const text = el.dataset.overviewText ?? '';
+                return `<div class="tside-excerpt-tip"><div class="tside-excerpt-tip-body">${escapeHtml(text)}</div>${
+                    title ? `<div class="tside-excerpt-tip-meta">《${escapeHtml(title)}》</div>` : ''
+                }</div>`;
+            };
+
+            const syncOverviewTooltip = () => {
+                if (!overviewEl) return;
+                const text = overviewEl.dataset.overviewText ?? '';
+                const truncated = Boolean(text) && overviewEl.scrollHeight > overviewEl.clientHeight + 1;
+                overviewEl.classList.toggle('is-truncated', truncated);
+                if (truncated) {
+                    overviewEl.setAttribute('tabindex', '0');
+                    if (overviewEl._tippy) {
+                        overviewEl._tippy.setContent(buildOverviewTip(overviewEl));
+                    } else {
+                        createTippy(overviewEl, {
+                            allowHTML: true,
+                            interactive: true,
+                            maxWidth: 300,
+                            theme: 'auto',
+                            placement: 'left',
+                            appendTo: () => document.body,
+                            content: (ref: Element) => buildOverviewTip(ref as HTMLElement),
+                            onShow(instance) {
+                                instance.setContent(buildOverviewTip(instance.reference as HTMLElement));
+                            }
+                        });
+                    }
+                } else {
+                    if (overviewEl._tippy) overviewEl._tippy.destroy();
+                    overviewEl.removeAttribute('tabindex');
+                }
+            };
+
+            const renderStage = (item: ReelEntry, animate: boolean) => {
+                if (!item) return;
+                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (animate && stageEl && !reduced) {
+                    stageEl.classList.remove('is-switching');
+                    void stageEl.offsetWidth;
+                    stageEl.classList.add('is-switching');
+                }
+                if (posterEl) {
+                    if (item.cover) {
+                        posterEl.innerHTML = `<img src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" />`;
+                    } else {
+                        posterEl.innerHTML = `<span class="tside-reel-fallback">${escapeHtml(item.title.slice(0, 2))}</span>`;
+                    }
+                }
+                if (titleEl) titleEl.textContent = item.title;
+                if (metaEl) metaEl.textContent = item.meta;
+                if (ratingWrap && ratingVal) {
+                    if (item.rating) {
+                        ratingVal.textContent = item.rating;
+                        ratingWrap.hidden = false;
+                    } else {
+                        ratingWrap.hidden = true;
+                    }
+                }
+                if (footEl) footEl.textContent = item.footprint;
+                if (progWrap && progFill) {
+                    if (typeof item.progressPct === 'number') {
+                        progFill.style.setProperty('--w', `${item.progressPct}%`);
+                        progWrap.hidden = false;
+                    } else {
+                        progWrap.hidden = true;
+                    }
+                }
+                if (overviewEl) {
+                    const ov = item.overview ?? '';
+                    overviewEl.textContent = ov;
+                    overviewEl.dataset.overviewTitle = item.title;
+                    overviewEl.dataset.overviewText = ov;
+                    overviewEl.hidden = !ov;
+                }
+                requestAnimationFrame(syncOverviewTooltip);
+            };
+
+            const syncFrameButtons = () => {
+                frameBtns.forEach((btn, idx) => {
+                    const item = currentFrames[idx];
+                    const on = idx === activeIdx;
+                    btn.classList.toggle('is-active', on);
+                    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+                    if (item) {
+                        btn.setAttribute('aria-label', item.title);
+                        btn.title = item.title;
+                        btn.innerHTML = item.cover
+                            ? `<img src="${escapeHtml(item.cover)}" alt="" loading="lazy" decoding="async" />`
+                            : `<span class="tside-reel-frame-text">${escapeHtml(item.title.slice(0, 2))}</span>`;
+                    }
+                });
+            };
+
+            frameBtns.forEach((btn, idx) => {
+                btn.addEventListener('click', () => {
+                    if (idx === activeIdx || !currentFrames[idx]) return;
+                    activeIdx = idx;
+                    syncFrameButtons();
+                    renderStage(currentFrames[activeIdx], true);
+                });
+            });
+
+            const shuffleBatch = (excludeCurrent: boolean) => {
+                const currentTitle = currentFrames[activeIdx]?.title;
+                const candidates = excludeCurrent && pool.length > 1 ? pool.filter((x) => x.title !== currentTitle) : [...pool];
+                const copy = [...candidates];
+                for (let i = copy.length - 1; i > 0; i -= 1) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                const count = Math.max(1, Math.min(frameBtns.length || 1, pool.length));
+                currentFrames = copy.slice(0, count);
+                activeIdx = 0;
+                syncFrameButtons();
+                renderStage(currentFrames[0], excludeCurrent);
+            };
+
+            // 首次加载随机抽一批（片库多于 1 部时）
+            if (pool.length > 1) {
+                shuffleBatch(false);
+            } else {
+                requestAnimationFrame(syncOverviewTooltip);
+            }
+
+            if (document.fonts?.ready) {
+                document.fonts.ready.then(() => requestAnimationFrame(syncOverviewTooltip)).catch(() => undefined);
+            }
+
+            if (shuffleBtn && pool.length > 1) {
+                shuffleBtn.addEventListener('click', () => {
+                    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    if (!reduced) {
+                        shuffleBtn.classList.remove('is-spinning');
+                        void shuffleBtn.offsetWidth;
+                        shuffleBtn.classList.add('is-spinning');
+                    }
+                    shuffleBatch(true);
+                });
+            }
+        });
+
+        // 观影页：24 小时观影时段频谱（滑动实时读数）
+        document.querySelectorAll<HTMLElement>('[data-media-wave]').forEach((section) => {
+            if (section.dataset.bound) return;
+            section.dataset.bound = '1';
+
+            const barsWrap = section.querySelector<HTMLElement>('[data-wave-bars]');
+            const cols = Array.from(section.querySelectorAll<HTMLElement>('[data-wave-hour]'));
+            const readoutEl = section.querySelector<HTMLElement>('[data-wave-readout]');
+            if (!barsWrap || !cols.length || !readoutEl) return;
+
+            const clearActive = () => {
+                cols.forEach((c) => c.classList.remove('is-hover'));
+                readoutEl.textContent = '';
+                readoutEl.hidden = true;
+            };
+
+            const scrubWave = (clientX: number) => {
+                const rect = barsWrap.getBoundingClientRect();
+                if (!rect.width) return;
+                const ratio = Math.max(0, Math.min(0.999, (clientX - rect.left) / rect.width));
+                const idx = Math.floor(ratio * cols.length);
+                const col = cols[idx];
+                if (!col) return;
+                cols.forEach((c, i) => c.classList.toggle('is-hover', i === idx));
+                const hour = col.dataset.waveHour ?? '';
+                const count = Number(col.dataset.waveCount ?? '0');
+                readoutEl.textContent = `${hour} · ${count} 次`;
+                readoutEl.hidden = false;
+            };
+
+            barsWrap.addEventListener('pointermove', (e) => scrubWave(e.clientX));
+            barsWrap.addEventListener('pointerdown', (e) => scrubWave(e.clientX));
+            barsWrap.addEventListener('pointerleave', clearActive);
+        });
+
+        // 观影页：片库榜单双视角切换（久看 / 高分）
+        document.querySelectorAll<HTMLElement>('[data-media-ranks]').forEach((section) => {
+            if (section.dataset.bound) return;
+            section.dataset.bound = '1';
+
+            const tabList = section.querySelector<HTMLElement>('[data-media-rank-tabs]');
+            const tabBtns = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-rank-tab]'));
+            const panels = Array.from(section.querySelectorAll<HTMLElement>('[data-rank-panel]'));
+            if (!tabBtns.length || !panels.length) return;
+
+            const selectRank = (key: string) => {
+                section.dataset.rank = key;
+                const idx = tabBtns.findIndex((b) => b.dataset.rankTab === key);
+                if (tabList && idx >= 0) tabList.style.setProperty('--tab-idx', String(idx));
+                tabBtns.forEach((b) => {
+                    const on = b.dataset.rankTab === key;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+                panels.forEach((p) => {
+                    p.hidden = p.dataset.rankPanel !== key;
+                });
+            };
+
+            tabBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (btn.dataset.rankTab) selectRank(btn.dataset.rankTab);
+                });
+            });
+        });
+
+    });
+</script>

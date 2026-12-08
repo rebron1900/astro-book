@@ -60,17 +60,20 @@ export function prefetchRelitu(): void {
     else setTimeout(start, 1200);
 }
 
-/** tippy 的 content：数据还没到就先返回空，让它用格子的 title 兜底。 */
-export function relituContent(date: string | undefined): string {
+/** tippy 的 content：数据还没到就先返回空，让它用格子的 title 兜底。支持按分类过滤（data-relitu-kind）。 */
+export function relituContent(date: string | undefined, kind?: string): string {
     if (!date) return '';
     const ready = payload?.days?.[date];
     if (!ready) {
         void ensureData();
         return '';
     }
-    const cached = built.get(date);
+    const cacheKey = kind ? `${date}|${kind}` : date;
+    const cached = built.get(cacheKey);
     if (cached) return cached;
-    const html = buildTooltip(date, ready);
-    built.set(date, html);
+    const filtered = kind ? { w: ready.w, i: ready.i.filter(([k]) => k === kind) } : ready;
+    if (!filtered.i.length) return '';
+    const html = buildTooltip(date, filtered);
+    built.set(cacheKey, html);
     return html;
 }

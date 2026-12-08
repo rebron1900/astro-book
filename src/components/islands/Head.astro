@@ -156,7 +156,7 @@ if (post) {
                 content: (reference: Element) => (reference as HTMLElement).getAttribute('title') ?? '',
                 onShow(instance) {
                     const el = instance.reference as HTMLElement;
-                    const html = relituContent(el.dataset.relituDay);
+                    const html = relituContent(el.dataset.relituDay, el.dataset.relituKind);
                     if (html) instance.setContent(html);
                 }
             });

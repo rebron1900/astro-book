@@ -46,7 +46,7 @@ export type CandidateResult = {
 };
 
 const DEFAULTS: Required<LightboxOptions> = {
-    groupSelector: '.memo-photo-stack, .memo-media, .ex-fp-row-media, .kg-gallery, .memo-content, .markdown'
+    groupSelector: '.memo-photo-stack, .tside-memo-photos, .memo-media, .ex-fp-row-media, .kg-gallery, .memo-content, .markdown'
 };
 
 type Parts = {

@@ -349,10 +349,10 @@ function bindTabLens(nav: HTMLElement): TabLens {
  * 分段控件（运动 / 足迹、年份 / 省份）：按下时滑块变成透镜
  * ------------------------------------------------------------------ */
 
-const SEGMENTS = '.act-switch, .act-tabs-head';
+const SEGMENTS = '.act-switch, .act-tabs-head, .tside-vtabs';
 
 function bindSegment(control: HTMLElement): () => void {
-    const thumb = control.querySelector<HTMLElement>('.act-thumb, .act-tabs-thumb');
+    const thumb = control.querySelector<HTMLElement>('.act-thumb, .act-tabs-thumb, .tside-vtabs-thumb');
     if (!thumb) return () => {};
 
     const paint = () => {
@@ -365,7 +365,7 @@ function bindSegment(control: HTMLElement): () => void {
 
     const onPointerDown = (event: PointerEvent) => {
         if (!event.isPrimary || event.button !== 0) return;
-        const item = (event.target as Element | null)?.closest<HTMLElement>('.act-switch-btn, .act-tabs-tab');
+        const item = (event.target as Element | null)?.closest<HTMLElement>('.act-switch-btn, .act-tabs-tab, .tside-vtab');
         if (!item || !control.contains(item)) return;
         control.classList.add('is-lens-pressed');
         paint();
