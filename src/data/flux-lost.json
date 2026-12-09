@@ -20,6 +20,16 @@
     "last_entry_at": "2024-08-05T13:09:45.000Z"
   },
   {
+    "id": 81,
+    "title": "非理勿试",
+    "site_url": "https://www.ntiy.com",
+    "reason": "error",
+    "first_seen_at": "2026-12-09T05:45:51.723Z",
+    "feed_url": "https://www.ntiy.com/feed",
+    "error": "由于网关错误，网站暂不可用。这不是 Miniflux 的问题，请稍后重试。",
+    "last_entry_at": "2026-09-18T06:22:44.000Z"
+  },
+  {
     "id": 83,
     "title": "黄大大博客",
     "site_url": "https://huangdada.com",
