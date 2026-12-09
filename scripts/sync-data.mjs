@@ -5,7 +5,7 @@
  *
  * 用法:
  *   node scripts/sync-data.mjs            # 全量同步所有源
- *   node scripts/sync-data.mjs ghost      # 只同步指定源(逗号分隔)
+ *   node scripts/sync-data.mjs ghost      # 只同步指定源(逗号或空格分隔)
  *   node scripts/sync-data.mjs --dry-run  # 预览将要写入的文件(不写盘)
  *   node scripts/sync-data.mjs --full      # 忽略增量缓存，全量同步
  *
@@ -138,6 +138,31 @@ const SOURCES = {
 };
 
 /**
+ * 解析命令行里的源列表：逗号或空白分隔，去重保序，忽略空串。
+ * 以 `--` 开头的参数（--dry-run / --full / --full=x）是开关，不当作源。
+ * known 传入已知源列表时只保留已知项（顺序不变）；不传则原样返回解析结果。
+ * 供 main() 使用，也方便单测直接验。
+ *
+ * @param {string[]} argv 命令行参数（process.argv.slice(2)）
+ * @param {string[] | null} [known] 已知源列表；传入时过滤未知项
+ * @returns {string[]} 去重保序的源名
+ */
+export function parseSourceArgs(argv, known = null) {
+    const seen = new Set();
+    const out = [];
+    for (const arg of argv) {
+        if (typeof arg !== 'string' || arg.startsWith('--')) continue;
+        for (const token of arg.split(/[\s,]+/)) {
+            if (!token || seen.has(token)) continue;
+            seen.add(token);
+            if (known && !known.includes(token)) continue;
+            out.push(token);
+        }
+    }
+    return out;
+}
+
+/**
  * 源失败的分类：可选源失败只告警（返回 'warn'），其余源硬失败（返回 'fail'）。
  * 供 main() 使用，也方便单测直接验。
  */
@@ -213,7 +238,7 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const fullSync = args.includes('--full') || process.env.SYNC_FULL === '1';
-const only = args.filter((a) => !a.startsWith('--'));
+const parsed = parseSourceArgs(args);
 
 async function main() {
     const env = loadEnv();
@@ -221,9 +246,11 @@ async function main() {
     const site = await loadSiteConfig();
 
     const known = [...Object.keys(SOURCES), ...listIngestSources()];
-    const sources = only.length ? only.filter((s) => known.includes(s)) : known;
-    if (only.length && sources.length !== only.length) {
-        console.warn('未知源:', only.filter((s) => !known.includes(s)).join(', '), '（可用:', known.join(','), '）');
+    const only = parseSourceArgs(args, known);
+    // 有位置参数（不管是否全部未知）就只同步已识别的那些；没有位置参数才是全量。
+    const sources = parsed.length ? only : known;
+    if (parsed.length && only.length !== parsed.length) {
+        console.warn('未知源:', parsed.filter((s) => !known.includes(s)).join(', '), '（可用:', known.join(','), '）');
     }
 
     console.log(`开始同步 [${sources.join(', ')}]${dryRun ? ' (dry-run)' : ''}${fullSync ? ' (full)' : ' (incremental)'}`);

@@ -7,6 +7,10 @@ on:
                 description: 全量同步数据
                 type: boolean
                 default: false
+            sources:
+                description: '逗号分隔，空=全部；可用：ghost,emby,garden,memos,reading,neodb,intervals,flux,map,health,rank,imagemeta'
+                type: string
+                default: ''
     schedule:
         - cron: '17 */3 * * *' # 每 3 小时：常规同步外部数据（intervals 每次都全量拉活动，轨迹走增量缓存）
         - cron: '47 4 * * 0' # 每周日 04:47：全量校正（SYNC_FULL=1，含轨迹重新拉取、历史数据修正）
@@ -14,6 +18,12 @@ on:
         branches:
             - main
             - release/garden-safe-20261115
+
+# 同一时间只跑一条构建/部署链路：部署是 rsync --delete 直写 VPS，
+# 两次 run 重叠会互相删补（瞬时 404），因此排队而不是取消正在跑的那条。
+concurrency:
+    group: deploy-main
+    cancel-in-progress: false
 
 jobs:
     build:
@@ -34,6 +44,12 @@ jobs:
                   node-version: '22'
                   cache: 'yarn'
 
+            # 装包必须在 Sync data 之前，且不能用 skip_build 门控：
+            # scripts/sync-data.mjs → lib/ingest/executor 动态加载 lib/sources/flux.mjs
+            # → src/lib/feed-xml.ts 顶层 import 'linkedom'（运行时依赖，不是 devDependency）。
+            # 干净 runner 上没有 node_modules，先同步后装包会让 flux 报 Cannot find package，
+            # 每 3 小时的定时同步直接挂。所以这里恢复成原来的位置与无条件执行。
+            #
             # 只缓存 yarn/npm 的包缓存，不缓存 node_modules：
             # 仓库里曾提交过 node_modules 符号链接（120000），缓存里那份「已经装好」的 node_modules
             # 会让 yarn 直接判定 Already up-to-date 而跳过安装，于是 devDependencies（js-yaml、sass、vitest）
@@ -69,6 +85,46 @@ jobs:
                       echo "SYNC_FULL=0" >> "$GITHUB_ENV"
                   fi
 
+            # 手动触发时把 sources 归一化：去空格、转小写、去重、校验已知源。
+            # garden 不是可同步源，只当作「强制重建花园」标志；未知项直接终止，且不输出任何密钥。
+            - name: Normalize sync sources
+              if: github.event_name == 'workflow_dispatch'
+              env:
+                  RAW_SOURCES: ${{ github.event.inputs.sources }}
+              run: |
+                  set -euo pipefail
+                  set -f
+                  known="ghost emby memos reading neodb intervals flux map health rank imagemeta"
+                  norm="$(printf '%s' "$RAW_SOURCES" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+                  sources=""
+                  unknown=""
+                  force_build=0
+                  IFS=','
+                  for item in $norm; do
+                      if [ -z "$item" ]; then continue; fi
+                      if [ "$item" = "garden" ]; then
+                          force_build=1
+                          continue
+                      fi
+                      case " $known " in
+                          *" $item "*) ;;
+                          *) unknown="$unknown $item"; continue ;;
+                      esac
+                      case ",$sources," in
+                          *",$item,"*) ;;
+                          *) sources="${sources:+$sources,}$item" ;;
+                      esac
+                  done
+                  unset IFS
+                  if [ -n "$unknown" ]; then
+                      echo "未知的 sources 项:${unknown}（可用: ${known// /,}）" >&2
+                      exit 1
+                  fi
+                  echo "SYNC_SOURCES=$sources" >> "$GITHUB_ENV"
+                  echo "GARDEN_ONLY=$force_build" >> "$GITHUB_ENV"
+                  echo "FORCE_BUILD=$force_build" >> "$GITHUB_ENV"
+                  echo "定向同步 sources=[${sources}] garden_only=${force_build}"
+
             - name: Sync data (scheduled)
               if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
               env:
@@ -90,8 +146,29 @@ jobs:
                   EMBY_API_KEY: ${{ secrets.EMBY_API_KEY }}
               run: |
                   echo "$CONFIG_FILE" > ./.env
-                  node scripts/sync-data.mjs
-                  node scripts/sync-book-covers.mjs
+                  if [ "${GARDEN_ONLY:-0}" = "1" ] && [ -z "${SYNC_SOURCES:-}" ]; then
+                      # 只选了 garden：不拉数据（changed 由下面统一算，应为 0），
+                      # 构建由 GARDEN_ONLY 跳过 skip_build 强制继续
+                      echo "仅重建花园，跳过数据同步"
+                  elif [ -z "${SYNC_SOURCES:-}" ]; then
+                      # 空 = 全量：所有源 + 读书封面（与改造前一致）
+                      node scripts/sync-data.mjs
+                      node scripts/sync-book-covers.mjs
+                  else
+                      targets="$SYNC_SOURCES"
+                      needs_imagemeta=0
+                      case ",$targets," in
+                          *,ghost,*|*,memos,*) needs_imagemeta=1 ;;
+                      esac
+                      case ",$targets," in
+                          *,imagemeta,*) needs_imagemeta=0 ;;
+                      esac
+                      if [ "$needs_imagemeta" = "1" ]; then targets="$targets,imagemeta"; fi
+                      node scripts/sync-data.mjs "$targets"
+                      case ",$targets," in
+                          *,reading,*|*,neodb,*) node scripts/sync-book-covers.mjs ;;
+                      esac
+                  fi
                   echo "changed=$(git status --porcelain src/data/ src/assets/reading-cover/ public/emby-cover/ | wc -l)" >> "$GITHUB_ENV"
 
             # 数据有变化时提交（用 [skip ci] 防止触发自身 workflow 造成循环）
@@ -119,9 +196,24 @@ jobs:
                       exit 1
                   fi
 
+            # 定时/手动触发且数据无变化：跳过整条构建与部署链路（数据提交步骤保持原样）。
+            # 例外：garden 定向（强制重建花园）与全量校正（SYNC_FULL=1）必须照常构建。
+            - name: Decide whether to build
+              if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+              run: |
+                  if [ "${changed:-0}" -eq 0 ] && [ "${GARDEN_ONLY:-0}" != "1" ] && [ "${FORCE_BUILD:-0}" != "1" ] && [ "${SYNC_FULL:-0}" != "1" ]; then
+                      echo "skip_build=1" >> "$GITHUB_ENV"
+                      echo "数据无变化，跳过构建与部署"
+                  else
+                      echo "skip_build=0" >> "$GITHUB_ENV"
+                  fi
+
+            # 以下全链路仍由 skip_build 门控：装包已在 job 开头无条件完成（sync 需要运行时依赖），
+            # 这里只跳过花园同步、检查、构建与部署。
             # 恢复增量构建缓存（Astro 7 experimental.incrementalBuild）
-            # node_modules 由上面的安装步骤保证存在，这里才能落 .astro 缓存
+            # node_modules 由 job 开头的 Install dependencies 保证存在，这里才能落 .astro 缓存
             - name: Restore incremental build cache
+              if: env.skip_build != '1'
               uses: actions/cache@v4
               with:
                   path: node_modules/.astro
@@ -132,6 +224,7 @@ jobs:
             # 构建项目（方案 B：完全离线，读取仓库已提交的 src/data/*.json）
             # 客户端地图配置来自仓库 Secret，不能依赖被 .gitignore 忽略的本地 .env。
             - name: Prepare build environment
+              if: env.skip_build != '1'
               env:
                   CONFIG_FILE: ${{ secrets.CONFIG_FILE }}
               run: |
@@ -141,6 +234,7 @@ jobs:
             # 只读读取私有笔记；失败时只报阶段，不把仓库日志/笔记路径输出到公开日志。
             # 放在 node_modules 缓存恢复之后，原始 vault 不进入任何缓存或 artifact。
             - name: Fetch and sync garden vault (read-only)
+              if: env.skip_build != '1'
               env:
                   GARDEN_VAULT_TOKEN: ${{ secrets.GARDEN_VAULT_TOKEN }}
               run: |
@@ -167,38 +261,49 @@ jobs:
                   GARDEN_VAULT_DIR=.garden/vault yarn sync:garden
 
             - name: Check garden before build (fail closed)
+              if: env.skip_build != '1'
               run: yarn check:garden
 
+            # 单测在数据同步之后跑：定时/手动同步正是数据形状最容易变的路径，
+            # 成本远低于 1703 页构建（装包已在前面完成），因此不再限定 push。
+            # 类型检查仍只跑 push：数据变更不涉及 .astro/.ts 源码，内容 schema 由 build 校验。
             - name: Check Astro types
+              if: github.event_name == 'push' && env.skip_build != '1'
               run: yarn astro check
 
             - name: Run tests
+              if: env.skip_build != '1'
               run: yarn test
 
             # 保留原有 cache key 表达式；每次部署构建强制冷启动，防止旧页面/资源残留。
             - name: Clear incremental render cache
+              if: env.skip_build != '1'
               run: rm -rf node_modules/.astro/dist node_modules/.astro/incremental-build.json
 
             - name: Build Astro project
+              if: env.skip_build != '1'
               run: yarn build
 
             # 隐私闸门：dist 与 src/data 里出现任何非公开 Memos 内容即失败（阻断部署）
             - name: Check public data (privacy gate)
+              if: env.skip_build != '1'
               # 脚本直接 import src/lib/privacy.ts，加 flag 兼容 Node 22.6–22.17（22.18+ 默认开启）
               run: node --experimental-strip-types scripts/check-public-data.mjs
 
             # 公开仓库闸门：原始 .db / record-log / modu_sync 绝不进仓库或 dist
             - name: Guard against leaked modureader database
+              if: env.skip_build != '1'
               run: node scripts/check-no-modu-db.mjs
 
             - name: Check built garden (fail closed)
+              if: env.skip_build != '1'
               run: |
                   test -s dist/garden/index.html
                   yarn check:garden
 
             # 部署到 VPS
             - name: Deploy to VPS
-              if: github.ref == 'refs/heads/main'
+              if: github.ref == 'refs/heads/main' && env.skip_build != '1'
               env:
                   VPS_HOST: ${{ secrets.VPS_HOST }}
                   VPS_PORT: ${{ secrets.VPS_PORT }}
