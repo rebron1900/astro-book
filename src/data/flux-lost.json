@@ -80,6 +80,16 @@
     "last_entry_at": "2026-05-13T10:52:54.000Z"
   },
   {
+    "id": 46,
+    "title": "心灵博客",
+    "site_url": "http://blog.dngz.net",
+    "reason": "error",
+    "first_seen_at": "2026-12-09T20:58:17.492Z",
+    "feed_url": "http://blog.dngz.net/feed",
+    "error": "此网站受 Cloudflare 机器人验证（CAPTCHA 或 JavaScript 验证）保护。Miniflux 无法自动通过此验证。",
+    "last_entry_at": "2025-11-26T04:30:02.000Z"
+  },
+  {
     "id": 99,
     "title": "怡红院落",
     "site_url": "https://imnerd.org",
@@ -128,6 +138,16 @@
     "feed_url": "https://www.ielsewhere.com/atom.xml",
     "error": "由于网络错误，Miniflux 无法访问此网站：Get \"https://www.ielsewhere.com/atom.xml\": EOF。",
     "last_entry_at": "2026-03-07T11:29:43.493Z"
+  },
+  {
+    "id": 130,
+    "title": "Jdeal | Life is like a Design.",
+    "site_url": "https://www.jdeal.cn",
+    "reason": "error",
+    "first_seen_at": "2026-12-09T20:58:17.492Z",
+    "feed_url": "https://www.jdeal.cn/feed",
+    "error": "由于网络错误，Miniflux 无法访问此网站：Get \"https://www.jdeal.cn/feed\": dial tcp: lookup www.jdeal.cn on 127.0.0.11:53: no such host。",
+    "last_entry_at": "2026-10-24T01:54:58.000Z"
   },
   {
     "id": 95,
