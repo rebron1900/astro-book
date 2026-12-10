@@ -34,7 +34,7 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         expect(model.onThisDay[0]).toMatchObject({ title: '往年今日文', dateLabel: '2025.12.08', exact: true });
     });
 
-    it('memo 输出首页同款热力图、近期随手拍、随手一翻池与往年今日', () => {
+    it('memo 输出首页同款热力图、年度足迹与往年今日', () => {
         const entries: TimelineEntry[] = [
             {
                 kind: 'memo',
@@ -65,17 +65,18 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
             }
         ];
         const model = buildTimelineSidebarModel('memo', entries, {
-            now: NOW,
-            imageMeta: { 'size_https://s3.996288.xyz/a.jpg': { width: 800, height: 600 } }
+            now: NOW
         });
         expect(model.kind).toBe('memo');
         if (model.kind !== 'memo') return;
         expect(model.relituColumns).toHaveLength(9);
         expect(model.relituColumns.every((col) => col.length === 7)).toBe(true);
-        expect(model.withMedia).toBe(1);
-        expect(model.photoPool).toHaveLength(1);
-        expect(model.photoPool[0]?.thumbSrc).toContain('cdn-cgi/image/width=240');
-        expect(model.photoPool[0]?.fullText).toContain('今天傍晚风很舒服');
+        expect(model.yearSpan).toBe('2025–2026');
+        expect(model.totalCharsWan).toBe('0.0');
+        expect(model.yearBars).toEqual([
+            { year: 2026, count: 2, pct: 100 },
+            { year: 2025, count: 1, pct: 50 }
+        ]);
         expect(model.randomPool).toHaveLength(2);
         expect(model.randomPool[0]?.dateLabel).toBe('2026.12.07');
         expect(model.onThisDay[0]).toMatchObject({ dateLabel: '2025.12.08' });
@@ -110,6 +111,7 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         expect(model.kind).toBe('reading');
         if (model.kind !== 'reading') return;
         expect(model.shelf[0]).toMatchObject({ title: '人生设计课', progress: 53 });
+        expect(model.shelf[0]).not.toHaveProperty('coverKey');
         expect(model.excerpts).toHaveLength(2);
         expect(model.excerpts[0]?.bookTitle).toBe('人生设计课');
         expect(model.excerpts[0]?.content).toBe(longQuote);
@@ -166,8 +168,7 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         expect(model.kind).toBe('media');
         if (model.kind !== 'media') return;
         expect(model.stats).toMatchObject({ seriesCount: 1, movieCount: 1, seriesPct: 50, titles: 2, totalEntries: 3 });
-        expect(model.reelPool).toHaveLength(2);
-        expect(model.reelPool[0]).toMatchObject({ title: '剧甲', rating: '8.6', overview: '一段剧情简介' });
+        expect(model).not.toHaveProperty('reelPool');
         expect(model.hours).toHaveLength(24);
         expect(model.topByHours[0]).toMatchObject({ title: '剧甲', valueLabel: '1.5h', pct: 100 });
         expect(model.topRated[0]).toMatchObject({ title: '剧甲', valueLabel: '8.6' });
