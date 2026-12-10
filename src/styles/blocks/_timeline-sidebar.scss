@@ -1709,8 +1709,9 @@
     color: var(--body-font-color);
 }
 
-.tside-vtab.is-active {
-    color: color-mix(in srgb, var(--vital-color, var(--body-background)) 68%, var(--body-background));
+.tside-vtab.is-active,
+.tside-vtab.is-active:hover {
+    color: var(--body-background);
 }
 
 @media (prefers-reduced-motion: reduce) {

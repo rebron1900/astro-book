@@ -47,7 +47,7 @@
 
     .filter-chip span {
         color: var(--text-muted);
-        font-size: 0.75rem;
+        font-size: 0.625rem;
         font-variant-numeric: tabular-nums;
     }
 
@@ -56,7 +56,8 @@
         color: var(--body-font-color);
     }
 
-    .filter-chip.is-active {
+    .filter-chip.is-active,
+    .filter-chip.is-active:hover {
         border-color: var(--body-font-color);
         background: var(--body-font-color);
         color: var(--body-background);
