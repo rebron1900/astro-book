@@ -1378,10 +1378,10 @@ $page-sequence-max-items: 6;
 .book-page h1.page-title {
     margin: 0;
     color: var(--body-font-color);
-    /* 全站统一走「Page 档」：桌面 27.2px、移动端 24px，比首页导语 22.32/18.4 高一档、保留页头感；
-       同时必须压过正文 h2（桌面 21.6 / 移动 19.5），否则 /links、/activity 这类 h2 密集页
+    /* 全站统一走「Page 档」：桌面 24px、移动端 21.6px，与首页导语标题同档；
+       同时必须压过正文 h2（桌面 18.9 / 移动 17.6），否则 /links、/activity 这类 h2 密集页
        会重现「页面标题 < 小节标题」。文章帖与花园笔记（.page-title--article）同样走这一档，不再单独放大。 */
-    font-size: 1.7rem;
+    font-size: 1.5rem;
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1.4;
@@ -1409,12 +1409,12 @@ $page-sequence-max-items: 6;
         margin-block-end: 1.2rem;
     }
 
-    /* Page 档移动端降一档到 24px（仍高于正文 h2 的 19.5）。
-       全站同一口径：文章帖与花园笔记的主标题同样走 1.5rem，不再单独放大。 */
+    /* Page 档移动端降一档到 21.6px（仍高于正文 h2 的 17.6）。
+       全站同一口径：文章帖与花园笔记的主标题同样走 1.35rem，不再单独放大。 */
     .page-title,
     .book-article h1.page-title,
     .book-page h1.page-title {
-        font-size: 1.5rem;
+        font-size: 1.35rem;
     }
 }
 

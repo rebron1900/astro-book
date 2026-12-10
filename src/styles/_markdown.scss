@@ -1,6 +1,7 @@
 @import 'variables';
 
 .markdown {
+    font-size: var(--fs-prose);
     line-height: var(--lh-prose);
     /* 中文长文：允许长串英文/链接在任意位置断行，标点按严格规则避头尾 */
     overflow-wrap: break-word;
@@ -43,15 +44,14 @@
         font-weight: var(--fw-medium);
     }
     /* 标题字号：clamp 响应式，严格保持「页面主标题 > h1 > h2 > h3 > h4 > h5 > h6」不倒挂：
-       桌面 h1 24px < 主标题 27.2px；移动端 h1 21.6px < 主标题 24px。
-       h5/h6 已接近正文，不再降（避免又比正文还小）。
-       页面主标题 `.page-title` 是全站独立口径（同 `_custom.scss`），不受这里影响。 */
+       桌面 h1 20.8px < 主标题 24px；移动端 h1 19.2px < 主标题 21.6px。
+       h5/h6 与长文正文 15px 拉开靠字重和上边距，不再靠字号。 */
     h1 {
-        font-size: clamp(1.35rem, 1.29rem + 0.25vw, 1.5rem);
+        font-size: clamp(1.2rem, 1.16rem + 0.16vw, 1.3rem);
     }
 
     h2 {
-        font-size: clamp(1.22rem, 1.17rem + 0.2vw, 1.35rem);
+        font-size: clamp(1.1rem, 1.07rem + 0.13vw, 1.18rem);
 
         &:first-of-type {
             margin-top: 0;
@@ -59,20 +59,20 @@
     }
 
     h3 {
-        font-size: clamp(1.1rem, 1.07rem + 0.12vw, 1.18rem);
+        font-size: clamp(1.02rem, 1rem + 0.07vw, 1.06rem);
     }
 
     h4 {
-        font-size: clamp(1.02rem, 1rem + 0.06vw, 1.06rem);
+        font-size: 0.98rem;
     }
 
     h5 {
-        font-size: var(--fs-base);
+        font-size: 0.9375rem;
     }
 
-    /* h6 不再低于正文可读下限，用颜色与字重和 h5 区分 */
+    /* h6 靠颜色与字重和 h5 区分，不再低于正文可读下限 */
     h6 {
-        font-size: 0.9375rem;
+        font-size: 0.875rem;
         color: var(--gray-700);
     }
 

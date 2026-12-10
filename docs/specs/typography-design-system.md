@@ -53,17 +53,20 @@
 | --- | --- | --- | --- |
 | `--fs-3xl` | `clamp(1.875rem, 1.65rem + 1vw, 2.25rem)` | 30px – 36px | 预留特大标题令牌（当前页面主标题未使用，实际口径见下方注） |
 | `--fs-2xl` | `1.75rem` | 28px | 预留大标题令牌（当前页面主标题未使用，实际口径见下方注） |
-| `--fs-xl` | `1.5rem` | 24px | 模块主标题 / 区块大标题 |
+| `--fs-xl` | `1.5rem` | 24px | 页面主标题 / 模块大标题 |
 | `--fs-lg` | `1.25rem` | 20px | 次级模块标题 |
 | `--fs-md` | `1.125rem` | 18px | 导语 / 强调段落 / 卡片主标题 |
-| `--fs-base` | `1rem` | 16px | **长文正文基准** |
+| `--fs-base` | `1rem` | 16px | **UI / 非长文文字基准** |
+| `--fs-prose` | `0.9375rem` | 15px | **中文长文正文基准**（`.markdown`，行高 `--lh-prose` 1.8） |
 | `--fs-sm` | `0.875rem` | 14px | 侧栏导航、卡片摘要、表格、脚注、评论正文 |
 | `--fs-xs` | `0.75rem` | 12px | **可读中文硬下限**：元信息、标签、TOC、图注、时间线侧栏辅助文字、链接索引 |
 | `--fs-2xs` | `0.6875rem` | 11px | **极端紧凑特例**：仅限热力图/图表坐标轴、极小角标与数字微标，**严禁**用于中文正文、说明或摘要 |
 
-> **页面主标题口径**：`.page-title`（含文章帖与花园笔记的 `.page-title--article`）全站统一——桌面 `1.7rem`（27.2px），移动端（`≤47.84rem`）`1.5rem`（24px）；不再为文章帖或花园笔记单独放大。字号为既有实现值，未套用 `--fs-2xl` / `--fs-3xl`。
+> **页面主标题口径**：`.page-title`（含文章帖与花园笔记的 `.page-title--article`）与首页 `.timeline-intro-title` 全站统一——桌面 `1.5rem`（24px），移动端（`≤47.84rem`）`1.35rem`（21.6px）；不再为文章帖、花园笔记或首页导语单独放大。
 >
-> 正文 `.markdown` 标题阶梯采用平滑 `clamp()` 响应，且严格满足「页面主标题 > h1 > h2 > h3 > h4 > h5 > h6」不倒挂：`h1`（1.35–1.5rem／21.6–24px） > `h2`（1.22–1.35rem／19.5–21.6px） > `h3`（1.1–1.18rem／17.6–18.9px） > `h4`（1.02–1.06rem／16.3–17px） > `h5`（`--fs-base` 1rem／16px） > `h6`（`0.9375rem`／15px + `--gray-700`，不低于正文可读底线）。
+> 长文正文 `.markdown` 基准字号 `--fs-prose 0.9375rem`（15px），行高 `--lh-prose 1.8`（27px）；`html` 根字号保持 `16px` 不变。
+>
+> 正文 `.markdown` 标题阶梯采用平滑 `clamp()` 响应，且严格满足「页面主标题 > h1 > h2 > h3 > h4 > h5 > h6 > 正文」不倒挂：`h1`（1.2–1.3rem／19.2–20.8px） > `h2`（1.1–1.18rem／17.6–18.9px） > `h3`（1.02–1.06rem／16.3–17px） > `h4`（0.98rem／15.7px） > `h5`（0.9375rem／15px） > `h6`（0.875rem／14px + `--gray-700`）。
 
 ### 3.2 无单位行高（Line Height）
 
@@ -72,7 +75,7 @@
 | `--lh-tight` | `1.35` | `h1–h6` 标题、大号 KPI 数值（比西文 1.1–1.2 略宽松，避免多行中文标题上下粘连） |
 | `--lh-snug` | `1.5` | 侧栏导航、按钮、卡片元信息、图注、Tippy 浮层、`details summary` |
 | `--lh-normal` | `1.65` | 评论（Artalk）、引用块、列表、脚注、卡片摘要、短文 |
-| `--lh-prose` | `1.75` | 中文长文正文（`.markdown`），兼顾汉字方块呼吸感与段落连续扫视 |
+| `--lh-prose` | `1.8` | 中文长文正文（`.markdown`），15px × 1.8 = 27px，兼顾汉字方块呼吸感与段落连续扫视 |
 
 ### 3.3 字距（Tracking）
 
@@ -136,7 +139,7 @@
 
 | 页面 / 模块 | 字体角色 | 字号与行高口径 | 关键约束 |
 | --- | --- | --- | --- |
-| **长文正文**（`[slug].astro` / `.markdown`） | 正文 `--font-serif`；代码 `--font-mono` | 正文 `--fs-base` / `--lh-prose`（1.75）；标题 `--lh-tight`（1.35）、上宽下紧（`1.6em / 0.6em`） | `line-break: strict`、`text-autospace: normal`、`overflow-wrap: break-word`；`h1–h3` 600、`h4–h6` 500 |
+| **长文正文**（`[slug].astro` / `.markdown`） | 正文 `--font-serif`；代码 `--font-mono` | 正文 `--fs-prose`（0.9375rem / 15px） / `--lh-prose`（1.8）；标题 `--lh-tight`（1.35）、上宽下紧（`1.6em / 0.6em`） | `line-break: strict`、`text-autospace: normal`、`overflow-wrap: break-word`；`h1–h3` 600、`h4–h6` 500 |
 | **三栏书页与导航**（`_main.scss` / `_tabbar.scss`） | 导航与元信息 `--font-sans`；站点正文 `--font-serif` | 侧栏导航 `--fs-sm` / `--lh-snug`；TOC 目录 `--fs-xs`（12px） | 三栏固定宽度结构不因字号调优产生横向溢出 |
 | **六大时间线与垂类侧栏**（`timeline.scss` / `_timeline-sidebar.scss`） | 卡片摘要 `--font-serif`；侧栏统计与标签 `--font-sans` + `tabular-nums` | 摘要 `--fs-sm` / `--lh-normal`；侧栏标签/计数/小单位统一 `--fs-xs`（12px） | 16rem 侧栏内零 `<12px` 可读文字、零截断 |
 | **高密度数据专题页**（`/activity/`、`/archives/`、`/tags/`、`/links/`） | 标签与筛选 `--font-sans`；数值与日期 `tabular-nums` | 常规可读辅助 ≥ `--fs-xs`（12px）；仅热力图/图表坐标允许 `--fs-2xs`（11px） | 归并所有散落字号（如 `0.72rem`、`0.68rem`），严禁硬编码 `<11px` |
@@ -153,7 +156,7 @@
 | **三角色字体栈** | Sans / Serif（`Noto Serif CJK SC` 置顶）/ Mono，强制 CJK 回退 | **完全吸收**：`--font-serif` 将 `'Noto Serif CJK SC'` 置于首位，与 `--font-sans` / `--font-mono` 形成三角色契约 | 增强 Linux/macOS/Windows 本地思源宋体匹配率，统一字体语义 |
 | **CJK 字重克制** | Rule 09：禁止 CJK 合成粗体，`font-medium`（500）为上限，靠衬线与无衬线对比建立层级 | **适配吸收**：`.markdown` 标题改为 `h1–h3: 600`、`h4–h6: 500`、`strong/dt: 600`，彻底消除标题 `700` 合成粗体与倒挂；`700` 仅留给纯数字 KPI | `astro-book` 书卷风正文与标题同为衬线体，在未加载 500 字重的系统宋体上 600 能稳定拉开主标题与正文对比，同时避免 700 发糊 |
 | **色彩与中性灰分层** | 单一梅色（`#C56473`）+ 三档暖灰（`n-1..4` 表面、`n-5` 永不做文字、`n-7` 次要、`n-9` 正文、`n-10` 标题） | **吸收分层理念，保留 7 套主题**：确立 `--gray-500` 仅装饰/边框、可读文字走 `--text-muted` / `--gray-700` / `--body-font-color` 且全主题 AA ≥ 4.5:1 | `astro-book` 拥有 7 套经典书页主题（含纸色 `onojyun`、雅玉 `yayu` 等），不可替换为单色暖灰，但分层原则完全互通 |
-| **长文行高与标题行高** | UI `1.55`，长文 `demo-post.html` 为 `15.5px / 1.85`；标题 `1.1–1.3` | 正文 `16px / 1.75`（`--lh-prose`）；标题 `1.35`（`--lh-tight`） | `1.75` 居中于 Heti/CLREQ `1.65–1.8` 黄金区间，避免长文过松；`1.35` 防止多行中文标题在窄屏与三栏中行距过紧 |
+| **长文行高与标题行高** | UI `1.55`，长文 `demo-post.html` 为 `15.5px / 1.85`；标题 `1.1–1.3` | 正文 `15px / 1.8`（`--fs-prose` / `--lh-prose`）；标题 `1.35`（`--lh-tight`） | `1.8` 取 Heti/CLREQ `1.65–1.8` 黄金区间上限，长文更透气；`1.35` 防止多行中文标题在窄屏与三栏中行距过紧 |
 | **引用块与 `em` 斜体** | `demo-post.html` 中 `.prose em` 禁用斜体，但 `blockquote` 保留了 `italic` | **坚持中文标准**：中文引用块与中文强调均 `font-style: normal` | 遵循 W3C CLREQ 与赫蹏规范，中文宋体/黑体合成倾斜会产生明显笔画锯齿 |
 | **阴影与视觉噪声** | 禁止硬投影，提倡 `ring` / 轻柔投影 | **一致并更严格于文字**：全站清零 `-webkit-text-stroke` 与 `text-shadow`；保留既有卡片容器阴影不变（严守零非文字漂移红线） | 聚焦文字清晰度，不越界改动既有布局与卡片视觉 |
 | **规范可查阅性** | 提供 Quick Reference 速查表与 Anti-Patterns（DON'T / DO）+ 自动化校验契约 | **完全吸收**：见下方第八、九节 | 让人工开发与 AI 协作都能按契约查表、低成本自检 |
@@ -166,8 +169,8 @@
 
 | 场景 | 推荐组合 |
 | --- | --- |
-| 长文正文 | `font-family: var(--font-serif); font-size: var(--fs-base); line-height: var(--lh-prose); color: var(--body-font-color);` |
-| 页面主标题（含文章帖 / 花园笔记） | `font-size: 1.7rem`（桌面）/ `1.5rem`（移动 `≤47.84rem`）；`font-weight: var(--fw-semibold); line-height: var(--lh-tight);` |
+| 长文正文 | `font-family: var(--font-serif); font-size: var(--fs-prose); line-height: var(--lh-prose); color: var(--body-font-color);` |
+| 页面主标题（含首页导语 / 文章帖 / 花园笔记） | `font-size: 1.5rem`（桌面）/ `1.35rem`（移动 `≤47.84rem`）；`font-weight: var(--fw-semibold); line-height: var(--lh-tight);` |
 | 正文 `h1–h3` | `font-weight: var(--fw-semibold); line-height: var(--lh-tight);` |
 | 正文 `h4–h6` | `font-weight: var(--fw-medium); line-height: var(--lh-tight);` |
 | 侧栏导航 / 卡片摘要 | `font-size: var(--fs-sm); line-height: var(--lh-snug) / var(--lh-normal);` |

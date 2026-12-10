@@ -28,7 +28,8 @@
 .timeline-intro-title {
     margin: 0.38rem 0 0.55rem;
     color: var(--body-font-color);
-    font-size: clamp(1.3rem, 1.55vw, 1.55rem);
+    /* 与全站 .page-title 同档：桌面 24px、移动端 21.6px，不再用 clamp 造成跨页不一致 */
+    font-size: 1.5rem;
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1.4;
@@ -116,13 +117,15 @@
     block-size: 1px;
 }
 
+@media screen and (max-width: 47.84rem) {
+    .timeline-intro-title {
+        font-size: 1.35rem;
+    }
+}
+
 @media (max-width: 34rem) {
     .timeline-intro {
         margin-block-end: 1.2rem;
-    }
-
-    .timeline-intro-title {
-        font-size: 1.15rem;
     }
 
     .timeline-intro-copy {
@@ -929,8 +932,8 @@
     line-height: 1.6;
 }
 .timeline-list .memo-block .memo-content.markdown {
-    font-size: 0.9375rem;
-    line-height: 1.75;
+    font-size: var(--fs-prose);
+    line-height: var(--lh-prose);
 }
 .timeline-list .memo-block .memo-content.markdown h1,
 .timeline-list .memo-block .memo-content.markdown h2,
