@@ -650,7 +650,7 @@
     min-width: 0;
     overflow: hidden;
     color: #2f271f;
-    font-family: var(--font-serif);
+    font-family: inherit;
     font-size: 15px;
     font-weight: 700;
     line-height: 1.25;

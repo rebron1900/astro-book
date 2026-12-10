@@ -11,7 +11,7 @@
 `astro-book` 是一个以简体中文长文、个人手账时间线与生活数据记录为核心的书卷风个人站点。排版体系以「克制、清晰、可读、持久」为第一原则，融合 **W3C CLREQ**、**WCAG 2.1 AA**、**Apple HIG**、**Ant Design**、**赫蹏（Heti）** 与 **Yohaku（余白）** 的核心共识：
 
 1. **留白即结构（余白原则）**：用稳定的字号阶梯、呼吸感行高与清晰的中性灰层级建立阅读秩序，不靠描边、光晕阴影、过度加粗或高饱和装饰抢夺文字注意力。
-2. **三角色字体分工**：衬线（Serif）承载阅读与层级，无衬线（Sans）承载导航与 UI 功能，等宽（Mono）承载代码、日期与数据指标；每一角色都必须具备完整的简体中文优先回退链。
+2. **三角色字体分工**：无衬线（Sans）承载全站默认正文、页面标题、导航与 UI 功能；衬线（Serif）仅用于莫比乌斯（`onojyun`）主题单独设置的阅读体验；等宽（Mono）承载代码、日期与数据指标；每一角色都具备完整的简体中文优先回退链。
 3. **三档中性灰与硬对比度底线**：表面灰（`--gray-100..400`）、边框/装饰灰（`--gray-500`，**永不用于可读文字**）、文字灰（`--text-muted` / `--gray-700` / `--body-font-color`）严格分层；全站 7 套主题所有可读文字与链接状态必须满足 **WCAG 2.1 AA ≥ 4.5:1**。
 4. **中文密排与禁合成伪形**：中文正文默认 `letter-spacing: 0`（密排）；禁止中文伪斜体（`italic` / `oblique`）；克制中文粗体，标题避免触发 CJK 字体 `700` 合成发糊。
 5. **可读字号硬下限**：全站禁止任何 `< 11px` 文字；所有可读中文辅助信息、标签、元信息、链接下限为 **12px（`--fs-xs`）**，仅极端紧凑的图表坐标/角标允许使用 **11px（`--fs-2xs`）**。
@@ -26,8 +26,8 @@
 
 | 角色 | Token | 完整回退栈 | 适用场景 |
 | --- | --- | --- | --- |
-| **衬线（Serif）** | `--font-serif` | `'Noto Serif CJK SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', Georgia, 'Noto Serif TC', serif` | 正文、文章标题、书页主体、长引文（简体优先，去除中间截断回退链的通用 `serif` 与低分屏发虚的 `STSong`） |
-| **无衬线（Sans）** | `--font-sans` | `-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | 侧栏导航、按钮、表单、筛选条、元信息标签、Tippy 浮层、数据卡片标签 |
+| **衬线（Serif）** | `--font-serif` | `'Noto Serif CJK SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', Georgia, 'Noto Serif TC', serif` | **仅用于莫比乌斯（`onojyun`）主题**的正文 / 标题 / 书页主体（简体优先）；全站默认正文与其它主题不使用 |
+| **无衬线（Sans）** | `--font-sans` | `-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | **全站默认正文与页面标题**、侧栏导航、按钮、表单、筛选条、元信息标签、Tippy 浮层、数据卡片标签 |
 | **等宽（Mono）** | `--font-mono` | `'JetBrains Mono', 'JetBrainsMono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace` | 行内代码、代码块、版本号、日期戳、坐标/指标编号 |
 
 ### 2.2 字重令牌与 CJK 克制层级
@@ -139,9 +139,9 @@
 
 | 页面 / 模块 | 字体角色 | 字号与行高口径 | 关键约束 |
 | --- | --- | --- | --- |
-| **长文正文**（`[slug].astro` / `.markdown`） | 正文 `--font-serif`；代码 `--font-mono` | 正文 `--fs-prose`（0.9375rem / 15px） / `--lh-prose`（1.8）；标题 `--lh-tight`（1.35）、上宽下紧（`1.6em / 0.6em`） | `line-break: strict`、`text-autospace: normal`、`overflow-wrap: break-word`；`h1–h3` 600、`h4–h6` 500 |
-| **三栏书页与导航**（`_main.scss` / `_tabbar.scss`） | 导航与元信息 `--font-sans`；站点正文 `--font-serif` | 侧栏导航 `--fs-sm` / `--lh-snug`；TOC 目录 `--fs-xs`（12px） | 三栏固定宽度结构不因字号调优产生横向溢出 |
-| **六大时间线与垂类侧栏**（`timeline.scss` / `_timeline-sidebar.scss`） | 卡片摘要 `--font-serif`；侧栏统计与标签 `--font-sans` + `tabular-nums` | 摘要 `--fs-sm` / `--lh-normal`；侧栏标签/计数/小单位统一 `--fs-xs`（12px） | 16rem 侧栏内零 `<12px` 可读文字、零截断 |
+| **长文正文**（`[slug].astro` / `.markdown`） | 正文全站默认 `--font-sans`；莫比乌斯（`onojyun`）主题由 `body` 切为 `--font-serif`；代码 `--font-mono` | 正文 `--fs-prose`（0.9375rem / 15px） / `--lh-prose`（1.8）；标题 `--lh-tight`（1.35）、上宽下紧（`1.6em / 0.6em`） | `line-break: strict`、`text-autospace: normal`、`overflow-wrap: break-word`；`h1–h3` 600、`h4–h6` 500 |
+| **三栏书页与导航**（`_main.scss` / `_tabbar.scss`） | 导航与元信息 `--font-sans`；站点正文默认 `--font-sans`（`onojyun` 主题 `--font-serif`） | 侧栏导航 `--fs-sm` / `--lh-snug`；TOC 目录 `--fs-xs`（12px） | 三栏固定宽度结构不因字号调优产生横向溢出 |
+| **六大时间线与垂类侧栏**（`timeline.scss` / `_timeline-sidebar.scss`） | 卡片摘要 `--font-sans`（`onojyun` 主题 `--font-serif`）；侧栏统计与标签 `--font-sans` + `tabular-nums` | 摘要 `--fs-sm` / `--lh-normal`；侧栏标签/计数/小单位统一 `--fs-xs`（12px） | 16rem 侧栏内零 `<12px` 可读文字、零截断 |
 | **高密度数据专题页**（`/activity/`、`/archives/`、`/tags/`、`/links/`） | 标签与筛选 `--font-sans`；数值与日期 `tabular-nums` | 常规可读辅助 ≥ `--fs-xs`（12px）；仅热力图/图表坐标允许 `--fs-2xs`（11px） | 归并所有散落字号（如 `0.72rem`、`0.68rem`），严禁硬编码 `<11px` |
 | **动态渲染浮层**（Artalk、Tippy、Garden Canvas） | Artalk 继承正文与 `--lh-normal`（1.65）；Tippy 用 `--font-sans` + `--fs-xs` / `--lh-snug` | Garden Canvas 节点标签最小 `11px`（主节点 `12px`） | 所有 JS 动态拼接的文本同样遵守对比度与字号底线 |
 
@@ -153,8 +153,8 @@
 
 | 维度 | Yohaku（余白）规范 | `astro-book` 落地方案 | 取舍依据 |
 | --- | --- | --- | --- |
-| **三角色字体栈** | Sans / Serif（`Noto Serif CJK SC` 置顶）/ Mono，强制 CJK 回退 | **完全吸收**：`--font-serif` 将 `'Noto Serif CJK SC'` 置于首位，与 `--font-sans` / `--font-mono` 形成三角色契约 | 增强 Linux/macOS/Windows 本地思源宋体匹配率，统一字体语义 |
-| **CJK 字重克制** | Rule 09：禁止 CJK 合成粗体，`font-medium`（500）为上限，靠衬线与无衬线对比建立层级 | **适配吸收**：`.markdown` 标题改为 `h1–h3: 600`、`h4–h6: 500`、`strong/dt: 600`，彻底消除标题 `700` 合成粗体与倒挂；`700` 仅留给纯数字 KPI | `astro-book` 书卷风正文与标题同为衬线体，在未加载 500 字重的系统宋体上 600 能稳定拉开主标题与正文对比，同时避免 700 发糊 |
+| **三角色字体栈** | Sans / Serif（`Noto Serif CJK SC` 置顶）/ Mono，强制 CJK 回退 | **吸收并调整默认角色**：全站 `body` 默认 `--font-sans`（无衬线），衬线 `--font-serif` 仅保留给莫比乌斯（`onojyun`）主题单独使用；`--font-mono` 承载代码与数字 | 默认正文改用无衬线提升屏幕阅读清晰度；莫比乌斯书页风主题保留衬线阅读体验 |
+| **CJK 字重克制** | Rule 09：禁止 CJK 合成粗体，`font-medium`（500）为上限，靠衬线与无衬线对比建立层级 | **适配吸收**：`.markdown` 标题改为 `h1–h3: 600`、`h4–h6: 500`、`strong/dt: 600`，彻底消除标题 `700` 合成粗体与倒挂；`700` 仅留给纯数字 KPI | 无 500 字重的系统字体上 600 能稳定拉开标题与正文对比，同时避免 700 发糊 |
 | **色彩与中性灰分层** | 单一梅色（`#C56473`）+ 三档暖灰（`n-1..4` 表面、`n-5` 永不做文字、`n-7` 次要、`n-9` 正文、`n-10` 标题） | **吸收分层理念，保留 7 套主题**：确立 `--gray-500` 仅装饰/边框、可读文字走 `--text-muted` / `--gray-700` / `--body-font-color` 且全主题 AA ≥ 4.5:1 | `astro-book` 拥有 7 套经典书页主题（含纸色 `onojyun`、雅玉 `yayu` 等），不可替换为单色暖灰，但分层原则完全互通 |
 | **长文行高与标题行高** | UI `1.55`，长文 `demo-post.html` 为 `15.5px / 1.85`；标题 `1.1–1.3` | 正文 `15px / 1.8`（`--fs-prose` / `--lh-prose`）；标题 `1.35`（`--lh-tight`） | `1.8` 取 Heti/CLREQ `1.65–1.8` 黄金区间上限，长文更透气；`1.35` 防止多行中文标题在窄屏与三栏中行距过紧 |
 | **引用块与 `em` 斜体** | `demo-post.html` 中 `.prose em` 禁用斜体，但 `blockquote` 保留了 `italic` | **坚持中文标准**：中文引用块与中文强调均 `font-style: normal` | 遵循 W3C CLREQ 与赫蹏规范，中文宋体/黑体合成倾斜会产生明显笔画锯齿 |
@@ -169,7 +169,7 @@
 
 | 场景 | 推荐组合 |
 | --- | --- |
-| 长文正文 | `font-family: var(--font-serif); font-size: var(--fs-prose); line-height: var(--lh-prose); color: var(--body-font-color);` |
+| 长文正文 | `font-family: var(--font-sans)`（全站默认；`onojyun` 主题由 `body` 自动继承 `--font-serif`）; `font-size: var(--fs-prose); line-height: var(--lh-prose); color: var(--body-font-color);` |
 | 页面主标题（含首页导语 / 文章帖 / 花园笔记） | `font-size: 1.5rem`（桌面）/ `1.35rem`（移动 `≤47.84rem`）；`font-weight: var(--fw-semibold); line-height: var(--lh-tight);` |
 | 正文 `h1–h3` | `font-weight: var(--fw-semibold); line-height: var(--lh-tight);` |
 | 正文 `h4–h6` | `font-weight: var(--fw-medium); line-height: var(--lh-tight);` |

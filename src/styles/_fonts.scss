@@ -1,8 +1,9 @@
 /* 字体：统一走 _typography.scss 的令牌，页面/组件不要再手写字体栈 */
 
-/* 正文默认字体：中文衬线优先，最后回退系统衬线 */
+/* 正文默认字体：系统无衬线，中文优先苹方 / 冬青黑 / 微软雅黑。
+   衬线 --font-serif 仅保留给莫比乌斯（onojyun）主题单独使用。 */
 body {
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
 }
 
 code,
