@@ -227,6 +227,27 @@
     border-radius: 1.5px;
 }
 
+/* 近 12 个月柱：悬停/聚焦时聚焦当前月，其余月柔和退后（tippy 挂 body，视觉零抖动） */
+.tside-vbars--dual .tside-vbar-col {
+    cursor: pointer;
+    border-radius: 3px;
+    transition: opacity 140ms ease;
+}
+
+.tside-vbars--dual:has(.tside-vbar-col:hover) .tside-vbar-col:not(:hover) {
+    opacity: 0.45;
+}
+
+.tside-vbars--dual .tside-vbar-col:hover,
+.tside-vbars--dual .tside-vbar-col:focus-visible {
+    opacity: 1;
+}
+
+.tside-vbars--dual .tside-vbar-col:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--tside-accent, var(--color-link)) 55%, transparent);
+    outline-offset: 2px;
+}
+
 .tside-vbar-fill--km {
     border-radius: 1.5px 1.5px 0 0;
     background: color-mix(in srgb, var(--tside-accent, var(--color-link)) 78%, transparent);
@@ -394,17 +415,6 @@
         border-color 120ms ease,
         color 120ms ease,
         background-color 120ms ease;
-}
-
-.tside-tag[data-weight='3'] {
-    border-color: color-mix(in srgb, var(--color-link) 28%, transparent);
-    background: color-mix(in srgb, var(--color-link) 7%, transparent);
-    color: var(--body-font-color);
-    font-weight: 500;
-}
-
-.tside-tag[data-weight='2'] {
-    color: var(--body-font-color);
 }
 
 .tside-tag small {
@@ -1163,7 +1173,10 @@
 }
 
 .tside-meta[hidden],
-.tside-spine-bars[hidden],
+.tside-spine-bars[hidden] {
+    display: none;
+}
+
 .tside-spine-bars li.is-tip-host {
     cursor: help;
 }
@@ -1367,12 +1380,20 @@
 
 .tside[data-kind='health'] {
     gap: 1.4rem;
-    --hl-5: #10b981;
-    --hl-4: #3b82f6;
-    --hl-3: #f59e0b;
-    --hl-2: #f97316;
-    --hl-1: #ef4444;
-    --hl-0: color-mix(in srgb, var(--body-font-color) 8%, transparent);
+    /* 28 天节律收敛为低饱和松绿单色阶（由浅到深 5 级），不再用 5 个色相堆砌 */
+    --hl-mono: #10b981;
+    --hl-1: color-mix(in srgb, var(--hl-mono) 18%, transparent);
+    --hl-2: color-mix(in srgb, var(--hl-mono) 34%, transparent);
+    --hl-3: color-mix(in srgb, var(--hl-mono) 52%, transparent);
+    --hl-4: color-mix(in srgb, var(--hl-mono) 72%, transparent);
+    --hl-5: color-mix(in srgb, var(--hl-mono) 92%, transparent);
+    --hl-0: color-mix(in srgb, var(--body-font-color) 7%, transparent);
+    /* 身体状态单环保留语义色，只做轻度克制 */
+    --ring-5: #10b981;
+    --ring-4: #3b82f6;
+    --ring-3: #f59e0b;
+    --ring-2: #f97316;
+    --ring-1: #ef4444;
 }
 
 .tside-hhero {
@@ -1380,23 +1401,23 @@
     align-items: center;
     gap: 0.72rem;
     margin-block-start: 0.55rem;
-    --ring-color: var(--hl-4);
+    --ring-color: var(--ring-4);
 }
 
 .tside-hhero[data-level='5'] {
-    --ring-color: var(--hl-5);
+    --ring-color: var(--ring-5);
 }
 .tside-hhero[data-level='4'] {
-    --ring-color: var(--hl-4);
+    --ring-color: var(--ring-4);
 }
 .tside-hhero[data-level='3'] {
-    --ring-color: var(--hl-3);
+    --ring-color: var(--ring-3);
 }
 .tside-hhero[data-level='2'] {
-    --ring-color: var(--hl-2);
+    --ring-color: var(--ring-2);
 }
 .tside-hhero[data-level='1'] {
-    --ring-color: var(--hl-1);
+    --ring-color: var(--ring-1);
 }
 
 .tside-hring {
@@ -1792,10 +1813,6 @@
 
 .tside-vscope-chart .is-hidden {
     display: none;
-}
-
-.tside-vscope-band {
-    fill: color-mix(in srgb, var(--vital-color) 9%, transparent);
 }
 
 .tside-vscope-ref {

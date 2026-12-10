@@ -34,8 +34,6 @@ export interface HealthVitalTab {
     path: string;
     areaPath: string;
     refY?: number;
-    bandTopY?: number;
-    bandBottomY?: number;
     points: HealthVitalPoint[];
 }
 
@@ -89,7 +87,7 @@ export interface PostSidebarModel {
     longestPost?: { title: string; href: string; chars: string };
     yearSpan: string;
     relituColumns: RelituCell[][];
-    tagCloud: Array<{ name: string; count: number; href: string; weight: 1 | 2 | 3 }>;
+    tagCloud: Array<{ name: string; count: number; href: string }>;
     recentPosts: Array<{ title: string; href: string; meta: string }>;
     onThisDay: Array<{ title: string; href: string; dateLabel: string; exact: boolean }>;
 }
@@ -97,11 +95,9 @@ export interface PostSidebarModel {
 export interface MemoSidebarModel {
     kind: 'memo';
     totalMemos: number;
-    activeDays: number;
     yearSpan: string;
     totalCharsWan: string;
     yearBars: Array<{ year: number; count: number; pct: number }>;
-    relituColumns: RelituCell[][];
     randomPool: Array<{ text: string; dateLabel: string }>;
     onThisDay: Array<{ text: string; dateLabel: string; hasPhoto: boolean }>;
 }
@@ -300,7 +296,6 @@ function buildVitalTab(params: {
     formatDelta?: (latest: number, ref: number) => { label: string; tone: 'good' | 'warn' | 'neutral' } | undefined;
     refValue?: number | null;
     refLabel?: string;
-    band?: [number, number];
     width?: number;
     height?: number;
 }): HealthVitalTab | undefined {
@@ -318,10 +313,6 @@ function buildVitalTab(params: {
     const rawValues = records.map((r) => r.value);
     let min = Math.min(...rawValues);
     let max = Math.max(...rawValues);
-    if (params.band) {
-        min = Math.min(min, params.band[0]);
-        max = Math.max(max, params.band[1]);
-    }
     if (typeof params.refValue === 'number' && Number.isFinite(params.refValue)) {
         min = Math.min(min, params.refValue);
         max = Math.max(max, params.refValue);
@@ -379,8 +370,6 @@ function buildVitalTab(params: {
         path,
         areaPath,
         refY: typeof params.refValue === 'number' && Number.isFinite(params.refValue) ? toY(params.refValue) : undefined,
-        bandTopY: params.band ? toY(params.band[1]) : undefined,
-        bandBottomY: params.band ? toY(params.band[0]) : undefined,
         points
     };
 }
@@ -430,16 +419,12 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             .filter((item) => item.visibility === 'public' && (item.count?.posts ?? 0) >= 2)
             .sort((a, b) => (b.count?.posts ?? 0) - (a.count?.posts ?? 0))
             .slice(0, 14);
-        const maxTag = publicTags[0]?.count?.posts ?? 1;
         const tagCloud = publicTags.map((item) => {
             const count = item.count?.posts ?? 0;
-            const ratio = count / maxTag;
-            const weight: 1 | 2 | 3 = ratio >= 0.65 ? 3 : ratio >= 0.35 ? 2 : 1;
             return {
                 name: item.name,
                 count,
-                href: `/tag${normalizeSlug(item.slug)}`,
-                weight
+                href: `/tag${normalizeSlug(item.slug)}`
             };
         });
 
@@ -495,7 +480,6 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
 
     if (kind === 'memo') {
         const memos = entries.filter((e): e is Extract<TimelineEntry, { kind: 'memo' }> => e.kind === 'memo');
-        const activeDaySet = new Set<string>();
         const randomCandidates: MemoSidebarModel['randomPool'] = [];
         const onThisDay: MemoSidebarModel['onThisDay'] = [];
         const yearCounts = new Map<number, number>();
@@ -504,7 +488,6 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
         let totalChars = 0;
 
         for (const item of memos) {
-            activeDaySet.add(cnDateKey(item.time));
             const html = item.data.content ?? '';
             const plain = stripMemoHtml(html);
             totalChars += plain.length;
@@ -552,11 +535,9 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
         return {
             kind: 'memo',
             totalMemos: memos.length,
-            activeDays: activeDaySet.size,
             yearSpan: formatYearSpan(memos),
             totalCharsWan: (totalChars / 10000).toFixed(1),
             yearBars,
-            relituColumns: buildRelituColumns(memos, now, '条'),
             randomPool,
             onThisDay
         };
@@ -1076,8 +1057,8 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             recent30Avg: rSleep,
             allAvg: aSleep,
             formatShort: formatSleepHours,
-            band: [7 * 3600, 9 * 3600],
-            refLabel: '健康 7–9h',
+            refValue: rSleep,
+            refLabel: '30天均值',
             formatDelta: (latest, ref) => {
                 const diffMins = Math.round((latest - ref) / 60);
                 if (Math.abs(diffMins) < 10) return { label: '持平', tone: 'neutral' };

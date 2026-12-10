@@ -54,7 +54,7 @@ const model = buildTimelineSidebarModel(kind, items, {
                             </header>
                             <div class="tside-tagcloud">
                                 {model.tagCloud.map((tag) => (
-                                    <a class="tside-tag" data-weight={tag.weight} href={tag.href} title={`${tag.name} · ${tag.count} 篇`}>
+                                    <a class="tside-tag" href={tag.href} title={`${tag.name} · ${tag.count} 篇`}>
                                         <span>#{tag.name}</span>
                                         <small>{tag.count}</small>
                                     </a>
@@ -117,43 +117,50 @@ const model = buildTimelineSidebarModel(kind, items, {
         )
     }
 
-    {/* ===================== 2. 随记：热力图 · 年度足迹 · 话题 · 往年碎片 ===================== */}
+    {/* ===================== 2. 随记：记忆虫洞 · 年度足迹 · 往年碎片 ===================== */}
     {
         model.kind === 'memo' && (
             <>
-                <div class="toc-relitu tside-toc-relitu">
-                    <strong>随记热力图</strong>
-                    <div class="relitu-container">
-                        {model.relituColumns.map((column) => (
-                            <div class="grid-column">
-                                {column.map((cell) => (
-                                    <div class="grid-item">
-                                        <div
-                                            role="link"
-                                            title={cell.title}
-                                            style={cell.style}
-                                            class:list={['item-info', { 'current-item': cell.isToday, 'item-tippy': cell.count > 0 }]}
-                                            data-relitu-day={cell.count > 0 ? cell.date : undefined}
-                                            data-relitu-kind={cell.count > 0 ? 'memo' : undefined}
-                                        />
-                                    </div>
-                                ))}
+                {model.randomPool.length > 0 && (
+                    <section class="tside-section" aria-label="记忆虫洞" data-memo-random>
+                        <header class="tside-head">
+                            <h2 class="tside-title">记忆虫洞</h2>
+                            {model.randomPool.length > 1 && (
+                                <button type="button" class="tside-flip-btn" data-memo-flip aria-label="穿越到另一条随机随记">
+                                    <RefreshCw size={10} aria-hidden="true" />
+                                    <span>穿越</span>
+                                </button>
+                            )}
+                        </header>
+                        <div class="tside-wormhole" data-wormhole-card role="button" tabindex="0" aria-label="点击穿越到另一条随记">
+                            <span class="tside-wormhole-stars" aria-hidden="true" />
+                            <span class="tside-wormhole-stars tside-wormhole-stars--near" aria-hidden="true" />
+                            <span class="tside-wormhole-vortex" aria-hidden="true" />
+                            <span class="tside-wormhole-streaks" aria-hidden="true" />
+                            <span class="tside-wormhole-pulse" aria-hidden="true" />
+                            <div class="tside-wormhole-meta">
+                                <span class="tside-wormhole-dot" aria-hidden="true" />
+                                <span class="tside-wormhole-date" data-memo-date>
+                                    {model.randomPool[0].dateLabel}
+                                </span>
+                                <span class="tside-wormhole-ago" data-memo-ago />
                             </div>
-                        ))}
-                    </div>
-                    <div class="relitu-count">
-                        共 <strong>{model.totalMemos}</strong> 条随记 · 活跃 {model.activeDays} 天
-                    </div>
-                </div>
+                            <p class="tside-wormhole-text" data-memo-text>
+                                {model.randomPool[0].text}
+                            </p>
+                        </div>
+                        <script type="application/json" is:inline data-memo-pool set:html={JSON.stringify(model.randomPool)} />
+                    </section>
+                )}
 
                 {model.yearBars.length > 0 && (
                     <>
-                        <hr class="tside-divider" />
+                        {model.randomPool.length > 0 && <hr class="tside-divider" />}
                         <section class="tside-section" aria-label="年度足迹">
                             <header class="tside-head">
                                 <h2 class="tside-title">年度足迹</h2>
                                 <span class="tside-meta">
-                                    {model.totalCharsWan === '0.0' ? model.yearSpan : `约 ${model.totalCharsWan} 万字`}
+                                    {model.totalMemos} 条 · 约 {model.totalCharsWan} 万字
                                 </span>
                             </header>
                             <ul class="tside-hbars">
@@ -171,44 +178,9 @@ const model = buildTimelineSidebarModel(kind, items, {
                     </>
                 )}
 
-                {model.randomPool.length > 0 && (
-                    <>
-                        <hr class="tside-divider" />
-                        <section class="tside-section" aria-label="记忆虫洞" data-memo-random>
-                            <header class="tside-head">
-                                <h2 class="tside-title">记忆虫洞</h2>
-                                {model.randomPool.length > 1 && (
-                                    <button type="button" class="tside-flip-btn" data-memo-flip aria-label="穿越到另一条随机随记">
-                                        <RefreshCw size={10} aria-hidden="true" />
-                                        <span>穿越</span>
-                                    </button>
-                                )}
-                            </header>
-                            <div class="tside-wormhole" data-wormhole-card role="button" tabindex="0" aria-label="点击穿越到另一条随记">
-                                <span class="tside-wormhole-stars" aria-hidden="true" />
-                                <span class="tside-wormhole-stars tside-wormhole-stars--near" aria-hidden="true" />
-                                <span class="tside-wormhole-vortex" aria-hidden="true" />
-                                <span class="tside-wormhole-streaks" aria-hidden="true" />
-                                <span class="tside-wormhole-pulse" aria-hidden="true" />
-                                <div class="tside-wormhole-meta">
-                                    <span class="tside-wormhole-dot" aria-hidden="true" />
-                                    <span class="tside-wormhole-date" data-memo-date>
-                                        {model.randomPool[0].dateLabel}
-                                    </span>
-                                    <span class="tside-wormhole-ago" data-memo-ago />
-                                </div>
-                                <p class="tside-wormhole-text" data-memo-text>
-                                    {model.randomPool[0].text}
-                                </p>
-                            </div>
-                            <script type="application/json" is:inline data-memo-pool set:html={JSON.stringify(model.randomPool)} />
-                        </section>
-                    </>
-                )}
-
                 {model.onThisDay.length > 0 && (
                     <>
-                        <hr class="tside-divider" />
+                        {(model.randomPool.length > 0 || model.yearBars.length > 0) && <hr class="tside-divider" />}
                         <section class="tside-section" aria-label="往年今日">
                             <header class="tside-head">
                                 <h2 class="tside-title">往年今日</h2>
@@ -548,7 +520,7 @@ const model = buildTimelineSidebarModel(kind, items, {
                     </header>
                     <div class="tside-vbars tside-vbars--dual">
                         {model.monthBars.map((bar) => (
-                            <div class="tside-vbar-col" title={bar.title}>
+                            <div class="tside-vbar-col" data-strava-tip={bar.title} tabindex="0" aria-label={bar.title}>
                                 <span class="tside-vbar-pair">
                                     <span class="tside-vbar-track">
                                         <span class="tside-vbar-fill tside-vbar-fill--km" style={`--h: ${bar.kmPct}%`} />
@@ -768,7 +740,6 @@ const model = buildTimelineSidebarModel(kind, items, {
                         {(() => {
                             const firstTab = model.vitalTabs[0];
                             const lastPt = firstTab.points[firstTab.points.length - 1];
-                            const hasBand = firstTab.bandTopY !== undefined && firstTab.bandBottomY !== undefined;
                             return (
                                 <div class="tside-vscope-body">
                                     <div class="tside-vscope-readout">
@@ -790,14 +761,6 @@ const model = buildTimelineSidebarModel(kind, items, {
 
                                     <div class="tside-vscope-chart" data-vital-chart>
                                         <svg viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true">
-                                            <rect
-                                                class:list={['tside-vscope-band', { 'is-hidden': !hasBand }]}
-                                                data-vital-band
-                                                x="0"
-                                                y={hasBand ? firstTab.bandTopY : 0}
-                                                width="200"
-                                                height={hasBand ? Math.max(0, (firstTab.bandBottomY ?? 0) - (firstTab.bandTopY ?? 0)) : 0}
-                                            />
                                             <line
                                                 class:list={['tside-vscope-ref', { 'is-hidden': firstTab.refY === undefined }]}
                                                 data-vital-ref
@@ -1233,8 +1196,6 @@ const model = buildTimelineSidebarModel(kind, items, {
                 path: string;
                 areaPath: string;
                 refY?: number;
-                bandTopY?: number;
-                bandBottomY?: number;
                 points: VitalPoint[];
             };
 
@@ -1256,7 +1217,6 @@ const model = buildTimelineSidebarModel(kind, items, {
             const allEl = scope.querySelector<HTMLElement>('[data-vital-all]');
             const refLabelEl = scope.querySelector<HTMLElement>('[data-vital-reflabel]');
             const chartEl = scope.querySelector<HTMLElement>('[data-vital-chart]');
-            const bandEl = scope.querySelector<SVGRectElement>('[data-vital-band]');
             const refEl = scope.querySelector<SVGLineElement>('[data-vital-ref]');
             const cursorEl = scope.querySelector<SVGLineElement>('[data-vital-cursor]');
             const areaEl = scope.querySelector<SVGPathElement>('[data-vital-area]');
@@ -1320,14 +1280,6 @@ const model = buildTimelineSidebarModel(kind, items, {
                     refLabelEl.textContent = next.refLabel ?? '';
                     refLabelEl.hidden = !next.refLabel;
                 }
-                if (bandEl) {
-                    const hasBand = next.bandTopY !== undefined && next.bandBottomY !== undefined;
-                    bandEl.classList.toggle('is-hidden', !hasBand);
-                    if (hasBand) {
-                        bandEl.setAttribute('y', String(next.bandTopY));
-                        bandEl.setAttribute('height', String(Math.max(0, (next.bandBottomY ?? 0) - (next.bandTopY ?? 0))));
-                    }
-                }
                 if (refEl) {
                     const hasRef = next.refY !== undefined;
                     refEl.classList.toggle('is-hidden', !hasRef);
@@ -1368,6 +1320,17 @@ const model = buildTimelineSidebarModel(kind, items, {
                 chartEl.addEventListener('pointerleave', restoreLatest);
             }
         });
+
+        // 运动页：近 12 个月柱状图 hover / focus 立即显示月份、里程与次数
+        if (document.querySelector('[data-strava-tip]')) {
+            createTippy('[data-strava-tip]', {
+                theme: 'auto',
+                placement: 'top',
+                delay: [0, 0],
+                appendTo: () => document.body,
+                content: (ref: Element) => (ref as HTMLElement).dataset.stravaTip ?? ''
+            });
+        }
 
         // 观影页：总览 / 榜单 / 时段 Tippy 提示
         if (document.querySelector('[data-media-tip]')) {
