@@ -1,6 +1,7 @@
 /* ==========================================================================
    时间线 Reaction（角标 / 浮动面板 / 粒子）与封面描边进度环共用的变量。
-   视觉基准：reaction-draft/build.mjs（已定版）。只在时间线页面加载（timeline.scss @import）。
+   视觉基准：reaction-draft/build.mjs（已定版）。
+   时间线页面由 timeline.scss 引入；文章内页由 article-reaction.scss 引入（同一份 partial）。
    ========================================================================== */
 
 :root {
@@ -214,6 +215,47 @@
 }
 .rx-trigger:active {
     transform: scale(0.9);
+}
+
+/* ==========================================================================
+   1.1 静态平铺变体（文章内页点赞按钮下方）
+   直接展示 6 个类目，不依赖 .rx-card 的悬停展开，也没有 ☺+ 触发按钮；
+   0 计数只显示图标（紧凑），点击后出现 1+ 的数字。
+   ========================================================================== */
+.rx-dock--inline {
+    position: static;
+    inset: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transform: none;
+}
+.rx-dock--inline .rx-pills {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+.rx-dock--inline .rx-pill {
+    block-size: 26px;
+    padding: 0 9px 0 8px;
+    font-size: 0.8125rem;
+}
+.rx-dock--inline .rx-pill.is-zero {
+    padding: 0 6px;
+    color: var(--text-muted);
+}
+.rx-dock--inline .rx-pill .rx-e {
+    font-size: 0.9rem;
+}
+.rx-dock--inline .rx-pill .rx-n.is-zero {
+    display: none;
+}
+@media (max-width: 600px) {
+    .rx-dock--inline .rx-pill {
+        block-size: 24px;
+    }
 }
 
 /* ==========================================================================

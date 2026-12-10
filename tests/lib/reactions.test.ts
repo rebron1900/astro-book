@@ -3,6 +3,7 @@ import {
     REACTION_EMOJI_IDS,
     REACTION_RID_RE,
     chunkRids,
+    dockReactionIds,
     emptyReactionEntry,
     hashKey,
     healthRid,
@@ -144,6 +145,14 @@ describe('Reaction 纯状态', () => {
     it('角标顺序按默认表情顺序，其余计数在后，只保留 >0', () => {
         const entry: ReactionEntry = { counts: { fire: 1, heart: 3, mind: 2, joy: 0 }, mine: {} };
         expect(visibleReactionIds(entry)).toEqual(['heart', 'fire', 'mind']);
+    });
+
+    it('平铺变体固定展示全部 6 个类目（0 计数也不漏），角标变体保持只显计数项', () => {
+        const entry: ReactionEntry = { counts: { fire: 1, heart: 3 }, mine: { heart: true } };
+        expect(dockReactionIds(entry, true)).toEqual(REACTION_EMOJI_IDS);
+        expect(dockReactionIds(entry, false)).toEqual(['heart', 'fire']);
+        expect(dockReactionIds(emptyReactionEntry(), true)).toHaveLength(6);
+        expect(dockReactionIds(emptyReactionEntry(), false)).toEqual([]);
     });
 
     it('批量查询按 40 个一组切块', () => {

@@ -12,18 +12,21 @@ import {
     REACTION_EMOJIS,
     REACTION_STORE_KEY,
     chunkRids,
+    dockReactionIds,
     emptyReactionEntry,
     mergeServerCounts,
     parseMineStore,
     serializeMineStore,
     setReactionCount,
     toggleReaction,
-    visibleReactionIds,
     type ReactionEmoji,
     type ReactionEntry
 } from '../reactions';
 
 const API_BASE = ((import.meta.env.PUBLIC_REACTIONS_API_BASE as string | undefined) ?? '').replace(/\/+$/, '') || REACTION_API_BASE;
+
+/** 当前网页上的 Reaction 实例清理函数；模块级保证同一时间只有一个。 */
+let activeCleanup: (() => void) | null = null;
 
 interface Changed {
     id: string;
@@ -73,6 +76,11 @@ function reduceMotion(): boolean {
 
 export function initReactions(): (() => void) | void {
     if (typeof document === 'undefined') return;
+
+    // 全站只保留一个实例：时间线（List.astro）和文章内页（PostAction.astro）都会调用，
+    // ClientRouter 换页后旧模块的监听还在，若不清理会造成点击一次发两次 POST。
+    activeCleanup?.();
+    activeCleanup = null;
 
     const store = new Map<string, ReactionEntry>();
     const storedMine = readMineStore();
@@ -130,7 +138,7 @@ export function initReactions(): (() => void) | void {
 
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = `rx-pill${mine ? ' is-mine' : ''}${justCreated ? ' is-enter' : ''}${pop ? ' is-pop' : ''}`;
+        button.className = `rx-pill${mine ? ' is-mine' : ''}${count === 0 ? ' is-zero' : ''}${justCreated ? ' is-enter' : ''}${pop ? ' is-pop' : ''}`;
         button.style.setProperty('--rx-tint', meta.tint);
         button.dataset.rxPill = rid;
         button.dataset.emojiId = id;
@@ -141,7 +149,7 @@ export function initReactions(): (() => void) | void {
         emoji.className = 'rx-e';
         emoji.textContent = meta.emoji;
         const number = document.createElement('span');
-        number.className = `rx-n${rollClass}`;
+        number.className = `rx-n${count === 0 ? ' is-zero' : ''}${rollClass}`;
         number.textContent = String(count);
         button.append(emoji, number);
         return button;
@@ -153,7 +161,24 @@ export function initReactions(): (() => void) | void {
         const pills = dock.querySelector('.rx-pills');
         if (!pills) return;
         const entry = ensureEntry(rid);
-        pills.replaceChildren(...visibleReactionIds(entry).map((id) => buildPill(rid, id, entry, changed)));
+        const flat = dock.dataset.rxFlat === 'true';
+        // 平铺变体每次点击都会重建 6 个按钮，键盘触发后把焦点还给同一颗胶囊；
+        // 角标变体保持原行为不变。
+        const active = document.activeElement;
+        const keepFocus =
+            flat && active instanceof HTMLElement && pills.contains(active)
+                ? (active.closest<HTMLElement>('[data-rx-pill]')?.dataset.emojiId ?? null)
+                : null;
+        pills.replaceChildren(...dockReactionIds(entry, flat).map((id) => buildPill(rid, id, entry, changed)));
+        const heartCount = String(Math.max(0, Math.floor(Number(entry.counts.heart) || 0)));
+        document.querySelectorAll<HTMLElement>(`[data-rx-heart-count="${rid}"]`).forEach((node) => {
+            node.textContent = heartCount;
+        });
+        if (keepFocus) {
+            pills
+                .querySelector<HTMLElement>(`.rx-pill[data-rx-pill="${rid}"][data-emoji-id="${keepFocus}"]`)
+                ?.focus({ preventScroll: true });
+        }
     }
 
     function renderAllDocks(): void {
@@ -427,7 +452,7 @@ export function initReactions(): (() => void) | void {
 
     bindNewDocks();
 
-    return () => {
+    const cleanup = () => {
         document.removeEventListener('click', onClick);
         document.removeEventListener('keydown', onKeydown);
         window.removeEventListener('scroll', onScrollOrResize);
@@ -436,5 +461,8 @@ export function initReactions(): (() => void) | void {
         open = null;
         popover.remove();
         document.querySelectorAll('.rx-particle').forEach((node) => node.remove());
+        if (activeCleanup === cleanup) activeCleanup = null;
     };
+    activeCleanup = cleanup;
+    return cleanup;
 }

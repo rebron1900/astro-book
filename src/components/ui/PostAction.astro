@@ -1,104 +1,88 @@
 ---
-import { Heart } from '@lucide/astro';
+import ReactionDock from '../islands/ReactionDock.astro';
+import { postRid } from '../../lib/reactions';
+import '../../styles/blocks/article-reaction.scss';
+
+const { post } = Astro.props as { post?: { slug?: string } };
+// 与时间线文章卡片 `postRid(entry.data.slug)` 完全同源，计数与「我点过」互通
+const reactionRid = typeof post?.slug === 'string' && post.slug ? postRid(post.slug) : '';
 ---
 
 <div class="post_action flex flex-wrap justify-center">
-    <div class="post_like">
-        <Heart class="book-icon" />
+    {reactionRid && (
+        <div class="post_reactions">
+            <ReactionDock rid={reactionRid} variant="inline" />
+        </div>
+    )}
 
-        <div class="post_like_desc">「 觉得本文不错？点个赞把！... 」</div>
-    </div>
+    <div class="post_like_desc">「 读到这里，留个表情再走吧 」</div>
 </div>
 
+<style>
+    .post_action {
+        flex-direction: column;
+        align-items: center;
+        padding-block: 1.5rem 0.5rem;
+        gap: 0.35rem;
+    }
+
+    /* 文章底部的一行平铺 Reaction：静态居中，不继承时间线的骑缝定位 */
+    .post_reactions {
+        display: flex;
+        justify-content: center;
+        inline-size: 100%;
+    }
+</style>
+
 <script>
-    import cocoMessage from '../../lib/coco-message';
-    import { artalkPageKey, fetchArtalkPageStats, fetchArtalkPageVote, hasLiked, markLiked, voteArtalkPageUp } from '../../lib/artalk-stats';
+    import { onPageLoad } from '../../lib/client/mount';
+    import { initReactions } from '../../lib/client/reactions';
+    import {
+        fetchPageStats,
+        hasCountedPvLocally,
+        markPvCountedLocally,
+        normalizePageKey,
+        recordPagePv,
+        type PageStats
+    } from '../../lib/site-stats';
 
-    const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    // 文章内页也要挂 Reaction（时间线 List.astro 挂的是同一个初始化器，模块内做单例）
+    onPageLoad(initReactions);
 
-    document.addEventListener('astro:page-load', async () => {
-        cocoMessage.insertCSS();
+    onPageLoad(() => {
+        const actionNode = document.querySelector<HTMLElement>('.post_action');
+        if (!actionNode) return;
 
-        const likeNode = document.querySelector<HTMLElement>('.post_like');
-        if (!likeNode) return;
+        const viewText = document.querySelector<HTMLElement>('.post_views');
+        const pageKey = normalizePageKey();
 
-        const likeText = document.querySelector<HTMLElement>('.post_likes');
-        const pageKey = artalkPageKey();
-        let pageId = 0;
-        let voting = false;
-        let votedInThisView = false;
+        let disposed = false;
 
-        const setActive = () => likeNode.classList.add('active');
-
-        if (hasLiked(pageKey)) setActive();
-
-        const loadStats = async () => {
-            let stats = await fetchArtalkPageStats(pageKey).catch(() => null);
-            // 新文章第一次访问时，Artalk 的 PV 初始化可能还没来得及创建 page 记录，稍后重试一次
-            if (!stats || stats.id === 0) {
-                await sleep(800);
-                stats = await fetchArtalkPageStats(pageKey).catch(() => null);
-            }
-            if (!stats || !likeNode.isConnected) return;
-
-            pageId = stats.id;
-            // 避免慢请求在用户已经点赞之后把数字覆盖回旧值
-            if (likeText && !votedInThisView) likeText.innerText = String(stats.voteUp);
-
-            // Artalk 2.10 能直接问服务端「这个 IP 点过赞没有」，比 localStorage 更准
-            if (!votedInThisView && stats.id > 0) {
-                const vote = await fetchArtalkPageVote(stats.id).catch(() => null);
-                if (vote && likeNode.isConnected && !votedInThisView) {
-                    likeNode.classList.toggle('active', vote.isUp);
-                    if (likeText) likeText.innerText = String(vote.up);
-                }
-            }
+        const applyStats = (stats: PageStats) => {
+            if (disposed || !actionNode.isConnected) return;
+            if (viewText) viewText.textContent = String(stats.pv);
         };
 
-        const handleLike = async () => {
-            if (voting) return;
-            voting = true;
-
+        const loadStats = async (): Promise<void> => {
             try {
-                if (!likeNode.isConnected) return;
-                if (pageId <= 0) {
-                    const stats = await fetchArtalkPageStats(pageKey).catch(() => null);
-                    if (stats) {
-                        pageId = stats.id;
-                        if (likeText) likeText.innerText = String(stats.voteUp);
-                    }
-                }
-                if (pageId <= 0) {
-                    cocoMessage.error('点赞失败，请稍后再试');
+                if (hasCountedPvLocally(pageKey)) {
+                    applyStats(await fetchPageStats(pageKey));
                     return;
                 }
-
-                // Artalk 2.10：再点一次即取消点赞，用返回的 is_up 判断最终状态
-                const vote = await voteArtalkPageUp(pageId);
-                votedInThisView = true;
-
-                likeNode.classList.toggle('active', vote.isUp);
-                if (likeText) likeText.innerText = String(vote.up);
-
-                if (vote.isUp) {
-                    markLiked(pageKey);
-                    cocoMessage.success('点赞成功，谢谢你的 ❤️');
-                } else {
-                    cocoMessage.info('已取消点赞');
-                }
-            } catch (error) {
-                console.error('Artalk vote failed:', error);
-                cocoMessage.error('点赞失败，请稍后再试');
-            } finally {
-                voting = false;
+                const stats = await recordPagePv(pageKey);
+                // 请求成功后立刻写标记：同一浏览器同一页面只贡献一次 PV；
+                // 失败时没有标记，下次访问还会重试。
+                markPvCountedLocally(pageKey);
+                applyStats(stats);
+            } catch {
+                // 网络错误：数字先留空，不阻断阅读与表情互动
             }
         };
 
-        if (likeNode.dataset.bound !== 'true') {
-            likeNode.dataset.bound = 'true';
-            likeNode.addEventListener('click', handleLike);
-        }
+        void loadStats();
 
-        await loadStats();
+        return () => {
+            disposed = true;
+        };
     });
 </script>

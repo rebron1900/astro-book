@@ -1,9 +1,11 @@
 ---
 import PostAction from '../ui/PostAction.astro';
 import { Calendar, Heart, View } from '@lucide/astro';
+import { postRid } from '../../lib/reactions';
 
 import { normalizeData } from '../../lib/utils/help';
 const { post } = Astro.props;
+const heartRid = typeof post?.slug === 'string' && post.slug ? postRid(post.slug) : '';
 ---
 
 <PostAction post={post} />
@@ -19,7 +21,7 @@ const { post } = Astro.props;
     <div>
         <Heart class="book-icon" />
         <a class="flex align-center" href="#" title="Likes" rel="noopener">
-            <span class="post_likes"></span>
+            <span class="post_likes" data-rx-heart-count={heartRid || undefined}></span>
         </a>
     </div>
 
