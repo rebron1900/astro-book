@@ -40,7 +40,7 @@
     h4,
     h5,
     h6 {
-        font-weight: var(--fw-bold);
+        font-weight: var(--fw-medium);
     }
     /* 标题字号：clamp 响应式，桌面严格保持 2 / 1.6 / 1.35 / 1.15 / 1 / 0.9375 的递减阶梯，
        移动端 h1–h4 整体降一档，h5/h6 已接近正文，不再降（避免又比正文还小）。
@@ -78,7 +78,7 @@
     b,
     optgroup,
     strong {
-        font-weight: var(--fw-bold);
+        font-weight: var(--fw-semibold);
     }
 
     a {
@@ -222,7 +222,7 @@
 
     dl {
         dt {
-            font-weight: var(--fw-bold);
+            font-weight: var(--fw-semibold);
             margin-top: $padding-16;
         }
 

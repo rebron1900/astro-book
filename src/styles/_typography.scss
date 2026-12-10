@@ -11,7 +11,7 @@
 :root {
     /* ---------- 字体栈 ---------- */
     /* 正文：简体中文衬线优先；去掉中间截断回退链的 serif 与低分屏发虚的 STSong */
-    --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', Georgia, 'Noto Serif TC', serif;
+    --font-serif: 'Noto Serif CJK SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', Georgia, 'Noto Serif TC', serif;
     /* UI / 元信息：系统无衬线，中文优先苹方 / 冬青黑 / 微软雅黑 */
     --font-sans:
         -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', Roboto,

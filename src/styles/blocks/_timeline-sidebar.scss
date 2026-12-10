@@ -114,7 +114,7 @@
 }
 
 .tside-toc-relitu .relitu-count {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
 }
 
 .tside-caption {
@@ -360,7 +360,7 @@
 
 .tside-colophon-num span {
     color: var(--gray-600);
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
 }
 
 .tside-colophon-sub {
@@ -1496,7 +1496,7 @@
 
 .tside-hero-val small {
     color: var(--tside-accent);
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
 }
 

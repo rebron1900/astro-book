@@ -79,7 +79,7 @@
 
     &:hover,
     &:focus-within {
-        border-color: var(--text-muted);
+        border-color: var(--gray-500);
         box-shadow:
             inset 0 1px 0 rgb(255 255 255 / 0.04),
             0 0.25rem 1rem rgb(0 0 0 / 0.06);
@@ -253,7 +253,7 @@
 
 :root {
     --sb-track-color: var(--body-background);
-    --sb-thumb-color: var(--text-muted);
+    --sb-thumb-color: var(--gray-500);
     --sb-size: 7px;
 }
 
@@ -310,7 +310,7 @@
             }
 
             &.active {
-                background-color: var(--text-muted);
+                background-color: var(--gray-500);
             }
         }
         .atk-cancel {
@@ -511,7 +511,7 @@ pre:focus-within > .copy-button {
 
     &:hover {
         color: var(--body-font-color);
-        border-color: var(--text-muted);
+        border-color: var(--gray-500);
     }
 
     &:active {
@@ -629,7 +629,6 @@ pre:focus-within > .copy-button {
         }
     }
     .post_like_desc {
-        font-style: oblique;
         padding: 8px 0px;
         color: var(--text-muted);
         font-size: 14px;
@@ -756,7 +755,7 @@ pre:focus-within > .copy-button {
         line-height: 1.6;
     }
     button.filter-btn.active {
-        background-color: var(--text-muted);
+        background-color: var(--gray-500);
     }
 
     .mapbox-gl-draw_polygon {
@@ -1032,7 +1031,7 @@ h3.card-title {
     &:hover {
         iframe,
         video {
-            border-color: var(--text-muted);
+            border-color: var(--gray-500);
         }
     }
 
