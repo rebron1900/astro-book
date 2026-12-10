@@ -12,13 +12,13 @@ import {
     REACTION_EMOJIS,
     REACTION_STORE_KEY,
     chunkRids,
+    dockReactionIds,
     emptyReactionEntry,
     mergeServerCounts,
     parseMineStore,
     serializeMineStore,
     setReactionCount,
     toggleReaction,
-    visibleReactionIds,
     type ReactionEmoji,
     type ReactionEntry
 } from '../reactions';
@@ -138,7 +138,7 @@ export function initReactions(): (() => void) | void {
 
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = `rx-pill${mine ? ' is-mine' : ''}${justCreated ? ' is-enter' : ''}${pop ? ' is-pop' : ''}`;
+        button.className = `rx-pill${mine ? ' is-mine' : ''}${count === 0 ? ' is-zero' : ''}${justCreated ? ' is-enter' : ''}${pop ? ' is-pop' : ''}`;
         button.style.setProperty('--rx-tint', meta.tint);
         button.dataset.rxPill = rid;
         button.dataset.emojiId = id;
@@ -149,7 +149,7 @@ export function initReactions(): (() => void) | void {
         emoji.className = 'rx-e';
         emoji.textContent = meta.emoji;
         const number = document.createElement('span');
-        number.className = `rx-n${rollClass}`;
+        number.className = `rx-n${count === 0 ? ' is-zero' : ''}${rollClass}`;
         number.textContent = String(count);
         button.append(emoji, number);
         return button;
@@ -161,7 +161,20 @@ export function initReactions(): (() => void) | void {
         const pills = dock.querySelector('.rx-pills');
         if (!pills) return;
         const entry = ensureEntry(rid);
-        pills.replaceChildren(...visibleReactionIds(entry).map((id) => buildPill(rid, id, entry, changed)));
+        const flat = dock.dataset.rxFlat === 'true';
+        // 平铺变体每次点击都会重建 6 个按钮，键盘触发后把焦点还给同一颗胶囊；
+        // 角标变体保持原行为不变。
+        const active = document.activeElement;
+        const keepFocus =
+            flat && active instanceof HTMLElement && pills.contains(active)
+                ? (active.closest<HTMLElement>('[data-rx-pill]')?.dataset.emojiId ?? null)
+                : null;
+        pills.replaceChildren(...dockReactionIds(entry, flat).map((id) => buildPill(rid, id, entry, changed)));
+        if (keepFocus) {
+            pills
+                .querySelector<HTMLElement>(`.rx-pill[data-rx-pill="${rid}"][data-emoji-id="${keepFocus}"]`)
+                ?.focus({ preventScroll: true });
+        }
     }
 
     function renderAllDocks(): void {

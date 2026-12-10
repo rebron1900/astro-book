@@ -247,6 +247,15 @@ export function visibleReactionIds(entry: ReactionEntry): string[] {
     return ordered.filter((id) => sanitizeCount(entry.counts[id]) > 0);
 }
 
+/**
+ * 一个 dock 要渲染的表情：
+ * - 平铺变体（文章内页）：固定展示全部 6 个，0 计数只显示图标；
+ * - 角标变体（时间线卡片）：保持原样，只显示有计数的表情。
+ */
+export function dockReactionIds(entry: ReactionEntry, flat = false): string[] {
+    return flat ? [...REACTION_EMOJI_IDS] : visibleReactionIds(entry);
+}
+
 /** 批量查询切块（默认 40 个 rid 一组）。 */
 export function chunkRids(rids: readonly string[], size = REACTION_BATCH_SIZE): string[][] {
     const limit = Math.max(1, Math.floor(size));

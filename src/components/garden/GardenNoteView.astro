@@ -143,7 +143,7 @@ const headPost = {
         </p>
 
         {/* 点赞 / 浏览量：按博客文章页脚部的格式，大号爱心 + 日期/赞/浏览一行 */}
-        <div class="garden-note-stats" data-garden-stats data-page-title={title}>
+        <div class="garden-note-stats" data-garden-stats>
             <div class="post_action flex flex-wrap justify-center">
                 <button type="button" class="post_like" data-garden-like aria-label="点赞" aria-pressed="false">
                     <Heart class="book-icon" aria-hidden="true" />
@@ -172,7 +172,7 @@ const headPost = {
         </div>
     </article>
 
-    {showComments && <Comments postID={`garden:${entry.id}`} countPv={false} showFediverse={false} slot="comments" />}
+    {showComments && <Comments postID={`garden:${entry.id}`} showFediverse={false} slot="comments" />}
 
     <Fragment slot="toc">
         <GardenAside

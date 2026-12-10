@@ -39,33 +39,35 @@ const reactionRid = typeof post?.slug === 'string' && post.slug ? postRid(post.s
     import cocoMessage from '../../lib/coco-message';
     import { onPageLoad } from '../../lib/client/mount';
     import { initReactions } from '../../lib/client/reactions';
-    import { ensureArtalkCaptcha } from '../../lib/client/artalk-captcha';
     import {
-        artalkPageKey,
-        clearLiked,
-        fetchArtalkPageStats,
-        fetchArtalkPageVote,
-        hasLiked,
-        isArtalkCaptchaRequired,
-        markLiked,
-        voteArtalkPageUp,
-        type ArtalkPageVote
-    } from '../../lib/artalk-stats';
-
-    const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+        clearLikedLocally,
+        fetchPageStats,
+        hasCountedPvLocally,
+        hasLikedLocally,
+        markLikedLocally,
+        markPvCountedLocally,
+        normalizePageKey,
+        recordPagePv,
+        togglePageLike,
+        type PageStats,
+        type PageStatsMutation
+    } from '../../lib/site-stats';
 
     // 文章内页也要挂 Reaction（时间线 List.astro 挂的是同一个初始化器，模块内做单例）
     onPageLoad(initReactions);
 
-    document.addEventListener('astro:page-load', async () => {
+    onPageLoad(() => {
         cocoMessage.insertCSS();
 
         const likeNode = document.querySelector<HTMLElement>('.post_like');
         if (!likeNode) return;
 
         const likeText = document.querySelector<HTMLElement>('.post_likes');
-        const pageKey = artalkPageKey();
-        let pageId = 0;
+        const viewText = document.querySelector<HTMLElement>('.post_views');
+        const pageKey = normalizePageKey();
+
+        let disposed = false;
+        let liked = hasLikedLocally(pageKey);
         let voting = false;
         let votedInThisView = false;
 
@@ -74,89 +76,68 @@ const reactionRid = typeof post?.slug === 'string' && post.slug ? postRid(post.s
             likeNode.setAttribute('aria-pressed', String(active));
         };
 
-        // 服务端是最终状态：is_up 决定爱心是否点亮，同时校正 localStorage 里的本地标记
-        const applyVote = (vote: ArtalkPageVote) => {
-            setActive(vote.isUp);
-            if (likeText) likeText.innerText = String(vote.up);
-            if (vote.isUp) markLiked(pageKey);
-            else clearLiked(pageKey);
+        const setViews = (pv: number) => {
+            if (viewText) viewText.textContent = String(pv);
         };
 
-        if (hasLiked(pageKey)) setActive(true);
-
-        const loadStats = async () => {
-            let stats = await fetchArtalkPageStats(pageKey).catch(() => null);
-            // 新文章第一次访问时，Artalk 的 PV 初始化可能还没来得及创建 page 记录，稍后重试一次
-            if (!stats || stats.id === 0) {
-                await sleep(800);
-                stats = await fetchArtalkPageStats(pageKey).catch(() => null);
-            }
-            if (!stats || !likeNode.isConnected) return;
-
-            // 页面还没在 Artalk 登记（id=0）也先把已知的点赞数显示出来，不空着
-            if (likeText && !votedInThisView) likeText.innerText = String(stats.voteUp);
-            if (!stats.id) return;
-
-            pageId = stats.id;
-
-            // Artalk 2.10 能直接问服务端「这个 IP 点过赞没有」，比 localStorage 更准
-            if (!votedInThisView) {
-                const vote = await fetchArtalkPageVote(stats.id).catch(() => null);
-                if (vote && likeNode.isConnected && !votedInThisView) applyVote(vote);
-            }
+        const setLikes = (likes: number) => {
+            if (likeText) likeText.textContent = String(likes);
         };
 
-        const voteWithCaptcha = async (): Promise<ArtalkPageVote> => {
+        // 首屏先用本地标记点亮（老访客的旧 Artalk key 也会被认），点击结果再以服务端为准
+        setActive(liked);
+
+        const applyStats = (stats: PageStats, allowLikes = true) => {
+            if (disposed || !likeNode.isConnected) return;
+            setViews(stats.pv);
+            // 用户刚点过赞时别用慢请求把数字盖回旧值
+            if (allowLikes && !votedInThisView) setLikes(stats.likes);
+        };
+
+        const loadStats = async (): Promise<void> => {
             try {
-                return await voteArtalkPageUp(pageId);
-            } catch (error) {
-                if (!isArtalkCaptchaRequired(error)) throw error;
-                // 服务端对匿名投票要求验证码（实测 artalk.1900.live：captcha always + Geetest）。
-                // 在对话框里完成验证后按 IP 放行一次写操作，紧接着重试。
-                cocoMessage.info('点赞前需要先完成人机验证');
-                const passed = await ensureArtalkCaptcha(error);
-                if (!passed) throw new Error('CAPTCHA_CANCELLED');
-                return voteArtalkPageUp(pageId);
+                if (hasCountedPvLocally(pageKey)) {
+                    applyStats(await fetchPageStats(pageKey));
+                    return;
+                }
+                const stats = await recordPagePv(pageKey);
+                // 请求成功后立刻写标记：同一浏览器同一页面只贡献一次 PV；
+                // 失败时没有标记，下次访问还会重试。
+                markPvCountedLocally(pageKey);
+                applyStats(stats);
+            } catch {
+                // 网络错误：数字先留空，点赞时 POST 仍会带回最新 pv / likes
             }
         };
 
         const handleLike = async () => {
-            if (voting) return;
+            if (disposed || voting) return;
             voting = true;
+            likeNode.setAttribute('aria-busy', 'true');
 
             try {
-                if (!likeNode.isConnected) return;
-                if (pageId <= 0) {
-                    const stats = await fetchArtalkPageStats(pageKey).catch(() => null);
-                    if (stats) {
-                        pageId = stats.id;
-                        if (likeText && !votedInThisView) likeText.innerText = String(stats.voteUp);
-                    }
-                }
-                if (pageId <= 0) {
-                    cocoMessage.error('点赞失败，请稍后再试');
-                    return;
-                }
+                const stats: PageStatsMutation = await togglePageLike(pageKey, liked);
+                if (disposed || !likeNode.isConnected) return;
 
-                // Artalk 2.10：再点一次即取消点赞，用返回的 is_up 判断最终状态
-                const vote = await voteWithCaptcha();
                 votedInThisView = true;
-                applyVote(vote);
+                liked = Boolean(stats.liked);
+                setActive(liked);
+                setLikes(stats.likes);
+                setViews(stats.pv);
 
-                if (vote.isUp) {
+                if (liked) {
+                    markLikedLocally(pageKey);
                     cocoMessage.success('点赞成功，谢谢你的 ❤️');
                 } else {
+                    clearLikedLocally(pageKey);
                     cocoMessage.info('已取消点赞');
                 }
             } catch (error) {
-                if (error instanceof Error && error.message === 'CAPTCHA_CANCELLED') {
-                    cocoMessage.info('已取消，点赞需要先完成人机验证');
-                    return;
-                }
-                console.error('Artalk vote failed:', error);
+                console.error('Site stats like failed:', error);
                 cocoMessage.error('点赞失败，请稍后再试');
             } finally {
                 voting = false;
+                likeNode.removeAttribute('aria-busy');
             }
         };
 
@@ -166,12 +147,15 @@ const reactionRid = typeof post?.slug === 'string' && post.slug ? postRid(post.s
             void handleLike();
         };
 
-        if (likeNode.dataset.bound !== 'true') {
-            likeNode.dataset.bound = 'true';
-            likeNode.addEventListener('click', handleLike);
-            likeNode.addEventListener('keydown', onKeydown);
-        }
+        likeNode.addEventListener('click', handleLike);
+        likeNode.addEventListener('keydown', onKeydown);
 
-        await loadStats();
+        void loadStats();
+
+        return () => {
+            disposed = true;
+            likeNode.removeEventListener('click', handleLike);
+            likeNode.removeEventListener('keydown', onKeydown);
+        };
     });
 </script>

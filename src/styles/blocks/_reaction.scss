@@ -218,8 +218,9 @@
 }
 
 /* ==========================================================================
-   1.1 静态一行变体（文章内页点赞按钮下方）
-   不依赖 .rx-card 的悬停展开：始终居中、避免被裁切，☺+ 常显。
+   1.1 静态平铺变体（文章内页点赞按钮下方）
+   直接展示 6 个类目，不依赖 .rx-card 的悬停展开，也没有 ☺+ 触发按钮；
+   0 计数只显示图标（紧凑），点击后出现 1+ 的数字。
    ========================================================================== */
 .rx-dock--inline {
     position: static;
@@ -241,33 +242,19 @@
     padding: 0 9px 0 8px;
     font-size: 0.8125rem;
 }
+.rx-dock--inline .rx-pill.is-zero {
+    padding: 0 6px;
+    color: var(--text-muted);
+}
 .rx-dock--inline .rx-pill .rx-e {
     font-size: 0.9rem;
 }
-.rx-dock--inline .rx-trigger {
-    inline-size: 26px;
-    block-size: 26px;
-    margin-inline-start: 0;
-    border-width: 1px;
-    opacity: 1;
-    transform: scale(1);
-    pointer-events: auto;
-    box-shadow: var(--rx-shadow);
-}
-.rx-dock--inline .rx-trigger svg {
-    width: 16px;
-    height: 16px;
-}
-.rx-dock--inline .rx-pills:not(:empty) + .rx-trigger {
-    margin-inline-start: 2px;
+.rx-dock--inline .rx-pill .rx-n.is-zero {
+    display: none;
 }
 @media (max-width: 600px) {
-    .rx-dock--inline .rx-pill,
-    .rx-dock--inline .rx-trigger {
+    .rx-dock--inline .rx-pill {
         block-size: 24px;
-    }
-    .rx-dock--inline .rx-trigger {
-        inline-size: 24px;
     }
 }
 

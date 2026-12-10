@@ -1,7 +1,7 @@
 ---
 // Artalk 评论样式跟着评论区块走：首页/时间线/运动页不渲染评论，不必再为它付 39KB CSS
 import 'artalk/dist/Artalk.css';
-const { postID, countPv = true, showFediverse = true } = Astro.props as { postID?: string; countPv?: boolean; showFediverse?: boolean };
+const { postID, showFediverse = true } = Astro.props as { postID?: string; showFediverse?: boolean };
 ---
 
 {
@@ -26,14 +26,15 @@ const { postID, countPv = true, showFediverse = true } = Astro.props as { postID
     <div>
         <h3 id="join-comments" class="card-title">加入评论</h3>
     </div>
-    <div class="at-comments" data-count-pv={countPv ? 'true' : 'false'} data-show-fediverse={showFediverse ? 'true' : 'false'}></div>
+    <div class="at-comments" data-show-fediverse={showFediverse ? 'true' : 'false'}></div>
 </div>
 
 <script>
     import Artalk from 'artalk';
     import cocoMessage from '../../lib/coco-message';
     import loadInteractions from '../../lib/activitypub';
-    import { ARTALK_SERVER, ARTALK_SITE, artalkPageKey, hasCountedPv, markPvCounted } from '../../lib/artalk-stats';
+    import { ARTALK_SERVER, ARTALK_SITE } from '../../lib/artalk';
+    import { normalizePageKey } from '../../lib/site-stats';
 
     const commentinfo = { type: 'artalk', name: ARTALK_SITE, server: ARTALK_SERVER, el: '.at-comments' };
 
@@ -59,25 +60,20 @@ const { postID, countPv = true, showFediverse = true } = Astro.props as { postID
         const commentsEl = document.querySelector<HTMLElement>(commentinfo.el);
         if (!commentsEl) return;
 
-        const pageKey = artalkPageKey();
-        // 与旧版自建计数保持一致：同一浏览器对同一页面只贡献一次 PV。
-        // 想改成“每天首次访问计一次”，把 hasCountedPv 换成带时间戳 TTL 的判断即可。
-        // 花园笔记由 garden-stats.ts 统一登记 PV，这里通过 data-count-pv="false" 让位，
-        // 避免评论区先跑时抢先写标记、把花园那侧的登记挡掉。
-        const pvAdd = commentsEl.dataset.countPv !== 'false' && !hasCountedPv(pageKey);
+        const pageKey = normalizePageKey();
 
         currentArtalk?.destroy?.();
+        // Artalk 只负责评论：PV / 点赞已统一由 `less` 的 /api/stats 统计，
+        // 这里关闭 Artalk 自带的 PV 计数，也不再绑定 .post_views。
         const artalk = Artalk.init({
             el: commentinfo.el, // 绑定元素的 Selector
             server: commentinfo.server, // 后端地址
             site: commentinfo.name, // 你的站点名
             pageKey,
-            pvEl: '.post_views', // 页脚浏览量展示位置
-            pvAdd // 已有本地记录时只拉取、不再 +1
+            pvAdd: false
         });
 
         currentArtalk = artalk as unknown as { destroy?: () => void };
-        if (pvAdd) markPvCounted(pageKey);
 
         // 花园笔记不显示「来自联邦宇宙的回应」这一块，也不发互动请求
         if (commentsEl.dataset.showFediverse !== 'false') loadInteractions();
