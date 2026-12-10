@@ -163,6 +163,48 @@ export function parseSourceArgs(argv, known = null) {
 }
 
 /**
+ * 解析开关参数。已知开关：`--dry-run`、`--full[=1|true|yes|0|false|no]`。
+ *
+ * 以前任何 `--` 开头的参数都被静默忽略，`--full=xxx` 实际等于增量同步但日志看不出来。
+ * 现在未知开关或非法 `--full` 值直接报错（EX_USAGE），不跑任何同步。
+ *
+ * @param {string[]} argv 命令行参数（process.argv.slice(2)）
+ * @returns {{dryRun: boolean, full: boolean, unknown: string[], errors: string[]}}
+ */
+export function parseFlags(argv) {
+    const out = { dryRun: false, full: false, unknown: [], errors: [] };
+    for (const arg of argv) {
+        if (typeof arg !== 'string' || !arg.startsWith('--')) continue;
+        const [name, ...rest] = arg.slice(2).split('=');
+        const value = rest.join('=');
+        if (name === 'dry-run' && value === '') {
+            out.dryRun = true;
+            continue;
+        }
+        if (name === 'full') {
+            if (value === '') {
+                out.full = true;
+                continue;
+            }
+            const v = value.toLowerCase();
+            if (['1', 'true', 'yes'].includes(v)) {
+                out.full = true;
+                continue;
+            }
+            if (['0', 'false', 'no'].includes(v)) {
+                out.full = false;
+                continue;
+            }
+            out.errors.push(`--full 的值无效: ${value}（可用 1/true/yes 或 0/false/no）`);
+            continue;
+        }
+        out.unknown.push(arg);
+    }
+    if (out.unknown.length) out.errors.push(`未知开关: ${out.unknown.join(', ')}`);
+    return out;
+}
+
+/**
  * 源失败的分类：可选源失败只告警（返回 'warn'），其余源硬失败（返回 'fail'）。
  * 供 main() 使用，也方便单测直接验。
  */
@@ -236,11 +278,17 @@ function sourceFiles(src, data) {
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 const args = process.argv.slice(2);
-const dryRun = args.includes('--dry-run');
-const fullSync = args.includes('--full') || process.env.SYNC_FULL === '1';
+const flags = parseFlags(args);
+const dryRun = flags.dryRun;
+const fullSync = flags.full || process.env.SYNC_FULL === '1';
 const parsed = parseSourceArgs(args);
 
 async function main() {
+    // 参数错误在开头就退出：不能跑一轮「看起来全量、实际增量」的同步。
+    if (flags.errors.length) {
+        for (const error of flags.errors) console.error(`[args] ${error}`);
+        return { failed: 0, exitCode: 64 };
+    }
     const env = loadEnv();
     env.SYNC_FULL = fullSync ? '1' : '0';
     const site = await loadSiteConfig();
@@ -259,7 +307,9 @@ async function main() {
     for (const w of run.warnings) console.warn(`[warn] 可选源 ${w}`);
 
     if (!dryRun) {
-        rebuildActivityRecords();
+        // 只有全量同步或本次目标包含 intervals 时才重算 activity-records：
+        // 同步 ghost/emby/memos 跟运动统计无关，没必要每次都白跑一遍。
+        if (fullSync || sources.includes('intervals')) rebuildActivityRecords();
     }
 
     console.log(dryRun ? 'dry-run 完成（未写盘）' : `同步完成，${run.changed} 个文件有变化`);
@@ -277,6 +327,10 @@ function rebuildActivityRecords() {
 }
 
 if (isMain) main().then(({ failed, exitCode }) => {
+    if (exitCode === 64) {
+        console.error('参数错误，未执行同步');
+        process.exit(64);
+    }
     if (exitCode) {
         console.error(`同步被并发锁拦截，退出码 ${exitCode}`);
         process.exit(exitCode);

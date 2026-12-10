@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseSourceArgs } from '../../scripts/sync-data.mjs';
+import { parseFlags, parseSourceArgs } from '../../scripts/sync-data.mjs';
 
 /**
  * parseSourceArgs 是纯函数：逗号/空白分隔、去重保序、忽略空串、
@@ -53,5 +53,52 @@ describe('parseSourceArgs 参数解析', () => {
 
     it('garden 是已知源，由调用方决定是否当作强制构建标志', () => {
         expect(parseSourceArgs(['garden,ghost'], KNOWN)).toEqual(['garden', 'ghost']);
+    });
+});
+
+/**
+ * parseFlags：`--dry-run` 与 `--full[=1|true|yes|0|false|no]`。
+ * 以前所有 `--` 开关都被静默忽略，`--full=xxx` 实际跑增量但日志看不出来；
+ * 现在非法值与未知开关直接报错（main 以 64 退出，不跑同步）。
+ */
+describe('parseFlags 开关解析', () => {
+    it('--dry-run 只认裸开关', () => {
+        expect(parseFlags(['--dry-run'])).toEqual({ dryRun: true, full: false, unknown: [], errors: [] });
+        expect(parseFlags(['ghost'])).toEqual({ dryRun: false, full: false, unknown: [], errors: [] });
+    });
+
+    it('--full 支持裸开关与显式真值', () => {
+        for (const arg of ['--full', '--full=1', '--full=true', '--full=TRUE', '--full=yes']) {
+            const flags = parseFlags([arg]);
+            expect(flags.full, arg).toBe(true);
+            expect(flags.errors, arg).toEqual([]);
+        }
+    });
+
+    it('--full 的显式假值不开启全量', () => {
+        for (const arg of ['--full=0', '--full=false', '--full=no']) {
+            const flags = parseFlags([arg]);
+            expect(flags.full, arg).toBe(false);
+            expect(flags.errors, arg).toEqual([]);
+        }
+    });
+
+    it('--full=xxx 这类非法值直接报错', () => {
+        const flags = parseFlags(['--full=maybe']);
+        expect(flags.full).toBe(false);
+        expect(flags.errors[0]).toContain('--full 的值无效');
+    });
+
+    it('未知开关报错', () => {
+        const flags = parseFlags(['--dry-run', '--resume']);
+        expect(flags.dryRun).toBe(true);
+        expect(flags.unknown).toEqual(['--resume']);
+        expect(flags.errors[0]).toContain('未知开关');
+    });
+
+    it('位置参数与开关混用', () => {
+        const argv = ['ghost,emby', '--dry-run', '--full=1'];
+        expect(parseFlags(argv)).toEqual({ dryRun: true, full: true, unknown: [], errors: [] });
+        expect(parseSourceArgs(argv)).toEqual(['ghost', 'emby']);
     });
 });

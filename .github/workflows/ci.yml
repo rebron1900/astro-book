@@ -12,7 +12,12 @@ on:
                 type: string
                 default: ''
     schedule:
-        - cron: '17 */3 * * *' # 每 3 小时：常规同步外部数据（intervals 每次都全量拉活动，轨迹走增量缓存）
+        # 常规同步已改由 Callit 的 astro-sync-hub 轻探针 + Webhook 触发（命中变化才 workflow_dispatch），
+        # 这里不再保留 */3 的盲轮询。下面 05:17 是过渡期兜底：memos/reading/neodb/intervals/flux/map/health
+        # 在 Callit 侧还没配探针密钥（/health 的 probe.credentials 为 missing），每天只补一次，避免最长 7 天不同步。
+        # 同时捎带 ghost：Webhook 静默失效、或 dispatch 204 后构建失败时，最多 1 天内自愈（无变化 changed=0 会跳过构建）。
+        # 等老板把 Callit config.local.json 的探针密钥补齐、/health 显示 configured 后，删除这一行。
+        - cron: '17 5 * * *'
         - cron: '47 4 * * 0' # 每周日 04:47：全量校正（SYNC_FULL=1，含轨迹重新拉取、历史数据修正）
     push:
         branches:
@@ -81,6 +86,10 @@ jobs:
                       echo "SYNC_FULL=1" >> "$GITHUB_ENV"
                   elif [ "${{ github.event.schedule }}" = "47 4 * * 0" ]; then
                       echo "SYNC_FULL=1" >> "$GITHUB_ENV"
+                  elif [ "${{ github.event.schedule }}" = "17 5 * * *" ]; then
+                      # 过渡期每日兜底：只跑「Callit 还没法探针」的源，不拉其它源。
+                      echo "SYNC_FULL=0" >> "$GITHUB_ENV"
+                      echo "SYNC_SOURCES=memos,reading,neodb,intervals,flux,map,health,ghost" >> "$GITHUB_ENV"
                   else
                       echo "SYNC_FULL=0" >> "$GITHUB_ENV"
                   fi
