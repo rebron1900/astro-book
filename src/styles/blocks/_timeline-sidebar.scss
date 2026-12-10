@@ -18,7 +18,7 @@
     --tside-fs-title: 0.875rem;
     --tside-fs-kpi: 0.8125rem;
     --tside-fs-body: 0.75rem;
-    --tside-fs-meta: 0.65rem;
+    --tside-fs-meta: var(--fs-xs);
 }
 
 .tside + .book-toc-top {
@@ -77,7 +77,7 @@
 }
 
 .tside-meta {
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -89,7 +89,7 @@
 
 .tside-foot-link {
     display: inline-block;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     text-decoration: none;
     transition: color 120ms ease;
@@ -114,19 +114,19 @@
 }
 
 .tside-toc-relitu .relitu-count {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
 }
 
 .tside-caption {
     margin: 0.45rem 0 0;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     line-height: 1.45;
 }
 
 .tside-footnote {
     margin: 0.55rem 0 0;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     line-height: 1.5;
 }
@@ -185,8 +185,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    color: var(--gray-500);
-    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     white-space: nowrap;
 }
 
@@ -227,6 +227,27 @@
     border-radius: 1.5px;
 }
 
+/* 近 12 个月柱：悬停/聚焦时聚焦当前月，其余月柔和退后（tippy 挂 body，视觉零抖动） */
+.tside-vbars--dual .tside-vbar-col {
+    cursor: pointer;
+    border-radius: 3px;
+    transition: opacity 140ms ease;
+}
+
+.tside-vbars--dual:has(.tside-vbar-col:hover) .tside-vbar-col:not(:hover) {
+    opacity: 0.45;
+}
+
+.tside-vbars--dual .tside-vbar-col:hover,
+.tside-vbars--dual .tside-vbar-col:focus-visible {
+    opacity: 1;
+}
+
+.tside-vbars--dual .tside-vbar-col:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--tside-accent, var(--color-link)) 55%, transparent);
+    outline-offset: 2px;
+}
+
 .tside-vbar-fill--km {
     border-radius: 1.5px 1.5px 0 0;
     background: color-mix(in srgb, var(--tside-accent, var(--color-link)) 78%, transparent);
@@ -239,8 +260,8 @@
 
 .tside-vbar-label {
     min-block-size: 0.75rem;
-    color: var(--gray-500);
-    font-size: 0.54rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
     line-height: 1;
     white-space: nowrap;
@@ -264,7 +285,7 @@
 .tside-hbar-label {
     min-inline-size: 0;
     color: var(--gray-600);
-    font-size: 0.65rem;
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -298,8 +319,8 @@
 }
 
 .tside-hbar-val {
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     min-inline-size: 1.5rem;
     text-align: end;
@@ -327,7 +348,7 @@
 }
 
 .tside-inline-stats dt {
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     line-height: 1.3;
 }
@@ -360,13 +381,13 @@
 
 .tside-colophon-num span {
     color: var(--gray-600);
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
 }
 
 .tside-colophon-sub {
     margin: 0.24rem 0 0;
-    color: var(--gray-500);
-    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     line-height: 1.45;
 }
@@ -387,7 +408,7 @@
     border: 1px solid color-mix(in srgb, var(--body-font-color) 11%, transparent);
     background: color-mix(in srgb, var(--body-font-color) 2.5%, transparent);
     color: var(--gray-700);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     line-height: 1.45;
     text-decoration: none;
     transition:
@@ -396,20 +417,9 @@
         background-color 120ms ease;
 }
 
-.tside-tag[data-weight='3'] {
-    border-color: color-mix(in srgb, var(--color-link) 28%, transparent);
-    background: color-mix(in srgb, var(--color-link) 7%, transparent);
-    color: var(--body-font-color);
-    font-weight: 500;
-}
-
-.tside-tag[data-weight='2'] {
-    color: var(--body-font-color);
-}
-
 .tside-tag small {
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -449,7 +459,7 @@
 }
 
 .tside-toc-post-meta {
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
 }
@@ -474,8 +484,8 @@
 }
 
 .tside-old-year {
-    color: var(--gray-500);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
 }
@@ -499,55 +509,7 @@
     color: var(--color-link);
 }
 
-/* ---------- 2. 随记：近期随手拍 + 往年今日碎片 ---------- */
-
-.tside-memo-photos {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.35rem;
-    margin-block-start: 0.55rem;
-}
-
-.tside-memo-photo {
-    margin: 0;
-    aspect-ratio: 1 / 1;
-    border-radius: 5px;
-    overflow: hidden;
-    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
-    border: 1px solid color-mix(in srgb, var(--body-font-color) 8%, transparent);
-}
-
-.tside-memo-photo picture {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-}
-
-.tside-memo-photo-img {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    cursor: zoom-in;
-    transition:
-        transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 220ms ease,
-        filter 220ms ease;
-}
-
-.tside-memo-photo.is-swapping .tside-memo-photo-img {
-    opacity: 0;
-    transform: scale(0.88);
-    filter: blur(4px);
-}
-
-.tside-memo-photo:hover .tside-memo-photo-img {
-    transform: scale(1.04);
-}
-
-.tside-flip-btn.is-loading svg {
-    animation: tside-spin 650ms linear infinite;
-}
+/* ---------- 2. 随记：年度足迹 + 往年今日碎片 ---------- */
 
 .tside-flip-btn {
     display: inline-flex;
@@ -557,7 +519,7 @@
     border: 1px solid color-mix(in srgb, var(--body-font-color) 11%, transparent);
     border-radius: 999px;
     background: transparent;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     line-height: 1.4;
     cursor: pointer;
@@ -584,32 +546,6 @@
     to {
         transform: rotate(360deg);
     }
-}
-
-.tside-photo-tip {
-    display: flex;
-    flex-direction: column;
-    gap: 0.28rem;
-    padding: 0.15rem 0.05rem;
-    line-height: 1.5;
-}
-
-.tside-photo-tip-date {
-    color: var(--gray-500);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.65rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.tside-photo-tip-body {
-    color: var(--body-font-color);
-    font-size: 0.76rem;
-    line-height: 1.55;
-    word-break: break-word;
-}
-
-.tside-photo-tip-body.is-empty {
-    color: var(--gray-500);
 }
 
 /* 记忆虫洞：与全站明暗主题融为一体的极简天文星图风格 */
@@ -758,8 +694,8 @@
 
 .tside-wormhole-date {
     color: var(--body-font-color);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.64rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.03em;
@@ -772,7 +708,7 @@
     border: 1px solid color-mix(in srgb, var(--tside-accent) 22%, transparent);
     background: color-mix(in srgb, var(--tside-accent) 9%, transparent);
     color: color-mix(in srgb, var(--tside-accent) 82%, var(--body-font-color));
-    font-size: 0.56rem;
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -866,8 +802,7 @@
     .tside-wormhole-vortex,
     .tside-wormhole-streaks,
     .tside-wormhole-pulse,
-    .tside-flip-btn.is-spinning svg,
-    .tside-flip-btn.is-loading svg {
+    .tside-flip-btn.is-spinning svg {
         animation: none;
     }
 }
@@ -905,46 +840,30 @@
 
 .tside-shelf {
     display: grid;
-    gap: 0.62rem;
+    gap: 0.7rem;
     margin: 0.6rem 0 0;
     padding: 0;
     list-style: none;
 }
 
 .tside-book {
-    display: grid;
-    grid-template-columns: 2.15rem minmax(0, 1fr);
-    gap: 0.55rem;
-    align-items: center;
-}
-
-.tside-book-cover {
-    display: grid;
-    place-items: center;
-    inline-size: 2.15rem;
-    aspect-ratio: 2 / 3;
-    border-radius: 3px;
-    overflow: hidden;
-    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
-    color: var(--gray-500);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
-}
-
-.tside-book-cover img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-.tside-book-body {
     display: flex;
     flex-direction: column;
-    gap: 0.12rem;
+    gap: 0.14rem;
+    min-inline-size: 0;
+}
+
+.tside-book-top,
+.tside-book-sub {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
     min-inline-size: 0;
 }
 
 .tside-book-title {
+    flex: 1 1 auto;
+    min-inline-size: 0;
     color: var(--body-font-color);
     font-size: var(--tside-fs-body);
     font-weight: 500;
@@ -954,24 +873,36 @@
     white-space: nowrap;
 }
 
+.tside-book-pct {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+}
+
 .tside-book-author {
-    color: var(--gray-500);
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.tside-book-prog {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-block-start: 0.12rem;
+.tside-book-hours {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+    font-variant-numeric: tabular-nums;
 }
 
 .tside-book-track {
-    flex: 1 1 auto;
+    display: block;
+    inline-size: 100%;
     block-size: 3px;
+    margin-block-start: 0.18rem;
     border-radius: 999px;
     background: color-mix(in srgb, var(--body-font-color) 10%, transparent);
     overflow: hidden;
@@ -983,12 +914,6 @@
     inline-size: var(--w, 0%);
     border-radius: inherit;
     background: var(--tside-accent);
-}
-
-.tside-book-pct {
-    color: var(--gray-500);
-    font-size: 0.5625rem;
-    font-variant-numeric: tabular-nums;
 }
 
 .tside-bookmarks {
@@ -1043,14 +968,14 @@
 }
 
 .tside-excerpt-tip-meta {
-    color: var(--gray-500);
-    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     text-align: end;
 }
 
 .tside-bookmark figcaption {
     margin-block-start: 0.26rem;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     text-align: end;
 }
@@ -1088,7 +1013,7 @@
 
 .tside-spine-val {
     flex-shrink: 0;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -1125,198 +1050,9 @@
     justify-content: space-between;
     gap: 0.5rem;
     margin-block-start: 0.28rem;
-    color: var(--gray-500);
-    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
-}
-
-.tside-reel-stage {
-    display: grid;
-    grid-template-columns: 4.35rem minmax(0, 1fr);
-    gap: 0.72rem;
-    align-items: start;
-    margin-block-start: 0.62rem;
-}
-
-.tside-reel-stage.is-switching {
-    animation: tside-reel-fade 220ms ease-out;
-}
-
-@keyframes tside-reel-fade {
-    from {
-        opacity: 0.35;
-        transform: translateY(2px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.tside-reel-poster {
-    display: grid;
-    place-items: center;
-    inline-size: 4.35rem;
-    aspect-ratio: 2 / 3;
-    border-radius: 4px;
-    overflow: hidden;
-    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
-    color: var(--gray-500);
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.14);
-}
-
-.tside-reel-poster img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-.tside-reel-fallback {
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: var(--gray-500);
-}
-
-.tside-reel-info {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    min-inline-size: 0;
-}
-
-.tside-reel-title {
-    margin: 0;
-    color: var(--body-font-color);
-    font-size: var(--tside-fs-kpi);
-    font-weight: 600;
-    line-height: 1.32;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-}
-
-.tside-reel-meta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    color: var(--gray-500);
-    font-size: var(--tside-fs-meta);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.3;
-}
-
-.tside-reel-rating {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.14rem;
-    color: #d97706;
-    font-weight: 600;
-}
-
-.tside-reel-rating svg {
-    fill: currentColor;
-}
-
-.tside-reel-foot {
-    color: var(--gray-600);
-    font-size: var(--tside-fs-meta);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.3;
-}
-
-.tside-reel-prog {
-    inline-size: 100%;
-    block-size: 2.5px;
-    margin-block-start: 0.08rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--body-font-color) 10%, transparent);
-    overflow: hidden;
-}
-
-.tside-reel-prog-fill {
-    display: block;
-    block-size: 100%;
-    inline-size: var(--w, 0%);
-    border-radius: inherit;
-    background: var(--tside-accent);
-}
-
-.tside-reel-overview {
-    margin: 0.18rem 0 0;
-    color: var(--gray-500);
-    font-size: 0.7rem;
-    line-height: 1.5;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-}
-
-.tside-reel-overview.is-truncated {
-    cursor: help;
-}
-
-.tside-reel-overview.is-truncated:focus-visible {
-    outline: 1.5px solid color-mix(in srgb, var(--tside-accent) 60%, transparent);
-    outline-offset: 2px;
-    border-radius: 2px;
-}
-
-.tside-reel-strip {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.32rem;
-    margin-block-start: 0.62rem;
-}
-
-.tside-reel-frame {
-    position: relative;
-    padding: 0;
-    border: 0;
-    border-radius: 3px;
-    aspect-ratio: 2 / 3;
-    overflow: hidden;
-    background: color-mix(in srgb, var(--body-font-color) 7%, transparent);
-    cursor: pointer;
-    opacity: 0.52;
-    transition:
-        opacity 140ms ease,
-        transform 140ms ease,
-        box-shadow 140ms ease;
-}
-
-.tside-reel-frame:hover {
-    opacity: 0.88;
-    transform: translateY(-1px);
-}
-
-.tside-reel-frame.is-active {
-    opacity: 1;
-    box-shadow: 0 0 0 1.5px var(--tside-accent);
-}
-
-.tside-reel-frame:focus-visible {
-    outline: 1.5px solid var(--tside-accent);
-    outline-offset: 1px;
-}
-
-.tside-reel-frame img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-.tside-reel-frame-text {
-    display: grid;
-    place-items: center;
-    inline-size: 100%;
-    block-size: 100%;
-    color: var(--gray-600);
-    font-size: 0.56rem;
 }
 
 .tside-cinema-wave {
@@ -1379,8 +1115,8 @@
     display: flex;
     justify-content: space-between;
     margin-block-start: 0.24rem;
-    color: var(--gray-500);
-    font-size: 0.56rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
     line-height: 1;
 }
@@ -1390,8 +1126,8 @@
     flex-wrap: wrap;
     gap: 0.65rem;
     margin-block-start: 0.48rem;
-    color: var(--gray-500);
-    font-size: 0.62rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1437,10 +1173,7 @@
 }
 
 .tside-meta[hidden],
-.tside-spine-bars[hidden],
-.tside-reel-rating[hidden],
-.tside-reel-prog[hidden],
-.tside-reel-overview[hidden] {
+.tside-spine-bars[hidden] {
     display: none;
 }
 
@@ -1467,15 +1200,6 @@
     fill: currentColor;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .tside-reel-stage.is-switching {
-        animation: none;
-    }
-    .tside-reel-frame {
-        transition: none;
-    }
-}
-
 /* ---------- 5. 运动：Hero + PR 最佳 + 项目胶囊 + 最近动静 ---------- */
 
 .tside-hero-val {
@@ -1496,13 +1220,13 @@
 
 .tside-hero-val small {
     color: var(--tside-accent);
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
 }
 
 .tside-hero-sub {
     margin: 0.3rem 0 0;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
     line-height: 1.45;
@@ -1520,7 +1244,7 @@
 }
 
 .tside-pr-item dt {
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     line-height: 1.25;
 }
@@ -1537,8 +1261,8 @@
 .tside-pr-note {
     display: block;
     margin-block-start: 0.06rem;
-    color: var(--gray-500);
-    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1561,7 +1285,7 @@
     border-radius: 999px;
     background: color-mix(in srgb, var(--body-font-color) 5%, transparent);
     color: var(--gray-700);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
 }
 
 .tside-chip--book {
@@ -1569,12 +1293,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.625rem;
+    font-size: 0.75rem;
 }
 
 .tside-chip small {
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1610,7 +1334,7 @@
 
 .tside-act-meta {
     display: block;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
 }
@@ -1647,8 +1371,8 @@
 }
 
 .tside-action-note {
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.35;
 }
 
@@ -1656,11 +1380,18 @@
 
 .tside[data-kind='health'] {
     gap: 1.4rem;
-    --hl-5: #10b981;
-    --hl-4: #3b82f6;
-    --hl-3: #f59e0b;
-    --hl-2: #f97316;
-    --hl-1: #ef4444;
+    /* 28 天节律柱、图例与全期占比条统一取身体状态环的 5 级语义色（绿→蓝→琥珀→橙→红），
+       并各掺 14% 正文色柔化饱和度，浅色/暗色主题下都清爽不刺眼 */
+    --ring-5: #10b981;
+    --ring-4: #3b82f6;
+    --ring-3: #f59e0b;
+    --ring-2: #f97316;
+    --ring-1: #ef4444;
+    --hl-1: color-mix(in srgb, var(--ring-1) 86%, var(--body-font-color));
+    --hl-2: color-mix(in srgb, var(--ring-2) 86%, var(--body-font-color));
+    --hl-3: color-mix(in srgb, var(--ring-3) 86%, var(--body-font-color));
+    --hl-4: color-mix(in srgb, var(--ring-4) 86%, var(--body-font-color));
+    --hl-5: color-mix(in srgb, var(--ring-5) 86%, var(--body-font-color));
     --hl-0: color-mix(in srgb, var(--body-font-color) 8%, transparent);
 }
 
@@ -1669,23 +1400,23 @@
     align-items: center;
     gap: 0.72rem;
     margin-block-start: 0.55rem;
-    --ring-color: var(--hl-4);
+    --ring-color: var(--ring-4);
 }
 
 .tside-hhero[data-level='5'] {
-    --ring-color: var(--hl-5);
+    --ring-color: var(--ring-5);
 }
 .tside-hhero[data-level='4'] {
-    --ring-color: var(--hl-4);
+    --ring-color: var(--ring-4);
 }
 .tside-hhero[data-level='3'] {
-    --ring-color: var(--hl-3);
+    --ring-color: var(--ring-3);
 }
 .tside-hhero[data-level='2'] {
-    --ring-color: var(--hl-2);
+    --ring-color: var(--ring-2);
 }
 .tside-hhero[data-level='1'] {
-    --ring-color: var(--hl-1);
+    --ring-color: var(--ring-1);
 }
 
 .tside-hring {
@@ -1753,7 +1484,7 @@
 .tside-hhero-note {
     margin: 0.14rem 0 0;
     color: var(--gray-600);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     line-height: 1.38;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1762,13 +1493,13 @@
 
 .tside-hhero-sub {
     margin: 0.16rem 0 0;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
     line-height: 1.3;
 }
 
-/* 28 天节律色块矩阵（14 列 × 2 行） */
+/* 28 天节律细柱状图（单排 28 根，底部基线对齐，顶部圆角） */
 .tside-hstrip-legend {
     display: inline-flex;
     align-items: center;
@@ -1784,25 +1515,54 @@
 }
 
 .tside-hstrip {
-    display: grid;
-    grid-template-columns: repeat(14, minmax(0, 1fr));
-    gap: 3px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    block-size: 1.9rem;
     margin-block-start: 0.52rem;
 }
 
 .tside-hstrip-cell {
     display: block;
-    aspect-ratio: 1 / 1;
-    border-radius: 2.5px;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    block-size: var(--h, 8%);
+    border-radius: 2px 2px 1px 1px;
     background: var(--hl-0);
     cursor: default;
-    transition: transform 120ms ease, filter 120ms ease;
+    outline: none;
+    /* 只过渡透明度：悬停/聚焦都不改变高度或位置，杜绝抖动 */
+    transition: opacity 120ms ease;
 }
 
-.tside-hstrip-cell:hover {
-    transform: scale(1.22);
-    filter: brightness(1.08);
-    z-index: 1;
+/* 无记录的浅灰底桩：只有 3px，保持基线不断档 */
+.tside-hstrip-cell[data-level='0'] {
+    block-size: 3px;
+    border-radius: 1.5px;
+    opacity: 0.75;
+}
+
+/* 单柱高亮：其余柱略降透明度，几何尺寸恒定 */
+.tside-hstrip:hover .tside-hstrip-cell,
+.tside-hstrip:focus-within .tside-hstrip-cell {
+    opacity: 0.42;
+}
+
+.tside-hstrip-cell:hover,
+.tside-hstrip-cell:focus-visible {
+    opacity: 1;
+}
+
+/* 高亮选择器带上父级提高优先级，确保被悬浮/聚焦的那根柱不被上面的降透明规则压住 */
+.tside-hstrip .tside-hstrip-cell:hover,
+.tside-hstrip .tside-hstrip-cell:focus-visible {
+    opacity: 1;
+}
+
+.tside-hstrip-cell:focus-visible {
+    box-shadow:
+        0 0 0 1.5px var(--body-background),
+        0 0 0 3px color-mix(in srgb, var(--body-font-color) 42%, transparent);
 }
 
 .tside-hstrip-cell[data-level='5'],
@@ -1871,8 +1631,8 @@
     flex-wrap: wrap;
     gap: 0.25rem 0.55rem;
     margin-block-start: 0.34rem;
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1977,8 +1737,9 @@
     color: var(--body-font-color);
 }
 
-.tside-vtab.is-active {
-    color: color-mix(in srgb, var(--vital-color, var(--body-background)) 68%, var(--body-background));
+.tside-vtab.is-active,
+.tside-vtab.is-active:hover {
+    color: var(--body-background);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1994,9 +1755,11 @@
 
 .tside-vscope-readout {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 0.4rem;
+    block-size: 1.5rem;
+    overflow: hidden;
 }
 
 .tside-vscope-main {
@@ -2004,6 +1767,9 @@
     align-items: baseline;
     gap: 0.34rem;
     min-inline-size: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .tside-vscope-main strong {
@@ -2013,12 +1779,16 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
     line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .tside-vscope-delta {
+    flex-shrink: 0;
     padding: 0.05rem 0.34rem;
     border-radius: 999px;
-    font-size: 0.56rem;
+    font-size: 0.6875rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     line-height: 1.35;
@@ -2036,16 +1806,21 @@
     color: color-mix(in srgb, #f43f5e 86%, var(--body-font-color));
 }
 
-.tside-vscope-delta[hidden] {
-    display: none;
+.tside-vscope-delta.is-hidden {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
 }
 
 .tside-vscope-date {
-    color: var(--gray-500);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    flex-shrink: 0;
+    min-inline-size: 3.2em;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    text-align: end;
 }
 
 .tside-vscope-chart {
@@ -2061,12 +1836,12 @@
     overflow: visible;
 }
 
-.tside-vscope-chart .is-hidden {
-    display: none;
+.tside-vscope-chart svg > * {
+    pointer-events: none;
 }
 
-.tside-vscope-band {
-    fill: color-mix(in srgb, var(--vital-color) 9%, transparent);
+.tside-vscope-chart .is-hidden {
+    display: none;
 }
 
 .tside-vscope-ref {
@@ -2109,7 +1884,7 @@
     align-items: baseline;
     gap: 0.25rem 0.6rem;
     margin-block-start: 0.45rem;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
 }
@@ -2130,7 +1905,7 @@
 
 /* 体能与恢复平衡仪（TSB） */
 .tside-form-badge {
-    font-size: 0.6rem;
+    font-size: 0.6875rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     padding: 0.08rem 0.4rem;
@@ -2216,8 +1991,8 @@
     display: flex;
     justify-content: space-between;
     margin-block-start: 0.28rem;
-    color: var(--gray-500);
-    font-size: 0.54rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
 }
 
 .tside-form-nums {
@@ -2238,7 +2013,7 @@
 }
 
 .tside-form-nums dt {
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
 }
 

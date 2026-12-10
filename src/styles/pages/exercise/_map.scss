@@ -118,7 +118,7 @@
 
 .ex-map-canvas .mapboxgl-ctrl-attrib,
 .ex-map-canvas .mapboxgl-ctrl-attrib a {
-    font-size: 0.5625rem;
+    font-size: 0.75rem;
     line-height: 1.4;
 }
 
@@ -164,7 +164,7 @@
 
 .ex-map-info-stats b {
     color: var(--body-font-color);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -173,8 +173,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.16rem;
-    color: var(--gray-500);
-    font-size: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
 }
 
 /* 标签文字单独包一层：窄屏只收起文字、保留前面的图标 */
@@ -212,11 +212,11 @@
 
     /* 较宽的移动端保留数值后的小标签；更窄时标签让位给名称（见下方） */
     .ex-map-info-stats b {
-        font-size: 0.5938rem;
+        font-size: 0.75rem;
     }
 
     .ex-map-info-stats span {
-        font-size: 0.5rem;
+        font-size: 0.75rem;
     }
 }
 
@@ -261,7 +261,7 @@
     }
 
     .ex-map-info-stats b {
-        font-size: 0.5625rem;
+        font-size: 0.75rem;
     }
 }
 

@@ -6,7 +6,7 @@ const NOW = new Date('2026-12-08T10:00:00+08:00');
 const DAY = 24 * 60 * 60 * 1000;
 
 describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
-    it('post 输出版记、首页风格热力图、权重标签云、近期文章与往年今日', () => {
+    it('post 输出版记、首页风格热力图、平权标签云、近期文章与往年今日', () => {
         const entries: TimelineEntry[] = [
             {
                 kind: 'post',
@@ -29,12 +29,13 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         expect(model.yearSpan).toBe('2025–2026');
         expect(model.relituColumns).toHaveLength(9);
         expect(model.relituColumns.every((col) => col.length === 7)).toBe(true);
-        expect(model.tagCloud[0]).toMatchObject({ name: '技术', weight: 3, href: '/tag/tech/' });
+        expect(model.tagCloud[0]).toMatchObject({ name: '技术', href: '/tag/tech/' });
+        expect(model.tagCloud[0]).not.toHaveProperty('weight');
         expect(model.recentPosts[0]?.title).toBe('长文甲');
         expect(model.onThisDay[0]).toMatchObject({ title: '往年今日文', dateLabel: '2025.12.08', exact: true });
     });
 
-    it('memo 输出首页同款热力图、近期随手拍、随手一翻池与往年今日', () => {
+    it('memo 输出记忆虫洞池、年度足迹与往年今日', () => {
         const entries: TimelineEntry[] = [
             {
                 kind: 'memo',
@@ -65,17 +66,19 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
             }
         ];
         const model = buildTimelineSidebarModel('memo', entries, {
-            now: NOW,
-            imageMeta: { 'size_https://s3.996288.xyz/a.jpg': { width: 800, height: 600 } }
+            now: NOW
         });
         expect(model.kind).toBe('memo');
         if (model.kind !== 'memo') return;
-        expect(model.relituColumns).toHaveLength(9);
-        expect(model.relituColumns.every((col) => col.length === 7)).toBe(true);
-        expect(model.withMedia).toBe(1);
-        expect(model.photoPool).toHaveLength(1);
-        expect(model.photoPool[0]?.thumbSrc).toContain('cdn-cgi/image/width=240');
-        expect(model.photoPool[0]?.fullText).toContain('今天傍晚风很舒服');
+        expect(model).toHaveProperty('randomPool');
+        expect(model).not.toHaveProperty('relituColumns');
+        expect(model).not.toHaveProperty('activeDays');
+        expect(model.yearSpan).toBe('2025–2026');
+        expect(model.totalCharsWan).toBe('0.0');
+        expect(model.yearBars).toEqual([
+            { year: 2026, count: 2, pct: 100 },
+            { year: 2025, count: 1, pct: 50 }
+        ]);
         expect(model.randomPool).toHaveLength(2);
         expect(model.randomPool[0]?.dateLabel).toBe('2026.12.07');
         expect(model.onThisDay[0]).toMatchObject({ dateLabel: '2025.12.08' });
@@ -110,6 +113,7 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         expect(model.kind).toBe('reading');
         if (model.kind !== 'reading') return;
         expect(model.shelf[0]).toMatchObject({ title: '人生设计课', progress: 53 });
+        expect(model.shelf[0]).not.toHaveProperty('coverKey');
         expect(model.excerpts).toHaveLength(2);
         expect(model.excerpts[0]?.bookTitle).toBe('人生设计课');
         expect(model.excerpts[0]?.content).toBe(longQuote);
@@ -166,8 +170,7 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         expect(model.kind).toBe('media');
         if (model.kind !== 'media') return;
         expect(model.stats).toMatchObject({ seriesCount: 1, movieCount: 1, seriesPct: 50, titles: 2, totalEntries: 3 });
-        expect(model.reelPool).toHaveLength(2);
-        expect(model.reelPool[0]).toMatchObject({ title: '剧甲', rating: '8.6', overview: '一段剧情简介' });
+        expect(model).not.toHaveProperty('reelPool');
         expect(model.hours).toHaveLength(24);
         expect(model.topByHours[0]).toMatchObject({ title: '剧甲', valueLabel: '1.5h', pct: 100 });
         expect(model.topRated[0]).toMatchObject({ title: '剧甲', valueLabel: '8.6' });
@@ -197,10 +200,16 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         if (hModel.kind === 'health') {
             expect(hModel.latestRating).toMatchObject({ title: '满血的一天', score: 86, level: 5, date: '12.07' });
             expect(hModel.strip28).toHaveLength(28);
-            expect(hModel.strip28[27]).toMatchObject({ date: '2026-12-07', level: 5 });
+            expect(hModel.strip28[27]).toMatchObject({ date: '2026-12-07', level: 5, barPct: 90 });
+            // 无记录日：level 0、柱高 0（渲染为浅灰底桩）
+            expect(hModel.strip28.find((d) => d.level === 0)?.barPct).toBe(0);
             expect(hModel.ratingShares.length).toBe(2);
             expect(hModel.vitalTabs.map((t) => t.key)).toEqual(['sleep', 'rhr', 'hrv', 'steps']);
             expect(hModel.vitalTabs[0]?.path).toMatch(/^M.*C/);
+            expect(hModel.vitalTabs[0]).not.toHaveProperty('bandTopY');
+            expect(hModel.vitalTabs[0]).not.toHaveProperty('bandBottomY');
+            expect(typeof hModel.vitalTabs[0]?.refY).toBe('number');
+            expect(hModel.vitalTabs[0]?.refLabel).toBe('30天均值');
             expect(hModel.vitalTabs[1]?.latest).toBe('58 bpm');
             expect(hModel.form).toMatchObject({ ctl: 18.2, atl: 24.5, tsb: -6.3, status: '状态平衡' });
             expect(hModel.extremes.map((e) => e.label)).toEqual(['最长一觉', '最低静息', '最高 HRV', '暴走纪录']);

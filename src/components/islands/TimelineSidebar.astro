@@ -1,25 +1,16 @@
 ---
-import { BookOpen, Film, RefreshCw, Star } from '@lucide/astro';
+import { RefreshCw, Star } from '@lucide/astro';
 import { healthRatings, reading, tags, timelineVisible } from '../../api/store';
-import imageMeta from '../../data/image-meta.json';
 import { timelineForKind } from '../../lib/timeline';
 import { buildTimelineSidebarModel } from '../../lib/timeline-sidebar';
 
 const { kind } = Astro.props as { kind: string };
 
-const coverModules = import.meta.glob<{ default: { src: string } }>('../../assets/reading-cover/*.webp', { eager: true });
-const readingCoverByKey = new Map<string, string>();
-for (const [file, mod] of Object.entries(coverModules)) {
-    const key = file.split('/').pop()?.replace(/\.webp$/, '') ?? '';
-    if (key) readingCoverByKey.set(key, mod.default.src);
-}
-
 const items = timelineForKind(timelineVisible, kind);
 const model = buildTimelineSidebarModel(kind, items, {
     reading,
     tags,
-    healthRatings,
-    imageMeta: imageMeta as Record<string, { width?: number; height?: number } | undefined>
+    healthRatings
 });
 
 ---
@@ -63,7 +54,7 @@ const model = buildTimelineSidebarModel(kind, items, {
                             </header>
                             <div class="tside-tagcloud">
                                 {model.tagCloud.map((tag) => (
-                                    <a class="tside-tag" data-weight={tag.weight} href={tag.href} title={`${tag.name} · ${tag.count} 篇`}>
+                                    <a class="tside-tag" href={tag.href} title={`${tag.name} · ${tag.count} 篇`}>
                                         <span>#{tag.name}</span>
                                         <small>{tag.count}</small>
                                     </a>
@@ -126,113 +117,70 @@ const model = buildTimelineSidebarModel(kind, items, {
         )
     }
 
-    {/* ===================== 2. 随记：热力图 · 随手拍 · 话题 · 往年碎片 ===================== */}
+    {/* ===================== 2. 随记：记忆虫洞 · 年度足迹 · 往年碎片 ===================== */}
     {
         model.kind === 'memo' && (
             <>
-                <div class="toc-relitu tside-toc-relitu">
-                    <strong>随记热力图</strong>
-                    <div class="relitu-container">
-                        {model.relituColumns.map((column) => (
-                            <div class="grid-column">
-                                {column.map((cell) => (
-                                    <div class="grid-item">
-                                        <div
-                                            role="link"
-                                            title={cell.title}
-                                            style={cell.style}
-                                            class:list={['item-info', { 'current-item': cell.isToday, 'item-tippy': cell.count > 0 }]}
-                                            data-relitu-day={cell.count > 0 ? cell.date : undefined}
-                                            data-relitu-kind={cell.count > 0 ? 'memo' : undefined}
-                                        />
-                                    </div>
-                                ))}
+                {model.randomPool.length > 0 && (
+                    <section class="tside-section" aria-label="记忆虫洞" data-memo-random>
+                        <header class="tside-head">
+                            <h2 class="tside-title">记忆虫洞</h2>
+                            {model.randomPool.length > 1 && (
+                                <button type="button" class="tside-flip-btn" data-memo-flip aria-label="穿越到另一条随机随记">
+                                    <RefreshCw size={10} aria-hidden="true" />
+                                    <span>穿越</span>
+                                </button>
+                            )}
+                        </header>
+                        <div class="tside-wormhole" data-wormhole-card role="button" tabindex="0" aria-label="点击穿越到另一条随记">
+                            <span class="tside-wormhole-stars" aria-hidden="true" />
+                            <span class="tside-wormhole-stars tside-wormhole-stars--near" aria-hidden="true" />
+                            <span class="tside-wormhole-vortex" aria-hidden="true" />
+                            <span class="tside-wormhole-streaks" aria-hidden="true" />
+                            <span class="tside-wormhole-pulse" aria-hidden="true" />
+                            <div class="tside-wormhole-meta">
+                                <span class="tside-wormhole-dot" aria-hidden="true" />
+                                <span class="tside-wormhole-date" data-memo-date>
+                                    {model.randomPool[0].dateLabel}
+                                </span>
+                                <span class="tside-wormhole-ago" data-memo-ago />
                             </div>
-                        ))}
-                    </div>
-                    <div class="relitu-count">
-                        共 <strong>{model.totalMemos}</strong> 条随记 · 活跃 {model.activeDays} 天
-                    </div>
-                </div>
-
-                {model.photoPool.length > 0 && (
-                    <>
-                        <hr class="tside-divider" />
-                        <section class="tside-section" aria-label="随机随手拍" data-memo-photos>
-                            <header class="tside-head">
-                                <h2 class="tside-title">随手拍</h2>
-                                {model.photoPool.length > 9 ? (
-                                    <button type="button" class="tside-flip-btn" data-memo-photo-shuffle aria-label="换一批随机随手拍">
-                                        <RefreshCw size={10} aria-hidden="true" />
-                                        <span>换一批</span>
-                                    </button>
-                                ) : (
-                                    <span class="tside-meta">{model.withMedia} 条含图</span>
-                                )}
-                            </header>
-                            <div class="tside-memo-photos">
-                                {model.photoPool.slice(0, 9).map((photo) => (
-                                    <figure
-                                        class="tside-memo-photo"
-                                        data-memo-photo-date={photo.dateLabel}
-                                        data-memo-photo-text={photo.fullText}
-                                    >
-                                        <img
-                                            src={photo.thumbSrc}
-                                            srcset={photo.srcset}
-                                            sizes="80px"
-                                            alt={photo.alt}
-                                            class="tside-memo-photo-img"
-                                            loading="lazy"
-                                            decoding="async"
-                                            referrerpolicy="no-referrer"
-                                        />
-                                    </figure>
-                                ))}
-                            </div>
-                            <script type="application/json" is:inline data-memo-photo-pool set:html={JSON.stringify(model.photoPool)} />
-                        </section>
-                    </>
+                            <p class="tside-wormhole-text" data-memo-text>
+                                {model.randomPool[0].text}
+                            </p>
+                        </div>
+                        <script type="application/json" is:inline data-memo-pool set:html={JSON.stringify(model.randomPool)} />
+                    </section>
                 )}
 
-                {model.randomPool.length > 0 && (
+                {model.yearBars.length > 0 && (
                     <>
-                        <hr class="tside-divider" />
-                        <section class="tside-section" aria-label="记忆虫洞" data-memo-random>
+                        {model.randomPool.length > 0 && <hr class="tside-divider" />}
+                        <section class="tside-section" aria-label="年度足迹">
                             <header class="tside-head">
-                                <h2 class="tside-title">记忆虫洞</h2>
-                                {model.randomPool.length > 1 && (
-                                    <button type="button" class="tside-flip-btn" data-memo-flip aria-label="穿越到另一条随机随记">
-                                        <RefreshCw size={10} aria-hidden="true" />
-                                        <span>穿越</span>
-                                    </button>
-                                )}
+                                <h2 class="tside-title">年度足迹</h2>
+                                <span class="tside-meta">
+                                    {model.totalMemos} 条 · 约 {model.totalCharsWan} 万字
+                                </span>
                             </header>
-                            <div class="tside-wormhole" data-wormhole-card role="button" tabindex="0" aria-label="点击穿越到另一条随记">
-                                <span class="tside-wormhole-stars" aria-hidden="true" />
-                                <span class="tside-wormhole-stars tside-wormhole-stars--near" aria-hidden="true" />
-                                <span class="tside-wormhole-vortex" aria-hidden="true" />
-                                <span class="tside-wormhole-streaks" aria-hidden="true" />
-                                <span class="tside-wormhole-pulse" aria-hidden="true" />
-                                <div class="tside-wormhole-meta">
-                                    <span class="tside-wormhole-dot" aria-hidden="true" />
-                                    <span class="tside-wormhole-date" data-memo-date>
-                                        {model.randomPool[0].dateLabel}
-                                    </span>
-                                    <span class="tside-wormhole-ago" data-memo-ago />
-                                </div>
-                                <p class="tside-wormhole-text" data-memo-text>
-                                    {model.randomPool[0].text}
-                                </p>
-                            </div>
-                            <script type="application/json" is:inline data-memo-pool set:html={JSON.stringify(model.randomPool)} />
+                            <ul class="tside-hbars">
+                                {model.yearBars.map((bar) => (
+                                    <li title={`${bar.year} 年 · ${bar.count} 条`}>
+                                        <span class="tside-hbar-label">{bar.year}</span>
+                                        <span class="tside-hbar-track">
+                                            <span class="tside-hbar-fill" style={`--w: ${bar.pct}%`} />
+                                        </span>
+                                        <span class="tside-hbar-val">{bar.count} 条</span>
+                                    </li>
+                                ))}
+                            </ul>
                         </section>
                     </>
                 )}
 
                 {model.onThisDay.length > 0 && (
                     <>
-                        <hr class="tside-divider" />
+                        {(model.randomPool.length > 0 || model.yearBars.length > 0) && <hr class="tside-divider" />}
                         <section class="tside-section" aria-label="往年今日">
                             <header class="tside-head">
                                 <h2 class="tside-title">往年今日</h2>
@@ -294,30 +242,21 @@ const model = buildTimelineSidebarModel(kind, items, {
                         <span class="tside-meta">近期在读</span>
                     </header>
                     <ul class="tside-shelf">
-                        {model.shelf.map((book) => {
-                            const coverSrc = book.coverKey ? readingCoverByKey.get(book.coverKey) : undefined;
-                            return (
-                                <li class="tside-book" title={`${book.title}${book.author ? ` · ${book.author}` : ''}`}>
-                                    <div class="tside-book-cover">
-                                        {coverSrc ? (
-                                            <img src={coverSrc} alt="" loading="lazy" decoding="async" />
-                                        ) : (
-                                            <BookOpen size={14} aria-hidden="true" />
-                                        )}
-                                    </div>
-                                    <div class="tside-book-body">
-                                        <span class="tside-book-title">{book.title}</span>
-                                        {book.author && <span class="tside-book-author">{book.author}</span>}
-                                        <div class="tside-book-prog">
-                                            <span class="tside-book-track">
-                                                <span class="tside-book-fill" style={`--w: ${book.progress}%`} />
-                                            </span>
-                                            <span class="tside-book-pct">{book.progress}%</span>
-                                        </div>
-                                    </div>
-                                </li>
-                            );
-                        })}
+                        {model.shelf.map((book) => (
+                            <li class="tside-book" title={`${book.title}${book.author ? ` · ${book.author}` : ''}`}>
+                                <div class="tside-book-top">
+                                    <span class="tside-book-title">{book.title}</span>
+                                    <span class="tside-book-pct">{book.progress}%</span>
+                                </div>
+                                <div class="tside-book-sub">
+                                    {book.author && <span class="tside-book-author">{book.author}</span>}
+                                    <span class="tside-book-hours">{book.hoursLabel}</span>
+                                </div>
+                                <span class="tside-book-track">
+                                    <span class="tside-book-fill" style={`--w: ${book.progress}%`} />
+                                </span>
+                            </li>
+                        ))}
                     </ul>
                 </section>
 
@@ -379,7 +318,7 @@ const model = buildTimelineSidebarModel(kind, items, {
         )
     }
 
-    {/* ===================== 4. 观影：放映总览 · 随机放映 · 观影时段 · 片库榜单 ===================== */}
+    {/* ===================== 4. 观影：放映总览 · 观影时段 · 片库榜单 ===================== */}
     {
         model.kind === 'media' && (
             <>
@@ -435,89 +374,6 @@ const model = buildTimelineSidebarModel(kind, items, {
                         </div>
                     )}
                 </section>
-
-                {model.reelPool.length > 0 && (
-                    <section class="tside-section" aria-label="随机放映" data-media-reel>
-                        <header class="tside-head">
-                            <h2 class="tside-title">随机放映</h2>
-                            {model.reelPool.length > 1 && (
-                                <button type="button" class="tside-flip-btn" data-media-reel-shuffle aria-label="随机换一部作品">
-                                    <RefreshCw size={10} aria-hidden="true" />
-                                    <span>换一部</span>
-                                </button>
-                            )}
-                        </header>
-                        <div class="tside-reel-stage" data-reel-stage>
-                            <div class="tside-reel-poster" data-reel-poster>
-                                {model.reelPool[0].cover ? (
-                                    <img
-                                        src={model.reelPool[0].cover}
-                                        alt={model.reelPool[0].title}
-                                        loading="lazy"
-                                        decoding="async"
-                                        data-reel-img
-                                    />
-                                ) : (
-                                    <span class="tside-reel-fallback" data-reel-fallback>
-                                        <Film size={16} aria-hidden="true" />
-                                    </span>
-                                )}
-                            </div>
-                            <div class="tside-reel-info">
-                                <h3 class="tside-reel-title" data-reel-title>
-                                    {model.reelPool[0].title}
-                                </h3>
-                                <div class="tside-reel-meta">
-                                    <span data-reel-meta>{model.reelPool[0].meta}</span>
-                                    <span class="tside-reel-rating" data-reel-rating hidden={!model.reelPool[0].rating}>
-                                        <Star size={10} aria-hidden="true" />
-                                        <span data-reel-rating-val>{model.reelPool[0].rating ?? ''}</span>
-                                    </span>
-                                </div>
-                                <div class="tside-reel-foot" data-reel-foot>
-                                    {model.reelPool[0].footprint}
-                                </div>
-                                <div class="tside-reel-prog" data-reel-prog hidden={model.reelPool[0].progressPct === undefined}>
-                                    <span
-                                        class="tside-reel-prog-fill"
-                                        data-reel-prog-fill
-                                        style={`--w: ${model.reelPool[0].progressPct ?? 0}%`}
-                                    />
-                                </div>
-                                <p
-                                    class="tside-reel-overview"
-                                    data-reel-overview
-                                    data-overview-title={model.reelPool[0].title}
-                                    data-overview-text={model.reelPool[0].overview ?? ''}
-                                    hidden={!model.reelPool[0].overview}
-                                >
-                                    {model.reelPool[0].overview ?? ''}
-                                </p>
-                            </div>
-                        </div>
-                        {model.reelPool.length > 1 && (
-                            <div class="tside-reel-strip" role="tablist" aria-label="胶片选片条" data-reel-strip>
-                                {model.reelPool.slice(0, 5).map((item, idx) => (
-                                    <button
-                                        type="button"
-                                        class:list={['tside-reel-frame', { 'is-active': idx === 0 }]}
-                                        role="tab"
-                                        aria-selected={idx === 0 ? 'true' : 'false'}
-                                        aria-label={item.title}
-                                        data-reel-frame={idx}
-                                    >
-                                        {item.cover ? (
-                                            <img src={item.cover} alt="" loading="lazy" decoding="async" />
-                                        ) : (
-                                            <span class="tside-reel-frame-text">{item.title.slice(0, 2)}</span>
-                                        )}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-                        <script type="application/json" is:inline data-media-reel-pool set:html={JSON.stringify(model.reelPool)} />
-                    </section>
-                )}
 
                 <section class="tside-section" aria-label="24 小时观影时段" data-media-wave data-peak-label={model.peakLabel}>
                     <header class="tside-head">
@@ -664,7 +520,7 @@ const model = buildTimelineSidebarModel(kind, items, {
                     </header>
                     <div class="tside-vbars tside-vbars--dual">
                         {model.monthBars.map((bar) => (
-                            <div class="tside-vbar-col" title={bar.title}>
+                            <div class="tside-vbar-col" data-strava-tip={bar.title} tabindex="0" aria-label={bar.title}>
                                 <span class="tside-vbar-pair">
                                     <span class="tside-vbar-track">
                                         <span class="tside-vbar-fill tside-vbar-fill--km" style={`--h: ${bar.kmPct}%`} />
@@ -796,7 +652,7 @@ const model = buildTimelineSidebarModel(kind, items, {
                     </section>
                 )}
 
-                {/* 2) 近期节律：近 28 天色块矩阵 + 全期评级占比细条 */}
+                {/* 2) 近期节律：近 28 天状态柱状图 + 全期评级占比细条 */}
                 {(model.strip28.length > 0 || model.ratingShares.length > 0) && (
                     <section class="tside-section" aria-label="近期节律">
                         <header class="tside-head">
@@ -816,7 +672,9 @@ const model = buildTimelineSidebarModel(kind, items, {
                                     <span
                                         class="tside-hstrip-cell"
                                         role="listitem"
+                                        tabindex="0"
                                         data-level={day.level}
+                                        style={`--h: ${day.barPct}%`}
                                         data-health-tip={day.title}
                                         aria-label={day.title}
                                     />
@@ -884,7 +742,6 @@ const model = buildTimelineSidebarModel(kind, items, {
                         {(() => {
                             const firstTab = model.vitalTabs[0];
                             const lastPt = firstTab.points[firstTab.points.length - 1];
-                            const hasBand = firstTab.bandTopY !== undefined && firstTab.bandBottomY !== undefined;
                             return (
                                 <div class="tside-vscope-body">
                                     <div class="tside-vscope-readout">
@@ -896,7 +753,7 @@ const model = buildTimelineSidebarModel(kind, items, {
                                                 </span>
                                             )}
                                             {!firstTab.deltaLabel && (
-                                                <span class="tside-vscope-delta" data-vital-delta hidden />
+                                                <span class="tside-vscope-delta is-hidden" data-vital-delta />
                                             )}
                                         </div>
                                         <span class="tside-vscope-date" data-vital-date>
@@ -906,14 +763,6 @@ const model = buildTimelineSidebarModel(kind, items, {
 
                                     <div class="tside-vscope-chart" data-vital-chart>
                                         <svg viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true">
-                                            <rect
-                                                class:list={['tside-vscope-band', { 'is-hidden': !hasBand }]}
-                                                data-vital-band
-                                                x="0"
-                                                y={hasBand ? firstTab.bandTopY : 0}
-                                                width="200"
-                                                height={hasBand ? Math.max(0, (firstTab.bandBottomY ?? 0) - (firstTab.bandTopY ?? 0)) : 0}
-                                            />
                                             <line
                                                 class:list={['tside-vscope-ref', { 'is-hidden': firstTab.refY === undefined }]}
                                                 data-vital-ref
@@ -1176,197 +1025,6 @@ const model = buildTimelineSidebarModel(kind, items, {
             }
         });
 
-        document.querySelectorAll<HTMLElement>('[data-memo-photos]').forEach((section) => {
-            const poolEl = section.querySelector<HTMLScriptElement>('script[data-memo-photo-pool]');
-            const figures = Array.from(section.querySelectorAll<HTMLElement>('.tside-memo-photo'));
-            const btn = section.querySelector<HTMLButtonElement>('[data-memo-photo-shuffle]');
-            if (!poolEl || !figures.length) return;
-
-            type PhotoEntry = { src: string; thumbSrc: string; srcset?: string; alt: string; fullText: string; dateLabel: string };
-            let pool: PhotoEntry[] = [];
-            try {
-                pool = JSON.parse(poolEl.textContent || '[]');
-            } catch {
-                return;
-            }
-            if (!pool.length) return;
-
-            const brokenUrls = new Set<string>();
-            const currentUrls = new Set<string>();
-            let busy = false;
-
-            const buildPhotoTip = (el: HTMLElement): string => {
-                const date = el.dataset.memoPhotoDate ?? '';
-                const text = el.dataset.memoPhotoText ?? '';
-                const dateHtml = date ? `<div class="tside-photo-tip-date">${escapeHtml(date)}</div>` : '';
-                const bodyHtml = text
-                    ? `<div class="tside-photo-tip-body">${escapeHtml(text)}</div>`
-                    : `<div class="tside-photo-tip-body is-empty">无配文随手拍</div>`;
-                return `<div class="tside-photo-tip">${dateHtml}${bodyHtml}</div>`;
-            };
-
-            // 随手拍 Tippy 原文浮层（动态读取 data 属性，换一批后自动同步新原文）
-            createTippy('.tside-memo-photo', {
-                allowHTML: true,
-                maxWidth: 260,
-                theme: 'auto',
-                placement: 'left',
-                appendTo: () => document.body,
-                content: (ref: Element) => buildPhotoTip(ref as HTMLElement),
-                onShow(instance) {
-                    instance.setContent(buildPhotoTip(instance.reference as HTMLElement));
-                }
-            });
-
-            const preloadThumb = (url: string): Promise<boolean> =>
-                new Promise((resolve) => {
-                    const loader = new Image();
-                    loader.referrerPolicy = 'no-referrer';
-                    let done = false;
-                    const finish = (ok: boolean) => {
-                        if (done) return;
-                        done = true;
-                        if (!ok) brokenUrls.add(url);
-                        resolve(ok);
-                    };
-                    const timer = window.setTimeout(() => finish(false), 2200);
-                    loader.onload = () => {
-                        window.clearTimeout(timer);
-                        if (typeof loader.decode === 'function') loader.decode().then(() => finish(true), () => finish(true));
-                        else finish(true);
-                    };
-                    loader.onerror = () => {
-                        window.clearTimeout(timer);
-                        finish(false);
-                    };
-                    loader.src = url;
-                });
-
-            const shuffledCandidates = (excludeCurrent: boolean): PhotoEntry[] => {
-                const alive = pool.filter((item) => !brokenUrls.has(item.thumbSrc));
-                const fresh = excludeCurrent ? alive.filter((item) => !currentUrls.has(item.thumbSrc)) : alive;
-                const source = fresh.length >= figures.length ? [...fresh] : [...alive];
-                for (let i = source.length - 1; i > 0; i -= 1) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [source[i], source[j]] = [source[j], source[i]];
-                }
-                return source;
-            };
-
-            const pickValidBatch = async (excludeCurrent: boolean): Promise<PhotoEntry[]> => {
-                const candidates = shuffledCandidates(excludeCurrent);
-                const batch = candidates.slice(0, figures.length);
-                const reserves = candidates.slice(figures.length);
-                const results = await Promise.all(batch.map((item) => preloadThumb(item.thumbSrc)));
-                const valid: PhotoEntry[] = [];
-                batch.forEach((item, i) => {
-                    if (results[i]) valid.push(item);
-                });
-                // 若有图加载失败，立刻从备选池递补，确保九宫格无 404 裂图
-                for (const fallback of reserves) {
-                    if (valid.length >= figures.length) break;
-                    if (await preloadThumb(fallback.thumbSrc)) valid.push(fallback);
-                }
-                return valid.length ? valid : batch;
-            };
-
-            const setFigure = (fig: HTMLElement, item: PhotoEntry) => {
-                const img = fig.querySelector<HTMLImageElement>('img');
-                if (!img) return;
-                fig.dataset.memoPhotoDate = item.dateLabel;
-                fig.dataset.memoPhotoText = item.fullText;
-                img.alt = item.alt;
-                img.src = item.thumbSrc;
-                if (item.srcset) img.srcset = item.srcset;
-                else img.removeAttribute('srcset');
-            };
-
-            const applyDirect = (chosen: PhotoEntry[]) => {
-                currentUrls.clear();
-                figures.forEach((fig, idx) => {
-                    const item = chosen[idx];
-                    if (!item) return;
-                    currentUrls.add(item.thumbSrc);
-                    setFigure(fig, item);
-                });
-            };
-
-            const swapWithTransition = async () => {
-                if (busy || pool.length <= figures.length) return;
-                busy = true;
-                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-                if (btn) {
-                    btn.classList.add('is-loading');
-                    btn.classList.remove('is-spinning');
-                    void btn.offsetWidth;
-                    btn.classList.add('is-spinning');
-                }
-
-                const chosen = await pickValidBatch(true);
-
-                if (reduced) {
-                    applyDirect(chosen);
-                    btn?.classList.remove('is-loading');
-                    busy = false;
-                    return;
-                }
-
-                currentUrls.clear();
-                chosen.forEach((item) => currentUrls.add(item.thumbSrc));
-
-                figures.forEach((fig, idx) => {
-                    const item = chosen[idx];
-                    if (!item) return;
-                    const row = Math.floor(idx / 3);
-                    const col = idx % 3;
-                    const delay = (row + col) * 42;
-
-                    window.setTimeout(() => {
-                        fig.classList.add('is-swapping');
-                        window.setTimeout(() => {
-                            setFigure(fig, item);
-                            requestAnimationFrame(() => {
-                                fig.classList.remove('is-swapping');
-                            });
-                        }, 150);
-                    }, delay);
-                });
-
-                window.setTimeout(() => {
-                    btn?.classList.remove('is-loading');
-                    busy = false;
-                }, 4 * 42 + 340);
-            };
-
-            // 首屏也做一次随机抽取（跳过缓存里已知失效的 URL）
-            if (pool.length > figures.length) {
-                applyDirect(shuffledCandidates(false).slice(0, figures.length));
-            }
-
-            // 单图加载失败兜底：万一首屏某张图异常，立即无缝替换为池里另一张
-            figures.forEach((fig) => {
-                const img = fig.querySelector<HTMLImageElement>('img');
-                if (!img || img.dataset.errBound) return;
-                img.dataset.errBound = '1';
-                img.addEventListener('error', () => {
-                    brokenUrls.add(img.currentSrc || img.src);
-                    const replacement = shuffledCandidates(true)[0];
-                    if (replacement) {
-                        currentUrls.add(replacement.thumbSrc);
-                        setFigure(fig, replacement);
-                    }
-                });
-            });
-
-            if (btn && !btn.dataset.bound && pool.length > figures.length) {
-                btn.dataset.bound = '1';
-                btn.addEventListener('click', () => {
-                    void swapWithTransition();
-                });
-            }
-        });
-
         // 阅读页：已读完书单 Tippy 提示
         if (document.querySelector('[data-reading-tip]')) {
             createTippy('[data-reading-tip]', {
@@ -1540,8 +1198,6 @@ const model = buildTimelineSidebarModel(kind, items, {
                 path: string;
                 areaPath: string;
                 refY?: number;
-                bandTopY?: number;
-                bandBottomY?: number;
                 points: VitalPoint[];
             };
 
@@ -1563,7 +1219,6 @@ const model = buildTimelineSidebarModel(kind, items, {
             const allEl = scope.querySelector<HTMLElement>('[data-vital-all]');
             const refLabelEl = scope.querySelector<HTMLElement>('[data-vital-reflabel]');
             const chartEl = scope.querySelector<HTMLElement>('[data-vital-chart]');
-            const bandEl = scope.querySelector<SVGRectElement>('[data-vital-band]');
             const refEl = scope.querySelector<SVGLineElement>('[data-vital-ref]');
             const cursorEl = scope.querySelector<SVGLineElement>('[data-vital-cursor]');
             const areaEl = scope.querySelector<SVGPathElement>('[data-vital-area]');
@@ -1572,6 +1227,7 @@ const model = buildTimelineSidebarModel(kind, items, {
             const dotEl = scope.querySelector<SVGCircleElement>('[data-vital-dot]');
 
             let activeTab = tabs[0];
+            let lastHoverIdx = -1;
 
             const setPointVisual = (pt: VitalPoint, showCursor: boolean) => {
                 if (dotEl) {
@@ -1590,6 +1246,7 @@ const model = buildTimelineSidebarModel(kind, items, {
             };
 
             const restoreLatest = () => {
+                lastHoverIdx = -1;
                 const lastPt = activeTab.points[activeTab.points.length - 1];
                 if (valEl) valEl.textContent = activeTab.latest;
                 if (dateEl) dateEl.textContent = activeTab.latestDate;
@@ -1597,9 +1254,9 @@ const model = buildTimelineSidebarModel(kind, items, {
                     if (activeTab.deltaLabel) {
                         deltaEl.textContent = activeTab.deltaLabel;
                         deltaEl.dataset.tone = activeTab.deltaTone ?? 'neutral';
-                        deltaEl.hidden = false;
+                        deltaEl.classList.remove('is-hidden');
                     } else {
-                        deltaEl.hidden = true;
+                        deltaEl.classList.add('is-hidden');
                     }
                 }
                 if (lastPt) setPointVisual(lastPt, false);
@@ -1624,14 +1281,6 @@ const model = buildTimelineSidebarModel(kind, items, {
                 if (refLabelEl) {
                     refLabelEl.textContent = next.refLabel ?? '';
                     refLabelEl.hidden = !next.refLabel;
-                }
-                if (bandEl) {
-                    const hasBand = next.bandTopY !== undefined && next.bandBottomY !== undefined;
-                    bandEl.classList.toggle('is-hidden', !hasBand);
-                    if (hasBand) {
-                        bandEl.setAttribute('y', String(next.bandTopY));
-                        bandEl.setAttribute('height', String(Math.max(0, (next.bandBottomY ?? 0) - (next.bandTopY ?? 0))));
-                    }
                 }
                 if (refEl) {
                     const hasRef = next.refY !== undefined;
@@ -1658,11 +1307,13 @@ const model = buildTimelineSidebarModel(kind, items, {
                     if (!rect.width || !activeTab.points.length) return;
                     const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
                     const idx = Math.round(ratio * (activeTab.points.length - 1));
+                    if (idx === lastHoverIdx) return;
                     const pt = activeTab.points[idx];
                     if (!pt) return;
+                    lastHoverIdx = idx;
                     if (valEl) valEl.textContent = pt.formatted;
                     if (dateEl) dateEl.textContent = pt.date;
-                    if (deltaEl) deltaEl.hidden = true;
+                    if (deltaEl) deltaEl.classList.add('is-hidden');
                     setPointVisual(pt, true);
                 };
 
@@ -1671,6 +1322,17 @@ const model = buildTimelineSidebarModel(kind, items, {
                 chartEl.addEventListener('pointerleave', restoreLatest);
             }
         });
+
+        // 运动页：近 12 个月柱状图 hover / focus 立即显示月份、里程与次数
+        if (document.querySelector('[data-strava-tip]')) {
+            createTippy('[data-strava-tip]', {
+                theme: 'auto',
+                placement: 'top',
+                delay: [0, 0],
+                appendTo: () => document.body,
+                content: (ref: Element) => (ref as HTMLElement).dataset.stravaTip ?? ''
+            });
+        }
 
         // 观影页：总览 / 榜单 / 时段 Tippy 提示
         if (document.querySelector('[data-media-tip]')) {
@@ -1682,196 +1344,6 @@ const model = buildTimelineSidebarModel(kind, items, {
                 content: (ref: Element) => (ref as HTMLElement).dataset.mediaTip ?? ''
             });
         }
-
-        // 观影页：随机放映（5 帧胶片选片条 + 随机换一部 + 剧情简介 Tippy）
-        document.querySelectorAll<HTMLElement>('[data-media-reel]').forEach((section) => {
-            if (section.dataset.bound) return;
-            section.dataset.bound = '1';
-
-            const poolEl = section.querySelector<HTMLScriptElement>('script[data-media-reel-pool]');
-            if (!poolEl) return;
-
-            type ReelEntry = {
-                title: string;
-                kind: 'series' | 'movie';
-                kindLabel: string;
-                cover?: string;
-                rating?: string;
-                meta: string;
-                footprint: string;
-                progressPct?: number;
-                overview?: string;
-            };
-            type TippyHost = HTMLElement & { _tippy?: { setContent: (c: string) => void; destroy: () => void } };
-
-            let pool: ReelEntry[] = [];
-            try {
-                pool = JSON.parse(poolEl.textContent || '[]');
-            } catch {
-                return;
-            }
-            if (!pool.length) return;
-
-            const stageEl = section.querySelector<HTMLElement>('[data-reel-stage]');
-            const posterEl = section.querySelector<HTMLElement>('[data-reel-poster]');
-            const titleEl = section.querySelector<HTMLElement>('[data-reel-title]');
-            const metaEl = section.querySelector<HTMLElement>('[data-reel-meta]');
-            const ratingWrap = section.querySelector<HTMLElement>('[data-reel-rating]');
-            const ratingVal = section.querySelector<HTMLElement>('[data-reel-rating-val]');
-            const footEl = section.querySelector<HTMLElement>('[data-reel-foot]');
-            const progWrap = section.querySelector<HTMLElement>('[data-reel-prog]');
-            const progFill = section.querySelector<HTMLElement>('[data-reel-prog-fill]');
-            const overviewEl = section.querySelector<TippyHost>('[data-reel-overview]');
-            const frameBtns = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-reel-frame]'));
-            const shuffleBtn = section.querySelector<HTMLButtonElement>('[data-media-reel-shuffle]');
-
-            let currentFrames: ReelEntry[] = pool.slice(0, Math.max(1, frameBtns.length));
-            let activeIdx = 0;
-
-            const buildOverviewTip = (el: HTMLElement): string => {
-                const title = el.dataset.overviewTitle ?? '';
-                const text = el.dataset.overviewText ?? '';
-                return `<div class="tside-excerpt-tip"><div class="tside-excerpt-tip-body">${escapeHtml(text)}</div>${
-                    title ? `<div class="tside-excerpt-tip-meta">《${escapeHtml(title)}》</div>` : ''
-                }</div>`;
-            };
-
-            const syncOverviewTooltip = () => {
-                if (!overviewEl) return;
-                const text = overviewEl.dataset.overviewText ?? '';
-                const truncated = Boolean(text) && overviewEl.scrollHeight > overviewEl.clientHeight + 1;
-                overviewEl.classList.toggle('is-truncated', truncated);
-                if (truncated) {
-                    overviewEl.setAttribute('tabindex', '0');
-                    if (overviewEl._tippy) {
-                        overviewEl._tippy.setContent(buildOverviewTip(overviewEl));
-                    } else {
-                        createTippy(overviewEl, {
-                            allowHTML: true,
-                            interactive: true,
-                            maxWidth: 300,
-                            theme: 'auto',
-                            placement: 'left',
-                            appendTo: () => document.body,
-                            content: (ref: Element) => buildOverviewTip(ref as HTMLElement),
-                            onShow(instance) {
-                                instance.setContent(buildOverviewTip(instance.reference as HTMLElement));
-                            }
-                        });
-                    }
-                } else {
-                    if (overviewEl._tippy) overviewEl._tippy.destroy();
-                    overviewEl.removeAttribute('tabindex');
-                }
-            };
-
-            const renderStage = (item: ReelEntry, animate: boolean) => {
-                if (!item) return;
-                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (animate && stageEl && !reduced) {
-                    stageEl.classList.remove('is-switching');
-                    void stageEl.offsetWidth;
-                    stageEl.classList.add('is-switching');
-                }
-                if (posterEl) {
-                    if (item.cover) {
-                        posterEl.innerHTML = `<img src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" />`;
-                    } else {
-                        posterEl.innerHTML = `<span class="tside-reel-fallback">${escapeHtml(item.title.slice(0, 2))}</span>`;
-                    }
-                }
-                if (titleEl) titleEl.textContent = item.title;
-                if (metaEl) metaEl.textContent = item.meta;
-                if (ratingWrap && ratingVal) {
-                    if (item.rating) {
-                        ratingVal.textContent = item.rating;
-                        ratingWrap.hidden = false;
-                    } else {
-                        ratingWrap.hidden = true;
-                    }
-                }
-                if (footEl) footEl.textContent = item.footprint;
-                if (progWrap && progFill) {
-                    if (typeof item.progressPct === 'number') {
-                        progFill.style.setProperty('--w', `${item.progressPct}%`);
-                        progWrap.hidden = false;
-                    } else {
-                        progWrap.hidden = true;
-                    }
-                }
-                if (overviewEl) {
-                    const ov = item.overview ?? '';
-                    overviewEl.textContent = ov;
-                    overviewEl.dataset.overviewTitle = item.title;
-                    overviewEl.dataset.overviewText = ov;
-                    overviewEl.hidden = !ov;
-                }
-                requestAnimationFrame(syncOverviewTooltip);
-            };
-
-            const syncFrameButtons = () => {
-                frameBtns.forEach((btn, idx) => {
-                    const item = currentFrames[idx];
-                    const on = idx === activeIdx;
-                    btn.classList.toggle('is-active', on);
-                    btn.setAttribute('aria-selected', on ? 'true' : 'false');
-                    if (item) {
-                        btn.setAttribute('aria-label', item.title);
-                        btn.title = item.title;
-                        btn.innerHTML = item.cover
-                            ? `<img src="${escapeHtml(item.cover)}" alt="" loading="lazy" decoding="async" />`
-                            : `<span class="tside-reel-frame-text">${escapeHtml(item.title.slice(0, 2))}</span>`;
-                    }
-                });
-            };
-
-            frameBtns.forEach((btn, idx) => {
-                btn.addEventListener('click', () => {
-                    if (idx === activeIdx || !currentFrames[idx]) return;
-                    activeIdx = idx;
-                    syncFrameButtons();
-                    renderStage(currentFrames[activeIdx], true);
-                });
-            });
-
-            const shuffleBatch = (excludeCurrent: boolean) => {
-                const currentTitle = currentFrames[activeIdx]?.title;
-                const candidates = excludeCurrent && pool.length > 1 ? pool.filter((x) => x.title !== currentTitle) : [...pool];
-                const copy = [...candidates];
-                for (let i = copy.length - 1; i > 0; i -= 1) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [copy[i], copy[j]] = [copy[j], copy[i]];
-                }
-                const count = Math.max(1, Math.min(frameBtns.length || 1, pool.length));
-                currentFrames = copy.slice(0, count);
-                activeIdx = 0;
-                syncFrameButtons();
-                renderStage(currentFrames[0], excludeCurrent);
-            };
-
-            // 首次加载随机抽一批（片库多于 1 部时）
-            if (pool.length > 1) {
-                shuffleBatch(false);
-            } else {
-                requestAnimationFrame(syncOverviewTooltip);
-            }
-
-            if (document.fonts?.ready) {
-                document.fonts.ready.then(() => requestAnimationFrame(syncOverviewTooltip)).catch(() => undefined);
-            }
-
-            if (shuffleBtn && pool.length > 1) {
-                shuffleBtn.addEventListener('click', () => {
-                    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                    if (!reduced) {
-                        shuffleBtn.classList.remove('is-spinning');
-                        void shuffleBtn.offsetWidth;
-                        shuffleBtn.classList.add('is-spinning');
-                    }
-                    shuffleBatch(true);
-                });
-            }
-        });
 
         // 观影页：24 小时观影时段频谱（滑动实时读数）
         document.querySelectorAll<HTMLElement>('[data-media-wave]').forEach((section) => {

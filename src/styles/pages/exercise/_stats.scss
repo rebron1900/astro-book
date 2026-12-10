@@ -51,8 +51,8 @@
 
 .ex-stats-head-sub {
     margin: 0;
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.4;
     white-space: nowrap;
 }
@@ -67,7 +67,7 @@
     border: 0;
     border-radius: 0.25rem;
     background: transparent;
-    color: var(--gray-500);
+    color: var(--text-muted);
     cursor: pointer;
     transition:
         background 140ms ease,
@@ -111,8 +111,8 @@
 }
 
 .ex-stats-cell-label {
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.4;
 }
 
@@ -136,7 +136,7 @@
 .ex-stats-cell-unit {
     margin-inline-start: 0.14rem;
     color: var(--gray-700);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.01em;
 }
@@ -150,8 +150,8 @@
 
 .ex-stats-cal-weekday {
     padding-block-end: 0.1rem;
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.4;
     text-align: center;
 }
@@ -202,7 +202,7 @@ button.ex-stats-cal-day {
 .ex-stats-cal-num {
     position: relative;
     z-index: 1;
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     line-height: 1;
 }
 
@@ -229,7 +229,7 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 }
 
 .ex-stats-cal-day.is-out {
-    color: var(--gray-500);
+    color: var(--text-muted);
     opacity: 0.4;
 }
 
@@ -242,14 +242,14 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
     gap: 0.16rem 0.5rem;
     margin: 0.5rem 0 0;
     color: var(--gray-700);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     line-height: 1.5;
     text-align: center;
 }
 
 .ex-stats-summary-label {
-    color: var(--gray-500);
+    color: var(--text-muted);
 }
 
 .ex-stats-summary-item {
@@ -266,28 +266,28 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 
 .ex-stats-sep {
     margin-inline: 0.28rem;
-    color: var(--gray-500);
+    color: var(--text-muted);
 }
 
 .ex-stats-empty {
     margin: 0.1rem 0;
-    color: var(--gray-500);
-    font-size: 0.6875rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.6;
 }
 
 .ex-stats-section {
     margin: 0.06rem 0 -0.16rem;
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     letter-spacing: 0.04em;
     line-height: 1.4;
 }
 
 .ex-stats-more {
     margin: -0.14rem 0 0;
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.4;
 }
 
@@ -312,7 +312,7 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font: inherit;
     cursor: pointer;
 }
@@ -360,14 +360,14 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 }
 
 .ex-stats-bar-label {
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     line-height: 1.3;
     text-align: center;
 }
 
 .ex-stats-bars.is-year .ex-stats-bar-label {
-    font-size: 0.5rem;
+    font-size: 0.6875rem;
 }
 
 .ex-stats-bar-col.is-today .ex-stats-bar-label {
@@ -420,26 +420,26 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 
 .ex-stats-sport-name {
     color: var(--body-font-color);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
 }
 
 .ex-stats-sport-count {
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
 }
 
 .ex-stats-sport-value {
     margin-inline-start: auto;
     color: var(--body-font-color);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
     white-space: nowrap;
 }
 
 .ex-stats-sport-share {
     min-inline-size: 1.9rem;
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     text-align: end;
 }
 
@@ -484,25 +484,25 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 .ex-stats-sports.is-compact .ex-stats-sport-name {
     grid-area: name;
     overflow: hidden;
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .ex-stats-sports.is-compact .ex-stats-sport-count {
     grid-area: count;
-    font-size: 0.5625rem;
+    font-size: 0.6875rem;
 }
 
 .ex-stats-sports.is-compact .ex-stats-sport-value {
     grid-area: value;
-    font-size: 0.625rem;
+    font-size: 0.75rem;
 }
 
 .ex-stats-sports.is-compact .ex-stats-sport-share {
     grid-area: share;
     min-inline-size: 0;
-    font-size: 0.5625rem;
+    font-size: 0.6875rem;
 }
 
 .ex-stats-marks.is-compact {
@@ -600,7 +600,7 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 
 .ex-stats-week-label {
     color: var(--gray-700);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -621,7 +621,7 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 
 .ex-stats-week-value {
     color: var(--body-font-color);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     text-align: end;
@@ -629,7 +629,7 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 }
 
 .ex-stats-week:disabled .ex-stats-week-value {
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-weight: 400;
 }
 
@@ -670,8 +670,8 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 }
 
 .ex-stats-best-label {
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
 }
 
 .ex-stats-best-value {
@@ -684,15 +684,15 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 }
 
 .ex-stats-best-date {
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
 }
 
 .ex-stats-best-name {
     overflow: hidden;
     color: var(--body-font-color);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1.4;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -741,22 +741,22 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 }
 
 .ex-stats-item-when {
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
 }
 
 .ex-stats-item-name {
     overflow: hidden;
     color: var(--body-font-color);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .ex-stats-item-value {
     color: var(--body-font-color);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -795,13 +795,13 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 
 .ex-stats-line-label {
     color: var(--gray-700);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
 }
 
 .ex-stats-line-value {
     overflow: hidden;
     color: var(--body-font-color);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     text-align: end;
@@ -810,8 +810,8 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 }
 
 .ex-stats-line-date {
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -907,8 +907,8 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 }
 
 .ex-ov-range {
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -928,8 +928,8 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
     display: flex;
     align-items: center;
     gap: 0.18rem;
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.3;
     white-space: nowrap;
 }
@@ -947,7 +947,7 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 .ex-ov-metric dd small {
     margin-inline-start: 0.1rem;
     color: var(--gray-700);
-    font-size: 0.5625rem;
+    font-size: 0.6875rem;
     font-weight: 500;
 }
 
@@ -962,8 +962,8 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
     margin: 0.7rem 0 0.3rem;
     padding-block-start: 0.5rem;
     border-block-start: 1px solid var(--gray-100);
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
@@ -995,7 +995,7 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
     align-items: baseline;
     gap: 0.22rem;
     min-inline-size: 0;
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
 }
 
 .ex-ov-legend i {
@@ -1022,7 +1022,7 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 
 .ex-ov-legend em {
     margin-inline-start: auto;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-style: normal;
     white-space: nowrap;
 }
@@ -1070,7 +1070,7 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
     flex: none;
     inline-size: 0.75rem;
     block-size: 0.75rem;
-    color: var(--gray-500);
+    color: var(--text-muted);
     transition: color 140ms ease;
 }
 
@@ -1081,15 +1081,15 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 
 .ex-ov-record-label {
     overflow: hidden;
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .ex-ov-record-value {
     color: var(--body-font-color);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
     text-align: end;
     white-space: nowrap;
@@ -1097,8 +1097,8 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 
 .ex-ov-record-date {
     grid-column: 4;
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     white-space: nowrap;
 }
 
@@ -1144,7 +1144,7 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
     min-inline-size: 13.5rem;
     overflow: hidden;
     border-radius: calc(0.7rem - 1px);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
 }
@@ -1173,7 +1173,7 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 
 .ex-cal-tip-sub {
     color: var(--gray-700);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     line-height: 1.45;
 }
 
@@ -1210,8 +1210,8 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
     display: flex;
     align-items: center;
     gap: 0.16rem;
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-style: normal;
     line-height: 1.3;
 }
@@ -1230,8 +1230,8 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
     align-items: center;
     gap: 0.4rem;
     margin: 0;
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.07em;
     line-height: 1.4;
@@ -1259,7 +1259,7 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
     min-inline-size: 0;
     padding: 0.24rem 0.12rem;
     border-block-start: 1px solid color-mix(in srgb, var(--gray-500) 18%, transparent);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
 }
 
 .ex-cal-tip-list li:first-child {
@@ -1295,7 +1295,7 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
 
 .ex-cal-tip-list em {
     flex: none;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-style: normal;
 }
 
@@ -1323,12 +1323,12 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
     padding: 0.26rem 0.34rem;
     border-radius: 0.32rem;
     background: color-mix(in srgb, var(--gray-100) 55%, transparent);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
 }
 
 .ex-cal-tip-months em {
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-style: normal;
 }
 
@@ -1348,7 +1348,7 @@ button.ex-stats-cal-day:hover .ex-stats-cal-ring {
     border-radius: 0.32rem;
     background: color-mix(in srgb, var(--gray-100) 55%, transparent);
     color: var(--gray-700);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
 }
 
 .ex-cal-tip-record b {

@@ -34,8 +34,6 @@ export interface HealthVitalTab {
     path: string;
     areaPath: string;
     refY?: number;
-    bandTopY?: number;
-    bandBottomY?: number;
     points: HealthVitalPoint[];
 }
 
@@ -44,6 +42,8 @@ export interface HealthStripDay {
     shortDate: string;
     level: number;
     score?: number;
+    /** 柱高百分比（25%–100%）；无记录为 0，渲染为底桩 */
+    barPct: number;
     title: string;
 }
 
@@ -89,50 +89,28 @@ export interface PostSidebarModel {
     longestPost?: { title: string; href: string; chars: string };
     yearSpan: string;
     relituColumns: RelituCell[][];
-    tagCloud: Array<{ name: string; count: number; href: string; weight: 1 | 2 | 3 }>;
+    tagCloud: Array<{ name: string; count: number; href: string }>;
     recentPosts: Array<{ title: string; href: string; meta: string }>;
     onThisDay: Array<{ title: string; href: string; dateLabel: string; exact: boolean }>;
-}
-
-export interface MemoPhotoItem {
-    src: string;
-    thumbSrc: string;
-    srcset?: string;
-    alt: string;
-    fullText: string;
-    dateLabel: string;
 }
 
 export interface MemoSidebarModel {
     kind: 'memo';
     totalMemos: number;
-    activeDays: number;
-    withMedia: number;
-    relituColumns: RelituCell[][];
-    photoPool: MemoPhotoItem[];
+    yearSpan: string;
+    totalCharsWan: string;
+    yearBars: Array<{ year: number; count: number; pct: number }>;
     randomPool: Array<{ text: string; dateLabel: string }>;
     onThisDay: Array<{ text: string; dateLabel: string; hasPhoto: boolean }>;
 }
 
 export interface ReadingSidebarModel {
     kind: 'reading';
-    shelf: Array<{ title: string; author?: string; coverKey?: string; progress: number; hoursLabel: string }>;
+    shelf: Array<{ title: string; author?: string; progress: number; hoursLabel: string }>;
     excerpts: Array<{ content: string; bookTitle: string; chapter?: string; date: string }>;
     topBooks: Array<{ title: string; hoursLabel: string; days: number; pct: number }>;
     finishedTitles: string[];
     stats: { books: number; finished: number; hours: string; days: number; highlights: number };
-}
-
-export interface MediaReelItem {
-    title: string;
-    kind: 'series' | 'movie';
-    kindLabel: string;
-    cover?: string;
-    rating?: string;
-    meta: string;
-    footprint: string;
-    progressPct?: number;
-    overview?: string;
 }
 
 export interface MediaHourSlot {
@@ -167,7 +145,6 @@ export interface MediaSidebarModel {
         maxRating?: string;
         dateSpan: string;
     };
-    reelPool: MediaReelItem[];
     hours: MediaHourSlot[];
     peakLabel: string;
     periodSummary: Array<{ label: string; pct: number; tone: 'day' | 'prime' | 'night' }>;
@@ -229,7 +206,6 @@ export interface SidebarBuildOptions {
     reading?: ReadingData;
     tags?: (Tag & { posts?: unknown[] })[];
     healthRatings?: Record<string, HealthRating>;
-    imageMeta?: Record<string, { width?: number; height?: number } | undefined>;
     now?: Date;
 }
 
@@ -292,26 +268,6 @@ function buildRelituColumns(entries: TimelineEntry[], now: Date, unit: string): 
     );
 }
 
-const R2_BASE = 'https://s3.996288.xyz/';
-const R2_WIDTHS = [240, 480, 960, 1280, 1920];
-
-function buildMemoPhotoUrls(raw: string): { src: string; thumbSrc: string; srcset?: string } {
-    const mediaSrc = raw
-        .replace(/^https:\/\/social\.1900\.live\/fileserver\//, R2_BASE)
-        .replace(/!\d+w$/, '');
-    if (mediaSrc.startsWith(R2_BASE) && !mediaSrc.includes('?')) {
-        const path = encodeURI(mediaSrc.slice(R2_BASE.length));
-        const variant = (w: number) => `${R2_BASE}cdn-cgi/image/width=${w}%2Cquality=80%2Cformat=auto/${path}`;
-        return {
-            src: encodeURI(mediaSrc),
-            thumbSrc: variant(240),
-            srcset: R2_WIDTHS.map((w) => `${variant(w)} ${w}w`).join(', ')
-        };
-    }
-    const encoded = encodeURI(mediaSrc);
-    return { src: encoded, thumbSrc: encoded };
-}
-
 function stripMemoHtml(html: string | null | undefined): string {
     if (!html) return '';
     return html
@@ -342,7 +298,6 @@ function buildVitalTab(params: {
     formatDelta?: (latest: number, ref: number) => { label: string; tone: 'good' | 'warn' | 'neutral' } | undefined;
     refValue?: number | null;
     refLabel?: string;
-    band?: [number, number];
     width?: number;
     height?: number;
 }): HealthVitalTab | undefined {
@@ -360,10 +315,6 @@ function buildVitalTab(params: {
     const rawValues = records.map((r) => r.value);
     let min = Math.min(...rawValues);
     let max = Math.max(...rawValues);
-    if (params.band) {
-        min = Math.min(min, params.band[0]);
-        max = Math.max(max, params.band[1]);
-    }
     if (typeof params.refValue === 'number' && Number.isFinite(params.refValue)) {
         min = Math.min(min, params.refValue);
         max = Math.max(max, params.refValue);
@@ -421,8 +372,6 @@ function buildVitalTab(params: {
         path,
         areaPath,
         refY: typeof params.refValue === 'number' && Number.isFinite(params.refValue) ? toY(params.refValue) : undefined,
-        bandTopY: params.band ? toY(params.band[1]) : undefined,
-        bandBottomY: params.band ? toY(params.band[0]) : undefined,
         points
     };
 }
@@ -472,16 +421,12 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             .filter((item) => item.visibility === 'public' && (item.count?.posts ?? 0) >= 2)
             .sort((a, b) => (b.count?.posts ?? 0) - (a.count?.posts ?? 0))
             .slice(0, 14);
-        const maxTag = publicTags[0]?.count?.posts ?? 1;
         const tagCloud = publicTags.map((item) => {
             const count = item.count?.posts ?? 0;
-            const ratio = count / maxTag;
-            const weight: 1 | 2 | 3 = ratio >= 0.65 ? 3 : ratio >= 0.35 ? 2 : 1;
             return {
                 name: item.name,
                 count,
-                href: `/tag${normalizeSlug(item.slug)}`,
-                weight
+                href: `/tag${normalizeSlug(item.slug)}`
             };
         });
 
@@ -537,48 +482,23 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
 
     if (kind === 'memo') {
         const memos = entries.filter((e): e is Extract<TimelineEntry, { kind: 'memo' }> => e.kind === 'memo');
-        const activeDaySet = new Set<string>();
-        const allPhotos: MemoPhotoItem[] = [];
-        const seenPhotoUrls = new Set<string>();
         const randomCandidates: MemoSidebarModel['randomPool'] = [];
         const onThisDay: MemoSidebarModel['onThisDay'] = [];
+        const yearCounts = new Map<number, number>();
 
         const curParts = cnDateParts(now.getTime());
-        let withMedia = 0;
+        let totalChars = 0;
 
         for (const item of memos) {
-            activeDaySet.add(cnDateKey(item.time));
             const html = item.data.content ?? '';
             const plain = stripMemoHtml(html);
+            totalChars += plain.length;
             const p = cnDateParts(item.time);
             const dateLabel = `${p.year}.${String(p.month).padStart(2, '0')}.${String(p.day).padStart(2, '0')}`;
+            yearCounts.set(p.year, (yearCounts.get(p.year) ?? 0) + 1);
 
             const resources = Array.isArray(item.data.resourceList) ? item.data.resourceList : [];
             const imageResources = resources.filter((r) => r && r.type === 'image' && (r.externalLink || r.filename));
-            if (resources.length > 0) withMedia += 1;
-
-            if (imageResources.length > 0) {
-                // 每条随记最多取 1 张代表图进随机池，避免同一组连拍霸占格子
-                const firstImg = imageResources[0];
-                const rawSrc = String(firstImg.externalLink || firstImg.filename);
-                if (rawSrc && !seenPhotoUrls.has(rawSrc)) {
-                    seenPhotoUrls.add(rawSrc);
-                    const urls = buildMemoPhotoUrls(rawSrc);
-                    // 根源防 404：只收录自有图床（s3.996288.xyz）且在 image-meta.json 里验证过真实尺寸的图片
-                    const isOwnHost = urls.src.startsWith(R2_BASE);
-                    const metaEntry = options.imageMeta ? options.imageMeta[`size_${urls.src}`] : undefined;
-                    const verified = options.imageMeta ? Boolean(isOwnHost && metaEntry?.width && metaEntry?.height) : true;
-                    if (verified) {
-                        const fullText = plain.length > 220 ? `${plain.slice(0, 220)}…` : plain;
-                        allPhotos.push({
-                            ...urls,
-                            alt: fullText ? `${dateLabel} · ${fullText.slice(0, 48)}` : `${dateLabel} 随手拍`,
-                            fullText,
-                            dateLabel
-                        });
-                    }
-                }
-            }
 
             const isReply = /^\s*<p>\s*<span class="h-card"/.test(html);
             const isNeodb = /neodb\.social|#Neodb|[🌕🌗🌑]{3}/i.test(html);
@@ -598,13 +518,14 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             }
         }
 
-        // 随机随手拍池：跳过列表第一屏已经看得到的最新 9 张，跨年份均匀抽样最多 45 张供前端随机展示 9 张
-        const photoSource = allPhotos.length > 18 ? allPhotos.slice(9) : allPhotos;
-        const PHOTO_POOL_LIMIT = 45;
-        const photoPool: MemoPhotoItem[] =
-            photoSource.length <= PHOTO_POOL_LIMIT
-                ? photoSource
-                : Array.from({ length: PHOTO_POOL_LIMIT }, (_, i) => photoSource[Math.floor((i * photoSource.length) / PHOTO_POOL_LIMIT)]);
+        // 年度足迹：按年份降序取最近最多 6 个有记录的年份，用横向细条展示条数分布
+        const topYears = [...yearCounts.entries()].sort((a, b) => b[0] - a[0]).slice(0, 6);
+        const maxYearCount = Math.max(1, ...topYears.map(([, count]) => count));
+        const yearBars: MemoSidebarModel['yearBars'] = topYears.map(([year, count]) => ({
+            year,
+            count,
+            pct: Math.max(6, Math.round((count / maxYearCount) * 100))
+        }));
 
         // 跨年份均匀抽样最多 40 条，让每次穿越能偶遇不同年份的碎片，同时保持构建确定性
         const POOL_LIMIT = 40;
@@ -616,10 +537,9 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
         return {
             kind: 'memo',
             totalMemos: memos.length,
-            activeDays: activeDaySet.size,
-            withMedia,
-            relituColumns: buildRelituColumns(memos, now, '条'),
-            photoPool,
+            yearSpan: formatYearSpan(memos),
+            totalCharsWan: (totalChars / 10000).toFixed(1),
+            yearBars,
             randomPool,
             onThisDay
         };
@@ -664,7 +584,6 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
                         shelf.push({
                             title: book.title,
                             author: book.author,
-                            coverKey: book.cover,
                             progress: Math.max(1, pct),
                             hoursLabel: formatHoursShort(secondsByTitle.get(book.title) ?? book.seconds)
                         });
@@ -688,7 +607,6 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
                     shelf.push({
                         title: book.title,
                         author: book.author,
-                        coverKey: book.cover,
                         progress: Math.round(book.progress ?? book.progressEst ?? 100),
                         hoursLabel: formatHoursShort(secondsByTitle.get(book.title) ?? book.seconds)
                     });
@@ -728,10 +646,8 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
         interface AggregatedTitle {
             title: string;
             kind: 'series' | 'movie';
-            cover?: string;
             rating: number | null;
             meta?: string;
-            overview?: string;
             entries: number;
             effectiveMins: number;
             lastTime: number;
@@ -761,20 +677,14 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             const key = `${itemKind}:${entry.data.title}`;
             const ratingVal = entry.data.seriesRating ?? entry.data.rating ?? null;
             const validRating = typeof ratingVal === 'number' && ratingVal > 0 ? ratingVal : null;
-            const overviewVal =
-                itemKind === 'series'
-                    ? (entry.data.seriesOverview || entry.data.overview || '').trim()
-                    : (entry.data.overview || '').trim();
 
             const prev = titleMap.get(key);
             if (!prev) {
                 titleMap.set(key, {
                     title: entry.data.title,
                     kind: itemKind,
-                    cover: entry.data.cover ?? undefined,
                     rating: validRating,
                     meta: entry.data.meta ?? undefined,
-                    overview: overviewVal || undefined,
                     entries: 1,
                     effectiveMins: effMins,
                     lastTime: entry.time,
@@ -790,12 +700,9 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
                     prev.latestCode = entry.data.episodeCode ?? prev.latestCode;
                     prev.latestPlayed = Boolean(entry.data.played);
                     prev.latestPct = entry.data.played ? 100 : pct;
-                    if (entry.data.cover) prev.cover = entry.data.cover;
                 }
-                if (!prev.cover && entry.data.cover) prev.cover = entry.data.cover;
                 if (prev.rating === null && validRating !== null) prev.rating = validRating;
                 if (!prev.meta && entry.data.meta) prev.meta = entry.data.meta;
-                if (!prev.overview && overviewVal) prev.overview = overviewVal;
             }
         }
 
@@ -823,49 +730,6 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             const h = mins / 60;
             return `${h >= 100 ? Math.round(h) : h.toFixed(1)}h`;
         };
-
-        // 胶片选片池：按最近观看降序，供 SSR 初始 5 帧与客户端随机抽片使用
-        const reelPool: MediaReelItem[] = allTitles.map((t) => {
-            const kindLabel = t.kind === 'series' ? '剧集' : '电影';
-            const meta =
-                t.kind === 'series'
-                    ? t.latestCode
-                        ? `剧集 · ${t.latestCode}`
-                        : '剧集'
-                    : t.meta
-                      ? `电影 · ${t.meta}`
-                      : '电影';
-
-            const durText = formatMinsLabel(t.effectiveMins);
-            let footprint: string;
-            let progressPct: number | undefined;
-
-            if (t.kind === 'series') {
-                footprint = t.effectiveMins > 0 ? `已追 ${t.entries} 集 · ${durText}` : `已追 ${t.entries} 集`;
-                if (!t.latestPlayed && t.latestPct > 0 && t.latestPct < 100) {
-                    progressPct = t.latestPct;
-                }
-            } else if (t.latestPlayed) {
-                footprint = t.effectiveMins > 0 ? `已看完 · ${durText}` : '已看完';
-            } else if (t.latestPct > 0) {
-                footprint = `看到 ${t.latestPct}%${t.effectiveMins > 0 ? ` · ${durText}` : ''}`;
-                progressPct = t.latestPct;
-            } else {
-                footprint = '刚开场';
-            }
-
-            return {
-                title: t.title,
-                kind: t.kind,
-                kindLabel,
-                cover: t.cover,
-                rating: t.rating !== null ? t.rating.toFixed(1) : undefined,
-                meta,
-                footprint,
-                progressPct,
-                overview: t.overview
-            };
-        });
 
         // 24 小时放映时段频谱
         const maxHourCount = Math.max(...hourCounts, 1);
@@ -911,7 +775,7 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
         // 片库榜单 A：久看排行（按累计实看分钟数，若无分钟则按条目数兜底）
         const sortedByHours = [...allTitles]
             .sort((a, b) => b.effectiveMins - a.effectiveMins || b.entries - a.entries || b.lastTime - a.lastTime)
-            .slice(0, 5);
+            .slice(0, 8);
         const maxTitleMins = sortedByHours[0]?.effectiveMins || 0;
         const maxTitleEntries = sortedByHours[0]?.entries || 1;
         const topByHours: MediaRankItem[] = sortedByHours.map((t) => {
@@ -933,12 +797,12 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             };
         });
 
-        // 片库榜单 B：口碑高分（优先过滤掉不足 15 分钟的浅尝试看，不足 5 部时回退全体）
+        // 片库榜单 B：口碑高分（优先过滤掉不足 15 分钟的浅尝试看，不足 8 部时回退全体）
         const substantialRated = ratedTitles.filter((t) => t.effectiveMins >= 15 || t.latestPlayed);
-        const ratedPool = substantialRated.length >= 5 ? substantialRated : ratedTitles;
+        const ratedPool = substantialRated.length >= 8 ? substantialRated : ratedTitles;
         const topRated: MediaRankItem[] = [...ratedPool]
             .sort((a, b) => b.rating - a.rating || b.effectiveMins - a.effectiveMins || b.lastTime - a.lastTime)
-            .slice(0, 5)
+            .slice(0, 8)
             .map((t) => {
                 const dur = formatMinsLabel(t.effectiveMins);
                 const tipParts = [
@@ -969,7 +833,6 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
                 maxRating: maxRatingNum !== null ? maxRatingNum.toFixed(1) : undefined,
                 dateSpan
             },
-            reelPool,
             hours,
             peakLabel,
             periodSummary,
@@ -1161,11 +1024,18 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             if (entry?.data.restingHR) parts.push(`${Math.round(entry.data.restingHR)} bpm`);
             if (entry?.data.steps) parts.push(`${Math.round(entry.data.steps).toLocaleString('en-US')} 步`);
             if (parts.length === 1) parts.push('无记录');
+            // 有评分时按 25%–100% 线性映射柱高，让状态起伏一眼可见；无记录置 0 走底桩样式
+            const score = rating?.score;
+            const barPct =
+                typeof score === 'number' && Number.isFinite(score)
+                    ? Math.round(25 + 0.75 * Math.max(0, Math.min(100, score)))
+                    : 0;
             strip28.push({
                 date: dateStr,
                 shortDate: dateStr.slice(5).replace('-', '.'),
                 level: rating?.level ?? 0,
-                score: rating?.score,
+                score,
+                barPct,
                 title: parts.join(' · ')
             });
         }
@@ -1196,8 +1066,8 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             recent30Avg: rSleep,
             allAvg: aSleep,
             formatShort: formatSleepHours,
-            band: [7 * 3600, 9 * 3600],
-            refLabel: '健康 7–9h',
+            refValue: rSleep,
+            refLabel: '30天均值',
             formatDelta: (latest, ref) => {
                 const diffMins = Math.round((latest - ref) / 60);
                 if (Math.abs(diffMins) < 10) return { label: '持平', tone: 'neutral' };

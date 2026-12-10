@@ -2,6 +2,8 @@
 @import 'variables';
 @import 'motion';
 @import 'themes/auto';
+// 全站文字排版令牌：主题变量之后、基础排版之前定义，四层样式都能复用
+@import 'typography';
 @import 'normalize';
 @import 'utils';
 @import 'main';

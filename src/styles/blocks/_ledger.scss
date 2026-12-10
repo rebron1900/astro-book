@@ -60,8 +60,8 @@
 }
 
 .ledger-date .ledger-year {
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.15;
 }
 
@@ -74,8 +74,8 @@
 }
 
 .ledger-date .ledger-weekday {
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.2;
 }
 

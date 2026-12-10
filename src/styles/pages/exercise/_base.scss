@@ -154,7 +154,7 @@ body:has(.exercise-page) .book-toc .book-toc-content {
     background: var(--ex-map-glass);
     box-shadow: var(--ex-map-shadow);
     color: var(--body-font-color);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1.5;
     cursor: pointer;
     backdrop-filter: var(--ex-map-blur);
@@ -191,7 +191,7 @@ body:has(.exercise-page) .book-toc .book-toc-content {
     background: var(--ex-map-glass);
     box-shadow: var(--ex-map-shadow);
     color: var(--gray-700);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     line-height: 1.5;
     text-align: center;
     text-overflow: ellipsis;
@@ -253,7 +253,7 @@ body:has(.exercise-page) .book-toc .book-toc-content {
     background: transparent;
     color: var(--gray-700);
     font: inherit;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1.4;
     text-align: center;
     cursor: pointer;
@@ -354,7 +354,7 @@ body:has(.exercise-page) .book-toc .book-toc-content {
 }
 
 .ex-map-replay-close {
-    color: var(--gray-500);
+    color: var(--text-muted);
 }
 
 .ex-map-replay-icon {
@@ -436,7 +436,7 @@ body:has(.exercise-page) .book-toc .book-toc-content {
     background: transparent;
     color: var(--gray-700);
     font: inherit;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     line-height: 1.3;
     cursor: pointer;
 }
@@ -494,8 +494,8 @@ body:has(.exercise-page) .book-toc .book-toc-content {
 }
 
 .ex-timeline .ledger-date .ledger-year {
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.15;
 }
 
@@ -508,8 +508,8 @@ body:has(.exercise-page) .book-toc .book-toc-content {
 }
 
 .ex-timeline .ledger-date .ledger-weekday {
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.2;
 }
 
@@ -640,7 +640,7 @@ body:has(.exercise-page) .book-toc .book-toc-content {
     }
 
     .ex-timeline .strava-stats dd {
-        font-size: 0.72rem;
+        font-size: 0.75rem;
     }
 }
 
@@ -664,14 +664,14 @@ body:has(.exercise-page) .book-toc .book-toc-content {
 
 .ex-timeline .ext {
     margin-inline-start: 0.15rem;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: 0.75rem;
     font-weight: 400;
 }
 
 .ex-empty {
     margin: 2rem 0;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: 0.8125rem;
     text-align: center;
 }

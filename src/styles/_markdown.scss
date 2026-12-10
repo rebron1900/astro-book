@@ -1,7 +1,12 @@
 @import 'variables';
 
 .markdown {
-    line-height: 2;
+    font-size: var(--fs-prose);
+    line-height: var(--lh-prose);
+    /* 中文长文：允许长串英文/链接在任意位置断行，标点按严格规则避头尾 */
+    overflow-wrap: break-word;
+    line-break: strict;
+    text-autospace: normal;
 
     // remove padding at the beginning of page
     > :first-child:not(p) {
@@ -9,16 +14,15 @@
     }
 
     h1,
-    h1,
     h2,
     h3,
     h4,
     h5,
     h6 {
-        font-weight: bolder;
-        line-height: 1.5;
-        margin-top: 1.5em;
-        margin-bottom: 0;
+        font-weight: var(--fw-semibold);
+        line-height: var(--lh-tight);
+        margin-top: 1.6em;
+        margin-bottom: 0.6em;
         position: relative;
 
         a.anchor {
@@ -37,17 +41,17 @@
     h4,
     h5,
     h6 {
-        font-weight: bolder;
+        font-weight: var(--fw-medium);
     }
-    /* 标题字号：clamp 响应式，桌面严格保持 2 / 1.6 / 1.35 / 1.15 / 1 / 0.9 的递减阶梯，
-       移动端 h1–h4 整体降一档，h5/h6 已接近或低于正文，不再降（避免又比正文还小）。
-       页面标题 `.book-title.page-title` 是全站独立口径，不受这里影响。 */
+    /* 标题字号：clamp 响应式，严格保持「页面主标题 > h1 > h2 > h3 > h4 > h5 > h6」不倒挂：
+       桌面 h1 20.8px < 主标题 24px；移动端 h1 19.2px < 主标题 21.6px。
+       h5/h6 与长文正文 15px 拉开靠字重和上边距，不再靠字号。 */
     h1 {
-        font-size: clamp(1.7rem, 1.59rem + 0.46vw, 2rem);
+        font-size: clamp(1.2rem, 1.16rem + 0.16vw, 1.3rem);
     }
 
     h2 {
-        font-size: clamp(1.4rem, 1.33rem + 0.3vw, 1.6rem);
+        font-size: clamp(1.1rem, 1.07rem + 0.13vw, 1.18rem);
 
         &:first-of-type {
             margin-top: 0;
@@ -55,25 +59,27 @@
     }
 
     h3 {
-        font-size: clamp(1.2rem, 1.14rem + 0.23vw, 1.35rem);
+        font-size: clamp(1.02rem, 1rem + 0.07vw, 1.06rem);
     }
 
     h4 {
-        font-size: clamp(1.05rem, 1.01rem + 0.15vw, 1.15rem);
+        font-size: 0.98rem;
     }
 
     h5 {
-        font-size: 1rem;
+        font-size: 0.9375rem;
     }
 
+    /* h6 靠颜色与字重和 h5 区分，不再低于正文可读下限 */
     h6 {
-        font-size: 0.9rem;
+        font-size: 0.875rem;
+        color: var(--gray-700);
     }
 
     b,
     optgroup,
     strong {
-        font-weight: bolder;
+        font-weight: var(--fw-semibold);
     }
 
     a {
@@ -82,7 +88,6 @@
 
         &:hover {
             color: var(--color-hover-link);
-            text-shadow: 0 0 0.75px var(--color-hover-link);
         }
         &:visited {
             color: var(--color-link);
@@ -97,31 +102,41 @@
         border: solid 1px transparent;
     }
 
+    /* 行内代码：保持 inline，长串可断行，避免移动端撑破正文宽度 */
     code {
-        padding: 0 $padding-4;
+        display: inline;
+        padding: 0.12em 0.35em;
         border-radius: $border-radius;
         font-size: 0.875em;
         background-color: var(--gray-200);
-        display: inline-block;
-
-        counter-reset: step;
-        counter-increment: step 0;
-
-        .line:before {
-            content: counter(step);
-            counter-increment: step;
-            /* width: 2rem; */
-            margin-right: 1.5rem;
-            display: inline-block;
-            text-align: right;
-            color: rgba(115, 138, 148, 0.4);
-        }
+        overflow-wrap: break-word;
     }
 
     pre {
         padding: $padding-16;
         border-radius: $border-radius;
         overflow-x: auto;
+        line-height: 1.6;
+
+        code {
+            display: block;
+            padding: 0;
+            background: none;
+            overflow-wrap: normal;
+
+            /* 代码行号只作用于块级代码 */
+            counter-reset: step;
+
+            .line:before {
+                content: counter(step);
+                counter-increment: step;
+                margin-right: 1.5rem;
+                display: inline-block;
+                text-align: right;
+                color: rgba(115, 138, 148, 0.4);
+            }
+        }
+
         fold-button code {
             padding: 0;
             background: none;
@@ -144,9 +159,9 @@
         border-radius: $border-radius;
 
         color: var(--gray-700);
-        font-style: italic;
-
-        word-break: break-all;
+        font-style: normal;
+        line-height: var(--lh-normal);
+        overflow-wrap: break-word;
 
         :first-child {
             margin-top: 0;
@@ -163,11 +178,19 @@
         border-collapse: collapse;
         margin-top: $padding-16;
         margin-bottom: $padding-16;
+        font-size: var(--fs-sm);
+        line-height: 1.6;
+        font-variant-numeric: tabular-nums;
 
         tr th,
         tr td {
             padding: $padding-8 $padding-16;
             border: $padding-1 solid var(--gray-200);
+        }
+
+        tr th {
+            font-weight: var(--fw-semibold);
+            text-align: start;
         }
 
         tr:nth-child(2n) {
@@ -200,13 +223,65 @@
 
     dl {
         dt {
-            font-weight: bolder;
+            font-weight: var(--fw-semibold);
             margin-top: $padding-16;
         }
 
         dd {
             margin-inline-start: 0;
             margin-bottom: $padding-16;
+        }
+    }
+
+    /* 键盘按键：与行内代码同一视觉语言，但不抢正文 */
+    kbd {
+        display: inline-block;
+        padding: 0.1em 0.4em;
+        border: 1px solid var(--gray-300);
+        border-bottom-width: 2px;
+        border-radius: $border-radius;
+        background: var(--gray-100);
+        color: var(--body-font-color);
+        font-size: 0.8125em;
+        line-height: var(--lh-snug);
+    }
+
+    /* 图注：比正文小一档、居中、用弱化文字色 */
+    figcaption {
+        margin-top: 0.5rem;
+        color: var(--text-muted);
+        font-size: var(--fs-xs);
+        line-height: var(--lh-snug);
+        text-align: center;
+    }
+
+    sup,
+    sub {
+        font-size: 0.75em;
+        line-height: 0;
+        position: relative;
+        vertical-align: baseline;
+    }
+
+    sup {
+        top: -0.5em;
+    }
+
+    sub {
+        bottom: -0.25em;
+    }
+
+    /* 脚注区（Markdown/MDX 生成的 .footnotes） */
+    .footnotes {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--gray-200);
+        color: var(--gray-700);
+        font-size: var(--fs-sm);
+        line-height: var(--lh-normal);
+
+        ol {
+            padding-inline-start: 1.25rem;
         }
     }
 
@@ -228,7 +303,7 @@
         border-radius: $border-radius;
 
         summary {
-            line-height: 1;
+            line-height: var(--lh-snug);
             padding: $padding-16;
             margin: -$padding-16;
             cursor: pointer;

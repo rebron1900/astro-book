@@ -121,7 +121,7 @@
     border-radius: 999px;
     background: var(--ex-fp-glass);
     color: var(--body-font-color);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1;
     cursor: pointer;
     box-shadow: var(--ex-fp-shadow);
@@ -343,7 +343,7 @@
     border-radius: 999px;
     background: transparent;
     color: var(--gray-700);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1.6;
     white-space: nowrap;
     cursor: pointer;
@@ -380,7 +380,7 @@
     max-inline-size: 100%;
     overflow: hidden;
     color: var(--gray-700);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1.6;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -390,7 +390,7 @@
 .ex-fp-row-note {
     margin: 0;
     color: var(--gray-700);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1.6;
 }
 
@@ -571,7 +571,7 @@
     border-radius: 0.6rem;
     background: var(--ex-fp-glass);
     color: var(--body-font-color);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     line-height: 1.5;
     box-shadow: var(--ex-fp-shadow);
     backdrop-filter: var(--ex-fp-blur);
@@ -602,8 +602,8 @@
 
 .ex-fp-tip-meta {
     margin: 0.12rem 0 0;
-    color: var(--gray-500);
-    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.45;
 }
 
@@ -614,7 +614,7 @@
     margin: 0.4rem 0 0;
     padding: 0;
     list-style: none;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     line-height: 1.5;
 }
 
@@ -734,7 +734,7 @@
 .ex-fp-tip-more {
     margin: 0.35rem 0 0;
     color: var(--gray-700);
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     line-height: 1.5;
 }
 
@@ -751,7 +751,7 @@
     border-radius: var(--tip-row-radius);
     background: transparent;
     color: inherit;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     line-height: 1.5;
     text-align: start;
     cursor: pointer;
@@ -779,8 +779,8 @@
 
 .ex-fp-tip-count {
     flex: none;
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     white-space: nowrap;
 }
 
@@ -809,7 +809,7 @@
     border-radius: 999px;
     background: var(--ex-fp-glass);
     color: var(--body-font-color);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1;
     cursor: pointer;
@@ -847,7 +847,7 @@
     border-radius: 999px;
     background: var(--color-link);
     color: var(--body-background);
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
     font-weight: 700;
     line-height: 1;
@@ -912,7 +912,7 @@
 .ex-fp-filter-meta {
     margin: 0.15rem 0 0;
     color: var(--gray-700);
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     line-height: 1.45;
 }
 
@@ -929,7 +929,7 @@
     border-radius: 999px;
     background: transparent;
     color: var(--gray-700);
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     line-height: 1.6;
     cursor: pointer;
     transition:
@@ -996,7 +996,7 @@
     min-inline-size: 0;
     padding: 0.32rem 0.35rem;
     border-radius: 0.4rem;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     line-height: 1.5;
     cursor: pointer;
     transition: background 140ms ease;
@@ -1031,7 +1031,7 @@
     margin-inline-start: auto;
     /* gray-500 在浅色下只有 2.07:1，计数是信息不是装饰，改用 gray-700 */
     color: var(--gray-700);
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1039,7 +1039,7 @@
     flex: none;
     margin-inline-start: auto;
     color: var(--color-link);
-    font-size: 0.6rem;
+    font-size: 0.6875rem;
     white-space: nowrap;
 }
 
@@ -1053,7 +1053,7 @@
     border: 0;
     border-radius: 0.35rem;
     background: transparent;
-    color: var(--gray-500);
+    color: var(--text-muted);
     cursor: pointer;
 }
 
@@ -1086,7 +1086,7 @@
 
 .ex-fp-check-place {
     color: var(--gray-700);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
 }
 
 .ex-fp-check-place.is-active {
@@ -1111,7 +1111,7 @@
 .ex-fp-empty-text {
     margin: 0;
     color: var(--gray-700);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     line-height: 1.65;
 }
 
@@ -1122,7 +1122,7 @@
     border-radius: 999px;
     background: transparent;
     color: var(--color-link);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1.6;
     cursor: pointer;
 }
@@ -1136,7 +1136,7 @@
 .ex-fp-selection {
     margin: 0;
     color: var(--gray-700);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1.4;
     white-space: nowrap;
 }

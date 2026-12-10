@@ -89,8 +89,8 @@
 /* 没有评分的剧集：右上角不留空白，直接说明 */
 .reading-card .emby-no-rating {
     margin-inline-start: auto;
-    color: var(--gray-500);
-    font-size: 0.6875rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.35;
     letter-spacing: 0.03em;
     white-space: nowrap;
@@ -190,7 +190,7 @@
     border-radius: 999px;
     background: var(--rd-bar);
     color: var(--rd-bar-ink);
-    font-size: 0.46875rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1;
@@ -248,7 +248,7 @@
     margin: 0.3rem 0 0;
     overflow: hidden;
     color: var(--gray-600);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1.5;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -298,8 +298,8 @@
 /* 日期标签：同一本书不同日子划的线，靠它区分 */
 .tippy-box[data-theme~='reading-hl'] .rd-tip-date {
     margin: 0 0 0.35rem;
-    color: var(--gray-500);
-    font-size: 0.6875rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.02em;
     font-variant-numeric: tabular-nums;
@@ -318,8 +318,8 @@
 
 .tippy-box[data-theme~='reading-hl'] .rd-tip-chapter {
     margin: 0.5rem 0 0.28rem;
-    color: var(--gray-500);
-    font-size: 0.6875rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-weight: 600;
 }
 
@@ -344,15 +344,14 @@
 
 .tippy-box[data-theme~='reading-hl'] .rd-tip-note {
     margin: 0.15rem 0 0;
-    color: var(--gray-500);
-    font-style: italic;
+    color: var(--text-muted);
 }
 
 .tippy-box[data-theme~='reading-hl'] .rd-tip-rest,
 .tippy-box[data-theme~='reading-hl'] .rd-tip-empty {
     margin: 0.4rem 0 0;
-    color: var(--gray-500);
-    font-size: 0.6875rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
 }
 
 /* ---------- 剧集聚合卡：卡片堆叠 + 集数清单 tooltip ---------- */
@@ -428,7 +427,7 @@
 .emby-episode-code {
     grid-column: 1;
     grid-row: 1;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-variant-numeric: tabular-nums;
 }
 
@@ -492,5 +491,5 @@
 /* 状态词优先于进度档位：看完 / 刚开始保持中性灰，只有数字带档位色 */
 .emby-episode-state[data-state='watched'],
 .emby-episode-state[data-state='started'] {
-    color: var(--gray-500);
+    color: var(--text-muted);
 }

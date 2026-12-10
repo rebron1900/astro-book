@@ -402,8 +402,8 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-side--footprint {
 
 .act-side-title {
     margin: 0 0 0.6rem;
-    color: var(--gray-500);
-    font-size: 0.6875rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -470,8 +470,8 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-side--footprint {
 
 .act-bar-value {
     grid-area: value;
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -560,7 +560,7 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-side--footprint {
     padding: 0.18rem 0.5rem;
     border-radius: 999px;
     color: var(--gray-700);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.6;
     text-align: center;
@@ -620,7 +620,7 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-side--footprint {
 .act-tip-head {
     margin: 0 0 0.35rem;
     color: var(--body-font-color);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.5;
 }
@@ -643,7 +643,7 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-side--footprint {
     background: none;
     color: var(--gray-700);
     font: inherit;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     line-height: 1.55;
     text-align: start;
     cursor: pointer;

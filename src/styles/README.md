@@ -7,6 +7,7 @@
 入口是 `src/styles/book.scss`，`BaseLayout.astro` 引入一次，产物是一份公共 CSS（约 143KB）：
 
 - `_defaults.scss` / `_variables.scss` / `themes/`：设计令牌、主题变量
+- `_typography.scss`：全站文字排版令牌（字体栈、字号阶梯、行高、字重、字距）。页面级 / 共享块 / 组件样式直接用 `var(--fs-*)`、`var(--lh-*)`、`var(--font-*)`，不要再手写字体栈或 11px 以下的中文字号。
 - `normalize.css` / `_main.scss` / `_markdown.scss` / `_shortcodes.scss`：基础重置、排版、文章正文
 - `_fonts.scss` / `plugins/`：字体、第三方样式与覆盖（tippy、ghost、medium-zoom 等）
 - `_custom.scss`：主题自有样式（书页框架、侧栏热力图、友邻/活动等**跨页面**的部分已陆续拆出，见下）

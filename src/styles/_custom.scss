@@ -146,7 +146,6 @@
         text-decoration: auto;
         &:hover {
             color: var(--color-hover-link);
-            text-shadow: 0 0 0.75px var(--color-hover-link);
         }
     }
 
@@ -465,7 +464,7 @@ pre:focus-within > .copy-button {
     }
 
     .relitu-count {
-        color: var(--gray-500);
+        color: var(--text-muted);
     }
 }
 
@@ -495,7 +494,7 @@ pre:focus-within > .copy-button {
     background: var(--body-background);
     color: var(--gray-700);
     cursor: pointer;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1;
     transform: translateX(-50%);
     user-select: none;
@@ -580,8 +579,8 @@ pre:focus-within > .copy-button {
         inset-block-start: 50%;
         inset-inline-start: 100%;
         margin-inline-start: 4px;
-        color: var(--gray-500);
-        font-size: 0.7rem;
+        color: var(--text-muted);
+        font-size: 0.75rem;
         line-height: 1;
         transform: translateY(-50%);
     }
@@ -630,9 +629,8 @@ pre:focus-within > .copy-button {
         }
     }
     .post_like_desc {
-        font-style: oblique;
         padding: 8px 0px;
-        color: var(--gray-500);
+        color: var(--text-muted);
         font-size: 14px;
     }
 }
@@ -802,7 +800,7 @@ h3.card-title {
         }
     }
     blockquote {
-        word-break: break-all;
+        overflow-wrap: break-word;
     }
     .btn-action {
         gap: 2rem;
@@ -810,9 +808,8 @@ h3.card-title {
 }
 
 ::selection {
-    background-color: var(--gray-500);
+    background-color: var(--gray-300);
     color: var(--body-font-color);
-    text-shadow: 0 0 0.75px var(--color-link);
 }
 
 .tippy-box[data-placement^='top'] > .tippy-arrow::before {
@@ -847,8 +844,9 @@ h3.card-title {
     box-shadow:
         0 18px 44px -16px rgb(0 0 0 / 0.36),
         0 3px 10px rgb(0 0 0 / 0.08) !important;
-    font-size: 0.7813rem !important;
-    line-height: 1.6 !important;
+    font-family: var(--font-sans);
+    font-size: var(--fs-xs) !important;
+    line-height: var(--lh-snug) !important;
     /* 保留箭头，同时让内容自身按圆角裁切，避免溢出卡片 */
     overflow: visible !important;
 }
@@ -1061,11 +1059,10 @@ h3.card-title {
 
     .social-note {
         margin-bottom: 1em;
-        font-size: 0.8em;
-        font-style: italic;
-        color: var(--gray-500);
-        line-height: 1.5;
-        word-break: break-all;
+        font-size: var(--fs-xs);
+        color: var(--text-muted);
+        line-height: var(--lh-normal);
+        overflow-wrap: break-word;
     }
 
     .discussion-avatar-list {
@@ -1240,7 +1237,7 @@ $page-sequence-max-items: 6;
 
     .og-site {
         font-size: 0.75rem;
-        color: var(--gray-500);
+        color: var(--text-muted);
         margin: 0;
     }
 }
@@ -1290,7 +1287,7 @@ $page-sequence-max-items: 6;
     flex: 0 0 auto;
     inline-size: 0.85rem;
     block-size: 0.85rem;
-    color: var(--gray-500);
+    color: var(--text-muted);
 }
 
 .relitu-tooltip-calendar svg {
@@ -1306,8 +1303,8 @@ $page-sequence-max-items: 6;
 }
 
 .relitu-tooltip-weekday {
-    color: var(--gray-500);
-    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-size: var(--fs-2xs);
 }
 
 .relitu-tooltip-list {
@@ -1381,19 +1378,13 @@ $page-sequence-max-items: 6;
 .book-page h1.page-title {
     margin: 0;
     color: var(--body-font-color);
-    /* 默认走「Page 档」：27.2px（两档一致），比首页导语 22.32/18.4 高一档、保留页头感；
-       同时必须压过正文 h2（1440 25.6 / 390 22.45），否则 /links、/activity 这类 h2 密集页
-       会重现「页面标题 < 小节标题」。文章帖与花园笔记由 .page-title--article 提到文章档。 */
-    font-size: 1.7rem;
+    /* 全站统一走「Page 档」：桌面 24px、移动端 21.6px，与首页导语标题同档；
+       同时必须压过正文 h2（桌面 18.9 / 移动 17.6），否则 /links、/activity 这类 h2 密集页
+       会重现「页面标题 < 小节标题」。文章帖与花园笔记（.page-title--article）同样走这一档，不再单独放大。 */
+    font-size: 1.5rem;
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1.4;
-}
-
-/* 文章档：博客帖子 / 花园笔记的顶部标题。必须压过正文 h1(2rem)、h2(1.6rem)，恢复原来的大标题。 */
-h1.page-title.page-title--article,
-.book-article h1.page-title.page-title--article {
-    font-size: clamp(1.9rem, 2.4vw, 2.3rem);
 }
 
 .page-intro {
@@ -1407,8 +1398,8 @@ h1.page-title.page-title--article,
 /* 引言下面的补充信息（条数、年份区间之类），比引言再淡一档 */
 .page-note {
     margin: 0.5rem 0 0;
-    color: var(--gray-500);
-    font-size: 0.6875rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     letter-spacing: 0.01em;
     line-height: 1.5;
 }
@@ -1418,12 +1409,12 @@ h1.page-title.page-title--article,
         margin-block-end: 1.2rem;
     }
 
-    /* Page 档移动端降一档到 24px（仍高于 h2 的 22.45）。
-       选择器优先级低于 `h1.page-title.page-title--article`，文章档与花园笔记不受影响。 */
+    /* Page 档移动端降一档到 21.6px（仍高于正文 h2 的 17.6）。
+       全站同一口径：文章帖与花园笔记的主标题同样走 1.35rem，不再单独放大。 */
     .page-title,
     .book-article h1.page-title,
     .book-page h1.page-title {
-        font-size: 1.5rem;
+        font-size: 1.35rem;
     }
 }
 
@@ -1492,4 +1483,14 @@ h1.page-title.page-title--article,
 /* book-article 的首个元素不要顶部 margin（标题或正文都一样） */
 .markdown.book-article > :first-child {
     margin-top: 0;
+}
+
+/* ---------- Artalk 评论区：跟随站点正文的字体与行高 ---------- */
+/* 第三方默认 13px/1.5 对中文偏挤；这里只调排版，不动它的配色与结构。 */
+.artalk .atk-content {
+    font-family: inherit;
+    font-size: var(--fs-base);
+    line-height: var(--lh-normal);
+    overflow-wrap: break-word;
+    word-break: normal;
 }
