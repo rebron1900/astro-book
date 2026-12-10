@@ -1378,19 +1378,13 @@ $page-sequence-max-items: 6;
 .book-page h1.page-title {
     margin: 0;
     color: var(--body-font-color);
-    /* 默认走「Page 档」：27.2px（两档一致），比首页导语 22.32/18.4 高一档、保留页头感；
-       同时必须压过正文 h2（1440 25.6 / 390 22.45），否则 /links、/activity 这类 h2 密集页
-       会重现「页面标题 < 小节标题」。文章帖与花园笔记由 .page-title--article 提到文章档。 */
+    /* 全站统一走「Page 档」：桌面 27.2px、移动端 24px，比首页导语 22.32/18.4 高一档、保留页头感；
+       同时必须压过正文 h2（桌面 21.6 / 移动 19.5），否则 /links、/activity 这类 h2 密集页
+       会重现「页面标题 < 小节标题」。文章帖与花园笔记（.page-title--article）同样走这一档，不再单独放大。 */
     font-size: 1.7rem;
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1.4;
-}
-
-/* 文章档：博客帖子 / 花园笔记的顶部标题。必须压过正文 h1(2rem)、h2(1.6rem)，恢复原来的大标题。 */
-h1.page-title.page-title--article,
-.book-article h1.page-title.page-title--article {
-    font-size: clamp(1.9rem, 2.4vw, 2.3rem);
 }
 
 .page-intro {
@@ -1415,8 +1409,8 @@ h1.page-title.page-title--article,
         margin-block-end: 1.2rem;
     }
 
-    /* Page 档移动端降一档到 24px（仍高于 h2 的 22.45）。
-       选择器优先级低于 `h1.page-title.page-title--article`，文章档与花园笔记不受影响。 */
+    /* Page 档移动端降一档到 24px（仍高于正文 h2 的 19.5）。
+       全站同一口径：文章帖与花园笔记的主标题同样走 1.5rem，不再单独放大。 */
     .page-title,
     .book-article h1.page-title,
     .book-page h1.page-title {

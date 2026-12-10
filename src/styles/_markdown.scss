@@ -42,15 +42,16 @@
     h6 {
         font-weight: var(--fw-medium);
     }
-    /* 标题字号：clamp 响应式，桌面严格保持 2 / 1.6 / 1.35 / 1.15 / 1 / 0.9375 的递减阶梯，
-       移动端 h1–h4 整体降一档，h5/h6 已接近正文，不再降（避免又比正文还小）。
-       页面标题 `.book-title.page-title` 是全站独立口径，不受这里影响。 */
+    /* 标题字号：clamp 响应式，严格保持「页面主标题 > h1 > h2 > h3 > h4 > h5 > h6」不倒挂：
+       桌面 h1 24px < 主标题 27.2px；移动端 h1 21.6px < 主标题 24px。
+       h5/h6 已接近正文，不再降（避免又比正文还小）。
+       页面主标题 `.page-title` 是全站独立口径（同 `_custom.scss`），不受这里影响。 */
     h1 {
-        font-size: clamp(1.7rem, 1.59rem + 0.46vw, 2rem);
+        font-size: clamp(1.35rem, 1.29rem + 0.25vw, 1.5rem);
     }
 
     h2 {
-        font-size: clamp(1.4rem, 1.33rem + 0.3vw, 1.6rem);
+        font-size: clamp(1.22rem, 1.17rem + 0.2vw, 1.35rem);
 
         &:first-of-type {
             margin-top: 0;
@@ -58,11 +59,11 @@
     }
 
     h3 {
-        font-size: clamp(1.2rem, 1.14rem + 0.23vw, 1.35rem);
+        font-size: clamp(1.1rem, 1.07rem + 0.12vw, 1.18rem);
     }
 
     h4 {
-        font-size: clamp(1.05rem, 1.01rem + 0.15vw, 1.15rem);
+        font-size: clamp(1.02rem, 1rem + 0.06vw, 1.06rem);
     }
 
     h5 {

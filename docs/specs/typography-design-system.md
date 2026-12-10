@@ -51,8 +51,8 @@
 
 | Token | 值 | 16px 基准实算 | 角色与使用边界 |
 | --- | --- | --- | --- |
-| `--fs-3xl` | `clamp(1.875rem, 1.65rem + 1vw, 2.25rem)` | 30px – 36px | 文章主标题（Article Title） |
-| `--fs-2xl` | `1.75rem` | 28px | 页面主标题（Page Title） |
+| `--fs-3xl` | `clamp(1.875rem, 1.65rem + 1vw, 2.25rem)` | 30px – 36px | 预留特大标题令牌（当前页面主标题未使用，实际口径见下方注） |
+| `--fs-2xl` | `1.75rem` | 28px | 预留大标题令牌（当前页面主标题未使用，实际口径见下方注） |
 | `--fs-xl` | `1.5rem` | 24px | 模块主标题 / 区块大标题 |
 | `--fs-lg` | `1.25rem` | 20px | 次级模块标题 |
 | `--fs-md` | `1.125rem` | 18px | 导语 / 强调段落 / 卡片主标题 |
@@ -61,7 +61,9 @@
 | `--fs-xs` | `0.75rem` | 12px | **可读中文硬下限**：元信息、标签、TOC、图注、时间线侧栏辅助文字、链接索引 |
 | `--fs-2xs` | `0.6875rem` | 11px | **极端紧凑特例**：仅限热力图/图表坐标轴、极小角标与数字微标，**严禁**用于中文正文、说明或摘要 |
 
-> 正文 `.markdown` 标题阶梯采用平滑 `clamp()` 响应：`h1`（1.7–2rem） > `h2`（1.4–1.6rem） > `h3`（1.2–1.35rem） > `h4`（1.05–1.15rem） > `h5`（`--fs-base` 1rem） > `h6`（`0.9375rem` + `--gray-700`，不低于正文可读底线）。
+> **页面主标题口径**：`.page-title`（含文章帖与花园笔记的 `.page-title--article`）全站统一——桌面 `1.7rem`（27.2px），移动端（`≤47.84rem`）`1.5rem`（24px）；不再为文章帖或花园笔记单独放大。字号为既有实现值，未套用 `--fs-2xl` / `--fs-3xl`。
+>
+> 正文 `.markdown` 标题阶梯采用平滑 `clamp()` 响应，且严格满足「页面主标题 > h1 > h2 > h3 > h4 > h5 > h6」不倒挂：`h1`（1.35–1.5rem／21.6–24px） > `h2`（1.22–1.35rem／19.5–21.6px） > `h3`（1.1–1.18rem／17.6–18.9px） > `h4`（1.02–1.06rem／16.3–17px） > `h5`（`--fs-base` 1rem／16px） > `h6`（`0.9375rem`／15px + `--gray-700`，不低于正文可读底线）。
 
 ### 3.2 无单位行高（Line Height）
 
@@ -165,7 +167,7 @@
 | 场景 | 推荐组合 |
 | --- | --- |
 | 长文正文 | `font-family: var(--font-serif); font-size: var(--fs-base); line-height: var(--lh-prose); color: var(--body-font-color);` |
-| 文章主标题 | `font-family: var(--font-serif); font-size: var(--fs-3xl); font-weight: var(--fw-semibold); line-height: var(--lh-tight);` |
+| 页面主标题（含文章帖 / 花园笔记） | `font-size: 1.7rem`（桌面）/ `1.5rem`（移动 `≤47.84rem`）；`font-weight: var(--fw-semibold); line-height: var(--lh-tight);` |
 | 正文 `h1–h3` | `font-weight: var(--fw-semibold); line-height: var(--lh-tight);` |
 | 正文 `h4–h6` | `font-weight: var(--fw-medium); line-height: var(--lh-tight);` |
 | 侧栏导航 / 卡片摘要 | `font-size: var(--fs-sm); line-height: var(--lh-snug) / var(--lh-normal);` |
