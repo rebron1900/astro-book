@@ -42,6 +42,8 @@ export interface HealthStripDay {
     shortDate: string;
     level: number;
     score?: number;
+    /** 柱高百分比（25%–100%）；无记录为 0，渲染为底桩 */
+    barPct: number;
     title: string;
 }
 
@@ -1022,11 +1024,18 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             if (entry?.data.restingHR) parts.push(`${Math.round(entry.data.restingHR)} bpm`);
             if (entry?.data.steps) parts.push(`${Math.round(entry.data.steps).toLocaleString('en-US')} 步`);
             if (parts.length === 1) parts.push('无记录');
+            // 有评分时按 25%–100% 线性映射柱高，让状态起伏一眼可见；无记录置 0 走底桩样式
+            const score = rating?.score;
+            const barPct =
+                typeof score === 'number' && Number.isFinite(score)
+                    ? Math.round(25 + 0.75 * Math.max(0, Math.min(100, score)))
+                    : 0;
             strip28.push({
                 date: dateStr,
                 shortDate: dateStr.slice(5).replace('-', '.'),
                 level: rating?.level ?? 0,
-                score: rating?.score,
+                score,
+                barPct,
                 title: parts.join(' · ')
             });
         }

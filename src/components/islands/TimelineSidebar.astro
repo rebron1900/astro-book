@@ -652,7 +652,7 @@ const model = buildTimelineSidebarModel(kind, items, {
                     </section>
                 )}
 
-                {/* 2) 近期节律：近 28 天色块矩阵 + 全期评级占比细条 */}
+                {/* 2) 近期节律：近 28 天状态柱状图 + 全期评级占比细条 */}
                 {(model.strip28.length > 0 || model.ratingShares.length > 0) && (
                     <section class="tside-section" aria-label="近期节律">
                         <header class="tside-head">
@@ -672,7 +672,9 @@ const model = buildTimelineSidebarModel(kind, items, {
                                     <span
                                         class="tside-hstrip-cell"
                                         role="listitem"
+                                        tabindex="0"
                                         data-level={day.level}
+                                        style={`--h: ${day.barPct}%`}
                                         data-health-tip={day.title}
                                         aria-label={day.title}
                                     />

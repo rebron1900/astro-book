@@ -1380,20 +1380,19 @@
 
 .tside[data-kind='health'] {
     gap: 1.4rem;
-    /* 28 天节律收敛为低饱和松绿单色阶（由浅到深 5 级），不再用 5 个色相堆砌 */
-    --hl-mono: #10b981;
-    --hl-1: color-mix(in srgb, var(--hl-mono) 18%, transparent);
-    --hl-2: color-mix(in srgb, var(--hl-mono) 34%, transparent);
-    --hl-3: color-mix(in srgb, var(--hl-mono) 52%, transparent);
-    --hl-4: color-mix(in srgb, var(--hl-mono) 72%, transparent);
-    --hl-5: color-mix(in srgb, var(--hl-mono) 92%, transparent);
-    --hl-0: color-mix(in srgb, var(--body-font-color) 7%, transparent);
-    /* 身体状态单环保留语义色，只做轻度克制 */
+    /* 28 天节律柱、图例与全期占比条统一取身体状态环的 5 级语义色（绿→蓝→琥珀→橙→红），
+       并各掺 14% 正文色柔化饱和度，浅色/暗色主题下都清爽不刺眼 */
     --ring-5: #10b981;
     --ring-4: #3b82f6;
     --ring-3: #f59e0b;
     --ring-2: #f97316;
     --ring-1: #ef4444;
+    --hl-1: color-mix(in srgb, var(--ring-1) 86%, var(--body-font-color));
+    --hl-2: color-mix(in srgb, var(--ring-2) 86%, var(--body-font-color));
+    --hl-3: color-mix(in srgb, var(--ring-3) 86%, var(--body-font-color));
+    --hl-4: color-mix(in srgb, var(--ring-4) 86%, var(--body-font-color));
+    --hl-5: color-mix(in srgb, var(--ring-5) 86%, var(--body-font-color));
+    --hl-0: color-mix(in srgb, var(--body-font-color) 8%, transparent);
 }
 
 .tside-hhero {
@@ -1500,7 +1499,7 @@
     line-height: 1.3;
 }
 
-/* 28 天节律色块矩阵（14 列 × 2 行） */
+/* 28 天节律细柱状图（单排 28 根，底部基线对齐，顶部圆角） */
 .tside-hstrip-legend {
     display: inline-flex;
     align-items: center;
@@ -1516,25 +1515,54 @@
 }
 
 .tside-hstrip {
-    display: grid;
-    grid-template-columns: repeat(14, minmax(0, 1fr));
-    gap: 3px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    block-size: 1.9rem;
     margin-block-start: 0.52rem;
 }
 
 .tside-hstrip-cell {
     display: block;
-    aspect-ratio: 1 / 1;
-    border-radius: 2.5px;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    block-size: var(--h, 8%);
+    border-radius: 2px 2px 1px 1px;
     background: var(--hl-0);
     cursor: default;
-    transition: transform 120ms ease, filter 120ms ease;
+    outline: none;
+    /* 只过渡透明度：悬停/聚焦都不改变高度或位置，杜绝抖动 */
+    transition: opacity 120ms ease;
 }
 
-.tside-hstrip-cell:hover {
-    transform: scale(1.22);
-    filter: brightness(1.08);
-    z-index: 1;
+/* 无记录的浅灰底桩：只有 3px，保持基线不断档 */
+.tside-hstrip-cell[data-level='0'] {
+    block-size: 3px;
+    border-radius: 1.5px;
+    opacity: 0.75;
+}
+
+/* 单柱高亮：其余柱略降透明度，几何尺寸恒定 */
+.tside-hstrip:hover .tside-hstrip-cell,
+.tside-hstrip:focus-within .tside-hstrip-cell {
+    opacity: 0.42;
+}
+
+.tside-hstrip-cell:hover,
+.tside-hstrip-cell:focus-visible {
+    opacity: 1;
+}
+
+/* 高亮选择器带上父级提高优先级，确保被悬浮/聚焦的那根柱不被上面的降透明规则压住 */
+.tside-hstrip .tside-hstrip-cell:hover,
+.tside-hstrip .tside-hstrip-cell:focus-visible {
+    opacity: 1;
+}
+
+.tside-hstrip-cell:focus-visible {
+    box-shadow:
+        0 0 0 1.5px var(--body-background),
+        0 0 0 3px color-mix(in srgb, var(--body-font-color) 42%, transparent);
 }
 
 .tside-hstrip-cell[data-level='5'],

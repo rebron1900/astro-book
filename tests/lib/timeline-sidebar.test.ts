@@ -200,7 +200,9 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         if (hModel.kind === 'health') {
             expect(hModel.latestRating).toMatchObject({ title: '满血的一天', score: 86, level: 5, date: '12.07' });
             expect(hModel.strip28).toHaveLength(28);
-            expect(hModel.strip28[27]).toMatchObject({ date: '2026-12-07', level: 5 });
+            expect(hModel.strip28[27]).toMatchObject({ date: '2026-12-07', level: 5, barPct: 90 });
+            // 无记录日：level 0、柱高 0（渲染为浅灰底桩）
+            expect(hModel.strip28.find((d) => d.level === 0)?.barPct).toBe(0);
             expect(hModel.ratingShares.length).toBe(2);
             expect(hModel.vitalTabs.map((t) => t.key)).toEqual(['sleep', 'rhr', 'hrv', 'steps']);
             expect(hModel.vitalTabs[0]?.path).toMatch(/^M.*C/);
