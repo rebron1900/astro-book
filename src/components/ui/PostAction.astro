@@ -1,5 +1,4 @@
 ---
-import { Heart } from '@lucide/astro';
 import ReactionDock from '../islands/ReactionDock.astro';
 import { postRid } from '../../lib/reactions';
 import '../../styles/blocks/article-reaction.scss';
@@ -10,88 +9,60 @@ const reactionRid = typeof post?.slug === 'string' && post.slug ? postRid(post.s
 ---
 
 <div class="post_action flex flex-wrap justify-center">
-    <div class="post_like" role="button" tabindex="0" aria-label="点赞本文" aria-pressed="false">
-        <Heart class="book-icon" />
+    {reactionRid && (
+        <div class="post_reactions">
+            <ReactionDock rid={reactionRid} variant="inline" />
+        </div>
+    )}
 
-        <div class="post_like_desc">「 觉得本文不错？点个赞把！... 」</div>
-    </div>
-
-    {reactionRid && <div class="post_reactions"><ReactionDock rid={reactionRid} variant="inline" /></div>}
+    <div class="post_like_desc">「 读到这里，留个表情再走吧 」</div>
 </div>
 
 <style>
     .post_action {
         flex-direction: column;
         align-items: center;
+        padding-block: 1.5rem 0.5rem;
+        gap: 0.35rem;
     }
 
-    /* 点赞按钮下方的一行 Reaction：静态居中，不继承时间线的骑缝定位 */
+    /* 文章底部的一行平铺 Reaction：静态居中，不继承时间线的骑缝定位 */
     .post_reactions {
         display: flex;
         justify-content: center;
         inline-size: 100%;
-        margin-block-start: -0.35rem;
-        padding-block-end: 0.25rem;
     }
 </style>
 
 <script>
-    import cocoMessage from '../../lib/coco-message';
     import { onPageLoad } from '../../lib/client/mount';
     import { initReactions } from '../../lib/client/reactions';
     import {
-        clearLikedLocally,
         fetchPageStats,
         hasCountedPvLocally,
-        hasLikedLocally,
-        markLikedLocally,
         markPvCountedLocally,
         normalizePageKey,
         recordPagePv,
-        togglePageLike,
-        type PageStats,
-        type PageStatsMutation
+        type PageStats
     } from '../../lib/site-stats';
 
     // 文章内页也要挂 Reaction（时间线 List.astro 挂的是同一个初始化器，模块内做单例）
     onPageLoad(initReactions);
 
     onPageLoad(() => {
-        cocoMessage.insertCSS();
-
-        const likeNode = document.querySelector<HTMLElement>('.post_like');
-        if (!likeNode) return;
+        const actionNode = document.querySelector<HTMLElement>('.post_action');
+        if (!actionNode) return;
 
         const likeText = document.querySelector<HTMLElement>('.post_likes');
         const viewText = document.querySelector<HTMLElement>('.post_views');
         const pageKey = normalizePageKey();
 
         let disposed = false;
-        let liked = hasLikedLocally(pageKey);
-        let voting = false;
-        let votedInThisView = false;
 
-        const setActive = (active: boolean) => {
-            likeNode.classList.toggle('active', active);
-            likeNode.setAttribute('aria-pressed', String(active));
-        };
-
-        const setViews = (pv: number) => {
-            if (viewText) viewText.textContent = String(pv);
-        };
-
-        const setLikes = (likes: number) => {
-            if (likeText) likeText.textContent = String(likes);
-        };
-
-        // 首屏先用本地标记点亮（老访客的旧 Artalk key 也会被认），点击结果再以服务端为准
-        setActive(liked);
-
-        const applyStats = (stats: PageStats, allowLikes = true) => {
-            if (disposed || !likeNode.isConnected) return;
-            setViews(stats.pv);
-            // 用户刚点过赞时别用慢请求把数字盖回旧值
-            if (allowLikes && !votedInThisView) setLikes(stats.likes);
+        const applyStats = (stats: PageStats) => {
+            if (disposed || !actionNode.isConnected) return;
+            if (viewText) viewText.textContent = String(stats.pv);
+            if (likeText) likeText.textContent = String(stats.likes);
         };
 
         const loadStats = async (): Promise<void> => {
@@ -106,56 +77,14 @@ const reactionRid = typeof post?.slug === 'string' && post.slug ? postRid(post.s
                 markPvCountedLocally(pageKey);
                 applyStats(stats);
             } catch {
-                // 网络错误：数字先留空，点赞时 POST 仍会带回最新 pv / likes
+                // 网络错误：数字先留空，不阻断阅读与表情互动
             }
         };
-
-        const handleLike = async () => {
-            if (disposed || voting) return;
-            voting = true;
-            likeNode.setAttribute('aria-busy', 'true');
-
-            try {
-                const stats: PageStatsMutation = await togglePageLike(pageKey, liked);
-                if (disposed || !likeNode.isConnected) return;
-
-                votedInThisView = true;
-                liked = Boolean(stats.liked);
-                setActive(liked);
-                setLikes(stats.likes);
-                setViews(stats.pv);
-
-                if (liked) {
-                    markLikedLocally(pageKey);
-                    cocoMessage.success('点赞成功，谢谢你的 ❤️');
-                } else {
-                    clearLikedLocally(pageKey);
-                    cocoMessage.info('已取消点赞');
-                }
-            } catch (error) {
-                console.error('Site stats like failed:', error);
-                cocoMessage.error('点赞失败，请稍后再试');
-            } finally {
-                voting = false;
-                likeNode.removeAttribute('aria-busy');
-            }
-        };
-
-        const onKeydown = (event: KeyboardEvent) => {
-            if (event.key !== 'Enter' && event.key !== ' ') return;
-            event.preventDefault();
-            void handleLike();
-        };
-
-        likeNode.addEventListener('click', handleLike);
-        likeNode.addEventListener('keydown', onKeydown);
 
         void loadStats();
 
         return () => {
             disposed = true;
-            likeNode.removeEventListener('click', handleLike);
-            likeNode.removeEventListener('keydown', onKeydown);
         };
     });
 </script>
