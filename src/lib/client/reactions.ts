@@ -170,6 +170,10 @@ export function initReactions(): (() => void) | void {
                 ? (active.closest<HTMLElement>('[data-rx-pill]')?.dataset.emojiId ?? null)
                 : null;
         pills.replaceChildren(...dockReactionIds(entry, flat).map((id) => buildPill(rid, id, entry, changed)));
+        const heartCount = String(Math.max(0, Math.floor(Number(entry.counts.heart) || 0)));
+        document.querySelectorAll<HTMLElement>(`[data-rx-heart-count="${rid}"]`).forEach((node) => {
+            node.textContent = heartCount;
+        });
         if (keepFocus) {
             pills
                 .querySelector<HTMLElement>(`.rx-pill[data-rx-pill="${rid}"][data-emoji-id="${keepFocus}"]`)

@@ -53,7 +53,6 @@ const reactionRid = typeof post?.slug === 'string' && post.slug ? postRid(post.s
         const actionNode = document.querySelector<HTMLElement>('.post_action');
         if (!actionNode) return;
 
-        const likeText = document.querySelector<HTMLElement>('.post_likes');
         const viewText = document.querySelector<HTMLElement>('.post_views');
         const pageKey = normalizePageKey();
 
@@ -62,7 +61,6 @@ const reactionRid = typeof post?.slug === 'string' && post.slug ? postRid(post.s
         const applyStats = (stats: PageStats) => {
             if (disposed || !actionNode.isConnected) return;
             if (viewText) viewText.textContent = String(stats.pv);
-            if (likeText) likeText.textContent = String(stats.likes);
         };
 
         const loadStats = async (): Promise<void> => {
