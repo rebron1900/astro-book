@@ -775,7 +775,7 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
         // 片库榜单 A：久看排行（按累计实看分钟数，若无分钟则按条目数兜底）
         const sortedByHours = [...allTitles]
             .sort((a, b) => b.effectiveMins - a.effectiveMins || b.entries - a.entries || b.lastTime - a.lastTime)
-            .slice(0, 5);
+            .slice(0, 8);
         const maxTitleMins = sortedByHours[0]?.effectiveMins || 0;
         const maxTitleEntries = sortedByHours[0]?.entries || 1;
         const topByHours: MediaRankItem[] = sortedByHours.map((t) => {
@@ -797,12 +797,12 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             };
         });
 
-        // 片库榜单 B：口碑高分（优先过滤掉不足 15 分钟的浅尝试看，不足 5 部时回退全体）
+        // 片库榜单 B：口碑高分（优先过滤掉不足 15 分钟的浅尝试看，不足 8 部时回退全体）
         const substantialRated = ratedTitles.filter((t) => t.effectiveMins >= 15 || t.latestPlayed);
-        const ratedPool = substantialRated.length >= 5 ? substantialRated : ratedTitles;
+        const ratedPool = substantialRated.length >= 8 ? substantialRated : ratedTitles;
         const topRated: MediaRankItem[] = [...ratedPool]
             .sort((a, b) => b.rating - a.rating || b.effectiveMins - a.effectiveMins || b.lastTime - a.lastTime)
-            .slice(0, 5)
+            .slice(0, 8)
             .map((t) => {
                 const dur = formatMinsLabel(t.effectiveMins);
                 const tipParts = [
