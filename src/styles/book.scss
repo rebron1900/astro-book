@@ -32,3 +32,5 @@
 // Artalk 评论样式由 Comments.astro 引入：首页 / 时间线 / 运动页没有评论区，不该为它付这份 CSS
 // @import 'mapbox-gl/dist/mapbox-gl.css';// 图片灯箱：站内实现（src/lib/client/lightbox.ts），样式走 blocks/_lightbox.scss
 @import 'blocks/lightbox';
+// Artalk 验证码对话框：点赞等写操作被要求验证码时由 artalk-captcha.ts 动态插入
+@import 'blocks/artalk-captcha';

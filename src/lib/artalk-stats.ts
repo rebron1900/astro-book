@@ -59,6 +59,15 @@ export function markLiked(pageKey = artalkPageKey()): void {
     }
 }
 
+/** 取消点赞后清掉本地标记，避免下次打开页面还显示成「已赞」 */
+export function clearLiked(pageKey = artalkPageKey()): void {
+    try {
+        storage()?.removeItem(artalkLikedKey(pageKey));
+    } catch {
+        // 同 markLiked：存储不可用时没有残留可清
+    }
+}
+
 export function hasCountedPv(pageKey = artalkPageKey()): boolean {
     try {
         return !!storage()?.getItem(artalkPvSeenKey(pageKey));
@@ -129,6 +138,47 @@ export async function logArtalkPagePv(pageKey = artalkPageKey(), pageTitle = '',
     return Number(data.pv ?? 0);
 }
 
+/**
+ * Artalk 写接口（点赞 / 评论等）被服务端要求先过验证码时抛这个错误。
+ *
+ * 403 响应体形如 `{ need_captcha: true, iframe?: true, img_data?: '...' }`；
+ * 调用方可以据此打开 `/api/v2/captcha/` 让浏览者完成验证，再重试写操作。
+ * 是否触发验证码由服务端的 captcha 配置决定（always / action_limit），前端无法绕过。
+ */
+export class ArtalkCaptchaRequiredError extends Error {
+    /** 是否使用 iframe 验证（Geetest / Turnstile 等），image 类型为 false */
+    readonly iframe: boolean;
+    /** 图片验证码的 base64 数据（仅 image 类型有值） */
+    readonly imageData: string | null;
+    /** Artalk 验证码页面地址，供前端嵌入 iframe 或新窗口打开 */
+    readonly captchaUrl: string;
+
+    constructor(payload: { iframe?: boolean; img_data?: string } = {}) {
+        super('Artalk captcha required');
+        this.name = 'ArtalkCaptchaRequiredError';
+        this.iframe = Boolean(payload.iframe);
+        this.imageData = typeof payload.img_data === 'string' ? payload.img_data : null;
+        this.captchaUrl = `${ARTALK_SERVER}/api/v2/captcha/`;
+    }
+}
+
+/** 判断一个错误是否是「服务端要求验证码」 */
+export function isArtalkCaptchaRequired(error: unknown): error is ArtalkCaptchaRequiredError {
+    return error instanceof ArtalkCaptchaRequiredError;
+}
+
+/** 尝试从 Artalk 的 403 JSON 响应里识别验证码要求；不是则返回 null。 */
+async function readCaptchaRequirement(res: Response): Promise<ArtalkCaptchaRequiredError | null> {
+    if (res.status !== 403) return null;
+    try {
+        const payload = (await res.clone().json()) as { need_captcha?: boolean; iframe?: boolean; img_data?: string } | null;
+        if (payload?.need_captcha) return new ArtalkCaptchaRequiredError(payload);
+    } catch {
+        // 不是 JSON 或没有 need_captcha：按普通错误处理
+    }
+    return null;
+}
+
 export interface ArtalkPageVote {
     /** 页面点赞总数 */
     up: number;
@@ -175,7 +225,32 @@ export async function voteArtalkPageUp(pageId: number, fetcher: typeof fetch = f
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: '{}'
     });
-    if (!res.ok) throw new Error(`Artalk vote API failed: ${res.status}`);
+    if (!res.ok) {
+        const captcha = await readCaptchaRequirement(res);
+        if (captcha) throw captcha;
+        throw new Error(`Artalk vote API failed: ${res.status}`);
+    }
 
     return toVote((await res.json()) as { up?: number; down?: number; is_up?: boolean; is_down?: boolean });
+}
+
+export interface ArtalkCaptchaStatus {
+    /** 当前 IP / 浏览者是否已经通过验证码；通过后下一次写操作放行 */
+    isPass: boolean;
+}
+
+/**
+ * 查询验证码是否已通过。
+ *
+ * Artalk 按 IP 记录验证状态；前端让浏览者在 `/api/v2/captcha/` 里完成验证后，
+ * 轮询这个接口，`is_pass` 变成 true 时再重试点赞即可。
+ */
+export async function fetchArtalkCaptchaStatus(fetcher: typeof fetch = fetch): Promise<ArtalkCaptchaStatus> {
+    const res = await fetcher(artalkApiUrl('/captcha/status'), {
+        headers: { Accept: 'application/json' }
+    });
+    if (!res.ok) throw new Error(`Artalk captcha status API failed: ${res.status}`);
+
+    const data = (await res.json()) as { is_pass?: boolean };
+    return { isPass: Boolean(data.is_pass) };
 }

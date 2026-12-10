@@ -27,9 +27,12 @@ import {
     logArtalkPagePv,
     markLiked,
     markPvCounted,
-    voteArtalkPageUp
+    voteArtalkPageUp,
+    clearLiked,
+    isArtalkCaptchaRequired
 } from '../artalk-stats';
 import { onPageLoad } from './mount';
+import { ensureArtalkCaptcha } from './artalk-captcha';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -114,8 +117,22 @@ export function bindGardenNoteStats(): void {
                 if (vote && !disposed && root.isConnected && !votedInThisView) {
                     if (stats) stats.voteUp = vote.up;
                     setActive(vote.isUp);
+                    if (vote.isUp) markLiked(pageKey);
+                    else clearLiked(pageKey);
                     if (likeCount) likeCount.textContent = String(vote.up);
                 }
+            }
+        };
+
+        const voteWithCaptcha = async (id: number) => {
+            try {
+                return await voteArtalkPageUp(id);
+            } catch (error) {
+                if (!isArtalkCaptchaRequired(error)) throw error;
+                notify('info', '点赞前需要先完成人机验证');
+                const passed = await ensureArtalkCaptcha(error);
+                if (!passed) throw new Error('CAPTCHA_CANCELLED');
+                return voteArtalkPageUp(id);
             }
         };
 
@@ -134,7 +151,7 @@ export function bindGardenNoteStats(): void {
                     return;
                 }
 
-                const vote = await voteArtalkPageUp(stats.id);
+                const vote = await voteWithCaptcha(stats.id);
                 if (disposed || !root.isConnected) return;
 
                 votedInThisView = true;
@@ -142,7 +159,8 @@ export function bindGardenNoteStats(): void {
                 if (likeCount) likeCount.textContent = String(vote.up);
 
                 if (!vote.isUp) {
-                    // Artalk 2.10：再点一次即取消点赞
+                    // Artalk 2.10：再点一次即取消点赞；本地标记也要同步清掉
+                    clearLiked(pageKey);
                     setActive(false);
                     notify('info', '已取消点赞');
                     return;
@@ -152,6 +170,10 @@ export function bindGardenNoteStats(): void {
                 setActive(true);
                 notify('success', '点赞成功，谢谢你的 ❤️');
             } catch (error) {
+                if (error instanceof Error && error.message === 'CAPTCHA_CANCELLED') {
+                    notify('info', '已取消，点赞需要先完成人机验证');
+                    return;
+                }
                 console.error('Artalk vote failed:', error);
                 notify('error', '点赞失败，请稍后再试');
             } finally {

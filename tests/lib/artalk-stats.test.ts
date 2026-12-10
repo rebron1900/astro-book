@@ -2,13 +2,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     ARTALK_SERVER,
     ARTALK_SITE,
+    ArtalkCaptchaRequiredError,
     artalkLikedKey,
     artalkPageKey,
     artalkPvSeenKey,
+    clearLiked,
+    fetchArtalkCaptchaStatus,
     fetchArtalkPageStats,
     fetchArtalkPageVote,
     hasCountedPv,
     hasLiked,
+    isArtalkCaptchaRequired,
     logArtalkPagePv,
     markLiked,
     markPvCounted,
@@ -44,6 +48,9 @@ describe('localStorage helpers', () => {
                 getItem: (key: string) => store.get(key) ?? null,
                 setItem: (key: string, value: string) => {
                     store.set(key, value);
+                },
+                removeItem: (key: string) => {
+                    store.delete(key);
                 }
             }
         });
@@ -55,6 +62,8 @@ describe('localStorage helpers', () => {
         expect(hasLiked('/foo/')).toBe(false);
         markLiked('/foo/');
         expect(hasLiked('/foo/')).toBe(true);
+        clearLiked('/foo/');
+        expect(hasLiked('/foo/')).toBe(false);
         expect(hasLiked('/bar/')).toBe(false);
     });
 
@@ -177,5 +186,43 @@ describe('voteArtalkPageUp', () => {
         );
 
         await expect(voteArtalkPageUp(42)).rejects.toThrow('Artalk vote API failed: 404');
+    });
+
+    it('throws a captcha error with the captcha URL when the server requires verification', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(() =>
+                Promise.resolve(
+                    okResponse({ need_captcha: true, iframe: true, msg: '需要验证码' }, 403)
+                )
+            )
+        );
+
+        const error = await voteArtalkPageUp(42).catch((e: unknown) => e);
+        expect(error).toBeInstanceOf(ArtalkCaptchaRequiredError);
+        expect(isArtalkCaptchaRequired(error)).toBe(true);
+        expect((error as ArtalkCaptchaRequiredError).iframe).toBe(true);
+        expect((error as ArtalkCaptchaRequiredError).captchaUrl).toBe(`${ARTALK_SERVER}/api/v2/captcha/`);
+    });
+});
+
+describe('fetchArtalkCaptchaStatus', () => {
+    it('reads is_pass from the captcha status endpoint', async () => {
+        const fetchMock = vi.fn(() => Promise.resolve(okResponse({ is_pass: true })));
+        vi.stubGlobal('fetch', fetchMock);
+
+        await expect(fetchArtalkCaptchaStatus()).resolves.toEqual({ isPass: true });
+        expect(fetchMock).toHaveBeenCalledWith(`${ARTALK_SERVER}/api/v2/captcha/status`, {
+            headers: { Accept: 'application/json' }
+        });
+    });
+
+    it('throws when the status API fails', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(() => Promise.resolve(new Response(null, { status: 502 })))
+        );
+
+        await expect(fetchArtalkCaptchaStatus()).rejects.toThrow('Artalk captcha status API failed: 502');
     });
 });

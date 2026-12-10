@@ -1,20 +1,61 @@
 ---
 import { Heart } from '@lucide/astro';
+import ReactionDock from '../islands/ReactionDock.astro';
+import { postRid } from '../../lib/reactions';
+import '../../styles/blocks/article-reaction.scss';
+
+const { post } = Astro.props as { post?: { slug?: string } };
+// 与时间线文章卡片 `postRid(entry.data.slug)` 完全同源，计数与「我点过」互通
+const reactionRid = typeof post?.slug === 'string' && post.slug ? postRid(post.slug) : '';
 ---
 
 <div class="post_action flex flex-wrap justify-center">
-    <div class="post_like">
+    <div class="post_like" role="button" tabindex="0" aria-label="点赞本文" aria-pressed="false">
         <Heart class="book-icon" />
 
         <div class="post_like_desc">「 觉得本文不错？点个赞把！... 」</div>
     </div>
+
+    {reactionRid && <div class="post_reactions"><ReactionDock rid={reactionRid} variant="inline" /></div>}
 </div>
+
+<style>
+    .post_action {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* 点赞按钮下方的一行 Reaction：静态居中，不继承时间线的骑缝定位 */
+    .post_reactions {
+        display: flex;
+        justify-content: center;
+        inline-size: 100%;
+        margin-block-start: -0.35rem;
+        padding-block-end: 0.25rem;
+    }
+</style>
 
 <script>
     import cocoMessage from '../../lib/coco-message';
-    import { artalkPageKey, fetchArtalkPageStats, fetchArtalkPageVote, hasLiked, markLiked, voteArtalkPageUp } from '../../lib/artalk-stats';
+    import { onPageLoad } from '../../lib/client/mount';
+    import { initReactions } from '../../lib/client/reactions';
+    import { ensureArtalkCaptcha } from '../../lib/client/artalk-captcha';
+    import {
+        artalkPageKey,
+        clearLiked,
+        fetchArtalkPageStats,
+        fetchArtalkPageVote,
+        hasLiked,
+        isArtalkCaptchaRequired,
+        markLiked,
+        voteArtalkPageUp,
+        type ArtalkPageVote
+    } from '../../lib/artalk-stats';
 
     const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    // 文章内页也要挂 Reaction（时间线 List.astro 挂的是同一个初始化器，模块内做单例）
+    onPageLoad(initReactions);
 
     document.addEventListener('astro:page-load', async () => {
         cocoMessage.insertCSS();
@@ -28,9 +69,20 @@ import { Heart } from '@lucide/astro';
         let voting = false;
         let votedInThisView = false;
 
-        const setActive = () => likeNode.classList.add('active');
+        const setActive = (active: boolean) => {
+            likeNode.classList.toggle('active', active);
+            likeNode.setAttribute('aria-pressed', String(active));
+        };
 
-        if (hasLiked(pageKey)) setActive();
+        // 服务端是最终状态：is_up 决定爱心是否点亮，同时校正 localStorage 里的本地标记
+        const applyVote = (vote: ArtalkPageVote) => {
+            setActive(vote.isUp);
+            if (likeText) likeText.innerText = String(vote.up);
+            if (vote.isUp) markLiked(pageKey);
+            else clearLiked(pageKey);
+        };
+
+        if (hasLiked(pageKey)) setActive(true);
 
         const loadStats = async () => {
             let stats = await fetchArtalkPageStats(pageKey).catch(() => null);
@@ -41,17 +93,30 @@ import { Heart } from '@lucide/astro';
             }
             if (!stats || !likeNode.isConnected) return;
 
-            pageId = stats.id;
-            // 避免慢请求在用户已经点赞之后把数字覆盖回旧值
+            // 页面还没在 Artalk 登记（id=0）也先把已知的点赞数显示出来，不空着
             if (likeText && !votedInThisView) likeText.innerText = String(stats.voteUp);
+            if (!stats.id) return;
+
+            pageId = stats.id;
 
             // Artalk 2.10 能直接问服务端「这个 IP 点过赞没有」，比 localStorage 更准
-            if (!votedInThisView && stats.id > 0) {
+            if (!votedInThisView) {
                 const vote = await fetchArtalkPageVote(stats.id).catch(() => null);
-                if (vote && likeNode.isConnected && !votedInThisView) {
-                    likeNode.classList.toggle('active', vote.isUp);
-                    if (likeText) likeText.innerText = String(vote.up);
-                }
+                if (vote && likeNode.isConnected && !votedInThisView) applyVote(vote);
+            }
+        };
+
+        const voteWithCaptcha = async (): Promise<ArtalkPageVote> => {
+            try {
+                return await voteArtalkPageUp(pageId);
+            } catch (error) {
+                if (!isArtalkCaptchaRequired(error)) throw error;
+                // 服务端对匿名投票要求验证码（实测 artalk.1900.live：captcha always + Geetest）。
+                // 在对话框里完成验证后按 IP 放行一次写操作，紧接着重试。
+                cocoMessage.info('点赞前需要先完成人机验证');
+                const passed = await ensureArtalkCaptcha(error);
+                if (!passed) throw new Error('CAPTCHA_CANCELLED');
+                return voteArtalkPageUp(pageId);
             }
         };
 
@@ -65,7 +130,7 @@ import { Heart } from '@lucide/astro';
                     const stats = await fetchArtalkPageStats(pageKey).catch(() => null);
                     if (stats) {
                         pageId = stats.id;
-                        if (likeText) likeText.innerText = String(stats.voteUp);
+                        if (likeText && !votedInThisView) likeText.innerText = String(stats.voteUp);
                     }
                 }
                 if (pageId <= 0) {
@@ -74,19 +139,20 @@ import { Heart } from '@lucide/astro';
                 }
 
                 // Artalk 2.10：再点一次即取消点赞，用返回的 is_up 判断最终状态
-                const vote = await voteArtalkPageUp(pageId);
+                const vote = await voteWithCaptcha();
                 votedInThisView = true;
-
-                likeNode.classList.toggle('active', vote.isUp);
-                if (likeText) likeText.innerText = String(vote.up);
+                applyVote(vote);
 
                 if (vote.isUp) {
-                    markLiked(pageKey);
                     cocoMessage.success('点赞成功，谢谢你的 ❤️');
                 } else {
                     cocoMessage.info('已取消点赞');
                 }
             } catch (error) {
+                if (error instanceof Error && error.message === 'CAPTCHA_CANCELLED') {
+                    cocoMessage.info('已取消，点赞需要先完成人机验证');
+                    return;
+                }
                 console.error('Artalk vote failed:', error);
                 cocoMessage.error('点赞失败，请稍后再试');
             } finally {
@@ -94,9 +160,16 @@ import { Heart } from '@lucide/astro';
             }
         };
 
+        const onKeydown = (event: KeyboardEvent) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            void handleLike();
+        };
+
         if (likeNode.dataset.bound !== 'true') {
             likeNode.dataset.bound = 'true';
             likeNode.addEventListener('click', handleLike);
+            likeNode.addEventListener('keydown', onKeydown);
         }
 
         await loadStats();

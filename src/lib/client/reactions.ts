@@ -25,6 +25,9 @@ import {
 
 const API_BASE = ((import.meta.env.PUBLIC_REACTIONS_API_BASE as string | undefined) ?? '').replace(/\/+$/, '') || REACTION_API_BASE;
 
+/** 当前网页上的 Reaction 实例清理函数；模块级保证同一时间只有一个。 */
+let activeCleanup: (() => void) | null = null;
+
 interface Changed {
     id: string;
     delta: 1 | -1;
@@ -73,6 +76,11 @@ function reduceMotion(): boolean {
 
 export function initReactions(): (() => void) | void {
     if (typeof document === 'undefined') return;
+
+    // 全站只保留一个实例：时间线（List.astro）和文章内页（PostAction.astro）都会调用，
+    // ClientRouter 换页后旧模块的监听还在，若不清理会造成点击一次发两次 POST。
+    activeCleanup?.();
+    activeCleanup = null;
 
     const store = new Map<string, ReactionEntry>();
     const storedMine = readMineStore();
@@ -427,7 +435,7 @@ export function initReactions(): (() => void) | void {
 
     bindNewDocks();
 
-    return () => {
+    const cleanup = () => {
         document.removeEventListener('click', onClick);
         document.removeEventListener('keydown', onKeydown);
         window.removeEventListener('scroll', onScrollOrResize);
@@ -436,5 +444,8 @@ export function initReactions(): (() => void) | void {
         open = null;
         popover.remove();
         document.querySelectorAll('.rx-particle').forEach((node) => node.remove());
+        if (activeCleanup === cleanup) activeCleanup = null;
     };
+    activeCleanup = cleanup;
+    return cleanup;
 }

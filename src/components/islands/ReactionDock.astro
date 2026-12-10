@@ -2,18 +2,28 @@
 /**
  * 时间线卡片的 Reaction 角标：右侧骑缝的胶囊组 + 末尾 ☺+。
  * 服务端只输出骨架（rid / aria），胶囊、面板、粒子、计数都由 reactions.ts 客户端脚本填充。
+ *
+ * variant:
+ * - `corner`（默认）：时间线卡片右下角骑缝，靠父级 `.rx-card` 定位；
+ * - `inline`：文章内页 / 独立区块的静态一行，居中排布，☺+ 常显。
  */
 interface Props {
     rid: string;
+    variant?: 'corner' | 'inline';
 }
 
-const { rid } = Astro.props;
+const { rid, variant = 'corner' } = Astro.props;
 
 // 和已定版视觉基准同一枚「笑脸 + 加号」图标（24 网格）
 const smilePlus = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11v1a10 10 0 1 1-9-10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/><path d="M16 5h6"/><path d="M19 2v6"/></svg>`;
 ---
 
-<div class="rx-dock" data-rx-dock={rid} role="group" aria-label="表情反应">
+<div
+    class:list={['rx-dock', variant === 'inline' && 'rx-dock--inline']}
+    data-rx-dock={rid}
+    role="group"
+    aria-label="表情反应"
+>
     <div class="rx-pills"></div>
     <button
         type="button"
