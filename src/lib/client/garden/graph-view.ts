@@ -259,7 +259,7 @@ export function createGraphView(options: GraphViewOptions): GraphView {
             // 全站图 hover 强制 1、邻居 0.9，其余随缩放渐显
             const labelAlpha = compact ? (isHovered ? 1 : 0) : isHovered ? 1 : isNeighbor ? 0.9 : zoomLabelAlpha;
             if (labelAlpha > 0.02 && node.title) {
-                const fontSize = (compact ? 9 : 11) * (isHovered ? 1.5 : 1) * Math.min(1.4, Math.max(0.8, scale));
+                const fontSize = (compact ? 11 : 12) * (isHovered ? 1.5 : 1) * Math.min(1.4, Math.max(0.8, scale));
                 context.font = `${isHovered ? 600 : 400} ${fontSize}px ${colors.font}`;
                 context.textAlign = 'center';
                 context.textBaseline = 'top';

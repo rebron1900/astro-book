@@ -39,7 +39,7 @@
 }
 
 .strava-card.sport-other {
-    --strava-color: var(--gray-500);
+    --strava-color: var(--text-muted);
 }
 
 .strava-route {
@@ -93,7 +93,7 @@
 
 .strava-sport-name {
     color: var(--strava-color);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
 }
 
@@ -116,8 +116,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.18rem;
-    color: var(--gray-500);
-    font-size: 0.6875rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     white-space: nowrap;
 }
 
@@ -127,7 +127,7 @@
     font-size: 0.78rem;
     font-weight: 600;
     white-space: nowrap;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: var(--font-mono);
 }
 
 .strava-stats .is-primary dd {
@@ -141,6 +141,6 @@
     }
 
     .strava-stats dd {
-        font-size: 0.72rem;
+        font-size: 0.75rem;
     }
 }

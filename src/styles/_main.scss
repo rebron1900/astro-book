@@ -17,10 +17,6 @@ html {
     @media screen and (min-width: 2200px) {
         font-size: 18px;
     }
-
-    * {
-        text-shadow: 0 0 0.75px var(--gray-500);
-    }
 }
 
 body {
@@ -28,7 +24,6 @@ body {
     color: var(--body-font-color);
     background: var(--body-background);
 
-    letter-spacing: 0.33px;
     font-weight: $body-font-weight;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -43,7 +38,7 @@ h2,
 h3,
 h4,
 h5 {
-    font-weight: $body-font-weight;
+    font-weight: var(--fw-semibold);
 }
 
 a {
@@ -124,7 +119,6 @@ ul.pagination {
 
 .book-copy {
     .book-collspan {
-        font-style: italic;
         color: var(--gray-700);
     }
 }
@@ -140,14 +134,12 @@ ul.pagination {
     }
     .site-description {
         width: 180px;
-        font-size: 12px;
+        font-size: var(--fs-xs);
         color: var(--gray-700);
-        font-style: italic;
-        line-height: 1.7;
+        line-height: var(--lh-normal);
     }
     .site-title {
-        font-style: italic;
-        font-weight: bolder;
+        font-weight: var(--fw-bold);
         color: var(--color-link);
 
         svg {
@@ -305,7 +297,6 @@ ul.pagination {
 
         &:hover {
             color: var(--color-hover-link);
-            text-shadow: 0 0 0.75px var(--color-hover-link);
         }
     }
 
@@ -388,15 +379,8 @@ body[dir='rtl'] .book-menu {
     margin-bottom: $padding-16 * 3;
 
     .book-post-meta {
-        font-style: italic;
-        font-family:
-            Snell-Bold,
-            ui-serif,
-            Georgia,
-            Cambria,
-            Times New Roman,
-            Times,
-            serif;
+        font-family: var(--font-sans);
+        font-variant-numeric: tabular-nums;
 
         div {
             display: flex;
@@ -898,9 +882,9 @@ html {
         max-inline-size: 100%;
         overflow: hidden;
         color: var(--gray-700);
-        font-size: 0.66rem;
-        font-weight: 400;
-        line-height: 1.25;
+        font-size: var(--fs-xs);
+        font-weight: var(--fw-normal);
+        line-height: var(--lh-snug);
         white-space: nowrap;
         text-overflow: ellipsis;
     }
@@ -979,7 +963,7 @@ html {
         .book-brand .site-description {
             inline-size: auto;
             max-inline-size: 15rem;
-            font-size: 0.72rem;
+            font-size: 0.75rem;
             line-height: 1.5;
         }
 

@@ -79,7 +79,7 @@
 
     &:hover,
     &:focus-within {
-        border-color: var(--gray-500);
+        border-color: var(--text-muted);
         box-shadow:
             inset 0 1px 0 rgb(255 255 255 / 0.04),
             0 0.25rem 1rem rgb(0 0 0 / 0.06);
@@ -146,7 +146,6 @@
         text-decoration: auto;
         &:hover {
             color: var(--color-hover-link);
-            text-shadow: 0 0 0.75px var(--color-hover-link);
         }
     }
 
@@ -254,7 +253,7 @@
 
 :root {
     --sb-track-color: var(--body-background);
-    --sb-thumb-color: var(--gray-500);
+    --sb-thumb-color: var(--text-muted);
     --sb-size: 7px;
 }
 
@@ -311,7 +310,7 @@
             }
 
             &.active {
-                background-color: var(--gray-500);
+                background-color: var(--text-muted);
             }
         }
         .atk-cancel {
@@ -465,7 +464,7 @@ pre:focus-within > .copy-button {
     }
 
     .relitu-count {
-        color: var(--gray-500);
+        color: var(--text-muted);
     }
 }
 
@@ -495,7 +494,7 @@ pre:focus-within > .copy-button {
     background: var(--body-background);
     color: var(--gray-700);
     cursor: pointer;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1;
     transform: translateX(-50%);
     user-select: none;
@@ -512,7 +511,7 @@ pre:focus-within > .copy-button {
 
     &:hover {
         color: var(--body-font-color);
-        border-color: var(--gray-500);
+        border-color: var(--text-muted);
     }
 
     &:active {
@@ -580,8 +579,8 @@ pre:focus-within > .copy-button {
         inset-block-start: 50%;
         inset-inline-start: 100%;
         margin-inline-start: 4px;
-        color: var(--gray-500);
-        font-size: 0.7rem;
+        color: var(--text-muted);
+        font-size: 0.75rem;
         line-height: 1;
         transform: translateY(-50%);
     }
@@ -632,7 +631,7 @@ pre:focus-within > .copy-button {
     .post_like_desc {
         font-style: oblique;
         padding: 8px 0px;
-        color: var(--gray-500);
+        color: var(--text-muted);
         font-size: 14px;
     }
 }
@@ -757,7 +756,7 @@ pre:focus-within > .copy-button {
         line-height: 1.6;
     }
     button.filter-btn.active {
-        background-color: var(--gray-500);
+        background-color: var(--text-muted);
     }
 
     .mapbox-gl-draw_polygon {
@@ -802,7 +801,7 @@ h3.card-title {
         }
     }
     blockquote {
-        word-break: break-all;
+        overflow-wrap: break-word;
     }
     .btn-action {
         gap: 2rem;
@@ -810,9 +809,8 @@ h3.card-title {
 }
 
 ::selection {
-    background-color: var(--gray-500);
+    background-color: var(--gray-300);
     color: var(--body-font-color);
-    text-shadow: 0 0 0.75px var(--color-link);
 }
 
 .tippy-box[data-placement^='top'] > .tippy-arrow::before {
@@ -847,8 +845,9 @@ h3.card-title {
     box-shadow:
         0 18px 44px -16px rgb(0 0 0 / 0.36),
         0 3px 10px rgb(0 0 0 / 0.08) !important;
-    font-size: 0.7813rem !important;
-    line-height: 1.6 !important;
+    font-family: var(--font-sans);
+    font-size: var(--fs-xs) !important;
+    line-height: var(--lh-snug) !important;
     /* 保留箭头，同时让内容自身按圆角裁切，避免溢出卡片 */
     overflow: visible !important;
 }
@@ -1033,7 +1032,7 @@ h3.card-title {
     &:hover {
         iframe,
         video {
-            border-color: var(--gray-500);
+            border-color: var(--text-muted);
         }
     }
 
@@ -1061,11 +1060,10 @@ h3.card-title {
 
     .social-note {
         margin-bottom: 1em;
-        font-size: 0.8em;
-        font-style: italic;
-        color: var(--gray-500);
-        line-height: 1.5;
-        word-break: break-all;
+        font-size: var(--fs-xs);
+        color: var(--text-muted);
+        line-height: var(--lh-normal);
+        overflow-wrap: break-word;
     }
 
     .discussion-avatar-list {
@@ -1240,7 +1238,7 @@ $page-sequence-max-items: 6;
 
     .og-site {
         font-size: 0.75rem;
-        color: var(--gray-500);
+        color: var(--text-muted);
         margin: 0;
     }
 }
@@ -1290,7 +1288,7 @@ $page-sequence-max-items: 6;
     flex: 0 0 auto;
     inline-size: 0.85rem;
     block-size: 0.85rem;
-    color: var(--gray-500);
+    color: var(--text-muted);
 }
 
 .relitu-tooltip-calendar svg {
@@ -1306,8 +1304,8 @@ $page-sequence-max-items: 6;
 }
 
 .relitu-tooltip-weekday {
-    color: var(--gray-500);
-    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-size: var(--fs-2xs);
 }
 
 .relitu-tooltip-list {
@@ -1407,8 +1405,8 @@ h1.page-title.page-title--article,
 /* 引言下面的补充信息（条数、年份区间之类），比引言再淡一档 */
 .page-note {
     margin: 0.5rem 0 0;
-    color: var(--gray-500);
-    font-size: 0.6875rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     letter-spacing: 0.01em;
     line-height: 1.5;
 }
@@ -1492,4 +1490,14 @@ h1.page-title.page-title--article,
 /* book-article 的首个元素不要顶部 margin（标题或正文都一样） */
 .markdown.book-article > :first-child {
     margin-top: 0;
+}
+
+/* ---------- Artalk 评论区：跟随站点正文的字体与行高 ---------- */
+/* 第三方默认 13px/1.5 对中文偏挤；这里只调排版，不动它的配色与结构。 */
+.artalk .atk-content {
+    font-family: inherit;
+    font-size: var(--fs-base);
+    line-height: var(--lh-normal);
+    overflow-wrap: break-word;
+    word-break: normal;
 }

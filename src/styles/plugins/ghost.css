@@ -5,7 +5,7 @@
 .kg-card figcaption {
     text-align: center;
     font-size: 0.75rem;
-    color: var(--gray-500);
+    color: var(--text-muted);
 }
 
 .kg-code-card {
@@ -78,7 +78,7 @@
     border: 0;
     font-family: inherit;
     font-weight: 700;
-    line-height: 1.15em;
+    line-height: 1.15;
     background: 0 0;
 }
 
@@ -94,7 +94,7 @@
     font-family: inherit;
     font-size: 0.85em;
     font-weight: 500;
-    line-height: 1.4em;
+    line-height: 1.4;
     white-space: nowrap;
 }
 
@@ -147,7 +147,7 @@
     padding: 0 4px;
     font-family: inherit;
     font-weight: 600;
-    line-height: 1.4em;
+    line-height: 1.4;
     text-align: left;
     background: 0 0;
     white-space: nowrap;
@@ -325,8 +325,7 @@
 }
 
 .kg-blockquote-alt {
-    font-style: italic;
-    line-height: 1.7em;
+    line-height: 1.7;
     text-align: center;
     padding: 0 2.5em;
 }
@@ -382,13 +381,13 @@
 }
 
 .kg-bookmark-title {
-    line-height: 1.4em;
+    line-height: 1.4;
     font-weight: 600;
 }
 
 .kg-bookmark-description {
     display: -webkit-box;
-    line-height: 1.5em;
+    line-height: 1.5;
     margin-top: 3px;
     font-weight: 400;
     max-height: 44px;
@@ -427,7 +426,7 @@
     max-width: 240px;
     white-space: nowrap;
     display: block;
-    line-height: 1.65em;
+    line-height: 1.65;
 }
 
 .kg-bookmark-metadata > span:nth-of-type(2) {
@@ -489,7 +488,7 @@
 .kg-button-card a.kg-btn {
     padding: 0 1.2em;
     height: 2.4em;
-    line-height: 1em;
+    line-height: 1;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
     font-weight: 600;
     text-decoration: none;
@@ -561,14 +560,14 @@
 
 .kg-callout-card div.kg-callout-emoji {
     padding-right: 0.8em;
-    line-height: 1.25em;
+    line-height: 1.25;
     font-style: normal;
     color: var(--body-font-color);
 }
 
 .kg-callout-card div.kg-callout-text {
-    line-height: 1.5em;
-    word-break: break-all;
+    line-height: 1.5;
+    overflow-wrap: break-word;
 }
 
 .kg-callout-card + .kg-callout-card {
@@ -817,12 +816,12 @@ p.kg-collection-card-post-excerpt {
 .kg-file-card-title {
     font-size: 1.15em;
     font-weight: 700;
-    line-height: 1.3em;
+    line-height: 1.3;
 }
 
 .kg-file-card-caption {
     font-size: 0.95em;
-    line-height: 1.3em;
+    line-height: 1.3;
     opacity: 0.6;
 }
 
@@ -833,7 +832,7 @@ p.kg-collection-card-post-excerpt {
 .kg-file-card-metadata {
     display: inline;
     font-size: 0.825em;
-    line-height: 1.3em;
+    line-height: 1.3;
     margin-top: 2px;
 }
 
@@ -1028,7 +1027,7 @@ p.kg-collection-card-post-excerpt {
 .kg-header-card h2.kg-header-card-header {
     font-size: 5em;
     font-weight: 700;
-    line-height: 1.1em;
+    line-height: 1.1;
     letter-spacing: -0.01em;
     margin: 0;
 }
@@ -1048,7 +1047,7 @@ p.kg-collection-card-post-excerpt {
 .kg-header-card h3.kg-header-card-subheader {
     font-size: 1.5em;
     font-weight: 500;
-    line-height: 1.4em;
+    line-height: 1.4;
     margin: 0;
     max-width: 40em;
 }
@@ -1111,7 +1110,7 @@ p.kg-collection-card-post-excerpt {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
     font-size: 1.05em;
     font-weight: 600;
-    line-height: 1em;
+    line-height: 1;
     text-align: center;
     text-decoration: none;
     letter-spacing: 0.2px;
@@ -1305,7 +1304,7 @@ p.kg-collection-card-post-excerpt {
     margin: 0;
     font-size: clamp(2.4rem, 4vw, 3.6rem);
     font-weight: 700;
-    line-height: 1em;
+    line-height: 1;
     letter-spacing: -0.01em;
 }
 
@@ -1331,7 +1330,7 @@ p.kg-collection-card-post-excerpt {
     margin: 0;
     font-size: clamp(1.05em, 2vw, 2rem);
     font-weight: 500;
-    line-height: 1.2em;
+    line-height: 1.2;
 }
 
 .kg-header-card h2 + .kg-header-card-subheading {
@@ -1358,7 +1357,7 @@ p.kg-collection-card-post-excerpt {
     border: 0;
     font-size: 1em;
     font-weight: 600;
-    line-height: 1em;
+    line-height: 1;
     text-align: center;
     text-decoration: none;
     letter-spacing: 0.2px;
@@ -1503,7 +1502,7 @@ p.kg-collection-card-post-excerpt {
     font-family: inherit;
     font-size: 19px;
     font-weight: 700;
-    line-height: 1.3em;
+    line-height: 1.3;
     min-width: unset;
     max-width: unset;
     margin: 0;
@@ -1519,7 +1518,7 @@ p.kg-collection-card-post-excerpt {
 .kg-nft-card p.kg-nft-description,
 .kg-nft-creator {
     font-family: inherit;
-    line-height: 1.4em;
+    line-height: 1.4;
     margin: 4px 0 0;
     color: #ababab;
 }
@@ -1577,7 +1576,7 @@ p.kg-collection-card-post-excerpt {
     font-size: 1.4em;
     margin-top: 0;
     margin-bottom: 0;
-    line-height: 1.15em;
+    line-height: 1.15;
 }
 
 .kg-product-card-description {
@@ -1589,7 +1588,7 @@ p.kg-collection-card-post-excerpt {
 .kg-product-card .kg-product-card-description ul {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
     font-size: 0.95em;
-    line-height: 1.5em;
+    line-height: 1.5;
     opacity: 0.7;
     margin-bottom: 0;
 }
@@ -1652,7 +1651,7 @@ p.kg-collection-card-post-excerpt {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
     font-size: 0.95em;
     font-weight: 600;
-    line-height: 1em;
+    line-height: 1;
     text-decoration: none;
     width: 100%;
     height: 2.4em;
@@ -1776,7 +1775,7 @@ p.kg-collection-card-post-excerpt {
     margin: 0;
     font-size: clamp(1.05em, 2vw, 2rem);
     font-weight: 500;
-    line-height: 1.2em;
+    line-height: 1.2;
 }
 
 .kg-signup-card h2 + .kg-signup-card-subheading {
@@ -1857,7 +1856,7 @@ p.kg-collection-card-post-excerpt {
     outline: 0;
     border: 0;
     font-weight: 600;
-    line-height: 1em;
+    line-height: 1;
     text-align: center;
     text-decoration: none;
     letter-spacing: 0.2px;
@@ -1898,7 +1897,7 @@ p.kg-collection-card-post-excerpt {
     align-items: center;
     height: 3em;
     font-weight: 500;
-    line-height: 1.4em;
+    line-height: 1.4;
 }
 
 .kg-signup-card-form.error .kg-signup-card-fields {
@@ -2030,7 +2029,7 @@ p.kg-collection-card-post-excerpt {
 
 .kg-toggle-card h4.kg-toggle-heading-text {
     font-weight: 700;
-    line-height: 1.3em;
+    line-height: 1.3;
     margin-top: 0;
     margin-bottom: 0;
 }
@@ -2042,7 +2041,7 @@ p.kg-collection-card-post-excerpt {
 .kg-toggle-card .kg-toggle-content ol,
 .kg-toggle-card .kg-toggle-content p,
 .kg-toggle-card .kg-toggle-content ul {
-    line-height: 1.5em;
+    line-height: 1.5;
     margin-top: 0.95em;
     margin-bottom: 0;
 }
@@ -2062,7 +2061,7 @@ p.kg-collection-card-post-excerpt {
 
 .kg-toggle-heading svg {
     width: 14px;
-    color: var(--gray-500);
+    color: var(--text-muted);
     transition: all 0.3s;
     transform: rotate(-180deg);
 }
@@ -2176,7 +2175,7 @@ p.kg-collection-card-post-excerpt {
     font-family: inherit;
     font-size: 12.5px;
     font-weight: 500;
-    line-height: 1.4em;
+    line-height: 1.4;
     white-space: nowrap;
 }
 
@@ -2237,7 +2236,7 @@ p.kg-collection-card-post-excerpt {
     font-family: inherit;
     font-size: 12.5px;
     font-weight: 600;
-    line-height: 1.4em;
+    line-height: 1.4;
     text-align: left;
     background: 0 0;
     white-space: nowrap;

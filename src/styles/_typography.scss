@@ -1,0 +1,58 @@
+// 全站文字排版令牌（Typography Design Tokens）
+// 依据：W3C CLREQ（中文排版需求）、WCAG 2.1 AA、Apple HIG、Ant Design、赫蹏 Heti
+//
+// 这一层只定义「文字相关」的 CSS 自定义属性，供全局层、页面层（pages/*.scss）、
+// 共享块（blocks/*.scss）与组件 <style> 直接复用。页面级 scss 拿不到 book.scss 的
+// Sass 变量上下文，所以统一用自定义属性而不是 Sass 变量。
+//
+// 字号阶梯以 rem 为基准，html 在大屏（>=1680px / >=2200px）等比放大根字号，
+// 全站字号会随之等比提升，不要在这些令牌里写死 px。
+
+:root {
+    /* ---------- 字体栈 ---------- */
+    /* 正文：简体中文衬线优先；去掉中间截断回退链的 serif 与低分屏发虚的 STSong */
+    --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', Georgia, 'Noto Serif TC', serif;
+    /* UI / 元信息：系统无衬线，中文优先苹方 / 冬青黑 / 微软雅黑 */
+    --font-sans:
+        -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', Roboto,
+        'Helvetica Neue', sans-serif;
+    /* 代码 / 数字：等宽 */
+    --font-mono: 'JetBrains Mono', 'JetBrainsMono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
+    /* ---------- 字号阶梯 ---------- */
+    /* 11px：仅允许极紧凑的图表坐标 / 角标，禁止用于中文正文、说明、摘要 */
+    --fs-2xs: 0.6875rem;
+    /* 12px：全站可读辅助文字 / 元信息 / 标签 / 侧栏辅助的硬下限 */
+    --fs-xs: 0.75rem;
+    /* 14px：侧栏导航、卡片摘要、表格、引言、辅助正文 */
+    --fs-sm: 0.875rem;
+    /* 16px：长文正文基准 */
+    --fs-base: 1rem;
+    /* 18px：H4 / 强调导语 */
+    --fs-md: 1.125rem;
+    /* 20px：H3 */
+    --fs-lg: 1.25rem;
+    /* 24px：H2 */
+    --fs-xl: 1.5rem;
+    /* 28px：Page Title / H1 */
+    --fs-2xl: 1.75rem;
+    /* 文章标题：响应式 30–36px */
+    --fs-3xl: clamp(1.875rem, 1.65rem + 1vw, 2.25rem);
+
+    /* ---------- 无单位行高 ---------- */
+    --lh-tight: 1.35; /* 标题 / KPI */
+    --lh-snug: 1.5; /* 导航 / 卡片 / 按钮 / 元信息 / summary */
+    --lh-normal: 1.65; /* 评论 / 列表 / 表格 / 卡片正文 */
+    --lh-prose: 1.75; /* 中文长文正文 */
+
+    /* ---------- 字重 ---------- */
+    --fw-normal: 400;
+    --fw-medium: 500;
+    --fw-semibold: 600;
+    --fw-bold: 700;
+
+    /* ---------- 字距 ---------- */
+    --tracking-tight: -0.02em;
+    --tracking-normal: 0;
+    --tracking-wide: 0.04em;
+}

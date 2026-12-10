@@ -18,7 +18,7 @@
     --tside-fs-title: 0.875rem;
     --tside-fs-kpi: 0.8125rem;
     --tside-fs-body: 0.75rem;
-    --tside-fs-meta: 0.65rem;
+    --tside-fs-meta: var(--fs-xs);
 }
 
 .tside + .book-toc-top {
@@ -77,7 +77,7 @@
 }
 
 .tside-meta {
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -89,7 +89,7 @@
 
 .tside-foot-link {
     display: inline-block;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     text-decoration: none;
     transition: color 120ms ease;
@@ -119,14 +119,14 @@
 
 .tside-caption {
     margin: 0.45rem 0 0;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     line-height: 1.45;
 }
 
 .tside-footnote {
     margin: 0.55rem 0 0;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     line-height: 1.5;
 }
@@ -185,8 +185,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    color: var(--gray-500);
-    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     white-space: nowrap;
 }
 
@@ -239,8 +239,8 @@
 
 .tside-vbar-label {
     min-block-size: 0.75rem;
-    color: var(--gray-500);
-    font-size: 0.54rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
     line-height: 1;
     white-space: nowrap;
@@ -264,7 +264,7 @@
 .tside-hbar-label {
     min-inline-size: 0;
     color: var(--gray-600);
-    font-size: 0.65rem;
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -298,8 +298,8 @@
 }
 
 .tside-hbar-val {
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     min-inline-size: 1.5rem;
     text-align: end;
@@ -327,7 +327,7 @@
 }
 
 .tside-inline-stats dt {
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     line-height: 1.3;
 }
@@ -365,8 +365,8 @@
 
 .tside-colophon-sub {
     margin: 0.24rem 0 0;
-    color: var(--gray-500);
-    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     line-height: 1.45;
 }
@@ -387,7 +387,7 @@
     border: 1px solid color-mix(in srgb, var(--body-font-color) 11%, transparent);
     background: color-mix(in srgb, var(--body-font-color) 2.5%, transparent);
     color: var(--gray-700);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     line-height: 1.45;
     text-decoration: none;
     transition:
@@ -408,8 +408,8 @@
 }
 
 .tside-tag small {
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -449,7 +449,7 @@
 }
 
 .tside-toc-post-meta {
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
 }
@@ -474,8 +474,8 @@
 }
 
 .tside-old-year {
-    color: var(--gray-500);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
 }
@@ -557,7 +557,7 @@
     border: 1px solid color-mix(in srgb, var(--body-font-color) 11%, transparent);
     border-radius: 999px;
     background: transparent;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     line-height: 1.4;
     cursor: pointer;
@@ -595,9 +595,9 @@
 }
 
 .tside-photo-tip-date {
-    color: var(--gray-500);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -609,7 +609,7 @@
 }
 
 .tside-photo-tip-body.is-empty {
-    color: var(--gray-500);
+    color: var(--text-muted);
 }
 
 /* 记忆虫洞：与全站明暗主题融为一体的极简天文星图风格 */
@@ -758,8 +758,8 @@
 
 .tside-wormhole-date {
     color: var(--body-font-color);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.64rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.03em;
@@ -772,7 +772,7 @@
     border: 1px solid color-mix(in srgb, var(--tside-accent) 22%, transparent);
     background: color-mix(in srgb, var(--tside-accent) 9%, transparent);
     color: color-mix(in srgb, var(--tside-accent) 82%, var(--body-font-color));
-    font-size: 0.56rem;
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -926,7 +926,7 @@
     border-radius: 3px;
     overflow: hidden;
     background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
-    color: var(--gray-500);
+    color: var(--text-muted);
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
@@ -955,7 +955,7 @@
 }
 
 .tside-book-author {
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -986,8 +986,8 @@
 }
 
 .tside-book-pct {
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1043,14 +1043,14 @@
 }
 
 .tside-excerpt-tip-meta {
-    color: var(--gray-500);
-    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     text-align: end;
 }
 
 .tside-bookmark figcaption {
     margin-block-start: 0.26rem;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     text-align: end;
 }
@@ -1088,7 +1088,7 @@
 
 .tside-spine-val {
     flex-shrink: 0;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -1125,8 +1125,8 @@
     justify-content: space-between;
     gap: 0.5rem;
     margin-block-start: 0.28rem;
-    color: var(--gray-500);
-    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1161,7 +1161,7 @@
     border-radius: 4px;
     overflow: hidden;
     background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
-    color: var(--gray-500);
+    color: var(--text-muted);
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.14);
 }
 
@@ -1173,9 +1173,9 @@
 }
 
 .tside-reel-fallback {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    color: var(--gray-500);
+    color: var(--text-muted);
 }
 
 .tside-reel-info {
@@ -1202,7 +1202,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 0.35rem;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
     line-height: 1.3;
@@ -1246,8 +1246,8 @@
 
 .tside-reel-overview {
     margin: 0.18rem 0 0;
-    color: var(--gray-500);
-    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.5;
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -1316,7 +1316,7 @@
     inline-size: 100%;
     block-size: 100%;
     color: var(--gray-600);
-    font-size: 0.56rem;
+    font-size: 0.6875rem;
 }
 
 .tside-cinema-wave {
@@ -1379,8 +1379,8 @@
     display: flex;
     justify-content: space-between;
     margin-block-start: 0.24rem;
-    color: var(--gray-500);
-    font-size: 0.56rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
     line-height: 1;
 }
@@ -1390,8 +1390,8 @@
     flex-wrap: wrap;
     gap: 0.65rem;
     margin-block-start: 0.48rem;
-    color: var(--gray-500);
-    font-size: 0.62rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1502,7 +1502,7 @@
 
 .tside-hero-sub {
     margin: 0.3rem 0 0;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
     line-height: 1.45;
@@ -1520,7 +1520,7 @@
 }
 
 .tside-pr-item dt {
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     line-height: 1.25;
 }
@@ -1537,8 +1537,8 @@
 .tside-pr-note {
     display: block;
     margin-block-start: 0.06rem;
-    color: var(--gray-500);
-    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1561,7 +1561,7 @@
     border-radius: 999px;
     background: color-mix(in srgb, var(--body-font-color) 5%, transparent);
     color: var(--gray-700);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
 }
 
 .tside-chip--book {
@@ -1569,12 +1569,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.625rem;
+    font-size: 0.75rem;
 }
 
 .tside-chip small {
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1610,7 +1610,7 @@
 
 .tside-act-meta {
     display: block;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
 }
@@ -1647,8 +1647,8 @@
 }
 
 .tside-action-note {
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.35;
 }
 
@@ -1753,7 +1753,7 @@
 .tside-hhero-note {
     margin: 0.14rem 0 0;
     color: var(--gray-600);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     line-height: 1.38;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1762,7 +1762,7 @@
 
 .tside-hhero-sub {
     margin: 0.16rem 0 0;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
     line-height: 1.3;
@@ -1871,8 +1871,8 @@
     flex-wrap: wrap;
     gap: 0.25rem 0.55rem;
     margin-block-start: 0.34rem;
-    color: var(--gray-500);
-    font-size: 0.5625rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -2018,7 +2018,7 @@
 .tside-vscope-delta {
     padding: 0.05rem 0.34rem;
     border-radius: 999px;
-    font-size: 0.56rem;
+    font-size: 0.6875rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     line-height: 1.35;
@@ -2041,8 +2041,8 @@
 }
 
 .tside-vscope-date {
-    color: var(--gray-500);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -2109,7 +2109,7 @@
     align-items: baseline;
     gap: 0.25rem 0.6rem;
     margin-block-start: 0.45rem;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
     font-variant-numeric: tabular-nums;
 }
@@ -2130,7 +2130,7 @@
 
 /* 体能与恢复平衡仪（TSB） */
 .tside-form-badge {
-    font-size: 0.6rem;
+    font-size: 0.6875rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     padding: 0.08rem 0.4rem;
@@ -2216,8 +2216,8 @@
     display: flex;
     justify-content: space-between;
     margin-block-start: 0.28rem;
-    color: var(--gray-500);
-    font-size: 0.54rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
 }
 
 .tside-form-nums {
@@ -2238,7 +2238,7 @@
 }
 
 .tside-form-nums dt {
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: var(--tside-fs-meta);
 }
 

@@ -26,7 +26,7 @@
 
 .pv-page .pv-count {
     margin: 0;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: 0.6875rem;
     line-height: 1.4;
     white-space: nowrap;
@@ -83,7 +83,7 @@
     overflow: hidden;
     border-radius: 0.5rem;
     background: var(--gray-100);
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: 0.8rem;
     font-weight: 600;
 }
@@ -117,8 +117,8 @@
     display: block;
     overflow: hidden;
     margin-block-start: 0.18rem;
-    color: var(--gray-500);
-    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.3;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -126,7 +126,7 @@
 
 .pv-page .pv-arrow {
     margin-inline-start: auto;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: 0.8rem;
     transition: transform var(--motion-fast) var(--ease-out);
 }
@@ -155,8 +155,8 @@
 
 .pv-page .pv-latest-label {
     flex: 0 0 auto;
-    color: var(--gray-500);
-    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
 }
@@ -177,8 +177,8 @@
 .pv-page .pv-friend-date {
     flex: 0 0 auto;
     margin-inline-start: auto;
-    color: var(--gray-500);
-    font-size: 0.625rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.35;
     white-space: nowrap;
 }
@@ -201,7 +201,7 @@
 
 .pv-page .pv-lost-intro {
     margin: 0.45rem 0 0;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: 0.75rem;
     line-height: 1.6;
 }
@@ -220,8 +220,8 @@
     align-items: center;
     min-inline-size: 0;
     gap: 0.35rem;
-    color: var(--gray-500);
-    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
 }
 
 .pv-page .pv-lost-item a {
@@ -254,8 +254,8 @@
 }
 
 .pv-page .pv-collection-count {
-    color: var(--gray-500);
-    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
 }
 
 .pv-page .pv-shelf-grid {
@@ -317,8 +317,8 @@
     gap: 0.3rem;
     margin: 0;
     overflow: hidden;
-    color: var(--gray-500);
-    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.35;
     white-space: nowrap;
 }
@@ -351,13 +351,13 @@
     gap: 0.15rem;
     margin-block-start: 0.25rem;
     color: #b37a00;
-    font-size: 0.65rem;
+    font-size: 0.6875rem;
     font-weight: 600;
 }
 
 .pv-page .pv-media-rating small {
-    color: var(--gray-500);
-    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-weight: 400;
 }
 
@@ -366,7 +366,7 @@
     place-items: center;
     inline-size: 100%;
     block-size: 100%;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: 1.6rem;
     font-weight: 600;
     background: var(--gray-100);
@@ -374,7 +374,7 @@
 
 .pv-page .pv-empty {
     padding-block: 2rem;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: 0.85rem;
 }
 
@@ -417,8 +417,8 @@
 }
 
 .pv-page .pv-collection-index small {
-    color: var(--gray-500);
-    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
 }
 
 .pv-page .pv-collection-grid {
@@ -476,8 +476,8 @@
 }
 
 .pv-page .pv-collection-kind {
-    color: var(--gray-500);
-    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.3;
 }
 
@@ -499,20 +499,20 @@
 
 .pv-page .pv-collection-year {
     margin-block-start: 0.3rem;
-    color: var(--gray-500);
-    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
 }
 
 .pv-page .pv-collection-rating {
     margin-block-start: 0.2rem;
     color: #b37a00;
-    font-size: 0.62rem;
+    font-size: 0.6875rem;
     font-weight: 600;
 }
 
 .pv-page .pv-collection-rating small {
-    color: var(--gray-500);
-    font-size: 0.58rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-weight: 400;
 }
 
@@ -542,7 +542,7 @@
 
 .pv-page .pv-lost-item span {
     margin-inline-start: auto;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
 }
 
 @media (max-width: 34rem) {
@@ -558,7 +558,7 @@
     .pv-page .pv-avatar {
         inline-size: 1.45rem;
         block-size: 1.45rem;
-        font-size: 0.65rem;
+        font-size: 0.75rem;
     }
 
     .pv-page .pv-friend-top {
@@ -570,7 +570,7 @@
     }
 
     .pv-page .pv-friend-domain {
-        font-size: 0.58rem;
+        font-size: 0.75rem;
     }
 
     .pv-page .pv-friend-latest {
@@ -579,16 +579,16 @@
     }
 
     .pv-page .pv-latest-label {
-        font-size: 0.55rem;
+        font-size: 0.75rem;
     }
 
     .pv-page .pv-friend-title {
-        font-size: 0.72rem;
+        font-size: 0.75rem;
         line-height: 1.45;
     }
 
     .pv-page .pv-friend-date {
-        font-size: 0.58rem;
+        font-size: 0.75rem;
     }
 
     .pv-page .pv-lost-list {
@@ -632,8 +632,8 @@
 }
 
 .pv-page .pv-month-year {
-    color: var(--gray-500);
-    font-size: 0.58rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.2;
 }
 
@@ -745,8 +745,8 @@
 
 .pv-page .pv-month-kicker {
     overflow: hidden;
-    color: var(--gray-500);
-    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.3;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -771,13 +771,13 @@
 .pv-page .pv-month-rating {
     margin-block-start: 0.2rem;
     color: #b37a00;
-    font-size: 0.62rem;
+    font-size: 0.6875rem;
     font-weight: 600;
 }
 
 .pv-page .pv-month-rating small {
-    color: var(--gray-500);
-    font-size: 0.58rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
     font-weight: 400;
 }
 
@@ -786,7 +786,7 @@
     place-items: center;
     inline-size: 100%;
     block-size: 100%;
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: 1.15rem;
     font-weight: 600;
     background: var(--gray-100);
@@ -842,8 +842,8 @@
 
 .pv-page .neodb-card .kicker {
     margin: 0;
-    color: var(--gray-500);
-    font-size: 0.6875rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     line-height: 1.35;
     letter-spacing: 0.035em;
 }
@@ -891,7 +891,7 @@
 }
 
 .pv-page .neodb-card .rating small {
-    color: var(--gray-500);
+    color: var(--text-muted);
     font-size: 0.6875rem;
     font-weight: 400;
 }
@@ -925,7 +925,7 @@
     background: transparent;
     color: var(--gray-700);
     font: inherit;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     cursor: pointer;
 }
 
@@ -984,7 +984,7 @@
     background: transparent;
     color: var(--gray-700);
     font: inherit;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     line-height: 1.2;
     cursor: pointer;
     transition:
@@ -1000,7 +1000,7 @@
 
 .pv-page .pv-filter span {
     margin-inline-start: 0.2rem;
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     opacity: 0.55;
 }
 
