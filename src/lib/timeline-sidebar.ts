@@ -1,5 +1,5 @@
 import type { Tag } from '@ts-ghost/content-api';
-import type { TimelineEntry } from '../api/store';
+import type { TimelineEntry } from '../api/stores/timeline-store';
 import type { HealthRating } from './health';
 import type { ReadingData } from './reading';
 import { buildRelituDays, localDateKey } from './relitu';

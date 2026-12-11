@@ -1,5 +1,6 @@
 ---
-import { pages, settings, authors, publicMemos } from '../../api/store';
+import { pages, settings, authors } from '../../api/stores/ghost-store';
+import { publicMemos } from '../../api/stores/memos-store';
 import config from '../../config';
 import type { GetStaticPathsOptions } from 'astro';
 import { relativeTime } from '../../lib/utils/help';

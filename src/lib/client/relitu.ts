@@ -1,16 +1,19 @@
 /**
- * 内容热力图的工具提示：数据来自全站共用的 /relitu.json，
- * 悬浮（或键盘聚焦）到某一格时，才在浏览器里拼这一格的 HTML。
+ * 内容热力图的渲染与工具提示：数据来自全站共用的 /relitu.json。
  *
- * 页面里因此不再内嵌 127 段提示 HTML（原来占一页 HTML 的八成），
- * JSON 只有一份、浏览器缓存，换页也不会重下。
+ * 页面里只输出 63 个空白格子（9 列 × 7 行）做占位，颜色、当前日高亮、
+ * 总条数与悬浮提示都在浏览器拿到 JSON 后才画——这样热力图不再把整条时间线
+ * 塞进博客页的静态依赖，memos/activities 等单一数据源更新时文章页不会重渲染。
  */
 import { escapeHtml } from './dom';
 
 type RelituTuple = [string, string, string];
+type RelituCell = { d: string; w: string; n: number };
 type RelituPayload = {
     kinds: Record<string, { color: string; icon: string }>;
     days: Record<string, { w: string; i: RelituTuple[] }>;
+    total?: number;
+    cells?: RelituCell[];
 };
 
 const CALENDAR_ICON =
@@ -52,12 +55,67 @@ function ensureData(): Promise<void> {
 /** 页面上有热力图时提前把数据取回来（空闲时，不抢首屏）。 */
 export function prefetchRelitu(): void {
     if (typeof document === 'undefined') return;
-    if (!document.querySelector('[data-relitu-day]')) return;
+    if (!document.querySelector('[data-relitu-skeleton]') && !document.querySelector('[data-relitu-day]')) return;
     const start = () => {
         void ensureData();
     };
     if (typeof requestIdleCallback === 'function') requestIdleCallback(start, { timeout: 2500 });
     else setTimeout(start, 1200);
+}
+
+function localDateKey(date: Date): string {
+    const pad = (value: number) => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** 与构建期保持一致的色阶：当天条数越多越深，1 条起可见。 */
+function heatColor(count: number): string | undefined {
+    if (!count) return undefined;
+    const alpha = 0.18 + Math.min(1, count / 4) * 0.62;
+    return `rgba(77, 208, 90, ${alpha})`;
+}
+
+/**
+ * 把 /relitu.json 画到构建期输出的 9×7 骨架上：格子色阶、当日高亮、
+ * 悬浮数据与总条数。重复调用（View Transitions 换页）是幂等的。
+ */
+export async function renderRelitu(): Promise<void> {
+    if (typeof document === 'undefined') return;
+    // 有些页面会在桌面右栏和移动端抽屉各渲染一份，全部都要画。
+    const containers = Array.from(document.querySelectorAll<HTMLElement>('[data-relitu-skeleton]')).filter(
+        (container) => container.dataset.relituReady !== '1'
+    );
+    if (!containers.length) return;
+
+    await ensureData();
+    const data = payload;
+    if (!data || !Array.isArray(data.cells)) return;
+
+    const today = localDateKey(new Date());
+    containers.forEach((container) => {
+        container.dataset.relituReady = '1';
+        const cells = container.querySelectorAll<HTMLElement>('.grid-item > .item-info');
+        cells.forEach((cell, index) => {
+            const info = data.cells?.[index];
+            if (!info) return;
+            if (info.n > 0) {
+                const color = heatColor(info.n);
+                if (color) cell.style.backgroundColor = color;
+                cell.classList.add('item-tippy');
+                cell.dataset.relituDay = info.d;
+                cell.title = `${info.d}，共 ${info.n} 条`;
+            } else {
+                cell.title = info.d;
+            }
+            if (info.d === today) cell.classList.add('current-item');
+        });
+    });
+
+    if (typeof data.total === 'number') {
+        document.querySelectorAll<HTMLElement>('[data-relitu-total]').forEach((total) => {
+            total.textContent = String(data.total);
+        });
+    }
 }
 
 /** tippy 的 content：数据还没到就先返回空，让它用格子的 title 兜底。支持按分类过滤（data-relitu-kind）。 */

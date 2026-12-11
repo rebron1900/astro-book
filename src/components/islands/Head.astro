@@ -1,6 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import { settings } from '../../api/store';
+import { settings } from '../../api/stores/ghost-store';
 import { normalizeSlug, normalizeData } from '../../lib/utils/help';
 
 const { post, title, og_url: ogUrl } = Astro.props;
@@ -94,7 +94,7 @@ if (post) {
 
 <script>
     import { createTippy } from '../../lib/client/tippy';
-    import { prefetchRelitu, relituContent } from '../../lib/client/relitu';
+    import { prefetchRelitu, relituContent, renderRelitu } from '../../lib/client/relitu';
 
     import { initCards } from '../../lib/client/cards-loader';
     import initZoom from '../../lib/client/zoom';
@@ -145,20 +145,38 @@ if (post) {
             void initCards();
             initToc();
 
-            createTippy('.item-tippy', {
-                allowHTML: true,
-                interactive: true,
-                maxWidth: 'none',
-                theme: 'auto',
-                appendTo: () => document.body,
-                // 内容热力图：tippy 只在建实例时求值一次 content，数据是异步拉的，
-                // 所以真正的 HTML 在每次弹出时（onShow）重新算并写回。
-                content: (reference: Element) => (reference as HTMLElement).getAttribute('title') ?? '',
-                onShow(instance) {
-                    const el = instance.reference as HTMLElement;
-                    const html = relituContent(el.dataset.relituDay, el.dataset.relituKind);
-                    if (html) instance.setContent(html);
-                }
+            // 热力图格子：时间线侧栏由服务端直接输出，先挂上；右栏是 9×7 骨架，
+            // 等 /relitu.json 到了再画格子，画完补挂一次。用 data-tippy-bound 去重，
+            // 避免同一格被建两个实例。
+            const bindRelituTippy = () => {
+                const targets = Array.from(document.querySelectorAll<HTMLElement>('.item-tippy')).filter(
+                    (el) => !el.dataset.tippyBound
+                );
+                if (!targets.length) return;
+                targets.forEach((el) => {
+                    el.dataset.tippyBound = '1';
+                });
+                createTippy(targets, {
+                    allowHTML: true,
+                    interactive: true,
+                    maxWidth: 'none',
+                    theme: 'auto',
+                    appendTo: () => document.body,
+                    // 内容热力图：tippy 只在建实例时求值一次 content，数据是异步拉的，
+                    // 所以真正的 HTML 在每次弹出时（onShow）重新算并写回。
+                    content: (reference: Element) => (reference as HTMLElement).getAttribute('title') ?? '',
+                    onShow(instance) {
+                        const el = instance.reference as HTMLElement;
+                        const html = relituContent(el.dataset.relituDay, el.dataset.relituKind);
+                        if (html) instance.setContent(html);
+                    }
+                });
+            };
+
+            bindRelituTippy();
+            const scheduled = generation;
+            void renderRelitu().finally(() => {
+                if (scheduled === generation) bindRelituTippy();
             });
 
             prefetchRelitu();

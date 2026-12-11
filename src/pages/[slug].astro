@@ -1,5 +1,5 @@
 ---
-import { pages, postsAll, settings } from '../api/store';
+import { pages, postsAll, settings } from '../api/stores/ghost-store';
 
 import tocGen from '../lib/toc';
 
@@ -36,7 +36,12 @@ export async function getStaticPaths() {
             nextPost: index + 1 !== postCount ? posts[index + 1] : null,
             prevPost: index !== 0 ? posts[index - 1] : null
         },
-        cacheKey: `${post.slug}:${post.updated_at ?? ''}:${index !== 0 ? posts[index - 1].slug : ''}:${index + 1 !== postCount ? posts[index + 1].slug : ''}`
+        // cacheKey 只需覆盖「本页输出」：自身内容（updated_at 由 Ghost 在每次编辑时刷新，
+        // 改 title / html / feature_image 都会变）与上下篇链接（prev/next slug）。
+        // 不再把数组下标放进来：插入一篇新文章时只有相邻两页需要重渲染，而不是全部。
+        // 另外整个 ghost.json 会作为模块内容进入路由的 dependencyHash，
+        // 万一数据手工改过而 updated_at 没变，也仍会触发重渲染。
+        cacheKey: `${post.slug}:${post.updated_at ?? post.created_at ?? ''}:${index !== 0 ? posts[index - 1].slug : ''}:${index + 1 !== postCount ? posts[index + 1].slug : ''}`
     }));
 }
 

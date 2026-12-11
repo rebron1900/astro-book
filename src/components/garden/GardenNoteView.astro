@@ -19,7 +19,7 @@ import { noteTitleOf, type GardenCrumb } from '../../lib/garden/note';
 import { getGardenGraph } from '../../lib/garden/graph-index';
 import { subgraphAround } from '../../lib/garden/graph';
 import { gardenMetaOf } from '../../lib/garden/meta';
-import { settings } from '../../api/store';
+import { settings } from '../../api/stores/ghost-store';
 
 interface Props {
     entry: { id: string; data: Record<string, unknown>; body?: string | null; digest?: string | number };

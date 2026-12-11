@@ -221,12 +221,15 @@ jobs:
             # 这里只跳过花园同步、检查、构建与部署。
             # 恢复增量构建缓存（Astro 7 experimental.incrementalBuild）
             # node_modules 由 job 开头的 Install dependencies 保证存在，这里才能落 .astro 缓存
+            #
+            # key 必须每次 run 唯一（带 run_id）：actions/cache 命中 primary key 时不会写回新缓存，
+            # 固定 key 会让第一次之后的构建永远复用旧缓存。restore-keys 前缀匹配最近一次的缓存。
             - name: Restore incremental build cache
               if: env.skip_build != '1'
               uses: actions/cache@v4
               with:
                   path: node_modules/.astro
-                  key: astro-incremental-${{ runner.os }}
+                  key: astro-incremental-${{ runner.os }}-${{ github.run_id }}
                   restore-keys: |
                       astro-incremental-${{ runner.os }}-
 
@@ -284,9 +287,12 @@ jobs:
               if: env.skip_build != '1'
               run: yarn test
 
-            # 保留原有 cache key 表达式；每次部署构建强制冷启动，防止旧页面/资源残留。
-            - name: Clear incremental render cache
-              if: env.skip_build != '1'
+            # 常规构建不再清空增量缓存（否则等于全量构建）。
+            # 只有全量校正（每周日 SYNC_FULL=1 / 手动 full=true）才丢弃 .astro 缓存，
+            # 用来兜底「数据或模板被外部改动、但指纹没覆盖到」的极端情况。
+            # 删除/改名页面不靠这里处理：Astro 会重建 dist，见增量构建的 findOrphanedFiles。
+            - name: Clear incremental render cache (full resync only)
+              if: env.skip_build != '1' && env.SYNC_FULL == '1'
               run: rm -rf node_modules/.astro/dist node_modules/.astro/incremental-build.json
 
             - name: Build Astro project

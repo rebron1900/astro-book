@@ -20,14 +20,17 @@ import GardenCrumbs from '../../components/garden/GardenCrumbs.astro';
 import GardenNoteView from '../../components/garden/GardenNoteView.astro';
 import { foldersOf } from '../../lib/garden/core';
 import { ancestorsOf, compareGardenTitle, gardenDateInfoOf } from '../../lib/garden/note';
-import { gardenMetaOf } from '../../lib/garden/meta';
-import { settings } from '../../api/store';
+import { gardenMetaOf, getGardenLinkMapDigest } from '../../lib/garden/meta';
+import { settings } from '../../api/stores/ghost-store';
 // 文件夹页的列表复用站点的一列式时间轴（`.ledger-row`），不另写一套几何
 import '../../styles/blocks/_ledger.scss';
 import { gardenHrefOf } from '../../lib/garden/path';
 
 export async function getStaticPaths() {
     const notes = await getCollection('garden');
+    // 标题/标签/反链/关系图都来自 .garden/link-map.json，不在模块依赖图里；
+    // 把它的内容指纹放进 cacheKey，避免只改 frontmatter 或链接时命中跳过。
+    const linkMapDigest = getGardenLinkMapDigest();
     const folders = foldersOf(notes.map((note) => note.id));
     const noteById = new Map(notes.map((note) => [note.id, note]));
 
@@ -39,7 +42,7 @@ export async function getStaticPaths() {
         paths.push({
             params: { slug: note.id },
             props: { kind: 'note', entry: note, ancestors: ancestorsOf(note.id) },
-            cacheKey: `garden:note:${note.id}:${note.digest ?? ''}`
+            cacheKey: `garden:note:${note.id}:${note.digest ?? ''}:${linkMapDigest}`
         });
     }
 
@@ -80,7 +83,8 @@ export async function getStaticPaths() {
                 childFolders,
                 childNotes
             },
-            cacheKey: `garden:folder:${folder}:${childNotes.map((note) => `${note.path}@${note.date?.iso ?? '-'}#${note.tags.length}`).join(',')}:${childFolders.length}`
+            // 子目录名也要进 key：只改目录名、数量不变时不会重新生成页面
+            cacheKey: `garden:folder:${folder}:${childNotes.map((note) => `${note.path}@${note.date?.iso ?? '-'}#${note.tags.length}`).join(',')}:${childFolders.map((child) => child.path).join(',')}:${linkMapDigest}`
         });
     }
 
