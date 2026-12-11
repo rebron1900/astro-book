@@ -2,56 +2,32 @@
 /**
  * 右侧栏「内容热力图」。
  *
- * 纯构建期输出的静态格子（63 个）：颜色、日期、条数，外加一格 `data-relitu-day`。
- * 原来是一份 SolidJS 组件，但它没有任何状态与事件，只在构建期算一次——
- * 改成 .astro 后同样的 HTML，少一整份 Solid SSR 渲染。
+ * 构建期只输出固定的 9×7=63 格骨架（保留尺寸与 class，避免 CLS 和样式回归），
+ * 不读时间线数据；客户端首次访问时拉 `/relitu.json` 画色阶、当日高亮、悬浮提示和总条数，
+ * View Transitions 切页时如果内存已有数据，则在 `astro:after-swap` 同步回填（见 lib/client/relitu.ts）。
  *
- * 悬浮提示的 HTML 不随页面下发（以前 127 个 data-tippy-content 共 346KB，
- * 占一页 HTML 的八成），改成 hover 时由 lib/client/relitu.ts 按 /relitu.json 现拼。
+ * 总数占位用「—」而不是 0：数据到达前不该让人看到「留下 0 条内容」。
+ *
+ * 这样做的原因是 Astro 的增量构建：只要本组件 import 了 `timelineVisible`，
+ * 所有带右栏的页面（含 `[slug].astro`、花园笔记页）都会把整条时间线当作静态依赖，
+ * memos/activities 等任一数据源更新就会把它们全部重渲染。
+ *
+ * 格子顺序：每列一周（周一→周日），9 列共 63 天，与 `buildRelituDays` 一致。
  */
-import { timelineVisible } from '../../api/store';
-import { RELITU_KINDS, buildRelituDays, localDateKey } from '../../lib/relitu';
 
-const today = new Date();
-const days = buildRelituDays(timelineVisible as any, today);
-const todayKey = localDateKey(today);
-
-function heatStyle(counts: Record<string, number>) {
-    const total = RELITU_KINDS.reduce((sum, kind) => sum + (counts[kind] ?? 0), 0);
-    if (!total) return undefined;
-    const alpha = 0.18 + Math.min(1, total / 4) * 0.62;
-    return `background-color: rgba(77, 208, 90, ${alpha});`;
-}
-
-// 先把 63 格要用的东西算好，模版里只做单纯的一层 map（Astro 表达式里不写语句块）
-const cells = Array.from({ length: 9 }, (_, index) =>
-    days.slice(index * 7, (index + 1) * 7).map((day) => {
-        const total = day.items.length;
-        const counts: Record<string, number> = {};
-        day.items.forEach(([kind]) => {
-            counts[kind] = (counts[kind] ?? 0) + 1;
-        });
-        const classes = ['item-info', day.date === todayKey ? 'current-item' : '', total > 0 ? 'item-tippy' : ''].filter(Boolean).join(' ');
-        return {
-            date: day.date,
-            title: total ? `${day.date}，共 ${total} 条` : day.date,
-            style: heatStyle(counts),
-            classes,
-            tip: total > 0 ? day.date : undefined
-        };
-    })
-);
+const WEEKS = 9;
+const DAYS_PER_WEEK = 7;
 ---
 
 <div class="toc-relitu">
     <strong>内容热力图</strong>
-    <div id="relitu-container" class="relitu-container">
+    <div id="relitu-container" class="relitu-container" data-relitu-skeleton>
         {
-            cells.map((column) => (
+            Array.from({ length: WEEKS }, (_, week) => (
                 <div class="grid-column">
-                    {column.map((cell) => (
+                    {Array.from({ length: DAYS_PER_WEEK }, (_, day) => (
                         <div class="grid-item">
-                            <div role="link" title={cell.title} style={cell.style} class={cell.classes} data-relitu-day={cell.tip} />
+                            <div role="link" class="item-info" data-relitu-index={week * DAYS_PER_WEEK + day} />
                         </div>
                     ))}
                 </div>
@@ -59,6 +35,6 @@ const cells = Array.from({ length: 9 }, (_, index) =>
         }
     </div>
     <div class="relitu-count">
-        这里已经留下 <strong>{timelineVisible.length}</strong> 条内容!
+        这里已经留下 <strong data-relitu-total>—</strong> 条内容!
     </div>
 </div>

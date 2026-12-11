@@ -1,4 +1,4 @@
-import { postsAll } from '../api/store';
+import { postsAll } from '../api/stores/ghost-store';
 import geojsonJson from '../data/geojson.json';
 import type { FootprintFeature, FootprintPost } from './footprint';
 import { buildFootprint } from './footprint';

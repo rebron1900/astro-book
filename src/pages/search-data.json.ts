@@ -1,5 +1,5 @@
 import type { APIContext } from 'astro';
-import { postsAll } from '../api/store';
+import { postsAll } from '../api/stores/ghost-store';
 import { normalizeSlug, normalizeData } from '../lib/utils/help';
 
 export async function GET(_context: APIContext) {

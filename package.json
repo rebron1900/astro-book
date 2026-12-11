@@ -10,6 +10,7 @@
         "astro": "astro",
         "test": "vitest run",
         "test:watch": "vitest",
+        "test:data": "vitest run tests/api tests/scripts tests/lib/activity-records.test.ts tests/lib/exercise.test.ts tests/lib/exercise-stats.test.ts tests/lib/feed-xml.test.ts tests/lib/footprint.test.ts tests/lib/footprint-achievements.test.ts tests/lib/garden-core.test.ts tests/lib/garden-graph.test.ts tests/lib/garden-path.test.ts tests/lib/health.test.ts tests/lib/intervals.test.ts tests/lib/ledger-clearance.test.ts tests/lib/reading.test.ts tests/lib/reading-highlights.test.ts tests/lib/reading-tips.test.ts tests/lib/relitu-client.test.ts tests/lib/relitu-payload.test.ts tests/lib/site-stats.test.ts tests/lib/timeline.test.ts tests/lib/timeline-sidebar.test.ts",
         "sync:data": "node scripts/sync-data.mjs",
         "import:strava-export": "node scripts/import-strava-export.mjs",
         "sync:garden": "node --experimental-strip-types scripts/sync-garden.mjs",

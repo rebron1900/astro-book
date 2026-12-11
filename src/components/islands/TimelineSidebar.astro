@@ -1,6 +1,9 @@
 ---
 import { RefreshCw, Star } from '@lucide/astro';
-import { healthRatings, reading, tags, timelineVisible } from '../../api/store';
+import { tags } from '../../api/stores/ghost-store';
+import { reading } from '../../api/stores/reading-store';
+import { healthRatings } from '../../api/stores/health-store';
+import { timelineVisible } from '../../api/stores/timeline-store';
 import { timelineForKind } from '../../lib/timeline';
 import { buildTimelineSidebarModel } from '../../lib/timeline-sidebar';
 

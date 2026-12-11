@@ -12,12 +12,8 @@ on:
                 type: string
                 default: ''
     schedule:
-        # 常规同步已改由 Callit 的 astro-sync-hub 轻探针 + Webhook 触发（命中变化才 workflow_dispatch），
-        # 这里不再保留 */3 的盲轮询。下面 05:17 是过渡期兜底：memos/reading/neodb/intervals/flux/map/health
-        # 在 Callit 侧还没配探针密钥（/health 的 probe.credentials 为 missing），每天只补一次，避免最长 7 天不同步。
-        # 同时捎带 ghost：Webhook 静默失效、或 dispatch 204 后构建失败时，最多 1 天内自愈（无变化 changed=0 会跳过构建）。
-        # 等老板把 Callit config.local.json 的探针密钥补齐、/health 显示 configured 后，删除这一行。
-        - cron: '17 5 * * *'
+        # 常规同步由 Callit 的 astro-sync-hub 轻探针 + Webhook 触发（命中变化才 workflow_dispatch）。
+        # 这里只保留每周日的全量校正；过渡期的每日 05:17 兜底盲轮询已删除。
         - cron: '47 4 * * 0' # 每周日 04:47：全量校正（SYNC_FULL=1，含轨迹重新拉取、历史数据修正）
     push:
         branches:
@@ -40,13 +36,17 @@ jobs:
             - name: Checkout code
               uses: actions/checkout@v4
               with:
-                  # 数据提交前需要 rebase 到最新 main，浅克隆会拿不到足够历史
-                  fetch-depth: 0
+                  # 数据提交前需要 rebase 到最新 main。20 条历史足够覆盖「同步期间被抢推」的场景；
+                  # 万一主干短时间超过 20 条提交，Commit data changes 会先 --unshallow 再重试。
+                  fetch-depth: 20
 
             - name: Set up Node.js
               uses: actions/setup-node@v4
               with:
                   node-version: '22'
+                  # 包缓存只保留这一个入口（不再手写 actions/cache）：
+                  # Yarn 1 在 Linux 的缓存目录是 ~/.cache/yarn/v6，旧的手写缓存指向不存在的
+                  # ~/.yarn/cache，实际一直靠 setup-node 这里生效；它按锁文件哈希算 key。
                   cache: 'yarn'
 
             # 装包必须在 Sync data 之前，且不能用 skip_build 门控：
@@ -55,20 +55,10 @@ jobs:
             # 干净 runner 上没有 node_modules，先同步后装包会让 flux 报 Cannot find package，
             # 每 3 小时的定时同步直接挂。所以这里恢复成原来的位置与无条件执行。
             #
-            # 只缓存 yarn/npm 的包缓存，不缓存 node_modules：
-            # 仓库里曾提交过 node_modules 符号链接（120000），缓存里那份「已经装好」的 node_modules
-            # 会让 yarn 直接判定 Already up-to-date 而跳过安装，于是 devDependencies（js-yaml、sass、vitest）
-            # 实际上不存在，花园同步与构建就死在缺包上。每次从包缓存重新 link 只要几秒。
-            - name: Cache node modules
-              uses: actions/cache@v4
-              with:
-                  path: |
-                      ~/.yarn/cache
-                      ~/.npm
-                  key: ${{ runner.os }}-node-${{ hashFiles('**/yarn.lock', '**/package-lock.json') }}
-                  restore-keys: |
-                      ${{ runner.os }}-node-
-
+            # 只缓存包缓存、不缓存 node_modules：仓库里曾提交过 node_modules 符号链接（120000），
+            # 缓存里那份「已经装好」的 node_modules 会让 yarn 判定 Already up-to-date 跳过安装，
+            # devDependencies（js-yaml、sass、vitest）实际不存在，花园同步与构建就死在缺包上。
+            # 每次从包缓存重新 link 只要几秒；这里由 setup-node 的 cache: 'yarn' 负责。
             # --check-files：即使 node_modules 看起来完整也逐项校验文件存在，
             # 防止「integrity 说装好了、实际缺包」这种情况再次把构建卡住。
             - name: Install dependencies
@@ -86,10 +76,6 @@ jobs:
                       echo "SYNC_FULL=1" >> "$GITHUB_ENV"
                   elif [ "${{ github.event.schedule }}" = "47 4 * * 0" ]; then
                       echo "SYNC_FULL=1" >> "$GITHUB_ENV"
-                  elif [ "${{ github.event.schedule }}" = "17 5 * * *" ]; then
-                      # 过渡期每日兜底：只跑「Callit 还没法探针」的源，不拉其它源。
-                      echo "SYNC_FULL=0" >> "$GITHUB_ENV"
-                      echo "SYNC_SOURCES=memos,reading,neodb,intervals,flux,map,health,ghost" >> "$GITHUB_ENV"
                   else
                       echo "SYNC_FULL=0" >> "$GITHUB_ENV"
                   fi
@@ -193,7 +179,21 @@ jobs:
                   # 只重放这条数据提交，不会覆盖远端代码；连续被抢推时最多重试 3 次。
                   pushed=0
                   for attempt in 1 2 3; do
-                      git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+                      if ! git pull --rebase --autostash origin "${GITHUB_REF_NAME}"; then
+                          # 浅克隆（fetch-depth: 20）在主干短时间内提交很多时可能找不到共同祖先：
+                          # 先补全历史再重试一次；仍失败就进入下一轮。
+                          if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+                              echo "浅克隆 rebase 失败，补全历史后重试" >&2
+                              git fetch --unshallow origin "${GITHUB_REF_NAME}" || true
+                              if ! git pull --rebase --autostash origin "${GITHUB_REF_NAME}"; then
+                                  sleep $((attempt * 3))
+                                  continue
+                              fi
+                          else
+                              sleep $((attempt * 3))
+                              continue
+                          fi
+                      fi
                       if git push origin "HEAD:${GITHUB_REF_NAME}"; then
                           pushed=1
                           break
@@ -221,12 +221,15 @@ jobs:
             # 这里只跳过花园同步、检查、构建与部署。
             # 恢复增量构建缓存（Astro 7 experimental.incrementalBuild）
             # node_modules 由 job 开头的 Install dependencies 保证存在，这里才能落 .astro 缓存
+            #
+            # key 必须每次 run 唯一（带 run_id）：actions/cache 命中 primary key 时不会写回新缓存，
+            # 固定 key 会让第一次之后的构建永远复用旧缓存。restore-keys 前缀匹配最近一次的缓存。
             - name: Restore incremental build cache
               if: env.skip_build != '1'
               uses: actions/cache@v4
               with:
                   path: node_modules/.astro
-                  key: astro-incremental-${{ runner.os }}
+                  key: astro-incremental-${{ runner.os }}-${{ github.run_id }}
                   restore-keys: |
                       astro-incremental-${{ runner.os }}-
 
@@ -240,10 +243,54 @@ jobs:
                   echo "$CONFIG_FILE" > ./.env
                   sed -i -e 's/^MAP_KEY=/PUBLIC_MAP_KEY=/' ./.env
 
+            # 花园同步按私有库 HEAD SHA 缓存：SHA 不变时直接复用上次的脱敏产物，
+            # 省掉一次 clone + 全量同步。
+            # 安全铁律：只缓存脱敏产物，绝不缓存 .garden/vault（原始私有库）或 .garden/vault-fetch.log。
+            # 日志只报阶段，不打印 URL 凭据、笔记路径或标题。
+            - name: Resolve garden vault HEAD
+              if: env.skip_build != '1'
+              id: garden_head
+              env:
+                  GARDEN_VAULT_TOKEN: ${{ secrets.GARDEN_VAULT_TOKEN }}
+              run: |
+                  set -euo pipefail
+                  if [ -z "${GARDEN_VAULT_TOKEN:-}" ]; then
+                      echo "Missing GARDEN_VAULT_TOKEN; deployment blocked." >&2
+                      exit 1
+                  fi
+                  umask 077
+                  askpass=$(mktemp "$RUNNER_TEMP/garden-head-askpass.XXXXXX")
+                  trap 'rm -f "$askpass"' EXIT
+                  printf '%s\n' '#!/bin/sh' 'case "$1" in' '*Username*) printf "%s\\n" x-access-token ;;' '*) printf "%s\\n" "$GARDEN_VAULT_TOKEN" ;;' 'esac' > "$askpass"
+                  chmod 700 "$askpass"
+                  sha=$(GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 git -c credential.helper= ls-remote --exit-code https://github.com/rebron1900/Obsidian.git HEAD 2>/dev/null | awk 'NR==1{print $1}' || true)
+                  rm -f "$askpass"
+                  unset GARDEN_VAULT_TOKEN GIT_ASKPASS GIT_TERMINAL_PROMPT
+                  if ! printf '%s' "$sha" | grep -Eq '^[0-9a-f]{40}$'; then
+                      echo "Garden vault HEAD SHA 解析失败；部署已阻断。" >&2
+                      exit 1
+                  fi
+                  echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+            # 精确 key（不设 restore-keys）：SHA 或同步逻辑一变就重新克隆同步，
+            # 绝不拿旧版本产物顶替。SYNC_FULL=1 时即使命中缓存也强制重新同步。
+            - name: Restore garden sync cache
+              if: env.skip_build != '1'
+              id: garden_cache
+              uses: actions/cache@v4
+              with:
+                  path: |
+                      .garden/content
+                      .garden/link-map.json
+                      .garden/manifest.json
+                      public/garden
+                  key: garden-sync-${{ runner.os }}-${{ steps.garden_head.outputs.sha }}-${{ hashFiles('scripts/sync-garden.mjs', 'scripts/check-garden.mjs', 'src/config/garden.ts', 'src/lib/garden/**') }}
+
             # 只读读取私有笔记；失败时只报阶段，不把仓库日志/笔记路径输出到公开日志。
             # 放在 node_modules 缓存恢复之后，原始 vault 不进入任何缓存或 artifact。
+            # 缓存命中（且非 SYNC_FULL）时跳过 clone 与 sync，直接用恢复出来的脱敏产物。
             - name: Fetch and sync garden vault (read-only)
-              if: env.skip_build != '1'
+              if: env.skip_build != '1' && (steps.garden_cache.outputs.cache-hit != 'true' || env.SYNC_FULL == '1')
               env:
                   GARDEN_VAULT_TOKEN: ${{ secrets.GARDEN_VAULT_TOKEN }}
               run: |
@@ -280,13 +327,22 @@ jobs:
               if: github.event_name == 'push' && env.skip_build != '1'
               run: yarn astro check
 
+            # push：全量单测；定时/手动：数据形状是主要变量，跑数据/隐私/时间线/热力图子集（见 package.json 的 test:data）。
             - name: Run tests
               if: env.skip_build != '1'
-              run: yarn test
+              run: |
+                  if [ "${{ github.event_name }}" = "push" ]; then
+                      yarn test
+                  else
+                      yarn test:data
+                  fi
 
-            # 保留原有 cache key 表达式；每次部署构建强制冷启动，防止旧页面/资源残留。
-            - name: Clear incremental render cache
-              if: env.skip_build != '1'
+            # 常规构建不再清空增量缓存（否则等于全量构建）。
+            # 只有全量校正（每周日 SYNC_FULL=1 / 手动 full=true）才丢弃 .astro 缓存，
+            # 用来兜底「数据或模板被外部改动、但指纹没覆盖到」的极端情况。
+            # 删除/改名页面不靠这里处理：Astro 会重建 dist，见增量构建的 findOrphanedFiles。
+            - name: Clear incremental render cache (full resync only)
+              if: env.skip_build != '1' && env.SYNC_FULL == '1'
               run: rm -rf node_modules/.astro/dist node_modules/.astro/incremental-build.json
 
             - name: Build Astro project
@@ -331,3 +387,13 @@ jobs:
                   # 已排除的附件不会再传输，但之前用 umask 077 传上去的是 600/700，nginx 读不到（403）。
                   # 这里只改权限、不传文件：一次性把服务器上已有的图片恢复成可读。
                   ssh -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" "chmod -R a+rX /var/11ty-data/garden/99-Rsources/Assets 2>/dev/null || true"
+
+            # 部署成功后，只把 cutoff（2026-12-11T02:30Z）之后发布的新文章同步到联邦宇宙。
+            # 旧文由 cutoff 跳过；缺 FEDI_PUBLISH_SECRET 时脚本会安全跳过并以 0 退出。
+            # continue-on-error：发嘟失败不把已成功的站点部署标成失败（失败详情仍在日志里）。
+            - name: Publish new posts to Fediverse
+              if: github.ref == 'refs/heads/main' && env.skip_build != '1'
+              continue-on-error: true
+              env:
+                  FEDI_PUBLISH_SECRET: ${{ secrets.FEDI_PUBLISH_SECRET }}
+              run: node scripts/publish-fedi.mjs
