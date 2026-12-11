@@ -1,5 +1,18 @@
 [
   {
+    "title": "[译] AI 让我放弃了我的开发者职业生涯",
+    "url": "https://blog.viki.moe/translation-ai-quit-developer-career",
+    "published_at": "2026-12-11T00:00:00Z",
+    "created_at": "2026-12-11T01:03:20.741814Z",
+    "feed": {
+      "id": 205,
+      "site_url": "https://blog.viki.moe",
+      "title": "Viki 写东西的地方"
+    },
+    "feed_id": 205,
+    "update_timestamp": 1796947200000
+  },
+  {
     "title": "关于兼职和家庭分工",
     "url": "https://shuiba.co/part-time-work-and-family-roles",
     "published_at": "2026-12-10T20:23:00Z",
@@ -557,19 +570,6 @@
     },
     "feed_id": 26,
     "update_timestamp": 1796385000000
-  },
-  {
-    "title": "[译] 网页正在失去它的个性",
-    "url": "https://blog.viki.moe/translation-web-losing-personality",
-    "published_at": "2026-12-04T00:00:00Z",
-    "created_at": "2026-12-04T02:03:19.809002Z",
-    "feed": {
-      "id": 205,
-      "site_url": "https://blog.viki.moe",
-      "title": "Viki 写东西的地方"
-    },
-    "feed_id": 205,
-    "update_timestamp": 1796342400000
   },
   {
     "title": "Amber 琥珀（amber.pub）开发日志 #3：中英文自动留白、划线金句卡片、原创像素表情包与隐私统计上线",
