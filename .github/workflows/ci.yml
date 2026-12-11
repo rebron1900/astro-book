@@ -263,7 +263,7 @@ jobs:
                   trap 'rm -f "$askpass"' EXIT
                   printf '%s\n' '#!/bin/sh' 'case "$1" in' '*Username*) printf "%s\\n" x-access-token ;;' '*) printf "%s\\n" "$GARDEN_VAULT_TOKEN" ;;' 'esac' > "$askpass"
                   chmod 700 "$askpass"
-                  sha=$(GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 git -c credential.helper= ls-remote --exit-code https://github.com/rebron1900/Obsidian.git HEAD 2>/dev/null | awk 'NR==1{print $1}' || true)
+                  sha=$(GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 git -C "$RUNNER_TEMP" -c credential.helper= ls-remote --exit-code https://github.com/rebron1900/Obsidian.git HEAD 2>/dev/null | awk 'NR==1{print $1}' || true)
                   rm -f "$askpass"
                   unset GARDEN_VAULT_TOKEN GIT_ASKPASS GIT_TERMINAL_PROMPT
                   if ! printf '%s' "$sha" | grep -Eq '^[0-9a-f]{40}$'; then
