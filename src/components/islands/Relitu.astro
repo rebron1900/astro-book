@@ -3,8 +3,10 @@
  * 右侧栏「内容热力图」。
  *
  * 构建期只输出固定的 9×7=63 格骨架（保留尺寸与 class，避免 CLS 和样式回归），
- * 不读时间线数据；客户端在 `astro:page-load` 时拉 `/relitu.json` 再画色阶、
- * 当日高亮、悬浮提示和总条数（见 lib/client/relitu.ts）。
+ * 不读时间线数据；客户端首次访问时拉 `/relitu.json` 画色阶、当日高亮、悬浮提示和总条数，
+ * View Transitions 切页时如果内存已有数据，则在 `astro:after-swap` 同步回填（见 lib/client/relitu.ts）。
+ *
+ * 总数占位用「—」而不是 0：数据到达前不该让人看到「留下 0 条内容」。
  *
  * 这样做的原因是 Astro 的增量构建：只要本组件 import 了 `timelineVisible`，
  * 所有带右栏的页面（含 `[slug].astro`、花园笔记页）都会把整条时间线当作静态依赖，
@@ -33,6 +35,6 @@ const DAYS_PER_WEEK = 7;
         }
     </div>
     <div class="relitu-count">
-        这里已经留下 <strong data-relitu-total>0</strong> 条内容!
+        这里已经留下 <strong data-relitu-total>—</strong> 条内容!
     </div>
 </div>
