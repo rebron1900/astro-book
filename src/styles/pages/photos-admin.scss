@@ -1,0 +1,483 @@
+/**
+ * /photos/admin/ 专用样式（静态壳页 + SolidJS）。
+ * 不加载全站 book.scss，避免后台首屏拖上整站主题；颜色用语义变量 + 少量安全回退。
+ */
+
+:root {
+    color-scheme: light dark;
+    --admin-bg: var(--body-background, #f7f7f5);
+    --admin-surface: var(--gray-100, #ffffff);
+    --admin-surface-2: var(--gray-200, #f0f1f3);
+    --admin-border: var(--gray-300, #d8dce1);
+    --admin-text: var(--body-font-color, #1a1d21);
+    --admin-muted: var(--text-muted, #5c6670);
+    --admin-accent: var(--color-link, #2f6feb);
+    --admin-accent-soft: color-mix(in srgb, var(--admin-accent) 14%, transparent);
+    --admin-danger: #c0392b;
+    --admin-ok: #1d8a5a;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --admin-bg: #17191d;
+        --admin-surface: #1f2228;
+        --admin-surface-2: #262a31;
+        --admin-border: #373d46;
+        --admin-text: #e7e9ec;
+        --admin-muted: #a2a9b3;
+        --admin-accent: #74a2ff;
+        --admin-accent-soft: color-mix(in srgb, var(--admin-accent) 18%, transparent);
+        --admin-danger: #ff8a7a;
+        --admin-ok: #68d6a4;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--admin-bg);
+    color: var(--admin-text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+a {
+    color: var(--admin-accent);
+}
+
+.admin-root {
+    max-inline-size: 92rem;
+    margin: 0 auto;
+    padding: 1.25rem 1.25rem 4rem;
+}
+
+.admin-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.4rem 1rem;
+    border-block-end: 1px solid var(--admin-border);
+}
+
+.admin-header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: 0.01em;
+}
+
+.admin-sub {
+    margin: 0.2rem 0 0;
+    color: var(--admin-muted);
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+}
+
+.admin-header-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.admin-layout {
+    display: grid;
+    grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr);
+    gap: 1rem;
+    margin-block-start: 1rem;
+    align-items: start;
+}
+
+.admin-panel {
+    border: 1px solid var(--admin-border);
+    border-radius: 0.6rem;
+    background: var(--admin-surface);
+    padding: 0.9rem;
+    margin-block-end: 1rem;
+}
+
+.admin-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block-end: 0.7rem;
+}
+
+.admin-panel-head h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.admin-panel-head h3,
+.admin-form h3,
+.admin-restore h3 {
+    margin: 0 0 0.6rem;
+    font-size: 0.9rem;
+}
+
+.admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-block-size: 2rem;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--admin-border);
+    border-radius: 0.4rem;
+    background: var(--admin-surface-2);
+    color: var(--admin-text);
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.admin-btn:hover:not(:disabled) {
+    border-color: var(--admin-accent);
+    color: var(--admin-accent);
+}
+
+.admin-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.admin-btn.is-primary {
+    border-color: var(--admin-accent);
+    background: var(--admin-accent);
+    color: #fff;
+}
+
+.admin-btn.is-danger {
+    border-color: color-mix(in srgb, var(--admin-danger) 55%, var(--admin-border));
+    color: var(--admin-danger);
+}
+
+.admin-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--admin-accent);
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.admin-link.is-danger {
+    color: var(--admin-danger);
+}
+
+.admin-inline-form,
+.admin-form,
+.admin-login,
+.admin-restore {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.admin-login {
+    max-inline-size: 24rem;
+    margin: 3rem auto;
+    padding: 1.4rem;
+    border: 1px solid var(--admin-border);
+    border-radius: 0.7rem;
+    background: var(--admin-surface);
+}
+
+.admin-login h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.05rem;
+}
+
+.admin-form label,
+.admin-inline-form label,
+.admin-login label,
+.admin-restore label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--admin-muted);
+    font-size: 0.78rem;
+}
+
+.admin-form input,
+.admin-form select,
+.admin-form textarea,
+.admin-inline-form input,
+.admin-login input,
+.admin-restore input {
+    inline-size: 100%;
+    padding: 0.42rem 0.55rem;
+    border: 1px solid var(--admin-border);
+    border-radius: 0.35rem;
+    background: var(--admin-bg);
+    color: var(--admin-text);
+    font-size: 0.86rem;
+}
+
+.admin-form textarea {
+    resize: vertical;
+}
+
+.admin-check {
+    flex-direction: row !important;
+    align-items: center;
+    gap: 0.4rem !important;
+    color: var(--admin-text) !important;
+}
+
+.admin-check input {
+    inline-size: auto;
+}
+
+.admin-form-actions,
+.admin-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-start: 0.2rem;
+}
+
+.admin-message {
+    margin: 0.8rem 0 0;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--admin-border);
+    border-radius: 0.4rem;
+    background: var(--admin-accent-soft);
+    color: var(--admin-text);
+    font-size: 0.82rem;
+}
+
+.admin-message.is-error {
+    border-color: color-mix(in srgb, var(--admin-danger) 50%, var(--admin-border));
+    background: color-mix(in srgb, var(--admin-danger) 12%, transparent);
+    color: var(--admin-danger);
+}
+
+.admin-hint {
+    margin: 0;
+    color: var(--admin-muted);
+    font-size: 0.76rem;
+}
+
+.admin-empty {
+    margin: 0.4rem 0;
+    color: var(--admin-muted);
+    font-size: 0.82rem;
+}
+
+.admin-album-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-album-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    background: var(--admin-surface-2);
+}
+
+.admin-album-list li.is-active {
+    border-color: var(--admin-accent);
+    background: var(--admin-accent-soft);
+}
+
+.admin-album-select {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.05rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--admin-text);
+    text-align: start;
+    cursor: pointer;
+}
+
+.admin-album-select strong {
+    font-size: 0.86rem;
+}
+
+.admin-album-select span {
+    color: var(--admin-muted);
+    font-size: 0.72rem;
+}
+
+.admin-row-actions {
+    display: flex;
+    gap: 0.7rem;
+}
+
+.admin-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.4rem 1rem;
+    border: 1.5px dashed var(--admin-border);
+    border-radius: 0.55rem;
+    background: var(--admin-surface-2);
+    text-align: center;
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.admin-drop.is-active {
+    border-color: var(--admin-accent);
+    background: var(--admin-accent-soft);
+}
+
+.admin-drop p {
+    margin: 0;
+    font-size: 0.84rem;
+}
+
+.admin-file {
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    position: absolute;
+}
+
+.admin-uploads {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin: 0.8rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-uploads li {
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--admin-border);
+    border-radius: 0.35rem;
+    background: var(--admin-surface-2);
+}
+
+.admin-upload-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+    color: var(--admin-muted);
+    font-size: 0.74rem;
+}
+
+.admin-upload-head span:first-child {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--admin-text);
+}
+
+.admin-progress {
+    block-size: 0.32rem;
+    margin-block-start: 0.35rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--admin-border);
+}
+
+.admin-progress span {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--admin-accent);
+    transition: width 160ms ease;
+}
+
+.admin-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: 0.7rem;
+}
+
+.admin-photo-card {
+    overflow: hidden;
+    border: 1px solid var(--admin-border);
+    border-radius: 0.45rem;
+    background: var(--admin-surface-2);
+}
+
+.admin-photo-thumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--admin-border);
+}
+
+.admin-photo-thumb img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+
+.admin-badge {
+    position: absolute;
+    inset-block-start: 0.35rem;
+    inset-inline-start: 0.35rem;
+    padding: 0.05rem 0.35rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 0.66rem;
+}
+
+.admin-badge.is-public {
+    background: color-mix(in srgb, var(--admin-ok) 85%, #000);
+}
+
+.admin-photo-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.45rem 0.55rem 0.55rem;
+}
+
+.admin-photo-body strong {
+    font-size: 0.82rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-restore {
+    margin-block-start: 1rem;
+    padding-block-start: 0.9rem;
+    border-block-start: 1px solid var(--admin-border);
+}
+
+@media (max-width: 58rem) {
+    .admin-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-albums {
+        order: 2;
+    }
+
+    .admin-main {
+        order: 1;
+    }
+}

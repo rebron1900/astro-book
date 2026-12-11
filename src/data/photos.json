@@ -1,0 +1,182 @@
+{
+  "rev": 6,
+  "generatedAt": "2026-12-11T07:00:00.000Z",
+  "albums": [
+    {
+      "id": "alb_daily_2026",
+      "slug": "2026-daily",
+      "title": "2026 日常切片",
+      "description": "出门路上、窗边和回程时顺手按下的几张，没有主题，只是当天刚好想拍。",
+      "coverPhotoId": "ph_daily_01",
+      "coverUrl": "https://cdn.1900.live/assets/2026/11/2wx_camera_1791069056390_compressed.jpeg",
+      "photoCount": 3,
+      "sortOrder": 1,
+      "createdAt": "2026-01-18T08:00:00.000Z",
+      "updatedAt": "2026-11-02T10:00:00.000Z"
+    },
+    {
+      "id": "alb_outdoors_2026",
+      "slug": "2026-outdoors",
+      "title": "2026 山野与海",
+      "description": "清晨的江面、十月的云，和一些走累了才舍得按下的快门。",
+      "coverPhotoId": "ph_outdoor_01",
+      "coverUrl": "https://cdn.1900.live/assets/2026/10/22MVIMG_20260504_063027_compressed.jpeg",
+      "photoCount": 3,
+      "sortOrder": 2,
+      "createdAt": "2026-05-04T05:00:00.000Z",
+      "updatedAt": "2026-10-04T09:30:00.000Z"
+    }
+  ],
+  "photos": [
+    {
+      "id": "ph_daily_01",
+      "albumIds": ["alb_daily_2026"],
+      "albumSlugs": ["2026-daily"],
+      "title": "雨后的窗",
+      "caption": "玻璃上还挂着水珠，外面的人走得很快。",
+      "width": 1080,
+      "height": 1920,
+      "thumbHash": "nucJBwBwd4dweIeHeHh4eIeHBwiI8b8M",
+      "dateTaken": "2026-11-02T09:12:00+08:00",
+      "city": "杭州",
+      "exif": {
+        "make": "Apple",
+        "model": "iPhone 15 Pro",
+        "lens": "iPhone 15 Pro back triple camera 6.765mm f/1.78",
+        "fNumber": 1.78,
+        "exposureTime": "1/120",
+        "iso": 64,
+        "focalLength": "24mm"
+      },
+      "gps": null,
+      "originalUrl": "https://cdn.1900.live/assets/2026/11/2wx_camera_1791069056390_compressed.jpeg",
+      "thumbUrl": "https://cdn.1900.live/assets/2026/11/2wx_camera_1791069056390_compressed.jpeg",
+      "visibility": "public"
+    },
+    {
+      "id": "ph_daily_02",
+      "albumIds": ["alb_daily_2026"],
+      "albumSlugs": ["2026-daily"],
+      "title": "十月的山路",
+      "caption": "上山的时候还有太阳，走到一半就只剩树影了。",
+      "width": 1280,
+      "height": 2276,
+      "thumbHash": "GegJBwBwd4eAd4h3iHiHiIh3CAd3tncP",
+      "dateTaken": "2026-10-03T15:11:00+08:00",
+      "city": "杭州",
+      "exif": {
+        "make": "Apple",
+        "model": "iPhone 15 Pro",
+        "lens": "iPhone 15 Pro back triple camera 6.765mm f/1.78",
+        "fNumber": 1.78,
+        "exposureTime": "1/180",
+        "iso": 80,
+        "focalLength": "24mm"
+      },
+      "gps": null,
+      "originalUrl": "https://cdn.1900.live/assets/2026/10/23MVIMG_20261003_151148_compressed.jpeg",
+      "thumbUrl": "https://cdn.1900.live/assets/2026/10/23MVIMG_20261003_151148_compressed.jpeg",
+      "visibility": "public"
+    },
+    {
+      "id": "ph_daily_03",
+      "albumIds": ["alb_daily_2026"],
+      "albumSlugs": ["2026-daily"],
+      "title": "同一段山路，回程",
+      "caption": "回程的光比上山时软，忍不住又停了一次。",
+      "width": 1280,
+      "height": 2276,
+      "thumbHash": "HQgKDwBwd4dwiHeHeHh4eIeHCAd3cHAI",
+      "dateTaken": "2026-10-03T15:49:00+08:00",
+      "city": "杭州",
+      "exif": {
+        "make": "Apple",
+        "model": "iPhone 15 Pro",
+        "lens": "iPhone 15 Pro back triple camera 6.765mm f/1.78",
+        "fNumber": 1.78,
+        "exposureTime": "1/200",
+        "iso": 64,
+        "focalLength": "24mm"
+      },
+      "gps": null,
+      "originalUrl": "https://cdn.1900.live/assets/2026/10/23MVIMG_20261003_154953_compressed.jpeg",
+      "thumbUrl": "https://cdn.1900.live/assets/2026/10/23MVIMG_20261003_154953_compressed.jpeg",
+      "visibility": "public"
+    },
+    {
+      "id": "ph_outdoor_01",
+      "albumIds": ["alb_outdoors_2026"],
+      "albumSlugs": ["2026-outdoors"],
+      "title": "清晨的江面",
+      "caption": "六点半，江面还没有完全醒。",
+      "width": 2000,
+      "height": 1125,
+      "thumbHash": "IdcJBwBwd4eAeIeHeHh4eIeHBwiIgHAI",
+      "dateTaken": "2026-05-04T06:30:00+08:00",
+      "city": "宁波",
+      "exif": {
+        "make": "SONY",
+        "model": "ILCE-7CM2",
+        "lens": "FE 35mm F1.8",
+        "fNumber": 2.8,
+        "exposureTime": "1/250",
+        "iso": 200,
+        "focalLength": "35mm"
+      },
+      "gps": null,
+      "originalUrl": "https://cdn.1900.live/assets/2026/10/22MVIMG_20260504_063027_compressed.jpeg",
+      "thumbUrl": "https://cdn.1900.live/assets/2026/10/22MVIMG_20260504_063027_compressed.jpeg",
+      "visibility": "public"
+    },
+    {
+      "id": "ph_outdoor_02",
+      "albumIds": ["alb_outdoors_2026"],
+      "albumSlugs": ["2026-outdoors"],
+      "title": "江边第二次快门",
+      "caption": "同一个位置，等一艘船经过。",
+      "width": 2000,
+      "height": 1125,
+      "thumbHash": "XscJBwBwd4dweIeIeHh4h4d3CAiIj38I",
+      "dateTaken": "2026-05-04T08:25:00+08:00",
+      "city": "宁波",
+      "exif": {
+        "make": "SONY",
+        "model": "ILCE-7CM2",
+        "lens": "FE 35mm F1.8",
+        "fNumber": 4,
+        "exposureTime": "1/400",
+        "iso": 100,
+        "focalLength": "35mm"
+      },
+      "gps": null,
+      "originalUrl": "https://cdn.1900.live/assets/2026/10/22MVIMG_20260504_082558.jpg",
+      "thumbUrl": "https://cdn.1900.live/assets/2026/10/22MVIMG_20260504_082558.jpg",
+      "visibility": "public"
+    },
+    {
+      "id": "ph_outdoor_03",
+      "albumIds": ["alb_outdoors_2026"],
+      "albumSlugs": ["2026-outdoors"],
+      "title": "十月的云",
+      "caption": "云压得很低，风却不大。",
+      "width": 1280,
+      "height": 2276,
+      "thumbHash": "4wcKDwBwd4dweHeHeHh4eIeHBwd4cIAH",
+      "dateTaken": "2026-10-04T08:59:00+08:00",
+      "city": "湖州",
+      "exif": {
+        "make": "Apple",
+        "model": "iPhone 15 Pro",
+        "lens": "iPhone 15 Pro back triple camera 6.765mm f/1.78",
+        "fNumber": 1.78,
+        "exposureTime": "1/900",
+        "iso": 50,
+        "focalLength": "24mm"
+      },
+      "gps": null,
+      "originalUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_085955_compressed.jpeg",
+      "thumbUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_085955_compressed.jpeg",
+      "visibility": "public"
+    }
+  ]
+}

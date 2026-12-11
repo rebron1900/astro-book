@@ -1,0 +1,143 @@
+/**
+ * photo-api 公开清单 → src/data/photos.json（/photos/ 与 /photos/[album]/ 静态构建）。
+ *
+ * 三道隐私防线中的第二道：
+ * 1. 后端 /public-manifest 只返回 visibility === 'public'；
+ * 2. 本模块再按相册白名单过滤一遍，并只保留页面真正消费的字段；
+ * 3. 构建前 scripts/check-public-data.mjs 扫描 src/data 与 dist，命中私密标记直接失败。
+ *
+ * optional: true 是硬要求：NAS 离线、photo-api 重启或返回 5xx 时只告警，
+ * 保留仓库里上一版 photos.json，绝不把公开相册清空或让整站构建失败。
+ */
+const DEFAULT_API_BASE = "https://less.190102.xyz:4433/api/photos";
+const FETCH_TIMEOUT_MS = 20000;
+
+export const meta = {
+  id: "photos",
+  optional: true,
+  credentials: [],
+  optionalCredentials: ["PHOTOS_API_BASE", "PHOTOS_SYNC_TOKEN"],
+  sensitiveHeaders: ["x-sync-token"],
+  datasets: ["photos.manifest"],
+  datasetVersions: { "photos.manifest": 1 },
+  description: "photo-api 公开相册清单（只含 public，已脱敏 GPS，不含任何私密桶 key）"
+};
+
+function trimSlash(value) {
+  return String(value || "").replace(/\/+$/, "");
+}
+
+function asString(value, max = 500) {
+  return typeof value === "string" ? value.slice(0, max) : "";
+}
+
+function asNumber(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function asNullableString(value, max = 500) {
+  return typeof value === "string" && value ? value.slice(0, max) : null;
+}
+
+function sanitizeAlbum(album) {
+  return {
+    id: asString(album?.id, 64),
+    slug: asString(album?.slug, 64),
+    title: asString(album?.title, 120),
+    description: asString(album?.description, 500),
+    coverPhotoId: asNullableString(album?.coverPhotoId, 64),
+    coverUrl: asNullableString(album?.coverUrl, 1000),
+    photoCount: Math.max(0, Math.round(asNumber(album?.photoCount))),
+    sortOrder: asNumber(album?.sortOrder),
+    createdAt: asNullableString(album?.createdAt, 40),
+    updatedAt: asNullableString(album?.updatedAt, 40)
+  };
+}
+
+function sanitizeExif(exif) {
+  if (!exif || typeof exif !== "object") return {};
+  const out = {};
+  for (const key of ["make", "model", "lens", "exposureTime", "focalLength"]) {
+    if (typeof exif[key] === "string" && exif[key].trim()) out[key] = exif[key].trim().slice(0, 80);
+  }
+  for (const key of ["fNumber", "iso"]) {
+    const value = Number(exif[key]);
+    if (Number.isFinite(value) && value > 0) out[key] = value;
+  }
+  return out;
+}
+
+function sanitizeGps(gps) {
+  if (!gps || typeof gps !== "object") return null;
+  const lat = Number(gps.lat);
+  const lng = Number(gps.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+  return { lat, lng };
+}
+
+function sanitizePhoto(photo, publicAlbumIds, publicAlbumSlugs) {
+  const albumIds = Array.isArray(photo?.albumIds) ? photo.albumIds.filter((id) => publicAlbumIds.has(id)) : [];
+  if (albumIds.length === 0) return null;
+  return {
+    id: asString(photo.id, 64),
+    albumIds,
+    albumSlugs: albumIds.map((id) => publicAlbumSlugs.get(id)).filter(Boolean),
+    title: asString(photo.title, 160),
+    caption: asString(photo.caption, 1000),
+    width: Math.max(0, Math.round(asNumber(photo.width))),
+    height: Math.max(0, Math.round(asNumber(photo.height))),
+    thumbHash: asString(photo.thumbHash, 256),
+    dateTaken: asNullableString(photo.dateTaken, 40),
+    city: asString(photo.city, 80),
+    exif: sanitizeExif(photo.exif),
+    gps: sanitizeGps(photo.gps),
+    originalUrl: asString(photo.originalUrl, 1000),
+    thumbUrl: asString(photo.thumbUrl, 1000),
+    visibility: "public"
+  };
+}
+
+/** 把后端清单收敛成前端唯一契约；非法/私密记录一律丢弃，不抛异常。 */
+export function normalizeManifest(raw) {
+  if (!raw || typeof raw !== "object") throw new Error("[photos] 清单不是对象");
+  if (!Array.isArray(raw.albums) || !Array.isArray(raw.photos)) {
+    throw new Error("[photos] 清单缺少 albums / photos 数组");
+  }
+  const albums = raw.albums
+    .filter((album) => album && album.visibility === "public")
+    .map(sanitizeAlbum)
+    .filter((album) => album.id && album.slug);
+  const publicAlbumIds = new Set(albums.map((album) => album.id));
+  const publicAlbumSlugs = new Map(albums.map((album) => [album.id, album.slug]));
+  const photos = raw.photos
+    .filter((photo) => photo && photo.visibility === "public")
+    .map((photo) => sanitizePhoto(photo, publicAlbumIds, publicAlbumSlugs))
+    .filter(Boolean);
+  return {
+    rev: Math.max(0, Math.round(asNumber(raw.rev))),
+    generatedAt: asString(raw.generatedAt, 40) || new Date().toISOString(),
+    albums,
+    photos
+  };
+}
+
+export async function collect(ctx) {
+  const base = trimSlash(ctx.env.PHOTOS_API_BASE || DEFAULT_API_BASE);
+  const token = ctx.env.PHOTOS_SYNC_TOKEN;
+  const headers = token ? { "X-Sync-Token": token } : {};
+  try {
+    const raw = await ctx.fetchJson(`${base}/public-manifest`, { headers }, FETCH_TIMEOUT_MS);
+    const manifest = normalizeManifest(raw);
+    return { outputs: [{ dataset: "photos.manifest", data: manifest, complete: true }] };
+  } catch (error) {
+    ctx.log.warn(`[photos] 拉取公开清单失败，保留已有数据: ${error.message}`);
+    const previous = ctx.previous("photos.manifest");
+    if (previous) {
+      // 执行器会判定「无变化」而不写盘，等价于保留上一版。
+      return { outputs: [{ dataset: "photos.manifest", data: previous, complete: true }] };
+    }
+    throw new Error(`[photos] 拉取失败且没有可复用的旧数据: ${error.message}`);
+  }
+}

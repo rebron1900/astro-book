@@ -38,6 +38,10 @@ interface ImportMetaEnv {
     readonly FLUX_KEY: string;
     readonly CDN_URL: string;
     readonly PUBLIC_MAP_KEY: string;
+    /** photo-api 的 API Base（开发期直连 less；最终可切 /photos-api） */
+    readonly PUBLIC_PHOTOS_API_BASE?: string;
+    /** site-stats / Reaction 的 API Base 覆盖 */
+    readonly PUBLIC_STATS_API_BASE?: string;
     readonly SITE: string;
     /** 可发布的 Memos 可见性白名单（逗号分隔），默认 PUBLIC；见 src/lib/privacy.ts */
     readonly MEMOS_PUBLISH_VISIBILITIES?: string;

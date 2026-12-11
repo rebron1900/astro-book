@@ -8,7 +8,7 @@ on:
                 type: boolean
                 default: false
             sources:
-                description: '逗号分隔，空=全部；可用：ghost,emby,garden,memos,reading,neodb,intervals,flux,map,health,rank,imagemeta'
+                description: '逗号分隔，空=全部；可用：ghost,emby,garden,memos,reading,neodb,intervals,flux,map,health,rank,imagemeta,photos'
                 type: string
                 default: ''
     schedule:
@@ -103,7 +103,7 @@ jobs:
               run: |
                   set -euo pipefail
                   set -f
-                  known="ghost emby memos reading neodb intervals flux map health rank imagemeta"
+                  known="ghost emby memos reading neodb intervals flux map health rank imagemeta photos"
                   norm="$(printf '%s' "$RAW_SOURCES" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
                   sources=""
                   unknown=""
@@ -153,6 +153,9 @@ jobs:
                   EMBY_BASE_URL: ${{ secrets.EMBY_BASE_URL }}
                   EMBY_USER_ID: ${{ secrets.EMBY_USER_ID }}
                   EMBY_API_KEY: ${{ secrets.EMBY_API_KEY }}
+                  # 相册公开清单（photo-api；NAS 离线时 sources/photos.mjs 保留旧快照）
+                  PHOTOS_API_BASE: ${{ secrets.PHOTOS_API_BASE || 'https://less.190102.xyz:4433/api/photos' }}
+                  PHOTOS_SYNC_TOKEN: ${{ secrets.PHOTOS_SYNC_TOKEN }}
               run: |
                   echo "$CONFIG_FILE" > ./.env
                   if [ "${GARDEN_ONLY:-0}" = "1" ] && [ -z "${SYNC_SOURCES:-}" ]; then

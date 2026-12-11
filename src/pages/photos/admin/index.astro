@@ -1,0 +1,27 @@
+---
+/**
+ * 隐藏管理后台：静态壳页 + SolidJS 交互岛。
+ * 未登录时只渲染登录框，不输出任何相册/照片数据；页面禁止索引、禁止引荐来源。
+ */
+import AdminApp from '../../../components/photos/AdminApp';
+import '../../../styles/pages/photos-admin.scss';
+
+const pageTitle = '相册管理';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="referrer" content="no-referrer" />
+        <meta name="color-scheme" content="light dark" />
+        <title>{pageTitle} · 1900</title>
+    </head>
+    <body>
+        <div id="photo-admin-root">
+            <AdminApp client:only="solid-js" />
+        </div>
+    </body>
+</html>

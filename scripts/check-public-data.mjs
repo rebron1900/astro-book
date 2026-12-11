@@ -27,8 +27,77 @@ import { DEFAULT_MEMO_VISIBILITIES, isPublishableMemo, parseMemoVisibilities, me
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_FILE = path.join(ROOT, 'src', 'data', 'memos.json');
+const PHOTOS_FILE = path.join(ROOT, 'src', 'data', 'photos.json');
 const DIST_DIR = path.join(ROOT, 'dist');
 const TEXT_EXTENSIONS = new Set(['.html', '.json', '.xml', '.txt', '.js']);
+
+/** 相册公开数据里绝不允许出现的标记（签名 URL / 私有桶 / 私有前缀）。 */
+export const PHOTO_LEAK_MARKERS = [
+    ['X-Amz-Signature', /X-Amz-Signature/i],
+    ['r2.cloudflarestorage.com', /r2\.cloudflarestorage\.com/i],
+    ['photos/priv/', /photos\/priv\//i]
+];
+
+/** 公开清单中不允许出现的内部字段（key / bucket / hash 只属于后端）。 */
+export const PHOTO_PRIVATE_FIELDS = ['originalKey', 'thumbKey', 'bucket', 'passwordHash', 'gpsRaw'];
+
+/** 检查一份 photos.json 是否只含公开数据；返回错误描述，不打印任何图片内容。 */
+export function checkPhotosManifest(manifest) {
+    const errors = [];
+    if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
+        return { ok: false, errors: ['photos.json 不是对象'], albums: 0, photos: 0 };
+    }
+    const albums = Array.isArray(manifest.albums) ? manifest.albums : null;
+    const photos = Array.isArray(manifest.photos) ? manifest.photos : null;
+    if (!albums) errors.push('缺少 albums 数组');
+    if (!photos) errors.push('缺少 photos 数组');
+    const albumList = albums || [];
+    const photoList = photos || [];
+    const albumIds = new Set();
+    for (const [index, album] of albumList.entries()) {
+        if (!album || typeof album !== 'object') {
+            errors.push(`albums[${index}] 不是对象`);
+            continue;
+        }
+        if (album.visibility !== undefined && album.visibility !== 'public') {
+            errors.push(`albums[${index}] visibility=${String(album.visibility)}`);
+        }
+        if (typeof album.id !== 'string' || !album.id) errors.push(`albums[${index}] 缺少 id`);
+        else albumIds.add(album.id);
+    }
+    for (const [index, photo] of photoList.entries()) {
+        if (!photo || typeof photo !== 'object') {
+            errors.push(`photos[${index}] 不是对象`);
+            continue;
+        }
+        if (photo.visibility !== 'public') errors.push(`photos[${index}] visibility=${String(photo.visibility)}`);
+        if (typeof photo.id !== 'string' || !photo.id) errors.push(`photos[${index}] 缺少 id`);
+        if (!Array.isArray(photo.albumIds) || photo.albumIds.length === 0) {
+            errors.push(`photos[${index}] 缺少公开 albumIds`);
+        } else {
+            for (const id of photo.albumIds) {
+                if (!albumIds.has(id)) errors.push(`photos[${index}] 引用了非公开相册 ${String(id)}`);
+            }
+        }
+        for (const field of PHOTO_PRIVATE_FIELDS) {
+            if (Object.prototype.hasOwnProperty.call(photo, field)) errors.push(`photos[${index}] 含有内部字段 ${field}`);
+        }
+    }
+    const text = JSON.stringify(manifest);
+    for (const [name, pattern] of PHOTO_LEAK_MARKERS) {
+        if (pattern.test(text)) errors.push(`photos.json 命中禁止标记 ${name}`);
+    }
+    return { ok: errors.length === 0, errors, albums: albumList.length, photos: photoList.length };
+}
+
+/** 在任意文本里查找相册泄露标记；返回命中的标记名（去重）。 */
+export function scanPhotoLeaks(content) {
+    const hits = [];
+    for (const [name, pattern] of PHOTO_LEAK_MARKERS) {
+        if (pattern.test(content)) hits.push(name);
+    }
+    return hits;
+}
 
 /** 递归列出目录下的文本文件（跳过图片等二进制）。 */
 export function listTextFiles(dir, files = []) {
@@ -207,6 +276,53 @@ function main() {
             for (const file of hitFiles.slice(0, 20)) console.error(`  - ${file}`);
             if (hitFiles.length > 20) console.error(`  …其余 ${hitFiles.length - 20} 个文件省略`);
             console.error('[dist] 失败：构建产物里检测到非公开记录特征');
+        }
+    }
+
+    // 相册公开数据：只允许 public，不允许签名 URL / 私有桶 / 私有前缀 / 内部 key 字段。
+    if (!existsSync(PHOTOS_FILE)) {
+        failed = true;
+        console.error('[photos] 失败：找不到 src/data/photos.json');
+    } else {
+        let manifest = null;
+        try {
+            manifest = JSON.parse(readFileSync(PHOTOS_FILE, 'utf8'));
+        } catch (error) {
+            failed = true;
+            console.error(`[photos] src/data/photos.json 解析失败：${error.message}`);
+        }
+        if (manifest) {
+            const result = checkPhotosManifest(manifest);
+            console.log(`[photos] ${result.albums} 个相册 / ${result.photos} 张照片，公开校验${result.ok ? '通过' : '失败'}`);
+            if (!result.ok) {
+                failed = true;
+                for (const error of result.errors.slice(0, 20)) console.error(`  - ${error}`);
+                if (result.errors.length > 20) console.error(`  …其余 ${result.errors.length - 20} 条省略`);
+                console.error('[photos] 失败：公开相册数据里检出非 public 记录或私密标记');
+            }
+        }
+    }
+
+    // dist 里也不允许出现相册签名 URL / 私有桶地址 / 私有前缀。
+    if (existsSync(DIST_DIR)) {
+        const files = listTextFiles(DIST_DIR);
+        const hitFiles = [];
+        const markerCounts = new Map();
+        for (const file of files) {
+            const hits = scanPhotoLeaks(readFileSync(file, 'utf8'));
+            if (hits.length === 0) continue;
+            hitFiles.push(path.relative(DIST_DIR, file));
+            for (const name of hits) markerCounts.set(name, (markerCounts.get(name) || 0) + 1);
+        }
+        if (hitFiles.length > 0) {
+            failed = true;
+            const summary = [...markerCounts.entries()].map(([name, count]) => `${name} ${count} 个文件`).join(' + ');
+            console.error(`[photos-dist] 扫描 ${files.length} 个文本文件，命中 ${hitFiles.length} 个（${summary}）`);
+            for (const file of hitFiles.slice(0, 20)) console.error(`  - ${file}`);
+            if (hitFiles.length > 20) console.error(`  …其余 ${hitFiles.length - 20} 个文件省略`);
+            console.error('[photos-dist] 失败：构建产物里检出相册私密标记');
+        } else {
+            console.log(`[photos-dist] 扫描 ${files.length} 个文本文件，未检出相册私密标记`);
         }
     }
 

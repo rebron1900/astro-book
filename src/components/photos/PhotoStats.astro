@@ -1,0 +1,71 @@
+---
+/**
+ * 相册页底部的 PV / 点赞 / Reaction。
+ * 复用站内 site-stats 与 reactions；pageKey 由 normalizePageKey() 按当前路径自动补斜杠。
+ */
+import ReactionDock from '../islands/ReactionDock.astro';
+import { postRid } from '../../lib/reactions';
+
+interface Props {
+    rid: string;
+}
+
+const { rid } = Astro.props;
+---
+
+<div class="photo-stats post_action" data-photo-stats>
+    <div class="photo-stats-line">
+        <span class="photo-stats-views" aria-live="polite">—</span>
+        <span class="photo-stats-label">次浏览</span>
+    </div>
+    <div class="post_reactions">
+        <ReactionDock rid={postRid(rid)} variant="inline" />
+    </div>
+    <div class="post_like_desc">「 喜欢这张的话，留个表情再走吧 」</div>
+</div>
+
+<script>
+    import { onPageLoad } from '../../lib/client/mount';
+    import { initReactions } from '../../lib/client/reactions';
+    import {
+        fetchPageStats,
+        hasCountedPvLocally,
+        markPvCountedLocally,
+        normalizePageKey,
+        recordPagePv,
+        type PageStats
+    } from '../../lib/site-stats';
+
+    onPageLoad(initReactions);
+
+    onPageLoad(() => {
+        const node = document.querySelector<HTMLElement>('[data-photo-stats]');
+        if (!node) return;
+        const viewText = node.querySelector<HTMLElement>('.photo-stats-views');
+        const pageKey = normalizePageKey();
+        let disposed = false;
+
+        const apply = (stats: PageStats) => {
+            if (disposed || !node.isConnected || !viewText) return;
+            viewText.textContent = String(stats.pv);
+        };
+
+        void (async () => {
+            try {
+                if (hasCountedPvLocally(pageKey)) {
+                    apply(await fetchPageStats(pageKey));
+                    return;
+                }
+                const stats = await recordPagePv(pageKey);
+                markPvCountedLocally(pageKey);
+                apply(stats);
+            } catch {
+                // 统计服务不可用不阻断看图
+            }
+        })();
+
+        return () => {
+            disposed = true;
+        };
+    });
+</script>

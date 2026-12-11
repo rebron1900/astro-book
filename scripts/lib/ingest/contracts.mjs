@@ -394,6 +394,58 @@ export const contracts = {
                 }
             }
         }
+    },
+    // photo-api 公开相册清单 → src/data/photos.json（/photos/ 与 /photos/[album]/）。
+    // 来源侧已过滤 public 并脱敏 GPS；本契约再声明页面消费字段，防止误把私密字段带进公开仓库。
+    'photos.manifest': {
+        version: 1,
+        file: 'photos.json',
+        writeMode: 'replace',
+        allowEmpty: true,
+        description: 'photo-api 公开相册与照片清单（只含 public/已脱敏 GPS/不含私有桶 key）',
+        shape: 'object',
+        countField: 'photos',
+        fields: {
+            rev: 'number',
+            generatedAt: 'string',
+            albums: {
+                type: 'array',
+                key: 'id',
+                item: {
+                    id: 'string',
+                    slug: 'string',
+                    title: 'string',
+                    description: 'string?',
+                    coverPhotoId: 'string|null?',
+                    coverUrl: 'string|null?',
+                    photoCount: 'number',
+                    sortOrder: 'number?',
+                    createdAt: 'string|null?',
+                    updatedAt: 'string|null?'
+                }
+            },
+            photos: {
+                type: 'array',
+                key: 'id',
+                item: {
+                    id: 'string',
+                    albumIds: 'array',
+                    albumSlugs: 'array',
+                    title: 'string?',
+                    caption: 'string?',
+                    width: 'number',
+                    height: 'number',
+                    thumbHash: 'string?',
+                    dateTaken: 'string|null?',
+                    city: 'string?',
+                    exif: 'object?',
+                    gps: 'object|null?',
+                    originalUrl: 'string',
+                    thumbUrl: 'string',
+                    visibility: 'string'
+                }
+            }
+        }
     }
 };
 

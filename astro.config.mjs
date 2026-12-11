@@ -34,7 +34,10 @@ export default defineConfig({
     integrations: [
         // 原型预览页只给内部看：不进 sitemap（页面本身也带 noindex）
         sitemap({
-            filter: (page) => !page.includes('/timeline/preview-')
+            filter: (page) =>
+                !page.includes('/timeline/preview-') &&
+                !page.includes('/photos/admin') &&
+                !page.includes('/photos/private')
         }),
         solidJs({
             devtools: false

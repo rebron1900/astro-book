@@ -16,6 +16,8 @@
 export type LightboxOptions = {
     /** 同一组图片的容器选择器；命中最近的那个祖先即为一组 */
     groupSelector?: string;
+    /** 可选：自定义高清图地址解析（公开图直返原图，私密图按需换短效签名 URL） */
+    resolveHdUrl?: (source: HTMLImageElement) => string | undefined;
 };
 
 export type BoxRect = {
@@ -46,7 +48,8 @@ export type CandidateResult = {
 };
 
 const DEFAULTS: Required<LightboxOptions> = {
-    groupSelector: '.memo-photo-stack, .tside-memo-photos, .memo-media, .ex-fp-row-media, .kg-gallery, .memo-content, .markdown'
+    groupSelector: '.photo-grid, .memo-photo-stack, .tside-memo-photos, .memo-media, .ex-fp-row-media, .kg-gallery, .memo-content, .markdown',
+    resolveHdUrl: () => undefined
 };
 
 type Parts = {
@@ -61,6 +64,7 @@ type Parts = {
     prev: HTMLButtonElement;
     next: HTMLButtonElement;
     count: HTMLDivElement;
+    meta: HTMLDivElement;
 };
 
 const SCROLL_CLOSE = 48;
@@ -84,6 +88,7 @@ const ARROW_NEXT =
 
 let parts: Parts | null = null;
 let items: HTMLImageElement[] = [];
+let currentOptions: Required<LightboxOptions> = { ...DEFAULTS };
 let index = 0;
 let isOpen = false;
 let currentBox: BoxRect = { width: 1, height: 1, left: 0, top: 0 };
@@ -255,6 +260,92 @@ function bestCandidate(img: HTMLImageElement): CandidateResult {
     return selectBestCandidate(img.getAttribute('srcset'), fallback, window.innerWidth, window.devicePixelRatio || 1);
 }
 
+/** 高清图：优先自定义解析回调，其次 data-photo-hd，最后沿用 srcset 选优。 */
+function hdUrlOf(img: HTMLImageElement): string {
+    const resolved = currentOptions.resolveHdUrl(img);
+    if (resolved) return resolved;
+    const explicit = img.getAttribute('data-photo-hd');
+    if (explicit) return explicit;
+    const candidate = bestCandidate(img);
+    return img.getAttribute('srcset') ? candidate.url : img.currentSrc || img.src;
+}
+
+type PhotoMeta = {
+    camera?: string;
+    lens?: string;
+    focalLength?: string;
+    fNumber?: number | string;
+    exposureTime?: string;
+    iso?: number | string;
+    dateTaken?: string;
+    city?: string;
+};
+
+function photoMetaOf(img: HTMLImageElement): PhotoMeta | null {
+    const raw = img.getAttribute('data-photo-meta');
+    if (!raw) return null;
+    try {
+        const parsed = JSON.parse(raw) as PhotoMeta;
+        return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+        return null;
+    }
+}
+
+function metaRows(meta: PhotoMeta): Array<[string, string]> {
+    const exif = (meta as PhotoMeta & { exif?: PhotoMeta }).exif || meta;
+    const camera = [exif.camera, exif.lens].filter(Boolean).join(' · ');
+    const settings = [
+        exif.focalLength ? String(exif.focalLength) : '',
+        exif.fNumber ? `f/${exif.fNumber}` : '',
+        exif.exposureTime ? String(exif.exposureTime) : '',
+        exif.iso ? `ISO ${exif.iso}` : ''
+    ]
+        .filter(Boolean)
+        .join(' · ');
+    const when = [exif.dateTaken, meta.city].filter(Boolean).join(' · ');
+    return [
+        ['相机', camera],
+        ['参数', settings],
+        ['时间', when]
+    ].filter(([, value]) => Boolean(value)) as Array<[string, string]>;
+}
+
+function syncMeta() {
+    if (!parts) return;
+    const source = items[index];
+    const meta = source ? photoMetaOf(source) : null;
+    parts.meta.replaceChildren();
+    if (!meta) {
+        parts.meta.hidden = true;
+        parts.meta.classList.remove('is-visible');
+        return;
+    }
+    const rows = metaRows(meta);
+    if (rows.length === 0) {
+        parts.meta.hidden = true;
+        parts.meta.classList.remove('is-visible');
+        return;
+    }
+    for (const [label, value] of rows) {
+        const row = document.createElement('div');
+        row.className = 'lb-meta-row';
+        const name = document.createElement('span');
+        name.className = 'lb-meta-label';
+        name.textContent = label;
+        const text = document.createElement('span');
+        text.className = 'lb-meta-value';
+        text.textContent = value;
+        row.append(name, text);
+        parts.meta.append(row);
+    }
+    parts.meta.hidden = false;
+    requestAnimationFrame(() => {
+        if (!parts || !isOpen) return;
+        parts.meta.classList.add('is-visible');
+    });
+}
+
 function readAttrDimension(img: HTMLImageElement, attr: 'width' | 'height'): number {
     const raw = img.getAttribute(attr);
     const num = raw ? Number(raw) : 0;
@@ -288,6 +379,7 @@ function collectGroupItems(source: HTMLImageElement, groupSelector: string): HTM
         if (img === source) return true;
         if (img.closest('.og-card, .lb')) return false;
         if (img.getAttribute('aria-hidden') === 'true' || img.hasAttribute('data-lb-ignore')) return false;
+        if (img.closest('[hidden], .is-filtered-out')) return false;
         return Boolean(img.currentSrc || img.getAttribute('src'));
     });
     return list.includes(source) ? list : [source];
@@ -415,7 +507,12 @@ function build(): Parts {
     count.className = 'lb-count';
     count.setAttribute('aria-live', 'polite');
 
-    root.append(overlay, stage, prev, next, count);
+    const meta = document.createElement('div');
+    meta.className = 'lb-meta';
+    meta.hidden = true;
+    meta.setAttribute('aria-live', 'polite');
+
+    root.append(overlay, stage, prev, next, count, meta);
     document.body.appendChild(root);
 
     prev.addEventListener('click', (e) => {
@@ -441,7 +538,7 @@ function build(): Parts {
     root.addEventListener('touchend', onTouchEnd, { passive: true });
     root.addEventListener('touchcancel', onTouchCancel, { passive: true });
 
-    return { root, overlay, stage, frame, img, thumb, spinner, prev, next, count };
+    return { root, overlay, stage, frame, img, thumb, spinner, prev, next, count, meta };
 }
 
 function syncNav() {
@@ -456,7 +553,7 @@ function syncNav() {
 function preloadIndex(targetIdx: number) {
     const source = items[targetIdx];
     if (!source) return;
-    const { url } = bestCandidate(source);
+    const url = hdUrlOf(source);
     const thumbSrc = source.currentSrc || source.src;
     if (!url || url === thumbSrc || loadedUrls.has(url) || preloadingUrls.has(url)) return;
 
@@ -532,9 +629,9 @@ function loadCurrent() {
     const source = items[index];
     if (!source) return;
 
+    syncMeta();
     const thumbSrc = source.currentSrc || source.src;
-    const candidate = bestCandidate(source);
-    const hdSrc = source.getAttribute('srcset') ? candidate.url : thumbSrc;
+    const hdSrc = hdUrlOf(source);
     const token = ++hdToken;
 
     clearLoadingTimers();
@@ -708,6 +805,7 @@ export function resetLightbox() {
     dragAxis = 'none';
     setHiddenSource(null);
     document.querySelectorAll('.lb').forEach((node) => node.remove());
+    const previousParts = parts;
     parts = null;
     items = [];
     index = 0;
@@ -716,12 +814,18 @@ export function resetLightbox() {
     window.removeEventListener('resize', onResize);
     document.documentElement.classList.remove('lb-open');
     lastFocus = null;
+    if (previousParts) {
+        previousParts.meta.hidden = true;
+        previousParts.meta.classList.remove('is-visible');
+        previousParts.meta.replaceChildren();
+    }
 }
 
 export function openLightbox(source: HTMLImageElement, options: LightboxOptions = {}) {
     if (parts && !parts.root.isConnected) resetLightbox();
 
     const opts = { ...DEFAULTS, ...options };
+    currentOptions = opts;
     items = collectGroupItems(source, opts.groupSelector);
     index = Math.max(items.indexOf(source), 0);
 
@@ -1010,6 +1114,9 @@ export function close(options: { dragY?: number } = {}) {
         p.thumb.hidden = true;
         p.thumb.classList.remove('is-visible', 'is-clear');
         p.thumb.removeAttribute('src');
+        p.meta.hidden = true;
+        p.meta.classList.remove('is-visible');
+        p.meta.replaceChildren();
     }, duration);
 
     lastFocus?.focus?.({ preventScroll: true });

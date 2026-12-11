@@ -38,6 +38,7 @@ if (!page) {
             title="懒得配长文，直接看图"
             copy={`从往期文章里按主题收拢出的 ${albums.length} 本相册，一共 ${totalImages} 张照片。大多是出门路上或换季时顺手按的快门，没怎么重度修图，挑喜欢的点进去看原图就行。`}
         />
+        <p class="photos-entry"><a href="/photos/">→ 新的相册页在这里（按拍摄年份、相机筛选，支持灯箱看 EXIF）</a></p>
         {
             page.html && (
                 <Markup
@@ -78,6 +79,20 @@ if (!page) {
 </BaseLayout>
 
 <style>
+    .photos-entry {
+        margin: -0.5rem 0 1.5rem;
+        font-size: 0.92rem;
+        color: var(--text-muted);
+    }
+    .photos-entry a {
+        color: var(--color-link);
+        text-decoration: none;
+    }
+    .photos-entry a:hover {
+        color: var(--color-hover-link);
+        text-decoration: underline;
+    }
+
     .albums-grid {
         display: flex;
         flex-wrap: wrap;

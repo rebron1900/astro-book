@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Head from '../../components/islands/Head.astro';
+import Header from '../../components/layout/Header.astro';
+import Menu from '../../components/layout/Menu.astro';
+import Comments from '../../components/islands/Comments.astro';
+import PageIntro from '../../components/ui/PageIntro.astro';
+import PhotoFilters from '../../components/photos/PhotoFilters.astro';
+import PhotoGrid from '../../components/photos/PhotoGrid.astro';
+import PhotoStats from '../../components/photos/PhotoStats.astro';
+import { photoYear, photosForAlbum, publicAlbums } from '../../api/stores/photos';
+import { settings } from '../../api/store';
+import '../../styles/pages/photos.scss';
+
+export function getStaticPaths() {
+    return publicAlbums.map((album) => ({
+        params: { album: album.slug },
+        props: { album }
+    }));
+}
+
+const { album } = Astro.props;
+const photos = photosForAlbum(album);
+const years = [...new Set(photos.map((photo) => photoYear(photo)).filter(Boolean))].sort();
+const yearNote = years.length ? `${years[years.length - 1]}–${years[0]}` : '';
+
+const page = {
+    title: album.title,
+    slug: `photos/${album.slug}`,
+    html: '',
+    excerpt: album.description || `${album.title} 相册`,
+    published_at: album.createdAt || '2026-12-11T00:00:00.000Z',
+    updated_at: album.updatedAt || album.createdAt || '2026-12-11T00:00:00.000Z',
+    feature_image: album.coverUrl || photos[0]?.thumbUrl || null,
+    tag: null,
+    authors: []
+};
+---
+
+<BaseLayout post={page}>
+    <Head slot="head" post={page} site={settings} title={`${album.title} | 相册 | ${settings?.title ?? '1900'}`} />
+
+    <Header slot="header" title={album.title} subtitle={album.description || '相册'} />
+    <Menu slot="menu" />
+
+    <article slot="content" class="markdown book-article photos-page photos-album-page">
+        <p class="photo-breadcrumb"><a href="/photos/">← 全部相册</a></p>
+
+        <PageIntro
+            title={album.title}
+            copy={album.description || undefined}
+            note={`${photos.length} 张照片${yearNote ? ` · ${yearNote}` : ''}`}
+        />
+
+        <PhotoFilters photos={photos} />
+        <PhotoGrid photos={photos} />
+
+        {
+            publicAlbums.length > 1 && (
+                <nav class="photo-sibling-albums" aria-label="其他相册">
+                    <span class="photo-filter-label">其他相册</span>
+                    {publicAlbums
+                        .filter((item) => item.id !== album.id)
+                        .map((item) => (
+                            <a href={`/photos/${item.slug}/`}>{item.title}</a>
+                        ))}
+                </nav>
+            )
+        }
+
+        <PhotoStats rid={`photos/${album.slug}`} />
+    </article>
+
+    <Comments slot="comments" showFediverse={false} />
+</BaseLayout>
+
+<script>
+    import '../../lib/client/photos-gallery';
+</script>

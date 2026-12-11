@@ -286,7 +286,8 @@ img[data-lb-source='hidden'] {
     .lb-img,
     .lb-spinner,
     .lb-nav,
-    .lb-count {
+    .lb-count,
+    .lb-meta {
         transition: none !important;
     }
 }
@@ -294,5 +295,64 @@ img[data-lb-source='hidden'] {
 @keyframes lb-spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+/* EXIF 信息：只在图片带 data-photo-meta 时出现，不改变全站既有灯箱结构 */
+.lb-meta {
+    position: absolute;
+    inset-block-end: 2.4rem;
+    inset-inline-start: 1.2rem;
+    z-index: 10002;
+    display: grid;
+    gap: 0.18rem;
+    max-inline-size: min(30rem, calc(100vw - 2.4rem));
+    padding: 0.6rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--body-background) 18%, transparent);
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--body-background) 12%, transparent);
+    backdrop-filter: blur(10px);
+    color: color-mix(in srgb, var(--body-background) 88%, transparent);
+    font-size: 0.72rem;
+    line-height: 1.45;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+        opacity var(--motion-fast, 160ms) var(--ease-out, ease),
+        transform var(--motion-fast, 160ms) var(--ease-out, ease);
+}
+
+.lb-meta.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.lb-meta[hidden] {
+    display: none;
+}
+
+.lb-meta-row {
+    display: flex;
+    gap: 0.5rem;
+    min-inline-size: 0;
+}
+
+.lb-meta-label {
+    flex: 0 0 auto;
+    color: color-mix(in srgb, var(--body-background) 55%, transparent);
+}
+
+.lb-meta-value {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 34rem) {
+    .lb-meta {
+        inset-block-end: 2.6rem;
+        inset-inline: 0.75rem;
+        max-inline-size: none;
+        font-size: 0.68rem;
     }
 }

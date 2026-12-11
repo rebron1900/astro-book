@@ -9,7 +9,7 @@ import '../styles/book.scss';
 // ...
 const { post, slug, hideToc = false } = Astro.props as { post?: any; slug?: string; hideToc?: boolean };
 
-const isFullWidth = post && (post.slug?.includes('albums') || post.tags?.some((tag: Tag) => tag.slug === 'hash-page-fullwidth'));
+const isFullWidth = post && (post.slug?.includes('albums') || post.slug === 'photos' || post.slug?.startsWith('photos/') || post.tags?.some((tag: Tag) => tag.slug === 'hash-page-fullwidth'));
 ---
 
 <html lang={settings?.lang ?? 'en'} dir="ltr">
