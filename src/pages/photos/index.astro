@@ -1,79 +1,44 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Head from '../../components/islands/Head.astro';
-import Header from '../../components/layout/Header.astro';
 import Menu from '../../components/layout/Menu.astro';
-import PageIntro from '../../components/ui/PageIntro.astro';
-import PhotoFilters from '../../components/photos/PhotoFilters.astro';
-import PhotoGrid from '../../components/photos/PhotoGrid.astro';
+import PhotoExplorer from '../../components/photos/PhotoExplorer.astro';
 import PhotoStats from '../../components/photos/PhotoStats.astro';
-import { photoFilters, photoYear, photosForAlbum, publicAlbums, publicPhotos, totalPhotoCount } from '../../api/stores/photos';
+import { photoFilters, publicAlbums, publicPhotos } from '../../api/stores/photos';
 import { settings } from '../../api/store';
 import '../../styles/pages/photos.scss';
+
+const years = photoFilters(publicPhotos).years;
+const yearNote = years.length === 0 ? '' : years.length === 1 ? years[0] : `${years[years.length - 1]}–${years[0]}`;
 
 const page = {
     title: '相册',
     slug: 'photos',
     html: '',
-    excerpt: '按相册收拢的公开照片，支持年份、相机筛选与灯箱查看 EXIF。',
+    excerpt: '按相册收拢的公开照片，支持瀑布流、列表、无限画布与沉浸灯箱。',
     published_at: '2026-12-11T00:00:00.000Z',
     updated_at: '2026-12-11T00:00:00.000Z',
     feature_image: publicAlbums[0]?.coverUrl || null,
     tag: null,
     authors: []
 };
-
-const years = photoFilters(publicPhotos).years;
-const yearNote = years.length ? `${years[years.length - 1]}–${years[0]}` : '暂无年份';
 ---
 
 <BaseLayout post={page}>
     <Head slot="head" post={page} site={settings} title={`相册 | ${settings?.title ?? '1900'}`} />
-
-    <Header slot="header" title="相册" subtitle="按相册收拢的公开照片" />
     <Menu slot="menu" />
 
-    <article slot="content" class="markdown book-article photos-page">
-        <PageIntro
-            title="把相机里的光留在这里"
-            copy={`${publicAlbums.length} 本相册，${totalPhotoCount()} 张照片。按相册、年份或相机筛选；点开任意一张，灯箱里能看到焦距、光圈、快门和拍摄城市。`}
-            note={`${yearNote} · 原图与缩略图都由 Cloudflare R2 直出`}
+    <article slot="content" class="photos-page">
+        <PhotoExplorer
+            photos={publicPhotos}
+            albums={publicAlbums}
+            heading="全部照片"
+            description={yearNote ? `${yearNote} · ${publicPhotos.length} 张照片` : ''}
         />
-
-        {
-            publicAlbums.length > 0 ? (
-                <section class="photo-albums" aria-label="相册列表">
-                    {publicAlbums.map((album) => {
-                        const albumPhotos = photosForAlbum(album);
-                        const albumYears = [...new Set(albumPhotos.map((photo) => photoYear(photo)).filter(Boolean))].sort();
-                        const cover = album.coverUrl || albumPhotos[0]?.thumbUrl || '';
-                        return (
-                            <a class="photo-album-card" href={`/photos/${album.slug}/`}>
-                                <span class="photo-album-cover">
-                                    {cover ? <img src={cover} alt="" loading="lazy" decoding="async" /> : <span class="photo-album-placeholder" />}
-                                </span>
-                                <span class="photo-album-body">
-                                    <strong class="photo-album-title">{album.title}</strong>
-                                    {album.description ? <span class="photo-album-desc">{album.description}</span> : null}
-                                    <span class="photo-album-meta">
-                                        {albumPhotos.length} 张{albumYears.length ? ` · ${albumYears.join(' / ')}` : ''}
-                                    </span>
-                                </span>
-                            </a>
-                        );
-                    })}
-                </section>
-            ) : (
-                <p class="photo-empty">还没有公开相册。</p>
-            )
-        }
-
-        <PhotoFilters photos={publicPhotos} albums={publicAlbums} showAlbum={true} />
-        <PhotoGrid photos={publicPhotos} showAlbum={true} />
         <PhotoStats rid="photos" />
     </article>
 </BaseLayout>
 
 <script>
-    import '../../lib/client/photos-gallery';
+    import '../../lib/client/photos-explorer';
 </script>

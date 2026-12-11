@@ -30,7 +30,7 @@ describe('photos store：公开相册数据', () => {
         expect(album).toBeTruthy();
         if (!album) return;
         const photos = photosForAlbum(album);
-        expect(photos.length).toBe(3);
+        expect(photos.length).toBe(6);
         expect(photos.every((photo) => photo.albumIds.includes(album.id))).toBe(true);
     });
 

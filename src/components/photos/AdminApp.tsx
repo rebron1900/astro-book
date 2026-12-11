@@ -178,7 +178,8 @@ async function readExif(file: File): Promise<ExifResult> {
         const lng = Number(raw.longitude);
         const gps = Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
         const taken = raw.DateTimeOriginal || raw.CreateDate;
-        const dateTaken = taken ? new Date(taken as string | number | Date).toISOString() : null;
+        const date = taken ? new Date(taken as string | number | Date) : null;
+        const dateTaken = date && !Number.isNaN(date.getTime()) ? date.toISOString() : null;
         return { exif, gps, dateTaken };
     } catch {
         return { exif: {}, gps: null, dateTaken: null };
@@ -247,7 +248,7 @@ export default function AdminApp() {
         path: string,
         options: { method?: string; body?: unknown; auth?: boolean } = {}
     ): Promise<T> {
-        const headers: Record<string, string> = {};
+        const headers: Record<string, string> = { 'X-Requested-With': 'photo-admin' };
         if (options.auth !== false && token()) headers.Authorization = `Bearer ${token()}`;
         let body: BodyInit | undefined;
         if (options.body !== undefined) {
@@ -622,20 +623,17 @@ export default function AdminApp() {
     }
 
     onMount(async () => {
-        if (!token()) {
-            setAuthChecked(true);
-            return;
-        }
         try {
+            // 即使 sessionStorage 没有 token，也先探测同源 HttpOnly Cookie。
             const me = await request<{ authenticated: boolean }>('/auth/me');
             if (me.authenticated) {
                 setAuthed(true);
                 await loadAll();
-            } else {
+            } else if (token()) {
                 saveToken('');
             }
         } catch (error) {
-            note(error instanceof Error ? error.message : String(error), 'error');
+            if (token()) note(error instanceof Error ? error.message : String(error), 'error');
         } finally {
             setAuthChecked(true);
         }

@@ -1,12 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Head from '../../components/islands/Head.astro';
-import Header from '../../components/layout/Header.astro';
 import Menu from '../../components/layout/Menu.astro';
 import Comments from '../../components/islands/Comments.astro';
-import PageIntro from '../../components/ui/PageIntro.astro';
-import PhotoFilters from '../../components/photos/PhotoFilters.astro';
-import PhotoGrid from '../../components/photos/PhotoGrid.astro';
+import PhotoExplorer from '../../components/photos/PhotoExplorer.astro';
 import PhotoStats from '../../components/photos/PhotoStats.astro';
 import { photoYear, photosForAlbum, publicAlbums } from '../../api/stores/photos';
 import { settings } from '../../api/store';
@@ -21,8 +18,8 @@ export function getStaticPaths() {
 
 const { album } = Astro.props;
 const photos = photosForAlbum(album);
-const years = [...new Set(photos.map((photo) => photoYear(photo)).filter(Boolean))].sort();
-const yearNote = years.length ? `${years[years.length - 1]}–${years[0]}` : '';
+const years = [...new Set(photos.map((photo) => photoYear(photo)).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+const yearNote = years.length === 0 ? '' : years.length === 1 ? years[0] : `${years[0]}–${years[years.length - 1]}`;
 
 const page = {
     title: album.title,
@@ -39,35 +36,17 @@ const page = {
 
 <BaseLayout post={page}>
     <Head slot="head" post={page} site={settings} title={`${album.title} | 相册 | ${settings?.title ?? '1900'}`} />
-
-    <Header slot="header" title={album.title} subtitle={album.description || '相册'} />
     <Menu slot="menu" />
 
-    <article slot="content" class="markdown book-article photos-page photos-album-page">
-        <p class="photo-breadcrumb"><a href="/photos/">← 全部相册</a></p>
-
-        <PageIntro
-            title={album.title}
-            copy={album.description || undefined}
-            note={`${photos.length} 张照片${yearNote ? ` · ${yearNote}` : ''}`}
+    <article slot="content" class="photos-page photos-album-page">
+        <PhotoExplorer
+            photos={photos}
+            albums={publicAlbums}
+            activeAlbumSlug={album.slug}
+            albumTabsMode="link"
+            heading={album.title}
+            description={[album.description, yearNote].filter(Boolean).join(' · ')}
         />
-
-        <PhotoFilters photos={photos} />
-        <PhotoGrid photos={photos} />
-
-        {
-            publicAlbums.length > 1 && (
-                <nav class="photo-sibling-albums" aria-label="其他相册">
-                    <span class="photo-filter-label">其他相册</span>
-                    {publicAlbums
-                        .filter((item) => item.id !== album.id)
-                        .map((item) => (
-                            <a href={`/photos/${item.slug}/`}>{item.title}</a>
-                        ))}
-                </nav>
-            )
-        }
-
         <PhotoStats rid={`photos/${album.slug}`} />
     </article>
 
@@ -75,5 +54,5 @@ const page = {
 </BaseLayout>
 
 <script>
-    import '../../lib/client/photos-gallery';
+    import '../../lib/client/photos-explorer';
 </script>

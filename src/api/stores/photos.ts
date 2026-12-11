@@ -177,3 +177,48 @@ export function exifSummary(photo: PhotoItem): string {
     if (exif.iso) parts.push(`ISO ${exif.iso}`);
     return parts.join(' · ');
 }
+
+export function photoLens(photo: PhotoItem): string {
+    return String(photo.exif?.lens || '');
+}
+
+export function photoFocalLength(photo: PhotoItem): string {
+    return String(photo.exif?.focalLength || '');
+}
+
+/** 焦段分桶：筛选面板只给几个区间，避免几十个精确毫米值把下拉撑爆。 */
+export function photoFocalBucket(photo: PhotoItem): string {
+    const raw = photo.exif?.focalLength;
+    const match = /(\d+(?:\.\d+)?)/.exec(String(raw || ''));
+    if (!match) return '';
+    const mm = Number(match[1]);
+    if (!Number.isFinite(mm)) return '';
+    if (mm < 24) return '<24mm';
+    if (mm < 35) return '24–35mm';
+    if (mm < 70) return '35–70mm';
+    if (mm < 135) return '70–135mm';
+    return '≥135mm';
+}
+
+export function photoDimensions(photo: PhotoItem): string {
+    return `${photo.width || 0} × ${photo.height || 0}`;
+}
+
+export function photoAspectLabel(photo: PhotoItem): string {
+    const ratio = photoAspectRatio(photo);
+    if (ratio > 1.7) return '16:9';
+    if (ratio > 1.45) return '3:2';
+    if (ratio > 1.2) return '4:3';
+    if (ratio > 1.05) return '1:1';
+    if (ratio > 0.85) return '4:5';
+    if (ratio > 0.68) return '3:4';
+    return '2:3';
+}
+
+export function photoDateLong(photo: PhotoItem): string {
+    const value = photo.dateTaken || '';
+    const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(value);
+    if (!match) return '';
+    const time = match[4] && match[5] ? ` ${match[4]}:${match[5]}` : '';
+    return `${match[1]} 年 ${match[2]} 月 ${match[3]} 日${time}`;
+}
