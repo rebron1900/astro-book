@@ -39,6 +39,7 @@ let ty = 0;
 let naturalScale = 1;
 let lastFocus: HTMLElement | null = null;
 let loadToken = 0;
+let activeKeydown: ((event: KeyboardEvent) => void) | null = null;
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 5;
@@ -395,6 +396,7 @@ function build(): Parts {
         }
     };
     window.addEventListener('keydown', onKeydown);
+    activeKeydown = onKeydown;
 
     const result: Parts = {
         root,
@@ -466,6 +468,10 @@ export function openPhotoLightbox(list: PhotoItem[], startIndex = 0): void {
 
 export function resetPhotoLightbox(): void {
     loadToken += 1;
+    if (activeKeydown) {
+        window.removeEventListener('keydown', activeKeydown);
+        activeKeydown = null;
+    }
     isOpen = false;
     photos = [];
     index = 0;

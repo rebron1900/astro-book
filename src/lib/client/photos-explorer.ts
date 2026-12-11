@@ -299,10 +299,10 @@ function createCanvasController(
         img.loading = 'lazy';
         img.dataset.src = item.photo.thumbUrl;
         img.dataset.original = item.photo.originalUrl;
-        const caption = document.createElement('span');
-        caption.className = 'canvas-cap';
-        caption.textContent = item.photo.title || '';
-        node.append(ph, img, caption);
+        const cardCap = document.createElement('span');
+        cardCap.className = 'canvas-cap';
+        cardCap.textContent = item.photo.title || '';
+        node.append(ph, img, cardCap);
         node.addEventListener('click', (event) => {
             event.stopPropagation();
             if (moved < 6) onOpen(item.photo.id);
@@ -608,6 +608,10 @@ function createCanvasController(
             if (minimap) {
                 minimap.removeEventListener('pointerdown', onMinimapPointerDown);
                 minimap.removeEventListener('pointermove', onMinimapPointerMove);
+            }
+            for (const item of items) {
+                window.clearTimeout(item.hdTimer);
+                item.hdTimer = 0;
             }
             world.replaceChildren();
             canvas.remove();
