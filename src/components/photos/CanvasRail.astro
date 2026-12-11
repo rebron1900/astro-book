@@ -1,0 +1,70 @@
+---
+/**
+ * 画布模式左侧悬浮竖条：只放图标，hover 出右侧文字气泡。
+ *
+ * 图标体系与 `components/layout/MenuNav.astro` 保持一致：优先用构建期烘好的
+ * AnimatedIcon（@animateicons 数据，MIT），没有动画数据的 emoji 退回 @lucide/astro 静态图标。
+ * 这里刻意不渲染文字，避免在沉浸画布里再出现一本书的侧栏。
+ */
+import { HouseHeart, MessageCircleHeart, Sparkles, Sprout, Images, TentTree, Package, Tags, Flower2, DoorOpen, SportShoe, ArrowLeft } from '@lucide/astro';
+import AnimatedIcon from '../ui/AnimatedIcon.astro';
+import { settings } from '../../api/store';
+
+const EMOJI_SEQ = /(\p{RI}\p{RI}|\p{Emoji}[\uFE0F\uFE0E]?(\p{Emoji_Modifier}|\u200D\p{Emoji}[\uFE0F\uFE0E]?)*)$/u;
+
+const ICON_MAP: Record<string, typeof HouseHeart> = {
+    '🏠': HouseHeart,
+    '🚩': MessageCircleHeart,
+    '📖': Sparkles,
+    '😎': Sprout,
+    '🚧': Images,
+    '👣': TentTree,
+    '🧗‍♂️': SportShoe,
+    '🧗': SportShoe,
+    '🪴': Flower2,
+    '📦': Package,
+    '📌': Tags,
+    '🧑‍🤝‍🧑': DoorOpen
+};
+
+const ANIM_MAP: Record<string, string> = {
+    '🏠': 'house-heart',
+    '🧑‍🤝‍🧑': 'door-open',
+    '🚩': 'message-circle-heart',
+    '📖': 'sparkles',
+    '😎': 'sprout',
+    '🧗‍♂️': 'footprints',
+    '🧗': 'footprints',
+    '🪴': 'leaf',
+    '📦': 'package',
+    '📌': 'tags'
+};
+
+const nav = settings?.navigation ?? [];
+
+const items = nav.map((item) => {
+    const emoji = item.label.match(EMOJI_SEQ)?.[1] || '';
+    return {
+        url: item.url,
+        label: emoji ? item.label.replace(EMOJI_SEQ, '').trim() : item.label,
+        icon: emoji ? ICON_MAP[emoji] : undefined,
+        anim: emoji ? ANIM_MAP[emoji] : undefined
+    };
+});
+---
+
+<nav class="canvas-rail" aria-label="画布导航">
+    <button type="button" class="canvas-rail-link is-back" data-canvas-back aria-label="返回瀑布流">
+        <ArrowLeft class="canvas-rail-icon" />
+        <span class="canvas-rail-tip">返回瀑布流</span>
+    </button>
+    <span class="canvas-rail-sep" aria-hidden="true"></span>
+    {
+        items.map(({ url, label, icon: Icon, anim }) => (
+            <a class="canvas-rail-link" href={url} aria-label={label}>
+                {anim ? <AnimatedIcon name={anim} class="canvas-rail-icon" /> : Icon ? <Icon class="canvas-rail-icon" /> : <span class="canvas-rail-dot" aria-hidden="true" />}
+                <span class="canvas-rail-tip">{label}</span>
+            </a>
+        ))
+    }
+</nav>

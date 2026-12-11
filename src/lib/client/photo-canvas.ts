@@ -1,0 +1,715 @@
+/**
+ * 漫游画布：全屏拍照墙 / 色谱 / 群岛排列 + 平移缩放 + 动态重排。
+ *
+ * 与 Afilmory 原版的关系：只对齐交互与信息结构（底部排列 Dock、群岛标签、相机取景），
+ * 实现是本仓库自己的 DOM + CSS transform 版本，不引入 WebGL 与任何 AGPL 代码。
+ *
+ * 性能取向：
+ * - 节点一次创建，排列切换只改 left/top/width/height 与相机 transform；
+ * - 图片按「是否进入视口」才写入 src，缩略图/原图两级 LOD；
+ * - 相机与排列共用一条 rAF 时间线，420ms ease-out，结束即停。
+ */
+import { thumbHashToDataURL } from 'thumbhash';
+import {
+    ARRANGEMENT_LABELS,
+    availableArrangements,
+    buildLayout,
+    type CanvasArrangement,
+    type CanvasPhoto,
+    type LayoutResult,
+    type Rect
+} from '../photos/layout';
+import type { PhotoItem } from '../../api/stores/photos';
+
+export interface CanvasControllerOptions {
+    onOpen: (photoId: string) => void;
+    onExit: () => void;
+    albumTitles: Record<string, string>;
+}
+
+export interface CanvasController {
+    activate: () => void;
+    deactivate: () => void;
+    setPhotos: (list: PhotoItem[]) => void;
+    setArrangement: (next: CanvasArrangement) => void;
+    getArrangement: () => CanvasArrangement;
+    destroy: () => void;
+}
+
+type ItemNode = {
+    photo: PhotoItem;
+    node: HTMLButtonElement;
+    img: HTMLImageElement;
+    rect: Rect;
+    src: 'none' | 'thumb' | 'original';
+    hdTimer: number;
+};
+
+const MIN_SCALE = 0.18;
+const MAX_SCALE = 3;
+const ANIM_MS = 420;
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+
+function cameraOf(photo: PhotoItem): string {
+    const make = String(photo.exif?.make || '').trim();
+    const model = String(photo.exif?.model || '').trim();
+    if (make && model && !model.toLowerCase().startsWith(make.toLowerCase())) return `${make} ${model}`;
+    return model || make;
+}
+
+function decodeThumbHash(hash?: string): string {
+    if (!hash) return '';
+    try {
+        const binary = atob(hash);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+        return thumbHashToDataURL(bytes);
+    } catch {
+        return '';
+    }
+}
+
+function dateLabel(photo: PhotoItem): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(photo.dateTaken || '');
+    return match ? `${match[1]}.${match[2]}.${match[3]}` : '';
+}
+
+function toCanvasPhoto(photo: PhotoItem, albumTitles: Record<string, string>): CanvasPhoto {
+    const width = Number(photo.width) || 0;
+    const height = Number(photo.height) || 0;
+    const slug = photo.albumSlugs?.[0] || '';
+    return {
+        id: photo.id,
+        aspect: width > 0 && height > 0 ? width / height : 1.5,
+        hue: Number.isFinite(photo.hue) ? Number(photo.hue) : 0,
+        sat: Number.isFinite(photo.sat) ? Number(photo.sat) : 0,
+        light: Number.isFinite(photo.light) ? Number(photo.light) : 0.5,
+        dateTaken: photo.dateTaken || '',
+        camera: cameraOf(photo),
+        album: albumTitles[slug] || slug || ''
+    };
+}
+
+function layoutOptions(canvas: HTMLElement) {
+    const width = Math.max(320, canvas.clientWidth);
+    const height = Math.max(320, canvas.clientHeight);
+    const tile = clamp(Math.round(Math.min(width, height) * 0.26), 176, 320);
+    return {
+        tileWidth: tile,
+        gap: 8,
+        islandGap: Math.round(tile * 0.42),
+        labelHeight: 34,
+        viewportAspect: width / height
+    };
+}
+
+export function createCanvasController(canvas: HTMLElement, options: CanvasControllerOptions): CanvasController {
+    const world = canvas.querySelector<HTMLElement>('[data-canvas-world]');
+    const islandLayer = canvas.querySelector<HTMLElement>('[data-canvas-islands]');
+    const zoomLabel = canvas.querySelector<HTMLElement>('[data-canvas-zoom]');
+    const minimap = canvas.querySelector<HTMLCanvasElement>('[data-canvas-minimap]');
+    const caption = canvas.querySelector<HTMLElement>('[data-canvas-caption]');
+    const dock = canvas.querySelector<HTMLElement>('[data-canvas-dock]');
+    const dockIndicator = canvas.querySelector<HTMLElement>('[data-dock-indicator]');
+    const statusLabel = canvas.querySelector<HTMLElement>('[data-canvas-status]');
+    if (!world) throw new Error('[photo-canvas] world missing');
+
+    // 全屏画布挂到 body：避免被 .book-page 的包含块和过渡动画限制。
+    document.body.appendChild(canvas);
+    canvas.hidden = true;
+
+    let photos: PhotoItem[] = [];
+    let arrangement: CanvasArrangement = 'wall';
+    let layout: LayoutResult = { items: [], islands: [], bounds: { x: 0, y: 0, w: 0, h: 0 } };
+    let nodes = new Map<string, ItemNode>();
+    let active = false;
+    let tx = 0;
+    let ty = 0;
+    let scale = 1;
+    let raf = 0;
+    let lastFrame = 0;
+    let vx = 0;
+    let vy = 0;
+    let dragging = false;
+    let moved = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let pinchDistance = 0;
+    let pinchMidX = 0;
+    let pinchMidY = 0;
+    const pointers = new Map<number, { x: number; y: number }>();
+    let lodFrame = 0;
+
+    const available = () => availableArrangements(photos.map((photo) => toCanvasPhoto(photo, options.albumTitles)));
+
+    const viewportBox = () => {
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        const rail = width > 900 ? 76 : 0;
+        const dockSpace = 148;
+        return {
+            x: rail + 24,
+            y: 64,
+            w: Math.max(200, width - rail - 48),
+            h: Math.max(200, height - 64 - dockSpace)
+        };
+    };
+
+    const fitCamera = (result: LayoutResult, animate: boolean) => {
+        const box = viewportBox();
+        const { w, h } = result.bounds;
+        const targetScale = clamp(
+            Math.min((box.w - 40) / Math.max(w, 1), (box.h - 40) / Math.max(h, 1)),
+            MIN_SCALE,
+            1.35
+        );
+        const targetX = box.x + box.w / 2;
+        const targetY = box.y + box.h / 2;
+        if (!animate) {
+            tx = targetX;
+            ty = targetY;
+            scale = targetScale;
+            applyCamera();
+            return;
+        }
+        animateCamera({ tx, ty, scale }, { tx: targetX, ty: targetY, scale: targetScale }, ANIM_MS);
+    };
+
+    const applyCamera = () => {
+        world.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        if (zoomLabel) zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+        canvas.style.setProperty('--canvas-inv', String(Math.min(2.4, Math.max(0.72, 1 / scale))));
+        drawMinimap();
+        scheduleLod();
+    };
+
+    const minimapProjection = () => {
+        if (!minimap || layout.items.length === 0) return null;
+        const { w, h } = layout.bounds;
+        const pad = 24;
+        const s = Math.min((minimap.width - 14) / Math.max(w + pad, 1), (minimap.height - 14) / Math.max(h + pad, 1));
+        return { s, ox: minimap.width / 2, oy: minimap.height / 2 };
+    };
+
+    const drawMinimap = () => {
+        if (!minimap) return;
+        const ctx = minimap.getContext('2d');
+        const projection = minimapProjection();
+        if (!ctx) return;
+        ctx.clearRect(0, 0, minimap.width, minimap.height);
+        if (!projection) return;
+        const styles = getComputedStyle(document.documentElement);
+        ctx.fillStyle = styles.getPropertyValue('--text-muted').trim() || '#7b8490';
+        ctx.globalAlpha = 0.28;
+        for (const item of layout.items) {
+            ctx.fillRect(
+                (item.rect.x - layout.bounds.w / 2) * projection.s + projection.ox,
+                (item.rect.y - layout.bounds.h / 2) * projection.s + projection.oy,
+                Math.max(1.5, item.rect.w * projection.s),
+                Math.max(1.5, item.rect.h * projection.s)
+            );
+        }
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = styles.getPropertyValue('--color-link').trim() || '#4a8cff';
+        ctx.lineWidth = 1.4;
+        const box = viewportBox();
+        const viewW = box.w / scale;
+        const viewH = box.h / scale;
+        const centerX = (box.x + box.w / 2 - tx) / scale;
+        const centerY = (box.y + box.h / 2 - ty) / scale;
+        ctx.strokeRect(
+            (centerX - viewW / 2) * projection.s + projection.ox,
+            (centerY - viewH / 2) * projection.s + projection.oy,
+            viewW * projection.s,
+            viewH * projection.s
+        );
+    };
+
+    // 布局坐标以 bounds 左上角为基准；世界坐标统一以中心为原点。
+    const w0 = () => layout.bounds.w / 2;
+    const h0 = () => layout.bounds.h / 2;
+
+    const isVisible = (rect: Rect, margin = 240) => {
+        const screenX = rect.x - w0();
+        const screenY = rect.y - h0();
+        const left = screenX * scale + tx;
+        const top = screenY * scale + ty;
+        const box = viewportBox();
+        return (
+            left + rect.w * scale > box.x - margin &&
+            left < box.x + box.w + margin &&
+            top + rect.h * scale > box.y - margin &&
+            top < box.y + box.h + margin
+        );
+    };
+
+    const scheduleLod = () => {
+        if (lodFrame) return;
+        lodFrame = requestAnimationFrame(() => {
+            lodFrame = 0;
+            updateLod();
+        });
+    };
+
+    const updateLod = () => {
+        for (const entry of nodes.values()) {
+            const visible = isVisible(entry.rect);
+            if (!visible) continue;
+            if (entry.src === 'none') {
+                entry.img.src = entry.img.dataset.src || '';
+                entry.src = 'thumb';
+            }
+            if (scale >= 1.45 && entry.src === 'thumb' && entry.img.dataset.original) {
+                if (!entry.hdTimer) {
+                    entry.hdTimer = window.setTimeout(() => {
+                        entry.hdTimer = 0;
+                        if (!active || entry.src !== 'thumb') return;
+                        entry.img.src = entry.img.dataset.original || entry.img.dataset.src || '';
+                        entry.src = 'original';
+                    }, 220);
+                }
+            }
+        }
+    };
+
+    const ensureNode = (photo: PhotoItem): ItemNode => {
+        const existing = nodes.get(photo.id);
+        if (existing) return existing;
+        const node = document.createElement('button');
+        node.type = 'button';
+        node.className = 'canvas-item';
+        node.dataset.photoId = photo.id;
+        const ph = document.createElement('span');
+        ph.className = 'canvas-ph';
+        const hash = decodeThumbHash(photo.thumbHash);
+        if (hash) ph.style.backgroundImage = `url("${hash}")`;
+        const img = document.createElement('img');
+        img.className = 'canvas-img';
+        img.alt = photo.title || '';
+        img.decoding = 'async';
+        img.loading = 'lazy';
+        img.draggable = false;
+        img.dataset.src = photo.thumbUrl;
+        img.dataset.original = photo.originalUrl;
+        const cap = document.createElement('span');
+        cap.className = 'canvas-cap';
+        cap.textContent = photo.title || '';
+        node.append(ph, img, cap);
+        node.addEventListener('click', (event) => {
+            event.stopPropagation();
+            if (moved < 6) options.onOpen(photo.id);
+        });
+        node.addEventListener('pointerenter', () => {
+            if (!caption) return;
+            caption.hidden = false;
+            caption.textContent = [dateLabel(photo), cameraOf(photo)].filter(Boolean).join(' · ');
+        });
+        node.addEventListener('pointerleave', () => {
+            if (caption) caption.hidden = true;
+        });
+        world.appendChild(node);
+        const entry: ItemNode = {
+            photo,
+            node,
+            img,
+            rect: { x: 0, y: 0, w: 0, h: 0 },
+            src: 'none',
+            hdTimer: 0
+        };
+        nodes.set(photo.id, entry);
+        return entry;
+    };
+
+    const setNodeRect = (entry: ItemNode, rect: Rect) => {
+        entry.rect = rect;
+        entry.node.style.left = `${(rect.x - w0()).toFixed(1)}px`;
+        entry.node.style.top = `${(rect.y - h0()).toFixed(1)}px`;
+        entry.node.style.width = `${rect.w.toFixed(1)}px`;
+        entry.node.style.height = `${rect.h.toFixed(1)}px`;
+    };
+
+    const renderLabels = (result: LayoutResult) => {
+        if (!islandLayer) return;
+        islandLayer.replaceChildren();
+        result.islands.map((island) => {
+            const label = document.createElement('div');
+            label.className = 'canvas-island-label';
+            label.style.left = `${(island.rect.x - w0()).toFixed(1)}px`;
+            label.style.top = `${(island.rect.y - h0() - 12).toFixed(1)}px`;
+            const name = document.createElement('span');
+            name.className = 'canvas-island-name';
+            name.textContent = island.label;
+            const count = document.createElement('span');
+            count.className = 'canvas-island-count';
+            count.textContent = String(island.count);
+            label.append(name, count);
+            islandLayer.appendChild(label);
+        });
+    };
+
+    const stopAnimation = () => {
+        cancelAnimationFrame(raf);
+        raf = 0;
+    };
+
+    const animateCamera = (from: { tx: number; ty: number; scale: number }, to: typeof from, duration: number) => {
+        stopAnimation();
+        const start = performance.now();
+        const step = (now: number) => {
+            const t = Math.min(1, (now - start) / duration);
+            const k = easeOutCubic(t);
+            tx = from.tx + (to.tx - from.tx) * k;
+            ty = from.ty + (to.ty - from.ty) * k;
+            scale = from.scale + (to.scale - from.scale) * k;
+            applyCamera();
+            if (t < 1) raf = requestAnimationFrame(step);
+            else raf = 0;
+        };
+        raf = requestAnimationFrame(step);
+    };
+
+    /** 排列切换：位置/尺寸与相机一起插值，避免「先跳后飞」。 */
+    const applyLayout = (result: LayoutResult, animate: boolean) => {
+        layout = result;
+        const fromRects = new Map<string, Rect>();
+        for (const entry of nodes.values()) fromRects.set(entry.photo.id, { ...entry.rect });
+
+        const entries: Array<{ entry: ItemNode; from: Rect; to: Rect }> = [];
+        for (const item of result.items) {
+            const photo = photos.find((candidate) => candidate.id === item.id);
+            if (!photo) continue;
+            const entry = ensureNode(photo);
+            const from = fromRects.get(item.id) || item.rect;
+            entries.push({ entry, from, to: { ...item.rect } });
+        }
+
+        renderLabels(result);
+
+        stopAnimation();
+        if (!animate) {
+            for (const { entry, to } of entries) setNodeRect(entry, to);
+            applyCamera();
+            return;
+        }
+
+        const box = viewportBox();
+        const targetScale = clamp(
+            Math.min((box.w - 40) / Math.max(result.bounds.w, 1), (box.h - 40) / Math.max(result.bounds.h, 1)),
+            MIN_SCALE,
+            1.35
+        );
+        const fromCamera = { tx, ty, scale };
+        const toCamera = { tx: box.x + box.w / 2, ty: box.y + box.h / 2, scale: targetScale };
+        const start = performance.now();
+        const step = (now: number) => {
+            const t = Math.min(1, (now - start) / ANIM_MS);
+            const k = easeOutCubic(t);
+            for (const { entry, from, to } of entries) {
+                setNodeRect(entry, {
+                    x: from.x + (to.x - from.x) * k,
+                    y: from.y + (to.y - from.y) * k,
+                    w: from.w + (to.w - from.w) * k,
+                    h: from.h + (to.h - from.h) * k
+                });
+            }
+            tx = fromCamera.tx + (toCamera.tx - fromCamera.tx) * k;
+            ty = fromCamera.ty + (toCamera.ty - fromCamera.ty) * k;
+            scale = fromCamera.scale + (toCamera.scale - fromCamera.scale) * k;
+            applyCamera();
+            if (t < 1) raf = requestAnimationFrame(step);
+            else raf = 0;
+        };
+        raf = requestAnimationFrame(step);
+    };
+
+    const rebuild = (animate: boolean) => {
+        const converted = photos.map((photo) => toCanvasPhoto(photo, options.albumTitles));
+        const opts = layoutOptions(canvas);
+        const result = buildLayout(converted, arrangement, opts);
+        applyLayout(result, animate);
+        syncDock();
+    };
+
+    const syncDock = () => {
+        if (!dock) return;
+        const tabs = Array.from(dock.querySelectorAll<HTMLButtonElement>('[data-arrange]'));
+        const visible = available();
+        tabs.forEach((tab, index) => {
+            const value = tab.dataset.arrange as CanvasArrangement;
+            const supported = visible.includes(value);
+            tab.hidden = !supported;
+            const selected = value === arrangement;
+            tab.classList.toggle('is-active', selected);
+            tab.setAttribute('aria-checked', selected ? 'true' : 'false');
+        });
+        const shown = tabs.filter((tab) => !tab.hidden);
+        if (dockIndicator) {
+            const index = Math.max(0, shown.findIndex((tab) => tab.classList.contains('is-active')));
+            dockIndicator.style.setProperty('--dock-index', String(index));
+            dockIndicator.style.setProperty('--dock-count', String(Math.max(1, shown.length)));
+        }
+        if (statusLabel) statusLabel.textContent = ARRANGEMENT_LABELS[arrangement];
+    };
+
+    const setArrangement = (next: CanvasArrangement) => {
+        if (next === arrangement) return;
+        if (!available().includes(next)) return;
+        arrangement = next;
+        rebuild(active);
+    };
+
+    const clampScale = (value: number) => clamp(value, MIN_SCALE, MAX_SCALE);
+
+    const zoomAt = (clientX: number, clientY: number, factor: number) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = clientX - rect.left;
+        const my = clientY - rect.top;
+        const worldX = (mx - tx) / scale;
+        const worldY = (my - ty) / scale;
+        scale = clampScale(scale * factor);
+        tx = mx - worldX * scale;
+        ty = my - worldY * scale;
+        applyCamera();
+    };
+
+    const stopInertia = () => {
+        cancelAnimationFrame(raf);
+        raf = 0;
+    };
+
+    const startInertia = () => {
+        stopInertia();
+        if (Math.abs(vx) < 0.02 && Math.abs(vy) < 0.02) return;
+        lastFrame = performance.now();
+        const step = (now: number) => {
+            const dt = Math.min(34, now - lastFrame) / 16.67;
+            lastFrame = now;
+            tx += vx * dt;
+            ty += vy * dt;
+            vx *= 0.92;
+            vy *= 0.92;
+            applyCamera();
+            if (Math.abs(vx) > 0.02 || Math.abs(vy) > 0.02) raf = requestAnimationFrame(step);
+            else raf = 0;
+        };
+        raf = requestAnimationFrame(step);
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+        if (event.button !== 0) return;
+        const target = event.target as Element | null;
+        if (target?.closest('[data-canvas-dock], .canvas-hud, .canvas-rail, .canvas-topbar, .canvas-minimap')) return;
+        pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (pointers.size === 2) {
+            const [a, b] = [...pointers.values()];
+            pinchDistance = Math.hypot(a.x - b.x, a.y - b.y);
+            pinchMidX = (a.x + b.x) / 2;
+            pinchMidY = (a.y + b.y) / 2;
+            dragging = false;
+            return;
+        }
+        dragging = true;
+        moved = 0;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        vx = 0;
+        vy = 0;
+        stopInertia();
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+        if (!pointers.has(event.pointerId)) return;
+        pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (pointers.size === 2) {
+            const [a, b] = [...pointers.values()];
+            const distance = Math.hypot(a.x - b.x, a.y - b.y);
+            const midX = (a.x + b.x) / 2;
+            const midY = (a.y + b.y) / 2;
+            if (pinchDistance > 0) zoomAt(midX, midY, distance / pinchDistance);
+            tx += midX - pinchMidX;
+            ty += midY - pinchMidY;
+            pinchDistance = distance;
+            pinchMidX = midX;
+            pinchMidY = midY;
+            applyCamera();
+            return;
+        }
+        if (!dragging) return;
+        const dx = event.clientX - lastX;
+        const dy = event.clientY - lastY;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        moved += Math.hypot(dx, dy);
+        tx += dx;
+        ty += dy;
+        vx = dx;
+        vy = dy;
+        applyCamera();
+    };
+
+    const onPointerUp = (event: PointerEvent) => {
+        pointers.delete(event.pointerId);
+        if (pointers.size < 2) pinchDistance = 0;
+        if (pointers.size === 0) {
+            dragging = false;
+            if (moved > 6) startInertia();
+        }
+    };
+
+    const onWheel = (event: WheelEvent) => {
+        event.preventDefault();
+        zoomAt(event.clientX, event.clientY, Math.exp(-event.deltaY * 0.0015));
+    };
+
+    const onKeydown = (event: KeyboardEvent) => {
+        if (!active) return;
+        const tag = (event.target as HTMLElement | null)?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (event.key === 'Escape') {
+            options.onExit();
+            return;
+        }
+        const step = 90;
+        if (event.key === 'ArrowLeft') tx += step;
+        else if (event.key === 'ArrowRight') tx -= step;
+        else if (event.key === 'ArrowUp') ty += step;
+        else if (event.key === 'ArrowDown') ty -= step;
+        else if (event.key === '+' || event.key === '=') {
+            const rect = canvas.getBoundingClientRect();
+            zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 1.2);
+            return;
+        } else if (event.key === '-') {
+            const rect = canvas.getBoundingClientRect();
+            zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 1 / 1.2);
+            return;
+        } else if (event.key === '0') {
+            fitCamera(layout, true);
+            return;
+        } else return;
+        event.preventDefault();
+        applyCamera();
+    };
+
+    const onResize = () => {
+        if (!active) return;
+        rebuild(false);
+        fitCamera(layout, false);
+    };
+
+    const navigateMinimap = (event: PointerEvent) => {
+        if (!minimap) return;
+        const projection = minimapProjection();
+        if (!projection) return;
+        const box = minimap.getBoundingClientRect();
+        const mx = (event.clientX - box.left) * (minimap.width / Math.max(1, box.width));
+        const my = (event.clientY - box.top) * (minimap.height / Math.max(1, box.height));
+        const worldX = (mx - projection.ox) / projection.s + w0();
+        const worldY = (my - projection.oy) / projection.s + h0();
+        const view = viewportBox();
+        tx = view.x + view.w / 2 - worldX * scale;
+        ty = view.y + view.h / 2 - worldY * scale;
+        applyCamera();
+    };
+
+    const onMinimapPointerDown = (event: PointerEvent) => {
+        event.stopPropagation();
+        minimap?.setPointerCapture?.(event.pointerId);
+        navigateMinimap(event);
+    };
+    const onMinimapPointerMove = (event: PointerEvent) => {
+        if (event.buttons > 0) navigateMinimap(event);
+    };
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerUp);
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('keydown', onKeydown);
+    window.addEventListener('resize', onResize, { passive: true });
+    if (minimap) {
+        minimap.addEventListener('pointerdown', onMinimapPointerDown);
+        minimap.addEventListener('pointermove', onMinimapPointerMove);
+    }
+
+    const dockTabs = Array.from(dock?.querySelectorAll<HTMLButtonElement>('[data-arrange]') || []);
+    for (const tab of dockTabs) {
+        tab.addEventListener('click', () => {
+            const value = tab.dataset.arrange as CanvasArrangement;
+            setArrangement(value);
+        });
+    }
+
+    canvas.querySelectorAll('[data-canvas-zoom-in]').forEach((node) => {
+        node.addEventListener('click', () => {
+            const rect = canvas.getBoundingClientRect();
+            zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 1.25);
+        });
+    });
+    canvas.querySelectorAll('[data-canvas-zoom-out]').forEach((node) => {
+        node.addEventListener('click', () => {
+            const rect = canvas.getBoundingClientRect();
+            zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 1 / 1.25);
+        });
+    });
+    canvas.querySelectorAll('[data-canvas-reset]').forEach((node) => {
+        node.addEventListener('click', () => fitCamera(layout, true));
+    });
+    canvas.querySelectorAll('[data-canvas-back]').forEach((node) => {
+        node.addEventListener('click', options.onExit);
+    });
+
+    return {
+        activate: () => {
+            active = true;
+            canvas.hidden = false;
+            if (!available().includes(arrangement)) arrangement = 'wall';
+            rebuild(false);
+            requestAnimationFrame(() => {
+                if (!active) return;
+                rebuild(false);
+                fitCamera(layout, false);
+            });
+        },
+        deactivate: () => {
+            active = false;
+            canvas.hidden = true;
+            stopInertia();
+            pointers.clear();
+            dragging = false;
+            pinchDistance = 0;
+        },
+        setPhotos: (next) => {
+            photos = next;
+            if (!active) return;
+            if (!available().includes(arrangement)) arrangement = 'wall';
+            rebuild(false);
+            fitCamera(layout, false);
+        },
+        setArrangement,
+        getArrangement: () => arrangement,
+        destroy: () => {
+            active = false;
+            stopInertia();
+            cancelAnimationFrame(lodFrame);
+            lodFrame = 0;
+            for (const entry of nodes.values()) window.clearTimeout(entry.hdTimer);
+            nodes.clear();
+            window.removeEventListener('keydown', onKeydown);
+            window.removeEventListener('resize', onResize);
+            canvas.removeEventListener('pointerdown', onPointerDown);
+            canvas.removeEventListener('pointermove', onPointerMove);
+            canvas.removeEventListener('pointerup', onPointerUp);
+            canvas.removeEventListener('pointercancel', onPointerUp);
+            canvas.removeEventListener('wheel', onWheel);
+            if (minimap) {
+                minimap.removeEventListener('pointerdown', onMinimapPointerDown);
+                minimap.removeEventListener('pointermove', onMinimapPointerMove);
+            }
+            world.replaceChildren();
+            canvas.remove();
+        }
+    };
+}

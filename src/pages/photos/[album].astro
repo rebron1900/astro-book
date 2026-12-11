@@ -4,7 +4,7 @@ import Head from '../../components/islands/Head.astro';
 import Menu from '../../components/layout/Menu.astro';
 import Comments from '../../components/islands/Comments.astro';
 import PhotoExplorer from '../../components/photos/PhotoExplorer.astro';
-import PhotoStats from '../../components/photos/PhotoStats.astro';
+import PhotoViews from '../../components/photos/PhotoViews.astro';
 import { photoYear, photosForAlbum, publicAlbums } from '../../api/stores/photos';
 import { settings } from '../../api/store';
 import '../../styles/pages/photos.scss';
@@ -47,7 +47,7 @@ const page = {
             heading={album.title}
             description={[album.description, yearNote].filter(Boolean).join(' · ')}
         />
-        <PhotoStats rid={`photos/${album.slug}`} />
+        <PhotoViews />
     </article>
 
     <Comments slot="comments" showFediverse={false} />

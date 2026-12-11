@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Head from '../../components/islands/Head.astro';
 import Menu from '../../components/layout/Menu.astro';
 import PhotoExplorer from '../../components/photos/PhotoExplorer.astro';
-import PhotoStats from '../../components/photos/PhotoStats.astro';
+import PhotoViews from '../../components/photos/PhotoViews.astro';
 import { photoFilters, publicAlbums, publicPhotos } from '../../api/stores/photos';
 import { settings } from '../../api/store';
 import '../../styles/pages/photos.scss';
@@ -35,7 +35,7 @@ const page = {
             heading="全部照片"
             description={yearNote ? `${yearNote} · ${publicPhotos.length} 张照片` : ''}
         />
-        <PhotoStats rid="photos" />
+        <PhotoViews />
     </article>
 </BaseLayout>
 

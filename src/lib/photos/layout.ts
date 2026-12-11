@@ -1,0 +1,320 @@
+/**
+ * 画布排列的纯几何计算（无 DOM，可在 Node 里单测）。
+ *
+ * 五种排列：
+ * - wall   照片墙：等宽图片按最短列装箱，列间带轻微错位，接近真实照片墙的呼吸感；
+ * - color  按颜色：按色相从暖到冷铺成色谱，低饱和照片单独成列并留出间隔；
+ * - date   按日期：按年月分群岛，群岛内再装箱；
+ * - camera 按相机：按机身分群岛；
+ * - album  按相册：按相册分群岛。
+ *
+ * 所有坐标以世界原点为中心，输出 bounds 供相机取景。
+ */
+
+export type CanvasArrangement = 'wall' | 'color' | 'date' | 'camera' | 'album';
+
+export interface CanvasPhoto {
+    id: string;
+    /** 宽高比 w / h，调用方保证 > 0 */
+    aspect: number;
+    /** 0–359；缺失按 0 处理 */
+    hue: number;
+    /** 0–1 */
+    sat: number;
+    /** 0–1 */
+    light: number;
+    dateTaken: string;
+    camera: string;
+    album: string;
+}
+
+export interface Rect {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+}
+
+export interface PlacedItem {
+    id: string;
+    rect: Rect;
+}
+
+export interface IslandLabel {
+    label: string;
+    /** 群岛外框；标签锚点在 left / top 之上 */
+    rect: Rect;
+    count: number;
+}
+
+export interface LayoutResult {
+    items: PlacedItem[];
+    islands: IslandLabel[];
+    bounds: Rect;
+}
+
+export interface LayoutOptions {
+    /** 照片墙单张目标宽度 */
+    tileWidth: number;
+    gap: number;
+    islandGap: number;
+    labelHeight: number;
+    /** 视口宽高比，用来决定群岛换行宽度 */
+    viewportAspect: number;
+}
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+const heightOf = (photo: CanvasPhoto, width: number) => width / Math.max(photo.aspect, 0.25);
+
+const isNeutral = (photo: CanvasPhoto) => photo.sat < 0.1 || photo.light < 0.08 || photo.light > 0.94;
+
+const monthOf = (photo: CanvasPhoto): string => {
+    const match = /^(\d{4})-(\d{2})/.exec(photo.dateTaken || '');
+    return match ? `${match[1]}-${match[2]}` : '';
+};
+
+const monthLabel = (key: string): string => {
+    if (!key) return '时间未记录';
+    const [year, month] = key.split('-');
+    return `${year} 年 ${Number(month)} 月`;
+};
+
+/** 把列上排好的照片转成绝对坐标，并记录整体边界。 */
+function finish(items: PlacedItem[], islands: IslandLabel[] = []): LayoutResult {
+    if (items.length === 0) {
+        return { items, islands, bounds: { x: 0, y: 0, w: 0, h: 0 } };
+    }
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const item of items) {
+        minX = Math.min(minX, item.rect.x);
+        minY = Math.min(minY, item.rect.y);
+        maxX = Math.max(maxX, item.rect.x + item.rect.w);
+        maxY = Math.max(maxY, item.rect.y + item.rect.h);
+    }
+    const dx = -minX;
+    const dy = -minY;
+    for (const item of items) {
+        item.rect.x += dx;
+        item.rect.y += dy;
+    }
+    for (const island of islands) {
+        island.rect.x += dx;
+        island.rect.y += dy;
+    }
+    return { items, islands, bounds: { x: 0, y: 0, w: maxX - minX, h: maxY - minY } };
+}
+
+/** 最短列装箱：返回每列的照片下标。 */
+function packColumns(heights: number[], columnCount: number, gap: number): number[][] {
+    const stacks: number[][] = Array.from({ length: columnCount }, () => []);
+    const filled = new Array(columnCount).fill(0);
+    heights.forEach((height, index) => {
+        let shortest = 0;
+        for (let column = 1; column < columnCount; column += 1) {
+            if (filled[column] < filled[shortest]) shortest = column;
+        }
+        stacks[shortest].push(index);
+        filled[shortest] += height + gap;
+    });
+    return stacks;
+}
+
+function wallLayout(photos: CanvasPhoto[], options: LayoutOptions): LayoutResult {
+    const { tileWidth, gap } = options;
+    const columnCount = clamp(Math.round(Math.sqrt(photos.length * Math.max(0.8, options.viewportAspect) * 1.35)), 2, 8);
+    const heights = photos.map((photo) => heightOf(photo, tileWidth));
+    const stacks = packColumns(heights, columnCount, gap);
+    const stride = tileWidth + gap;
+
+    const items: PlacedItem[] = [];
+    stacks.forEach((stack, column) => {
+        const columnHeight = stack.reduce((sum, index) => sum + heights[index] + gap, 0) - gap;
+        // 每列向下错开一点，避免整齐得像表格
+        const offset = column === 0 ? 0 : (column * 137) % Math.max(60, Math.round(columnHeight * 0.2));
+        let y = offset;
+        for (const index of stack) {
+            items.push({
+                id: photos[index].id,
+                rect: { x: column * stride, y, w: tileWidth, h: heights[index] }
+            });
+            y += heights[index] + gap;
+        }
+    });
+    return finish(items);
+}
+
+function colorLayout(photos: CanvasPhoto[], options: LayoutOptions): LayoutResult {
+    const { tileWidth, gap } = options;
+    const sorted = [...photos].sort((a, b) => {
+        const an = isNeutral(a) ? 1 : 0;
+        const bn = isNeutral(b) ? 1 : 0;
+        if (an !== bn) return an - bn;
+        return a.hue - b.hue || b.light - a.light || a.id.localeCompare(b.id);
+    });
+    const columnCount = clamp(Math.round(Math.sqrt(photos.length * Math.max(0.8, options.viewportAspect) * 1.2)), 2, 8);
+    const perColumn = Math.max(1, Math.ceil(sorted.length / columnCount));
+    const stride = tileWidth + gap;
+
+    // 先切成列，但绝不让「有色」和「灰阶」混在同一列，色谱与灰阶之间才能留白。
+    const columns: CanvasPhoto[][] = [];
+    for (const photo of sorted) {
+        const last = columns[columns.length - 1];
+        const neutral = isNeutral(photo);
+        if (!last || last.length >= perColumn || (last.length > 0 && isNeutral(last[0]) !== neutral)) {
+            columns.push([photo]);
+        } else {
+            last.push(photo);
+        }
+    }
+
+    const items: PlacedItem[] = [];
+    let x = 0;
+    let previousNeutral = false;
+    for (const column of columns) {
+        const neutral = isNeutral(column[0]);
+        if (x > 0 && neutral && !previousNeutral) x += stride * 0.45; // 色谱与灰阶之间留白
+        previousNeutral = neutral;
+        const total = column.reduce((sum, photo) => sum + heightOf(photo, tileWidth) + gap, 0) - gap;
+        let y = -total / 2;
+        for (const photo of column) {
+            const height = heightOf(photo, tileWidth);
+            items.push({ id: photo.id, rect: { x, y, w: tileWidth, h: height } });
+            y += height + gap;
+        }
+        x += stride;
+    }
+    return finish(items);
+}
+
+interface GroupDraft {
+    label: string;
+    photos: CanvasPhoto[];
+}
+
+function draftIsland(group: GroupDraft, options: LayoutOptions) {
+    const { gap, labelHeight } = options;
+    const tileWidth = Math.round(options.tileWidth * 0.84);
+    const columnCount = clamp(Math.ceil(Math.sqrt(Math.max(1, group.photos.length) * 1.4)), 1, 4);
+    const heights = group.photos.map((photo) => heightOf(photo, tileWidth));
+    const stacks = packColumns(heights, columnCount, gap);
+    const stride = tileWidth + gap;
+    const placed: Array<{ photo: CanvasPhoto; x: number; y: number; h: number }> = [];
+    let columnHeight = 0;
+    stacks.forEach((stack, column) => {
+        let y = labelHeight;
+        for (const index of stack) {
+            placed.push({ photo: group.photos[index], x: column * stride, y, h: heights[index] });
+            y += heights[index] + gap;
+        }
+        columnHeight = Math.max(columnHeight, y - labelHeight - gap);
+    });
+    return {
+        label: group.label,
+        placed,
+        width: columnCount * stride - gap,
+        height: labelHeight + Math.max(0, columnHeight)
+    };
+}
+
+function groupedLayout(groups: GroupDraft[], options: LayoutOptions): LayoutResult {
+    const drafts = groups
+        .filter((group) => group.photos.length > 0)
+        .map((group) => draftIsland(group, options));
+    if (drafts.length === 0) return { items: [], islands: [], bounds: { x: 0, y: 0, w: 0, h: 0 } };
+
+    const area = drafts.reduce(
+        (sum, draft) => sum + (draft.width + options.islandGap) * (draft.height + options.islandGap),
+        0
+    );
+    const widest = Math.max(...drafts.map((draft) => draft.width));
+    const rowWidth = Math.max(widest, Math.sqrt(area * Math.max(0.6, options.viewportAspect)));
+
+    const items: PlacedItem[] = [];
+    const islands: IslandLabel[] = [];
+    let x = 0;
+    let y = 0;
+    let rowHeight = 0;
+    for (const draft of drafts) {
+        if (x > 0 && x + draft.width > rowWidth) {
+            x = 0;
+            y += rowHeight + options.islandGap;
+            rowHeight = 0;
+        }
+        islands.push({
+            label: draft.label,
+            count: draft.placed.length,
+            rect: { x, y, w: draft.width, h: draft.height }
+        });
+        for (const placed of draft.placed) {
+            items.push({
+                id: placed.photo.id,
+                rect: { x: x + placed.x, y: y + placed.y, w: Math.round(options.tileWidth * 0.84), h: placed.h }
+            });
+        }
+        rowHeight = Math.max(rowHeight, draft.height);
+        x += draft.width + options.islandGap;
+    }
+    return finish(items, islands);
+}
+
+function groupBy(photos: CanvasPhoto[], dimension: Exclude<CanvasArrangement, 'wall' | 'color'>): GroupDraft[] {
+    const map = new Map<string, CanvasPhoto[]>();
+    for (const photo of photos) {
+        let key = '';
+        if (dimension === 'date') key = monthOf(photo);
+        else if (dimension === 'camera') key = photo.camera || '';
+        else key = photo.album || '';
+        const list = map.get(key) || [];
+        list.push(photo);
+        map.set(key, list);
+    }
+
+    let entries = [...map.entries()];
+    if (dimension === 'date') {
+        entries = entries.sort((a, b) => {
+            if (!a[0] && b[0]) return 1;
+            if (a[0] && !b[0]) return -1;
+            return b[0].localeCompare(a[0]);
+        });
+        return entries.map(([key, list]) => ({ label: monthLabel(key), photos: list }));
+    }
+
+    entries = entries.sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'zh-CN'));
+    return entries.map(([key, list]) => ({
+        label: key || (dimension === 'camera' ? '未知相机' : '未归类'),
+        photos: list
+    }));
+}
+
+export function buildLayout(
+    photos: CanvasPhoto[],
+    arrangement: CanvasArrangement,
+    options: LayoutOptions
+): LayoutResult {
+    if (photos.length === 0) return { items: [], islands: [], bounds: { x: 0, y: 0, w: 0, h: 0 } };
+    if (arrangement === 'color') return colorLayout(photos, options);
+    if (arrangement === 'wall') return wallLayout(photos, options);
+    return groupedLayout(groupBy(photos, arrangement), options);
+}
+
+/** 哪些排列在当前数据下真的有内容（没有相机/相册的清单不显示对应按钮）。 */
+export function availableArrangements(photos: CanvasPhoto[]): CanvasArrangement[] {
+    const list: CanvasArrangement[] = ['wall'];
+    if (photos.length > 0) list.push('color');
+    if (photos.some((photo) => photo.dateTaken)) list.push('date');
+    if (photos.some((photo) => photo.camera)) list.push('camera');
+    if (photos.some((photo) => photo.album)) list.push('album');
+    return list;
+}
+
+export const ARRANGEMENT_LABELS: Record<CanvasArrangement, string> = {
+    wall: '照片墙',
+    color: '按颜色',
+    date: '按日期',
+    camera: '按相机',
+    album: '按相册'
+};

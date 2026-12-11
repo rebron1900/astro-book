@@ -1,3 +1,5 @@
+import { colorFieldsFromThumbHash } from '../photos-color.mjs';
+
 /**
  * photo-api 公开清单 → src/data/photos.json（/photos/ 与 /photos/[album]/ 静态构建）。
  *
@@ -77,9 +79,26 @@ function sanitizeGps(gps) {
   return { lat, lng };
 }
 
+function sanitizeColor(photo) {
+  const hex = typeof photo?.dominantColor === 'string' ? photo.dominantColor.trim().toLowerCase() : '';
+  const hue = Number(photo?.hue);
+  const sat = Number(photo?.sat);
+  const light = Number(photo?.light);
+  if (/^#[0-9a-f]{6}$/.test(hex) && Number.isFinite(hue) && Number.isFinite(sat) && Number.isFinite(light)) {
+    return {
+      dominantColor: hex,
+      hue: Math.round((((hue % 360) + 360) % 360)),
+      sat: Math.min(1, Math.max(0, sat)),
+      light: Math.min(1, Math.max(0, light))
+    };
+  }
+  return colorFieldsFromThumbHash(typeof photo?.thumbHash === 'string' ? photo.thumbHash : '');
+}
+
 function sanitizePhoto(photo, publicAlbumIds, publicAlbumSlugs) {
   const albumIds = Array.isArray(photo?.albumIds) ? photo.albumIds.filter((id) => publicAlbumIds.has(id)) : [];
   if (albumIds.length === 0) return null;
+  const color = sanitizeColor(photo);
   return {
     id: asString(photo.id, 64),
     albumIds,
@@ -95,6 +114,7 @@ function sanitizePhoto(photo, publicAlbumIds, publicAlbumSlugs) {
     gps: sanitizeGps(photo.gps),
     originalUrl: asString(photo.originalUrl, 1000),
     thumbUrl: asString(photo.thumbUrl, 1000),
+    ...(color || {}),
     visibility: "public"
   };
 }

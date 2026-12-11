@@ -39,7 +39,18 @@ export interface PhotoAlbum {
     visibility?: string;
 }
 
-export interface PhotoItem {
+export interface PhotoColor {
+    /** 主色 #rrggbb，来自 ThumbHash 平均色或真实图片取色；旧清单可缺省 */
+    dominantColor?: string;
+    /** 色相 0–359 */
+    hue?: number;
+    /** 饱和度 0–1 */
+    sat?: number;
+    /** 亮度 0–1 */
+    light?: number;
+}
+
+export interface PhotoItem extends PhotoColor {
     id: string;
     albumIds: string[];
     albumSlugs: string[];
@@ -198,6 +209,21 @@ export function photoFocalBucket(photo: PhotoItem): string {
     if (mm < 70) return '35–70mm';
     if (mm < 135) return '70–135mm';
     return '≥135mm';
+}
+
+export function photoMonth(photo: PhotoItem): string {
+    const match = /^(\d{4})-(\d{2})/.exec(photo.dateTaken || '');
+    return match ? `${match[1]}-${match[2]}` : '';
+}
+
+/** 主色缺失时按中性灰处理，保证画布色谱与信息栏不会出现空值。 */
+export function photoColor(photo: PhotoItem): { hex: string; hue: number; sat: number; light: number } {
+    return {
+        hex: photo.dominantColor || '#8a8f98',
+        hue: Number.isFinite(photo.hue) ? Number(photo.hue) : 210,
+        sat: Number.isFinite(photo.sat) ? Number(photo.sat) : 0.04,
+        light: Number.isFinite(photo.light) ? Number(photo.light) : 0.55
+    };
 }
 
 export function photoDimensions(photo: PhotoItem): string {

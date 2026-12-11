@@ -1,13 +1,13 @@
 ---
 /**
- * 相册浏览器外壳：Afilmory 风格悬浮控制胶囊 + 三视图（masonry / list / canvas）。
+ * 相册浏览器外壳：博客原生风格的悬浮工具条 + 三视图（瀑布流 / 列表 / 漫游）。
  *
- * 服务端只负责输出首屏瀑布流和一串按钮；视图切换、筛选、漫游、灯箱都在
- * src/lib/client/photos-explorer.ts 与 photo-lightbox.ts 里完成。
+ * 服务端只负责输出首屏瀑布流和一串按钮；视图切换、筛选、画布排列、灯箱都在
+ * src/lib/client/photos-explorer.ts、photo-canvas.ts 与 photo-lightbox.ts 里完成。
  */
 import PhotoGrid from './PhotoGrid.astro';
+import CanvasRail from './CanvasRail.astro';
 import {
-    photoCamera,
     photoFilters,
     photoFocalBucket,
     photoLens,
@@ -36,8 +36,17 @@ const {
 const filters = photoFilters(photos);
 const lenses = [...new Set(photos.map((photo) => photoLens(photo)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
 const focals = [...new Set(photos.map((photo) => photoFocalBucket(photo)).filter(Boolean))];
-const albumOptions = albums.map((album) => ({ slug: album.slug, title: album.title }));
+const albumCounts = Object.fromEntries(albums.map((album) => [album.slug, album.photoCount ?? 0]));
+const albumTitles = Object.fromEntries(albums.map((album) => [album.slug, album.title]));
 const dataJson = JSON.stringify(photos).replace(/</g, '\\u003c');
+const albumJson = JSON.stringify(albumTitles).replace(/</g, '\\u003c');
+
+const groups: Array<{ key: string; label: string; values: string[] }> = [
+    { key: 'year', label: '年份', values: filters.years },
+    { key: 'camera', label: '相机', values: filters.cameras },
+    { key: 'lens', label: '镜头', values: lenses },
+    { key: 'focal', label: '焦段', values: focals }
+];
 ---
 
 <section
@@ -48,133 +57,118 @@ const dataJson = JSON.stringify(photos).replace(/</g, '\\u003c');
     data-active-album={activeAlbumSlug}
 >
     <script type="application/json" data-photo-data set:html={dataJson}></script>
+    <script type="application/json" data-album-data set:html={albumJson}></script>
 
-    <div class="pce-head">
-        <div class="pce-title">
-            <a class="pce-home" href="/" aria-label="返回博客">1900</a>
-            <a class="pce-brand" href="/photos/">相册</a>
-            <span class="pce-heading">{heading}</span>
-            <span class="pce-count" data-photo-count>{photos.length}</span>
+    <header class="pce-head">
+        <div class="pce-head-main">
+            <div class="pce-identity">
+                <a class="pce-brand" href="/photos/">相册</a>
+                <span class="pce-heading">{heading}</span>
+                <span class="pce-count" data-photo-count>{photos.length} 张</span>
+            </div>
+
+            <div class="pce-tools">
+                <div class="pce-seg" role="tablist" aria-label="视图">
+                    <span class="pce-seg-glide" aria-hidden="true"></span>
+                    <button type="button" class="pce-seg-btn is-active" data-view-btn="masonry" role="tab" aria-selected="true">瀑布流</button>
+                    <button type="button" class="pce-seg-btn" data-view-btn="list" role="tab" aria-selected="false">列表</button>
+                    <button type="button" class="pce-seg-btn" data-view-btn="canvas" role="tab" aria-selected="false">漫游</button>
+                </div>
+
+                <button
+                    type="button"
+                    class="pce-filter-btn"
+                    data-filter-toggle
+                    aria-expanded="false"
+                    aria-controls="photo-filter-panel"
+                >
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 7h16M7 12h10M10 17h4"></path>
+                    </svg>
+                    <span>筛选</span>
+                    <span class="pce-filter-count" data-filter-badge hidden>0</span>
+                </button>
+            </div>
         </div>
 
-        <div class="pce-bar" role="toolbar" aria-label="相册控制">
-            <div class="pce-albums" aria-label="相册切换">
+        <div class="pce-sub">
+            <div class="pce-albums filter-chips" aria-label="相册切换">
                 {
                     albumTabsMode === 'link' ? (
                         <>
-                            <a class="pce-chip" href="/photos/" aria-current={activeAlbumSlug ? undefined : 'page'}>
+                            <a class="filter-chip" href="/photos/" aria-current={activeAlbumSlug ? undefined : 'page'}>
                                 全部
+                                <span>{photos.length}</span>
                             </a>
-                            {albumOptions.map((album) => (
+                            {albums.map((album) => (
                                 <a
-                                    class="pce-chip"
+                                    class="filter-chip"
                                     href={`/photos/${album.slug}/`}
                                     aria-current={activeAlbumSlug === album.slug ? 'page' : undefined}
                                 >
                                     {album.title}
+                                    <span>{albumCounts[album.slug] || 0}</span>
                                 </a>
                             ))}
                         </>
                     ) : (
                         <>
-                            <button type="button" class="pce-chip is-active" data-album-tab data-album-value="">
+                            <button type="button" class="filter-chip is-active" data-album-tab data-album-value="">
                                 全部
+                                <span>{photos.length}</span>
                             </button>
-                            {albumOptions.map((album) => (
-                                <button type="button" class="pce-chip" data-album-tab data-album-value={album.slug}>
+                            {albums.map((album) => (
+                                <button type="button" class="filter-chip" data-album-tab data-album-value={album.slug}>
                                     {album.title}
+                                    <span>{albumCounts[album.slug] || 0}</span>
                                 </button>
                             ))}
                         </>
                     )
                 }
             </div>
-
-            <div class="pce-views" role="group" aria-label="视图">
-                <button type="button" class="pce-icon is-active" data-view-btn="masonry" aria-label="瀑布流" title="瀑布流">
-                    <span class="pce-view-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                </button>
-                <button type="button" class="pce-icon" data-view-btn="list" aria-label="列表" title="列表">
-                    <span class="pce-view-list" aria-hidden="true"><i></i><i></i><i></i></span>
-                </button>
-                <button type="button" class="pce-icon" data-view-btn="canvas" aria-label="漫游画布" title="漫游画布">
-                    <span class="pce-view-canvas" aria-hidden="true"><i></i><i></i><i></i></span>
-                </button>
-            </div>
-
-            <button type="button" class="pce-filter-btn" data-filter-toggle aria-expanded="false" aria-controls="photo-filter-panel">
-                <span>筛选</span>
-                <span class="pce-filter-badge" data-filter-badge hidden>0</span>
-            </button>
+            {description && <p class="pce-desc" data-photo-desc>{description}</p>}
         </div>
-    </div>
-
-    {
-        description && (
-            <p class="pce-desc" data-photo-desc>
-                {description}
-            </p>
-        )
-    }
+    </header>
 
     <div class="photo-filter-popover" id="photo-filter-panel" data-filter-panel hidden>
-        <label class="pce-field pce-field-wide">
-            <span>搜索</span>
-            <input type="search" data-filter-search placeholder="标题、城市、相机、镜头…" autocomplete="off" />
-        </label>
-        <label class="pce-field">
-            <span>相册</span>
-            <select data-filter-album>
-                <option value="">全部相册</option>
-                {albumOptions.map((album) => (
-                    <option value={album.slug}>{album.title}</option>
-                ))}
-            </select>
-        </label>
-        <label class="pce-field">
-            <span>年份</span>
-            <select data-filter-year>
-                <option value="">全部年份</option>
-                {filters.years.map((year) => (
-                    <option value={year}>{year}</option>
-                ))}
-            </select>
-        </label>
-        <label class="pce-field">
-            <span>相机</span>
-            <select data-filter-camera>
-                <option value="">全部相机</option>
-                {filters.cameras.map((camera) => (
-                    <option value={camera}>{camera}</option>
-                ))}
-            </select>
-        </label>
-        <label class="pce-field">
-            <span>镜头</span>
-            <select data-filter-lens>
-                <option value="">全部镜头</option>
-                {lenses.map((lens) => (
-                    <option value={lens}>{lens}</option>
-                ))}
-            </select>
-        </label>
-        <label class="pce-field">
-            <span>焦段</span>
-            <select data-filter-focal>
-                <option value="">全部焦段</option>
-                {focals.map((focal) => (
-                    <option value={focal}>{focal}</option>
-                ))}
-            </select>
-        </label>
-        <label class="pce-field">
-            <span>排序</span>
-            <select data-filter-sort>
-                <option value="newest">最新</option>
-                <option value="oldest">最早</option>
-            </select>
-        </label>
-        <button type="button" class="pce-reset" data-filter-reset>重置</button>
+        <div class="pce-filter-head">
+            <label class="pce-search">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6"></circle>
+                    <path d="M16 16l4 4"></path>
+                </svg>
+                <input type="search" data-filter-search placeholder="搜索标题、城市、相机、镜头…" autocomplete="off" />
+            </label>
+            <button type="button" class="pce-filter-close" data-filter-close aria-label="关闭筛选">×</button>
+        </div>
+
+        {
+            groups.map((group) => (
+                <div class="pce-filter-group" data-filter-group={group.key}>
+                    <span class="pce-filter-label">{group.label}</span>
+                    <div class="pce-filter-chips">
+                        <button type="button" class="pce-chip is-active" data-filter-value="">全部</button>
+                        {group.values.map((value) => (
+                            <button type="button" class="pce-chip" data-filter-value={value}>{value}</button>
+                        ))}
+                    </div>
+                </div>
+            ))
+        }
+
+        <div class="pce-filter-group" data-filter-group="sort">
+            <span class="pce-filter-label">排序</span>
+            <div class="pce-filter-chips">
+                <button type="button" class="pce-chip is-active" data-filter-value="newest">最新</button>
+                <button type="button" class="pce-chip" data-filter-value="oldest">最早</button>
+            </div>
+        </div>
+
+        <div class="pce-filter-foot">
+            <span class="pce-filter-hint">Esc 或点空白处关闭</span>
+            <button type="button" class="pce-filter-reset" data-filter-reset>重置全部</button>
+        </div>
     </div>
 
     <div class="photo-view photo-view-masonry" data-view-panel="masonry">
@@ -185,19 +179,44 @@ const dataJson = JSON.stringify(photos).replace(/</g, '\\u003c');
 
     <div class="photo-view photo-view-canvas" data-view-panel="canvas" hidden>
         <div class="photo-canvas" data-canvas>
-            <div class="canvas-world" data-canvas-world></div>
             <div class="canvas-topbar">
-                <button type="button" class="pce-icon is-text" data-canvas-back>← 瀑布流</button>
+                <button type="button" class="canvas-back-mobile" data-canvas-back aria-label="返回瀑布流">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 5l-7 7 7 7"></path>
+                    </svg>
+                </button>
+                <span class="canvas-title">{heading}</span>
+                <span class="canvas-status" data-canvas-status>照片墙</span>
+                <span class="canvas-total">{photos.length} 张</span>
             </div>
-            <div class="canvas-hint-bar">拖拽平移 · 滚轮/双指缩放 · 点击照片看大图</div>
+
+            <CanvasRail />
+
+            <div class="canvas-world" data-canvas-world>
+                <div class="canvas-islands" data-canvas-islands aria-hidden="true"></div>
+            </div>
+
+            <div class="canvas-hint-bar">拖拽平移 · 滚轮缩放 · 点击照片看大图</div>
+
+            <div class="canvas-dock" data-canvas-dock role="radiogroup" aria-label="画布排列方式">
+                <span class="canvas-dock-glide" data-dock-indicator aria-hidden="true"></span>
+                <button type="button" class="canvas-dock-btn is-active" role="radio" aria-checked="true" data-arrange="wall">照片墙</button>
+                <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="color">按颜色</button>
+                <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="date">按日期</button>
+                <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="camera">按相机</button>
+                <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="album">按相册</button>
+            </div>
+
             <div class="canvas-caption" data-canvas-caption hidden></div>
-            <canvas class="canvas-minimap" data-canvas-minimap width="192" height="112" aria-label="画布鸟瞰图"></canvas>
-            <div class="canvas-hud" aria-label="画布控制">
-                <button type="button" class="pce-icon" data-canvas-zoom-out aria-label="缩小">−</button>
+
+            <div class="canvas-hud" aria-label="画布缩放">
+                <button type="button" class="canvas-hud-btn" data-canvas-zoom-out aria-label="缩小">−</button>
                 <span class="canvas-zoom" data-canvas-zoom>100%</span>
-                <button type="button" class="pce-icon" data-canvas-zoom-in aria-label="放大">+</button>
-                <button type="button" class="pce-icon is-text" data-canvas-reset>回中心</button>
+                <button type="button" class="canvas-hud-btn" data-canvas-zoom-in aria-label="放大">+</button>
+                <button type="button" class="canvas-hud-btn is-text" data-canvas-reset>居中</button>
             </div>
+
+            <canvas class="canvas-minimap" data-canvas-minimap width="180" height="112" aria-label="画布鸟瞰图"></canvas>
         </div>
     </div>
 

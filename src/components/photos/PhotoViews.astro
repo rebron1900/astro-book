@@ -1,0 +1,50 @@
+---
+/**
+ * 相册页脚：只保留一次浏览计数。
+ *
+ * 老板明确要求 /photos/ 与 /photos/[album]/ 页尾不要 Reaction 表情按钮，
+ * 所以这里不再挂 ReactionDock，也不保留「留个表情」的提示文案。
+ * PV 仍走站内 site-stats，pageKey 由 normalizePageKey() 按当前路径自动补斜杠。
+ */
+---
+
+<div class="photo-views" data-photo-views>
+    <span class="photo-views-num" aria-live="polite">—</span>
+    <span class="photo-views-label">次浏览</span>
+</div>
+
+<script>
+    import { onPageLoad } from '../../lib/client/mount';
+    import { fetchPageStats, hasCountedPvLocally, markPvCountedLocally, normalizePageKey, recordPagePv, type PageStats } from '../../lib/site-stats';
+
+    onPageLoad(() => {
+        const node = document.querySelector<HTMLElement>('[data-photo-views]');
+        if (!node) return;
+        const viewText = node.querySelector<HTMLElement>('.photo-views-num');
+        const pageKey = normalizePageKey();
+        let disposed = false;
+
+        const apply = (stats: PageStats) => {
+            if (disposed || !node.isConnected || !viewText) return;
+            viewText.textContent = String(stats.pv);
+        };
+
+        void (async () => {
+            try {
+                if (hasCountedPvLocally(pageKey)) {
+                    apply(await fetchPageStats(pageKey));
+                    return;
+                }
+                const stats = await recordPagePv(pageKey);
+                markPvCountedLocally(pageKey);
+                apply(stats);
+            } catch {
+                // 统计服务不可用不阻断看图
+            }
+        })();
+
+        return () => {
+            disposed = true;
+        };
+    });
+</script>

@@ -1,37 +1,55 @@
 /**
- * Afilmory 级沉浸照片灯箱（与全站文章 lightbox.ts 完全独立）。
+ * 沉浸照片灯箱（Afilmory 源码级布局，实现为本仓库自研 DOM/CSS）。
  *
- * - 主舞台：滚轮/双指缩放 1x–5x、放大后拖拽、双击 1x/2.5x、键盘操作；
- * - 顶部工具栏：缩放比例、1:1 原尺寸、新标签打开原图、EXIF 侧栏、关闭；
- * - 右侧 EXIF 侧栏：标题/描述/日期/城市、相机镜头徽章、四宫格曝光参数、尺寸/比例/相册；
- * - 底部 Filmstrip：缩略图横滑，当前项高亮居中，点击瞬切。
+ * 结构对齐原版：
+ * - 双缓冲全屏模糊氛围背景（ThumbHash），切图交叉溶解，绝不是死黑；
+ * - 主图方向性位移 + 淡入，底部 64px（移动 48px）按真实宽高比的 Filmstrip，滚轮横滚、选中居中；
+ * - 顶栏右侧只留圆形毛玻璃图标按钮（复制链接 / 看原图 / 展开信息栏 / 关闭），舞台左右 hover 出现圆形切图箭头；
+ * - 右侧 320px 半透明毛玻璃信息栏：Segment「信息 / 评论」+ 折叠按钮；信息按原版分组；
+ * - 评论 Tab 懒加载 Artalk，每张照片独立 pageKey，切图/关闭 destroy。
  *
- * 页面切走时由 astro:before-swap 调 resetPhotoLightbox() 清理。
+ * 清理：resetPhotoLightbox() 由页面在 astro:before-swap 与 explorer 清理函数里调用。
  */
+import { thumbHashToDataURL } from 'thumbhash';
 import type { PhotoItem } from '../../api/stores/photos';
+
+type Layer = { el: HTMLDivElement; img: HTMLImageElement };
+
+type Controls = {
+    close: () => void;
+    setZoom: (value: number) => void;
+    resetTransform: (animate?: boolean) => void;
+};
 
 type Parts = {
     root: HTMLDivElement;
-    img: HTMLImageElement;
+    ambient: [HTMLDivElement, HTMLDivElement];
+    layers: [Layer, Layer];
     frame: HTMLDivElement;
     stage: HTMLDivElement;
-    side: HTMLElement;
-    sideTitle: HTMLElement;
-    sideDesc: HTMLElement;
-    sideDate: HTMLElement;
-    sideCamera: HTMLElement;
-    sideLens: HTMLElement;
-    sideGrid: HTMLElement;
-    sideMeta: HTMLElement;
     count: HTMLElement;
-    zoomLabel: HTMLElement;
-    film: HTMLElement;
+    toast: HTMLElement;
+    filmTrack: HTMLElement;
+    panes: Record<'info' | 'comments', HTMLElement>;
+    infoBody: HTMLElement;
+    commentsEl: HTMLElement;
+    copyBtn: HTMLButtonElement;
     openLink: HTMLAnchorElement;
+    infoBtn: HTMLButtonElement;
+    closeBtn: HTMLButtonElement;
+    zoomLabel: HTMLElement;
+    segButtons: [HTMLButtonElement, HTMLButtonElement];
+    segGlide: HTMLElement;
+    prevNav: HTMLButtonElement;
+    nextNav: HTMLButtonElement;
 };
 
 let parts: Parts | null = null;
+let controls: Controls | null = null;
+let activeKeydown: ((event: KeyboardEvent) => void) | null = null;
 let photos: PhotoItem[] = [];
-let index = 0;
+let index = -1;
+let layerIndex = 0;
 let isOpen = false;
 let scale = 1;
 let tx = 0;
@@ -39,10 +57,15 @@ let ty = 0;
 let naturalScale = 1;
 let lastFocus: HTMLElement | null = null;
 let loadToken = 0;
-let activeKeydown: ((event: KeyboardEvent) => void) | null = null;
-
+let activeTab: 'info' | 'comments' = 'info';
+let albumTitles: Record<string, string> = {};
 const MIN_SCALE = 1;
 const MAX_SCALE = 5;
+
+let artalkThread: { destroy: () => void } | null = null;
+let artalkKey = '';
+let artalkLoading = false;
+const thumbUrlCache = new Map<string, string>();
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = ''): HTMLElementTagNameMap[K] {
     const node = document.createElement(tag);
@@ -50,8 +73,54 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = ''): HTML
     return node;
 }
 
-function aspectLabel(photo: PhotoItem): string {
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const ICONS: Record<string, string[]> = {
+    link: ['M9.5 14.5 14.5 9.5', 'M7.8 12.2l-1.6 1.6a3.2 3.2 0 0 0 4.5 4.5l2.4-2.4', 'M16.2 11.8l1.6-1.6a3.2 3.2 0 0 0-4.5-4.5l-2.4 2.4'],
+    external: ['M13 5h6v6', 'M19 5l-8 8', 'M19 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4'],
+    info: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', 'M12 11v5', 'M12 7.6h.01'],
+    comment: ['M4 5h16v11H9l-5 4z', 'M8 9.5h8', 'M8 12.5h5'],
+    panel: ['M4 5h16v14H4z', 'M15 5v14'],
+    close: ['M6 6l12 12', 'M18 6L6 18'],
+    left: ['M15 5l-7 7 7 7'],
+    right: ['M9 5l7 7-7 7'],
+    plus: ['M12 5v14', 'M5 12h14'],
+    minus: ['M5 12h14'],
+    focal: ['M4 8h3l2-3h6l2 3h3v10H4z', 'M12 16a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4'],
+    aperture: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', 'M12 3l4.5 7.8M21 12h-9M16.5 19.8L12 12M7.5 19.8L12 12M3 12h4.5M7.5 4.2L12 12'],
+    shutter: ['M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16', 'M12 12l4-4.5', 'M12 4v2'],
+    iso: ['M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16', 'M9 9h6v6H9z'],
+    camera: ['M4 8h3l2-3h6l2 3h3v10H4z', 'M12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7'],
+    lens: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', 'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9'],
+    palette: ['M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 0-4H13a1.5 1.5 0 0 1 0-3h3a4 4 0 0 0 0-8h-1a9 9 0 0 0-3-3z', 'M7.5 9h.01M10 6.5h.01M14 6.5h.01'],
+    album: ['M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z']
+};
+
+function icon(name: string, size = 18): SVGSVGElement {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.7');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const d of ICONS[name] || []) {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', d);
+        svg.appendChild(path);
+    }
+    return svg;
+}
+
+function aspectOf(photo: PhotoItem): number {
     const ratio = (Number(photo.width) || 0) / (Number(photo.height) || 1);
+    return Number.isFinite(ratio) && ratio > 0 ? ratio : 1.5;
+}
+
+function aspectLabel(photo: PhotoItem): string {
+    const ratio = aspectOf(photo);
     if (ratio > 1.7) return '16:9';
     if (ratio > 1.45) return '3:2';
     if (ratio > 1.2) return '4:3';
@@ -62,28 +131,196 @@ function aspectLabel(photo: PhotoItem): string {
 }
 
 function dateLong(photo: PhotoItem): string {
-    const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(photo.dateTaken || '');
+    const match = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(photo.dateTaken || '');
     if (!match) return '拍摄时间未记录';
     const time = match[4] && match[5] ? ` · ${match[4]}:${match[5]}` : '';
     return `${match[1]}.${match[2]}.${match[3]}${time}`;
 }
 
 function cameraOf(photo: PhotoItem): string {
-    return [photo.exif?.make, photo.exif?.model].filter(Boolean).join(' ') || '未知相机';
+    const make = String(photo.exif?.make || '').trim();
+    const model = String(photo.exif?.model || '').trim();
+    if (make && model && !model.toLowerCase().startsWith(make.toLowerCase())) return `${make} ${model}`;
+    return model || make || '未记录';
 }
 
-function focalOf(photo: PhotoItem): string {
-    return String(photo.exif?.focalLength || '');
+function thumbDataUrl(photo: PhotoItem): string {
+    const hash = photo.thumbHash || '';
+    if (!hash) return '';
+    const cached = thumbUrlCache.get(hash);
+    if (cached !== undefined) return cached;
+    let url = '';
+    try {
+        const binary = atob(hash);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+        url = thumbHashToDataURL(bytes);
+    } catch {
+        url = '';
+    }
+    thumbUrlCache.set(hash, url);
+    return url;
 }
 
-function exposureRows(photo: PhotoItem): Array<[string, string]> {
+const albumSlugOf = (photo: PhotoItem): string => photo.albumSlugs?.[0] || '';
+const commentKey = (photo: PhotoItem): string => `/photos/${albumSlugOf(photo)}/?p=${photo.id}`;
+
+function sectionTitle(title: string, iconName: string): HTMLElement {
+    const wrap = el('section', 'plb-section');
+    const head = el('h3', 'plb-section-title');
+    head.append(icon(iconName, 14), document.createTextNode(title));
+    wrap.append(head);
+    return wrap;
+}
+
+function kv(label: string, value: string): HTMLElement {
+    const row = el('div', 'plb-kv');
+    const key = el('span', 'plb-kv-key');
+    key.textContent = label;
+    const val = el('span', 'plb-kv-value');
+    val.textContent = value;
+    row.append(key, val);
+    return row;
+}
+
+function renderInfo(photo: PhotoItem): void {
+    if (!parts) return;
+    const body = parts.infoBody;
+    body.replaceChildren();
+
+    const headline = el('div', 'plb-headline');
+    const title = el('h2', 'plb-title');
+    title.textContent = photo.title || '未命名';
+    headline.append(title);
+    if (photo.caption) {
+        const caption = el('p', 'plb-caption');
+        caption.textContent = photo.caption;
+        headline.append(caption);
+    }
+    body.append(headline);
+
+    const px = (Number(photo.width) || 0) * (Number(photo.height) || 0);
+    const basic = sectionTitle('基本信息', 'info');
+    basic.append(
+        kv('标题', photo.title || '未命名'),
+        kv('分辨率', `${photo.width || 0} × ${photo.height || 0}`),
+        kv('像素', px > 0 ? `${(px / 1_000_000).toFixed(1)} MP` : '—'),
+        kv('比例', aspectLabel(photo)),
+        kv('拍摄时间', dateLong(photo)),
+        kv('城市', photo.city || '未记录')
+    );
+    body.append(basic);
+
     const exif = photo.exif || {};
-    return [
-        ['焦距', exif.focalLength ? String(exif.focalLength) : '—'],
-        ['光圈', exif.fNumber ? `f/${exif.fNumber}` : '—'],
-        ['快门', exif.exposureTime ? String(exif.exposureTime) : '—'],
-        ['ISO', exif.iso ? String(exif.iso) : '—']
+    const cards = sectionTitle('拍摄参数', 'focal');
+    const grid = el('div', 'plb-exif-grid');
+    const entries: Array<[string, string, string]> = [
+        ['focal', '焦距', exif.focalLength ? String(exif.focalLength) : '—'],
+        ['aperture', '光圈', exif.fNumber ? `f/${exif.fNumber}` : '—'],
+        ['shutter', '快门', exif.exposureTime ? String(exif.exposureTime) : '—'],
+        ['iso', 'ISO', exif.iso ? String(exif.iso) : '—']
     ];
+    for (const [iconName, label, value] of entries) {
+        const card = el('div', 'plb-exif-card');
+        const iconWrap = el('span', 'plb-exif-icon');
+        iconWrap.append(icon(iconName, 16));
+        const text = el('span', 'plb-exif-text');
+        const name = el('span', 'plb-exif-label');
+        name.textContent = label;
+        const val = el('strong', 'plb-exif-value');
+        val.textContent = value;
+        text.append(name, val);
+        card.append(iconWrap, text);
+        grid.append(card);
+    }
+    cards.append(grid);
+    body.append(cards);
+
+    const device = sectionTitle('设备信息', 'camera');
+    device.append(kv('相机', cameraOf(photo)), kv('镜头', photo.exif?.lens || '未记录'));
+    body.append(device);
+
+    if (photo.dominantColor) {
+        const palette = sectionTitle('主色调', 'palette');
+        const swatch = el('div', 'plb-swatch');
+        const chip = el('span', 'plb-swatch-chip');
+        chip.style.backgroundColor = photo.dominantColor;
+        const swatchText = el('span', 'plb-swatch-text');
+        const hex = el('strong', 'plb-swatch-hex');
+        hex.textContent = photo.dominantColor.toUpperCase();
+        const hsl = el('span', 'plb-swatch-hsl');
+        const pieces = Number.isFinite(photo.hue)
+            ? [`H ${photo.hue}°`, `S ${Math.round((photo.sat || 0) * 100)}%`, `L ${Math.round((photo.light || 0) * 100)}%`]
+            : [];
+        hsl.textContent = pieces.join(' · ');
+        swatchText.append(hex, hsl);
+        swatch.append(chip, swatchText);
+        palette.append(swatch);
+        body.append(palette);
+    }
+
+    const slug = albumSlugOf(photo);
+    if (slug) {
+        const albums = sectionTitle('相册', 'album');
+        const chips = el('div', 'plb-album-chips');
+        const link = el('a', 'plb-album-chip');
+        link.href = `/photos/${slug}/`;
+        link.textContent = albumTitles[slug] || slug;
+        chips.append(link);
+        albums.append(chips);
+        body.append(albums);
+    }
+}
+
+function renderFilm(): void {
+    if (!parts) return;
+    parts.filmTrack.replaceChildren();
+    photos.forEach((photo, i) => {
+        const button = el('button', 'plb-thumb');
+        button.type = 'button';
+        button.dataset.filmIndex = String(i);
+        button.style.width = `${Math.round(64 * Math.min(Math.max(aspectOf(photo), 0.42), 2.4))}px`;
+        button.setAttribute('aria-label', photo.title || `第 ${i + 1} 张`);
+        if (photo.title) button.title = photo.title;
+        const hash = thumbDataUrl(photo);
+        if (hash) {
+            const ph = el('span', 'plb-thumb-ph');
+            ph.style.backgroundImage = `url("${hash}")`;
+            button.append(ph);
+        }
+        const img = el('img');
+        img.src = photo.thumbUrl || photo.originalUrl;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.draggable = false;
+        button.append(img);
+        button.addEventListener('click', () => {
+            if (i === index) return;
+            setPhoto(i, i > index ? 1 : -1, false);
+        });
+        parts?.filmTrack.append(button);
+    });
+}
+
+function centerFilm(): void {
+    if (!parts) return;
+    const track = parts.filmTrack;
+    const thumb = track.querySelector<HTMLElement>(`[data-film-index="${index}"]`);
+    if (!thumb) return;
+    const left = thumb.offsetLeft - (track.clientWidth - thumb.offsetWidth) / 2;
+    track.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+}
+
+function setAmbient(photo: PhotoItem): void {
+    if (!parts) return;
+    const url = thumbDataUrl(photo) || photo.thumbUrl;
+    const current = parts.ambient.findIndex((layer) => layer.classList.contains('is-current'));
+    const next = parts.ambient[current === 0 ? 1 : 0];
+    next.style.backgroundImage = url ? `url("${url}")` : '';
+    next.classList.add('is-current');
+    parts.ambient.forEach((layer) => {
+        if (layer !== next) layer.classList.remove('is-current');
+    });
 }
 
 function build(): Parts {
@@ -96,72 +333,148 @@ function build(): Parts {
     root.setAttribute('aria-modal', 'true');
     root.setAttribute('aria-label', '照片查看');
 
-    const backdrop = el('div', 'plb-backdrop');
-    const top = el('header', 'plb-top');
-    const count = el('span', 'plb-count');
-    const tools = el('div', 'plb-tools');
+    const ambientWrap = el('div', 'plb-ambient');
+    ambientWrap.setAttribute('aria-hidden', 'true');
+    const ambientA = el('div', 'plb-ambient-layer');
+    const ambientB = el('div', 'plb-ambient-layer');
+    ambientWrap.append(ambientA, ambientB);
 
-    const zoomOut = el('button', 'plb-btn');
-    zoomOut.type = 'button';
-    zoomOut.textContent = '−';
-    zoomOut.setAttribute('aria-label', '缩小');
-    const zoomLabel = el('span', 'plb-zoom');
-    zoomLabel.textContent = '100%';
-    const zoomIn = el('button', 'plb-btn');
-    zoomIn.type = 'button';
-    zoomIn.textContent = '+';
-    zoomIn.setAttribute('aria-label', '放大');
-    const one = el('button', 'plb-btn is-text');
-    one.type = 'button';
-    one.textContent = '1:1';
-    const openLink = el('a', 'plb-btn is-text');
+    const veil = el('div', 'plb-veil');
+
+    const top = el('header', 'plb-top');
+    const count = el('span', 'plb-counter');
+    const actions = el('div', 'plb-actions');
+
+    const copyBtn = el('button', 'plb-glass');
+    copyBtn.type = 'button';
+    copyBtn.title = '复制链接';
+    copyBtn.setAttribute('aria-label', '复制链接');
+    copyBtn.append(icon('link'));
+
+    const openLink = el('a', 'plb-glass');
     openLink.target = '_blank';
     openLink.rel = 'noopener noreferrer';
-    openLink.textContent = '原图';
-    const sideBtn = el('button', 'plb-btn is-text');
-    sideBtn.type = 'button';
-    sideBtn.textContent = 'EXIF';
-    const closeBtn = el('button', 'plb-btn is-close');
+    openLink.title = '新标签打开原图';
+    openLink.setAttribute('aria-label', '新标签打开原图');
+    openLink.append(icon('external'));
+
+    const infoBtn = el('button', 'plb-glass');
+    infoBtn.type = 'button';
+    infoBtn.title = '收起信息栏';
+    infoBtn.setAttribute('aria-label', '收起信息栏');
+    infoBtn.append(icon('panel'));
+
+    const closeBtn = el('button', 'plb-glass is-close');
     closeBtn.type = 'button';
+    closeBtn.title = '关闭';
     closeBtn.setAttribute('aria-label', '关闭');
-    closeBtn.textContent = '×';
-    tools.append(zoomOut, zoomLabel, zoomIn, one, openLink, sideBtn, closeBtn);
-    top.append(count, tools);
+    closeBtn.append(icon('close'));
+
+    actions.append(copyBtn, openLink, infoBtn, closeBtn);
+    top.append(count, actions);
 
     const body = el('div', 'plb-body');
     const stage = el('div', 'plb-stage');
     const frame = el('div', 'plb-frame');
-    const img = el('img', 'plb-img');
-    img.alt = '';
-    img.decoding = 'async';
-    img.draggable = false;
-    frame.append(img);
-    stage.append(frame);
+
+    const makeLayer = (): Layer => {
+        const layer = el('div', 'plb-slide');
+        const img = el('img', 'plb-img');
+        img.alt = '';
+        img.decoding = 'async';
+        img.draggable = false;
+        layer.append(img);
+        return { el: layer, img };
+    };
+    const layerA = makeLayer();
+    const layerB = makeLayer();
+    frame.append(layerA.el, layerB.el);
+
+    const prev = el('button', 'plb-nav is-prev');
+    prev.type = 'button';
+    prev.setAttribute('aria-label', '上一张');
+    prev.append(icon('left', 22));
+    const next = el('button', 'plb-nav is-next');
+    next.type = 'button';
+    next.setAttribute('aria-label', '下一张');
+    next.append(icon('right', 22));
+
+    const zoomPill = el('div', 'plb-zoom-pill');
+    const zoomOut = el('button', 'plb-zoom-btn');
+    zoomOut.type = 'button';
+    zoomOut.setAttribute('aria-label', '缩小');
+    zoomOut.append(icon('minus', 15));
+    const zoomLabel = el('span', 'plb-zoom-label');
+    zoomLabel.textContent = '100%';
+    const zoomIn = el('button', 'plb-zoom-btn');
+    zoomIn.type = 'button';
+    zoomIn.setAttribute('aria-label', '放大');
+    zoomIn.append(icon('plus', 15));
+    const oneBtn = el('button', 'plb-zoom-btn is-text');
+    oneBtn.type = 'button';
+    oneBtn.textContent = '1:1';
+    zoomPill.append(zoomOut, zoomLabel, zoomIn, oneBtn);
+
+    stage.append(frame, prev, next, zoomPill);
 
     const side = el('aside', 'plb-side');
-    const sideTitle = el('h2', 'plb-title');
-    const sideDesc = el('p', 'plb-desc');
-    const sideDate = el('p', 'plb-date');
-    const cameraWrap = el('div', 'plb-badges');
-    const sideCamera = el('span', 'plb-badge');
-    const sideLens = el('span', 'plb-badge is-muted');
-    cameraWrap.append(sideCamera, sideLens);
-    const sideGrid = el('div', 'plb-grid');
-    const sideMeta = el('div', 'plb-meta');
-    const sideFoot = el('div', 'plb-side-foot');
-    sideFoot.append(sideDate);
-    side.append(sideTitle, sideDesc, cameraWrap, sideGrid, sideMeta, sideFoot);
+    const sideHead = el('div', 'plb-side-head');
+    const seg = el('div', 'plb-seg');
+    seg.setAttribute('role', 'tablist');
+    seg.setAttribute('aria-label', '照片信息');
+    const segGlide = el('span', 'plb-seg-glide');
+    const infoTab = el('button', 'plb-seg-btn is-active');
+    infoTab.type = 'button';
+    infoTab.setAttribute('role', 'tab');
+    infoTab.setAttribute('aria-selected', 'true');
+    infoTab.append(icon('info', 14), document.createTextNode('信息'));
+    const commentTab = el('button', 'plb-seg-btn');
+    commentTab.type = 'button';
+    commentTab.setAttribute('role', 'tab');
+    commentTab.setAttribute('aria-selected', 'false');
+    commentTab.append(icon('comment', 14), document.createTextNode('评论'));
+    seg.append(segGlide, infoTab, commentTab);
+
+    const sideCollapse = el('button', 'plb-side-collapse');
+    sideCollapse.type = 'button';
+    sideCollapse.title = '收起信息栏';
+    sideCollapse.setAttribute('aria-label', '收起信息栏');
+    sideCollapse.append(icon('right', 16));
+    sideHead.append(seg, sideCollapse);
+
+    const paneInfo = el('div', 'plb-pane plb-pane-info');
+    paneInfo.setAttribute('role', 'tabpanel');
+    const infoBody = el('div', 'plb-scroll');
+    paneInfo.append(infoBody);
+    const paneComments = el('div', 'plb-pane plb-pane-comments');
+    paneComments.setAttribute('role', 'tabpanel');
+    paneComments.hidden = true;
+    const commentsEl = el('div', 'plb-comments');
+    const commentsHint = el('p', 'plb-comments-hint');
+    commentsHint.textContent = '评论由 Artalk 提供，切到本页时按需加载。';
+    paneComments.append(commentsEl, commentsHint);
+    side.append(sideHead, paneInfo, paneComments);
+
     body.append(stage, side);
 
     const film = el('footer', 'plb-film');
     const filmTrack = el('div', 'plb-film-track');
     film.append(filmTrack);
 
-    root.append(backdrop, top, body, film);
+    const toast = el('div', 'plb-toast');
+    toast.hidden = true;
+
+    root.append(ambientWrap, veil, top, body, film, toast);
     document.body.appendChild(root);
 
-    const setZoom = (next: number, anchorX?: number, anchorY?: number) => {
-        const clamped = Math.max(MIN_SCALE, Math.min(MAX_SCALE, next));
+    const applyTransform = () => {
+        frame.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
+        zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+        root.classList.toggle('is-zoomed', scale > 1.01);
+    };
+
+    const setZoom = (value: number, anchorX?: number, anchorY?: number) => {
+        const clamped = Math.max(MIN_SCALE, Math.min(MAX_SCALE, value));
         const rect = stage.getBoundingClientRect();
         const ax = anchorX ?? rect.left + rect.width / 2;
         const ay = anchorY ?? rect.top + rect.height / 2;
@@ -175,108 +488,67 @@ function build(): Parts {
         applyTransform();
     };
 
-    const applyTransform = () => {
-        frame.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
-        zoomLabel.textContent = `${Math.round(scale * 100)}%`;
-        root.classList.toggle('is-zoomed', scale > 1.01);
-    };
-
     const resetTransform = (animate = false) => {
-        if (!parts) return;
         scale = 1;
         tx = 0;
         ty = 0;
-        frame.style.transition = animate ? 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+        frame.style.transition = animate ? 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
         applyTransform();
         if (animate) {
             window.setTimeout(() => {
                 if (parts) parts.frame.style.transition = '';
-            }, 240);
+            }, 260);
         }
     };
 
+    let toastTimer = 0;
+    const showToast = (text: string) => {
+        toast.textContent = text;
+        toast.hidden = false;
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+            toast.hidden = true;
+        }, 1600);
+    };
+
     const close = () => {
-        if (!parts || !isOpen) return;
+        if (!isOpen) return;
         isOpen = false;
         loadToken += 1;
-        parts.root.classList.remove('is-open');
+        destroyComments();
+        root.classList.remove('is-open');
         document.documentElement.classList.remove('plb-open');
         window.setTimeout(() => {
             if (!parts) return;
             parts.root.hidden = true;
-            parts.img.removeAttribute('src');
+            for (const layer of parts.layers) layer.img.removeAttribute('src');
             resetTransform(false);
-        }, 180);
+        }, 200);
         lastFocus?.focus?.({ preventScroll: true });
         lastFocus = null;
     };
 
-    const setPhoto = (nextIndex: number) => {
-        if (!parts || photos.length === 0) return;
-        index = Math.max(0, Math.min(photos.length - 1, nextIndex));
+    copyBtn.addEventListener('click', () => {
         const photo = photos[index];
-        const token = ++loadToken;
-        resetTransform(false);
-        parts.count.textContent = `${index + 1} / ${photos.length}`;
-        parts.sideTitle.textContent = photo.title || '未命名';
-        parts.sideDesc.textContent = photo.caption || '';
-        parts.sideDate.textContent = [dateLong(photo), photo.city].filter(Boolean).join(' · ');
-        parts.sideCamera.textContent = cameraOf(photo);
-        parts.sideLens.textContent = photo.exif?.lens || '镜头未记录';
-        parts.sideGrid.replaceChildren();
-        for (const [label, value] of exposureRows(photo)) {
-            const cell = el('div', 'plb-cell');
-            const name = el('span', 'plb-cell-label');
-            name.textContent = label;
-            const val = el('strong', 'plb-cell-value');
-            val.textContent = value;
-            cell.append(name, val);
-            parts.sideGrid.append(cell);
+        if (!photo) return;
+        const url = new URL(`${window.location.origin}/photos/${albumSlugOf(photo)}/`);
+        url.searchParams.set('p', photo.id);
+        const text = url.toString();
+        const fallback = () => showToast('复制失败，可手动复制地址栏链接');
+        if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast('链接已复制'), fallback);
+        } else {
+            fallback();
         }
-        parts.sideMeta.replaceChildren();
-        const dims = el('span', 'plb-meta-item');
-        dims.textContent = `${photo.width || 0} × ${photo.height || 0} · ${aspectLabel(photo)}`;
-        const album = el('a', 'plb-meta-item');
-        album.textContent = photo.albumSlugs[0] ? `相册 · ${photo.albumSlugs[0]}` : '未归类';
-        if (photo.albumSlugs[0]) album.href = `/photos/${photo.albumSlugs[0]}/`;
-        parts.sideMeta.append(dims, album);
-        parts.openLink.href = photo.originalUrl;
-        parts.img.alt = photo.title || '相册照片';
-        parts.img.classList.remove('is-loaded');
-        parts.img.src = photo.thumbUrl || photo.originalUrl;
-
-        for (const thumb of parts.film.querySelectorAll<HTMLElement>('[data-film-index]')) {
-            const active = Number(thumb.dataset.filmIndex) === index;
-            thumb.classList.toggle('is-active', active);
-            if (active) thumb.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-        }
-
-        const pre = new Image();
-        pre.decoding = 'async';
-        pre.onload = () => {
-            if (!parts || token !== loadToken || !isOpen) return;
-            parts.img.src = photo.originalUrl;
-            parts.img.classList.add('is-loaded');
-            naturalScale = Math.max(1, (pre.naturalWidth || 1) / Math.max(parts.frame.clientWidth, 1));
-        };
-        pre.onerror = () => {
-            if (!parts || token !== loadToken) return;
-            parts.img.classList.add('is-loaded');
-        };
-        pre.src = photo.originalUrl;
-    };
-
-    zoomOut.addEventListener('click', () => setZoom(scale - 0.5));
-    zoomIn.addEventListener('click', () => setZoom(scale + 0.5));
-    one.addEventListener('click', () => setZoom(naturalScale));
-    sideBtn.addEventListener('click', () => {
-        parts?.root.classList.toggle('is-side-hidden');
-        sideBtn.classList.toggle('is-on');
     });
     closeBtn.addEventListener('click', close);
-    backdrop.addEventListener('click', close);
+    veil.addEventListener('click', close);
+    prev.addEventListener('click', () => setPhoto(index - 1, -1, true));
+    next.addEventListener('click', () => setPhoto(index + 1, 1, true));
+    zoomOut.addEventListener('click', () => setZoom(scale - 0.5));
+    zoomIn.addEventListener('click', () => setZoom(scale + 0.5));
+    oneBtn.addEventListener('click', () => setZoom(naturalScale));
 
-    // 滚轮缩放：以光标为锚点
     stage.addEventListener(
         'wheel',
         (event) => {
@@ -286,17 +558,13 @@ function build(): Parts {
         { passive: false }
     );
 
-    // 双击 1x <-> 2.5x
     stage.addEventListener('dblclick', (event) => {
         event.preventDefault();
         if (scale > 1.01) resetTransform(true);
         else setZoom(2.5, event.clientX, event.clientY);
     });
 
-    // 拖拽平移（放大后）；单指/鼠标共用 Pointer Events
     let dragging = false;
-    let startX = 0;
-    let startY = 0;
     let lastX = 0;
     let lastY = 0;
     let moved = 0;
@@ -317,8 +585,6 @@ function build(): Parts {
             return;
         }
         dragging = true;
-        startX = event.clientX;
-        startY = event.clientY;
         lastX = event.clientX;
         lastY = event.clientY;
         moved = 0;
@@ -357,33 +623,28 @@ function build(): Parts {
         }
     });
 
-    stage.addEventListener('pointerup', (event) => {
+    const endDrag = (event: PointerEvent) => {
         pointers.delete(event.pointerId);
         if (pointers.size < 2) pinchDistance = 0;
         dragging = false;
         stage.classList.remove('is-dragging');
-        if (pointers.size === 0 && moved < 6 && scale <= 1.01) {
-            // 点图片本身不关闭；点遮罩关闭。这里留空，避免误触。
-        }
-    });
-    stage.addEventListener('pointercancel', () => {
-        pointers.clear();
-        dragging = false;
-        pinchDistance = 0;
-        stage.classList.remove('is-dragging');
-    });
+    };
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
 
     const onKeydown = (event: KeyboardEvent) => {
         if (!isOpen) return;
+        const target = event.target as HTMLElement | null;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
         if (event.key === 'Escape') {
             event.preventDefault();
             close();
         } else if (event.key === 'ArrowLeft') {
             event.preventDefault();
-            setPhoto(index - 1);
+            setPhoto(index - 1, -1, true);
         } else if (event.key === 'ArrowRight') {
             event.preventDefault();
-            setPhoto(index + 1);
+            setPhoto(index + 1, 1, true);
         } else if (event.key === '+' || event.key === '=') {
             event.preventDefault();
             setZoom(scale + 0.5);
@@ -398,94 +659,237 @@ function build(): Parts {
     window.addEventListener('keydown', onKeydown);
     activeKeydown = onKeydown;
 
-    const result: Parts = {
+    infoBtn.addEventListener('click', () => {
+        const hidden = root.classList.toggle('is-side-hidden');
+        infoBtn.title = hidden ? '展开信息栏' : '收起信息栏';
+        infoBtn.setAttribute('aria-label', infoBtn.title);
+        infoBtn.classList.toggle('is-on', !hidden);
+    });
+    sideCollapse.addEventListener('click', () => {
+        root.classList.add('is-side-hidden');
+        infoBtn.classList.remove('is-on');
+        infoBtn.title = '展开信息栏';
+        infoBtn.setAttribute('aria-label', '展开信息栏');
+    });
+
+    const setTab = (tab: 'info' | 'comments') => {
+        activeTab = tab;
+        paneInfo.hidden = tab !== 'info';
+        paneComments.hidden = tab !== 'comments';
+        for (const [button, name] of [
+            [infoTab, 'info'],
+            [commentTab, 'comments']
+        ] as const) {
+            const isActive = name === tab;
+            button.classList.toggle('is-active', isActive);
+            button.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        }
+        segGlide.style.setProperty('--seg-index', tab === 'info' ? '0' : '1');
+        if (tab === 'comments') void ensureComments();
+    };
+    infoTab.addEventListener('click', () => setTab('info'));
+    commentTab.addEventListener('click', () => setTab('comments'));
+    (root as HTMLDivElement & { _setTab?: (tab: 'info' | 'comments') => void })._setTab = setTab;
+
+    controls = { close, setZoom, resetTransform };
+
+    return {
         root,
-        img,
+        ambient: [ambientA, ambientB],
+        layers: [layerA, layerB],
         frame,
         stage,
-        side,
-        sideTitle,
-        sideDesc,
-        sideDate,
-        sideCamera,
-        sideLens,
-        sideGrid,
-        sideMeta,
         count,
+        toast,
+        filmTrack,
+        panes: { info: paneInfo, comments: paneComments },
+        infoBody,
+        commentsEl,
+        copyBtn,
+        openLink,
+        infoBtn,
+        closeBtn,
         zoomLabel,
-        film,
-        openLink
+        segButtons: [infoTab, commentTab],
+        segGlide,
+        prevNav: prev,
+        nextNav: next
     };
-    // 暴露内部方法给模块函数使用
-    (result as Parts & { _setPhoto?: (i: number) => void; _setZoom?: (s: number) => void; _close?: () => void })._setPhoto = setPhoto;
-    (result as Parts & { _setPhoto?: (i: number) => void; _setZoom?: (s: number) => void; _close?: () => void })._setZoom = (s: number) => setZoom(s);
-    (result as Parts & { _setPhoto?: (i: number) => void; _setZoom?: (s: number) => void; _close?: () => void })._close = close;
-    return result;
 }
 
-function renderFilm(): void {
-    if (!parts) return;
-    const track = parts.film.querySelector<HTMLElement>('.plb-film-track');
-    if (!track) return;
-    track.replaceChildren();
-    photos.forEach((photo, i) => {
-        const thumb = el('button', 'plb-thumb');
-        thumb.type = 'button';
-        thumb.dataset.filmIndex = String(i);
-        const tiny = el('img');
-        tiny.src = photo.thumbUrl;
-        tiny.alt = photo.title || '';
-        tiny.loading = 'lazy';
-        thumb.append(tiny);
-        thumb.addEventListener('click', () => {
-            const internal = parts as (Parts & { _setPhoto?: (i: number) => void }) | null;
-            internal?._setPhoto?.(i);
+// ---------------- 切图 ----------------
+
+function setPhoto(nextIndex: number, direction: number, animate = true): void {
+    if (!parts || photos.length === 0) return;
+    const clamped = Math.max(0, Math.min(photos.length - 1, nextIndex));
+    const changed = clamped !== index;
+    index = clamped;
+    const photo = photos[index];
+    const token = ++loadToken;
+
+    const currentLayer = parts.layers[layerIndex];
+    if (!changed) {
+        currentLayer.img.src = photo.thumbUrl || photo.originalUrl;
+        currentLayer.el.classList.add('is-current');
+    } else {
+        const nextLayer = parts.layers[layerIndex === 0 ? 1 : 0];
+        controls?.resetTransform(false);
+        if (animate) {
+            currentLayer.el.style.setProperty('--out-x', direction > 0 ? '-24px' : '24px');
+            currentLayer.el.classList.remove('is-current');
+            currentLayer.el.classList.add('is-leaving');
+            nextLayer.el.style.setProperty('--in-x', direction > 0 ? '24px' : '-24px');
+            nextLayer.el.classList.remove('is-current');
+            void nextLayer.el.offsetWidth;
+        } else {
+            currentLayer.el.classList.remove('is-current', 'is-leaving');
+            nextLayer.el.classList.remove('is-leaving');
+        }
+        nextLayer.img.src = photo.thumbUrl || photo.originalUrl;
+        nextLayer.el.classList.add('is-current');
+        layerIndex = layerIndex === 0 ? 1 : 0;
+        if (animate) {
+            const prevLayer = currentLayer;
+            window.setTimeout(() => {
+                if (!parts) return;
+                prevLayer.el.classList.remove('is-leaving');
+                prevLayer.img.removeAttribute('src');
+            }, 300);
+        } else {
+            currentLayer.img.removeAttribute('src');
+            currentLayer.el.classList.remove('is-leaving');
+        }
+    }
+
+    const activeImg = parts.layers[layerIndex].img;
+    parts.count.textContent = `${index + 1} / ${photos.length}`;
+    parts.prevNav.hidden = index <= 0;
+    parts.nextNav.hidden = index >= photos.length - 1;
+    parts.openLink.href = photo.originalUrl;
+    activeImg.alt = photo.title || '相册照片';
+    naturalScale = Math.max(1, (Number(photo.width) || 1) / Math.max(parts.frame.clientWidth, 1));
+    setAmbient(photo);
+    renderInfo(photo);
+    renderFilm();
+    centerFilm();
+    if (activeTab === 'comments') void ensureComments();
+
+    const pre = new Image();
+    pre.decoding = 'async';
+    pre.onload = () => {
+        if (!parts || token !== loadToken || !isOpen) return;
+        const target = parts.layers[layerIndex].img;
+        target.src = photo.originalUrl;
+        naturalScale = Math.max(1, (pre.naturalWidth || 1) / Math.max(parts.frame.clientWidth, 1));
+    };
+    pre.src = photo.originalUrl;
+}
+
+// ---------------- 评论 ----------------
+
+function destroyComments(): void {
+    try {
+        artalkThread?.destroy?.();
+    } catch {
+        // ignore
+    }
+    artalkThread = null;
+    artalkKey = '';
+    artalkLoading = false;
+    if (parts) {
+        parts.commentsEl.replaceChildren();
+        const hint = parts.panes.comments.querySelector<HTMLElement>('.plb-comments-hint');
+        if (hint) hint.hidden = false;
+    }
+}
+
+async function ensureComments(): Promise<void> {
+    if (!parts || !isOpen) return;
+    const photo = photos[index];
+    if (!photo) return;
+    const key = commentKey(photo);
+    if (artalkKey === key && artalkThread) return;
+    if (artalkLoading) return;
+    artalkLoading = true;
+    destroyComments();
+    artalkLoading = true;
+    const target = parts.commentsEl;
+    const hint = parts.panes.comments.querySelector<HTMLElement>('.plb-comments-hint');
+    if (hint) {
+        hint.hidden = false;
+        hint.textContent = '评论加载中…';
+    }
+    try {
+        const { mountArtalkThread } = await import('./artalk-thread');
+        if (!parts || !isOpen || commentKey(photos[index]) !== key) {
+            artalkLoading = false;
+            return;
+        }
+        artalkThread = mountArtalkThread(target, key, (message) => {
+            if (!parts || commentKey(photos[index]) !== key) return;
+            const node = parts.panes.comments.querySelector<HTMLElement>('.plb-comments-hint');
+            if (!node) return;
+            node.hidden = false;
+            node.textContent = `评论服务暂时不可用：${message}`;
         });
-        track.append(thumb);
-    });
+        artalkKey = key;
+        if (hint) hint.hidden = true;
+    } catch {
+        if (hint) hint.textContent = '评论加载失败，稍后再试。';
+    } finally {
+        artalkLoading = false;
+    }
 }
 
-export function openPhotoLightbox(list: PhotoItem[], startIndex = 0): void {
+// ---------------- 对外接口 ----------------
+
+export function openPhotoLightbox(list: PhotoItem[], startIndex = 0, titles: Record<string, string> = {}): void {
     if (parts && !parts.root.isConnected) resetPhotoLightbox();
+    if (list.length === 0) return;
     photos = list;
+    albumTitles = titles;
     if (!parts) parts = build();
-    const internal = parts as Parts & {
-        _setPhoto?: (i: number) => void;
-        _setZoom?: (s: number) => void;
-    };
     lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     isOpen = true;
+    index = -1;
+    layerIndex = 0;
     parts.root.hidden = false;
+    parts.root.classList.add('is-open');
     parts.root.classList.toggle('is-side-hidden', window.innerWidth < 960);
+    parts.infoBtn.classList.toggle('is-on', window.innerWidth >= 960);
+    parts.infoBtn.title = window.innerWidth < 960 ? '展开信息栏' : '收起信息栏';
     document.documentElement.classList.add('plb-open');
-    renderFilm();
-    requestAnimationFrame(() => parts?.root.classList.add('is-open'));
+    controls?.resetTransform(false);
+    controls?.setZoom(1);
+    setPhoto(Math.max(0, Math.min(list.length - 1, startIndex)), 1, false);
+    const root = parts.root as HTMLDivElement & { _setTab?: (tab: 'info' | 'comments') => void };
+    root._setTab?.('info');
     parts.root.focus({ preventScroll: true });
-    internal._setPhoto?.(startIndex);
-    internal._setZoom?.(1);
     document.addEventListener('astro:before-swap', resetPhotoLightbox, { once: true });
+}
+
+export function closePhotoLightbox(): void {
+    controls?.close();
 }
 
 export function resetPhotoLightbox(): void {
     loadToken += 1;
+    isOpen = false;
+    destroyComments();
     if (activeKeydown) {
         window.removeEventListener('keydown', activeKeydown);
         activeKeydown = null;
     }
-    isOpen = false;
     photos = [];
-    index = 0;
+    index = -1;
+    layerIndex = 0;
     scale = 1;
     tx = 0;
     ty = 0;
+    activeTab = 'info';
     document.documentElement.classList.remove('plb-open');
     document.querySelectorAll('.plb').forEach((node) => node.remove());
     parts = null;
+    controls = null;
     lastFocus = null;
-}
-
-export function closePhotoLightbox(): void {
-    if (!parts) return;
-    const internal = parts as Parts & { _close?: () => void };
-    internal._close?.();
 }

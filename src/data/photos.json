@@ -67,7 +67,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/11/2wx_camera_1791069056390_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/11/2wx_camera_1791069056390_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#784d45",
+      "hue": 9,
+      "sat": 0.27,
+      "light": 0.37
     },
     {
       "id": "ph_2026_daily_02",
@@ -96,7 +100,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/11/2IMG_20261004_083930_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/11/2IMG_20261004_083930_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#285488",
+      "hue": 213,
+      "sat": 0.54,
+      "light": 0.35
     },
     {
       "id": "ph_2026_daily_03",
@@ -125,7 +133,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/10/23mmexport1791035156466_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/10/23mmexport1791035156466_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#7c6d56",
+      "hue": 36,
+      "sat": 0.18,
+      "light": 0.41
     },
     {
       "id": "ph_2026_daily_04",
@@ -154,7 +166,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_091805_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_091805_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#698dc8",
+      "hue": 217,
+      "sat": 0.46,
+      "light": 0.6
     },
     {
       "id": "ph_2026_daily_05",
@@ -183,7 +199,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/10/23MVIMG_20261003_151148_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/10/23MVIMG_20261003_151148_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#77a0d9",
+      "hue": 215,
+      "sat": 0.57,
+      "light": 0.66
     },
     {
       "id": "ph_2026_daily_06",
@@ -212,7 +232,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/10/22MVIMG_20260504_082558.jpg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/10/22MVIMG_20260504_082558.jpg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#7289b1",
+      "hue": 218,
+      "sat": 0.29,
+      "light": 0.57
     },
     {
       "id": "ph_2026_outdoors_01",
@@ -241,7 +265,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/10/22MVIMG_20260504_063027_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/10/22MVIMG_20260504_063027_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#b56e47",
+      "hue": 21,
+      "sat": 0.44,
+      "light": 0.49
     },
     {
       "id": "ph_2026_outdoors_02",
@@ -270,7 +298,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/10/23MVIMG_20261003_184329_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/10/23MVIMG_20261003_184329_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#6882b0",
+      "hue": 218,
+      "sat": 0.32,
+      "light": 0.55
     },
     {
       "id": "ph_2026_outdoors_03",
@@ -299,7 +331,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_105713_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_105713_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#5893e1",
+      "hue": 214,
+      "sat": 0.69,
+      "light": 0.61
     },
     {
       "id": "ph_2026_outdoors_04",
@@ -328,7 +364,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_114353_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_114353_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#8eb4e5",
+      "hue": 214,
+      "sat": 0.62,
+      "light": 0.73
     },
     {
       "id": "ph_2026_outdoors_05",
@@ -357,7 +397,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/10/22mmexport1778031434120_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/10/22mmexport1778031434120_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#95add3",
+      "hue": 217,
+      "sat": 0.42,
+      "light": 0.71
     },
     {
       "id": "ph_2026_outdoors_06",
@@ -386,7 +430,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_091435_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_091435_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#79a3dc",
+      "hue": 214,
+      "sat": 0.59,
+      "light": 0.67
     },
     {
       "id": "ph_2026_city_01",
@@ -415,7 +463,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/11/2wx_camera_1791090061660_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/11/2wx_camera_1791090061660_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#4b93ef",
+      "hue": 214,
+      "sat": 0.84,
+      "light": 0.62
     },
     {
       "id": "ph_2026_city_02",
@@ -444,7 +496,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/11/2IMG_20261004_100637_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/11/2IMG_20261004_100637_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#3a97d2",
+      "hue": 203,
+      "sat": 0.63,
+      "light": 0.53
     },
     {
       "id": "ph_2026_city_03",
@@ -473,7 +529,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/10/23IMG_20261003_192844_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/10/23IMG_20261003_192844_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#2d75aa",
+      "hue": 205,
+      "sat": 0.59,
+      "light": 0.42
     },
     {
       "id": "ph_2026_city_04",
@@ -502,7 +562,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_122804_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_122804_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#8eb7ec",
+      "hue": 214,
+      "sat": 0.72,
+      "light": 0.74
     },
     {
       "id": "ph_2026_city_05",
@@ -531,7 +595,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_091049_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_091049_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#5eb2fa",
+      "hue": 208,
+      "sat": 0.94,
+      "light": 0.67
     },
     {
       "id": "ph_2026_city_06",
@@ -560,7 +628,11 @@
       "gps": null,
       "originalUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_085955_compressed.jpeg",
       "thumbUrl": "https://cdn.1900.live/assets/2026/11/2MVIMG_20261004_085955_compressed.jpeg",
-      "visibility": "public"
+      "visibility": "public",
+      "dominantColor": "#8ec4e7",
+      "hue": 204,
+      "sat": 0.65,
+      "light": 0.73
     }
   ]
 }
