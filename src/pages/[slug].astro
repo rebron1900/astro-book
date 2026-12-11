@@ -113,7 +113,7 @@ const tocHtml = tocGen(post.html);
 
     {post.type == 'post' && <Pagination slot="pagination" prev={prevPost} next={nextPost} />}
 
-    <Comments postID={post.id} slot="comments" />
+    <Comments postID={post.id} slug={post.type === 'post' ? post.slug : undefined} slot="comments" />
 
     <Footer slot="footer" post={post} />
 

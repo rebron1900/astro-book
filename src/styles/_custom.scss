@@ -1045,6 +1045,10 @@ h3.card-title {
 
 /* 基础样式 (可根据需要调整) */
 #activitypub {
+    &[hidden] {
+        display: none;
+    }
+
     &.loaded {
         opacity: 1;
         transition: opacity var(--motion-base) var(--ease-out);
