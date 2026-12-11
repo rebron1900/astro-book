@@ -80,6 +80,16 @@
     "last_entry_at": "2026-11-06T11:18:00.000Z"
   },
   {
+    "id": 125,
+    "title": "水清无鱼",
+    "site_url": "https://bosir.cn",
+    "reason": "error",
+    "first_seen_at": "2026-12-11T20:53:49.947Z",
+    "feed_url": "https://bosir.cn/rss.xml",
+    "error": "由于意外的 HTTP 状态码 522，网站暂不可用。这不是 Miniflux 的问题，请稍后重试。",
+    "last_entry_at": "2026-01-27T00:00:00.000Z"
+  },
+  {
     "id": 131,
     "title": "吴润写字的地方",
     "site_url": "https://wu.run",
