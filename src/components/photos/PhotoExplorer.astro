@@ -59,39 +59,18 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
     <script type="application/json" data-photo-data set:html={dataJson}></script>
     <script type="application/json" data-album-data set:html={albumJson}></script>
 
+    <CanvasRail />
+
     <header class="pce-head">
-        <div class="pce-head-main">
+        <div class="pce-head-inner">
             <div class="pce-identity">
-                <a class="pce-brand" href="/photos/">相册</a>
-                <span class="pce-heading">{heading}</span>
-                <span class="pce-count" data-photo-count>{photos.length} 张</span>
+                <a class="pce-brand" href="/photos/">{activeAlbumSlug ? heading : '光影集'}</a>
+                <span class="pce-meta">
+                    <span class="pce-count" data-photo-count>{photos.length} 张</span>
+                    {description && <span class="pce-desc" data-photo-desc>{description}</span>}
+                </span>
             </div>
 
-            <div class="pce-tools">
-                <div class="pce-seg" role="tablist" aria-label="视图">
-                    <span class="pce-seg-glide" aria-hidden="true"></span>
-                    <button type="button" class="pce-seg-btn is-active" data-view-btn="masonry" role="tab" aria-selected="true">瀑布流</button>
-                    <button type="button" class="pce-seg-btn" data-view-btn="list" role="tab" aria-selected="false">列表</button>
-                    <button type="button" class="pce-seg-btn" data-view-btn="canvas" role="tab" aria-selected="false">漫游</button>
-                </div>
-
-                <button
-                    type="button"
-                    class="pce-filter-btn"
-                    data-filter-toggle
-                    aria-expanded="false"
-                    aria-controls="photo-filter-panel"
-                >
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                        <path d="M4 7h16M7 12h10M10 17h4"></path>
-                    </svg>
-                    <span>筛选</span>
-                    <span class="pce-filter-count" data-filter-badge hidden>0</span>
-                </button>
-            </div>
-        </div>
-
-        <div class="pce-sub">
             <div class="pce-albums filter-chips" aria-label="相册切换">
                 {
                     albumTabsMode === 'link' ? (
@@ -127,7 +106,49 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                     )
                 }
             </div>
-            {description && <p class="pce-desc" data-photo-desc>{description}</p>}
+
+            <div class="pce-tools">
+                <div class="pce-seg" role="tablist" aria-label="视图">
+                    <span class="pce-seg-glide" aria-hidden="true"></span>
+                    <button type="button" class="pce-seg-btn is-active" data-view-btn="masonry" role="tab" aria-selected="true">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="10" rx="1.5"></rect>
+                            <rect x="14" y="3" width="7" height="6" rx="1.5"></rect>
+                            <rect x="14" y="13" width="7" height="8" rx="1.5"></rect>
+                            <rect x="3" y="17" width="7" height="4" rx="1.5"></rect>
+                        </svg>
+                        <span>瀑布流</span>
+                    </button>
+                    <button type="button" class="pce-seg-btn" data-view-btn="list" role="tab" aria-selected="false">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                            <path d="M4 7h16M4 12h16M4 17h11"></path>
+                        </svg>
+                        <span>列表</span>
+                    </button>
+                    <button type="button" class="pce-seg-btn" data-view-btn="canvas" role="tab" aria-selected="false">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2"></polygon>
+                        </svg>
+                        <span>漫游</span>
+                    </button>
+                </div>
+
+                <button
+                    type="button"
+                    class="pce-filter-btn"
+                    data-filter-toggle
+                    aria-expanded="false"
+                    aria-controls="photo-filter-panel"
+                    aria-label="筛选照片"
+                >
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 7h16M7 12h10M10 17h4"></path>
+                    </svg>
+                    <span>筛选</span>
+                    <span class="pce-filter-count" data-filter-badge hidden>0</span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -185,18 +206,14 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                         <path d="M15 5l-7 7 7 7"></path>
                     </svg>
                 </button>
-                <span class="canvas-title">{heading}</span>
+                <span class="canvas-title">{activeAlbumSlug ? heading : '光影集'}</span>
                 <span class="canvas-status" data-canvas-status>照片墙</span>
                 <span class="canvas-total">{photos.length} 张</span>
             </div>
 
-            <CanvasRail />
-
             <div class="canvas-world" data-canvas-world>
                 <div class="canvas-islands" data-canvas-islands aria-hidden="true"></div>
             </div>
-
-            <div class="canvas-hint-bar">拖拽平移 · 滚轮缩放 · 点击照片看大图</div>
 
             <div class="canvas-dock" data-canvas-dock role="radiogroup" aria-label="画布排列方式">
                 <span class="canvas-dock-glide" data-dock-indicator aria-hidden="true"></span>

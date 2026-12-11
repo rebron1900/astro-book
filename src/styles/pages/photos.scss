@@ -5,10 +5,16 @@
 
 @import '../blocks/filter-chips';
 
-/* ---------------- 页面骨架 ---------------- */
+/* ---------------- 页面骨架（全屏画廊 + 左侧悬浮动态图标竖条） ---------------- */
 
 body:has(.photos-page) .book-toc {
     display: none !important;
+}
+
+@media (min-width: 56.01rem) {
+    body:has(.photos-page) .book-menu {
+        display: none !important;
+    }
 }
 
 body:has(.photos-page) .container.full-width {
@@ -25,12 +31,14 @@ body:has(.photos-page) .container {
 }
 
 .photos-page {
+    animation: none !important;
+    opacity: 1 !important;
     transform: none !important;
     will-change: auto !important;
-    --photo-gap: 6px;
-    --photo-radius: 6px;
+    --photo-gap: 10px;
+    --photo-radius: 8px;
     max-inline-size: none;
-    padding: 0 1.1rem 3rem;
+    padding: 0 1.6rem 3.5rem 5.15rem;
     margin: 0;
 }
 
@@ -43,104 +51,118 @@ body:has(.photos-page) .container {
     position: relative;
 }
 
-/* ---------------- 顶部工具条（博客原生语言） ---------------- */
+/* ---------------- 顶部工具条（单行画廊美学 · 融入博客组件语言） ---------------- */
 
 .pce-head {
     position: sticky;
     inset-block-start: 0;
     z-index: 60;
-    padding: 0.55rem 0.1rem 0.45rem;
-    background: color-mix(in srgb, var(--body-background) 86%, transparent);
-    border-block-end: 1px solid color-mix(in srgb, var(--gray-300) 55%, transparent);
-    backdrop-filter: blur(16px) saturate(1.4);
+    margin-inline: -0.4rem;
+    padding: 0.72rem 0.4rem;
+    background: color-mix(in srgb, var(--body-background) 82%, transparent);
+    border-block-end: 1px solid color-mix(in srgb, var(--gray-300) 42%, transparent);
+    backdrop-filter: blur(20px) saturate(1.55);
 }
 
-.pce-head-main {
-    display: flex;
+.pce-head-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.8rem;
+    gap: 1.1rem;
 }
 
 .pce-identity {
     display: flex;
     align-items: baseline;
-    gap: 0.5rem;
+    gap: 0.65rem;
     min-inline-size: 0;
 }
 
 .pce-brand {
     color: var(--body-font-color);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-size: 1.08rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
     text-decoration: none;
+    white-space: nowrap;
 }
 
 .pce-brand:hover {
     color: var(--color-link);
 }
 
-.pce-heading {
+.pce-meta {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
     color: var(--text-muted);
-    font-size: 0.8rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 0.73rem;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
-.pce-count {
-    color: var(--text-muted);
-    font-size: 0.7rem;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+.pce-desc::before {
+    content: '·';
+    margin-inline-end: 0.45rem;
+    opacity: 0.5;
 }
 
 .pce-tools {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.55rem;
     flex: 0 0 auto;
 }
 
-/* 分段 Tab：滑块式，和移动端底部导航同一套动效语言 */
+/* 分段 Tab：滑块式，带精致微图标，与全站动效语言一致 */
 .pce-seg {
     position: relative;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
-    padding: 0.18rem;
-    border: 1px solid var(--gray-200);
-    border-radius: 0.6rem;
+    padding: 0.2rem;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 65%, transparent);
+    border-radius: 0.65rem;
     background: color-mix(in srgb, var(--body-font-color) 4%, transparent);
 }
 
 .pce-seg-glide {
     position: absolute;
-    inset-block: 0.18rem;
-    inset-inline-start: 0.18rem;
-    inline-size: calc((100% - 0.36rem) / 3);
-    border-radius: 0.45rem;
+    inset-block: 0.2rem;
+    inset-inline-start: 0.2rem;
+    inline-size: calc((100% - 0.4rem) / 3);
+    border-radius: 0.48rem;
     background: var(--body-background);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+    box-shadow:
+        0 1px 3px rgb(0 0 0 / 0.1),
+        0 0 0 1px color-mix(in srgb, var(--body-font-color) 6%, transparent);
     transform: translateX(calc(var(--seg-index, 0) * 100%));
-    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 280ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .pce-seg-btn {
     position: relative;
     z-index: 1;
-    padding: 0.28rem 0.66rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.32rem;
+    padding: 0.3rem 0.68rem;
     border: 0;
-    border-radius: 0.45rem;
+    border-radius: 0.48rem;
     background: transparent;
     color: var(--text-muted);
     font: inherit;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     line-height: 1.3;
     white-space: nowrap;
     cursor: pointer;
     transition: color 180ms ease;
+}
+
+.pce-seg-btn svg {
+    flex: 0 0 auto;
+    opacity: 0.78;
 }
 
 .pce-seg-btn:hover {
@@ -152,6 +174,10 @@ body:has(.photos-page) .container {
     font-weight: 600;
 }
 
+.pce-seg-btn.is-active svg {
+    opacity: 1;
+}
+
 .pce-seg-btn:focus-visible {
     outline: 2px solid var(--color-link);
     outline-offset: 1px;
@@ -160,15 +186,15 @@ body:has(.photos-page) .container {
 .pce-filter-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    block-size: 1.95rem;
-    padding: 0 0.62rem;
-    border: 1px solid var(--gray-200);
-    border-radius: 0.55rem;
+    gap: 0.32rem;
+    block-size: 2.05rem;
+    padding: 0 0.7rem;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 65%, transparent);
+    border-radius: 0.65rem;
     background: transparent;
     color: var(--text-muted);
     font: inherit;
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     cursor: pointer;
     transition:
         border-color 180ms ease,
@@ -183,15 +209,15 @@ body:has(.photos-page) .container {
 }
 
 .pce-filter-btn.is-open {
-    background: color-mix(in srgb, var(--body-font-color) 5%, transparent);
+    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
 }
 
 .pce-filter-count {
     display: inline-grid;
     place-items: center;
-    min-inline-size: 1rem;
-    block-size: 1rem;
-    padding-inline: 0.15rem;
+    min-inline-size: 1.05rem;
+    block-size: 1.05rem;
+    padding-inline: 0.18rem;
     border-radius: 999px;
     background: var(--body-font-color);
     color: var(--body-background);
@@ -203,21 +229,16 @@ body:has(.photos-page) .container {
     display: none;
 }
 
-.pce-sub {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    margin-block-start: 0.55rem;
-    min-inline-size: 0;
-}
-
 .pce-albums {
     display: flex;
     flex-wrap: nowrap;
-    gap: 0.35rem;
+    align-items: center;
+    justify-content: safe center;
+    gap: 0.38rem;
     overflow-x: auto;
     scrollbar-width: none;
     min-inline-size: 0;
+    padding-inline: 0.25rem;
 }
 
 .pce-albums::-webkit-scrollbar {
@@ -227,16 +248,8 @@ body:has(.photos-page) .container {
 .pce-albums .filter-chip {
     flex: 0 0 auto;
     font-size: 0.74rem;
-    padding: 0.26rem 0.6rem;
-}
-
-.pce-desc {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 0.72rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    padding: 0.28rem 0.68rem;
+    border-radius: 999px;
 }
 
 /* ---------------- 筛选 Popover ---------------- */
@@ -408,11 +421,11 @@ body:has(.photos-page) .container {
 /* ---------------- 瀑布流 ---------------- */
 
 .photo-view-masonry {
-    margin-block-start: 0.6rem;
+    margin-block-start: 0.95rem;
 }
 
 .photo-grid {
-    columns: 5 13rem;
+    columns: 5 15rem;
     column-gap: var(--photo-gap);
 }
 
@@ -478,7 +491,7 @@ body:has(.photos-page) .container {
 
 .pcard:hover .pcard-img,
 .pcard:focus-within .pcard-img {
-    transform: scale(1.018);
+    transform: scale(1.024);
 }
 
 .pcard-overlay {
@@ -487,16 +500,17 @@ body:has(.photos-page) .container {
     inset-block-end: 0;
     z-index: 2;
     display: flex;
-    flex-direction: column;
-    gap: 0.08rem;
-    padding: 1.8rem 0.6rem 0.5rem;
-    background: linear-gradient(to top, rgb(0 0 0 / 0.68), rgb(0 0 0 / 0.22) 55%, transparent);
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.55rem;
+    padding: 2.2rem 0.7rem 0.58rem;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.2) 56%, transparent);
     color: #fff;
     opacity: 0;
     transform: translateY(4px);
     transition:
         opacity 220ms ease,
-        transform 220ms ease;
+        transform 240ms var(--ease-out, ease);
     pointer-events: none;
 }
 
@@ -507,14 +521,20 @@ body:has(.photos-page) .container {
 }
 
 .pcard-title {
-    font-size: 0.75rem;
+    font-size: 0.77rem;
+    font-weight: 500;
     line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .pcard-sub {
+    flex: 0 0 auto;
     font-size: 0.64rem;
-    opacity: 0.74;
+    opacity: 0.78;
     font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
 }
 
 /* ---------------- 列表视图 ---------------- */
@@ -775,24 +795,81 @@ body:has(.photos-page) .container {
     opacity: 1;
 }
 
-/* 左侧悬浮图标竖条 */
+/* 左侧悬浮动态图标竖条（全相册视图常驻：瀑布流 / 列表 / 漫游画布） */
 .canvas-rail {
-    position: absolute;
-    inset-inline-start: 1.1rem;
-    inset-block-start: 50%;
-    z-index: 92;
+    position: fixed;
+    inset-inline-start: 1.05rem;
+    inset-block-start: 50vh;
+    inset-block-start: 50dvh;
+    z-index: 95;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.1rem;
-    max-block-size: calc(100dvh - 9rem);
-    padding: 0.42rem 0.32rem;
+    gap: 0.14rem;
+    max-block-size: calc(100dvh - 3rem);
+    padding: 0.45rem 0.34rem;
     border: 1px solid color-mix(in srgb, var(--gray-300) 55%, transparent);
-    border-radius: 1.05rem;
-    background: color-mix(in srgb, var(--body-background) 76%, transparent);
-    backdrop-filter: blur(20px) saturate(1.6);
-    box-shadow: 0 10px 30px rgb(0 0 0 / 0.1);
+    border-radius: 1.15rem;
+    background: color-mix(in srgb, var(--body-background) 78%, transparent);
+    backdrop-filter: blur(22px) saturate(1.65);
+    box-shadow:
+        0 10px 32px rgb(0 0 0 / 0.09),
+        inset 0 1px 0 color-mix(in srgb, #fff 20%, transparent);
     transform: translateY(-50%);
+}
+
+.canvas-rail-brand {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 2.15rem;
+    block-size: 2.15rem;
+    border-radius: 0.7rem;
+    text-decoration: none;
+    transition:
+        transform 180ms var(--ease-out, ease),
+        background-color 160ms ease;
+}
+
+.canvas-rail-brand img {
+    inline-size: 1.55rem;
+    block-size: 1.55rem;
+    border-radius: 0.45rem;
+    object-fit: cover;
+    display: block;
+}
+
+.canvas-rail-monogram {
+    display: grid;
+    place-items: center;
+    inline-size: 1.55rem;
+    block-size: 1.55rem;
+    border-radius: 0.45rem;
+    background: var(--body-font-color);
+    color: var(--body-background);
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+.canvas-rail-brand:hover {
+    transform: scale(1.06);
+    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
+}
+
+.canvas-rail-brand:hover .canvas-rail-tip,
+.canvas-rail-brand:focus-visible .canvas-rail-tip {
+    opacity: 1;
+    transform: translate(0, -50%);
+}
+
+.canvas-rail-link.is-back {
+    display: none;
+    color: var(--body-font-color);
+    background: color-mix(in srgb, var(--body-font-color) 8%, transparent);
+}
+
+html.photos-canvas-active .canvas-rail-link.is-back {
+    display: grid;
 }
 
 .canvas-rail-link {
@@ -861,22 +938,23 @@ body:has(.photos-page) .container {
     transform: translate(0, -50%);
 }
 
-/* 顶部状态条 */
+/* 顶部状态条（避开左侧悬浮导航竖条，零重叠） */
 .canvas-topbar {
     position: absolute;
-    inset-block-start: 1rem;
-    inset-inline-start: 1.2rem;
+    inset-block-start: 1.1rem;
+    inset-inline-start: 5.15rem;
     z-index: 92;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.3rem 0.7rem;
+    gap: 0.55rem;
+    padding: 0.36rem 0.8rem;
     border: 1px solid color-mix(in srgb, var(--gray-300) 50%, transparent);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--body-background) 78%, transparent);
-    backdrop-filter: blur(18px) saturate(1.5);
+    background: color-mix(in srgb, var(--body-background) 80%, transparent);
+    backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
     color: var(--text-muted);
-    font-size: 0.72rem;
+    font-size: 0.73rem;
 }
 
 .canvas-back-mobile {
@@ -984,7 +1062,7 @@ body:has(.photos-page) .container {
 .canvas-caption {
     position: absolute;
     inset-block-end: 1.8rem;
-    inset-inline-start: 1.2rem;
+    inset-inline-start: 5.15rem;
     z-index: 90;
     padding: 0.26rem 0.55rem;
     border: 1px solid color-mix(in srgb, var(--gray-300) 45%, transparent);
@@ -1745,7 +1823,8 @@ html.plb-open body {
 .plb-film-track {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    justify-content: safe center;
+    gap: 0.4rem;
     block-size: 100%;
     padding-block: 0.45rem;
     overflow-x: auto;
@@ -1900,8 +1979,34 @@ html.plb-open body {
 }
 
 @media (max-width: 56rem) {
+    .photos-page {
+        padding: 0 0.85rem 3rem;
+    }
+
+    .pce-head {
+        margin-inline: 0;
+        padding: 0.55rem 0;
+    }
+
+    .pce-head-inner {
+        grid-template-columns: 1fr auto;
+        gap: 0.55rem 0.65rem;
+    }
+
+    .pce-albums {
+        grid-column: 1 / -1;
+        order: 3;
+        justify-content: flex-start;
+        padding-inline: 0;
+    }
+
     .canvas-rail {
         display: none;
+    }
+
+    .canvas-topbar {
+        inset-inline-start: 0.8rem;
+        inset-block-start: 0.8rem;
     }
 
     .canvas-back-mobile {
@@ -1946,8 +2051,8 @@ html.plb-open body {
         columns: 2 9.5rem;
     }
 
-    .pce-head-main {
-        flex-wrap: wrap;
+    .pce-head-inner {
+        grid-template-columns: 1fr;
         gap: 0.45rem;
     }
 
@@ -1963,10 +2068,6 @@ html.plb-open body {
     .pce-seg-btn {
         padding: 0.28rem 0.4rem;
         font-size: 0.72rem;
-    }
-
-    .pce-sub {
-        margin-block-start: 0.4rem;
     }
 
     .pce-desc {

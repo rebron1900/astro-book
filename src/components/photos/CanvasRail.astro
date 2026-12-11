@@ -53,8 +53,18 @@ const items = nav.map((item) => {
 });
 ---
 
-<nav class="canvas-rail" aria-label="画布导航">
-    <button type="button" class="canvas-rail-link is-back" data-canvas-back aria-label="返回瀑布流">
+<nav class="canvas-rail" aria-label="相册导航">
+    <a class="canvas-rail-brand" href="/" aria-label="返回博客首页">
+        {
+            settings?.icon ? (
+                <img src={settings.icon} alt={settings?.title ?? '1900'} width="24" height="24" loading="eager" decoding="async" />
+            ) : (
+                <span class="canvas-rail-monogram" aria-hidden="true">19</span>
+            )
+        }
+        <span class="canvas-rail-tip">返回博客</span>
+    </a>
+    <button type="button" class="canvas-rail-link is-back" data-canvas-back aria-label="退出漫游画布">
         <ArrowLeft class="canvas-rail-icon" />
         <span class="canvas-rail-tip">返回瀑布流</span>
     </button>

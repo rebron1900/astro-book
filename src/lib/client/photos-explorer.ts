@@ -418,6 +418,16 @@ function initRoot(root: HTMLElement): (() => void) | void {
         applyFilters();
     });
 
+    for (const back of Array.from(root.querySelectorAll<HTMLButtonElement>('.canvas-rail [data-canvas-back]'))) {
+        back.addEventListener(
+            'click',
+            () => {
+                if (view === 'canvas') setActiveView('masonry');
+            },
+            { signal }
+        );
+    }
+
     // 首屏：把 ThumbHash 画成占位
     for (const ph of Array.from(grid?.querySelectorAll<HTMLImageElement>('img.pcard-ph[data-thumbhash]') || [])) {
         const hash = ph.dataset.thumbhash;
