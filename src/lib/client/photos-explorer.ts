@@ -133,8 +133,8 @@ function initRoot(root: HTMLElement): (() => void) | void {
     const countNode = root.querySelector<HTMLElement>('[data-photo-count]');
     const emptyNode = root.querySelector<HTMLElement>('[data-empty]');
     const filterPanel = root.querySelector<HTMLElement>('[data-filter-panel]');
-    const filterToggle = root.querySelector<HTMLButtonElement>('[data-filter-toggle]');
-    const filterBadge = root.querySelector<HTMLElement>('[data-filter-badge]');
+    const filterToggles = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter-toggle]'));
+    const filterBadges = Array.from(root.querySelectorAll<HTMLElement>('[data-filter-badge]'));
     const filterClose = root.querySelector<HTMLButtonElement>('[data-filter-close]');
     const viewButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-view-btn]'));
     const seg = root.querySelector<HTMLElement>('.pce-seg');
@@ -179,6 +179,9 @@ function initRoot(root: HTMLElement): (() => void) | void {
         seg?.style.setProperty('--seg-index', String(VIEW_INDEX[next]));
     };
 
+    const filterPanelHome = filterPanel?.parentElement ?? null;
+    const filterPanelAnchor = filterPanel?.nextSibling ?? null;
+
     function setActiveView(next: View) {
         view = next;
         setSeg(next);
@@ -189,9 +192,14 @@ function initRoot(root: HTMLElement): (() => void) | void {
         document.documentElement.classList.toggle('photos-canvas-active', isCanvas);
         document.documentElement.classList.toggle('photos-canvas-open', isCanvas);
         if (isCanvas) {
+            if (filterPanel && canvas && filterPanel.parentElement !== canvas) canvas.appendChild(filterPanel);
             canvasController?.activate();
             canvasController?.setPhotos(filtered);
         } else {
+            setFilterOpen(false);
+            if (filterPanel && filterPanelHome && filterPanel.parentElement !== filterPanelHome) {
+                filterPanelHome.insertBefore(filterPanel, filterPanelAnchor);
+            }
             canvasController?.deactivate();
         }
         const url = new URL(window.location.href);
@@ -211,9 +219,9 @@ function initRoot(root: HTMLElement): (() => void) | void {
             filters.focal,
             sortOrder === 'oldest' ? 'oldest' : ''
         ].filter(Boolean).length;
-        if (filterBadge) {
-            filterBadge.hidden = count === 0;
-            filterBadge.textContent = String(count);
+        for (const badge of filterBadges) {
+            badge.hidden = count === 0;
+            badge.textContent = String(count);
         }
     };
 
@@ -411,22 +419,26 @@ function initRoot(root: HTMLElement): (() => void) | void {
 
     // 筛选面板
     const setFilterOpen = (open: boolean) => {
-        if (!filterPanel || !filterToggle) return;
+        if (!filterPanel) return;
         filterPanel.hidden = !open;
-        filterToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        filterToggle.classList.toggle('is-open', open);
+        for (const toggle of filterToggles) {
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            toggle.classList.toggle('is-open', open);
+        }
     };
-    filterToggle?.addEventListener('click', (event) => {
-        event.stopPropagation();
-        setFilterOpen(filterPanel?.hidden !== false);
-    });
+    for (const toggle of filterToggles) {
+        toggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            setFilterOpen(filterPanel?.hidden !== false);
+        });
+    }
     filterClose?.addEventListener('click', () => setFilterOpen(false));
     document.addEventListener(
         'pointerdown',
         (event) => {
             if (!filterPanel || filterPanel.hidden) return;
             const target = event.target as Node | null;
-            if (target && (filterPanel.contains(target) || filterToggle?.contains(target))) return;
+            if (target && (filterPanel.contains(target) || filterToggles.some((toggle) => toggle.contains(target)))) return;
             setFilterOpen(false);
         },
         { signal }
@@ -513,10 +525,10 @@ function initRoot(root: HTMLElement): (() => void) | void {
     applyFilters();
 
     const queryView = new URLSearchParams(window.location.search).get('view');
-    if (queryView === 'list' || queryView === 'canvas') {
+    if (queryView === 'masonry' || queryView === 'list') {
         setActiveView(queryView);
     } else {
-        setActiveView('masonry');
+        setActiveView('canvas');
     }
 
     // ?p=<photoId> 自动打开

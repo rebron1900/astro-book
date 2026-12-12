@@ -42,7 +42,7 @@ function metaOf(photo: PhotoItem) {
             data-photo-grid
             data-density={photos.length <= 4 ? 'compact' : photos.length <= 9 ? 'sparse' : 'normal'}
         >
-            {photos.map((photo) => (
+            {photos.map((photo, index) => (
                 <figure
                     class="pcard"
                     data-photo-id={photo.id}
@@ -70,7 +70,8 @@ function metaOf(photo: PhotoItem) {
                             alt={photo.title || '相册照片'}
                             width={photo.width || undefined}
                             height={photo.height || undefined}
-                            loading="lazy"
+                            loading={index < 4 ? 'eager' : 'lazy'}
+                            fetchpriority={index < 4 ? 'high' : 'auto'}
                             decoding="async"
                         />
                         <div class="pcard-overlay" aria-hidden="true">

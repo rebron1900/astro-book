@@ -4,6 +4,8 @@ import {
     ARRANGEMENT_LABELS,
     availableArrangements,
     buildLayout,
+    buildWall,
+    wallInstances,
     type CanvasArrangement,
     type CanvasPhoto,
     type Rect
@@ -86,6 +88,18 @@ describe('相册画布排列', () => {
         }
     });
 
+    it('按相机 / 相册：分组标签带该组的时间跨度', () => {
+        const camera = buildLayout(photos, 'camera', options);
+        const sony = camera.islands.find((island) => island.label === 'SONY A7');
+        expect(sony?.period).toBe('2026.05–2026.10');
+        const album = buildLayout(photos, 'album', options);
+        const mountain = album.islands.find((island) => island.label === '山野');
+        expect(mountain?.period).toBe('2026.05–2026.10');
+        // 日期分组本身已经是月份，不再重复时间
+        const date = buildLayout(photos, 'date', options);
+        expect(date.islands.every((island) => !island.period)).toBe(true);
+    });
+
     it('按相机 / 相册：分组标签来自真实数据', () => {
         const camera = buildLayout(photos, 'camera', options);
         expect(camera.islands.map((island) => island.label).sort()).toEqual(['Apple iPhone', 'SONY A7', '未知相机']);
@@ -106,5 +120,51 @@ describe('相册画布排列', () => {
             { id: 'x', aspect: 1.5, hue: 0, sat: 0, light: 0.95, dateTaken: '', camera: '', album: '' }
         ];
         expect(availableArrangements(minimal)).toEqual(['wall', 'color']);
+    });
+});
+
+describe('无限照片墙（周期 + 水平循环）', () => {
+    const opts = { tileWidth: 200, gap: 8, islandGap: 80, labelHeight: 34, viewportAspect: 1.6 };
+
+    it('每一列的周期等于列内照片高度加间距之和', () => {
+        const wall = buildWall(photos, opts, { w: 1200, h: 900 });
+        expect(wall.columns.length).toBeGreaterThan(0);
+        for (const column of wall.columns) {
+            const height = column.items.reduce((sum, item) => sum + item.h + wall.gap, 0);
+            expect(column.period).toBeCloseTo(Math.max(height, wall.columnWidth), 5);
+            expect(column.offset).toBeGreaterThanOrEqual(0);
+            expect(column.offset).toBeLessThan(column.period);
+        }
+    });
+
+    it('只返回与可视矩形相交、且可以无限重复的实例', () => {
+        const wall = buildWall(photos, opts, { w: 1200, h: 900 });
+        const near = wallInstances(wall, photos, { x: 0, y: 0, w: 800, h: 600 });
+        expect(near.length).toBeGreaterThan(0);
+        for (const instance of near) {
+            const { rect } = instance;
+            expect(rect.x + rect.w > 0 && rect.x < 800).toBe(true);
+            expect(rect.y + rect.h > 0 && rect.y < 600).toBe(true);
+            expect(photos.map((photo) => photo.id)).toContain(instance.photoId);
+        }
+        // 拖到很远的地方仍然有照片：水平按列循环、垂直按周期循环
+        const far = wallInstances(wall, photos, { x: 10000, y: 8000, w: 800, h: 600 });
+        expect(far.length).toBeGreaterThan(0);
+        for (const instance of far) {
+            expect(instance.rect.x).toBeGreaterThan(10000 - wall.stride);
+        }
+    });
+
+    it('同一个矩形取两次结果一致（纯函数、可重复渲染）', () => {
+        const wall = buildWall(photos, opts, { w: 1200, h: 900 });
+        const a = wallInstances(wall, photos, { x: -400, y: -300, w: 1000, h: 700 });
+        const b = wallInstances(wall, photos, { x: -400, y: -300, w: 1000, h: 700 });
+        expect(b.map((item) => item.key)).toEqual(a.map((item) => item.key));
+    });
+
+    it('空列表不产生任何实例', () => {
+        const wall = buildWall([], opts, { w: 1200, h: 900 });
+        expect(wall.columns).toEqual([]);
+        expect(wallInstances(wall, [], { x: 0, y: 0, w: 800, h: 600 })).toEqual([]);
     });
 });

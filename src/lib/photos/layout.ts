@@ -36,7 +36,10 @@ export interface Rect {
 }
 
 export interface PlacedItem {
+    /** 实例 id：照片墙长卷里同一张照片会重复出现，id 带实例后缀 */
     id: string;
+    /** 原始照片 id；缺省时与 id 相同 */
+    photoId?: string;
     rect: Rect;
 }
 
@@ -45,6 +48,8 @@ export interface IslandLabel {
     /** 群岛外框；标签锚点在 left / top 之上 */
     rect: Rect;
     count: number;
+    /** 该分组照片的时间跨度，如 2026.03–2026.10；日期分组本身已是月份时不填 */
+    period?: string;
 }
 
 export interface LayoutResult {
@@ -147,6 +152,117 @@ function wallLayout(photos: CanvasPhoto[], options: LayoutOptions): LayoutResult
     return finish(items);
 }
 
+/**
+ * 无限照片墙（对齐 Afilmory 的 wall layout）：
+ * 每一列是一个可垂直循环的周期（period）并带错位（offset），
+ * 列本身按 `k mod columns.length` 水平循环，于是平面向四个方向都没有边界。
+ * 真正渲染时只按可见矩形取实例（wallInstances），不会预先铺满整张画布。
+ */
+export interface WallColumn {
+    items: Array<{ photoIndex: number; y: number; h: number }>;
+    /** 一列的循环周期（含间距） */
+    period: number;
+    /** 列内垂直错位，避免每一列在同一个 y 处循环 */
+    offset: number;
+}
+
+export interface WallLayout {
+    columns: WallColumn[];
+    stride: number;
+    columnWidth: number;
+    gap: number;
+}
+
+export interface WallInstance {
+    key: string;
+    photoId: string;
+    rect: Rect;
+}
+
+const STAGGER_STEP = 173;
+
+/** 一列按原顺序装箱一次；列高不足 minHeight 时改为循环补齐。 */
+function wallColumns(photos: CanvasPhoto[], options: LayoutOptions, minPeriod: { w: number; h: number }) {
+    const { tileWidth, gap } = options;
+    const stride = tileWidth + gap;
+    const heights = photos.map((photo) => heightOf(photo, tileWidth));
+    const total = heights.reduce((sum, height) => sum + height + gap, 0);
+    const minColumns = Math.max(1, Math.ceil(minPeriod.w / stride));
+    const squareColumns = Math.max(minColumns, Math.ceil(Math.sqrt(total / stride)));
+    const stackHeight = (stack: number[]) => stack.reduce((sum, index) => sum + heights[index] + gap, 0);
+
+    // 一轮装得下就保持真实顺序
+    const once = packColumns(heights, squareColumns, gap);
+    if (once.every((stack) => stackHeight(stack) >= minPeriod.h)) return { stride, stacks: once };
+
+    // 否则每列循环补齐到 minPeriod.h，列与列之间错开取图，避免同一屏出现重复照片
+    const count = photos.length;
+    const maxPerColumn = Math.max(1, Math.floor(count / 3));
+    const stacks: number[][] = [];
+    let cursor = 0;
+    const limit = minColumns + count * 3;
+    while (stacks.length < minColumns || stacks.some((stack) => stackHeight(stack) < minPeriod.h)) {
+        const stack: number[] = [];
+        let height = 0;
+        while (height < minPeriod.h && stack.length < maxPerColumn) {
+            const index = cursor % count;
+            stack.push(index);
+            height += heights[index] + gap;
+            cursor += 1;
+        }
+        stacks.push(stack);
+        if (stacks.length >= limit) break;
+    }
+    return { stride, stacks };
+}
+
+export function buildWall(photos: CanvasPhoto[], options: LayoutOptions, minPeriod: { w: number; h: number }): WallLayout {
+    const { tileWidth, gap } = options;
+    if (photos.length === 0) return { columns: [], stride: tileWidth + gap, columnWidth: tileWidth, gap };
+    const { stride, stacks } = wallColumns(photos, options, minPeriod);
+    const heights = photos.map((photo) => heightOf(photo, tileWidth));
+    const columns: WallColumn[] = stacks.map((stack, column) => {
+        let y = 0;
+        const items = stack.map((photoIndex) => {
+            const item = { photoIndex, y, h: heights[photoIndex] };
+            y += item.h + gap;
+            return item;
+        });
+        const period = Math.max(y, tileWidth);
+        return { items, period, offset: (column * STAGGER_STEP) % period };
+    });
+    return { columns, stride, columnWidth: tileWidth, gap };
+}
+
+const mod = (value: number, n: number) => ((value % n) + n) % n;
+
+/** 只取与 rect 相交的墙面实例（世界坐标，原点为画布原点）。 */
+export function wallInstances(layout: WallLayout, photos: CanvasPhoto[], rect: Rect): WallInstance[] {
+    const { columns, stride, columnWidth } = layout;
+    if (columns.length === 0) return [];
+    const instances: WallInstance[] = [];
+    const bottom = rect.y + rect.h;
+    const lastColumn = Math.floor((rect.x + rect.w) / stride);
+    for (let k = Math.floor(rect.x / stride); k <= lastColumn; k += 1) {
+        const column = columns[mod(k, columns.length)];
+        if (column.period <= 0) continue;
+        const firstCycle = Math.floor((rect.y + column.offset) / column.period);
+        for (let cycle = firstCycle; cycle * column.period - column.offset < bottom; cycle += 1) {
+            const top = cycle * column.period - column.offset;
+            for (const item of column.items) {
+                const y = top + item.y;
+                if (y + item.h < rect.y || y > bottom) continue;
+                instances.push({
+                    key: `w:${item.photoIndex}:${k}:${cycle}`,
+                    photoId: photos[item.photoIndex].id,
+                    rect: { x: k * stride, y, w: columnWidth, h: item.h }
+                });
+            }
+        }
+    }
+    return instances;
+}
+
 function colorLayout(photos: CanvasPhoto[], options: LayoutOptions): LayoutResult {
     const { tileWidth, gap } = options;
     const sorted = [...photos].sort((a, b) => {
@@ -193,6 +309,22 @@ function colorLayout(photos: CanvasPhoto[], options: LayoutOptions): LayoutResul
 interface GroupDraft {
     label: string;
     photos: CanvasPhoto[];
+    period?: string;
+}
+
+const YEAR_MONTH = /^(\d{4})-(\d{2})/;
+const monthKey = (photo: CanvasPhoto) => {
+    const match = YEAR_MONTH.exec(photo.dateTaken || '');
+    return match ? `${match[1]}.${match[2]}` : '';
+};
+
+/** 一组照片的时间跨度：同月只显示一个月，否则显示起止。 */
+function periodOf(photos: CanvasPhoto[]): string {
+    const months = photos.map(monthKey).filter(Boolean).sort();
+    if (months.length === 0) return '';
+    const first = months[0];
+    const last = months[months.length - 1];
+    return first === last ? first : `${first}–${last}`;
 }
 
 function draftIsland(group: GroupDraft, options: LayoutOptions) {
@@ -223,7 +355,7 @@ function draftIsland(group: GroupDraft, options: LayoutOptions) {
 function groupedLayout(groups: GroupDraft[], options: LayoutOptions): LayoutResult {
     const drafts = groups
         .filter((group) => group.photos.length > 0)
-        .map((group) => draftIsland(group, options));
+        .map((group) => ({ ...draftIsland(group, options), period: group.period }));
     if (drafts.length === 0) return { items: [], islands: [], bounds: { x: 0, y: 0, w: 0, h: 0 } };
 
     const area = drafts.reduce(
@@ -247,6 +379,7 @@ function groupedLayout(groups: GroupDraft[], options: LayoutOptions): LayoutResu
         islands.push({
             label: draft.label,
             count: draft.placed.length,
+            period: draft.period,
             rect: { x, y, w: draft.width, h: draft.height }
         });
         for (const placed of draft.placed) {
@@ -286,7 +419,8 @@ function groupBy(photos: CanvasPhoto[], dimension: Exclude<CanvasArrangement, 'w
     entries = entries.sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'zh-CN'));
     return entries.map(([key, list]) => ({
         label: key || (dimension === 'camera' ? '未知相机' : '未归类'),
-        photos: list
+        photos: list,
+        period: periodOf(list)
     }));
 }
 

@@ -865,8 +865,12 @@ html.photos-canvas-active .pce-album-intro {
     display: none;
 }
 
+/* 画布上禁止选中文字：拖动时误选会打断手势，还会把整页选成一片高亮 */
 .photo-canvas {
     --canvas-inv: 1;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     position: fixed;
     inset: 0;
     z-index: 80;
@@ -908,11 +912,28 @@ html.photos-canvas-active .pce-album-intro {
     display: flex;
     align-items: baseline;
     gap: 0.4rem;
-    padding-block-end: 0.4rem;
+    padding: 0 0 0.4rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
     white-space: nowrap;
+    pointer-events: auto;
+    cursor: pointer;
     transform: translateY(-100%) scale(var(--canvas-inv, 1));
     transform-origin: 0 100%;
     animation: canvas-label-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.canvas-island-label:hover .canvas-island-name,
+.canvas-island-label:focus-visible .canvas-island-name {
+    color: var(--body-font-color);
+}
+
+.canvas-island-label:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-link) 60%, transparent);
+    outline-offset: 3px;
+    border-radius: 4px;
 }
 
 .canvas-island-name {
@@ -920,6 +941,13 @@ html.photos-canvas-active .pce-album-intro {
     font-size: 0.74rem;
     font-weight: 600;
     letter-spacing: 0.04em;
+}
+
+.canvas-island-period {
+    color: color-mix(in srgb, var(--text-muted) 72%, transparent);
+    font-size: 0.6rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
 }
 
 .canvas-island-count {
@@ -1168,6 +1196,50 @@ html.photos-canvas-active .canvas-rail-link.is-back {
     font-size: 0.73rem;
 }
 
+/* 漫游模式右上角：筛选入口 */
+.canvas-topright {
+    position: absolute;
+    inset-block-start: 1.1rem;
+    inset-inline-end: 1.2rem;
+    z-index: 93;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.canvas-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 50%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--body-background) 80%, transparent);
+    backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.73rem;
+    cursor: pointer;
+}
+
+.canvas-filter-btn:hover,
+.canvas-filter-btn.is-open {
+    color: var(--body-font-color);
+    border-color: color-mix(in srgb, var(--color-link) 40%, transparent);
+}
+
+/* 筛选面板被搬进画布时的位置：右上角下拉 */
+.photo-canvas .photo-filter-popover {
+    position: absolute;
+    inset-block-start: 3.9rem;
+    inset-inline: auto 1.2rem;
+    z-index: 97;
+    max-block-size: calc(100dvh - 9rem);
+    overflow: auto;
+    box-shadow: 0 18px 44px rgb(0 0 0 / 0.24);
+}
+
 .canvas-back-mobile {
     display: none;
     place-items: center;
@@ -1254,6 +1326,26 @@ html.photos-canvas-active .canvas-rail-link.is-back {
     display: none;
 }
 
+/* 漫游主入口按钮（瀑布流 / 列表页头） */
+.pce-roam-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.34rem 0.7rem;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 60%, transparent);
+    border-radius: 999px;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+}
+
+.pce-roam-btn:hover {
+    color: var(--body-font-color);
+    border-color: color-mix(in srgb, var(--color-link) 45%, transparent);
+}
+
 .canvas-hint-bar {
     position: absolute;
     inset-block-end: 5.4rem;
@@ -1292,7 +1384,7 @@ html.photos-canvas-active .canvas-rail-link.is-back {
 .canvas-hud {
     position: absolute;
     inset-inline-end: 1.2rem;
-    inset-block-end: 5.4rem;
+    inset-block-end: 1.5rem;
     z-index: 92;
     display: flex;
     align-items: center;
@@ -1338,13 +1430,17 @@ html.photos-canvas-active .canvas-rail-link.is-back {
 .canvas-minimap {
     position: absolute;
     inset-inline-end: 1.2rem;
-    inset-block-end: 8.8rem;
+    /* 紧贴缩放条上方，整列的底边与排列按钮栏对齐 */
+    inset-block-end: 4.4rem;
     z-index: 92;
     inline-size: 180px;
     block-size: 112px;
-    border: 1px solid color-mix(in srgb, var(--gray-300) 50%, transparent);
+    border: 1px solid color-mix(in srgb, var(--body-font-color) 22%, transparent);
     border-radius: 0.6rem;
-    background: color-mix(in srgb, var(--body-background) 80%, transparent);
+    background: color-mix(in srgb, var(--body-background) 82%, transparent);
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--body-background) 55%, transparent),
+        0 12px 30px rgb(0 0 0 / 0.14);
     backdrop-filter: blur(16px);
     cursor: crosshair;
     touch-action: none;
@@ -1394,8 +1490,10 @@ html.plb-open .canvas-rail {
     position: fixed;
     inset: 0;
     z-index: 100000;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    /* 两列三行：顶栏横跨整行，图片列（舞台 + 胶片条）在左，信息栏独占右列到底边 */
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
     color: #f5f6f8;
     opacity: 0;
     transition: opacity 220ms ease;
@@ -1441,14 +1539,23 @@ html.plb-open .canvas-rail {
 }
 
 .plb-top {
-    position: relative;
-    z-index: 4;
+    /* 悬浮在画面上方，不再占掉一整行高度 */
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 6;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.9rem 1.1rem;
+    padding: 0.9rem 0.9rem 0.9rem 1.1rem;
     pointer-events: none;
+}
+
+/* 顶部按钮条与信息卡同宽同左边缘 */
+.plb-actions {
+    inline-size: 20rem;
+    gap: 0.22rem;
 }
 
 .plb-top > * {
@@ -1512,7 +1619,9 @@ html.plb-open .canvas-rail {
     position: relative;
     z-index: 2;
     display: flex;
-    flex: 1;
+    grid-column: 1;
+    grid-row: 1;
+    min-inline-size: 0;
     min-block-size: 0;
 }
 
@@ -1673,27 +1782,111 @@ html.plb-open .canvas-rail {
 /* 右侧 320px 毛玻璃信息栏 */
 .plb-side {
     position: relative;
-    z-index: 4;
+    z-index: 5;
     display: flex;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
     flex: 0 0 20rem;
     flex-direction: column;
     inline-size: 20rem;
-    min-block-size: 0;
+    /* 不悬浮：上下顶满，靠右边缘贴齐 */
+    block-size: 3.2rem;
+    max-block-size: 100%;
+    margin: 0;
+    overflow: hidden;
+    transition: block-size 300ms cubic-bezier(0.22, 1, 0.36, 1);
     border-inline-start: 1px solid rgb(255 255 255 / 0.12);
-    background: linear-gradient(135deg, rgb(30 33 40 / 0.5), rgb(12 14 19 / 0.66));
+    background: linear-gradient(135deg, rgb(30 33 40 / 0.72), rgb(12 14 19 / 0.8));
     backdrop-filter: blur(30px) saturate(1.55);
-    box-shadow: -20px 0 44px rgb(0 0 0 / 0.28);
 }
 
-.plb.is-side-hidden .plb-side {
-    display: none;
+/* 信息卡顶部的分享 / 打开原图 */
+.plb-side-tools {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    padding: 0.55rem 0.7rem 0;
+}
+
+.plb.is-card-open .plb-side {
+    block-size: 100%;
+}
+
+/* 悬浮 tab 条：信息 / 评论 + 分享 / 原图 / 关闭 */
+.plb-tabs {
+    display: flex;
+    flex: 1;
+    align-items: stretch;
+    gap: 0;
+}
+
+.plb-tab {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    block-size: 2.7rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: rgb(255 255 255 / 0.55);
+    font: inherit;
+    font-size: 0.74rem;
+    line-height: 1;
+    cursor: pointer;
+    text-align: center;
+    transition: color 180ms ease;
+    text-decoration: none;
+}
+
+.plb-tab::after {
+    content: '';
+    position: absolute;
+    inset-inline: 22%;
+    inset-block-end: 0;
+    block-size: 2px;
+    border-radius: 2px;
+    background: transparent;
+    transition: background 180ms ease;
+}
+
+/* 五个 tab 等宽平铺，操作类 tab 与信息/评论同一套外观 */
+.plb-tab:hover {
+    color: #fff;
+}
+
+/* 分享 / 原图 / 关闭沿用 .plb-glass，但在 tab 条里要去掉玻璃胶囊底色 */
+.plb-tabs .plb-glass.plb-tab {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    inline-size: auto;
+    block-size: 2.7rem;
+}
+
+.plb-tab:hover {
+    color: #fff;
+}
+
+.plb-tab.is-active {
+    color: #fff;
+}
+
+.plb-tab.is-active::after {
+    background: rgb(255 255 255 / 0.9);
 }
 
 .plb-side-head {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.85rem 0.85rem 0.65rem;
+    flex: 0 0 auto;
+    align-items: stretch;
+    /* 左右留白与卡片正文一致，tab 组和下面的内容同一条边 */
+    padding: 0 1rem;
+    border-block-end: 1px solid rgb(255 255 255 / 0.1);
 }
 
 .plb-seg {
@@ -1775,7 +1968,7 @@ html.plb-open .canvas-rail {
 .plb-scroll {
     flex: 1;
     overflow-y: auto;
-    padding: 0.1rem 1rem 1.2rem;
+    padding: 0.9rem 1rem 1.2rem;
     scrollbar-width: thin;
     scrollbar-color: rgb(255 255 255 / 0.18) transparent;
 }
@@ -1884,6 +2077,62 @@ html.plb-open .canvas-rail {
     text-overflow: ellipsis;
 }
 
+.plb-hist {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    margin-block: 0.35rem 0.25rem;
+    border-radius: 0.35rem;
+    opacity: 0;
+    transition: opacity 220ms ease;
+    background: #1c1c1e;
+}
+
+.plb-hist.is-ready {
+    opacity: 1;
+}
+
+.plb-bars {
+    display: grid;
+    gap: 0.28rem;
+    padding-block: 0.15rem 0.35rem;
+}
+
+.plb-bar {
+    display: grid;
+    grid-template-columns: 3.1rem minmax(0, 1fr) 1.4rem;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.plb-bar-label {
+    color: rgb(255 255 255 / 0.48);
+    font-size: 0.66rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.plb-bar-track {
+    block-size: 0.36rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+}
+
+.plb-bar-fill {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.78));
+}
+
+.plb-bar-count {
+    color: rgb(255 255 255 / 0.6);
+    font-size: 0.66rem;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
 .plb-swatch {
     display: flex;
     align-items: center;
@@ -1943,7 +2192,7 @@ html.plb-open .canvas-rail {
 .plb-comments {
     flex: 1;
     min-block-size: 0;
-    padding: 0.2rem 0.9rem 0;
+    padding: 0.8rem 0.9rem 0;
     overflow-y: auto;
 }
 
@@ -2036,10 +2285,19 @@ html.plb-open .canvas-rail {
 .plb-film {
     position: relative;
     z-index: 4;
+    grid-column: 1 / -1;
+    grid-row: 2;
     flex: 0 0 4rem;
+    margin-inline-end: 0;
+    transition: margin-inline-end 300ms cubic-bezier(0.22, 1, 0.36, 1);
     padding: 0 0.55rem;
     background: linear-gradient(to top, rgb(6 7 9 / 0.62), rgb(6 7 9 / 0.18));
     backdrop-filter: blur(18px);
+}
+
+.plb.is-card-open .plb-film {
+    /* 卡片弹开时底部预览自动让出右侧卡片宽度 */
+    margin-inline-end: 20rem;
 }
 
 .plb-film-track {
@@ -2175,6 +2433,7 @@ html.plb-open .canvas-rail {
         inset-block-end: 4rem;
         z-index: 5;
         inline-size: auto;
+        margin: 0;
         max-block-size: 62vh;
         border-inline-start: 0;
         border-block-start: 1px solid rgb(255 255 255 / 0.14);
@@ -2183,12 +2442,13 @@ html.plb-open .canvas-rail {
         transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .plb:not(.is-side-hidden) .plb-side {
+    .plb.is-card-open .plb-side {
+        block-size: auto;
         transform: translateY(0);
     }
 
-    .plb.is-side-hidden .plb-side {
-        display: flex;
+    .plb.is-card-open .plb-film {
+        margin-inline-end: 0;
     }
 
     .plb-img {
@@ -2313,6 +2573,15 @@ html.plb-open .canvas-rail {
 }
 
 @media (max-width: 36rem) {
+    .plb-actions {
+        inline-size: calc(100% - 3.6rem);
+        max-inline-size: 22rem;
+    }
+
+    .plb-tab {
+        padding-inline: 0.4rem;
+    }
+
     .photos-page {
         padding-inline: 0.6rem;
     }

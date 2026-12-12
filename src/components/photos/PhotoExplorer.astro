@@ -60,7 +60,7 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
 <section
     class="photo-explorer"
     data-photo-explorer
-    data-view="masonry"
+    data-view="canvas"
     data-album-tabs-mode={albumTabsMode}
     data-active-album={activeAlbumSlug}
 >
@@ -120,31 +120,13 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
             </div>
 
             <div class="pce-tools">
-                <div class="pce-seg" role="tablist" aria-label="视图">
-                    <span class="pce-seg-glide" aria-hidden="true"></span>
-                    <button type="button" class="pce-seg-btn is-active" data-view-btn="masonry" role="tab" aria-selected="true">
-                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="3" y="3" width="7" height="10" rx="1.5"></rect>
-                            <rect x="14" y="3" width="7" height="6" rx="1.5"></rect>
-                            <rect x="14" y="13" width="7" height="8" rx="1.5"></rect>
-                            <rect x="3" y="17" width="7" height="4" rx="1.5"></rect>
-                        </svg>
-                        <span>瀑布流</span>
-                    </button>
-                    <button type="button" class="pce-seg-btn" data-view-btn="list" role="tab" aria-selected="false">
-                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                            <path d="M4 7h16M4 12h16M4 17h11"></path>
-                        </svg>
-                        <span>列表</span>
-                    </button>
-                    <button type="button" class="pce-seg-btn" data-view-btn="canvas" role="tab" aria-selected="false">
-                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9"></circle>
-                            <polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2"></polygon>
-                        </svg>
-                        <span>漫游</span>
-                    </button>
-                </div>
+                <button type="button" class="pce-roam-btn" data-view-btn="canvas" aria-label="进入漫游画布">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2"></polygon>
+                    </svg>
+                    <span>漫游</span>
+                </button>
 
                 <button
                     type="button"
@@ -272,6 +254,23 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                 <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="date">按日期</button>
                 <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="camera">按相机</button>
                 <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="album">按相册</button>
+            </div>
+
+            <div class="canvas-topright">
+                <button
+                    type="button"
+                    class="canvas-filter-btn"
+                    data-filter-toggle
+                    aria-expanded="false"
+                    aria-controls="photo-filter-panel"
+                    aria-label="筛选照片"
+                >
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 7h16M7 12h10M10 17h4"></path>
+                    </svg>
+                    <span>筛选</span>
+                    <span class="pce-filter-count" data-filter-badge hidden>0</span>
+                </button>
             </div>
 
             <div class="canvas-caption" data-canvas-caption hidden></div>

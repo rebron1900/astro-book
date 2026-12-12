@@ -35,11 +35,9 @@ type Parts = {
     commentsEl: HTMLElement;
     copyBtn: HTMLButtonElement;
     openLink: HTMLAnchorElement;
-    infoBtn: HTMLButtonElement;
     closeBtn: HTMLButtonElement;
     zoomLabel: HTMLElement;
-    segButtons: [HTMLButtonElement, HTMLButtonElement];
-    segGlide: HTMLElement;
+    tabs: { info: HTMLButtonElement; comments: HTMLButtonElement };
     prevNav: HTMLButtonElement;
     nextNav: HTMLButtonElement;
 };
@@ -57,6 +55,8 @@ let ty = 0;
 let naturalScale = 1;
 let lastFocus: HTMLElement | null = null;
 let loadToken = 0;
+let originalTimer = 0;
+let kickOriginal: (() => void) | null = null;
 let activeTab: 'info' | 'comments' = 'info';
 let albumTitles: Record<string, string> = {};
 const MIN_SCALE = 1;
@@ -92,7 +92,8 @@ const ICONS: Record<string, string[]> = {
     camera: ['M4 8h3l2-3h6l2 3h3v10H4z', 'M12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7'],
     lens: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', 'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9'],
     palette: ['M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 0-4H13a1.5 1.5 0 0 1 0-3h3a4 4 0 0 0 0-8h-1a9 9 0 0 0-3-3z', 'M7.5 9h.01M10 6.5h.01M14 6.5h.01'],
-    album: ['M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z']
+    album: ['M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z'],
+    chart: ['M5 19V10', 'M12 19V5', 'M19 19v-6']
 };
 
 function icon(name: string, size = 18): SVGSVGElement {
@@ -183,6 +184,138 @@ function kv(label: string, value: string): HTMLElement {
     return row;
 }
 
+function barRow(label: string, count: number, max: number): HTMLElement {
+    const row = el('div', 'plb-bar');
+    const name = el('span', 'plb-bar-label');
+    name.textContent = label;
+    const track = el('span', 'plb-bar-track');
+    const fill = el('span', 'plb-bar-fill');
+    fill.style.inlineSize = `${Math.max(3, Math.round((count / Math.max(max, 1)) * 100))}%`;
+    track.append(fill);
+    const num = el('span', 'plb-bar-count');
+    num.textContent = String(count);
+    row.append(name, track, num);
+    return row;
+}
+
+/** 当前照片的亮度直方图：直接读缩略图的像素，读不到就整段不显示。 */
+function histogramSection(photo: PhotoItem): HTMLElement | null {
+    const url = photo.thumbUrl || photo.originalUrl;
+    if (!url) return null;
+    const wrap = sectionTitle('直方图', 'chart');
+    const canvas = el('canvas', 'plb-hist');
+    canvas.width = 480;
+    canvas.height = 120;
+    wrap.append(canvas);
+    void drawHistogram(canvas, photo, wrap);
+    return wrap;
+}
+
+/** 读缩略图像素；跨域拿不到就退回 ThumbHash 微图。 */
+async function histogramSource(photo: PhotoItem, url: string): Promise<HTMLImageElement | null> {
+    const direct = await new Promise<HTMLImageElement | null>((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+    });
+    if (direct) return direct;
+    const hashUrl = thumbDataUrl(photo);
+    if (!hashUrl) return null;
+    const img = new Image();
+    img.src = hashUrl;
+    img.decoding = 'async';
+    await img.decode().catch(() => {});
+    return img.naturalWidth > 0 ? img : null;
+}
+
+const HIST_BINS = 128;
+
+/** 复刻原项目 HistogramChart：RGB + 亮度四通道，screen 混合叠画。 */
+async function drawHistogram(canvas: HTMLCanvasElement, photo: PhotoItem, section: HTMLElement): Promise<void> {
+    try {
+        const url = photo.thumbUrl || photo.originalUrl;
+        const source = await histogramSource(photo, url);
+        if (!source) throw new Error('no source');
+        const maxSize = 300;
+        const ratio = Math.min(1, maxSize / source.naturalWidth, maxSize / source.naturalHeight);
+        const width = Math.max(1, Math.floor(source.naturalWidth * ratio));
+        const height = Math.max(1, Math.floor(source.naturalHeight * ratio));
+        const sample = document.createElement('canvas');
+        sample.width = width;
+        sample.height = height;
+        const sampleCtx = sample.getContext('2d', { willReadFrequently: true });
+        if (!sampleCtx) throw new Error('no ctx');
+        sampleCtx.drawImage(source, 0, 0, width, height);
+        const pixels = sampleCtx.getImageData(0, 0, width, height).data;
+
+        const bins = {
+            red: new Array<number>(HIST_BINS).fill(0),
+            green: new Array<number>(HIST_BINS).fill(0),
+            blue: new Array<number>(HIST_BINS).fill(0),
+            luminance: new Array<number>(HIST_BINS).fill(0)
+        };
+        for (let i = 0; i < pixels.length; i += 4) {
+            const r = pixels[i];
+            const g = pixels[i + 1];
+            const b = pixels[i + 2];
+            bins.red[r >> 1] += 1;
+            bins.green[g >> 1] += 1;
+            bins.blue[b >> 1] += 1;
+            const luma = Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b);
+            bins.luminance[luma >> 1] += 1;
+        }
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('no canvas');
+        const W = canvas.width;
+        const H = canvas.height;
+        const channels: Array<[keyof typeof bins, string, number]> = [
+            ['luminance', '255, 255, 255', 0.3],
+            ['red', '255, 105, 97', 0.7],
+            ['green', '52, 199, 89', 0.7],
+            ['blue', '64, 156, 255', 0.7]
+        ];
+        const peak = Math.max(...bins.luminance, ...bins.red, ...bins.green, ...bins.blue);
+        const barWidth = W / HIST_BINS;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(28, 28, 30, 0.95)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i <= 3; i += 1) {
+            const y = Math.round((H / 4) * i) + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(W, y);
+            ctx.stroke();
+        }
+        if (peak > 0) {
+            ctx.globalCompositeOperation = 'source-over';
+            for (const [index, [channel, rgb, alpha]] of channels.entries()) {
+                if (index > 0) ctx.globalCompositeOperation = 'screen';
+                const gradient = ctx.createLinearGradient(0, 0, 0, H);
+                gradient.addColorStop(0, `rgba(${rgb}, ${alpha})`);
+                gradient.addColorStop(1, `rgba(${rgb}, ${alpha * 0.1})`);
+                ctx.fillStyle = gradient;
+                for (let i = 0; i < bins[channel].length; i += 1) {
+                    const value = bins[channel][i];
+                    if (value <= 0) continue;
+                    const barHeight = (value / peak) * H;
+                    ctx.fillRect(i * barWidth, H - barHeight, barWidth * 0.8, barHeight);
+                }
+            }
+            ctx.globalCompositeOperation = 'source-over';
+        }
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+        canvas.classList.add('is-ready');
+    } catch {
+        section.remove();
+    }
+}
+
 function renderInfo(photo: PhotoItem): void {
     if (!parts) return;
     const body = parts.infoBody;
@@ -201,25 +334,26 @@ function renderInfo(photo: PhotoItem): void {
 
     const px = (Number(photo.width) || 0) * (Number(photo.height) || 0);
     const basic = sectionTitle('基本信息', 'info');
-    basic.append(
-        kv('标题', photo.title || '未命名'),
-        kv('分辨率', `${photo.width || 0} × ${photo.height || 0}`),
-        kv('像素', px > 0 ? `${(px / 1_000_000).toFixed(1)} MP` : '—'),
-        kv('比例', aspectLabel(photo)),
-        kv('拍摄时间', dateLong(photo)),
-        kv('城市', photo.city || '未记录')
-    );
+    basic.append(kv('标题', photo.title || '未命名'));
+    if (Number(photo.width) > 0 && Number(photo.height) > 0) {
+        basic.append(kv('分辨率', `${photo.width} × ${photo.height}`));
+    }
+    if (px > 0) basic.append(kv('像素', `${(px / 1_000_000).toFixed(1)} MP`));
+    if (photo.width && photo.height) basic.append(kv('比例', aspectLabel(photo)));
+    if (dateLong(photo)) basic.append(kv('拍摄时间', dateLong(photo)));
+    if (photo.city) basic.append(kv('城市', photo.city));
     body.append(basic);
 
     const exif = photo.exif || {};
+    const entries: Array<[string, string, string]> = [
+        ['focal', '焦距', exif.focalLength ? String(exif.focalLength) : ''],
+        ['aperture', '光圈', exif.fNumber ? `f/${exif.fNumber}` : ''],
+        ['shutter', '快门', exif.exposureTime ? String(exif.exposureTime) : ''],
+        ['iso', 'ISO', exif.iso ? String(exif.iso) : '']
+    ].filter((entry) => entry[2]) as Array<[string, string, string]>;
+    if (entries.length > 0) {
     const cards = sectionTitle('拍摄参数', 'focal');
     const grid = el('div', 'plb-exif-grid');
-    const entries: Array<[string, string, string]> = [
-        ['focal', '焦距', exif.focalLength ? String(exif.focalLength) : '—'],
-        ['aperture', '光圈', exif.fNumber ? `f/${exif.fNumber}` : '—'],
-        ['shutter', '快门', exif.exposureTime ? String(exif.exposureTime) : '—'],
-        ['iso', 'ISO', exif.iso ? String(exif.iso) : '—']
-    ];
     for (const [iconName, label, value] of entries) {
         const card = el('div', 'plb-exif-card');
         const iconWrap = el('span', 'plb-exif-icon');
@@ -235,10 +369,19 @@ function renderInfo(photo: PhotoItem): void {
     }
     cards.append(grid);
     body.append(cards);
+    }
 
-    const device = sectionTitle('设备信息', 'camera');
-    device.append(kv('相机', cameraOf(photo)), kv('镜头', photo.exif?.lens || '未记录'));
-    body.append(device);
+    const histogram = histogramSection(photo);
+    if (histogram) body.append(histogram);
+
+    const camera = cameraOf(photo);
+    const lens = photo.exif?.lens || '';
+    if (camera || lens) {
+        const device = sectionTitle('设备信息', 'camera');
+        if (camera) device.append(kv('相机', camera));
+        if (lens) device.append(kv('镜头', lens));
+        body.append(device);
+    }
 
     if (photo.dominantColor) {
         const palette = sectionTitle('主色调', 'palette');
@@ -343,7 +486,6 @@ function build(): Parts {
 
     const top = el('header', 'plb-top');
     const count = el('span', 'plb-counter');
-    const actions = el('div', 'plb-actions');
 
     const copyBtn = el('button', 'plb-glass');
     copyBtn.type = 'button';
@@ -358,20 +500,13 @@ function build(): Parts {
     openLink.setAttribute('aria-label', '新标签打开原图');
     openLink.append(icon('external'));
 
-    const infoBtn = el('button', 'plb-glass');
-    infoBtn.type = 'button';
-    infoBtn.title = '收起信息栏';
-    infoBtn.setAttribute('aria-label', '收起信息栏');
-    infoBtn.append(icon('panel'));
-
     const closeBtn = el('button', 'plb-glass is-close');
     closeBtn.type = 'button';
     closeBtn.title = '关闭';
     closeBtn.setAttribute('aria-label', '关闭');
     closeBtn.append(icon('close'));
 
-    actions.append(copyBtn, openLink, infoBtn, closeBtn);
-    top.append(count, actions);
+    top.append(count);
 
     const body = el('div', 'plb-body');
     const stage = el('div', 'plb-stage');
@@ -419,28 +554,30 @@ function build(): Parts {
 
     const side = el('aside', 'plb-side');
     const sideHead = el('div', 'plb-side-head');
-    const seg = el('div', 'plb-seg');
-    seg.setAttribute('role', 'tablist');
-    seg.setAttribute('aria-label', '照片信息');
-    const segGlide = el('span', 'plb-seg-glide');
-    const infoTab = el('button', 'plb-seg-btn is-active');
+    const tabs = el('div', 'plb-tabs');
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', '照片详情');
+    const infoTab = el('button', 'plb-tab is-active');
     infoTab.type = 'button';
     infoTab.setAttribute('role', 'tab');
     infoTab.setAttribute('aria-selected', 'true');
-    infoTab.append(icon('info', 14), document.createTextNode('信息'));
-    const commentTab = el('button', 'plb-seg-btn');
+    infoTab.append(document.createTextNode('信息'));
+    const commentTab = el('button', 'plb-tab');
     commentTab.type = 'button';
     commentTab.setAttribute('role', 'tab');
     commentTab.setAttribute('aria-selected', 'false');
-    commentTab.append(icon('comment', 14), document.createTextNode('评论'));
-    seg.append(segGlide, infoTab, commentTab);
-
-    const sideCollapse = el('button', 'plb-side-collapse');
-    sideCollapse.type = 'button';
-    sideCollapse.title = '收起信息栏';
-    sideCollapse.setAttribute('aria-label', '收起信息栏');
-    sideCollapse.append(icon('right', 16));
-    sideHead.append(seg, sideCollapse);
+    commentTab.append(document.createTextNode('评论'));
+    // 五个 tab 平铺成一条 tab bar：信息 / 评论 / 分享 / 原图 / 关闭
+    for (const [node, label] of [
+        [copyBtn, '分享'],
+        [openLink, '原图'],
+        [closeBtn, '关闭']
+    ] as const) {
+        node.classList.add('plb-tab');
+        node.replaceChildren(document.createTextNode(label));
+    }
+    tabs.append(infoTab, commentTab, copyBtn, openLink, closeBtn);
+    sideHead.append(tabs);
 
     const paneInfo = el('div', 'plb-pane plb-pane-info');
     paneInfo.setAttribute('role', 'tabpanel');
@@ -455,7 +592,7 @@ function build(): Parts {
     paneComments.append(commentsEl, commentsHint);
     side.append(sideHead, paneInfo, paneComments);
 
-    body.append(stage, side);
+    body.append(stage);
 
     const film = el('footer', 'plb-film');
     const filmTrack = el('div', 'plb-film-track');
@@ -464,7 +601,8 @@ function build(): Parts {
     const toast = el('div', 'plb-toast');
     toast.hidden = true;
 
-    root.append(ambientWrap, veil, top, body, film, toast);
+    // 侧栏是独立的一列：从顶栏下方一直到底边，胶片条只铺在图片列下面
+    root.append(ambientWrap, veil, top, body, side, film, toast);
     document.body.appendChild(root);
 
     const applyTransform = () => {
@@ -486,6 +624,7 @@ function build(): Parts {
         tx = cx - worldX * scale;
         ty = cy - worldY * scale;
         applyTransform();
+        if (scale > 1.05) kickOriginal?.();
     };
 
     const resetTransform = (animate = false) => {
@@ -515,6 +654,9 @@ function build(): Parts {
         if (!isOpen) return;
         isOpen = false;
         loadToken += 1;
+        window.clearTimeout(originalTimer);
+        originalTimer = 0;
+        kickOriginal = null;
         destroyComments();
         root.classList.remove('is-open');
         document.documentElement.classList.remove('plb-open');
@@ -659,36 +801,44 @@ function build(): Parts {
     window.addEventListener('keydown', onKeydown);
     activeKeydown = onKeydown;
 
-    infoBtn.addEventListener('click', () => {
-        const hidden = root.classList.toggle('is-side-hidden');
-        infoBtn.title = hidden ? '展开信息栏' : '收起信息栏';
-        infoBtn.setAttribute('aria-label', infoBtn.title);
-        infoBtn.classList.toggle('is-on', !hidden);
-    });
-    sideCollapse.addEventListener('click', () => {
-        root.classList.add('is-side-hidden');
-        infoBtn.classList.remove('is-on');
-        infoBtn.title = '展开信息栏';
-        infoBtn.setAttribute('aria-label', '展开信息栏');
-    });
+    const syncTabs = () => {
+        const open = root.classList.contains('is-card-open');
+        for (const [button, name] of [
+            [infoTab, 'info'],
+            [commentTab, 'comments']
+        ] as const) {
+            const isActive = open && name === activeTab;
+            button.classList.toggle('is-active', isActive);
+            button.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        }
+    };
 
     const setTab = (tab: 'info' | 'comments') => {
         activeTab = tab;
         paneInfo.hidden = tab !== 'info';
         paneComments.hidden = tab !== 'comments';
-        for (const [button, name] of [
-            [infoTab, 'info'],
-            [commentTab, 'comments']
-        ] as const) {
-            const isActive = name === tab;
-            button.classList.toggle('is-active', isActive);
-            button.setAttribute('aria-selected', isActive ? 'true' : 'false');
-        }
-        segGlide.style.setProperty('--seg-index', tab === 'info' ? '0' : '1');
+        syncTabs();
         if (tab === 'comments') void ensureComments();
     };
-    infoTab.addEventListener('click', () => setTab('info'));
-    commentTab.addEventListener('click', () => setTab('comments'));
+
+    // 点 tab 弹出卡片；再点同一个 tab 收起
+    const toggleTab = (tab: 'info' | 'comments') => {
+        const open = root.classList.contains('is-card-open');
+        if (!open) {
+            root.classList.add('is-card-open');
+            setTab(tab);
+            return;
+        }
+        if (activeTab === tab) {
+            root.classList.remove('is-card-open');
+            syncTabs();
+            return;
+        }
+        setTab(tab);
+    };
+    infoTab.addEventListener('click', () => toggleTab('info'));
+    commentTab.addEventListener('click', () => toggleTab('comments'));
+    (root as HTMLDivElement & { _syncTabs?: () => void })._syncTabs = syncTabs;
     (root as HTMLDivElement & { _setTab?: (tab: 'info' | 'comments') => void })._setTab = setTab;
 
     controls = { close, setZoom, resetTransform };
@@ -707,14 +857,35 @@ function build(): Parts {
         commentsEl,
         copyBtn,
         openLink,
-        infoBtn,
         closeBtn,
         zoomLabel,
-        segButtons: [infoTab, commentTab],
-        segGlide,
+        tabs: { info: infoTab, comments: commentTab },
         prevNav: prev,
         nextNav: next
     };
+}
+
+// ---------------- 相邻照片预取 ----------------
+
+const prefetched = new Map<string, HTMLImageElement>();
+
+function prefetchNeighbors(): void {
+    // 只预取相邻照片的缩略图：翻页先有图，又不平白吃掉原图流量
+    for (const offset of [1, -1]) {
+        const neighbor = photos[index + offset];
+        if (!neighbor || prefetched.has(neighbor.id)) continue;
+        const url = neighbor.thumbUrl || neighbor.originalUrl;
+        if (!url) continue;
+        const img = new Image();
+        img.decoding = 'async';
+        img.loading = 'lazy';
+        img.src = url;
+        prefetched.set(neighbor.id, img);
+        if (prefetched.size > 12) {
+            const oldest = prefetched.keys().next().value;
+            if (oldest) prefetched.delete(oldest);
+        }
+    }
 }
 
 // ---------------- 切图 ----------------
@@ -774,6 +945,9 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     centerFilm();
     if (activeTab === 'comments') void ensureComments();
 
+    // 原图按需加载：翻页太快就不下载；停留一会儿或放大时才取原图，省流量
+    window.clearTimeout(originalTimer);
+    kickOriginal = null;
     const pre = new Image();
     pre.decoding = 'async';
     pre.onload = () => {
@@ -782,7 +956,14 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
         target.src = photo.originalUrl;
         naturalScale = Math.max(1, (pre.naturalWidth || 1) / Math.max(parts.frame.clientWidth, 1));
     };
-    pre.src = photo.originalUrl;
+    const startOriginal = () => {
+        if (pre.src) return;
+        pre.src = photo.originalUrl;
+        originalTimer = 0;
+    };
+    kickOriginal = startOriginal;
+    originalTimer = window.setTimeout(startOriginal, 450);
+    prefetchNeighbors();
 }
 
 // ---------------- 评论 ----------------
@@ -855,9 +1036,8 @@ export function openPhotoLightbox(list: PhotoItem[], startIndex = 0, titles: Rec
     layerIndex = 0;
     parts.root.hidden = false;
     parts.root.classList.add('is-open');
-    parts.root.classList.toggle('is-side-hidden', window.innerWidth < 960);
-    parts.infoBtn.classList.toggle('is-on', window.innerWidth >= 960);
-    parts.infoBtn.title = window.innerWidth < 960 ? '展开信息栏' : '收起信息栏';
+    parts.root.classList.toggle('is-card-open', window.innerWidth >= 928);
+    (parts.root as HTMLDivElement & { _syncTabs?: () => void })._syncTabs?.();
     document.documentElement.classList.add('plb-open');
     controls?.resetTransform(false);
     controls?.setZoom(1);
@@ -873,6 +1053,8 @@ export function closePhotoLightbox(): void {
 }
 
 export function resetPhotoLightbox(): void {
+    window.clearTimeout(originalTimer);
+    kickOriginal = null;
     loadToken += 1;
     isOpen = false;
     destroyComments();
