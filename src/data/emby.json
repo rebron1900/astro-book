@@ -1,19 +1,20 @@
 [
   {
-    "id": "42112",
-    "type": "movie",
-    "title": "什么意思夫妇",
-    "meta": "2026 · 剧情",
-    "overview": "沈默和天意是一对中年夫妻，正在经历婚姻的第三个七年之痒，锅碗瓢盆的碰撞，终于让积压许久的烦躁、嫌弃和失望彻底爆发，三十天的离婚冷静期，即将奏响他们婚姻的终曲。",
-    "minutes": 106,
-    "rating": 6,
-    "seriesRating": null,
-    "seriesOverview": null,
-    "played": false,
-    "playedPercent": 51,
-    "lastPlayedAt": 1796963284000,
-    "imageTag": "426b087bb2ce8f10c401f7a55e177fba_639325531665649919",
-    "cover": "/emby-cover/42112.jpg"
+    "id": "41709",
+    "type": "episode",
+    "title": "多喜一家人",
+    "episodeCode": "S01E19",
+    "episodeTitle": "雪夜迷局与旧影",
+    "overview": "赛家兄弟因一本账本陷入暗流，石永年步步紧逼，赛多喜当众发难，赛家内部矛盾激化，老三赛秀河负气离家。雪夜之中，闻佳音意外在院内擒获一神秘女子，对方竟一口喊出她的名字，竟是失踪多年的老五生母宋引娣。旧日阴影悄然回笼，赛家迎来新的风暴。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.5,
+    "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1797054453000,
+    "imageTag": "0b91c22405ef4193e1a99a3fd006e68d_639323299561225754",
+    "cover": "/emby-cover/41692.jpg"
   },
   {
     "id": "41715",
@@ -28,9 +29,25 @@
     "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1796908029000,
+    "lastPlayedAt": 1797052151000,
     "imageTag": "d528f67a6a3b90a22ca31144034de4b6_639323299853911694",
     "cover": "/emby-cover/41692.jpg"
+  },
+  {
+    "id": "42112",
+    "type": "movie",
+    "title": "什么意思夫妇",
+    "meta": "2026 · 剧情",
+    "overview": "沈默和天意是一对中年夫妻，正在经历婚姻的第三个七年之痒，锅碗瓢盆的碰撞，终于让积压许久的烦躁、嫌弃和失望彻底爆发，三十天的离婚冷静期，即将奏响他们婚姻的终曲。",
+    "minutes": 106,
+    "rating": 6,
+    "seriesRating": null,
+    "seriesOverview": null,
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1796992710000,
+    "imageTag": "426b087bb2ce8f10c401f7a55e177fba_639325531665649919",
+    "cover": "/emby-cover/42112.jpg"
   },
   {
     "id": "41729",
@@ -322,23 +339,6 @@
     "cover": "/emby-cover/41692.jpg"
   },
   {
-    "id": "41709",
-    "type": "episode",
-    "title": "多喜一家人",
-    "episodeCode": "S01E19",
-    "episodeTitle": "雪夜迷局与旧影",
-    "overview": "赛家兄弟因一本账本陷入暗流，石永年步步紧逼，赛多喜当众发难，赛家内部矛盾激化，老三赛秀河负气离家。雪夜之中，闻佳音意外在院内擒获一神秘女子，对方竟一口喊出她的名字，竟是失踪多年的老五生母宋引娣。旧日阴影悄然回笼，赛家迎来新的风暴。",
-    "minutes": 46,
-    "rating": null,
-    "seriesRating": 8.5,
-    "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
-    "played": true,
-    "playedPercent": 100,
-    "lastPlayedAt": 1796676303000,
-    "imageTag": "0b91c22405ef4193e1a99a3fd006e68d_639323299561225754",
-    "cover": "/emby-cover/41692.jpg"
-  },
-  {
     "id": "42096",
     "type": "episode",
     "title": "一斩苍穹",
@@ -501,7 +501,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796533441000,
-    "imageTag": "309663e1b9270416daca891713db9239_639322659903647655",
+    "imageTag": "309663e1b9270416daca891713db9239_639325870228012472",
     "cover": "/emby-cover/42068.jpg"
   },
   {
@@ -518,7 +518,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796471873000,
-    "imageTag": "64ad20b65374332d2c41988f20fb9ba5_639322659921194426",
+    "imageTag": "64ad20b65374332d2c41988f20fb9ba5_639325870404540595",
     "cover": "/emby-cover/42068.jpg"
   },
   {
@@ -535,7 +535,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796471798000,
-    "imageTag": "898a7e11866ee42ddf434951d2c54177_639322659912436530",
+    "imageTag": "898a7e11866ee42ddf434951d2c54177_639325870320256717",
     "cover": "/emby-cover/42068.jpg"
   },
   {
@@ -552,7 +552,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1796470644000,
-    "imageTag": "92dbbe44b273d622442122d17d4cdadd_639322623850800379",
+    "imageTag": "92dbbe44b273d622442122d17d4cdadd_639326388520506061",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -569,7 +569,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796469456000,
-    "imageTag": "30a9bf4e9f158edec2b8d622095c7e1b_639322648872640331",
+    "imageTag": "30a9bf4e9f158edec2b8d622095c7e1b_639326426536551064",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -720,7 +720,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795954878000,
-    "imageTag": "7f250a7942220814a8886fc451c3ba13_639322648848119120",
+    "imageTag": "7f250a7942220814a8886fc451c3ba13_639326426521350377",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -737,7 +737,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1795953692000,
-    "imageTag": "db53b4591f04e5ced675cab1f50168ec_639322623811838426",
+    "imageTag": "db53b4591f04e5ced675cab1f50168ec_639326388509225520",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -848,7 +848,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1795756137000,
-    "imageTag": "5ceb29eb11b26a87c27e9287e04f48f0_639322646528799626",
+    "imageTag": "5ceb29eb11b26a87c27e9287e04f48f0_639325895995584144",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -865,7 +865,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795756131000,
-    "imageTag": "eb71ab7725026ab9d042b9361fcaa687_639322646501513473",
+    "imageTag": "eb71ab7725026ab9d042b9361fcaa687_639325895899830843",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -1315,7 +1315,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795240976000,
-    "imageTag": "e7f300a466485ffc482fca8e050e0d8c_639322648807437109",
+    "imageTag": "e7f300a466485ffc482fca8e050e0d8c_639326426507229739",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1332,7 +1332,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1795240354000,
-    "imageTag": "2ccfa8c61fcacaf2ede408faf62f2486_639322623762002222",
+    "imageTag": "2ccfa8c61fcacaf2ede408faf62f2486_639326388498384999",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -1349,7 +1349,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795239212000,
-    "imageTag": "4f0b15ae4cf8175ab14ad8055e502da5_639322623734034523",
+    "imageTag": "4f0b15ae4cf8175ab14ad8055e502da5_639326388486744440",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -1696,7 +1696,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794844114000,
-    "imageTag": "34bce907b3f4fcdd5ec1e682084a750b_639322646490642631",
+    "imageTag": "34bce907b3f4fcdd5ec1e682084a750b_639325895845429756",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -1713,7 +1713,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794843147000,
-    "imageTag": "d8792ac2676bea4024ce2dc46b749a42_639322648796716580",
+    "imageTag": "d8792ac2676bea4024ce2dc46b749a42_639326426491909047",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1730,7 +1730,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794841385000,
-    "imageTag": "2f9909f921bbb187f27474794b8ea8a7_639322648786796090",
+    "imageTag": "2f9909f921bbb187f27474794b8ea8a7_639326426476388345",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1900,7 +1900,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1794633824000,
-    "imageTag": "12ca1333e5112787771372d4220f9e28_639322623692512441",
+    "imageTag": "12ca1333e5112787771372d4220f9e28_639326388475503900",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -2104,7 +2104,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1794073295000,
-    "imageTag": "549541cbef44f673271177fc89e05667_639322646458305830",
+    "imageTag": "549541cbef44f673271177fc89e05667_639325895796627768",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -2303,7 +2303,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1793598026000,
-    "imageTag": "af454c74e6698461fdb3da2d2338ccca_639322623637909701",
+    "imageTag": "af454c74e6698461fdb3da2d2338ccca_639326388463943345",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -2337,7 +2337,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793542411000,
-    "imageTag": "b5094dffe6deebe8d942fa6f7c784f16_639322648772155366",
+    "imageTag": "b5094dffe6deebe8d942fa6f7c784f16_639326426461347666",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -2536,7 +2536,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1793374547000,
-    "imageTag": "79774135e6b7a87bab04b907aaf2387f_639322646449840614",
+    "imageTag": "79774135e6b7a87bab04b907aaf2387f_639325895718344584",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -2553,7 +2553,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793374541000,
-    "imageTag": "c434a413ae54f3c65bf0bacc56c78c78_639322646436719966",
+    "imageTag": "c434a413ae54f3c65bf0bacc56c78c78_639325895646339832",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -2859,7 +2859,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1792938361000,
-    "imageTag": "bdd9c1fc5e3673ca32cd14c39de44427_639322623599947797",
+    "imageTag": "bdd9c1fc5e3673ca32cd14c39de44427_639326388453102825",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -2876,7 +2876,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1792937287000,
-    "imageTag": "17eab6fb117c3f8dafab6bbdf8f3168d_639322622376921664",
+    "imageTag": "17eab6fb117c3f8dafab6bbdf8f3168d_639326388139287736",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -2941,7 +2941,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792853036000,
-    "imageTag": "fab8d5a785aa84eefa8e18dd8dd75ecf_639322648733633463",
+    "imageTag": "fab8d5a785aa84eefa8e18dd8dd75ecf_639326426446827009",
     "cover": "/emby-cover/7795.jpg"
   },
   {
