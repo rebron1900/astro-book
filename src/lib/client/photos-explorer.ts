@@ -53,9 +53,15 @@ function yearOf(photo: PhotoItem): string {
     return (/^(\d{4})/.exec(photo.dateTaken || '') || [])[1] || '';
 }
 
-function dateLabel(photo: PhotoItem): string {
+function monthKeyOf(photo: PhotoItem): { key: string; year: string; month: string } {
+    const match = /^(\d{4})-(\d{2})/.exec(photo.dateTaken || '');
+    if (!match) return { key: 'undated', year: '归档', month: '未记录' };
+    return { key: `${match[1]}-${match[2]}`, year: match[1], month: `${Number(match[2])} 月` };
+}
+
+function dayLabel(photo: PhotoItem): string {
     const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(photo.dateTaken || '');
-    return match ? `${match[1]}.${match[2]}.${match[3]}` : '时间未记录';
+    return match ? `${match[2]}.${match[3]}` : '未记录';
 }
 
 function exifValues(photo: PhotoItem): string[] {
@@ -213,6 +219,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
 
     const applyMasonry = (list: PhotoItem[]) => {
         if (!grid) return;
+        grid.dataset.density = list.length <= 4 ? 'compact' : list.length <= 9 ? 'sparse' : 'normal';
         const ids = new Set(list.map((photo) => photo.id));
         for (const [id, card] of cards) card.hidden = !ids.has(id);
         for (const photo of list) {
@@ -224,51 +231,114 @@ function initRoot(root: HTMLElement): (() => void) | void {
     const buildList = (list: PhotoItem[]) => {
         if (!listPanel) return;
         listPanel.replaceChildren();
-        list.forEach((photo, i) => {
-            const row = document.createElement('button');
-            row.type = 'button';
-            row.className = 'plist-row';
-            row.dataset.photoId = photo.id;
-            row.dataset.index = String(i);
-
-            const thumb = document.createElement('span');
-            thumb.className = 'plist-thumb';
-            const ph = document.createElement('span');
-            ph.className = 'plist-ph';
-            const hash = photo.thumbHash ? decodeThumbHash(photo.thumbHash) : '';
-            if (hash) ph.style.backgroundImage = `url("${hash}")`;
-            const img = document.createElement('img');
-            img.src = photo.thumbUrl;
-            img.alt = '';
-            img.loading = 'lazy';
-            img.decoding = 'async';
-            thumb.append(ph, img);
-
-            const body = document.createElement('span');
-            body.className = 'plist-body';
-            const title = document.createElement('strong');
-            title.className = 'plist-title';
-            title.textContent = photo.title || '未命名';
-            const meta = document.createElement('span');
-            meta.className = 'plist-meta';
-            meta.textContent = [dateLabel(photo), photo.city || '', cameraOf(photo)].filter(Boolean).join(' · ');
-            const exif = document.createElement('span');
-            exif.className = 'plist-exif';
-            for (const value of exifValues(photo)) {
-                const tag = document.createElement('em');
-                tag.textContent = value;
-                exif.append(tag);
+        const showAlbumTag = !root.dataset.activeAlbum;
+        const grouped = new Map<string, { year: string; month: string; items: PhotoItem[] }>();
+        for (const photo of list) {
+            const info = monthKeyOf(photo);
+            let bucket = grouped.get(info.key);
+            if (!bucket) {
+                bucket = { year: info.year, month: info.month, items: [] };
+                grouped.set(info.key, bucket);
             }
-            body.append(title, meta);
-            if (exif.childElementCount > 0) body.append(exif);
+            bucket.items.push(photo);
+        }
 
-            const arrow = document.createElement('span');
-            arrow.className = 'plist-arrow';
-            arrow.textContent = '→';
+        let seq = 0;
+        for (const group of grouped.values()) {
+            const section = document.createElement('section');
+            section.className = 'plist-group';
 
-            row.append(thumb, body, arrow);
-            listPanel.append(row);
-        });
+            const head = document.createElement('div');
+            head.className = 'plist-group-head';
+            const yearEl = document.createElement('span');
+            yearEl.className = 'plist-group-year';
+            yearEl.textContent = group.year;
+            const monthEl = document.createElement('strong');
+            monthEl.className = 'plist-group-month';
+            monthEl.textContent = group.month;
+            const countEl = document.createElement('span');
+            countEl.className = 'plist-group-count';
+            countEl.textContent = `${group.items.length} 张`;
+            head.append(yearEl, monthEl, countEl);
+
+            const rows = document.createElement('div');
+            rows.className = 'plist-group-rows';
+
+            for (const photo of group.items) {
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'plist-row';
+                row.dataset.photoId = photo.id;
+                row.dataset.index = String(seq);
+                seq += 1;
+
+                const thumb = document.createElement('span');
+                thumb.className = 'plist-thumb';
+                const ph = document.createElement('span');
+                ph.className = 'plist-ph';
+                const hash = photo.thumbHash ? decodeThumbHash(photo.thumbHash) : '';
+                if (hash) ph.style.backgroundImage = `url("${hash}")`;
+                const img = document.createElement('img');
+                img.src = photo.thumbUrl;
+                img.alt = '';
+                img.loading = 'lazy';
+                img.decoding = 'async';
+                thumb.append(ph, img);
+
+                const body = document.createElement('span');
+                body.className = 'plist-body';
+
+                const topLine = document.createElement('span');
+                topLine.className = 'plist-top';
+                if (photo.dominantColor) {
+                    const swatch = document.createElement('span');
+                    swatch.className = 'plist-swatch';
+                    swatch.style.setProperty('--swatch', photo.dominantColor);
+                    swatch.setAttribute('aria-hidden', 'true');
+                    topLine.append(swatch);
+                }
+                const title = document.createElement('strong');
+                title.className = 'plist-title';
+                title.textContent = photo.title || '未命名';
+                topLine.append(title);
+
+                if (showAlbumTag) {
+                    const albumSlug = photo.albumSlugs?.[0] || '';
+                    const albumLabel = albumTitles[albumSlug];
+                    if (albumLabel) {
+                        const badge = document.createElement('span');
+                        badge.className = 'plist-album';
+                        badge.textContent = albumLabel;
+                        topLine.append(badge);
+                    }
+                }
+
+                const meta = document.createElement('span');
+                meta.className = 'plist-meta';
+                meta.textContent = [dayLabel(photo), photo.city || '', cameraOf(photo)].filter(Boolean).join(' · ');
+
+                body.append(topLine, meta);
+
+                const exif = document.createElement('span');
+                exif.className = 'plist-exif';
+                for (const value of exifValues(photo)) {
+                    const tag = document.createElement('em');
+                    tag.textContent = value;
+                    exif.append(tag);
+                }
+
+                const arrow = document.createElement('span');
+                arrow.className = 'plist-arrow';
+                arrow.setAttribute('aria-hidden', 'true');
+                arrow.textContent = '→';
+
+                row.append(thumb, body, exif, arrow);
+                rows.append(row);
+            }
+
+            section.append(head, rows);
+            listPanel.append(section);
+        }
     };
 
     const applyFilters = () => {

@@ -13,13 +13,32 @@ function prefersReducedMotion(): boolean {
     return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function computeFilterChipScrollLeft(container: HTMLElement, chip: HTMLElement): number | null {
+export type ChipScrollAlign = 'center' | 'nearest';
+
+export function computeFilterChipScrollLeft(
+    container: HTMLElement,
+    chip: HTMLElement,
+    align: ChipScrollAlign = 'center'
+): number | null {
     const maxScroll = container.scrollWidth - container.clientWidth;
     if (maxScroll <= 1) return null;
 
     const containerRect = container.getBoundingClientRect();
     const chipRect = chip.getBoundingClientRect();
     const chipLeftInScroll = chipRect.left - containerRect.left + container.scrollLeft;
+
+    if (align === 'nearest') {
+        // 只在「看不见」时移动，且贴到最近的一侧：别把本来就在视野里的第一项推出去。
+        const chipRightInScroll = chipLeftInScroll + chipRect.width;
+        const viewLeft = container.scrollLeft;
+        const viewRight = viewLeft + container.clientWidth;
+        let raw: number;
+        if (chipRightInScroll > viewRight) raw = chipRightInScroll - container.clientWidth;
+        else if (chipLeftInScroll < viewLeft) raw = chipLeftInScroll;
+        else return null;
+        return Math.max(0, Math.min(maxScroll, Math.round(raw)));
+    }
+
     const rawTarget = chipLeftInScroll - (container.clientWidth - chipRect.width) / 2;
 
     return Math.max(0, Math.min(maxScroll, Math.round(rawTarget)));
@@ -33,7 +52,8 @@ export function scrollActiveFilterChip(
     const active = container.querySelector<HTMLElement>(ACTIVE_CHIP_SELECTOR);
     if (!active) return false;
 
-    const targetLeft = computeFilterChipScrollLeft(container, active);
+    const align: ChipScrollAlign = container.dataset?.chipScroll === 'nearest' ? 'nearest' : 'center';
+    const targetLeft = computeFilterChipScrollLeft(container, active, align);
     if (targetLeft === null) return false;
     if (Math.abs(container.scrollLeft - targetLeft) <= 1) return false;
 

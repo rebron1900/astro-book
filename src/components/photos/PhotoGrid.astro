@@ -37,7 +37,11 @@ function metaOf(photo: PhotoItem) {
 
 {
     photos.length > 0 ? (
-        <div class="photo-grid" data-photo-grid>
+        <div
+            class="photo-grid"
+            data-photo-grid
+            data-density={photos.length <= 4 ? 'compact' : photos.length <= 9 ? 'sparse' : 'normal'}
+        >
             {photos.map((photo) => (
                 <figure
                     class="pcard"

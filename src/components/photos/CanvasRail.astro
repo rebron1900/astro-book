@@ -9,6 +9,7 @@
 import { HouseHeart, MessageCircleHeart, Sparkles, Sprout, Images, TentTree, Package, Tags, Flower2, DoorOpen, SportShoe, ArrowLeft } from '@lucide/astro';
 import AnimatedIcon from '../ui/AnimatedIcon.astro';
 import { settings } from '../../api/store';
+import { isActiveUrl as matchesActiveUrl } from '../../lib/utils/active-url';
 
 const EMOJI_SEQ = /(\p{RI}\p{RI}|\p{Emoji}[\uFE0F\uFE0E]?(\p{Emoji_Modifier}|\u200D\p{Emoji}[\uFE0F\uFE0E]?)*)$/u;
 
@@ -18,6 +19,10 @@ const ICON_MAP: Record<string, typeof HouseHeart> = {
     '📖': Sparkles,
     '😎': Sprout,
     '🚧': Images,
+    '📷': Images,
+    '📸': Images,
+    '🖼️': Images,
+    '🖼': Images,
     '👣': TentTree,
     '🧗‍♂️': SportShoe,
     '🧗': SportShoe,
@@ -44,11 +49,13 @@ const nav = settings?.navigation ?? [];
 
 const items = nav.map((item) => {
     const emoji = item.label.match(EMOJI_SEQ)?.[1] || '';
+    const isPhotos = item.url.replace(/\/+$/, '') === '/photos';
     return {
         url: item.url,
         label: emoji ? item.label.replace(EMOJI_SEQ, '').trim() : item.label,
-        icon: emoji ? ICON_MAP[emoji] : undefined,
-        anim: emoji ? ANIM_MAP[emoji] : undefined
+        icon: (emoji ? ICON_MAP[emoji] : undefined) ?? (isPhotos ? Images : undefined),
+        anim: emoji ? ANIM_MAP[emoji] : undefined,
+        current: matchesActiveUrl(Astro.url.pathname, item.url)
     };
 });
 ---
@@ -70,8 +77,8 @@ const items = nav.map((item) => {
     </button>
     <span class="canvas-rail-sep" aria-hidden="true"></span>
     {
-        items.map(({ url, label, icon: Icon, anim }) => (
-            <a class="canvas-rail-link" href={url} aria-label={label}>
+        items.map(({ url, label, icon: Icon, anim, current }) => (
+            <a class:list={['canvas-rail-link', { 'is-current': current }]} href={url} aria-label={label} aria-current={current ? 'page' : undefined}>
                 {anim ? <AnimatedIcon name={anim} class="canvas-rail-icon" /> : Icon ? <Icon class="canvas-rail-icon" /> : <span class="canvas-rail-dot" aria-hidden="true" />}
                 <span class="canvas-rail-tip">{label}</span>
             </a>

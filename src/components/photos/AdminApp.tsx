@@ -236,8 +236,11 @@ export default function AdminApp() {
 
     const [restoreKey, setRestoreKey] = createSignal('backups/latest.json');
     const [restoreConfirm, setRestoreConfirm] = createSignal('');
+    const [albumModalOpen, setAlbumModalOpen] = createSignal(false);
+    const [showRestore, setShowRestore] = createSignal(false);
 
     const selectedAlbum = createMemo(() => albums().find((album) => album.id === selectedAlbumId()) || null);
+    const totalPhotoCount = createMemo(() => albums().reduce((sum, album) => sum + (album.photoCount || 0), 0));
 
     function note(text: string, kind: 'info' | 'error' = 'info') {
         setMessage(text);
@@ -327,20 +330,25 @@ export default function AdminApp() {
     }
 
     async function loadAll() {
-        const [albumResult, photoResult] = await Promise.all([
-            request<{ albums: Album[] }>('/admin/albums'),
-            request<{ photos: Photo[] }>('/admin/photos?limit=200')
-        ]);
-        setAlbums(albumResult.albums || []);
-        setPhotos(photoResult.photos || []);
-        const current = selectedAlbumId();
-        if (!current && albumResult.albums?.length) {
-            setSelectedAlbumId(albumResult.albums[0].id);
+        const albumResult = await request<{ albums: Album[] }>('/admin/albums');
+        const list = albumResult.albums || [];
+        setAlbums(list);
+        let activeId = selectedAlbumId();
+        if (activeId && !list.some((album) => album.id === activeId)) {
+            activeId = '';
+            setSelectedAlbumId('');
         }
+        if (!activeId && list.length) {
+            activeId = list[0].id;
+            setSelectedAlbumId(activeId);
+        }
+        const query = activeId ? `?albumId=${encodeURIComponent(activeId)}&limit=200` : '?limit=200';
+        const photoResult = await request<{ photos: Photo[] }>(`/admin/photos${query}`);
+        setPhotos(photoResult.photos || []);
     }
 
-    async function refreshPhotos() {
-        const query = selectedAlbumId() ? `?albumId=${encodeURIComponent(selectedAlbumId())}&limit=200` : '?limit=200';
+    async function refreshPhotos(albumId = selectedAlbumId()) {
+        const query = albumId ? `?albumId=${encodeURIComponent(albumId)}&limit=200` : '?limit=200';
         const result = await request<{ photos: Photo[] }>(`/admin/photos${query}`);
         setPhotos(result.photos || []);
     }
@@ -348,6 +356,7 @@ export default function AdminApp() {
     function startCreateAlbum() {
         setEditingAlbumId('');
         setAlbumForm(emptyAlbumForm());
+        setAlbumModalOpen(true);
     }
 
     function startEditAlbum(album: Album) {
@@ -360,6 +369,7 @@ export default function AdminApp() {
             exposeGps: album.exposeGps === true,
             password: ''
         });
+        setAlbumModalOpen(true);
     }
 
     function updateAlbumForm(patch: Partial<AlbumForm>) {
@@ -390,6 +400,7 @@ export default function AdminApp() {
             }
             setAlbumForm(emptyAlbumForm());
             setEditingAlbumId('');
+            setAlbumModalOpen(false);
             await loadAll();
         } catch (error) {
             note(error instanceof Error ? error.message : String(error), 'error');
@@ -640,340 +651,507 @@ export default function AdminApp() {
     });
 
     return (
-        <div class="admin-root">
-            <header class="admin-header">
-                <div>
-                    <h1>相册管理</h1>
-                    <p class="admin-sub">
-                        {apiBase()}
-                        <button type="button" class="admin-link" onClick={() => setApiOverride(!apiOverride())}>
-                            {apiOverride() ? '收起 API 设置' : '本地联调 API Base'}
+        <div class="admin-shell">
+            <header class="admin-topbar">
+                <div class="admin-topbar-inner">
+                    <div class="admin-brand">
+                        <a class="admin-brand-home" href="/photos/" title="返回公开相册">
+                            <span class="admin-brand-mark" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"></path>
+                                </svg>
+                            </span>
+                            <span class="admin-brand-text">
+                                <strong>光影集</strong>
+                                <span class="admin-brand-tag">Studio</span>
+                            </span>
+                        </a>
+                        <span class="admin-topbar-sep" aria-hidden="true"></span>
+                        <a class="admin-back-link" href="/photos/">
+                            ← 公开画廊
+                        </a>
+                    </div>
+
+                    <div class="admin-topbar-actions">
+                        <button
+                            type="button"
+                            class={apiOverride() ? 'admin-btn is-ghost is-active' : 'admin-btn is-ghost'}
+                            onClick={() => setApiOverride(!apiOverride())}
+                        >
+                            API 端点
                         </button>
-                    </p>
+                        <Show when={authed()}>
+                            <button type="button" class="admin-btn is-ghost" disabled={busy()} onClick={() => void loadAll()}>
+                                刷新
+                            </button>
+                            <button type="button" class="admin-btn is-primary" disabled={busy()} onClick={() => void publish(true)}>
+                                立即发布
+                            </button>
+                            <button type="button" class="admin-btn" onClick={() => void logout()}>
+                                退出
+                            </button>
+                        </Show>
+                    </div>
                 </div>
-                <Show when={authed()}>
-                    <div class="admin-header-actions">
-                        <button type="button" class="admin-btn" disabled={busy()} onClick={() => void loadAll()}>
-                            刷新
-                        </button>
-                        <button type="button" class="admin-btn" onClick={() => void logout()}>
-                            退出
-                        </button>
+
+                <Show when={apiOverride()}>
+                    <div class="admin-endpoint-bar">
+                        <div class="admin-endpoint-inner">
+                            <label class="admin-endpoint-field">
+                                <span>API Base</span>
+                                <input
+                                    type="url"
+                                    value={apiBase()}
+                                    onInput={(event) => saveApiBase(event.currentTarget.value)}
+                                    placeholder="http://127.0.0.1:8787/api/photos"
+                                />
+                            </label>
+                            <span class="admin-hint">本地联调：http://127.0.0.1:8787/api/photos</span>
+                            <button type="button" class="admin-btn is-ghost" onClick={() => setApiOverride(false)}>
+                                完成
+                            </button>
+                        </div>
                     </div>
                 </Show>
             </header>
 
-            <Show when={apiOverride()}>
-                <div class="admin-inline-form">
-                    <label>
-                        API Base
-                        <input
-                            type="url"
-                            value={apiBase()}
-                            onInput={(event) => saveApiBase(event.currentTarget.value)}
-                            placeholder="http://127.0.0.1:8787/api/photos"
-                        />
-                    </label>
-                    <p class="admin-hint">本地 Mock：http://127.0.0.1:8787/api/photos（口令见 photo-api/README.md）</p>
-                </div>
-            </Show>
+            <div class="admin-root">
+                <Show when={message()}>
+                    <div class={messageKind() === 'error' ? 'admin-toast is-error' : 'admin-toast'} role="status">
+                        <span>{message()}</span>
+                        <button type="button" class="admin-toast-close" aria-label="关闭提示" onClick={() => note('')}>
+                            ×
+                        </button>
+                    </div>
+                </Show>
 
-            <Show when={message()}>
-                <p class={messageKind() === 'error' ? 'admin-message is-error' : 'admin-message'}>{message()}</p>
-            </Show>
+                <Show when={!authChecked()}>
+                    <div class="admin-center-state">
+                        <span class="admin-spinner" aria-hidden="true"></span>
+                        <p class="admin-hint">正在校验登录状态…</p>
+                    </div>
+                </Show>
 
-            <Show when={!authChecked()}>
-                <p class="admin-hint">正在检查登录态…</p>
-            </Show>
-
-            <Show when={authChecked() && !authed()}>
-                <form class="admin-login" onSubmit={(event) => { event.preventDefault(); void login(); }}>
-                    <h2>管理员登录</h2>
-                    <label>
-                        口令
-                        <input
-                            type="password"
-                            value={password()}
-                            onInput={(event) => setPassword(event.currentTarget.value)}
-                            autocomplete="current-password"
-                            required
-                        />
-                    </label>
-                    <button type="submit" class="admin-btn is-primary" disabled={busy()}>
-                        {busy() ? '验证中…' : '登录'}
-                    </button>
-                </form>
-            </Show>
-
-            <Show when={authed()}>
-                <div class="admin-layout">
-                    <aside class="admin-panel admin-albums">
-                        <div class="admin-panel-head">
-                            <h2>相册</h2>
-                            <button type="button" class="admin-btn" onClick={startCreateAlbum}>
-                                新建
+                <Show when={authChecked() && !authed()}>
+                    <div class="admin-auth-wrap">
+                        <form
+                            class="admin-login-card"
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                void login();
+                            }}
+                        >
+                            <div class="admin-login-emblem" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"></path>
+                                </svg>
+                            </div>
+                            <h1>光影集 Studio</h1>
+                            <p class="admin-login-desc">输入管理员口令，管理相册、直传照片与触发全站发布。</p>
+                            <label class="admin-field">
+                                <span>管理口令</span>
+                                <input
+                                    type="password"
+                                    value={password()}
+                                    onInput={(event) => setPassword(event.currentTarget.value)}
+                                    placeholder="••••••••••••"
+                                    autocomplete="current-password"
+                                    required
+                                />
+                            </label>
+                            <button type="submit" class="admin-btn is-primary is-block" disabled={busy()}>
+                                {busy() ? '验证中…' : '进入工作台'}
                             </button>
-                        </div>
-                        <ul class="admin-album-list">
-                            <For each={albums()}>
-                                {(album) => (
-                                    <li class={album.id === selectedAlbumId() ? 'is-active' : ''}>
-                                        <button
-                                            type="button"
-                                            class="admin-album-select"
-                                            onClick={() => {
-                                                setSelectedAlbumId(album.id);
-                                                void refreshPhotos();
-                                            }}
-                                        >
-                                            <strong>{album.title}</strong>
-                                            <span>
-                                                {album.visibility === 'public' ? '公开' : album.visibility === 'owner_only' ? '仅主人' : '私密'} · {album.photoCount || 0} 张
-                                            </span>
-                                        </button>
-                                        <div class="admin-row-actions">
-                                            <button type="button" class="admin-link" onClick={() => startEditAlbum(album)}>
-                                                编辑
+                            <div class="admin-login-foot">
+                                <span class="admin-endpoint-pill" title={apiBase()}>{apiBase()}</span>
+                                <button type="button" class="admin-link" onClick={() => setApiOverride(!apiOverride())}>
+                                    {apiOverride() ? '收起设置' : '切换端点'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </Show>
+
+                <Show when={authed()}>
+                    <div class="admin-layout">
+                        <aside class="admin-sidebar">
+                            <div class="admin-sidebar-head">
+                                <h2>相册目录</h2>
+                                <button type="button" class="admin-btn is-sm is-primary" onClick={startCreateAlbum}>
+                                    + 新建
+                                </button>
+                            </div>
+
+                            <ul class="admin-album-list">
+                                <li class={selectedAlbumId() === '' ? 'is-active' : ''}>
+                                    <button
+                                        type="button"
+                                        class="admin-album-select"
+                                        onClick={() => {
+                                            setSelectedAlbumId('');
+                                            void refreshPhotos('');
+                                        }}
+                                    >
+                                        <span class="admin-album-name">
+                                            <span class="admin-vis-dot is-all" aria-hidden="true"></span>
+                                            <strong>全部照片</strong>
+                                        </span>
+                                        <span class="admin-album-count">{totalPhotoCount()}</span>
+                                    </button>
+                                </li>
+                                <For each={albums()}>
+                                    {(album) => (
+                                        <li class={album.id === selectedAlbumId() ? 'is-active' : ''}>
+                                            <button
+                                                type="button"
+                                                class="admin-album-select"
+                                                onClick={() => {
+                                                    setSelectedAlbumId(album.id);
+                                                    void refreshPhotos(album.id);
+                                                }}
+                                            >
+                                                <span class="admin-album-name">
+                                                    <span
+                                                        class={`admin-vis-dot is-${album.visibility}`}
+                                                        title={album.visibility === 'public' ? '公开' : album.visibility === 'owner_only' ? '仅主人' : '私密'}
+                                                    ></span>
+                                                    <strong>{album.title}</strong>
+                                                </span>
+                                                <span class="admin-album-count">{album.photoCount || 0}</span>
                                             </button>
-                                            <button type="button" class="admin-link is-danger" onClick={() => void deleteAlbum(album, true)}>
-                                                删除
+                                            <div class="admin-album-hover-actions">
+                                                <button type="button" class="admin-icon-btn" title="编辑相册" onClick={() => startEditAlbum(album)}>
+                                                    编辑
+                                                </button>
+                                                <button type="button" class="admin-icon-btn is-danger" title="删除相册" onClick={() => void deleteAlbum(album, true)}>
+                                                    删除
+                                                </button>
+                                            </div>
+                                        </li>
+                                    )}
+                                </For>
+                                <Show when={albums().length === 0}>
+                                    <li class="admin-empty-li">还没有相册，点击右上角新建。</li>
+                                </Show>
+                            </ul>
+
+                            <div class="admin-sidebar-foot">
+                                <div class="admin-sidebar-ops">
+                                    <button type="button" class="admin-btn is-sm" disabled={busy()} onClick={() => void publish(false)}>
+                                        排队发布
+                                    </button>
+                                    <button type="button" class="admin-btn is-sm" disabled={busy()} onClick={() => void backup()}>
+                                        立即备份
+                                    </button>
+                                </div>
+                                <button type="button" class="admin-link" onClick={() => setShowRestore(!showRestore())}>
+                                    {showRestore() ? '收起灾备恢复' : '元数据恢复（高级）'}
+                                </button>
+                            </div>
+                        </aside>
+
+                        <main class="admin-main">
+                            <section class="admin-stage-head">
+                                <div class="admin-stage-title">
+                                    <h2>{selectedAlbum()?.title || '全部照片'}</h2>
+                                    <Show when={selectedAlbum()}>
+                                        {(album) => (
+                                            <span class={`admin-pill is-${album().visibility}`}>
+                                                {album().visibility === 'public' ? '公开' : album().visibility === 'owner_only' ? '仅主人' : '私密'}
+                                            </span>
+                                        )}
+                                    </Show>
+                                    <span class="admin-stage-count">{photos().length} 张</span>
+                                </div>
+                                <Show when={selectedAlbum()?.description}>
+                                    <p class="admin-stage-desc">{selectedAlbum()?.description}</p>
+                                </Show>
+                                <Show when={selectedAlbum()}>
+                                    {(album) => (
+                                        <div class="admin-stage-actions">
+                                            <Show when={album().visibility === 'public'}>
+                                                <a class="admin-btn is-sm is-ghost" href={`/photos/${album().slug}/`} target="_blank" rel="noreferrer">
+                                                    查看公开页 ↗
+                                                </a>
+                                            </Show>
+                                            <button type="button" class="admin-btn is-sm" onClick={() => startEditAlbum(album())}>
+                                                相册设置
                                             </button>
                                         </div>
-                                    </li>
-                                )}
-                            </For>
-                            <Show when={albums().length === 0}>
-                                <li class="admin-empty">还没有相册，先新建一个。</li>
-                            </Show>
-                        </ul>
+                                    )}
+                                </Show>
+                            </section>
 
-                        <form class="admin-form" onSubmit={(event) => void saveAlbum(event)}>
+                            <section class="admin-panel admin-upload-panel">
+                                <div
+                                    class={dragActive() ? 'admin-drop is-active' : 'admin-drop'}
+                                    onDragOver={(event) => {
+                                        event.preventDefault();
+                                        setDragActive(true);
+                                    }}
+                                    onDragLeave={() => setDragActive(false)}
+                                    onDrop={(event) => {
+                                        event.preventDefault();
+                                        setDragActive(false);
+                                        if (event.dataTransfer?.files) void handleFiles(event.dataTransfer.files);
+                                    }}
+                                >
+                                    <div class="admin-drop-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 16V4m0 0l-4 4m4-4l4 4"></path>
+                                            <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="admin-drop-copy">
+                                        <strong>
+                                            {selectedAlbum()
+                                                ? `拖入照片直传至「${selectedAlbum()?.title}」`
+                                                : '请先在左侧选择一个相册再上传'}
+                                        </strong>
+                                        <p class="admin-hint">浏览器端自动提取 EXIF、生成 600px WebP 缩略图与 ThumbHash，3 路并发直传 R2。</p>
+                                    </div>
+                                    <label class={selectedAlbum() ? 'admin-btn is-primary' : 'admin-btn is-disabled'}>
+                                        选择照片
+                                        <input
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp,image/avif"
+                                            multiple
+                                            disabled={!selectedAlbum()}
+                                            class="admin-file"
+                                            onChange={(event) => {
+                                                const files = event.currentTarget.files;
+                                                if (files) void handleFiles(files);
+                                                event.currentTarget.value = '';
+                                            }}
+                                        />
+                                    </label>
+                                </div>
+
+                                <Show when={uploads().length > 0}>
+                                    <ul class="admin-uploads">
+                                        <For each={uploads()}>
+                                            {(item) => (
+                                                <li>
+                                                    <div class="admin-upload-head">
+                                                        <span>{item.name}</span>
+                                                        <span class={item.error ? 'is-error' : ''}>
+                                                            {item.status}{item.error ? `：${item.error}` : ''}
+                                                        </span>
+                                                    </div>
+                                                    <div class="admin-progress">
+                                                        <span style={{ width: `${Math.max(0, Math.min(100, item.progress))}%` }} />
+                                                    </div>
+                                                </li>
+                                            )}
+                                        </For>
+                                    </ul>
+                                </Show>
+                            </section>
+
+                            <section class="admin-panel">
+                                <div class="admin-photo-grid">
+                                    <For each={photos()}>
+                                        {(photo) => (
+                                            <article class="admin-photo-card">
+                                                <button type="button" class="admin-photo-thumb" onClick={() => startEditPhoto(photo)} aria-label={`编辑 ${photo.title || '未命名'}`}>
+                                                    {photo.thumbUrl ? <img src={photo.thumbUrl} alt="" loading="lazy" /> : <span />}
+                                                    <span class={photo.visibility === 'public' ? 'admin-badge is-public' : 'admin-badge'}>
+                                                        {photo.visibility === 'public' ? '公开' : '私密'}
+                                                    </span>
+                                                </button>
+                                                <div class="admin-photo-body">
+                                                    <strong>{photo.title || '未命名'}</strong>
+                                                    <span class="admin-hint">
+                                                        {[photo.city, photo.dateTaken?.slice(0, 10) || '无日期'].filter(Boolean).join(' · ')}
+                                                    </span>
+                                                    <div class="admin-row-actions">
+                                                        <button type="button" class="admin-link" onClick={() => startEditPhoto(photo)}>
+                                                            编辑
+                                                        </button>
+                                                        <button type="button" class="admin-link is-danger" onClick={() => void deletePhoto(photo)}>
+                                                            删除
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </article>
+                                        )}
+                                    </For>
+                                </div>
+                                <Show when={photos().length === 0}>
+                                    <div class="admin-empty-state">
+                                        <p>当前相册还没有照片</p>
+                                        <span class="admin-hint">拖拽图片到上方区域即可开始上传</span>
+                                    </div>
+                                </Show>
+                            </section>
+
+                            <Show when={showRestore()}>
+                                <section class="admin-panel admin-danger-panel">
+                                    <div class="admin-panel-head">
+                                        <h3>从备份恢复元数据</h3>
+                                        <button type="button" class="admin-link" onClick={() => setShowRestore(false)}>
+                                            收起
+                                        </button>
+                                    </div>
+                                    <p class="admin-hint">恢复前会自动备份当前状态。请输入确认词 <code>RESTORE_OVERWRITE</code> 后执行。</p>
+                                    <div class="admin-restore-grid">
+                                        <label class="admin-field">
+                                            <span>快照 Key</span>
+                                            <input value={restoreKey()} onInput={(event) => setRestoreKey(event.currentTarget.value)} />
+                                        </label>
+                                        <label class="admin-field">
+                                            <span>确认词</span>
+                                            <input
+                                                value={restoreConfirm()}
+                                                onInput={(event) => setRestoreConfirm(event.currentTarget.value)}
+                                                placeholder="RESTORE_OVERWRITE"
+                                            />
+                                        </label>
+                                    </div>
+                                    <div class="admin-form-actions">
+                                        <button type="button" class="admin-btn is-danger" disabled={busy()} onClick={() => void restore()}>
+                                            执行恢复
+                                        </button>
+                                    </div>
+                                </section>
+                            </Show>
+                        </main>
+                    </div>
+                </Show>
+            </div>
+
+            <Show when={albumModalOpen()}>
+                <div class="admin-modal-backdrop" onClick={() => setAlbumModalOpen(false)}>
+                    <div class="admin-modal" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+                        <div class="admin-modal-head">
                             <h3>{editingAlbumId() ? '编辑相册' : '新建相册'}</h3>
-                            <label>
-                                标题
-                                <input
-                                    value={albumForm().title}
-                                    onInput={(event) => updateAlbumForm({ title: event.currentTarget.value })}
-                                    required
-                                />
-                            </label>
-                            <label>
-                                Slug
-                                <input
-                                    value={albumForm().slug}
-                                    onInput={(event) => updateAlbumForm({ slug: event.currentTarget.value })}
-                                    placeholder="2026-winter"
-                                    pattern="[a-z0-9][a-z0-9-]*"
-                                    required
-                                />
-                            </label>
-                            <label>
-                                简介
+                            <button type="button" class="admin-modal-close" aria-label="关闭" onClick={() => setAlbumModalOpen(false)}>
+                                ×
+                            </button>
+                        </div>
+                        <form class="admin-form" onSubmit={(event) => void saveAlbum(event)}>
+                            <div class="admin-form-row">
+                                <label class="admin-field">
+                                    <span>标题</span>
+                                    <input
+                                        value={albumForm().title}
+                                        onInput={(event) => updateAlbumForm({ title: event.currentTarget.value })}
+                                        placeholder="2026 冬日切片"
+                                        required
+                                    />
+                                </label>
+                                <label class="admin-field">
+                                    <span>Slug</span>
+                                    <input
+                                        value={albumForm().slug}
+                                        onInput={(event) => updateAlbumForm({ slug: event.currentTarget.value })}
+                                        placeholder="2026-winter"
+                                        pattern="[a-z0-9][a-z0-9-]*"
+                                        required
+                                    />
+                                </label>
+                            </div>
+                            <label class="admin-field">
+                                <span>简介</span>
                                 <textarea
                                     rows={2}
                                     value={albumForm().description}
                                     onInput={(event) => updateAlbumForm({ description: event.currentTarget.value })}
+                                    placeholder="展示在子相册页顶部的简短故事…"
                                 />
                             </label>
-                            <label>
-                                可见性
-                                <select
-                                    value={albumForm().visibility}
-                                    onChange={(event) => updateAlbumForm({ visibility: event.currentTarget.value as AlbumForm['visibility'] })}
-                                >
-                                    <option value="private">私密</option>
-                                    <option value="public">公开</option>
-                                    <option value="owner_only">仅主人</option>
-                                </select>
-                            </label>
+                            <div class="admin-form-row">
+                                <label class="admin-field">
+                                    <span>可见性</span>
+                                    <select
+                                        value={albumForm().visibility}
+                                        onChange={(event) => updateAlbumForm({ visibility: event.currentTarget.value as AlbumForm['visibility'] })}
+                                    >
+                                        <option value="private">私密</option>
+                                        <option value="public">公开</option>
+                                        <option value="owner_only">仅主人</option>
+                                    </select>
+                                </label>
+                                <label class="admin-field">
+                                    <span>访问口令（可选）</span>
+                                    <input
+                                        type="password"
+                                        value={albumForm().password}
+                                        onInput={(event) => updateAlbumForm({ password: event.currentTarget.value })}
+                                        placeholder={editingAlbumId() ? '留空表示不修改' : '可选'}
+                                    />
+                                </label>
+                            </div>
                             <label class="admin-check">
                                 <input
                                     type="checkbox"
                                     checked={albumForm().exposeGps}
                                     onChange={(event) => updateAlbumForm({ exposeGps: event.currentTarget.checked })}
                                 />
-                                公开清单保留脱敏 GPS
+                                <span>公开清单保留脱敏 GPS（城市级）</span>
                             </label>
-                            <label>
-                                访问口令（可选）
-                                <input
-                                    type="password"
-                                    value={albumForm().password}
-                                    onInput={(event) => updateAlbumForm({ password: event.currentTarget.value })}
-                                    placeholder={editingAlbumId() ? '留空表示不修改' : ''}
-                                />
-                            </label>
-                            <div class="admin-form-actions">
-                                <button type="submit" class="admin-btn is-primary" disabled={busy()}>
-                                    保存
+                            <div class="admin-modal-foot">
+                                <button type="button" class="admin-btn" onClick={() => setAlbumModalOpen(false)}>
+                                    取消
                                 </button>
-                                <Show when={editingAlbumId()}>
-                                    <button type="button" class="admin-btn" onClick={startCreateAlbum}>
-                                        取消编辑
-                                    </button>
-                                </Show>
+                                <button type="submit" class="admin-btn is-primary" disabled={busy()}>
+                                    {busy() ? '保存中…' : '保存相册'}
+                                </button>
                             </div>
                         </form>
-                    </aside>
+                    </div>
+                </div>
+            </Show>
 
-                    <main class="admin-main">
-                        <section class="admin-panel">
-                            <div class="admin-panel-head">
-                                <h2>上传到：{selectedAlbum()?.title || '未选择相册'}</h2>
+            <Show when={editingPhoto()}>
+                {(photo) => (
+                    <div class="admin-modal-backdrop" onClick={() => setEditingPhoto(null)}>
+                        <div class="admin-modal is-wide" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+                            <div class="admin-modal-head">
+                                <h3>编辑照片</h3>
+                                <button type="button" class="admin-modal-close" aria-label="关闭" onClick={() => setEditingPhoto(null)}>
+                                    ×
+                                </button>
                             </div>
-                            <div
-                                class={dragActive() ? 'admin-drop is-active' : 'admin-drop'}
-                                onDragOver={(event) => {
-                                    event.preventDefault();
-                                    setDragActive(true);
-                                }}
-                                onDragLeave={() => setDragActive(false)}
-                                onDrop={(event) => {
-                                    event.preventDefault();
-                                    setDragActive(false);
-                                    if (event.dataTransfer?.files) void handleFiles(event.dataTransfer.files);
-                                }}
-                            >
-                                <p>把照片拖到这里，或</p>
-                                <label class="admin-btn is-primary">
-                                    选择照片
-                                    <input
-                                        type="file"
-                                        accept="image/jpeg,image/png,image/webp,image/avif"
-                                        multiple
-                                        class="admin-file"
-                                        onChange={(event) => {
-                                            const files = event.currentTarget.files;
-                                            if (files) void handleFiles(files);
-                                            event.currentTarget.value = '';
-                                        }}
-                                    />
-                                </label>
-                                <p class="admin-hint">浏览器端生成 600px WebP + ThumbHash + EXIF，然后直传 R2；最多 3 张并发。</p>
-                            </div>
-
-                            <Show when={uploads().length > 0}>
-                                <ul class="admin-uploads">
-                                    <For each={uploads()}>
-                                        {(item) => (
-                                            <li>
-                                                <div class="admin-upload-head">
-                                                    <span>{item.name}</span>
-                                                    <span>{item.status}{item.error ? `：${item.error}` : ''}</span>
-                                                </div>
-                                                <div class="admin-progress">
-                                                    <span style={{ width: `${Math.max(0, Math.min(100, item.progress))}%` }} />
-                                                </div>
-                                            </li>
-                                        )}
-                                    </For>
-                                </ul>
-                            </Show>
-                        </section>
-
-                        <section class="admin-panel">
-                            <div class="admin-panel-head">
-                                <h2>照片</h2>
-                                <span class="admin-hint">{photos().length} 张（当前筛选）</span>
-                            </div>
-                            <div class="admin-photo-grid">
-                                <For each={photos()}>
-                                    {(photo) => (
-                                        <article class="admin-photo-card">
-                                            <div class="admin-photo-thumb">
-                                                {photo.thumbUrl ? <img src={photo.thumbUrl} alt="" loading="lazy" /> : <span />}
-                                                <span class={photo.visibility === 'public' ? 'admin-badge is-public' : 'admin-badge'}>
-                                                    {photo.visibility === 'public' ? '公开' : '私密'}
-                                                </span>
-                                            </div>
-                                            <div class="admin-photo-body">
-                                                <strong>{photo.title || '未命名'}</strong>
-                                                <span class="admin-hint">{photo.album?.title || '未分类'} · {photo.dateTaken || '无拍摄时间'}</span>
-                                                <div class="admin-row-actions">
-                                                    <button type="button" class="admin-link" onClick={() => startEditPhoto(photo)}>
-                                                        编辑
-                                                    </button>
-                                                    <button type="button" class="admin-link is-danger" onClick={() => void deletePhoto(photo)}>
-                                                        删除
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </article>
-                                    )}
-                                </For>
-                            </div>
-                            <Show when={photos().length === 0}>
-                                <p class="admin-empty">这个相册还没有照片。</p>
-                            </Show>
-                        </section>
-
-                        <Show when={editingPhoto()}>
-                            {(photo) => (
-                                <section class="admin-panel">
-                                    <form class="admin-form" onSubmit={(event) => void savePhoto(event)}>
-                                        <h3>编辑照片：{photo().id}</h3>
-                                        <label>
-                                            标题
-                                            <input value={photoTitle()} onInput={(event) => setPhotoTitle(event.currentTarget.value)} />
-                                        </label>
-                                        <label>
-                                            描述
-                                            <textarea rows={3} value={photoCaption()} onInput={(event) => setPhotoCaption(event.currentTarget.value)} />
-                                        </label>
-                                        <label>
-                                            拍摄时间
+                            <div class="admin-photo-editor">
+                                <div class="admin-photo-preview">
+                                    {photo().thumbUrl ? <img src={photo().thumbUrl || ''} alt="" /> : <div class="admin-photo-preview-empty" />}
+                                    <span class="admin-hint">{photo().id}</span>
+                                </div>
+                                <form class="admin-form" onSubmit={(event) => void savePhoto(event)}>
+                                    <label class="admin-field">
+                                        <span>标题</span>
+                                        <input value={photoTitle()} onInput={(event) => setPhotoTitle(event.currentTarget.value)} />
+                                    </label>
+                                    <label class="admin-field">
+                                        <span>描述</span>
+                                        <textarea rows={3} value={photoCaption()} onInput={(event) => setPhotoCaption(event.currentTarget.value)} />
+                                    </label>
+                                    <div class="admin-form-row">
+                                        <label class="admin-field">
+                                            <span>拍摄时间</span>
                                             <input value={photoDate()} onInput={(event) => setPhotoDate(event.currentTarget.value)} placeholder="2026-01-18T15:42:00+08:00" />
                                         </label>
-                                        <label>
-                                            城市
+                                        <label class="admin-field">
+                                            <span>城市</span>
                                             <input value={photoCity()} onInput={(event) => setPhotoCity(event.currentTarget.value)} />
                                         </label>
-                                        <div class="admin-form-actions">
-                                            <button type="submit" class="admin-btn is-primary" disabled={busy()}>
-                                                保存
-                                            </button>
-                                            <button type="button" class="admin-btn" onClick={() => setEditingPhoto(null)}>
-                                                取消
-                                            </button>
-                                        </div>
-                                    </form>
-                                </section>
-                            )}
-                        </Show>
-
-                        <section class="admin-panel">
-                            <div class="admin-panel-head">
-                                <h2>发布与备份</h2>
+                                    </div>
+                                    <div class="admin-modal-foot">
+                                        <button type="button" class="admin-btn" onClick={() => setEditingPhoto(null)}>
+                                            取消
+                                        </button>
+                                        <button type="submit" class="admin-btn is-primary" disabled={busy()}>
+                                            {busy() ? '保存中…' : '保存修改'}
+                                        </button>
+                                    </div>
+                                </form>
                             </div>
-                            <div class="admin-actions-row">
-                                <button type="button" class="admin-btn" disabled={busy()} onClick={() => void publish(false)}>
-                                    保存并排队发布
-                                </button>
-                                <button type="button" class="admin-btn is-primary" disabled={busy()} onClick={() => void publish(true)}>
-                                    立即发布
-                                </button>
-                                <button type="button" class="admin-btn" disabled={busy()} onClick={() => void backup()}>
-                                    立即备份
-                                </button>
-                            </div>
-                            <div class="admin-restore">
-                                <h3>恢复元数据</h3>
-                                <p class="admin-hint">恢复前会自动备份当前状态。确认词：RESTORE_OVERWRITE</p>
-                                <label>
-                                    快照 key
-                                    <input value={restoreKey()} onInput={(event) => setRestoreKey(event.currentTarget.value)} />
-                                </label>
-                                <label>
-                                    确认词
-                                    <input value={restoreConfirm()} onInput={(event) => setRestoreConfirm(event.currentTarget.value)} placeholder="RESTORE_OVERWRITE" />
-                                </label>
-                                <button type="button" class="admin-btn is-danger" disabled={busy()} onClick={() => void restore()}>
-                                    执行恢复
-                                </button>
-                            </div>
-                        </section>
-                    </main>
-                </div>
+                        </div>
+                    </div>
+                )}
             </Show>
         </div>
     );

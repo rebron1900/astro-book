@@ -18,20 +18,28 @@ import {
 interface Props {
     photos: PhotoItem[];
     albums: PhotoAlbum[];
+    totalPhotosCount?: number;
     activeAlbumSlug?: string;
     albumTabsMode?: 'filter' | 'link';
     heading?: string;
     description?: string;
+    albumStory?: string;
 }
 
 const {
     photos,
     albums,
+    totalPhotosCount,
     activeAlbumSlug = '',
     albumTabsMode = 'filter',
     heading = '相册',
-    description = ''
+    description = '',
+    albumStory = ''
 } = Astro.props;
+
+const allPhotosCount = totalPhotosCount ?? photos.length;
+const albumCities = [...new Set(photos.map((photo) => photo.city).filter(Boolean))];
+const albumCameras = photoFilters(photos).cameras;
 
 const filters = photoFilters(photos);
 const lenses = [...new Set(photos.map((photo) => photoLens(photo)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
@@ -71,17 +79,21 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                 </span>
             </div>
 
-            <div class="pce-albums filter-chips" aria-label="相册切换">
+            <div class="pce-albums filter-chips" data-chip-scroll="nearest" aria-label="相册切换">
                 {
                     albumTabsMode === 'link' ? (
                         <>
-                            <a class="filter-chip" href="/photos/" aria-current={activeAlbumSlug ? undefined : 'page'}>
+                            <a
+                                class:list={['filter-chip', { 'is-active': !activeAlbumSlug }]}
+                                href="/photos/"
+                                aria-current={activeAlbumSlug ? undefined : 'page'}
+                            >
                                 全部
-                                <span>{photos.length}</span>
+                                <span>{allPhotosCount}</span>
                             </a>
                             {albums.map((album) => (
                                 <a
-                                    class="filter-chip"
+                                    class:list={['filter-chip', { 'is-active': activeAlbumSlug === album.slug }]}
                                     href={`/photos/${album.slug}/`}
                                     aria-current={activeAlbumSlug === album.slug ? 'page' : undefined}
                                 >
@@ -94,7 +106,7 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                         <>
                             <button type="button" class="filter-chip is-active" data-album-tab data-album-value="">
                                 全部
-                                <span>{photos.length}</span>
+                                <span>{allPhotosCount}</span>
                             </button>
                             {albums.map((album) => (
                                 <button type="button" class="filter-chip" data-album-tab data-album-value={album.slug}>
@@ -191,6 +203,44 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
             <button type="button" class="pce-filter-reset" data-filter-reset>重置全部</button>
         </div>
     </div>
+
+    {
+        activeAlbumSlug && (
+            <div class="pce-album-intro">
+                <div class="pce-album-intro-main">
+                    <div class="pce-album-kicker">
+                        <a class="pce-album-back" href="/photos/">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M15 5l-7 7 7 7"></path>
+                            </svg>
+                            <span>全部光影集</span>
+                        </a>
+                        {description && <span class="pce-album-period">{description}</span>}
+                    </div>
+                    <h1 class="pce-album-title">{heading}</h1>
+                    {albumStory && <p class="pce-album-story">{albumStory}</p>}
+                </div>
+                <dl class="pce-album-stats" aria-label="相册统计">
+                    <div>
+                        <dt>照片</dt>
+                        <dd>{photos.length}</dd>
+                    </div>
+                    {albumCities.length > 0 && (
+                        <div>
+                            <dt>地点</dt>
+                            <dd>{albumCities.join(' · ')}</dd>
+                        </div>
+                    )}
+                    {albumCameras.length > 0 && (
+                        <div>
+                            <dt>器材</dt>
+                            <dd>{albumCameras.length} 台</dd>
+                        </div>
+                    )}
+                </dl>
+            </div>
+        )
+    }
 
     <div class="photo-view photo-view-masonry" data-view-panel="masonry">
         <PhotoGrid photos={photos} />

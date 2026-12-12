@@ -70,3 +70,34 @@ describe('filter-chips 移动端居中聚焦', () => {
         expect(calls).toEqual([{ left: 230, behavior: 'smooth' }]);
     });
 });
+
+describe('filter-chips 就近对齐（data-chip-scroll="nearest"）', () => {
+    it('当前项已完整可见时不滚动，不会把第一项推出视野', () => {
+        // 容器 364 宽、内容 413、scrollLeft=0；选中项在容器内 104–204，完全可见
+        const chip = mockChip(120, 100);
+        const { el } = mockContainer({ clientWidth: 364, scrollWidth: 413, scrollLeft: 0, left: 16, activeChip: chip });
+        expect(computeFilterChipScrollLeft(el, chip, 'nearest')).toBeNull();
+    });
+
+    it('右侧被截断时只滚到刚好露出整块', () => {
+        // chip 容器内 324–424，可视右界 364 -> 需要 scrollLeft 60，但最大只能滚 49
+        const chip = mockChip(340, 100);
+        const { el } = mockContainer({ clientWidth: 364, scrollWidth: 413, scrollLeft: 0, left: 16, activeChip: chip });
+        expect(computeFilterChipScrollLeft(el, chip, 'nearest')).toBe(49);
+    });
+
+    it('左侧被截断时贴左对齐', () => {
+        // scrollLeft=80，chip 屏幕 left=0 -> 滚动坐标 64 < 80
+        const chip = mockChip(0, 60);
+        const { el } = mockContainer({ clientWidth: 364, scrollWidth: 900, scrollLeft: 80, left: 16, activeChip: chip });
+        expect(computeFilterChipScrollLeft(el, chip, 'nearest')).toBe(64);
+    });
+
+    it('容器声明 nearest 时 scrollActiveFilterChip 才会按就近对齐', () => {
+        const chip = mockChip(120, 100);
+        const { el, calls } = mockContainer({ clientWidth: 364, scrollWidth: 413, scrollLeft: 0, left: 16, activeChip: chip });
+        (el as unknown as { dataset: Record<string, string> }).dataset = { chipScroll: 'nearest' };
+        expect(scrollActiveFilterChip(el)).toBe(false);
+        expect(calls).toEqual([]);
+    });
+});

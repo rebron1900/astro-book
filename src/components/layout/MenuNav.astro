@@ -16,6 +16,10 @@ const ICON_MAP: Record<string, typeof StickyNote> = {
     '📖': Sparkles,
     '😎': Sprout, // ← 这里一定要“复制粘贴”
     '🚧': Images,
+    '📷': Images,
+    '📸': Images,
+    '🖼️': Images,
+    '🖼': Images,
     '👣': TentTree,
     '🧗‍♂️': SportShoe,
     '🧗': SportShoe,
@@ -58,6 +62,10 @@ const menus = nav.map((rawItem) => {
             node.anim = ANIM_MAP[emoji];
             node.cleanLabel = rawItem.label.replace(EMOJI_SEQ, '').trim();
         }
+    }
+    if (!node.icon && rawItem.url.replace(/\/+$/, '') === '/photos') {
+        node.icon = Images;
+        if (emojiMatch) node.cleanLabel = rawItem.label.replace(EMOJI_SEQ, '').trim();
     }
     return node;
 });
