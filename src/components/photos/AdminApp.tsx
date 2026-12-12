@@ -7,7 +7,7 @@
  * 登录态只写 sessionStorage（绝不 localStorage）；最终切同源 /photos-api 反代时，
  * 后端也接受 HttpOnly Cookie，这里继续用 Bearer 即可零返工。
  */
-import { For, Show, createMemo, createSignal, onMount } from 'solid-js';
+import { For, Show, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
 import exifr from 'exifr';
 import { rgbaToThumbHash } from 'thumbhash';
 
@@ -239,6 +239,12 @@ export default function AdminApp() {
     const [albumModalOpen, setAlbumModalOpen] = createSignal(false);
     const [showRestore, setShowRestore] = createSignal(false);
 
+    // 首次加载才默认选中第一个相册；此后用户主动选「全部照片」不会被下次 loadAll 覆盖。
+    let hasInitialized = false;
+    // 照片列表请求序号：只有最后一次发出的请求可以写入状态，避免快速切换相册时旧响应盖掉新相册。
+    let photoReqSeq = 0;
+    let uploadBatchRunning = false;
+
     const selectedAlbum = createMemo(() => albums().find((album) => album.id === selectedAlbumId()) || null);
     const totalPhotoCount = createMemo(() => albums().reduce((sum, album) => sum + (album.photoCount || 0), 0));
 
@@ -326,7 +332,25 @@ export default function AdminApp() {
         setAuthed(false);
         setAlbums([]);
         setPhotos([]);
+        setSelectedAlbumId('');
+        setUploads([]);
+        setEditingPhoto(null);
+        setEditingAlbumId('');
+        setAlbumModalOpen(false);
+        setShowRestore(false);
+        hasInitialized = false;
+        photoReqSeq += 1;
         note('已退出');
+    }
+
+    async function fetchPhotos(albumId: string): Promise<Photo[]> {
+        const seq = ++photoReqSeq;
+        const query = albumId ? `?albumId=${encodeURIComponent(albumId)}&limit=200` : '?limit=200';
+        const result = await request<{ photos: Photo[] }>(`/admin/photos${query}`);
+        if (seq !== photoReqSeq) return photos(); // 已有更晚的请求发出，丢弃这次过期响应
+        const list = result.photos || [];
+        setPhotos(list);
+        return list;
     }
 
     async function loadAll() {
@@ -338,19 +362,28 @@ export default function AdminApp() {
             activeId = '';
             setSelectedAlbumId('');
         }
-        if (!activeId && list.length) {
+        if (!hasInitialized && !activeId && list.length) {
             activeId = list[0].id;
             setSelectedAlbumId(activeId);
         }
-        const query = activeId ? `?albumId=${encodeURIComponent(activeId)}&limit=200` : '?limit=200';
-        const photoResult = await request<{ photos: Photo[] }>(`/admin/photos${query}`);
-        setPhotos(photoResult.photos || []);
+        hasInitialized = true;
+        await fetchPhotos(activeId);
     }
 
     async function refreshPhotos(albumId = selectedAlbumId()) {
-        const query = albumId ? `?albumId=${encodeURIComponent(albumId)}&limit=200` : '?limit=200';
-        const result = await request<{ photos: Photo[] }>(`/admin/photos${query}`);
-        setPhotos(result.photos || []);
+        try {
+            await fetchPhotos(albumId);
+        } catch (error) {
+            note(error instanceof Error ? error.message : String(error), 'error');
+        }
+    }
+
+    async function reload() {
+        try {
+            await loadAll();
+        } catch (error) {
+            note(error instanceof Error ? error.message : String(error), 'error');
+        }
     }
 
     function startCreateAlbum() {
@@ -511,6 +544,10 @@ export default function AdminApp() {
             note('先在左侧选择一个相册，再上传照片', 'error');
             return;
         }
+        if (uploadBatchRunning) {
+            note('上一批上传还在进行，等它结束再添加新文件', 'error');
+            return;
+        }
         const list = Array.from(files);
         if (list.length === 0) return;
         const pairs = list.map((file) => ({
@@ -523,6 +560,7 @@ export default function AdminApp() {
         ]);
 
         const queue = [...pairs];
+        uploadBatchRunning = true;
         const workers = Array.from({ length: Math.min(3, queue.length) }, async () => {
             for (;;) {
                 const pair = queue.shift();
@@ -534,8 +572,15 @@ export default function AdminApp() {
                 }
             }
         });
-        await Promise.all(workers);
-        await loadAll();
+        try {
+            await Promise.all(workers);
+            await loadAll();
+        } catch (error) {
+            note(`上传任务已结束，但刷新照片列表失败：${error instanceof Error ? error.message : String(error)}`, 'error');
+            return;
+        } finally {
+            uploadBatchRunning = false;
+        }
         note('上传任务已结束，检查下方结果');
     }
 
@@ -633,6 +678,21 @@ export default function AdminApp() {
         }
     }
 
+    onMount(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape') return;
+            if (albumModalOpen()) {
+                setAlbumModalOpen(false);
+            } else if (editingPhoto()) {
+                setEditingPhoto(null);
+            } else if (showRestore()) {
+                setShowRestore(false);
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        onCleanup(() => document.removeEventListener('keydown', onKeyDown));
+    });
+
     onMount(async () => {
         try {
             // 即使 sessionStorage 没有 token，也先探测同源 HttpOnly Cookie。
@@ -682,7 +742,7 @@ export default function AdminApp() {
                             API 端点
                         </button>
                         <Show when={authed()}>
-                            <button type="button" class="admin-btn is-ghost" disabled={busy()} onClick={() => void loadAll()}>
+                            <button type="button" class="admin-btn is-ghost" disabled={busy()} onClick={() => void reload()}>
                                 刷新
                             </button>
                             <button type="button" class="admin-btn is-primary" disabled={busy()} onClick={() => void publish(true)}>

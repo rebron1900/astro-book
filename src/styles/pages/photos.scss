@@ -2254,12 +2254,7 @@ html.plb-open .canvas-rail {
     }
 
     .canvas-topbar {
-        inset-inline-start: 0.8rem;
         inset-block-start: 0.8rem;
-    }
-
-    .canvas-back-mobile {
-        display: grid;
     }
 
     .canvas-dock {
@@ -2287,7 +2282,6 @@ html.plb-open .canvas-rail {
 
     .canvas-caption {
         inset-block-end: 4.2rem;
-        inset-inline-start: 0.7rem;
     }
 }
 
@@ -2303,6 +2297,18 @@ html.plb-open .canvas-rail {
 
     .canvas-rail {
         display: none;
+    }
+
+    .canvas-topbar {
+        inset-inline-start: 0.8rem;
+    }
+
+    .canvas-back-mobile {
+        display: grid;
+    }
+
+    .canvas-caption {
+        inset-inline-start: 0.7rem;
     }
 }
 
