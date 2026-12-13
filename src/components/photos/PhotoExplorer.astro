@@ -47,11 +47,15 @@ const albumTitles = Object.fromEntries(albums.map((album) => [album.slug, album.
 const dataJson = JSON.stringify(photos).replace(/</g, '\\u003c');
 const albumJson = JSON.stringify(albumTitles).replace(/</g, '\\u003c');
 
-const groups: Array<{ key: string; label: string; values: string[] }> = [
-    { key: 'year', label: '年份', values: filters.years },
-    { key: 'camera', label: '相机', values: filters.cameras },
-    { key: 'lens', label: '镜头', values: lenses },
-    { key: 'focal', label: '焦段', values: focals }
+type FilterOption = { value: string; label: string };
+const albumOptions: FilterOption[] = albums.map((album) => ({ value: album.slug, label: album.title }));
+const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
+    // 相册筛选只在主入口 /photos/ 出现；[album] 静态页是跳转兜底，不重复给相册选项
+    ...(albumTabsMode === 'link' ? [] : [{ key: 'album', label: '相册', options: albumOptions }]),
+    { key: 'year', label: '年份', options: filters.years.map((value) => ({ value, label: value })) },
+    { key: 'camera', label: '相机', options: filters.cameras.map((value) => ({ value, label: value })) },
+    { key: 'lens', label: '镜头', options: lenses.map((value) => ({ value, label: value })) },
+    { key: 'focal', label: '焦段', options: focals.map((value) => ({ value, label: value })) }
 ];
 ---
 
@@ -86,8 +90,8 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                     <span class="pce-filter-label">{group.label}</span>
                     <div class="pce-filter-chips">
                         <button type="button" class="pce-chip is-active" data-filter-value="">全部</button>
-                        {group.values.map((value) => (
-                            <button type="button" class="pce-chip" data-filter-value={value}>{value}</button>
+                        {group.options.map((option) => (
+                            <button type="button" class="pce-chip" data-filter-value={option.value}>{option.label}</button>
                         ))}
                     </div>
                 </div>

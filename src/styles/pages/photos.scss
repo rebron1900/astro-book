@@ -673,18 +673,6 @@ html.photos-canvas-active .pce-album-intro {
     -webkit-overflow-scrolling: touch;
 }
 
-.canvas-fallback-note {
-    max-inline-size: 44rem;
-    margin: 0 auto 1rem;
-    padding: 0.7rem 0.9rem;
-    border: 1px solid color-mix(in srgb, var(--gray-300) 55%, transparent);
-    border-radius: 0.7rem;
-    background: color-mix(in srgb, var(--body-background) 86%, var(--gray-100));
-    color: var(--text-muted);
-    font-size: 0.76rem;
-    line-height: 1.65;
-}
-
 .canvas-fallback-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));

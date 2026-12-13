@@ -12,71 +12,21 @@ import { createCanvasController, type CanvasController } from './photo-canvas';
 import { createPhotoMapController, type PhotoMapController } from './photo-map';
 import { closePhotoLightbox, openPhotoLightbox, resetPhotoLightbox } from './photo-lightbox';
 import { albumFromSearch, photoIdFromSearch, photosUrlWithAlbum, photosUrlWithPhoto } from '../utils/photo-url';
+import {
+    cameraOf,
+    focalBucket,
+    lensOf,
+    matchesPhotoFilters,
+    sortPhotos,
+    type PhotoFilterState,
+    type PhotoSortOrder
+} from '../photos/filter';
 import type { PhotoItem } from '../../api/stores/photos';
 
 type View = 'canvas' | 'map';
-type SortOrder = 'newest' | 'oldest';
+type SortOrder = PhotoSortOrder;
 type FilterKey = 'year' | 'camera' | 'lens' | 'focal';
-
-type Filters = {
-    search: string;
-    album: string;
-    year: string;
-    camera: string;
-    lens: string;
-    focal: string;
-};
-
-function cameraOf(photo: PhotoItem): string {
-    const make = String(photo.exif?.make || '').trim();
-    const model = String(photo.exif?.model || '').trim();
-    if (make && model && !model.toLowerCase().startsWith(make.toLowerCase())) return `${make} ${model}`;
-    return model || make;
-}
-
-function lensOf(photo: PhotoItem): string {
-    return String(photo.exif?.lens || '');
-}
-
-function focalBucket(photo: PhotoItem): string {
-    const match = /(\d+(?:\.\d+)?)/.exec(String(photo.exif?.focalLength || ''));
-    if (!match) return '';
-    const mm = Number(match[1]);
-    if (!Number.isFinite(mm)) return '';
-    if (mm < 24) return '<24mm';
-    if (mm < 35) return '24–35mm';
-    if (mm < 70) return '35–70mm';
-    if (mm < 135) return '70–135mm';
-    return '≥135mm';
-}
-
-function yearOf(photo: PhotoItem): string {
-    return (/^(\d{4})/.exec(photo.dateTaken || '') || [])[1] || '';
-}
-
-function matches(photo: PhotoItem, filters: Filters): boolean {
-    const search = filters.search.trim().toLowerCase();
-    if (search) {
-        const haystack = [photo.title || '', photo.caption || '', photo.city || '', cameraOf(photo), lensOf(photo), ...(photo.albumSlugs || [])]
-            .join(' ')
-            .toLowerCase();
-        if (!haystack.includes(search)) return false;
-    }
-    if (filters.album && !(photo.albumSlugs || []).includes(filters.album)) return false;
-    if (filters.year && yearOf(photo) !== filters.year) return false;
-    if (filters.camera && cameraOf(photo) !== filters.camera) return false;
-    if (filters.lens && lensOf(photo) !== filters.lens) return false;
-    if (filters.focal && focalBucket(photo) !== filters.focal) return false;
-    return true;
-}
-
-function sortPhotos(list: PhotoItem[], order: SortOrder): PhotoItem[] {
-    return [...list].sort((a, b) => {
-        const at = Date.parse(a.dateTaken || '') || 0;
-        const bt = Date.parse(b.dateTaken || '') || 0;
-        return order === 'oldest' ? at - bt : bt - at;
-    });
-}
+type Filters = PhotoFilterState;
 
 function initRoot(root: HTMLElement): (() => void) | void {
     const dataNode = root.querySelector<HTMLScriptElement>('[data-photo-data]');
@@ -199,13 +149,14 @@ function initRoot(root: HTMLElement): (() => void) | void {
         applyFilters();
     }
 
-    /** 相册筛选统一入口：更新 tabs、过滤结果，并把 ?album= 同步进 history。 */
+    /** 相册筛选统一入口：更新 chips/tabs、过滤结果，并把 ?album= 同步进 history。 */
     function setAlbumFilter(slug: string, push = true) {
         const active = slug && albumTitles[slug] ? slug : '';
         filters.album = active;
         for (const tab of albumTabs) {
             tab.classList.toggle('is-active', (tab.dataset.albumValue || '') === active);
         }
+        syncAlbumChips();
         applyFilters();
         if (push) {
             window.history.pushState(
@@ -316,7 +267,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
 
     const applyFilters = () => {
         filtered = sortPhotos(
-            all.filter((photo) => matches(photo, filters)),
+            all.filter((photo) => matchesPhotoFilters(photo, filters)),
             sortOrder
         );
         syncFilterBadge();
@@ -463,6 +414,16 @@ function initRoot(root: HTMLElement): (() => void) | void {
 
     // 筛选芯片：每组单选
     const filterGroups = Array.from(root.querySelectorAll<HTMLElement>('[data-filter-group]'));
+
+    /** 相册 chips 可能随口面板被搬进 canvas，用 document 查；供初始、切换、重置、前进后退共用。 */
+    function syncAlbumChips() {
+        for (const chip of Array.from(
+            document.querySelectorAll<HTMLButtonElement>('[data-filter-group="album"] [data-filter-value]')
+        )) {
+            chip.classList.toggle('is-active', (chip.dataset.filterValue || '') === filters.album);
+        }
+    }
+
     for (const group of filterGroups) {
         const key = group.dataset.filterGroup || '';
         const chips = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-filter-value]'));
@@ -474,11 +435,16 @@ function initRoot(root: HTMLElement): (() => void) | void {
                     setSortOrder((value || 'newest') as SortOrder);
                     return;
                 }
+                if (key === 'album') {
+                    setAlbumFilter(value, true);
+                    return;
+                }
                 filters[key as FilterKey] = value;
                 applyFilters();
             });
         }
     }
+    syncAlbumChips();
 
     searchInput?.addEventListener(
         'input',
@@ -552,6 +518,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
             for (const tab of albumTabs) {
                 tab.classList.toggle('is-active', (tab.dataset.albumValue || '') === slug);
             }
+            syncAlbumChips();
             applyFilters();
             const id = photoIdFromSearch(window.location.search);
             if (id) openById(id, false);

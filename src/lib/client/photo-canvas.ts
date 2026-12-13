@@ -419,7 +419,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const syncStatus = (groupCount: number) => {
         if (!statusLabel) return;
         const base = ARRANGEMENT_LABELS[arrangement];
-        const next = fallback ? '静态照片墙' : groupCount > 0 ? `${base} · ${groupCount} 组` : base;
+        // 回退态也按普通照片墙显示，不在顶部额外解释降级原因
+        const next = groupCount > 0 ? `${base} · ${groupCount} 组` : base;
         if (next !== lastStatusText) {
             statusLabel.textContent = next;
             lastStatusText = next;
@@ -529,13 +530,9 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         if (!fallbackEl) {
             fallbackEl = document.createElement('div');
             fallbackEl.className = 'canvas-fallback';
-            const note = document.createElement('p');
-            note.className = 'canvas-fallback-note';
-            note.textContent =
-                '当前浏览器没有可用的 WebGL2，漫游画布已切换为静态照片墙。使用最新版 Chrome、Safari 或 Edge 可获得流畅的缩放与漫游。';
             fallbackGrid = document.createElement('div');
             fallbackGrid.className = 'canvas-fallback-grid';
-            fallbackEl.append(note, fallbackGrid);
+            fallbackEl.append(fallbackGrid);
             canvas.appendChild(fallbackEl);
         }
         renderFallbackPhotos();
