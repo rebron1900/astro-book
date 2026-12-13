@@ -5,7 +5,7 @@ import Menu from '../../components/layout/Menu.astro';
 import Comments from '../../components/islands/Comments.astro';
 import PhotoExplorer from '../../components/photos/PhotoExplorer.astro';
 import PhotoViews from '../../components/photos/PhotoViews.astro';
-import { photoYear, photosForAlbum, publicAlbums, publicPhotos } from '../../api/stores/photos';
+import { photoYear, photosForAlbum, publicAlbums } from '../../api/stores/photos';
 import { settings } from '../../api/store';
 import '../../styles/pages/photos.scss';
 
@@ -42,7 +42,6 @@ const page = {
         <PhotoExplorer
             photos={photos}
             albums={publicAlbums}
-            totalPhotosCount={publicPhotos.length}
             activeAlbumSlug={album.slug}
             albumTabsMode="link"
             heading={album.title}

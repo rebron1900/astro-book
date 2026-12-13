@@ -1,11 +1,10 @@
 ---
 /**
- * 相册浏览器外壳：博客原生风格的悬浮工具条 + 三视图（瀑布流 / 列表 / 漫游）。
+ * 相册浏览器外壳：两视图（漫游画布 / 照片地图），默认直接进漫游画布。
  *
- * 服务端只负责输出首屏瀑布流和一串按钮；视图切换、筛选、画布排列、灯箱都在
+ * 服务端直接输出漫游画布壳体；筛选、画布排列、地图与灯箱都在
  * src/lib/client/photos-explorer.ts、photo-canvas.ts 与 photo-lightbox.ts 里完成。
  */
-import PhotoGrid from './PhotoGrid.astro';
 import CanvasRail from './CanvasRail.astro';
 import {
     photoFilters,
@@ -18,7 +17,6 @@ import {
 interface Props {
     photos: PhotoItem[];
     albums: PhotoAlbum[];
-    totalPhotosCount?: number;
     activeAlbumSlug?: string;
     albumTabsMode?: 'filter' | 'link';
     heading?: string;
@@ -29,7 +27,6 @@ interface Props {
 const {
     photos,
     albums,
-    totalPhotosCount,
     activeAlbumSlug = '',
     albumTabsMode = 'filter',
     heading = '相册',
@@ -37,14 +34,12 @@ const {
     albumStory = ''
 } = Astro.props;
 
-const allPhotosCount = totalPhotosCount ?? photos.length;
 const albumCities = [...new Set(photos.map((photo) => photo.city).filter(Boolean))];
 const albumCameras = photoFilters(photos).cameras;
 
 const filters = photoFilters(photos);
 const lenses = [...new Set(photos.map((photo) => photoLens(photo)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
 const focals = [...new Set(photos.map((photo) => photoFocalBucket(photo)).filter(Boolean))];
-const albumCounts = Object.fromEntries(albums.map((album) => [album.slug, album.photoCount ?? 0]));
 const albumTitles = Object.fromEntries(albums.map((album) => [album.slug, album.title]));
 const dataJson = JSON.stringify(photos).replace(/</g, '\\u003c');
 const albumJson = JSON.stringify(albumTitles).replace(/</g, '\\u003c');
@@ -68,91 +63,6 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
     <script type="application/json" data-album-data set:html={albumJson}></script>
 
     <CanvasRail />
-
-    <header class="pce-head">
-        <div class="pce-head-inner">
-            <div class="pce-identity">
-                <a class="pce-brand" href="/photos/">{activeAlbumSlug ? heading : '光影集'}</a>
-                <span class="pce-meta">
-                    <span class="pce-count" data-photo-count>{photos.length} 张</span>
-                    {description && <span class="pce-desc" data-photo-desc>{description}</span>}
-                </span>
-            </div>
-
-            <div class="pce-albums filter-chips" data-chip-scroll="nearest" aria-label="相册切换">
-                {
-                    albumTabsMode === 'link' ? (
-                        <>
-                            <a
-                                class:list={['filter-chip', { 'is-active': !activeAlbumSlug }]}
-                                href="/photos/"
-                                aria-current={activeAlbumSlug ? undefined : 'page'}
-                            >
-                                全部
-                                <span>{allPhotosCount}</span>
-                            </a>
-                            {albums.map((album) => (
-                                <a
-                                    class:list={['filter-chip', { 'is-active': activeAlbumSlug === album.slug }]}
-                                    href={`/photos/${album.slug}/`}
-                                    aria-current={activeAlbumSlug === album.slug ? 'page' : undefined}
-                                >
-                                    {album.title}
-                                    <span>{albumCounts[album.slug] || 0}</span>
-                                </a>
-                            ))}
-                        </>
-                    ) : (
-                        <>
-                            <button type="button" class="filter-chip is-active" data-album-tab data-album-value="">
-                                全部
-                                <span>{allPhotosCount}</span>
-                            </button>
-                            {albums.map((album) => (
-                                <button type="button" class="filter-chip" data-album-tab data-album-value={album.slug}>
-                                    {album.title}
-                                    <span>{albumCounts[album.slug] || 0}</span>
-                                </button>
-                            ))}
-                        </>
-                    )
-                }
-            </div>
-
-            <div class="pce-tools">
-                <button type="button" class="pce-roam-btn" data-view-btn="canvas" aria-label="进入漫游画布">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9"></circle>
-                        <polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2"></polygon>
-                    </svg>
-                    <span>漫游</span>
-                </button>
-
-                <button type="button" class="pce-roam-btn" data-view-btn="map" aria-label="在地图上查看照片">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2Z"></path>
-                        <path d="M9 4v14M15 6v14"></path>
-                    </svg>
-                    <span>地图</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="pce-filter-btn"
-                    data-filter-toggle
-                    aria-expanded="false"
-                    aria-controls="photo-filter-panel"
-                    aria-label="筛选照片"
-                >
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                        <path d="M4 7h16M7 12h10M10 17h4"></path>
-                    </svg>
-                    <span>筛选</span>
-                    <span class="pce-filter-count" data-filter-badge hidden>0</span>
-                </button>
-            </div>
-        </div>
-    </header>
 
     <div class="photo-filter-popover" id="photo-filter-panel" data-filter-panel hidden>
         <div class="pce-filter-head">
@@ -232,20 +142,14 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
         )
     }
 
-    <div class="photo-view photo-view-masonry" data-view-panel="masonry">
-        <PhotoGrid photos={photos} />
-    </div>
-
-    <div class="photo-view photo-view-list" data-view-panel="list" hidden></div>
-
-    <div class="photo-view photo-view-canvas" data-view-panel="canvas" hidden>
+    <div class="photo-view photo-view-canvas" data-view-panel="canvas">
         <div class="photo-canvas" data-canvas>
             <div class="canvas-topbar">
-                <button type="button" class="canvas-back-mobile" data-canvas-back aria-label="返回瀑布流">
+                <a class="canvas-back-mobile" href={activeAlbumSlug ? '/photos/' : '/'} aria-label={activeAlbumSlug ? '返回全部照片' : '返回博客首页'}>
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M15 5l-7 7 7 7"></path>
                     </svg>
-                </button>
+                </a>
                 <span class="canvas-title" data-canvas-title>{activeAlbumSlug ? heading : '光影集'}</span>
                 <span class="canvas-status" data-canvas-status>照片墙</span>
                 <span class="canvas-filters" data-canvas-filters hidden></span>
@@ -255,6 +159,24 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
 
             <div class="canvas-world" data-canvas-world>
                 <div class="canvas-islands" data-canvas-islands></div>
+            </div>
+
+            {
+                photos.length === 0 && (
+                    <div class="canvas-empty" data-canvas-empty-initial>
+                        <strong>这里还没有公开照片</strong>
+                        <span>照片发布后会直接出现在漫游画布上，可以先到相册后台整理或上传。</span>
+                        <span class="canvas-empty-actions">
+                            <a href="/photos/admin/">去相册后台</a>
+                            <a href="/">返回博客</a>
+                        </span>
+                    </div>
+                )
+            }
+
+            <div class="canvas-empty" data-canvas-empty hidden>
+                <strong>没有符合筛选条件的照片</strong>
+                <span>试试清空筛选或换一个相册。</span>
             </div>
 
             <div class="canvas-dock" data-canvas-dock role="radiogroup" aria-label="画布排列方式">
@@ -312,7 +234,7 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
         <div class="photo-map" data-photo-map></div>
 
         <div class="canvas-topbar photo-map-bar">
-            <button type="button" class="canvas-back-mobile" data-view-btn="masonry" aria-label="返回瀑布流">
+            <button type="button" class="canvas-back-mobile" data-view-btn="canvas" aria-label="返回漫游画布">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M15 5l-7 7 7 7"></path>
                 </svg>
@@ -350,9 +272,7 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
         </div>
     </div>
 
-    <p class="photo-empty pce-empty" data-empty hidden>没有符合筛选条件的照片。</p>
-
     <noscript>
-        <p class="photo-empty">相册浏览器需要 JavaScript；上面已经输出了全部公开照片。</p>
+        <p class="photo-empty">相册浏览器需要 JavaScript；照片会直接显示在漫游画布上。</p>
     </noscript>
 </section>

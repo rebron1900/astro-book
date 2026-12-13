@@ -1,18 +1,18 @@
 /**
- * 相册浏览器：三视图（瀑布流 / 列表 / 画布）+ 博客风格筛选。
+ * 相册浏览器：两视图（漫游画布 / 照片地图）+ 博客风格筛选。
  *
- * - 首屏瀑布流由 Astro 服务端输出，客户端只做筛选/排序/视图切换；
+ * - 默认与首屏都是漫游画布，`?view=map` 才进照片地图；历史遗留的
+ *   `?view=masonry|list|canvas` 一律落到漫游画布并清掉该参数；
  * - 画布由 photo-canvas.ts 负责，排列（照片墙/颜色/日期/相机/相册）在底部 Dock 切换；
  * - 点击任意照片打开独立 photo-lightbox.ts。
  */
-import { thumbHashToDataURL } from 'thumbhash';
 import { onPageLoad } from './mount';
 import { createCanvasController, type CanvasController } from './photo-canvas';
 import { createPhotoMapController, type PhotoMapController } from './photo-map';
 import { openPhotoLightbox, resetPhotoLightbox } from './photo-lightbox';
 import type { PhotoItem } from '../../api/stores/photos';
 
-type View = 'masonry' | 'list' | 'canvas' | 'map';
+type View = 'canvas' | 'map';
 type SortOrder = 'newest' | 'oldest';
 type FilterKey = 'year' | 'camera' | 'lens' | 'focal';
 
@@ -24,8 +24,6 @@ type Filters = {
     lens: string;
     focal: string;
 };
-
-const VIEW_INDEX: Record<View, number> = { masonry: 0, list: 1, canvas: 2, map: 3 };
 
 function cameraOf(photo: PhotoItem): string {
     const make = String(photo.exif?.make || '').trim();
@@ -52,38 +50,6 @@ function focalBucket(photo: PhotoItem): string {
 
 function yearOf(photo: PhotoItem): string {
     return (/^(\d{4})/.exec(photo.dateTaken || '') || [])[1] || '';
-}
-
-function monthKeyOf(photo: PhotoItem): { key: string; year: string; month: string } {
-    const match = /^(\d{4})-(\d{2})/.exec(photo.dateTaken || '');
-    if (!match) return { key: 'undated', year: '归档', month: '未记录' };
-    return { key: `${match[1]}-${match[2]}`, year: match[1], month: `${Number(match[2])} 月` };
-}
-
-function dayLabel(photo: PhotoItem): string {
-    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(photo.dateTaken || '');
-    return match ? `${match[2]}.${match[3]}` : '未记录';
-}
-
-function exifValues(photo: PhotoItem): string[] {
-    const exif = photo.exif || {};
-    return [
-        exif.focalLength ? String(exif.focalLength) : '',
-        exif.fNumber ? `f/${exif.fNumber}` : '',
-        exif.exposureTime ? String(exif.exposureTime) : '',
-        exif.iso ? `ISO ${exif.iso}` : ''
-    ].filter(Boolean);
-}
-
-function decodeThumbHash(hash: string): string {
-    try {
-        const binary = atob(hash);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-        return thumbHashToDataURL(bytes);
-    } catch {
-        return '';
-    }
 }
 
 function matches(photo: PhotoItem, filters: Filters): boolean {
@@ -119,7 +85,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
     } catch {
         return;
     }
-    if (!Array.isArray(all) || all.length === 0) return;
+    if (!Array.isArray(all)) return;
 
     let albumTitles: Record<string, string> = {};
     try {
@@ -128,26 +94,16 @@ function initRoot(root: HTMLElement): (() => void) | void {
         albumTitles = {};
     }
 
-    const grid = root.querySelector<HTMLElement>('[data-photo-grid]');
-    const listPanel = root.querySelector<HTMLElement>('[data-view-panel="list"]');
     const canvas = root.querySelector<HTMLElement>('[data-canvas]');
     const mapRoot = root.querySelector<HTMLElement>('[data-photo-map-view]');
-    const countNode = root.querySelector<HTMLElement>('[data-photo-count]');
-    const emptyNode = root.querySelector<HTMLElement>('[data-empty]');
     const filterPanel = root.querySelector<HTMLElement>('[data-filter-panel]');
     const filterToggles = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter-toggle]'));
     const filterBadges = Array.from(root.querySelectorAll<HTMLElement>('[data-filter-badge]'));
     const filterClose = root.querySelector<HTMLButtonElement>('[data-filter-close]');
     const viewButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-view-btn]'));
-    const seg = root.querySelector<HTMLElement>('.pce-seg');
     const albumTabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-album-tab]'));
     const searchInput = root.querySelector<HTMLInputElement>('[data-filter-search]');
     const resetButton = root.querySelector<HTMLButtonElement>('[data-filter-reset]');
-    const cards = new Map<string, HTMLElement>();
-    for (const card of Array.from(grid?.querySelectorAll<HTMLElement>('.pcard') || [])) {
-        const id = card.dataset.photoId;
-        if (id) cards.set(id, card);
-    }
 
     const abort = new AbortController();
     const signal = abort.signal;
@@ -160,21 +116,24 @@ function initRoot(root: HTMLElement): (() => void) | void {
         focal: ''
     };
     let sortOrder: SortOrder = 'newest';
-    let view: View = 'masonry';
+    let view: View = 'canvas';
     let filtered: PhotoItem[] = [];
 
     const canvasTitleNode = canvas?.querySelector<HTMLElement>('[data-canvas-title]') ?? null;
     const canvasFiltersNode = canvas?.querySelector<HTMLElement>('[data-canvas-filters]') ?? null;
     const canvasTotalNode = canvas?.querySelector<HTMLElement>('[data-canvas-total]') ?? null;
-    const mapTotalNode = mapRoot?.querySelector<HTMLElement>('[data-photo-map-total]') ?? null;
     const canvasClearBtn = canvas?.querySelector<HTMLButtonElement>('[data-canvas-clear]') ?? null;
+    const canvasEmptyNode = canvas?.querySelector<HTMLElement>('[data-canvas-empty]') ?? null;
+    const mapTotalNode = mapRoot?.querySelector<HTMLElement>('[data-photo-map-total]') ?? null;
     const baseCanvasTitle = canvasTitleNode?.textContent?.trim() || '光影集';
 
-    const canvasController: CanvasController | null = canvas
+    let canvasController: CanvasController | null = null;
+    canvasController = canvas
         ? createCanvasController(canvas, {
               albumTitles,
               onOpen: (photoId) => openById(photoId),
-              onExit: () => setActiveView('masonry'),
+              // 漫游画布里的 Esc 不再跳转视图：拉回居中鸟瞰即可
+              onExit: () => canvasController?.resetCamera(),
               getSortOrder: () => sortOrder,
               onSortToggle: () => setSortOrder(sortOrder === 'newest' ? 'oldest' : 'newest')
           })
@@ -186,54 +145,36 @@ function initRoot(root: HTMLElement): (() => void) | void {
           })
         : null;
 
-    const setSeg = (next: View) => {
+    function setActiveView(next: View) {
+        view = next;
         for (const button of viewButtons) {
             const active = button.dataset.viewBtn === next;
             button.classList.toggle('is-active', active);
             button.setAttribute('aria-selected', active ? 'true' : 'false');
-            button.tabIndex = active ? 0 : -1;
         }
-        seg?.style.setProperty('--seg-index', String(VIEW_INDEX[next]));
-    };
-
-    const filterPanelHome = filterPanel?.parentElement ?? null;
-    const filterPanelAnchor = filterPanel?.nextSibling ?? null;
-
-    function setActiveView(next: View) {
-        view = next;
-        setSeg(next);
         for (const panel of Array.from(root.querySelectorAll<HTMLElement>('[data-view-panel]'))) {
             panel.hidden = panel.dataset.viewPanel !== next;
         }
-        const isCanvas = next === 'canvas';
         const isMap = next === 'map';
-        const isImmersive = isCanvas || isMap;
-        document.documentElement.classList.toggle('photos-canvas-active', isImmersive);
-        document.documentElement.classList.toggle('photos-canvas-open', isImmersive);
+        document.documentElement.classList.add('photos-canvas-active');
+        document.documentElement.classList.toggle('photos-canvas-open', true);
         document.documentElement.classList.toggle('photos-map-active', isMap);
-        if (isCanvas) {
-            if (filterPanel && canvas && filterPanel.parentElement !== canvas) canvas.appendChild(filterPanel);
-            // 先喂照片再激活：setPhotos 在未激活时是空操作，激活后只重建一次
-            canvasController?.setPhotos(filtered);
-            canvasController?.activate();
-            mapController?.deactivate();
-        } else if (isMap) {
+        if (isMap) {
             setFilterOpen(false);
             if (filterPanel && mapRoot && filterPanel.parentElement !== mapRoot) mapRoot.appendChild(filterPanel);
             mapController?.setPhotos(filtered);
             mapController?.activate();
             canvasController?.deactivate();
         } else {
-            setFilterOpen(false);
-            if (filterPanel && filterPanelHome && filterPanel.parentElement !== filterPanelHome) {
-                filterPanelHome.insertBefore(filterPanel, filterPanelAnchor);
-            }
-            canvasController?.deactivate();
+            if (filterPanel && canvas && filterPanel.parentElement !== canvas) canvas.appendChild(filterPanel);
+            // 先喂照片再激活：setPhotos 在未激活时是空操作，激活后只重建一次
+            canvasController?.setPhotos(filtered);
+            canvasController?.activate();
             mapController?.deactivate();
         }
         const url = new URL(window.location.href);
-        if (next === 'masonry') url.searchParams.delete('view');
-        else url.searchParams.set('view', next);
+        if (next === 'map') url.searchParams.set('view', 'map');
+        else url.searchParams.delete('view');
         window.history.replaceState(null, '', url);
     }
 
@@ -263,130 +204,6 @@ function initRoot(root: HTMLElement): (() => void) | void {
         for (const badge of filterBadges) {
             badge.hidden = count === 0;
             badge.textContent = String(count);
-        }
-    };
-
-    const applyMasonry = (list: PhotoItem[]) => {
-        if (!grid) return;
-        grid.dataset.density = list.length <= 4 ? 'compact' : list.length <= 9 ? 'sparse' : 'normal';
-        const ids = new Set(list.map((photo) => photo.id));
-        for (const [id, card] of cards) card.hidden = !ids.has(id);
-        for (const photo of list) {
-            const card = cards.get(photo.id);
-            if (card) grid.appendChild(card);
-        }
-    };
-
-    const buildList = (list: PhotoItem[]) => {
-        if (!listPanel) return;
-        listPanel.replaceChildren();
-        const showAlbumTag = !root.dataset.activeAlbum;
-        const grouped = new Map<string, { year: string; month: string; items: PhotoItem[] }>();
-        for (const photo of list) {
-            const info = monthKeyOf(photo);
-            let bucket = grouped.get(info.key);
-            if (!bucket) {
-                bucket = { year: info.year, month: info.month, items: [] };
-                grouped.set(info.key, bucket);
-            }
-            bucket.items.push(photo);
-        }
-
-        let seq = 0;
-        for (const group of grouped.values()) {
-            const section = document.createElement('section');
-            section.className = 'plist-group';
-
-            const head = document.createElement('div');
-            head.className = 'plist-group-head';
-            const yearEl = document.createElement('span');
-            yearEl.className = 'plist-group-year';
-            yearEl.textContent = group.year;
-            const monthEl = document.createElement('strong');
-            monthEl.className = 'plist-group-month';
-            monthEl.textContent = group.month;
-            const countEl = document.createElement('span');
-            countEl.className = 'plist-group-count';
-            countEl.textContent = `${group.items.length} 张`;
-            head.append(yearEl, monthEl, countEl);
-
-            const rows = document.createElement('div');
-            rows.className = 'plist-group-rows';
-
-            for (const photo of group.items) {
-                const row = document.createElement('button');
-                row.type = 'button';
-                row.className = 'plist-row';
-                row.dataset.photoId = photo.id;
-                row.dataset.index = String(seq);
-                seq += 1;
-
-                const thumb = document.createElement('span');
-                thumb.className = 'plist-thumb';
-                const ph = document.createElement('span');
-                ph.className = 'plist-ph';
-                const hash = photo.thumbHash ? decodeThumbHash(photo.thumbHash) : '';
-                if (hash) ph.style.backgroundImage = `url("${hash}")`;
-                const img = document.createElement('img');
-                img.src = photo.thumbUrl;
-                img.alt = '';
-                img.loading = 'lazy';
-                img.decoding = 'async';
-                thumb.append(ph, img);
-
-                const body = document.createElement('span');
-                body.className = 'plist-body';
-
-                const topLine = document.createElement('span');
-                topLine.className = 'plist-top';
-                if (photo.dominantColor) {
-                    const swatch = document.createElement('span');
-                    swatch.className = 'plist-swatch';
-                    swatch.style.setProperty('--swatch', photo.dominantColor);
-                    swatch.setAttribute('aria-hidden', 'true');
-                    topLine.append(swatch);
-                }
-                const title = document.createElement('strong');
-                title.className = 'plist-title';
-                title.textContent = photo.title || '未命名';
-                topLine.append(title);
-
-                if (showAlbumTag) {
-                    const albumSlug = photo.albumSlugs?.[0] || '';
-                    const albumLabel = albumTitles[albumSlug];
-                    if (albumLabel) {
-                        const badge = document.createElement('span');
-                        badge.className = 'plist-album';
-                        badge.textContent = albumLabel;
-                        topLine.append(badge);
-                    }
-                }
-
-                const meta = document.createElement('span');
-                meta.className = 'plist-meta';
-                meta.textContent = [dayLabel(photo), photo.city || '', cameraOf(photo)].filter(Boolean).join(' · ');
-
-                body.append(topLine, meta);
-
-                const exif = document.createElement('span');
-                exif.className = 'plist-exif';
-                for (const value of exifValues(photo)) {
-                    const tag = document.createElement('em');
-                    tag.textContent = value;
-                    exif.append(tag);
-                }
-
-                const arrow = document.createElement('span');
-                arrow.className = 'plist-arrow';
-                arrow.setAttribute('aria-hidden', 'true');
-                arrow.textContent = '→';
-
-                row.append(thumb, body, exif, arrow);
-                rows.append(row);
-            }
-
-            section.append(head, rows);
-            listPanel.append(section);
         }
     };
 
@@ -434,6 +251,10 @@ function initRoot(root: HTMLElement): (() => void) | void {
         if (canvasClearBtn) {
             canvasClearBtn.hidden = !hasFilter;
         }
+        if (canvasEmptyNode) {
+            // 0 张照片由 SSR 的空态负责；这里只提示「筛选后没结果」
+            canvasEmptyNode.hidden = all.length === 0 || filtered.length > 0;
+        }
     };
 
     canvasClearBtn?.addEventListener(
@@ -449,12 +270,8 @@ function initRoot(root: HTMLElement): (() => void) | void {
             all.filter((photo) => matches(photo, filters)),
             sortOrder
         );
-        if (countNode) countNode.textContent = `${filtered.length} 张`;
-        if (emptyNode) emptyNode.hidden = filtered.length > 0;
         syncFilterBadge();
         syncCanvasTopbar();
-        applyMasonry(filtered);
-        buildList(filtered);
         if (view === 'canvas') {
             canvasController?.setPhotos(filtered);
         } else if (view === 'map') {
@@ -467,44 +284,14 @@ function initRoot(root: HTMLElement): (() => void) | void {
         if (idx >= 0) openPhotoLightbox(filtered, idx, albumTitles);
     }
 
-    // 瀑布流点击
-    grid?.addEventListener(
-        'click',
-        (event) => {
-            const target = event.target as Element | null;
-            const card = target?.closest<HTMLElement>('.pcard');
-            if (card?.dataset.photoId) openById(card.dataset.photoId);
-        },
-        { signal }
-    );
-
-    // 列表点击
-    listPanel?.addEventListener(
-        'click',
-        (event) => {
-            const target = event.target as Element | null;
-            const row = target?.closest<HTMLElement>('.plist-row');
-            if (row?.dataset.photoId) openById(row.dataset.photoId);
-        },
-        { signal }
-    );
-
-    // 视图切换（分段 Tab + 键盘左右）
-    viewButtons.forEach((button, i) => {
+    // 视图切换（漫游 ⇄ 地图）
+    for (const button of viewButtons) {
         button.addEventListener('click', () => {
-            const next = (button.dataset.viewBtn || 'masonry') as View;
+            const next = button.dataset.viewBtn === 'map' ? 'map' : 'canvas';
             if (next === view) return;
             setActiveView(next);
         });
-        button.addEventListener('keydown', (event) => {
-            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-            event.preventDefault();
-            const offset = event.key === 'ArrowRight' ? 1 : -1;
-            const target = viewButtons[(i + offset + viewButtons.length) % viewButtons.length];
-            target.focus();
-            target.click();
-        });
-    });
+    }
 
     // 相册 Tabs（筛选模式）
     albumTabs.forEach((tab) => {
@@ -516,14 +303,14 @@ function initRoot(root: HTMLElement): (() => void) | void {
     });
 
     // 筛选面板
-    const setFilterOpen = (open: boolean) => {
+    function setFilterOpen(open: boolean) {
         if (!filterPanel) return;
         filterPanel.hidden = !open;
         for (const toggle of filterToggles) {
             toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
             toggle.classList.toggle('is-open', open);
         }
-    };
+    }
     for (const toggle of filterToggles) {
         toggle.addEventListener('click', (event) => {
             event.stopPropagation();
@@ -552,13 +339,13 @@ function initRoot(root: HTMLElement): (() => void) | void {
         { signal }
     );
 
-    // 地图模式：Esc 返回瀑布流（筛选面板开着时先由上面的处理器关面板）
+    // 地图模式：Esc 回到漫游画布（筛选面板开着时先由上面的处理器关面板）
     document.addEventListener(
         'keydown',
         (event) => {
             if (event.key !== 'Escape' || view !== 'map') return;
             if (filterPanel && !filterPanel.hidden) return;
-            setActiveView('masonry');
+            setActiveView('canvas');
         },
         { signal }
     );
@@ -615,26 +402,11 @@ function initRoot(root: HTMLElement): (() => void) | void {
         applyFilters();
     });
 
-    // 首屏：把 ThumbHash 画成占位
-    for (const ph of Array.from(grid?.querySelectorAll<HTMLImageElement>('img.pcard-ph[data-thumbhash]') || [])) {
-        const hash = ph.dataset.thumbhash;
-        if (!hash) continue;
-        const data = decodeThumbHash(hash);
-        if (data) ph.src = data;
-    }
-    for (const img of Array.from(grid?.querySelectorAll<HTMLImageElement>('.pcard-img') || [])) {
-        if (img.complete && img.naturalWidth > 0) img.classList.add('is-loaded');
-        else img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
-    }
-
     applyFilters();
 
+    // 只有 ?view=map 才进地图；masonry/list/canvas 等历史参数一律回落漫游画布并清 URL
     const queryView = new URLSearchParams(window.location.search).get('view');
-    if (queryView === 'masonry' || queryView === 'list' || queryView === 'map') {
-        setActiveView(queryView);
-    } else {
-        setActiveView('canvas');
-    }
+    setActiveView(queryView === 'map' ? 'map' : 'canvas');
 
     // ?p=<photoId> 自动打开
     let autoTimer = 0;

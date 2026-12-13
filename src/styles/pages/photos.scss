@@ -1,5 +1,5 @@
 /**
- * /photos/ 的 Afilmory 风格版式：高密度瀑布流、博客原生工具条、全屏漫游画布与沉浸灯箱。
+ * /photos/ 的 Afilmory 风格版式：全屏漫游画布（默认）、照片地图与沉浸灯箱。
  * 颜色 100% 走 _defaults.scss 语义变量；灯箱舞台使用照片自身的模糊氛围作为底色。
  */
 
@@ -159,163 +159,6 @@ html.photos-canvas-active .pce-album-intro {
     color: var(--body-font-color);
 }
 
-/* ---------------- 顶部工具条（单行画廊美学 · 融入博客组件语言） ---------------- */
-
-.pce-head {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 60;
-    margin-inline: -0.4rem;
-    padding: 0.72rem 0.4rem;
-    background: color-mix(in srgb, var(--body-background) 82%, transparent);
-    border-block-end: 1px solid color-mix(in srgb, var(--gray-300) 42%, transparent);
-    backdrop-filter: blur(20px) saturate(1.55);
-}
-
-.pce-head-inner {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1.1rem;
-}
-
-.pce-identity {
-    display: flex;
-    align-items: baseline;
-    gap: 0.65rem;
-    min-inline-size: 0;
-}
-
-.pce-brand {
-    color: var(--body-font-color);
-    font-size: 1.08rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.pce-brand:hover {
-    color: var(--color-link);
-}
-
-.pce-meta {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.45rem;
-    color: var(--text-muted);
-    font-size: 0.73rem;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
-.pce-desc::before {
-    content: '·';
-    margin-inline-end: 0.45rem;
-    opacity: 0.5;
-}
-
-.pce-tools {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    flex: 0 0 auto;
-}
-
-/* 分段 Tab：滑块式，带精致微图标，与全站动效语言一致 */
-.pce-seg {
-    position: relative;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    padding: 0.2rem;
-    border: 1px solid color-mix(in srgb, var(--gray-300) 65%, transparent);
-    border-radius: 0.65rem;
-    background: color-mix(in srgb, var(--body-font-color) 4%, transparent);
-}
-
-.pce-seg-glide {
-    position: absolute;
-    inset-block: 0.2rem;
-    inset-inline-start: 0.2rem;
-    inline-size: calc((100% - 0.4rem) / 3);
-    border-radius: 0.48rem;
-    background: var(--body-background);
-    box-shadow:
-        0 1px 3px rgb(0 0 0 / 0.1),
-        0 0 0 1px color-mix(in srgb, var(--body-font-color) 6%, transparent);
-    transform: translateX(calc(var(--seg-index, 0) * 100%));
-    transition: transform 280ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
-}
-
-.pce-seg-btn {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.32rem;
-    padding: 0.3rem 0.68rem;
-    border: 0;
-    border-radius: 0.48rem;
-    background: transparent;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: 0.75rem;
-    line-height: 1.3;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: color 180ms ease;
-}
-
-.pce-seg-btn svg {
-    flex: 0 0 auto;
-    opacity: 0.78;
-}
-
-.pce-seg-btn:hover {
-    color: var(--body-font-color);
-}
-
-.pce-seg-btn.is-active {
-    color: var(--body-font-color);
-    font-weight: 600;
-}
-
-.pce-seg-btn.is-active svg {
-    opacity: 1;
-}
-
-.pce-seg-btn:focus-visible {
-    outline: 2px solid var(--color-link);
-    outline-offset: 1px;
-}
-
-.pce-filter-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.32rem;
-    block-size: 2.05rem;
-    padding: 0 0.7rem;
-    border: 1px solid color-mix(in srgb, var(--gray-300) 65%, transparent);
-    border-radius: 0.65rem;
-    background: transparent;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: 0.75rem;
-    cursor: pointer;
-    transition:
-        border-color 180ms ease,
-        color 180ms ease,
-        background-color 180ms ease;
-}
-
-.pce-filter-btn:hover,
-.pce-filter-btn.is-open {
-    border-color: var(--gray-400);
-    color: var(--body-font-color);
-}
-
 .pce-filter-btn.is-open {
     background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
 }
@@ -335,29 +178,6 @@ html.photos-canvas-active .pce-album-intro {
 
 .pce-filter-count[hidden] {
     display: none;
-}
-
-.pce-albums {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: safe center;
-    gap: 0.38rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-    min-inline-size: 0;
-    padding-inline: 0.25rem;
-}
-
-.pce-albums::-webkit-scrollbar {
-    display: none;
-}
-
-.pce-albums .filter-chip {
-    flex: 0 0 auto;
-    font-size: 0.74rem;
-    padding: 0.28rem 0.68rem;
-    border-radius: 999px;
 }
 
 /* ---------------- 筛选 Popover ---------------- */
@@ -526,343 +346,68 @@ html.photos-canvas-active .pce-album-intro {
     border-color: var(--color-link);
 }
 
-/* ---------------- 瀑布流 ---------------- */
-
-.photo-view-masonry {
-    margin-block-start: 0.95rem;
-}
-
-.photo-grid {
-    columns: 5 15rem;
-    column-gap: var(--photo-gap);
-}
-
-.photo-grid[data-density='sparse'] {
-    columns: 3 19rem;
-    max-inline-size: 92rem;
-    margin-inline: auto;
-}
-
-.photo-grid[data-density='compact'] {
-    columns: 2 24rem;
-    max-inline-size: 72rem;
-    margin-inline: auto;
-}
-
-.pcard {
-    break-inside: avoid;
-    margin: 0 0 var(--photo-gap);
-    padding: 0;
-}
-
-.pcard[hidden] {
-    display: none;
-}
-
-.pcard-media {
-    position: relative;
-    aspect-ratio: var(--ar, 1.5);
-    overflow: hidden;
-    border-radius: var(--photo-radius);
-    background: var(--gray-100);
-    cursor: zoom-in;
-}
-
-.pcard-media::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--body-font-color) 8%, transparent);
-    pointer-events: none;
-}
-
-.pcard-ph {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    filter: blur(12px);
-    transform: scale(1.04);
-}
-
-.pcard-ph--empty {
-    background: linear-gradient(135deg, var(--gray-200), var(--gray-100));
-}
-
-.pcard-img {
-    position: relative;
-    z-index: 1;
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    opacity: 0;
-    transition:
-        opacity 360ms ease,
-        transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.pcard-img.is-loaded {
-    opacity: 1;
-}
-
-.pcard:hover .pcard-img,
-.pcard:focus-within .pcard-img {
-    transform: scale(1.024);
-}
-
-.pcard-overlay {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    z-index: 2;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 0.55rem;
-    padding: 2.2rem 0.7rem 0.58rem;
-    background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.2) 56%, transparent);
-    color: #fff;
-    opacity: 0;
-    transform: translateY(4px);
-    transition:
-        opacity 220ms ease,
-        transform 240ms var(--ease-out, ease);
-    pointer-events: none;
-}
-
-.pcard:hover .pcard-overlay,
-.pcard:focus-within .pcard-overlay {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.pcard-title {
-    font-size: 0.77rem;
-    font-weight: 500;
-    line-height: 1.35;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.pcard-sub {
-    flex: 0 0 auto;
-    font-size: 0.64rem;
-    opacity: 0.78;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
-}
-
-/* ---------------- 列表视图（画册联络表 / 按月分组） ---------------- */
-
-.photo-view-list {
-    max-inline-size: 78rem;
-    margin: 1.15rem auto 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1.6rem;
-}
-
-/* 视图面板靠 hidden 切换，任何 display 声明都会盖掉 UA 的 [hidden]{display:none}，这里显式兜底 */
-.photo-view[hidden] {
-    display: none !important;
-}
-
-.plist-group {
-    display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr);
-    gap: 0.75rem 1.5rem;
-    align-items: start;
-}
-
-.plist-group-head {
-    position: sticky;
-    inset-block-start: 4.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    padding-block-start: 0.55rem;
-}
-
-.plist-group-year {
-    font-size: 0.68rem;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-}
-
-.plist-group-month {
-    font-size: 1.12rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--body-font-color);
-    font-variant-numeric: tabular-nums;
-}
-
-.plist-group-count {
-    margin-block-start: 0.15rem;
-    font-size: 0.7rem;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-}
-
-.plist-group-rows {
-    display: flex;
-    flex-direction: column;
-    border-block-start: 1px solid color-mix(in srgb, var(--gray-300) 42%, transparent);
-}
-
-.plist-row {
-    display: grid;
-    grid-template-columns: 8.2rem minmax(0, 1fr) auto 1.2rem;
-    gap: 1rem;
-    align-items: center;
-    inline-size: 100%;
-    padding: 0.62rem 0.75rem;
-    border: 0;
-    border-block-end: 1px solid color-mix(in srgb, var(--gray-300) 40%, transparent);
-    border-radius: 0.6rem;
-    background: transparent;
-    color: inherit;
-    text-align: start;
-    cursor: pointer;
-    transition:
-        background-color 180ms ease,
-        transform 180ms ease;
-}
-
-.plist-row:hover,
-.plist-row:focus-visible {
-    background: color-mix(in srgb, var(--body-font-color) 4.2%, transparent);
-    outline: none;
-}
-
-.plist-thumb {
-    position: relative;
-    display: block;
-    aspect-ratio: 3 / 2;
-    overflow: hidden;
-    border-radius: 0.45rem;
-    background: var(--gray-100);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--body-font-color) 8%, transparent);
-}
-
-.plist-ph {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    filter: blur(8px);
-}
-
-.plist-thumb img {
-    position: relative;
-    z-index: 1;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.plist-row:hover .plist-thumb img {
-    transform: scale(1.04);
-}
-
-.plist-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.28rem;
-    min-inline-size: 0;
-}
-
-.plist-top {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-inline-size: 0;
-}
-
-.plist-swatch {
-    flex: 0 0 auto;
-    inline-size: 0.52rem;
-    block-size: 0.52rem;
-    border-radius: 999px;
-    background: var(--swatch, var(--gray-400));
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--body-font-color) 16%, transparent);
-}
-
-.plist-title {
-    color: var(--body-font-color);
-    font-size: 0.92rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.plist-album {
-    flex: 0 0 auto;
-    padding: 0.08rem 0.45rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--body-font-color) 5.5%, transparent);
-    color: var(--text-muted);
-    font-size: 0.66rem;
-    white-space: nowrap;
-}
-
-.plist-meta {
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    font-variant-numeric: tabular-nums;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.plist-exif {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.28rem;
-}
-
-.plist-exif em {
-    padding: 0.1rem 0.42rem;
-    border-radius: 0.35rem;
-    background: color-mix(in srgb, var(--body-font-color) 5%, transparent);
-    color: var(--color-text-secondary);
-    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
-    font-size: 0.66rem;
-    font-style: normal;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
-.plist-arrow {
-    color: var(--text-muted);
-    opacity: 0;
-    transform: translateX(-4px);
-    transition:
-        opacity 180ms ease,
-        transform 180ms ease;
-}
-
-.plist-row:hover .plist-arrow,
-.plist-row:focus-visible .plist-arrow {
-    opacity: 1;
-    transform: none;
-}
-
 /* ---------------- 漫游画布（全屏） ---------------- */
 
 .photo-view-canvas[hidden],
 .photo-canvas[hidden] {
     display: none;
+}
+
+/* 漫游画布空态（0 张照片 / 筛选无结果）：留在全屏壳体里，不跳回别的视图 */
+.canvas-empty {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    z-index: 91;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    max-inline-size: min(26rem, calc(100vw - 4rem));
+    padding: 1.4rem 1.6rem;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 55%, transparent);
+    border-radius: 0.9rem;
+    background: color-mix(in srgb, var(--body-background) 88%, transparent);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 18px 44px rgb(0 0 0 / 0.12);
+    text-align: center;
+    transform: translate(-50%, -50%);
+}
+
+.canvas-empty[hidden] {
+    display: none;
+}
+
+.canvas-empty strong {
+    color: var(--body-font-color);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.canvas-empty span {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    line-height: 1.6;
+}
+
+.canvas-empty-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-block-start: 0.25rem;
+}
+
+.canvas-empty-actions a {
+    padding: 0.34rem 0.8rem;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 60%, transparent);
+    border-radius: 999px;
+    color: var(--body-font-color);
+    font-size: 0.74rem;
+    text-decoration: none;
+}
+
+.canvas-empty-actions a:hover {
+    border-color: color-mix(in srgb, var(--color-link) 45%, transparent);
+    color: var(--color-link);
 }
 
 /* 画布上禁止选中文字：拖动时误选会打断手势，还会把整页选成一片高亮 */
@@ -1095,7 +640,7 @@ html.photos-canvas-active .pce-album-intro {
     opacity: 1;
 }
 
-/* 左侧悬浮动态图标竖条（全相册视图常驻：瀑布流 / 列表 / 漫游画布） */
+/* 左侧悬浮动态图标竖条（漫游画布 / 照片地图常驻） */
 .canvas-rail {
     position: fixed;
     inset-inline-start: 1.05rem;
@@ -1442,26 +987,6 @@ html.photos-canvas-active .pce-album-intro {
     display: none;
 }
 
-/* 漫游主入口按钮（瀑布流 / 列表页头） */
-.pce-roam-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.32rem;
-    padding: 0.34rem 0.7rem;
-    border: 1px solid color-mix(in srgb, var(--gray-300) 60%, transparent);
-    border-radius: 999px;
-    background: none;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: 0.72rem;
-    cursor: pointer;
-}
-
-.pce-roam-btn:hover {
-    color: var(--body-font-color);
-    border-color: color-mix(in srgb, var(--color-link) 45%, transparent);
-}
-
 .canvas-hint-bar {
     position: absolute;
     inset-block-end: 5.4rem;
@@ -1572,8 +1097,7 @@ html.photos-canvas-active .book-menu,
 html.photos-canvas-active .book-toc,
 html.photos-canvas-active .book-header,
 html.photos-canvas-active .bk-tabs,
-html.photos-canvas-active .book-footer,
-html.photos-canvas-active .pce-head {
+html.photos-canvas-active .book-footer {
     display: none !important;
 }
 
@@ -2767,23 +2291,7 @@ html.plb-open .canvas-rail {
     text-align: center;
 }
 
-.pce-empty {
-    margin: 1rem 0;
-}
-
 /* ---------------- 响应式 ---------------- */
-
-@media (max-width: 75rem) {
-    .photo-grid {
-        columns: 4 12.5rem;
-    }
-}
-
-@media (max-width: 60rem) {
-    .photo-grid {
-        columns: 3 11.5rem;
-    }
-}
 
 @media (max-width: 58rem) {
     .plb-side {
@@ -2828,51 +2336,6 @@ html.plb-open .canvas-rail {
         align-items: flex-start;
         gap: 0.85rem;
         padding: 0.95rem 0 0.85rem;
-    }
-
-    .photo-grid[data-density='sparse'],
-    .photo-grid[data-density='compact'] {
-        columns: 2 14rem;
-    }
-
-    .plist-group {
-        grid-template-columns: 1fr;
-        gap: 0.45rem;
-    }
-
-    .plist-group-head {
-        position: static;
-        flex-direction: row;
-        align-items: baseline;
-        gap: 0.45rem;
-        padding: 0 0.2rem;
-    }
-
-    .plist-row {
-        grid-template-columns: 7rem minmax(0, 1fr) 1rem;
-    }
-
-    .plist-exif {
-        grid-column: 2 / -1;
-        justify-content: flex-start;
-        margin-block-start: -0.25rem;
-    }
-
-    .pce-head {
-        margin-inline: 0;
-        padding: 0.55rem 0;
-    }
-
-    .pce-head-inner {
-        grid-template-columns: 1fr auto;
-        gap: 0.55rem 0.65rem;
-    }
-
-    .pce-albums {
-        grid-column: 1 / -1;
-        order: 3;
-        justify-content: flex-start;
-        padding-inline: 0;
     }
 
     .canvas-topbar {
@@ -2949,33 +2412,6 @@ html.plb-open .canvas-rail {
         padding-inline: 0.6rem;
     }
 
-    .photo-grid {
-        columns: 2 9.5rem;
-    }
-
-    .pce-head-inner {
-        grid-template-columns: 1fr;
-        gap: 0.45rem;
-    }
-
-    .pce-tools {
-        inline-size: 100%;
-        justify-content: space-between;
-    }
-
-    .pce-seg {
-        flex: 1;
-    }
-
-    .pce-seg-btn {
-        padding: 0.28rem 0.4rem;
-        font-size: 0.72rem;
-    }
-
-    .pce-desc {
-        display: none;
-    }
-
     .photo-filter-popover {
         inset-block-start: 6.6rem;
         inset-inline: 0;
@@ -2984,20 +2420,6 @@ html.plb-open .canvas-rail {
 
     .pce-filter-group {
         grid-template-columns: 2.5rem minmax(0, 1fr);
-    }
-
-    .plist-row {
-        grid-template-columns: 5.8rem minmax(0, 1fr);
-        gap: 0.45rem 0.65rem;
-        padding: 0.55rem 0.35rem;
-    }
-
-    .plist-album {
-        display: none;
-    }
-
-    .plist-arrow {
-        display: none;
     }
 
     .plb-top {
@@ -3020,8 +2442,6 @@ html.plb-open .canvas-rail {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .pcard-img,
-    .pcard-overlay,
     .canvas-img,
     .canvas-cap,
     .plb,
@@ -3029,7 +2449,6 @@ html.plb-open .canvas-rail {
     .plb-ambient-layer,
     .plb-thumb,
     .canvas-dock-glide,
-    .pce-seg-glide,
     .canvas-island-label,
     .photo-filter-popover {
         transition: none !important;

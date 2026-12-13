@@ -36,6 +36,8 @@ export interface CanvasControllerOptions {
 
 export interface CanvasController {
     activate: () => void;
+    /** 拉回居中鸟瞰视图（漫游里的 Esc / 「居中」按钮） */
+    resetCamera: () => void;
     deactivate: () => void;
     setPhotos: (list: PhotoItem[]) => void;
     setArrangement: (next: CanvasArrangement) => void;
@@ -898,11 +900,9 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     canvas.querySelectorAll('[data-canvas-reset]').forEach((node) => {
         node.addEventListener('click', () => fitCamera(true));
     });
-    canvas.querySelectorAll('[data-canvas-back]').forEach((node) => {
-        node.addEventListener('click', options.onExit);
-    });
 
     return {
+        resetCamera: () => fitCamera(true),
         activate: () => {
             active = true;
             canvas.hidden = false;
