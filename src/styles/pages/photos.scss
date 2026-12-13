@@ -1014,34 +1014,6 @@ html.photos-canvas-active .pce-album-intro {
     display: none;
 }
 
-/* 底部居中原项目致谢 */
-.canvas-credit {
-    position: absolute;
-    inset-inline-start: 50%;
-    inset-block-end: 0.34rem;
-    z-index: 91;
-    color: color-mix(in srgb, var(--text-muted) 72%, transparent);
-    font-size: 0.65rem;
-    line-height: 1;
-    white-space: nowrap;
-    transform: translateX(-50%);
-}
-
-.canvas-credit a {
-    color: inherit;
-    text-decoration: none;
-    border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-    transition:
-        color 160ms ease,
-        border-color 160ms ease;
-}
-
-.canvas-credit a:hover,
-.canvas-credit a:focus-visible {
-    color: var(--body-font-color);
-    border-bottom-color: currentColor;
-}
-
 .canvas-hint-bar {
     position: absolute;
     inset-block-end: 5.4rem;
@@ -1058,11 +1030,21 @@ html.photos-canvas-active .pce-album-intro {
     transform: translateX(-50%);
 }
 
-.canvas-caption {
+/* 左下角信息列：hover 照片信息 + 原项目致谢，同列同样式 */
+.canvas-bottomleft {
     position: absolute;
     inset-block-end: 1.5rem;
     inset-inline-start: var(--canvas-gutter, 1.05rem);
     z-index: 90;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.42rem;
+    pointer-events: none;
+}
+
+.canvas-caption,
+.canvas-credit {
     padding: 0.26rem 0.55rem;
     border: 1px solid color-mix(in srgb, var(--gray-300) 45%, transparent);
     border-radius: 0.5rem;
@@ -1071,6 +1053,25 @@ html.photos-canvas-active .pce-album-intro {
     color: var(--text-muted);
     font-size: 0.7rem;
     font-variant-numeric: tabular-nums;
+}
+
+.canvas-credit {
+    pointer-events: auto;
+}
+
+.canvas-credit a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    transition:
+        color 160ms ease,
+        border-color 160ms ease;
+}
+
+.canvas-credit a:hover,
+.canvas-credit a:focus-visible {
+    color: var(--body-font-color);
+    border-bottom-color: currentColor;
 }
 
 .canvas-caption[hidden] {
@@ -2498,13 +2499,9 @@ html.plb-open .canvas-rail {
 
     .canvas-dock {
         inset-inline: 0.6rem;
-        inset-block-end: 1.4rem;
+        inset-block-end: 0.8rem;
         justify-content: space-between;
         transform: none;
-    }
-
-    .canvas-credit {
-        inset-block-end: 0.28rem;
     }
 
     .canvas-dock-btn {
@@ -2523,7 +2520,7 @@ html.plb-open .canvas-rail {
         inset-inline-end: 0.7rem;
     }
 
-    .canvas-caption {
+    .canvas-bottomleft {
         inset-block-end: 4.2rem;
         inset-inline-start: 0.8rem;
     }
