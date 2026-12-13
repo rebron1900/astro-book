@@ -1180,7 +1180,39 @@ html.photos-canvas-active .pce-album-intro {
 
 .canvas-zoom {
     min-inline-size: 2.9rem;
+    padding: 0 0.2rem;
+    border-radius: 999px;
     color: var(--text-muted);
+    font-size: 0.68rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    user-select: none;
+    transition:
+        color 140ms ease,
+        background-color 140ms ease;
+}
+
+.canvas-zoom:hover,
+.canvas-zoom:focus-visible {
+    color: var(--body-font-color);
+    background: color-mix(in srgb, var(--body-font-color) 8%, transparent);
+}
+
+.canvas-zoom[hidden],
+.canvas-zoom-input[hidden] {
+    display: none;
+}
+
+.canvas-zoom-input {
+    inline-size: 3.2rem;
+    block-size: calc(var(--canvas-control-h, 2.1rem) - 0.48rem - 2px);
+    padding: 0 0.2rem;
+    border: 1px solid color-mix(in srgb, var(--body-font-color) 25%, transparent);
+    border-radius: 999px;
+    background: var(--body-background);
+    color: var(--body-font-color);
+    font: inherit;
     font-size: 0.68rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
@@ -1676,8 +1708,8 @@ html.plb-open .canvas-rail {
     opacity: 0;
     transform: translateX(var(--in-x, 0)) scale(0.975);
     transition:
-        opacity 260ms ease,
-        transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 200ms ease,
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
     will-change: opacity, transform;
     pointer-events: none;
 }
@@ -1800,17 +1832,20 @@ html.plb-open .canvas-rail {
     color: #fff;
     cursor: pointer;
     opacity: 0;
+    pointer-events: none;
     backdrop-filter: blur(14px);
     transform: translateY(-50%) scale(0.96);
     transition:
-        opacity 180ms ease,
-        transform 180ms ease,
+        opacity 240ms ease,
+        transform 240ms ease,
         background-color 180ms ease;
 }
 
-.plb-stage:hover .plb-nav,
+/* 闲置自动淡出：指针移动 / 触控 / 方向键 / 悬停按钮时由 .is-nav-active 唤醒 */
+.plb.is-nav-active .plb-nav,
 .plb-nav:focus-visible {
     opacity: 0.94;
+    pointer-events: auto;
     transform: translateY(-50%) scale(1);
 }
 
@@ -2683,19 +2718,36 @@ html.plb-open .canvas-rail {
     }
 
     .canvas-bottomleft {
-        max-inline-size: calc(100vw - 12rem);
+        /* 单行：致谢按钮与展开内容并排，整体避开右侧缩放 HUD */
+        flex-direction: row;
+        align-items: center;
+        gap: 0.4rem;
+        max-inline-size: calc(100vw - 11.5rem);
         /* 与右侧缩放 HUD 同底线 */
         inset-block-end: calc(4.1rem + env(safe-area-inset-bottom, 0px));
         inset-inline-start: 0.8rem;
     }
 
+    .canvas-caption {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
     .canvas-credit-wrap {
-        position: relative;
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.4rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
     }
 
     .canvas-credit-toggle {
         position: relative;
         display: grid;
+        flex: 0 0 auto;
         inline-size: 26px;
         block-size: 26px;
     }
@@ -2713,14 +2765,15 @@ html.plb-open .canvas-rail {
     }
 
     .canvas-credit-wrap .canvas-credit {
-        position: absolute;
-        z-index: 96;
-        inset-block-end: calc(100% + 8px);
-        inset-inline-start: 0;
+        position: static;
+        z-index: auto;
+        inset: auto;
         display: none;
-        inline-size: max-content;
-        max-inline-size: min(18rem, calc(100vw - 2rem));
-        line-height: 1.55;
+        inline-size: auto;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
         pointer-events: auto;
     }
 
@@ -2841,6 +2894,7 @@ html.plb-open .canvas-rail {
     .plb-slide,
     .plb-ambient-layer,
     .plb-thumb,
+    .plb-nav,
     .canvas-dock-glide,
     .canvas-island-label,
     .photo-filter-popover {

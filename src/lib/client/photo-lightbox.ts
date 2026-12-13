@@ -44,6 +44,8 @@ type Parts = {
     progressPct: HTMLSpanElement;
     progressBytes: HTMLSpanElement;
     progressTitle: HTMLSpanElement;
+    wakeNav: () => void;
+    stopNav: () => void;
 };
 
 let parts: Parts | null = null;
@@ -888,6 +890,9 @@ function build(): Parts {
     let lastX = 0;
     let lastY = 0;
     let moved = 0;
+    let swipeStartX = 0;
+    let swipeDx = 0;
+    let swiping = false;
     const pointers = new Map<number, { x: number; y: number }>();
     let pinchDistance = 0;
     let pinchMidX = 0;
@@ -905,12 +910,20 @@ function build(): Parts {
             pinchMidX = (a.x + b.x) / 2;
             pinchMidY = (a.y + b.y) / 2;
             dragging = false;
+            if (swiping) {
+                swiping = false;
+                frame.style.transition = '';
+                frame.style.transform = '';
+            }
             return;
         }
         dragging = true;
         lastX = event.clientX;
         lastY = event.clientY;
         moved = 0;
+        swipeStartX = event.clientX;
+        swipeDx = 0;
+        swiping = scale <= 1.01;
         try {
             stage.setPointerCapture(event.pointerId);
         } catch {
@@ -949,6 +962,12 @@ function build(): Parts {
             ty += dy;
             clampPan();
             applyTransform();
+        } else if (swiping) {
+            event.preventDefault();
+            swipeDx = event.clientX - swipeStartX;
+            const follow = Math.max(-80, Math.min(80, swipeDx * 0.35));
+            frame.style.transition = 'none';
+            frame.style.transform = `translate3d(${follow.toFixed(1)}px, 0, 0)`;
         }
     });
 
@@ -956,6 +975,22 @@ function build(): Parts {
         pointers.delete(event.pointerId);
         if (pointers.size < 2) pinchDistance = 0;
         dragging = false;
+        if (swiping) {
+            const dx = swipeDx;
+            swiping = false;
+            swipeDx = 0;
+            frame.style.transition = '';
+            frame.style.transform = '';
+            if (Math.abs(dx) > 50) {
+                const dir = dx < 0 ? 1 : -1;
+                setPhoto(index + dir, dir, true);
+            } else {
+                frame.style.transition = 'transform 180ms ease';
+                window.setTimeout(() => {
+                    if (parts) parts.frame.style.transition = '';
+                }, 200);
+            }
+        }
         if (stage.hasPointerCapture?.(event.pointerId)) {
             stage.releasePointerCapture(event.pointerId);
         }
@@ -963,6 +998,36 @@ function build(): Parts {
     };
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
+
+    // 左右切图按钮：闲置约 1.9s 自动淡出，指针移动/触控/键盘/悬停都会唤醒
+    let navIdleTimer = 0;
+    const stopNav = () => {
+        window.clearTimeout(navIdleTimer);
+        navIdleTimer = 0;
+    };
+    const wakeNav = () => {
+        if (!isOpen) return;
+        root.classList.add('is-nav-active');
+        stopNav();
+        navIdleTimer = window.setTimeout(() => {
+            navIdleTimer = 0;
+            if (!isOpen) return;
+            if (prev.matches(':hover') || next.matches(':hover')) return;
+            if (document.activeElement === prev || document.activeElement === next) return;
+            root.classList.remove('is-nav-active');
+        }, 1900);
+    };
+    root.addEventListener('pointermove', wakeNav, { passive: true });
+    root.addEventListener('pointerdown', wakeNav, { passive: true });
+    for (const nav of [prev, next]) {
+        nav.addEventListener('mouseenter', () => {
+            stopNav();
+            root.classList.add('is-nav-active');
+        });
+        nav.addEventListener('mouseleave', wakeNav);
+        nav.addEventListener('focus', wakeNav);
+        nav.addEventListener('click', wakeNav);
+    }
 
     const onKeydown = (event: KeyboardEvent) => {
         if (!isOpen) return;
@@ -973,9 +1038,11 @@ function build(): Parts {
             close();
         } else if (event.key === 'ArrowLeft') {
             event.preventDefault();
+            wakeNav();
             setPhoto(index - 1, -1, true);
         } else if (event.key === 'ArrowRight') {
             event.preventDefault();
+            wakeNav();
             setPhoto(index + 1, 1, true);
         } else if (event.key === '+' || event.key === '=') {
             event.preventDefault();
@@ -1092,7 +1159,9 @@ function build(): Parts {
         progress,
         progressPct,
         progressBytes,
-        progressTitle
+        progressTitle,
+        wakeNav,
+        stopNav
     };
 }
 
@@ -1157,10 +1226,10 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
         controls?.resetTransform(false);
         nextLayer.el.hidden = false;
         if (animate) {
-            currentLayer.el.style.setProperty('--out-x', direction > 0 ? '-24px' : '24px');
+            currentLayer.el.style.setProperty('--out-x', direction > 0 ? '-32px' : '32px');
             currentLayer.el.classList.remove('is-current');
             currentLayer.el.classList.add('is-leaving');
-            nextLayer.el.style.setProperty('--in-x', direction > 0 ? '24px' : '-24px');
+            nextLayer.el.style.setProperty('--in-x', direction > 0 ? '32px' : '-32px');
             nextLayer.el.classList.remove('is-current', 'is-leaving');
             void nextLayer.el.offsetWidth;
         } else {
@@ -1181,7 +1250,7 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
                 prevLayer.el.hidden = true;
                 prevLayer.el.classList.remove('is-leaving');
                 clearLayerImg(prevLayer);
-            }, 320);
+            }, 260);
         }
     }
 
@@ -1366,6 +1435,7 @@ export function openPhotoLightbox(list: PhotoItem[], startIndex = 0, titles: Rec
     parts.root.hidden = false;
     parts.root.classList.add('is-open');
     parts.root.classList.toggle('is-card-open', window.innerWidth >= 928);
+    parts.wakeNav();
     (parts.root as HTMLDivElement & { _syncTabs?: () => void })._syncTabs?.();
     document.documentElement.classList.add('plb-open');
     controls?.resetTransform(false);
@@ -1383,6 +1453,7 @@ export function closePhotoLightbox(): void {
 }
 
 export function resetPhotoLightbox(): void {
+    parts?.stopNav();
     window.clearTimeout(originalTimer);
     window.clearTimeout(leaveTimer);
     originalTimer = 0;

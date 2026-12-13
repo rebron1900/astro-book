@@ -128,6 +128,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const world = canvas.querySelector<HTMLElement>('[data-canvas-world]');
     const islandLayer = canvas.querySelector<HTMLElement>('[data-canvas-islands]');
     const zoomLabel = canvas.querySelector<HTMLElement>('[data-canvas-zoom]');
+    const zoomInput = canvas.querySelector<HTMLInputElement>('[data-canvas-zoom-input]');
     const minimap = canvas.querySelector<HTMLCanvasElement>('[data-canvas-minimap]');
     const caption = canvas.querySelector<HTMLElement>('[data-canvas-caption]');
     const dock = canvas.querySelector<HTMLElement>('[data-canvas-dock]');
@@ -1007,9 +1008,70 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             zoomAt(view.x + view.w / 2, view.y + view.h / 2, 1 / 1.25);
         });
     });
-    canvas.querySelectorAll('[data-canvas-reset]').forEach((node) => {
-        node.addEventListener('click', () => fitCamera(true));
-    });
+    // 缩放数字：单击居中，双击原地输入百分比（220ms 区分，双击不会先触发居中）
+    let zoomClickTimer = 0;
+    let editingZoom = false;
+    const setZoomEditor = (open: boolean) => {
+        if (!zoomLabel || !zoomInput) return;
+        editingZoom = open;
+        zoomInput.hidden = !open;
+        zoomLabel.hidden = open;
+    };
+    const openZoomEditor = () => {
+        if (!zoomLabel || !zoomInput || arrangement === 'wall') return;
+        setZoomEditor(true);
+        zoomInput.value = String(Math.round(scale * 100));
+        zoomInput.focus({ preventScroll: true });
+        zoomInput.select();
+    };
+    const commitZoomEditor = () => {
+        if (!zoomInput || !editingZoom) return;
+        editingZoom = false;
+        const raw = Number.parseFloat(zoomInput.value.replace(/[%％]/g, '').replace(',', '.'));
+        setZoomEditor(false);
+        if (!Number.isFinite(raw) || raw <= 0) return;
+        const view = viewportBox();
+        const target = clamp(raw / 100, minGroupedScale(), maxScale());
+        zoomAt(view.x + view.w / 2, view.y + view.h / 2, target / scale);
+        applyCamera(true);
+    };
+    const cancelZoomEditor = () => {
+        if (!editingZoom) return;
+        setZoomEditor(false);
+        if (zoomInput) zoomInput.value = '';
+    };
+    if (zoomLabel && zoomInput) {
+        zoomLabel.addEventListener('click', (event) => {
+            if (event.detail > 1) return;
+            window.clearTimeout(zoomClickTimer);
+            zoomClickTimer = window.setTimeout(() => {
+                zoomClickTimer = 0;
+                fitCamera(true);
+            }, 220);
+        });
+        zoomLabel.addEventListener('dblclick', (event) => {
+            event.preventDefault();
+            window.clearTimeout(zoomClickTimer);
+            zoomClickTimer = 0;
+            openZoomEditor();
+        });
+        zoomLabel.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            fitCamera(true);
+        });
+        zoomInput.addEventListener('keydown', (event) => {
+            event.stopPropagation();
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                commitZoomEditor();
+            } else if (event.key === 'Escape') {
+                event.preventDefault();
+                cancelZoomEditor();
+            }
+        });
+        zoomInput.addEventListener('blur', commitZoomEditor);
+    }
 
     return {
         resetCamera: () => fitCamera(true),

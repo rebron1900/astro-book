@@ -254,9 +254,24 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
 
             <div class="canvas-hud" aria-label="画布缩放">
                 <button type="button" class="canvas-hud-btn" data-canvas-zoom-out aria-label="缩小">−</button>
-                <span class="canvas-zoom" data-canvas-zoom>100%</span>
+                <span
+                    class="canvas-zoom"
+                    data-canvas-zoom
+                    role="button"
+                    tabindex="0"
+                    title="单击居中，双击输入比例"
+                    aria-label="缩放比例，单击居中，双击输入比例"
+                >100%</span>
+                <input
+                    class="canvas-zoom-input"
+                    data-canvas-zoom-input
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    aria-label="输入缩放比例（百分比）"
+                    hidden
+                />
                 <button type="button" class="canvas-hud-btn" data-canvas-zoom-in aria-label="放大">+</button>
-                <button type="button" class="canvas-hud-btn is-text" data-canvas-reset>居中</button>
             </div>
 
             <canvas class="canvas-minimap" data-canvas-minimap width="180" height="112" aria-label="画布鸟瞰图"></canvas>
