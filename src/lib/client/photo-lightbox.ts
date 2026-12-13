@@ -40,6 +40,9 @@ type Parts = {
     tabs: { info: HTMLButtonElement; comments: HTMLButtonElement };
     prevNav: HTMLButtonElement;
     nextNav: HTMLButtonElement;
+    progress: HTMLDivElement;
+    progressBar: HTMLSpanElement;
+    progressText: HTMLSpanElement;
 };
 
 let parts: Parts | null = null;
@@ -56,6 +59,8 @@ let naturalScale = 1;
 let lastFocus: HTMLElement | null = null;
 let loadToken = 0;
 let originalTimer = 0;
+let leaveTimer = 0;
+let originalAbort: AbortController | null = null;
 let kickOriginal: (() => void) | null = null;
 let activeTab: 'info' | 'comments' = 'info';
 let albumTitles: Record<string, string> = {};
@@ -66,6 +71,47 @@ let artalkThread: { destroy: () => void } | null = null;
 let artalkKey = '';
 let artalkLoading = false;
 const thumbUrlCache = new Map<string, string>();
+const originalBlobCache = new Map<string, string>();
+
+function cacheOriginalUrl(id: string, url: string): void {
+    if (originalBlobCache.has(id)) {
+        originalBlobCache.delete(id);
+    }
+    originalBlobCache.set(id, url);
+    if (originalBlobCache.size > 8) {
+        const oldestKey = originalBlobCache.keys().next().value;
+        if (oldestKey) {
+            const oldestUrl = originalBlobCache.get(oldestKey);
+            if (oldestUrl) URL.revokeObjectURL(oldestUrl);
+            originalBlobCache.delete(oldestKey);
+        }
+    }
+}
+
+function clearLayerImg(layer: Layer): void {
+    layer.img.alt = '';
+    layer.img.removeAttribute('src');
+}
+
+function setProgress(visible: boolean, percent: number | null = null): void {
+    if (!parts) return;
+    parts.progress.hidden = !visible;
+    if (!visible) {
+        parts.progress.classList.remove('is-indeterminate');
+        parts.progressBar.style.width = '0%';
+        return;
+    }
+    if (percent === null) {
+        parts.progress.classList.add('is-indeterminate');
+        parts.progressBar.style.width = '38%';
+        parts.progressText.textContent = '加载原图…';
+    } else {
+        const p = Math.max(0, Math.min(100, Math.round(percent)));
+        parts.progress.classList.remove('is-indeterminate');
+        parts.progressBar.style.width = `${p}%`;
+        parts.progressText.textContent = `加载原图 ${p}%`;
+    }
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = ''): HTMLElementTagNameMap[K] {
     const node = document.createElement(tag);
@@ -425,9 +471,18 @@ function renderFilm(): void {
         button.append(img);
         button.addEventListener('click', () => {
             if (i === index) return;
-            setPhoto(i, i > index ? 1 : -1, false);
+            setPhoto(i, i > index ? 1 : -1, true);
         });
         parts?.filmTrack.append(button);
+    });
+}
+
+function syncFilmActive(): void {
+    if (!parts) return;
+    parts.filmTrack.querySelectorAll<HTMLElement>('[data-film-index]').forEach((node) => {
+        const active = Number(node.dataset.filmIndex) === index;
+        node.classList.toggle('is-active', active);
+        node.setAttribute('aria-current', active ? 'true' : 'false');
     });
 }
 
@@ -536,7 +591,18 @@ function build(): Parts {
     oneBtn.textContent = '1:1';
     zoomPill.append(zoomOut, zoomLabel, zoomIn, oneBtn);
 
-    stage.append(frame, prev, next, zoomPill);
+    const progress = el('div', 'plb-progress');
+    progress.hidden = true;
+    progress.setAttribute('role', 'status');
+    progress.setAttribute('aria-live', 'polite');
+    const progressText = el('span', 'plb-progress-text');
+    progressText.textContent = '加载原图…';
+    const progressTrack = el('span', 'plb-progress-track');
+    const progressBar = el('span', 'plb-progress-fill');
+    progressTrack.append(progressBar);
+    progress.append(progressText, progressTrack);
+
+    stage.append(frame, prev, next, zoomPill, progress);
 
     const side = el('aside', 'plb-side');
     const sideHead = el('div', 'plb-side-head');
@@ -641,15 +707,24 @@ function build(): Parts {
         isOpen = false;
         loadToken += 1;
         window.clearTimeout(originalTimer);
+        window.clearTimeout(leaveTimer);
         originalTimer = 0;
+        leaveTimer = 0;
+        originalAbort?.abort();
+        originalAbort = null;
         kickOriginal = null;
+        setProgress(false);
         destroyComments();
         root.classList.remove('is-open');
         document.documentElement.classList.remove('plb-open');
         window.setTimeout(() => {
-            if (!parts) return;
+            if (!parts || isOpen) return;
             parts.root.hidden = true;
-            for (const layer of parts.layers) layer.img.removeAttribute('src');
+            for (const layer of parts.layers) {
+                layer.el.hidden = true;
+                layer.el.classList.remove('is-current', 'is-leaving');
+                clearLayerImg(layer);
+            }
             resetTransform(false);
         }, 200);
         lastFocus?.focus?.({ preventScroll: true });
@@ -854,7 +929,10 @@ function build(): Parts {
         zoomLabel,
         tabs: { info: infoTab, comments: commentTab },
         prevNav: prev,
-        nextNav: next
+        nextNav: next,
+        progress,
+        progressBar,
+        progressText
     };
 }
 
@@ -891,37 +969,56 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     const photo = photos[index];
     const token = ++loadToken;
 
+    window.clearTimeout(leaveTimer);
+    leaveTimer = 0;
+    window.clearTimeout(originalTimer);
+    originalTimer = 0;
+    originalAbort?.abort();
+    originalAbort = null;
+    kickOriginal = null;
+
+    const cachedOriginal = originalBlobCache.get(photo.id) || '';
+    const initialSrc = cachedOriginal || photo.thumbUrl || photo.originalUrl;
+
     const currentLayer = parts.layers[layerIndex];
+    const otherLayer = parts.layers[layerIndex === 0 ? 1 : 0];
     if (!changed) {
-        currentLayer.img.src = photo.thumbUrl || photo.originalUrl;
+        currentLayer.el.hidden = false;
+        currentLayer.el.classList.remove('is-leaving');
+        currentLayer.img.src = initialSrc;
         currentLayer.el.classList.add('is-current');
+        otherLayer.el.hidden = true;
+        otherLayer.el.classList.remove('is-current', 'is-leaving');
+        clearLayerImg(otherLayer);
     } else {
-        const nextLayer = parts.layers[layerIndex === 0 ? 1 : 0];
+        const nextLayer = otherLayer;
         controls?.resetTransform(false);
+        nextLayer.el.hidden = false;
         if (animate) {
             currentLayer.el.style.setProperty('--out-x', direction > 0 ? '-24px' : '24px');
             currentLayer.el.classList.remove('is-current');
             currentLayer.el.classList.add('is-leaving');
             nextLayer.el.style.setProperty('--in-x', direction > 0 ? '24px' : '-24px');
-            nextLayer.el.classList.remove('is-current');
+            nextLayer.el.classList.remove('is-current', 'is-leaving');
             void nextLayer.el.offsetWidth;
         } else {
+            currentLayer.el.hidden = true;
             currentLayer.el.classList.remove('is-current', 'is-leaving');
+            clearLayerImg(currentLayer);
             nextLayer.el.classList.remove('is-leaving');
         }
-        nextLayer.img.src = photo.thumbUrl || photo.originalUrl;
+        nextLayer.img.src = initialSrc;
         nextLayer.el.classList.add('is-current');
         layerIndex = layerIndex === 0 ? 1 : 0;
         if (animate) {
             const prevLayer = currentLayer;
-            window.setTimeout(() => {
-                if (!parts) return;
+            leaveTimer = window.setTimeout(() => {
+                leaveTimer = 0;
+                if (!parts || prevLayer.el.classList.contains('is-current')) return;
+                prevLayer.el.hidden = true;
                 prevLayer.el.classList.remove('is-leaving');
-                prevLayer.img.removeAttribute('src');
-            }, 300);
-        } else {
-            currentLayer.img.removeAttribute('src');
-            currentLayer.el.classList.remove('is-leaving');
+                clearLayerImg(prevLayer);
+            }, 320);
         }
     }
 
@@ -934,28 +1031,100 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     naturalScale = Math.max(1, (Number(photo.width) || 1) / Math.max(parts.frame.clientWidth, 1));
     setAmbient(photo);
     renderInfo(photo);
-    renderFilm();
+    syncFilmActive();
     centerFilm();
     if (activeTab === 'comments') void ensureComments();
 
-    // 原图按需加载：翻页太快就不下载；停留一会儿或放大时才取原图，省流量
-    window.clearTimeout(originalTimer);
-    kickOriginal = null;
-    const pre = new Image();
-    pre.decoding = 'async';
-    pre.onload = () => {
+    const needOriginal = Boolean(photo.originalUrl && !cachedOriginal && photo.originalUrl !== photo.thumbUrl);
+    if (!needOriginal) {
+        setProgress(false);
+        prefetchNeighbors();
+        return;
+    }
+
+    let started = false;
+    const swapOriginal = (src: string, naturalWidth?: number) => {
         if (!parts || token !== loadToken || !isOpen) return;
         const target = parts.layers[layerIndex].img;
-        target.src = photo.originalUrl;
-        naturalScale = Math.max(1, (pre.naturalWidth || 1) / Math.max(parts.frame.clientWidth, 1));
+        target.src = src;
+        if (naturalWidth) {
+            naturalScale = Math.max(1, naturalWidth / Math.max(parts.frame.clientWidth, 1));
+        }
+        setProgress(false);
     };
-    const startOriginal = () => {
-        if (pre.src) return;
+
+    const fallbackImageLoad = () => {
+        if (token !== loadToken || !isOpen) return;
+        setProgress(true, null);
+        const pre = new Image();
+        pre.decoding = 'async';
+        pre.onload = () => swapOriginal(photo.originalUrl, pre.naturalWidth);
+        pre.onerror = () => {
+            if (token === loadToken) setProgress(false);
+        };
         pre.src = photo.originalUrl;
-        originalTimer = 0;
     };
+
+    const startOriginal = () => {
+        if (started || token !== loadToken || !isOpen) return;
+        started = true;
+        originalTimer = 0;
+        const ac = new AbortController();
+        originalAbort = ac;
+        setProgress(true, 0);
+
+        fetch(photo.originalUrl, { signal: ac.signal, mode: 'cors' })
+            .then(async (res) => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const total = Number(res.headers.get('content-length') || 0);
+                if (!res.body) {
+                    const blob = await res.blob();
+                    return blob;
+                }
+                const reader = res.body.getReader();
+                const chunks: BlobPart[] = [];
+                let loaded = 0;
+                if (total <= 0) setProgress(true, null);
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    if (token !== loadToken || !isOpen) {
+                        reader.cancel().catch(() => {});
+                        return null;
+                    }
+                    chunks.push(value);
+                    loaded += value.byteLength;
+                    if (total > 0) setProgress(true, (loaded / total) * 100);
+                }
+                return new Blob(chunks, { type: res.headers.get('content-type') || 'image/jpeg' });
+            })
+            .then(async (blob) => {
+                if (!blob || token !== loadToken || !isOpen) return;
+                const objectUrl = URL.createObjectURL(blob);
+                const pre = new Image();
+                pre.decoding = 'async';
+                pre.src = objectUrl;
+                try {
+                    await pre.decode();
+                } catch {
+                    // 解码失败仍尝试直接切换
+                }
+                if (token !== loadToken || !isOpen) {
+                    URL.revokeObjectURL(objectUrl);
+                    return;
+                }
+                cacheOriginalUrl(photo.id, objectUrl);
+                swapOriginal(objectUrl, pre.naturalWidth);
+            })
+            .catch((err) => {
+                if (ac.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) return;
+                // CORS 或流读取受限时无缝退回 Image 预加载
+                fallbackImageLoad();
+            });
+    };
+
     kickOriginal = startOriginal;
-    originalTimer = window.setTimeout(startOriginal, 450);
+    originalTimer = window.setTimeout(startOriginal, 120);
     prefetchNeighbors();
 }
 
@@ -1034,6 +1203,7 @@ export function openPhotoLightbox(list: PhotoItem[], startIndex = 0, titles: Rec
     document.documentElement.classList.add('plb-open');
     controls?.resetTransform(false);
     controls?.setZoom(1);
+    renderFilm();
     setPhoto(Math.max(0, Math.min(list.length - 1, startIndex)), 1, false);
     const root = parts.root as HTMLDivElement & { _setTab?: (tab: 'info' | 'comments') => void };
     root._setTab?.('info');
@@ -1047,10 +1217,17 @@ export function closePhotoLightbox(): void {
 
 export function resetPhotoLightbox(): void {
     window.clearTimeout(originalTimer);
+    window.clearTimeout(leaveTimer);
+    originalTimer = 0;
+    leaveTimer = 0;
+    originalAbort?.abort();
+    originalAbort = null;
     kickOriginal = null;
     loadToken += 1;
     isOpen = false;
     destroyComments();
+    for (const url of originalBlobCache.values()) URL.revokeObjectURL(url);
+    originalBlobCache.clear();
     if (activeKeydown) {
         window.removeEventListener('keydown', activeKeydown);
         activeKeydown = null;
