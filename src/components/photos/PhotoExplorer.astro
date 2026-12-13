@@ -219,8 +219,24 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
 
             <div class="canvas-bottomleft">
                 <div class="canvas-caption" data-canvas-caption hidden></div>
-                <div class="canvas-credit">
-                    本页面通过 AI 借鉴 <a href="https://github.com/Afilmory/Afilmory" target="_blank" rel="noopener noreferrer">Afilmory</a> 项目，感谢 <a href="https://github.com/Innei" target="_blank" rel="noopener noreferrer">Innei</a>！
+                <div class="canvas-credit-wrap" data-credit>
+                    <button
+                        type="button"
+                        class="canvas-credit-toggle"
+                        data-credit-toggle
+                        aria-label="致谢说明"
+                        aria-expanded="false"
+                        aria-controls="photo-credit-popover"
+                        title="致谢说明"
+                    >
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                            <path d="M12 5.5v8.5"></path>
+                            <path d="M12 18.5h.01"></path>
+                        </svg>
+                    </button>
+                    <div class="canvas-credit" id="photo-credit-popover" data-credit-popover>
+                        本页面通过 AI 借鉴 <a href="https://github.com/Afilmory/Afilmory" target="_blank" rel="noopener noreferrer">Afilmory</a> 项目，感谢 <a href="https://github.com/Innei" target="_blank" rel="noopener noreferrer">Innei</a>！
+                    </div>
                 </div>
             </div>
 

@@ -48,6 +48,7 @@ type Parts = {
 
 let parts: Parts | null = null;
 let controls: Controls | null = null;
+let layoutCleanup: (() => void) | null = null;
 let activeKeydown: ((event: KeyboardEvent) => void) | null = null;
 let photos: PhotoItem[] = [];
 let index = -1;
@@ -536,27 +537,34 @@ function build(): Parts {
 
     const top = el('header', 'plb-top');
     const count = el('span', 'plb-counter');
+    const topActions = el('div', 'plb-actions');
 
     const copyBtn = el('button', 'plb-glass');
     copyBtn.type = 'button';
     copyBtn.title = '复制链接';
     copyBtn.setAttribute('aria-label', '复制链接');
-    copyBtn.append(icon('link'));
+    const copyLabel = el('span', 'plb-tab-label');
+    copyLabel.textContent = '分享';
+    copyBtn.append(icon('link'), copyLabel);
 
     const openLink = el('a', 'plb-glass');
     openLink.target = '_blank';
     openLink.rel = 'noopener noreferrer';
     openLink.title = '新标签打开原图';
     openLink.setAttribute('aria-label', '新标签打开原图');
-    openLink.append(icon('external'));
+    const openLabel = el('span', 'plb-tab-label');
+    openLabel.textContent = '原图';
+    openLink.append(icon('external'), openLabel);
 
     const closeBtn = el('button', 'plb-glass is-close');
     closeBtn.type = 'button';
     closeBtn.title = '关闭';
     closeBtn.setAttribute('aria-label', '关闭');
-    closeBtn.append(icon('close'));
+    const closeLabel = el('span', 'plb-tab-label');
+    closeLabel.textContent = '关闭';
+    closeBtn.append(icon('close'), closeLabel);
 
-    top.append(count);
+    top.append(count, topActions);
 
     const body = el('div', 'plb-body');
     const stage = el('div', 'plb-stage');
@@ -646,17 +654,29 @@ function build(): Parts {
     commentTab.setAttribute('role', 'tab');
     commentTab.setAttribute('aria-selected', 'false');
     commentTab.append(document.createTextNode('评论'));
-    // 五个 tab 平铺成一条 tab bar：信息 / 评论 / 分享 / 原图 / 关闭
-    for (const [node, label] of [
-        [copyBtn, '分享'],
-        [openLink, '原图'],
-        [closeBtn, '关闭']
-    ] as const) {
-        node.classList.add('plb-tab');
-        node.replaceChildren(document.createTextNode(label));
-    }
+    // 桌面：五个 tab 平铺成一条 tab bar（信息 / 评论 / 分享 / 原图 / 关闭）
+    for (const node of [copyBtn, openLink, closeBtn]) node.classList.add('plb-tab');
     tabs.append(infoTab, commentTab, copyBtn, openLink, closeBtn);
     sideHead.append(tabs);
+
+    // 移动端：底栏只留「照片信息 / 评论」，分享 / 原图 / 关闭移到顶部右侧
+    const narrowLayout = window.matchMedia('(max-width: 58rem)');
+    const applyTabLayout = () => {
+        const narrow = narrowLayout.matches;
+        if (narrow) {
+            topActions.append(copyBtn, openLink, closeBtn);
+            tabs.append(infoTab, commentTab);
+            infoTab.textContent = '照片信息';
+            for (const node of [copyBtn, openLink, closeBtn]) node.classList.remove('plb-tab');
+        } else {
+            tabs.append(infoTab, commentTab, copyBtn, openLink, closeBtn);
+            infoTab.textContent = '信息';
+            for (const node of [copyBtn, openLink, closeBtn]) node.classList.add('plb-tab');
+        }
+    };
+    narrowLayout.addEventListener('change', applyTabLayout);
+    layoutCleanup = () => narrowLayout.removeEventListener('change', applyTabLayout);
+    applyTabLayout();
 
     const paneInfo = el('div', 'plb-pane plb-pane-info');
     paneInfo.setAttribute('role', 'tabpanel');
@@ -1335,6 +1355,8 @@ export function resetPhotoLightbox(): void {
     ty = 0;
     activeTab = 'info';
     document.documentElement.classList.remove('plb-open');
+    layoutCleanup?.();
+    layoutCleanup = null;
     document.querySelectorAll('.plb').forEach((node) => node.remove());
     parts = null;
     controls = null;

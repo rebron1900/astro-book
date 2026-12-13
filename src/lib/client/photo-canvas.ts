@@ -788,7 +788,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         const target = event.target as Element | null;
         if (
             target?.closest(
-                '[data-canvas-dock], [data-filter-panel], .canvas-hud, .canvas-rail, .canvas-topbar, .canvas-topright, .canvas-minimap, .canvas-island-label, .canvas-credit'
+                '[data-canvas-dock], [data-filter-panel], .canvas-hud, .canvas-rail, .canvas-topbar, .canvas-topright, .canvas-minimap, .canvas-island-label, .canvas-credit, .canvas-credit-toggle'
             )
         )
             return;

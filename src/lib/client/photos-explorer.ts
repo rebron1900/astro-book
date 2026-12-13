@@ -350,6 +350,45 @@ function initRoot(root: HTMLElement): (() => void) | void {
         { signal }
     );
 
+    // 移动端致谢：! 图标按钮展开/收起浮层（桌面端按钮隐藏，卡片照常显示）
+    // 画布会被 photo-canvas 提到 body（全屏层），致谢按钮不在 root 内，直接查文档。
+    const creditWrap = document.querySelector<HTMLElement>('[data-credit]');
+    const creditToggle = creditWrap?.querySelector<HTMLButtonElement>('[data-credit-toggle]');
+    if (creditWrap && creditToggle) {
+        const setCreditOpen = (open: boolean) => {
+            creditWrap.classList.toggle('is-open', open);
+            creditToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        creditToggle.addEventListener(
+            'click',
+            (event) => {
+                event.stopPropagation();
+                setCreditOpen(!creditWrap.classList.contains('is-open'));
+            },
+            { signal }
+        );
+        document.addEventListener(
+            'pointerdown',
+            (event) => {
+                if (!creditWrap.classList.contains('is-open')) return;
+                const target = event.target as Node | null;
+                if (target && creditWrap.contains(target)) return;
+                setCreditOpen(false);
+            },
+            { signal }
+        );
+        document.addEventListener(
+            'keydown',
+            (event) => {
+                if (event.key !== 'Escape' || !creditWrap.classList.contains('is-open')) return;
+                setCreditOpen(false);
+                event.stopPropagation();
+                event.stopImmediatePropagation();
+            },
+            { signal }
+        );
+    }
+
     // 筛选芯片：每组单选
     const filterGroups = Array.from(root.querySelectorAll<HTMLElement>('[data-filter-group]'));
     for (const group of filterGroups) {
