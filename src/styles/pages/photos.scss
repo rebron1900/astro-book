@@ -909,11 +909,10 @@ html.photos-canvas-active .pce-album-intro {
 
 .canvas-island-label {
     position: absolute;
-    display: grid;
-    grid-template-columns: auto auto;
-    grid-template-rows: auto auto;
-    align-items: end;
-    column-gap: 0.3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.08rem;
     padding: 0;
     border: 0;
     background: none;
@@ -927,14 +926,16 @@ html.photos-canvas-active .pce-album-intro {
     animation: canvas-label-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* 第一行分组名 + 第二行「张数 / 时间跨度」：点击聚焦该分组 */
+/* 第一行：分组标题 + 紧跟其后的升降序切换图标 */
+.canvas-island-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+}
+
 .canvas-island-focus {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.06rem;
+    display: inline-flex;
+    align-items: center;
     padding: 0;
     border: 0;
     background: none;
@@ -959,13 +960,11 @@ html.photos-canvas-active .pce-album-intro {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+    cursor: pointer;
 }
 
-/* 第二行末尾：按时间排序切换（最新优先 ⇄ 最早优先），只是次级文字旁的图标，不做独立按钮外观 */
+/* 紧跟分组标题后的按时间排序切换（最新优先 ⇄ 最早优先），无独立按钮外观 */
 .canvas-island-sort {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: end;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -974,7 +973,7 @@ html.photos-canvas-active .pce-album-intro {
     border: 0;
     background: none;
     color: var(--text-muted);
-    font-size: 0.64rem;
+    font-size: 0.74rem;
     line-height: 1;
     cursor: pointer;
     transition: color 160ms ease;
@@ -992,8 +991,8 @@ html.photos-canvas-active .pce-album-intro {
 }
 
 .canvas-island-sort svg {
-    inline-size: 0.64rem;
-    block-size: 0.64rem;
+    inline-size: 0.74rem;
+    block-size: 0.74rem;
     transition: transform 180ms ease;
 }
 
@@ -1238,18 +1237,18 @@ html.photos-canvas-active .pce-album-intro {
     transform: translate(0, -50%);
 }
 
-/* 漫游 / 地图共用的浮层尺寸与左侧安全边距：顶部状态条、底部 Dock、缩放条保持同一控制高度 */
+/* 漫游 / 地图共用的浮层尺寸与左侧边距：与左侧悬浮导航竖条（1.05rem）同齐，顶部/底部控件同高 */
 .photo-canvas,
 .photo-view-map {
-    --canvas-gutter: 5.15rem;
+    --canvas-gutter: 1.05rem;
     --canvas-control-h: 2.1rem;
 }
 
-/* 顶部状态条（避开左侧悬浮导航竖条，零重叠） */
+/* 顶部状态条（与左侧悬浮导航竖条左边距对齐） */
 .canvas-topbar {
     position: absolute;
     inset-block-start: 1.1rem;
-    inset-inline-start: var(--canvas-gutter, 5.15rem);
+    inset-inline-start: var(--canvas-gutter, 1.05rem);
     z-index: 92;
     display: flex;
     align-items: center;
@@ -1482,7 +1481,7 @@ html.photos-canvas-active .pce-album-intro {
 .canvas-caption {
     position: absolute;
     inset-block-end: 1.5rem;
-    inset-inline-start: var(--canvas-gutter, 5.15rem);
+    inset-inline-start: var(--canvas-gutter, 1.05rem);
     z-index: 90;
     padding: 0.26rem 0.55rem;
     border: 1px solid color-mix(in srgb, var(--gray-300) 45%, transparent);
@@ -2932,7 +2931,7 @@ html.plb-open .canvas-rail {
     }
 
     .canvas-caption {
-        inset-inline-start: 0.7rem;
+        inset-inline-start: 0.8rem;
     }
 }
 

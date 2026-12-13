@@ -456,6 +456,9 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             label.style.left = `${(island.rect.x - w0()).toFixed(1)}px`;
             label.style.top = `${(island.rect.y + LABEL_BAND - h0()).toFixed(1)}px`;
 
+            const head = document.createElement('div');
+            head.className = 'canvas-island-head';
+
             const focus = document.createElement('button');
             focus.type = 'button';
             focus.className = 'canvas-island-focus';
@@ -463,19 +466,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             const name = document.createElement('span');
             name.className = 'canvas-island-name';
             name.textContent = island.label;
-            const sub = document.createElement('span');
-            sub.className = 'canvas-island-sub';
-            const count = document.createElement('span');
-            count.className = 'canvas-island-count';
-            count.textContent = `${island.count} 张`;
-            sub.append(count);
-            if (island.period) {
-                const period = document.createElement('span');
-                period.className = 'canvas-island-period';
-                period.textContent = island.period;
-                sub.append(period);
-            }
-            focus.append(name, sub);
+            focus.append(name);
             focus.addEventListener('click', (event) => {
                 event.stopPropagation();
                 focusIsland(island);
@@ -499,7 +490,26 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
                 options.onSortToggle();
             });
 
-            label.append(focus, sort);
+            head.append(focus, sort);
+
+            const sub = document.createElement('span');
+            sub.className = 'canvas-island-sub';
+            const count = document.createElement('span');
+            count.className = 'canvas-island-count';
+            count.textContent = `${island.count} 张`;
+            sub.append(count);
+            if (island.period) {
+                const period = document.createElement('span');
+                period.className = 'canvas-island-period';
+                period.textContent = island.period;
+                sub.append(period);
+            }
+            sub.addEventListener('click', (event) => {
+                event.stopPropagation();
+                focusIsland(island);
+            });
+
+            label.append(head, sub);
             islandLayer.appendChild(label);
         });
     };
