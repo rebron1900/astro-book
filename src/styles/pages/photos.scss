@@ -2674,8 +2674,10 @@ html.plb-open .canvas-rail {
         z-index: 6;
         inline-size: auto;
         margin: 0;
-        /* 默认只露 tab 条；点信息/评论后再展开内容抽屉 */
-        block-size: 3.2rem;
+        /* 默认只露 tab 条；点信息/评论后再展开内容抽屉。
+           高度 = 顶边 1px + 顶部留白 10px + tab 2.7rem + tab 底部分割线 1px，
+           让分割线正好落在抽屉底边，与下方胶片条接缝重合，不再被 overflow 裁掉。 */
+        block-size: calc(10px + 2.7rem + 2px);
         max-block-size: 62vh;
         border-inline-start: 0;
         border-block-start: 1px solid rgb(255 255 255 / 0.14);
@@ -2691,7 +2693,7 @@ html.plb-open .canvas-rail {
 
     .plb-sheet-grabber {
         position: absolute;
-        inset-block-start: 4px;
+        inset-block-start: 9px;
         inset-inline-start: 50%;
         z-index: 3;
         display: block;
@@ -2707,8 +2709,17 @@ html.plb-open .canvas-rail {
     }
 
     .plb-side-head {
-        padding-block-start: 8px;
+        /* 顶部留白与两侧留白分开写：给抓取条留出 10px 的视觉呼吸区 */
+        padding-block-start: 10px;
+        /* 收起态下这条线就是 tab 区与缩略图画廊的分割线 */
+        border-block-end-color: rgb(255 255 255 / 0.12);
         touch-action: none;
+    }
+
+    /* 移动端 tab 文案下沉，贴近分割线；按钮触控高度保持不变 */
+    .plb-tab {
+        align-items: flex-end;
+        padding-block-end: 7px;
     }
 
     .plb.is-card-open .plb-film {
@@ -2731,6 +2742,11 @@ html.plb-open .canvas-rail {
         block-size: calc(3rem + env(safe-area-inset-bottom, 0px));
         flex-basis: calc(3rem + env(safe-area-inset-bottom, 0px));
         padding-block-end: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* 缩略图离分割线更近，收紧 tab 与画廊之间的空白（底部留白保持原样） */
+    .plb-film-track {
+        padding-block-start: 5px;
     }
 }
 
