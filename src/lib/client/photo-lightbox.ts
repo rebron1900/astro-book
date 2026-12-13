@@ -133,7 +133,7 @@ function aspectLabel(photo: PhotoItem): string {
 
 function dateLong(photo: PhotoItem): string {
     const match = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(photo.dateTaken || '');
-    if (!match) return '拍摄时间未记录';
+    if (!match) return '';
     const time = match[4] && match[5] ? ` · ${match[4]}:${match[5]}` : '';
     return `${match[1]}.${match[2]}.${match[3]}${time}`;
 }
@@ -142,7 +142,7 @@ function cameraOf(photo: PhotoItem): string {
     const make = String(photo.exif?.make || '').trim();
     const model = String(photo.exif?.model || '').trim();
     if (make && model && !model.toLowerCase().startsWith(make.toLowerCase())) return `${make} ${model}`;
-    return model || make || '未记录';
+    return model || make || '';
 }
 
 function thumbDataUrl(photo: PhotoItem): string {
@@ -181,20 +181,6 @@ function kv(label: string, value: string): HTMLElement {
     const val = el('span', 'plb-kv-value');
     val.textContent = value;
     row.append(key, val);
-    return row;
-}
-
-function barRow(label: string, count: number, max: number): HTMLElement {
-    const row = el('div', 'plb-bar');
-    const name = el('span', 'plb-bar-label');
-    name.textContent = label;
-    const track = el('span', 'plb-bar-track');
-    const fill = el('span', 'plb-bar-fill');
-    fill.style.inlineSize = `${Math.max(3, Math.round((count / Math.max(max, 1)) * 100))}%`;
-    track.append(fill);
-    const num = el('span', 'plb-bar-count');
-    num.textContent = String(count);
-    row.append(name, track, num);
     return row;
 }
 

@@ -167,4 +167,25 @@ describe('无限照片墙（周期 + 水平循环）', () => {
         expect(wall.columns).toEqual([]);
         expect(wallInstances(wall, [], { x: 0, y: 0, w: 800, h: 600 })).toEqual([]);
     });
+
+    it('少图（2–3 张）时列数按目标列数，不随补齐循环膨胀', () => {
+        const minPeriod = { w: 1200, h: 900 };
+        const stride = opts.tileWidth + opts.gap;
+        const expectedColumns = Math.max(1, Math.ceil(minPeriod.w / stride));
+        for (const count of [2, 3]) {
+            const few = photos.slice(0, count);
+            const wall = buildWall(few, opts, minPeriod);
+            expect(wall.columns).toHaveLength(expectedColumns);
+            for (const column of wall.columns) {
+                const height = column.items.reduce((sum, item) => sum + item.h + wall.gap, 0);
+                expect(height).toBeGreaterThanOrEqual(minPeriod.h);
+                expect(column.items.length).toBeGreaterThan(count);
+            }
+            // 同一列里同一张照片可重复出现，实例 key 必须唯一
+            const rect = { x: 0, y: 0, w: 1200, h: 900 };
+            const instances = wallInstances(wall, few, rect);
+            expect(instances.length).toBeGreaterThan(0);
+            expect(new Set(instances.map((instance) => instance.key)).size).toBe(instances.length);
+        }
+    });
 });

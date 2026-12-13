@@ -195,23 +195,21 @@ function wallColumns(photos: CanvasPhoto[], options: LayoutOptions, minPeriod: {
     const once = packColumns(heights, squareColumns, gap);
     if (once.every((stack) => stackHeight(stack) >= minPeriod.h)) return { stride, stacks: once };
 
-    // 否则每列循环补齐到 minPeriod.h，列与列之间错开取图，避免同一屏出现重复照片
+    // 否则按目标列数建立周期列：少图时就地在列内按模循环取图，补足到 minPeriod.h，
+    // 列与列之间错开起点，避免相邻两列整列重复。
     const count = photos.length;
-    const maxPerColumn = Math.max(1, Math.floor(count / 3));
     const stacks: number[][] = [];
     let cursor = 0;
-    const limit = minColumns + count * 3;
-    while (stacks.length < minColumns || stacks.some((stack) => stackHeight(stack) < minPeriod.h)) {
+    while (stacks.length < minColumns) {
         const stack: number[] = [];
         let height = 0;
-        while (height < minPeriod.h && stack.length < maxPerColumn) {
+        while (height < minPeriod.h) {
             const index = cursor % count;
             stack.push(index);
             height += heights[index] + gap;
             cursor += 1;
         }
         stacks.push(stack);
-        if (stacks.length >= limit) break;
     }
     return { stride, stacks };
 }
@@ -249,11 +247,12 @@ export function wallInstances(layout: WallLayout, photos: CanvasPhoto[], rect: R
         const firstCycle = Math.floor((rect.y + column.offset) / column.period);
         for (let cycle = firstCycle; cycle * column.period - column.offset < bottom; cycle += 1) {
             const top = cycle * column.period - column.offset;
-            for (const item of column.items) {
+            for (const [slotIndex, item] of column.items.entries()) {
                 const y = top + item.y;
                 if (y + item.h < rect.y || y > bottom) continue;
+                // 一列内可能重复同一张照片，key 必须带槽位下标，否则节点会被误复用
                 instances.push({
-                    key: `w:${item.photoIndex}:${k}:${cycle}`,
+                    key: `w:${k}:${cycle}:${slotIndex}`,
                     photoId: photos[item.photoIndex].id,
                     rect: { x: k * stride, y, w: columnWidth, h: item.h }
                 });

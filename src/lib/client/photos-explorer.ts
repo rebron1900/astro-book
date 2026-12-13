@@ -193,8 +193,9 @@ function initRoot(root: HTMLElement): (() => void) | void {
         document.documentElement.classList.toggle('photos-canvas-open', isCanvas);
         if (isCanvas) {
             if (filterPanel && canvas && filterPanel.parentElement !== canvas) canvas.appendChild(filterPanel);
-            canvasController?.activate();
+            // 先喂照片再激活：setPhotos 在未激活时是空操作，激活后只重建一次
             canvasController?.setPhotos(filtered);
+            canvasController?.activate();
         } else {
             setFilterOpen(false);
             if (filterPanel && filterPanelHome && filterPanel.parentElement !== filterPanelHome) {
@@ -446,7 +447,10 @@ function initRoot(root: HTMLElement): (() => void) | void {
     document.addEventListener(
         'keydown',
         (event) => {
-            if (event.key === 'Escape' && filterPanel && !filterPanel.hidden) setFilterOpen(false);
+            if (event.key !== 'Escape' || !filterPanel || filterPanel.hidden) return;
+            setFilterOpen(false);
+            // 面板吃掉这次 Esc：画布/灯箱的 window 监听器不再收到，避免同时退出漫游
+            event.stopImmediatePropagation();
         },
         { signal }
     );

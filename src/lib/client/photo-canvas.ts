@@ -555,6 +555,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         const box = viewportBox();
         if (arrangement === 'wall') {
             // 无限照片墙：只建周期布局，节点按可视矩形懒加载（四向都不设边界）
+            stopAnimation();
             wall = buildWall(converted, opts, { w: box.w * 1.15, h: box.h * 1.05 });
             wallPhotos = converted;
             fitBounds = { x: 0, y: 0, w: 0, h: 0 };
@@ -565,7 +566,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             nodes.clear();
             layout = { items: [], islands: [], bounds: { x: 0, y: 0, w: 0, h: 0 } };
             islandLayer?.replaceChildren();
-            reconcileWall();
+            // 回到 1:1 相机中心，同时触发 applyCamera → reconcileWall + scheduleLod
+            fitCamera(animate);
             syncDock();
             return;
         }
@@ -573,6 +575,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         const result = buildLayout(converted, arrangement, opts);
         fitBounds = result.bounds;
         applyLayout(result, animate);
+        if (!animate) fitCamera(false);
         syncDock();
     };
 
@@ -580,7 +583,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         if (!dock) return;
         const tabs = Array.from(dock.querySelectorAll<HTMLButtonElement>('[data-arrange]'));
         const visible = available();
-        tabs.forEach((tab, index) => {
+        tabs.forEach((tab) => {
             const value = tab.dataset.arrange as CanvasArrangement;
             const supported = visible.includes(value);
             tab.hidden = !supported;
@@ -659,7 +662,12 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const onPointerDown = (event: PointerEvent) => {
         if (event.button !== 0) return;
         const target = event.target as Element | null;
-        if (target?.closest('[data-canvas-dock], .canvas-hud, .canvas-rail, .canvas-topbar, .canvas-minimap, .canvas-island-label')) return;
+        if (
+            target?.closest(
+                '[data-canvas-dock], [data-filter-panel], .canvas-hud, .canvas-rail, .canvas-topbar, .canvas-topright, .canvas-minimap, .canvas-island-label'
+            )
+        )
+            return;
         pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
         if (pointers.size === 2) {
             const [a, b] = [...pointers.values()];
@@ -718,6 +726,9 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     };
 
     const onWheel = (event: WheelEvent) => {
+        const target = event.target as Element | null;
+        // 筛选面板和右上工具条内部自己处理滚动/点击，不能把滚轮当成画布缩放
+        if (target?.closest('[data-filter-panel], .canvas-topright')) return;
         event.preventDefault();
         zoomAt(event.clientX, event.clientY, Math.exp(-event.deltaY * 0.0015));
     };
@@ -727,6 +738,9 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         const tag = (event.target as HTMLElement | null)?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA') return;
         if (event.key === 'Escape') {
+            // 筛选面板开着时，Esc 先关面板（由 photos-explorer 处理），不退出漫游
+            const panel = canvas.querySelector<HTMLElement>('[data-filter-panel]');
+            if (panel && !panel.hidden) return;
             options.onExit();
             return;
         }
@@ -754,7 +768,6 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const onResize = () => {
         if (!active) return;
         rebuild(false);
-        fitCamera(false);
     };
 
     const navigateMinimap = (event: PointerEvent) => {
@@ -825,11 +838,10 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             active = true;
             canvas.hidden = false;
             if (!available().includes(arrangement)) arrangement = 'wall';
-            rebuild(false);
+            // 等一帧拿到完成布局后的视口尺寸再建相机，避免一次无效重建
             requestAnimationFrame(() => {
                 if (!active) return;
                 rebuild(false);
-                fitCamera(false);
             });
         },
         deactivate: () => {
@@ -845,7 +857,6 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             if (!active) return;
             if (!available().includes(arrangement)) arrangement = 'wall';
             rebuild(false);
-            fitCamera(false);
         },
         setArrangement,
         getArrangement: () => arrangement,
