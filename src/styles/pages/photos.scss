@@ -455,18 +455,22 @@ html.photos-canvas-active .pce-album-intro {
         radial-gradient(circle at 100% 100%, rgb(0 0 0 / 0.24) 0%, rgb(0 0 0 / 0.08) 18%, transparent 38%);
 }
 
-.canvas-world {
+/* WebGL2 引擎画布：铺满全屏，触摸手势交给引擎，不触发页面滚动/缩放 */
+.canvas-gl {
     position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    transform-origin: 0 0;
-    will-change: transform;
-    backface-visibility: hidden;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    touch-action: none;
+    overscroll-behavior: none;
 }
 
+/* 分组标题覆盖层：屏幕坐标，不随世界变换缩放，只有标题文字本身可点击 */
 .canvas-islands {
     position: absolute;
     inset: 0;
+    z-index: 20;
     pointer-events: none;
 }
 
@@ -481,11 +485,11 @@ html.photos-canvas-active .pce-album-intro {
     background: none;
     color: inherit;
     font: inherit;
-    /* 字号由 JS 按相机缩放写入世界坐标 px：文字随缩放缩小，不再反向放大到 4× */
+    /* 字号由 JS 按相机缩放写入屏幕 px：文字随缩放缩小，不再反向放大到 4× */
     font-size: var(--canvas-label-size, 0.74rem);
     white-space: nowrap;
     pointer-events: auto;
-    /* 底部与照片顶边的屏幕间距由 JS 换算成世界坐标，行高足够时固定 12px */
+    /* 底部与照片顶边的间距由 JS 按相机缩放写成屏幕 px，通常为 12px */
     transform: translateY(calc(-100% - var(--canvas-label-gap, 12px)));
     transform-origin: 0 100%;
     animation: canvas-label-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -642,80 +646,73 @@ html.photos-canvas-active .pce-album-intro {
     }
 }
 
-.canvas-item {
+/* ---------------- WebGL2 不可用时的静态降级 ---------------- */
+.canvas-dock[hidden] {
+    display: none;
+}
+
+.photo-canvas[data-canvas-engine='fallback'] .canvas-hud,
+.photo-canvas[data-canvas-engine='fallback'] .canvas-minimap,
+.photo-canvas[data-canvas-engine='fallback'] .canvas-islands {
+    display: none;
+}
+
+.photo-canvas[data-canvas-engine='fallback'] {
+    touch-action: pan-y;
+}
+
+.canvas-fallback {
     position: absolute;
+    inset: 0;
+    z-index: 70;
+    padding: 4.6rem 1rem calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    background: var(--body-background);
+    -webkit-overflow-scrolling: touch;
+}
+
+.canvas-fallback-note {
+    max-inline-size: 44rem;
+    margin: 0 auto 1rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 55%, transparent);
+    border-radius: 0.7rem;
+    background: color-mix(in srgb, var(--body-background) 86%, var(--gray-100));
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    line-height: 1.65;
+}
+
+.canvas-fallback-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    max-inline-size: 1500px;
+    margin: 0 auto;
+}
+
+.canvas-fallback-item {
     padding: 0;
     overflow: hidden;
     border: 0;
     border-radius: 8px;
     background: var(--gray-100);
-    box-shadow:
-        0 10px 28px rgb(0 0 0 / 0.16),
-        inset 0 0 0 1px rgb(255 255 255 / 0.06);
+    box-shadow: 0 8px 22px rgb(0 0 0 / 0.14);
     cursor: pointer;
-    /* 拖动时的重绘被锁在瓦片内部，不波及兄弟节点与画布 */
-    contain: layout style paint;
-    transition:
-        box-shadow 200ms ease,
-        filter 200ms ease;
+    line-height: 0;
 }
 
-/*
- * 照片墙模式：瓦片位置/尺寸由 JS 直接写 left/top/width/height，禁止任何位置动画，
- * 只保留 hover 阴影与图片淡入，拖动期间不再触发逐张重排。
- */
-[data-arrangement='wall'] .canvas-item {
-    transition:
-        box-shadow 200ms ease,
-        filter 200ms ease;
+.canvas-fallback-item:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-link) 65%, transparent);
+    outline-offset: 2px;
 }
 
-.canvas-item:hover {
-    box-shadow:
-        0 20px 46px rgb(0 0 0 / 0.28),
-        0 0 0 2px color-mix(in srgb, var(--color-link) 55%, transparent);
-}
-
-.canvas-ph,
-.canvas-img {
-    position: absolute;
-    inset: 0;
+.canvas-fallback-item img {
+    display: block;
     inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-}
-
-.canvas-ph {
-    background-size: cover;
-    background-position: center;
-    filter: blur(10px);
-    transform: scale(1.04);
-}
-
-.canvas-img {
-    opacity: 0;
-    transition: opacity 280ms ease;
-}
-
-.canvas-img[src] {
-    opacity: 1;
-}
-
-.canvas-cap {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    padding: 1rem 0.5rem 0.4rem;
-    background: linear-gradient(to top, rgb(0 0 0 / 0.66), transparent);
-    color: #fff;
-    font-size: 0.7rem;
-    opacity: 0;
-    transition: opacity 180ms ease;
-    pointer-events: none;
-}
-
-.canvas-item:hover .canvas-cap {
-    opacity: 1;
+    block-size: auto;
 }
 
 /* 左侧悬浮动态图标竖条（漫游画布 / 照片地图常驻） */
@@ -2807,6 +2804,15 @@ html.plb-open .canvas-rail {
         inset-inline-end: 0.7rem;
     }
 
+    .canvas-fallback {
+        padding-block-start: 4.2rem;
+    }
+
+    .canvas-fallback-grid {
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+        gap: 6px;
+    }
+
     .canvas-bottomleft {
         /* 单行：致谢按钮与展开内容并排，整体避开右侧缩放 HUD */
         flex-direction: row;
@@ -2947,8 +2953,6 @@ html.plb-open .canvas-rail {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .canvas-img,
-    .canvas-cap,
     .plb,
     .plb-slide,
     .plb-ambient-layer,

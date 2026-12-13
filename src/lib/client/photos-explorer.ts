@@ -183,7 +183,8 @@ function initRoot(root: HTMLElement): (() => void) | void {
         const url = new URL(window.location.href);
         if (next === 'map') url.searchParams.set('view', 'map');
         else url.searchParams.delete('view');
-        window.history.replaceState(null, '', url);
+        // 保留 Astro ClientRouter 写在 history.state 里的 index/scroll，否则前进后退会丢状态
+        window.history.replaceState(window.history.state, '', url);
     }
 
     /** 画布分组标题上的排序切换与筛选面板里的「最新/最早」保持同一份状态。 */
@@ -333,6 +334,8 @@ function initRoot(root: HTMLElement): (() => void) | void {
             closePhotoLightbox();
             return;
         }
+        // 灯箱是独立的全屏层：先暂停 WebGL 渲染循环，关闭时再恢复
+        canvasController?.pause();
         openPhotoLightbox(filtered, idx, albumTitles, {
             onAlbumSelect: (slug) => {
                 closePhotoLightbox();
@@ -426,7 +429,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
         tips.push(
             ...createTippy(credit, {
                 content:
-                    '本页面通过 AI 借鉴 <a href="https://github.com/Afilmory/Afilmory" target="_blank" rel="noreferrer">Afilmory</a> 项目，感谢 <a href="https://github.com/Innei" target="_blank" rel="noreferrer">Innei</a>！',
+                    '本页面通过 AI 借鉴 <a href="https://github.com/Afilmory/Afilmory" target="_blank" rel="noreferrer">Afilmory</a> 项目，感谢 <a href="https://github.com/Innei" target="_blank" rel="noreferrer">Innei</a>！<br>漫游画布使用 <a href="https://github.com/Afilmory/Afilmory/tree/main/packages/photo-canvas" target="_blank" rel="noreferrer">@afilmory/photo-canvas</a>（MIT License）渲染，照片墙 / 群岛布局源自该项目。',
                 allowHTML: true,
                 interactive: true,
                 placement: 'top-start',
@@ -533,6 +536,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
     document.addEventListener(
         'photo-lightbox:close',
         () => {
+            canvasController?.resume();
             const next = photosUrlWithPhoto(window.location.href, '');
             if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
                 window.history.replaceState(window.history.state, '', next);

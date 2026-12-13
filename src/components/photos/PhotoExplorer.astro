@@ -161,9 +161,8 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                 <button type="button" class="canvas-clear" data-canvas-clear hidden aria-label="清空筛选">×</button>
             </div>
 
-            <div class="canvas-world" data-canvas-world>
-                <div class="canvas-islands" data-canvas-islands></div>
-            </div>
+            <canvas class="canvas-gl" data-canvas-gl aria-hidden="true"></canvas>
+            <div class="canvas-islands" data-canvas-islands></div>
 
             {
                 photos.length === 0 && (
@@ -235,7 +234,8 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                     type="button"
                     class="canvas-credit-toggle"
                     data-credit-toggle
-                    aria-label="致谢说明"
+                    aria-label="致谢说明：漫游画布使用 @afilmory/photo-canvas（MIT License）"
+                    data-credit="漫游画布使用 @afilmory/photo-canvas（MIT License）渲染"
                 >
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
                         <path d="M12 5.5v8.5"></path>
