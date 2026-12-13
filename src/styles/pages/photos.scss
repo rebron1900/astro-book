@@ -444,6 +444,7 @@ html.photos-canvas-active .pce-album-intro {
     inset-inline-start: 0;
     transform-origin: 0 0;
     will-change: transform;
+    backface-visibility: hidden;
 }
 
 .canvas-islands {
@@ -587,6 +588,18 @@ html.photos-canvas-active .pce-album-intro {
         0 10px 28px rgb(0 0 0 / 0.16),
         inset 0 0 0 1px rgb(255 255 255 / 0.06);
     cursor: pointer;
+    /* 拖动时的重绘被锁在瓦片内部，不波及兄弟节点与画布 */
+    contain: layout style paint;
+    transition:
+        box-shadow 200ms ease,
+        filter 200ms ease;
+}
+
+/*
+ * 照片墙模式：瓦片位置/尺寸由 JS 直接写 left/top/width/height，禁止任何位置动画，
+ * 只保留 hover 阴影与图片淡入，拖动期间不再触发逐张重排。
+ */
+[data-arrangement='wall'] .canvas-item {
     transition:
         box-shadow 200ms ease,
         filter 200ms ease;
@@ -1036,6 +1049,11 @@ html.photos-canvas-active .pce-album-intro {
     border-radius: 999px;
     background: color-mix(in srgb, var(--body-background) 78%, transparent);
     backdrop-filter: blur(16px) saturate(1.5);
+}
+
+/* display: flex 会覆盖 [hidden] 的 UA display:none，照片墙锁定 1:1 时要显式收回 */
+.canvas-hud[hidden] {
+    display: none;
 }
 
 .canvas-hud-btn {

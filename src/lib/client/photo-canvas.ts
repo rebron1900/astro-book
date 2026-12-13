@@ -56,14 +56,17 @@ type ItemNode = {
 };
 
 const MIN_SCALE = 0.18;
-const MAX_SCALE = 3;
 const ANIM_MS = 420;
 /** 取景留白与原版 photo-canvas 的 FIT_PADDING 一致（每边 96px） */
 const FIT_PADDING = 96;
 /** 分组标题占用群岛顶部的固定高度，与原版 ISLAND_LABEL_HEIGHT 一致 */
 const LABEL_BAND = 64;
-/** 无限照片墙缩到最小时仍然只渲染有限节点，限制最小缩放 */
-const WALL_MIN_SCALE = 0.5;
+/** 照片墙模式锁定 1:1 相机，不再有小缩放上下限 */
+const WALL_SCALE = 1;
+/** 照片墙节点安全缓冲区：新图在进入视口前就已经挂载好 */
+const WALL_MARGIN = 380;
+/** 相机位移累计超过该像素才重新回收/补齐墙面节点，拖动期间几乎零 DOM 增删 */
+const WALL_RECONCILE_STEP = 140;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -130,6 +133,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const dock = canvas.querySelector<HTMLElement>('[data-canvas-dock]');
     const dockIndicator = canvas.querySelector<HTMLElement>('[data-dock-indicator]');
     const statusLabel = canvas.querySelector<HTMLElement>('[data-canvas-status]');
+    const hud = canvas.querySelector<HTMLElement>('.canvas-hud');
     if (!world) throw new Error('[photo-canvas] world missing');
 
     // 全屏画布挂到 body：避免被 .book-page 的包含块和过渡动画限制。
@@ -169,12 +173,20 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     /**
      * 相机取景始终按整个画布视口计算（与原版 CanvasView 的 fixed inset-0 一致）；
      * 顶部工具条、底部 Dock 只是覆盖在画布上的浮层，不再挤压取景区域。
+     *
+     * 尺寸缓存：clientWidth/clientHeight 同样是同步布局读取，逐帧调用会让拖动期间
+     * 每帧多次强制回流。这里只在 activate / resize / ResizeObserver 时刷新一次，
+     * applyCamera / reconcileWall / isVisible 全部读缓存。
      */
-    const viewportBox = () => {
-        const width = canvas.clientWidth;
-        const height = canvas.clientHeight;
-        return { x: 0, y: 0, w: Math.max(200, width), h: Math.max(200, height) };
+    const box = { x: 0, y: 0, w: 200, h: 200 };
+    const refreshBox = () => {
+        box.w = Math.max(200, canvas.clientWidth);
+        box.h = Math.max(200, canvas.clientHeight);
+        box.x = 0;
+        box.y = 0;
+        return box;
     };
+    const viewportBox = () => box;
 
     const boundsOf = () => (fitBounds.w > 0 || fitBounds.h > 0 ? fitBounds : layout.bounds);
 
@@ -232,14 +244,47 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         ty = box.h / 2 - clamp(cy, -h / 2, h / 2) * scale;
     };
 
-    const applyCamera = () => {
+    let lastZoomText = '';
+    let lastInvValue = '';
+    /** force：强制重算墙面节点（首帧、惯性结束、补间结束时用） */
+    const applyCamera = (force = false) => {
         clampCamera();
         world.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-        if (zoomLabel) zoomLabel.textContent = `${Math.round(scale * 100)}%`;
-        canvas.style.setProperty('--canvas-inv', String(Math.min(4, Math.max(0.72, 1 / scale))));
-        if (arrangement === 'wall') reconcileWall();
+        const zoomText = `${Math.round(scale * 100)}%`;
+        if (zoomLabel && zoomText !== lastZoomText) {
+            zoomLabel.textContent = zoomText;
+            lastZoomText = zoomText;
+        }
+        const inv = String(Math.min(4, Math.max(0.72, 1 / scale)));
+        if (inv !== lastInvValue) {
+            canvas.style.setProperty('--canvas-inv', inv);
+            lastInvValue = inv;
+        }
+        if (arrangement === 'wall') reconcileWall(force);
         else drawMinimap();
         scheduleLod();
+    };
+
+    /**
+     * 把同一帧内的多次相机写入合并成一次 rAF：高回报率鼠标/触控板一帧能抛十几个
+     * pointermove 或 wheel，直接 applyCamera 会重复写 transform 和 DOM。
+     */
+    let cameraFrame = 0;
+    let cameraForce = false;
+    const queueCamera = (force = false) => {
+        if (force) cameraForce = true;
+        if (cameraFrame) return;
+        cameraFrame = requestAnimationFrame(() => {
+            cameraFrame = 0;
+            const pendingForce = cameraForce;
+            cameraForce = false;
+            applyCamera(pendingForce);
+        });
+    };
+    const cancelQueuedCamera = () => {
+        cancelAnimationFrame(cameraFrame);
+        cameraFrame = 0;
+        cameraForce = false;
     };
 
     const minimapProjection = () => {
@@ -289,7 +334,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const h0 = () => (arrangement === 'wall' ? 0 : layout.bounds.h / 2);
 
     /** 无限照片墙的节点按可见矩形增删；在 applyCamera 里按帧同步。 */
-    let reconcileWall: () => void = () => {};
+    let reconcileWall: (force?: boolean) => void = () => {};
 
     const isVisible = (rect: Rect, margin = 240) => {
         const screenX = rect.x - w0();
@@ -322,7 +367,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
                 window.clearTimeout(entry.hdTimer);
                 entry.hdTimer = 0;
             }
-            const visible = isVisible(entry.rect);
+            // 墙面节点提前 380px 挂载，图片也同步提前加载，避免拖到才现出空白
+            const visible = isVisible(entry.rect, arrangement === 'wall' ? WALL_MARGIN : 240);
             if (!visible) continue;
             if (entry.src === 'none') {
                 entry.img.src = entry.img.dataset.src || '';
@@ -418,16 +464,31 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         );
     };
 
-    /** 只保留（并补齐）与可视矩形相交的墙面节点，避免预铺整张平面。 */
-    reconcileWall = () => {
+    /** 上次 reconcile 时的相机位置；null 表示必须全量重算（首帧/重建后） */
+    let lastReconcile: { tx: number; ty: number; scale: number } | null = null;
+
+    /**
+     * 只保留（并补齐）与可视矩形相交的墙面节点，避免预铺整张平面。
+     * 位移阈值触发：单次拖动期间最多每 140px 增删一次节点，其余帧只走 transform 合成。
+     */
+    reconcileWall = (force = false) => {
         if (!wall || arrangement !== 'wall') return;
-        const box = viewportBox();
-        const margin = 220 / Math.max(scale, 0.35);
+        if (
+            !force &&
+            lastReconcile &&
+            Math.abs(tx - lastReconcile.tx) < WALL_RECONCILE_STEP &&
+            Math.abs(ty - lastReconcile.ty) < WALL_RECONCILE_STEP &&
+            Math.abs(scale - lastReconcile.scale) < 0.02
+        )
+            return;
+        lastReconcile = { tx, ty, scale };
+        const view = viewportBox();
+        const margin = WALL_MARGIN / Math.max(scale, 0.35);
         const rect: Rect = {
-            x: (box.x - tx) / scale - margin,
-            y: (box.y - ty) / scale - margin,
-            w: box.w / scale + margin * 2,
-            h: box.h / scale + margin * 2
+            x: (view.x - tx) / scale - margin,
+            y: (view.y - ty) / scale - margin,
+            w: view.w / scale + margin * 2,
+            h: view.h / scale + margin * 2
         };
         const instances = wallInstances(wall, wallPhotos, rect);
         const keep = new Set(instances.map((instance) => instance.key));
@@ -532,7 +593,10 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             scale = from.scale + (to.scale - from.scale) * k;
             applyCamera();
             if (t < 1) raf = requestAnimationFrame(step);
-            else raf = 0;
+            else {
+                raf = 0;
+                applyCamera(true);
+            }
         };
         raf = requestAnimationFrame(step);
     };
@@ -588,7 +652,10 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             scale = fromCamera.scale + (toCamera.scale - fromCamera.scale) * k;
             applyCamera();
             if (t < 1) raf = requestAnimationFrame(step);
-            else raf = 0;
+            else {
+                raf = 0;
+                applyCamera(true);
+            }
         };
         raf = requestAnimationFrame(step);
     };
@@ -611,6 +678,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             nodes.clear();
             layout = { items: [], islands: [], bounds: { x: 0, y: 0, w: 0, h: 0 } };
             islandLayer?.replaceChildren();
+            // 节点已清空：下一次 reconcileWall 必须全量补齐
+            lastReconcile = null;
             // 回到 1:1 相机中心，同时触发 applyCamera → reconcileWall + scheduleLod
             fitCamera(animate);
             syncDock();
@@ -648,6 +717,9 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             statusLabel.textContent = groupCount > 0 ? `${base} · ${groupCount} 组` : base;
         }
         if (minimap) minimap.hidden = arrangement === 'wall';
+        // 照片墙锁定 1:1，缩放条没有意义（+/− 也会被忽略），与隐藏的小地图一致
+        if (hud) hud.hidden = arrangement === 'wall';
+        canvas.dataset.arrangement = arrangement;
     };
 
     const setArrangement = (next: CanvasArrangement) => {
@@ -661,23 +733,22 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const minGroupedScale = () =>
         Math.max(MIN_SCALE, Math.min(fitScaleOf(boundsOf()), maxScale()) * 0.85);
 
+    /** 照片墙锁定 1:1，不进入 clamp；分组排列按取景与缩略图上限夹取 */
     const clampScale = (value: number) =>
-        clamp(
-            value,
-            arrangement === 'wall' ? WALL_MIN_SCALE : minGroupedScale(),
-            arrangement === 'wall' ? MAX_SCALE : maxScale()
-        );
+        arrangement === 'wall' ? WALL_SCALE : clamp(value, minGroupedScale(), maxScale());
 
+    /** 照片墙模式固定 1:1：任何缩放入口（滚轮、捏合、快捷键、HUD）都直接忽略 */
     const zoomAt = (clientX: number, clientY: number, factor: number) => {
-        const rect = canvas.getBoundingClientRect();
-        const mx = clientX - rect.left;
-        const my = clientY - rect.top;
+        if (arrangement === 'wall') return;
+        const view = viewportBox();
+        const mx = clientX - view.x;
+        const my = clientY - view.y;
         const worldX = (mx - tx) / scale;
         const worldY = (my - ty) / scale;
         scale = clampScale(scale * factor);
         tx = mx - worldX * scale;
         ty = my - worldY * scale;
-        applyCamera();
+        queueCamera();
     };
 
     const stopInertia = () => {
@@ -703,7 +774,11 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             if (Math.abs(tx - expectedX) > 0.5) vx = 0;
             if (Math.abs(ty - expectedY) > 0.5) vy = 0;
             if (Math.abs(vx) > 0.02 || Math.abs(vy) > 0.02) raf = requestAnimationFrame(step);
-            else raf = 0;
+            else {
+                raf = 0;
+                // 惯性落地后补一次全量回收，避免阈值内残留的节点挂在很远的地方
+                if (arrangement === 'wall') reconcileWall(true);
+            }
         };
         raf = requestAnimationFrame(step);
     };
@@ -743,13 +818,14 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             const distance = Math.hypot(a.x - b.x, a.y - b.y);
             const midX = (a.x + b.x) / 2;
             const midY = (a.y + b.y) / 2;
-            if (pinchDistance > 0) zoomAt(midX, midY, distance / pinchDistance);
+            if (pinchDistance > 0 && arrangement !== 'wall') zoomAt(midX, midY, distance / pinchDistance);
+            // 照片墙锁定 1:1：双指只做平移，不缩放
             tx += midX - pinchMidX;
             ty += midY - pinchMidY;
             pinchDistance = distance;
             pinchMidX = midX;
             pinchMidY = midY;
-            applyCamera();
+            queueCamera();
             return;
         }
         if (!dragging) return;
@@ -762,7 +838,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         ty += dy;
         vx = dx;
         vy = dy;
-        applyCamera();
+        queueCamera();
     };
 
     const onPointerUp = (event: PointerEvent) => {
@@ -779,6 +855,16 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         // 筛选面板和右上工具条内部自己处理滚动/点击，不能把滚轮当成画布缩放
         if (target?.closest('[data-filter-panel], .canvas-topright')) return;
         event.preventDefault();
+        if (arrangement === 'wall') {
+            // 照片墙固定 1:1：滚轮改成跟随手势平滑平移画布（触控板双指即上下左右拖动）
+            const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewportBox().h : 1;
+            tx -= event.deltaX * unit;
+            ty -= event.deltaY * unit;
+            vx = 0;
+            vy = 0;
+            queueCamera();
+            return;
+        }
         zoomAt(event.clientX, event.clientY, Math.exp(-event.deltaY * 0.0015));
     };
 
@@ -798,13 +884,13 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         else if (event.key === 'ArrowRight') tx -= step;
         else if (event.key === 'ArrowUp') ty += step;
         else if (event.key === 'ArrowDown') ty -= step;
-        else if (event.key === '+' || event.key === '=') {
-            const rect = canvas.getBoundingClientRect();
-            zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 1.2);
+        else if ((event.key === '+' || event.key === '=') && arrangement !== 'wall') {
+            const view = viewportBox();
+            zoomAt(view.x + view.w / 2, view.y + view.h / 2, 1.2);
             return;
-        } else if (event.key === '-') {
-            const rect = canvas.getBoundingClientRect();
-            zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 1 / 1.2);
+        } else if (event.key === '-' && arrangement !== 'wall') {
+            const view = viewportBox();
+            zoomAt(view.x + view.w / 2, view.y + view.h / 2, 1 / 1.2);
             return;
         } else if (event.key === '0') {
             fitCamera(true);
@@ -814,9 +900,17 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         applyCamera();
     };
 
+    let resizeFrame = 0;
     const onResize = () => {
         if (!active) return;
-        rebuild(false);
+        if (resizeFrame) return;
+        // 等一帧让浏览器完成布局，再刷新尺寸缓存并重建
+        resizeFrame = requestAnimationFrame(() => {
+            resizeFrame = 0;
+            if (!active) return;
+            refreshBox();
+            rebuild(false);
+        });
     };
 
     const navigateMinimap = (event: PointerEvent) => {
@@ -863,6 +957,16 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         }
     };
 
+    // 视口尺寸变化（含系统缩放、地址栏收起、分屏拖动）统一走 ResizeObserver
+    const resizeObserver =
+        typeof ResizeObserver === 'undefined'
+            ? null
+            : new ResizeObserver(() => {
+                  refreshBox();
+                  onResize();
+              });
+    resizeObserver?.observe(canvas);
+
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);
@@ -887,14 +991,14 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
 
     canvas.querySelectorAll('[data-canvas-zoom-in]').forEach((node) => {
         node.addEventListener('click', () => {
-            const rect = canvas.getBoundingClientRect();
-            zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 1.25);
+            const view = viewportBox();
+            zoomAt(view.x + view.w / 2, view.y + view.h / 2, 1.25);
         });
     });
     canvas.querySelectorAll('[data-canvas-zoom-out]').forEach((node) => {
         node.addEventListener('click', () => {
-            const rect = canvas.getBoundingClientRect();
-            zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 1 / 1.25);
+            const view = viewportBox();
+            zoomAt(view.x + view.w / 2, view.y + view.h / 2, 1 / 1.25);
         });
     });
     canvas.querySelectorAll('[data-canvas-reset]').forEach((node) => {
@@ -907,9 +1011,11 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             active = true;
             canvas.hidden = false;
             if (!available().includes(arrangement)) arrangement = 'wall';
+            refreshBox();
             // 等一帧拿到完成布局后的视口尺寸再建相机，避免一次无效重建
             requestAnimationFrame(() => {
                 if (!active) return;
+                refreshBox();
                 rebuild(false);
             });
         },
@@ -933,6 +1039,10 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         destroy: () => {
             active = false;
             stopInertia();
+            cancelQueuedCamera();
+            cancelAnimationFrame(resizeFrame);
+            resizeFrame = 0;
+            resizeObserver?.disconnect();
             cancelAnimationFrame(lodFrame);
             lodFrame = 0;
             for (const entry of nodes.values()) window.clearTimeout(entry.hdTimer);
