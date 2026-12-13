@@ -24,6 +24,7 @@ import {
     type WallLayout
 } from '../photos/layout';
 import { createTippy } from './tippy';
+import { LABEL_BASE_FONT, LABEL_HIDE_RATIO, labelCamera } from '../photos/label-scale';
 import type { PhotoItem } from '../../api/stores/photos';
 
 export interface CanvasControllerOptions {
@@ -56,7 +57,11 @@ type ItemNode = {
     hdTimer: number;
 };
 
-const MIN_SCALE = 0.18;
+/**
+ * 分组视图的缩放下限：日期视图在照片多、分组多时，适配全景本身就会落到 0.05–0.1。
+ * 下限只做兜底，真正的「最远可缩」由 fit 的 85% 决定（见 minGroupedScale）。
+ */
+const MIN_SCALE = 0.04;
 const ANIM_MS = 420;
 /** 取景留白与原版 photo-canvas 的 FIT_PADDING 一致（每边 96px） */
 const FIT_PADDING = 96;
@@ -170,6 +175,10 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     let pinchMidY = 0;
     const pointers = new Map<number, { x: number; y: number }>();
     let lodFrame = 0;
+    /** 标题基准字号（px，随根字号变化）与纵向可用世界高度（标题带 + 行间距） */
+    let labelBaseFont = LABEL_BASE_FONT;
+    let labelRoom = LABEL_BAND + 114;
+    let labelGapWorld = 114;
     const available = () => availableArrangements(photos.map((photo) => toCanvasPhoto(photo, options.albumTitles)));
 
     /**
@@ -186,6 +195,9 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         box.h = Math.max(200, canvas.clientHeight);
         box.x = 0;
         box.y = 0;
+        // 0.74rem 换算成 px：根字号在响应式断点里可能变化，只在激活/resize 时读一次
+        const rootFont = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        labelBaseFont = rootFont * 0.74;
         return box;
     };
     const viewportBox = () => box;
@@ -247,10 +259,10 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     };
 
     let lastZoomText = '';
-    let lastInvValue = '';
+    let lastLabelValue = '';
     /** force：强制重算墙面节点（首帧、惯性结束、补间结束时用） */
     const applyCamera = (force = false) => {
-        // 照片墙锁定 1:1：即使外部动画/惯性把 scale 带到 0.18，也不拿它去铺墙
+        // 照片墙锁定 1:1：即使外部动画/惯性把 scale 带到 0.04，也不拿它去铺墙
         if (arrangement === 'wall') scale = WALL_SCALE;
         clampCamera();
         world.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
@@ -259,10 +271,16 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             zoomLabel.textContent = zoomText;
             lastZoomText = zoomText;
         }
-        const inv = String(Math.min(4, Math.max(0.72, 1 / scale)));
-        if (inv !== lastInvValue) {
-            canvas.style.setProperty('--canvas-inv', inv);
-            lastInvValue = inv;
+        // 分组标题跟随缩放：字号先随比例适度缩小，再受行间距的纵向余量约束；
+        // 宽度上限在 renderLabels 里按分组宽度写入，超长标题省略，不侵入相邻分组。
+        const labels = labelCamera(scale, labelRoom, labelBaseFont);
+        const labelDetail = labels.ratio < LABEL_HIDE_RATIO ? 'off' : labels.compact ? 'compact' : 'full';
+        const labelValue = `${labelDetail}:${labels.world.toFixed(4)}:${labels.gap.toFixed(2)}:${labelBaseFont.toFixed(2)}`;
+        if (labelValue !== lastLabelValue) {
+            canvas.dataset.labelDetail = labelDetail;
+            canvas.style.setProperty('--canvas-label-size', `${(labelBaseFont * labels.world).toFixed(2)}px`);
+            canvas.style.setProperty('--canvas-label-gap', `${labels.gap.toFixed(2)}px`);
+            lastLabelValue = labelValue;
         }
         if (arrangement === 'wall') reconcileWall(force);
         else drawMinimap();
@@ -529,6 +547,9 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             label.className = 'canvas-island-label';
             label.style.left = `${(island.rect.x - w0()).toFixed(1)}px`;
             label.style.top = `${(island.rect.y + LABEL_BAND - h0()).toFixed(1)}px`;
+            // 宽度不超过自己这一格 + 行间距的 80%：右侧永远留出至少 20% 行间距，
+            // 同一行相邻分组的标题不会碰到，超长标题交给省略号。
+            label.style.maxWidth = `${Math.max(40, island.rect.w + labelGapWorld * 0.8).toFixed(1)}px`;
 
             const head = document.createElement('div');
             head.className = 'canvas-island-head';
@@ -539,7 +560,19 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             focus.setAttribute('aria-label', `聚焦「${island.label}」分组，${island.count} 张照片`);
             const name = document.createElement('span');
             name.className = 'canvas-island-name';
-            name.textContent = island.label;
+            // 日期分组在全景/小缩放时只显示「YY.MM」，比「2026 年 12 月」更不容易被截成不带月份的「2026 年…」
+            const month = /^(\d{4}) 年 (\d{1,2}) 月$/.exec(island.label);
+            if (month) {
+                const long = document.createElement('span');
+                long.className = 'canvas-island-name-long';
+                long.textContent = island.label;
+                const short = document.createElement('span');
+                short.className = 'canvas-island-name-short';
+                short.textContent = `${month[1].slice(2)}.${month[2].padStart(2, '0')}`;
+                name.append(long, short);
+            } else {
+                name.textContent = island.label;
+            }
             focus.append(name);
             focus.addEventListener('click', (event) => {
                 event.stopPropagation();
@@ -676,6 +709,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         photoById = new Map(photos.map((photo) => [photo.id, photo]));
         const converted = photos.map((photo) => toCanvasPhoto(photo, options.albumTitles));
         const opts = layoutOptions(canvas);
+        labelRoom = opts.labelHeight + opts.islandGap;
+        labelGapWorld = opts.islandGap;
         const box = viewportBox();
         if (arrangement === 'wall') {
             // 无限照片墙：只建周期布局，节点按可视矩形懒加载（四向都不设边界）
