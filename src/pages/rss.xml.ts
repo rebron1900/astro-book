@@ -1,6 +1,6 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { settings, postsAll } from '../api/store';
+import { settings, postsAll } from '../api/stores/ghost-store';
 
 const site = import.meta.env.SITE;
 export async function GET(_context: APIContext) {

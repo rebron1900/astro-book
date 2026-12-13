@@ -61,10 +61,25 @@ export interface RelituDay {
     items: RelituTuple[];
 }
 
-/** /relitu.json 的结构：图标颜色只出现一次，日期表只放有内容的格子。 */
+/** /relitu.json 的结构：图标颜色只出现一次；`days` 只放有内容的格子给悬浮提示用，
+ * `cells` 是完整的 63 格（含空白日），客户端据此渲染骨架——这样页面 HTML 不必
+ * 依赖时间线数据，memos/activities 等单一数据源更新时博客页不会重渲染。 */
+export interface RelituCell {
+    /** 日期 YYYY-MM-DD */
+    d: string;
+    /** 周几，如「周一」 */
+    w: string;
+    /** 当天内容条数 */
+    n: number;
+}
+
 export interface RelituPayload {
     kinds: Record<string, { color: string; icon: string }>;
     days: Record<string, { w: string; i: RelituTuple[] }>;
+    /** 时间线总条数（「这里已经留下 N 条内容」） */
+    total: number;
+    /** 9×7=63 格，按列优先（每列一周，周一到周日） */
+    cells: RelituCell[];
 }
 
 /** 9 列 × 7 行 */
@@ -177,9 +192,11 @@ export function buildRelituPayload(entries: RelituEntryLike[], today = new Date(
     for (const kind of RELITU_KINDS) kinds[kind] = RELITU_KIND_META[kind];
 
     const days: Record<string, { w: string; i: RelituTuple[] }> = {};
+    const cells: RelituCell[] = [];
     for (const day of buildRelituDays(entries, today)) {
+        cells.push({ d: day.date, w: day.weekday, n: day.items.length });
         if (!day.items.length) continue;
         days[day.date] = { w: day.weekday, i: day.items };
     }
-    return { kinds, days };
+    return { kinds, days, total: entries.length, cells };
 }

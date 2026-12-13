@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { timelineVisible } from '../api/store';
+import { timelineVisible } from '../api/stores/timeline-store';
 import { buildRelituPayload } from '../lib/relitu';
 
 /**

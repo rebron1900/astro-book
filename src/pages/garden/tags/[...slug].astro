@@ -12,7 +12,7 @@ import Menu from '../../../components/layout/Menu.astro';
 import GardenAside from '../../../components/garden/GardenAside.astro';
 import GardenCrumbs from '../../../components/garden/GardenCrumbs.astro';
 import { listGardenTags, notesForTag } from '../../../lib/garden/tags';
-import { settings } from '../../../api/store';
+import { settings } from '../../../api/stores/ghost-store';
 import { gardenHrefOf } from '../../../lib/garden/path';
 
 export async function getStaticPaths() {

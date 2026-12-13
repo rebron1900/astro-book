@@ -1,6 +1,6 @@
 ---
 import type { GetStaticPathsOptions } from 'astro';
-import { timeline } from '../../../api/store';
+import { timeline } from '../../../api/stores/timeline-store';
 import DoubanTimelinePage from '../../../components/douban/DoubanTimelinePage.astro';
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {

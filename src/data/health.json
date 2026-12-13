@@ -14043,13 +14043,13 @@
   },
   {
     "id": "2026-12-10",
-    "updated": "2026-12-10T04:27:19.150+00:00",
+    "updated": "2026-12-11T04:49:05.344+00:00",
     "restingHR": 57,
-    "hrv": null,
+    "hrv": 35,
     "sleepSecs": 22320,
     "sleepScore": 65,
     "sleepQuality": 3,
-    "steps": 17,
+    "steps": 7561,
     "weight": null,
     "ctl": 16.1,
     "atl": 21.7,
@@ -14057,6 +14057,34 @@
   },
   {
     "id": "2026-12-11",
+    "updated": "2026-12-12T04:24:51.698+00:00",
+    "restingHR": 57,
+    "hrv": 31,
+    "sleepSecs": 30300,
+    "sleepScore": 88,
+    "sleepQuality": 2,
+    "steps": 5082,
+    "weight": null,
+    "ctl": 15.7,
+    "atl": 18.8,
+    "ctlLoad": 0
+  },
+  {
+    "id": "2026-12-12",
+    "updated": "2026-12-12T12:24:17.319+00:00",
+    "restingHR": 57,
+    "hrv": null,
+    "sleepSecs": 23640,
+    "sleepScore": 71,
+    "sleepQuality": 3,
+    "steps": 5098,
+    "weight": null,
+    "ctl": 15.3,
+    "atl": 16.3,
+    "ctlLoad": 0
+  },
+  {
+    "id": "2026-12-13",
     "updated": "2026-12-06T10:59:37.849+00:00",
     "restingHR": null,
     "hrv": null,
@@ -14065,8 +14093,8 @@
     "sleepQuality": null,
     "steps": null,
     "weight": null,
-    "ctl": 15.7,
-    "atl": 18.8,
+    "ctl": 15,
+    "atl": 14.1,
     "ctlLoad": 0
   }
 ]

@@ -1,10 +1,11 @@
 ---
 import type { Memo } from '../../api/types';
-import type { TimelineEntry } from '../../api/store';
+import type { TimelineEntry } from '../../api/stores/timeline-store';
 import type { ReadingDayBook } from '../../lib/reading';
 import type { Post } from '@ts-ghost/content-api';
 import { normalizeSlug, cnDateKey, cnDayLabel, cnDateParts } from '../../lib/utils/help';
-import { healthRatings, timelineVisible, TIMELINE_INCLUDE_NEODB } from '../../api/store';
+import { healthRatings } from '../../api/stores/health-store';
+import { timelineVisible, TIMELINE_INCLUDE_NEODB } from '../../api/stores/timeline-store';
 import { countTimeline } from '../../lib/timeline';
 import { BookHeart, BookOpenText, Clapperboard, Footprints, LibraryBig, MessageCircle } from '@lucide/astro';
 import PostMeta from '../ui/PostMeta.astro';

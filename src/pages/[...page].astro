@@ -1,6 +1,7 @@
 ---
-import { timelineVisible, settings } from '../api/store';
-import type { TimelineEntry } from '../api/store';
+import { settings } from '../api/stores/ghost-store';
+import { timelineVisible } from '../api/stores/timeline-store';
+import type { TimelineEntry } from '../api/stores/timeline-store';
 import { paginateTimeline } from '../lib/timeline';
 
 import BaseLayout from '../layouts/BaseLayout.astro';

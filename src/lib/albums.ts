@@ -1,4 +1,4 @@
-import { postsAll } from '../api/store';
+import { postsAll } from '../api/stores/ghost-store';
 import type { Post, Tag } from '@ts-ghost/content-api';
 
 // 模块级缓存：extractAlbumsFromPosts 遍历 854 篇做正则提取，构建期多次调用时避免重复计算

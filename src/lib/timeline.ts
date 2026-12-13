@@ -1,4 +1,4 @@
-import type { TimelineEntry } from '../api/store';
+import type { TimelineEntry } from '../api/stores/timeline-store';
 import { cnDateKey } from './utils/help';
 
 /**

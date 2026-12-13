@@ -20,7 +20,7 @@ import Head from '../../components/islands/Head.astro';
 import Header from '../../components/layout/Header.astro';
 import Menu from '../../components/layout/Menu.astro';
 import GardenNoteView from '../../components/garden/GardenNoteView.astro';
-import { settings } from '../../api/store';
+import { settings } from '../../api/stores/ghost-store';
 
 const notes = await getCollection('garden');
 const entry = notes.find((note) => note.id === 'index') ?? null;
