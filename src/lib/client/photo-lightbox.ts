@@ -12,6 +12,7 @@
  */
 import { thumbHashToDataURL } from 'thumbhash';
 import type { PhotoItem } from '../../api/stores/photos';
+import { createTippy } from './tippy';
 
 type Layer = { el: HTMLDivElement; img: HTMLImageElement };
 
@@ -46,6 +47,7 @@ type Parts = {
     progressTitle: HTMLSpanElement;
     wakeNav: () => void;
     stopNav: () => void;
+    destroyTips: () => void;
 };
 
 let parts: Parts | null = null;
@@ -639,6 +641,20 @@ function build(): Parts {
     progressBody.append(progressRow, progressBytes);
     progress.append(spinner, progressBody);
 
+    const lightboxTips: Array<ReturnType<typeof createTippy>[number]> = [];
+    const addLightboxTip = (target: Element, content: string, placement: 'top' | 'bottom' = 'bottom') => {
+        target.removeAttribute('title');
+        lightboxTips.push(...createTippy(target, { content, placement, touch: false, zIndex: 100002 }));
+    };
+    addLightboxTip(copyBtn, '分享链接');
+    addLightboxTip(openLink, '查看原图');
+    addLightboxTip(closeBtn, '关闭 (Esc)');
+    addLightboxTip(prev, '上一张 (←)', 'top');
+    addLightboxTip(next, '下一张 (→)', 'top');
+    addLightboxTip(zoomOut, '缩小', 'top');
+    addLightboxTip(zoomIn, '放大', 'top');
+    addLightboxTip(oneBtn, '复位 100%', 'top');
+
     stage.append(stageTop, frame, prev, next, zoomPill, progress);
 
     const side = el('aside', 'plb-side');
@@ -866,7 +882,6 @@ function build(): Parts {
     zoomOut.addEventListener('click', () => setZoom(scale - 0.5));
     zoomIn.addEventListener('click', () => setZoom(scale + 0.5));
     // 1:1 作为「复位」：回到适配视口的 100%，工具条随隐藏
-    oneBtn.title = '复位到 100%';
     oneBtn.addEventListener('click', () => resetTransform(true));
 
     stage.addEventListener(
@@ -1161,7 +1176,11 @@ function build(): Parts {
         progressBytes,
         progressTitle,
         wakeNav,
-        stopNav
+        stopNav,
+        destroyTips: () => {
+            lightboxTips.forEach((tip) => tip.destroy());
+            lightboxTips.length = 0;
+        }
     };
 }
 
@@ -1453,6 +1472,7 @@ export function closePhotoLightbox(): void {
 }
 
 export function resetPhotoLightbox(): void {
+    parts?.destroyTips();
     parts?.stopNav();
     window.clearTimeout(originalTimer);
     window.clearTimeout(leaveTimer);

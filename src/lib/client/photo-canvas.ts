@@ -23,6 +23,7 @@ import {
     type Rect,
     type WallLayout
 } from '../photos/layout';
+import { createTippy } from './tippy';
 import type { PhotoItem } from '../../api/stores/photos';
 
 export interface CanvasControllerOptions {
@@ -515,8 +516,11 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         }
     };
 
+    let islandTips: Array<ReturnType<typeof createTippy>[number]> = [];
     const renderLabels = (result: LayoutResult) => {
         if (!islandLayer) return;
+        islandTips.forEach((tip) => tip.destroy());
+        islandTips = [];
         const order = options.getSortOrder();
         islandLayer.replaceChildren();
         result.islands.map((island) => {
@@ -549,7 +553,6 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             const sortLabel =
                 order === 'newest' ? '当前最新优先，点击切换为最早优先' : '当前最早优先，点击切换为最新优先';
             sort.setAttribute('aria-label', sortLabel);
-            sort.title = sortLabel;
             sort.innerHTML =
                 '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15"></path><path d="M6 13l6 6 6-6"></path></svg>';
             // 不暂停 / 不冒泡，避免排序点击被当成聚焦分组或画布拖拽的起点
@@ -559,6 +562,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
                 event.stopPropagation();
                 options.onSortToggle();
             });
+
+            islandTips.push(...createTippy(sort, { content: sortLabel, placement: 'top', touch: false, zIndex: 100001 }));
 
             head.append(focus, sort);
 

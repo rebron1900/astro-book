@@ -154,7 +154,7 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                 <span class="canvas-status" data-canvas-status>照片墙</span>
                 <span class="canvas-filters" data-canvas-filters hidden></span>
                 <span class="canvas-total" data-canvas-total>{photos.length} 张</span>
-                <button type="button" class="canvas-clear" data-canvas-clear hidden aria-label="清空筛选" title="清空筛选">×</button>
+                <button type="button" class="canvas-clear" data-canvas-clear hidden aria-label="清空筛选">×</button>
             </div>
 
             <div class="canvas-world" data-canvas-world>
@@ -194,7 +194,6 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                     class="canvas-filter-btn"
                     data-view-btn="map"
                     aria-label="在地图上查看照片"
-                    title="在地图上查看照片"
                 >
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2Z"></path>
@@ -208,7 +207,6 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                     aria-expanded="false"
                     aria-controls="photo-filter-panel"
                     aria-label="筛选照片"
-                    title="筛选照片"
                 >
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
                         <path d="M4 7h16M7 12h10M10 17h4"></path>
@@ -220,7 +218,6 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                     href="/photos/admin/"
                     rel="nofollow"
                     aria-label="管理登录"
-                    title="管理登录"
                 >
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="8" r="3.5"></circle>
@@ -230,26 +227,18 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
             </div>
 
             <div class="canvas-bottomleft">
+                <button
+                    type="button"
+                    class="canvas-credit-toggle"
+                    data-credit-toggle
+                    aria-label="致谢说明"
+                >
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                        <path d="M12 5.5v8.5"></path>
+                        <path d="M12 18.5h.01"></path>
+                    </svg>
+                </button>
                 <div class="canvas-caption" data-canvas-caption hidden></div>
-                <div class="canvas-credit-wrap" data-credit>
-                    <button
-                        type="button"
-                        class="canvas-credit-toggle"
-                        data-credit-toggle
-                        aria-label="致谢说明"
-                        aria-expanded="false"
-                        aria-controls="photo-credit-popover"
-                        title="致谢说明"
-                    >
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-                            <path d="M12 5.5v8.5"></path>
-                            <path d="M12 18.5h.01"></path>
-                        </svg>
-                    </button>
-                    <div class="canvas-credit" id="photo-credit-popover" data-credit-popover>
-                        本页面通过 AI 借鉴 <a href="https://github.com/Afilmory/Afilmory" target="_blank" rel="noopener noreferrer">Afilmory</a> 项目，感谢 <a href="https://github.com/Innei" target="_blank" rel="noopener noreferrer">Innei</a>！
-                    </div>
-                </div>
             </div>
 
             <div class="canvas-hud" aria-label="画布缩放">
@@ -259,7 +248,6 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                     data-canvas-zoom
                     role="button"
                     tabindex="0"
-                    title="单击居中，双击输入比例"
                     aria-label="缩放比例，单击居中，双击输入比例"
                 >100%</span>
                 <input
@@ -300,7 +288,6 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                 aria-expanded="false"
                 aria-controls="photo-filter-panel"
                 aria-label="筛选照片"
-                title="筛选照片"
             >
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
                     <path d="M4 7h16M7 12h10M10 17h4"></path>
@@ -312,7 +299,6 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                 href="/photos/admin/"
                 rel="nofollow"
                 aria-label="管理登录"
-                title="管理登录"
             >
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="8" r="3.5"></circle>

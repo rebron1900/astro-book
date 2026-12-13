@@ -7,6 +7,7 @@
  * - 点击任意照片打开独立 photo-lightbox.ts。
  */
 import { onPageLoad } from './mount';
+import { createTippy } from './tippy';
 import { createCanvasController, type CanvasController } from './photo-canvas';
 import { createPhotoMapController, type PhotoMapController } from './photo-map';
 import { openPhotoLightbox, resetPhotoLightbox } from './photo-lightbox';
@@ -350,44 +351,51 @@ function initRoot(root: HTMLElement): (() => void) | void {
         { signal }
     );
 
-    // 移动端致谢：! 图标按钮展开/收起浮层（桌面端按钮隐藏，卡片照常显示）
-    // 画布会被 photo-canvas 提到 body（全屏层），致谢按钮不在 root 内，直接查文档。
-    const creditWrap = document.querySelector<HTMLElement>('[data-credit]');
-    const creditToggle = creditWrap?.querySelector<HTMLButtonElement>('[data-credit-toggle]');
-    if (creditWrap && creditToggle) {
-        const setCreditOpen = (open: boolean) => {
-            creditWrap.classList.toggle('is-open', open);
-            creditToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        };
-        creditToggle.addEventListener(
-            'click',
-            (event) => {
-                event.stopPropagation();
-                setCreditOpen(!creditWrap.classList.contains('is-open'));
-            },
-            { signal }
-        );
-        document.addEventListener(
-            'pointerdown',
-            (event) => {
-                if (!creditWrap.classList.contains('is-open')) return;
-                const target = event.target as Node | null;
-                if (target && creditWrap.contains(target)) return;
-                setCreditOpen(false);
-            },
-            { signal }
-        );
-        document.addEventListener(
-            'keydown',
-            (event) => {
-                if (event.key !== 'Escape' || !creditWrap.classList.contains('is-open')) return;
-                setCreditOpen(false);
-                event.stopPropagation();
-                event.stopImmediatePropagation();
-            },
-            { signal }
+    // 全站统一 tippy：画布与灯箱里的纯图标/隐性交互控件
+    const tips: Array<ReturnType<typeof createTippy>[number]> = [];
+    const addTip = (
+        target: Element | null,
+        content: string,
+        placement: 'top' | 'bottom' | 'top-start' = 'bottom'
+    ) => {
+        if (!target) return;
+        target.removeAttribute('title');
+        tips.push(...createTippy(target, { content, placement, touch: false, zIndex: 100001 }));
+    };
+
+    const credit = document.querySelector<HTMLElement>('[data-credit-toggle]');
+    if (credit) {
+        credit.removeAttribute('title');
+        tips.push(
+            ...createTippy(credit, {
+                content:
+                    '本页面通过 AI 借鉴 <a href="https://github.com/Afilmory/Afilmory" target="_blank" rel="noreferrer">Afilmory</a> 项目，感谢 <a href="https://github.com/Innei" target="_blank" rel="noreferrer">Innei</a>！',
+                allowHTML: true,
+                interactive: true,
+                placement: 'top-start',
+                trigger: 'mouseenter focus click',
+                hideOnClick: true,
+                maxWidth: 320,
+                zIndex: 100001
+            })
         );
     }
+
+    document.querySelectorAll<HTMLElement>('.canvas-topright [data-view-btn="map"]').forEach((node) => addTip(node, '照片地图'));
+    document.querySelectorAll<HTMLElement>('[data-filter-toggle]').forEach((node) => addTip(node, '筛选照片'));
+    document.querySelectorAll<HTMLElement>('.canvas-login-btn').forEach((node) => addTip(node, '管理登录'));
+    document.querySelectorAll<HTMLElement>('.canvas-back-mobile').forEach((node) =>
+        addTip(node, node.getAttribute('aria-label') || '返回')
+    );
+    document.querySelectorAll<HTMLElement>('[data-canvas-zoom-out]').forEach((node) => addTip(node, '缩小', 'top'));
+    document.querySelectorAll<HTMLElement>('[data-canvas-zoom-in]').forEach((node) => addTip(node, '放大', 'top'));
+    document.querySelectorAll<HTMLElement>('[data-canvas-zoom]').forEach((node) =>
+        addTip(node, '单击居中 · 双击输入比例', 'top')
+    );
+    document.querySelectorAll<HTMLElement>('[data-canvas-clear]').forEach((node) => addTip(node, '清空筛选'));
+    document.querySelectorAll<HTMLElement>('[data-filter-close]').forEach((node) =>
+        addTip(node, node.getAttribute('aria-label') || '关闭筛选')
+    );
 
     // 筛选芯片：每组单选
     const filterGroups = Array.from(root.querySelectorAll<HTMLElement>('[data-filter-group]'));
@@ -455,6 +463,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
     }
 
     return () => {
+        tips.forEach((tip) => tip.destroy());
         window.clearTimeout(autoTimer);
         abort.abort();
         canvasController?.destroy();

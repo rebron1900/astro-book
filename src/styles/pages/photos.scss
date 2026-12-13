@@ -1061,24 +1061,18 @@ html.photos-canvas-active .pce-album-intro {
     inset-inline-start: var(--canvas-gutter, 1.05rem);
     z-index: 90;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.42rem;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
     pointer-events: none;
 }
 
-.canvas-credit-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.42rem;
-}
-
 .canvas-credit-toggle {
-    display: none;
+    display: grid;
+    flex: 0 0 auto;
     place-items: center;
-    inline-size: 2.1rem;
-    block-size: 2.1rem;
+    inline-size: 26px;
+    block-size: 26px;
     padding: 0;
     border: 1px solid color-mix(in srgb, var(--gray-300) 45%, transparent);
     border-radius: 999px;
@@ -1093,14 +1087,12 @@ html.photos-canvas-active .pce-album-intro {
 }
 
 .canvas-credit-toggle:hover,
-.canvas-credit-toggle:focus-visible,
-.canvas-credit-wrap.is-open .canvas-credit-toggle {
+.canvas-credit-toggle:focus-visible {
     color: var(--body-font-color);
     border-color: color-mix(in srgb, var(--body-font-color) 28%, transparent);
 }
 
-.canvas-caption,
-.canvas-credit {
+.canvas-caption {
     padding: 0.26rem 0.55rem;
     border: 1px solid color-mix(in srgb, var(--gray-300) 45%, transparent);
     border-radius: 0.5rem;
@@ -1109,25 +1101,6 @@ html.photos-canvas-active .pce-album-intro {
     color: var(--text-muted);
     font-size: 0.7rem;
     font-variant-numeric: tabular-nums;
-}
-
-.canvas-credit {
-    pointer-events: auto;
-}
-
-.canvas-credit a {
-    color: inherit;
-    text-decoration: none;
-    border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-    transition:
-        color 160ms ease,
-        border-color 160ms ease;
-}
-
-.canvas-credit a:hover,
-.canvas-credit a:focus-visible {
-    color: var(--body-font-color);
-    border-bottom-color: currentColor;
 }
 
 .canvas-caption[hidden] {
@@ -2735,21 +2708,8 @@ html.plb-open .canvas-rail {
         white-space: nowrap;
     }
 
-    .canvas-credit-wrap {
-        position: static;
-        flex-direction: row;
-        align-items: center;
-        gap: 0.4rem;
-        min-inline-size: 0;
-        max-inline-size: 100%;
-    }
-
     .canvas-credit-toggle {
         position: relative;
-        display: grid;
-        flex: 0 0 auto;
-        inline-size: 26px;
-        block-size: 26px;
     }
 
     .canvas-credit-toggle::after {
@@ -2764,30 +2724,12 @@ html.plb-open .canvas-rail {
         block-size: 13px;
     }
 
-    .canvas-credit-wrap .canvas-credit {
-        position: static;
-        z-index: auto;
-        inset: auto;
-        display: none;
-        inline-size: auto;
-        min-inline-size: 0;
-        max-inline-size: 100%;
-        line-height: 1.45;
-        overflow-wrap: anywhere;
-        pointer-events: auto;
-    }
-
-    .canvas-credit-wrap.is-open .canvas-credit {
-        display: block;
-    }
-
     /* 缩放条隐藏（照片墙模式）时，致谢恢复整行可用宽度 */
     .photo-canvas:has(.canvas-hud[hidden]) .canvas-bottomleft {
         max-inline-size: calc(100vw - 1.6rem);
     }
 
-    .canvas-caption,
-    .canvas-credit {
+    .canvas-caption {
         max-inline-size: 100%;
     }
 
