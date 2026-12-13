@@ -677,6 +677,66 @@ function build(): Parts {
     const filmTrack = el('div', 'plb-film-track');
     film.append(filmTrack);
 
+    // 底部胶片条：支持鼠标滚轮横向滚动 + 鼠标左键按住拖拽滚动（不误触发点击切图）
+    filmTrack.addEventListener(
+        'wheel',
+        (event) => {
+            const delta = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+            if (!delta) return;
+            event.preventDefault();
+            event.stopPropagation();
+            filmTrack.scrollLeft += delta;
+        },
+        { passive: false }
+    );
+
+    let filmDragging = false;
+    let filmDragged = false;
+    let filmDragStartX = 0;
+    let filmDragStartScroll = 0;
+
+    filmTrack.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || event.pointerType !== 'mouse') return;
+        filmDragging = true;
+        filmDragged = false;
+        filmDragStartX = event.clientX;
+        filmDragStartScroll = filmTrack.scrollLeft;
+    });
+
+    filmTrack.addEventListener('pointermove', (event) => {
+        if (!filmDragging) return;
+        const dx = event.clientX - filmDragStartX;
+        if (!filmDragged && Math.abs(dx) > 4) {
+            filmDragged = true;
+            filmTrack.classList.add('is-dragging');
+            filmTrack.setPointerCapture?.(event.pointerId);
+        }
+        if (filmDragged) {
+            filmTrack.scrollLeft = filmDragStartScroll - dx;
+        }
+    });
+
+    const endFilmDrag = (event: PointerEvent) => {
+        if (!filmDragging) return;
+        filmDragging = false;
+        filmTrack.classList.remove('is-dragging');
+        if (filmTrack.hasPointerCapture?.(event.pointerId)) {
+            filmTrack.releasePointerCapture(event.pointerId);
+        }
+    };
+    filmTrack.addEventListener('pointerup', endFilmDrag);
+    filmTrack.addEventListener('pointercancel', endFilmDrag);
+    filmTrack.addEventListener(
+        'click',
+        (event) => {
+            if (!filmDragged) return;
+            event.preventDefault();
+            event.stopPropagation();
+            filmDragged = false;
+        },
+        true
+    );
+
     const toast = el('div', 'plb-toast');
     toast.hidden = true;
 
@@ -1010,9 +1070,11 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
 
     const currentLayer = parts.layers[layerIndex];
     const otherLayer = parts.layers[layerIndex === 0 ? 1 : 0];
+    const isThumbPreview = Boolean(photo.originalUrl && !cachedOriginal && photo.originalUrl !== photo.thumbUrl);
     if (!changed) {
         currentLayer.el.hidden = false;
         currentLayer.el.classList.remove('is-leaving');
+        currentLayer.img.classList.toggle('is-thumb', isThumbPreview);
         currentLayer.img.src = initialSrc;
         currentLayer.el.classList.add('is-current');
         otherLayer.el.hidden = true;
@@ -1035,6 +1097,7 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
             clearLayerImg(currentLayer);
             nextLayer.el.classList.remove('is-leaving');
         }
+        nextLayer.img.classList.toggle('is-thumb', isThumbPreview);
         nextLayer.img.src = initialSrc;
         nextLayer.el.classList.add('is-current');
         layerIndex = layerIndex === 0 ? 1 : 0;
@@ -1075,6 +1138,7 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
         if (!parts || token !== loadToken || !isOpen) return;
         const target = parts.layers[layerIndex].img;
         target.src = src;
+        target.classList.remove('is-thumb');
         if (naturalWidth) {
             naturalScale = Math.max(1, naturalWidth / Math.max(parts.frame.clientWidth, 1));
         }
@@ -1088,7 +1152,10 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
         pre.decoding = 'async';
         pre.onload = () => swapOriginal(photo.originalUrl, pre.naturalWidth);
         pre.onerror = () => {
-            if (token === loadToken) setProgress(false);
+            if (token === loadToken) {
+                parts?.layers[layerIndex].img.classList.remove('is-thumb');
+                setProgress(false);
+            }
         };
         pre.src = photo.originalUrl;
     };

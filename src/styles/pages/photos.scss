@@ -1626,6 +1626,11 @@ html.plb-open .canvas-rail {
     user-select: none;
     -webkit-user-drag: none;
     filter: drop-shadow(0 20px 60px rgb(0 0 0 / 0.5));
+    transition: filter 220ms ease-out;
+}
+
+.plb-img.is-thumb {
+    filter: blur(4px) drop-shadow(0 20px 60px rgb(0 0 0 / 0.5));
 }
 
 /* 原图加载指示器：对齐原版 Afilmory LoadingIndicator（右下角黑透圆角卡片 + 旋转图标 + 百分比 + MB 进度） */
@@ -2331,6 +2336,16 @@ html.plb-open .canvas-rail {
     padding-block: 0.45rem;
     overflow-x: auto;
     scrollbar-width: none;
+    cursor: grab;
+    user-select: none;
+}
+
+.plb-film-track.is-dragging {
+    cursor: grabbing;
+}
+
+.plb-film-track.is-dragging .plb-thumb {
+    cursor: grabbing;
 }
 
 .plb-film-track::-webkit-scrollbar {
