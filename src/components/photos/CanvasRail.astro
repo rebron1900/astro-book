@@ -6,7 +6,7 @@
  * AnimatedIcon（@animateicons 数据，MIT），没有动画数据的 emoji 退回 @lucide/astro 静态图标。
  * 这里刻意不渲染文字，避免在沉浸画布里再出现一本书的侧栏。
  */
-import { HouseHeart, MessageCircleHeart, Sparkles, Sprout, Images, TentTree, Package, Tags, Flower2, DoorOpen, SportShoe, ArrowLeft } from '@lucide/astro';
+import { HouseHeart, MessageCircleHeart, Sparkles, Sprout, Images, TentTree, Package, Tags, Flower2, DoorOpen, SportShoe } from '@lucide/astro';
 import AnimatedIcon from '../ui/AnimatedIcon.astro';
 import { settings } from '../../api/store';
 import { isActiveUrl as matchesActiveUrl } from '../../lib/utils/active-url';
@@ -71,10 +71,6 @@ const items = nav.map((item) => {
         }
         <span class="canvas-rail-tip">返回博客</span>
     </a>
-    <button type="button" class="canvas-rail-link is-back" data-canvas-back aria-label="退出漫游画布">
-        <ArrowLeft class="canvas-rail-icon" />
-        <span class="canvas-rail-tip">返回瀑布流</span>
-    </button>
     <span class="canvas-rail-sep" aria-hidden="true"></span>
     {
         items.map(({ url, label, icon: Icon, anim, current }) => (

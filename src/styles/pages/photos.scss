@@ -1063,11 +1063,10 @@ html.photos-canvas-active .pce-album-intro {
     place-items: center;
     inline-size: 2.15rem;
     block-size: 2.15rem;
-    border-radius: 0.7rem;
+    border-radius: 0.6rem;
+    color: var(--body-font-color);
     text-decoration: none;
-    transition:
-        transform 180ms var(--ease-out, ease),
-        background-color 160ms ease;
+    transition: background-color 160ms ease;
 }
 
 .canvas-rail-brand img {
@@ -1076,6 +1075,7 @@ html.photos-canvas-active .pce-album-intro {
     border-radius: 0.45rem;
     object-fit: cover;
     display: block;
+    transition: transform 180ms var(--ease-out, ease);
 }
 
 .canvas-rail-monogram {
@@ -1088,27 +1088,26 @@ html.photos-canvas-active .pce-album-intro {
     color: var(--body-background);
     font-size: 0.65rem;
     font-weight: 700;
+    transition: transform 180ms var(--ease-out, ease);
 }
 
-.canvas-rail-brand:hover {
-    transform: scale(1.06);
-    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
+.canvas-rail-brand:hover,
+.canvas-rail-brand:focus-visible {
+    text-decoration: none;
+    background: color-mix(in srgb, var(--body-font-color) 7%, transparent);
+}
+
+.canvas-rail-brand:hover img,
+.canvas-rail-brand:focus-visible img,
+.canvas-rail-brand:hover .canvas-rail-monogram,
+.canvas-rail-brand:focus-visible .canvas-rail-monogram {
+    transform: scale(1.05);
 }
 
 .canvas-rail-brand:hover .canvas-rail-tip,
 .canvas-rail-brand:focus-visible .canvas-rail-tip {
     opacity: 1;
     transform: translate(0, -50%);
-}
-
-.canvas-rail-link.is-back {
-    display: none;
-    color: var(--body-font-color);
-    background: color-mix(in srgb, var(--body-font-color) 8%, transparent);
-}
-
-html.photos-canvas-active .canvas-rail-link.is-back {
-    display: grid;
 }
 
 .canvas-rail-link {
