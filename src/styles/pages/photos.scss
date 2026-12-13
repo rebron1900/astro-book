@@ -438,19 +438,18 @@ html.photos-canvas-active .pce-album-intro {
     pointer-events: none;
 }
 
-/* 照片墙模式四角轻微暗角：柔和收束边缘、突出画布中心，层级位于照片之上、悬浮控件之下 */
+/* 照片墙模式全屏四角轻微暗角：仅落在视口四个角落，层级在画布之上、悬浮控件之下 */
 .photo-canvas[data-arrangement='wall']::after {
     content: '';
-    position: absolute;
+    position: fixed;
     inset: 0;
     z-index: 60;
     pointer-events: none;
-    background: radial-gradient(
-        ellipse 92% 88% at 50% 50%,
-        transparent 58%,
-        rgb(0 0 0 / 0.12) 84%,
-        rgb(0 0 0 / 0.28) 100%
-    );
+    background:
+        radial-gradient(circle at 0% 0%, rgb(0 0 0 / 0.24) 0%, rgb(0 0 0 / 0.08) 18%, transparent 38%),
+        radial-gradient(circle at 100% 0%, rgb(0 0 0 / 0.24) 0%, rgb(0 0 0 / 0.08) 18%, transparent 38%),
+        radial-gradient(circle at 0% 100%, rgb(0 0 0 / 0.24) 0%, rgb(0 0 0 / 0.08) 18%, transparent 38%),
+        radial-gradient(circle at 100% 100%, rgb(0 0 0 / 0.24) 0%, rgb(0 0 0 / 0.08) 18%, transparent 38%);
 }
 
 .canvas-world {
