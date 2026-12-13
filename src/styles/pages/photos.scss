@@ -1671,8 +1671,8 @@ html.plb-open .canvas-rail {
 .plb-slide {
     position: absolute;
     inset: 0;
-    /* 默认比例四周留白：顶部避开页码/操作按钮，底部与左右也留呼吸区 */
-    padding: 4rem 4rem 2.5rem;
+    /* 默认比例四周统一留白 1.5rem，保证上下左右对称 */
+    padding: 1.5rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2639,7 +2639,11 @@ html.plb-open .canvas-rail {
     }
 
     .plb-slide {
-        padding: calc(3.6rem + env(safe-area-inset-top, 0px)) 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+        padding:
+            calc(1.5rem + env(safe-area-inset-top, 0px))
+            calc(1.5rem + env(safe-area-inset-right, 0px))
+            calc(1.5rem + env(safe-area-inset-bottom, 0px))
+            calc(1.5rem + env(safe-area-inset-left, 0px));
     }
 
     .plb-img {
