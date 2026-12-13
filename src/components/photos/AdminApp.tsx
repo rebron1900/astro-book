@@ -7,7 +7,7 @@
  * 登录态只写 sessionStorage（绝不 localStorage）；最终切同源 /photos-api 反代时，
  * 后端也接受 HttpOnly Cookie，这里继续用 Bearer 即可零返工。
  */
-import { For, Show, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
+import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
 import exifr from 'exifr';
 import { rgbaToThumbHash } from 'thumbhash';
 
@@ -18,13 +18,16 @@ const TOKEN_KEY = 'photo_admin_token';
 const API_BASE_KEY = 'photo_admin_api_base';
 // 拆开写，避免源码里出现容易被误认成占位符的连续花括号。
 const PASSWORD_FIELD = 'pass' + 'word';
+const PAGE_SIZE = 60;
+
+type AlbumVisibility = 'public' | 'private' | 'owner_only';
 
 type Album = {
     id: string;
     slug: string;
     title: string;
     description?: string;
-    visibility: 'public' | 'private' | 'owner_only';
+    visibility: AlbumVisibility;
     exposeGps?: boolean;
     coverPhotoId?: string | null;
     photoCount?: number;
@@ -42,29 +45,75 @@ type Photo = {
     albumIds?: string[];
     thumbUrl?: string | null;
     originalUrl?: string | null;
+    originalKey?: string;
+    thumbKey?: string;
     dateTaken?: string | null;
     city?: string;
     width?: number;
     height?: number;
-    album?: { id: string; slug: string; title: string; visibility: string } | null;
+    size?: number;
+    sortOrder?: number;
+    exposeGps?: boolean;
+    createdAt?: string;
+    updatedAt?: string;
+    exif?: Record<string, unknown>;
+    gps?: { lat: number; lng: number } | null;
+    album?: { id: string; slug: string; title: string; visibility: string; exposeGps?: boolean } | null;
 };
 
-type UploadItem = {
-    id: string;
-    name: string;
-    status: string;
-    progress: number;
-    error?: string;
+type Health = {
+    ok: boolean;
+    worker?: string;
+    at?: string;
+    redis?: string;
+    r2Public?: string;
+    r2Private?: string;
+    adminAuth?: string;
+    syncHub?: string;
+    lastBackupAt?: string | null;
+    rev?: number;
 };
 
 type AlbumForm = {
     slug: string;
     title: string;
     description: string;
-    visibility: 'public' | 'private' | 'owner_only';
+    visibility: AlbumVisibility;
     exposeGps: boolean;
-    password: string;
+    sortOrder: string;
+    passphrase: string;
 };
+
+type PhotoForm = {
+    title: string;
+    caption: string;
+    dateTaken: string;
+    city: string;
+    albumId: string;
+    sortOrder: string;
+    exposeGps: boolean;
+};
+
+type UploadStatus = '排队' | '读取图片' | '生成缩略图' | '申请签名' | '上传原图' | '上传缩略图' | '写入元数据' | '完成' | '失败';
+
+type UploadItem = {
+    id: string;
+    file: File;
+    name: string;
+    status: UploadStatus;
+    progress: number;
+    error?: string;
+};
+
+type ConfirmState =
+    | { kind: 'album'; album: Album }
+    | { kind: 'photos'; ids: string[]; title: string };
+
+type ViewKind = 'all' | 'unassigned' | 'album' | 'maintenance';
+
+type SortKey = 'dateTaken' | 'createdAt' | 'sortOrder';
+
+type BatchState = { label: string; done: number; total: number };
 
 const emptyAlbumForm = (): AlbumForm => ({
     slug: '',
@@ -72,11 +121,63 @@ const emptyAlbumForm = (): AlbumForm => ({
     description: '',
     visibility: 'private',
     exposeGps: false,
-    password: ''
+    sortOrder: '',
+    passphrase: ''
+});
+
+const emptyPhotoForm = (): PhotoForm => ({
+    title: '',
+    caption: '',
+    dateTaken: '',
+    city: '',
+    albumId: '',
+    sortOrder: '',
+    exposeGps: false
 });
 
 function titleFromFilename(name: string): string {
     return name.replace(/\.[a-z0-9]{2,6}$/i, '').replace(/[_-]+/g, ' ').trim() || name;
+}
+
+function messageOf(error: unknown): string {
+    return error instanceof Error ? error.message : String(error);
+}
+
+function fileOf(photo: Photo): string {
+    const key = photo.originalKey || '';
+    return key.split('/').pop() || '';
+}
+
+function formatBytes(value: number | undefined): string {
+    if (!value || !Number.isFinite(value)) return '';
+    if (value >= 1024 * 1024) return `${(value / 1024 / 1024).toFixed(1)} MB`;
+    if (value >= 1024) return `${Math.round(value / 1024)} KB`;
+    return `${value} B`;
+}
+
+function shortDate(value: string | null | undefined): string {
+    if (!value) return '';
+    return value.slice(0, 10);
+}
+
+function toLocalInput(value: string | null | undefined): string {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value.slice(0, 16);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function fromLocalInput(value: string): string | null {
+    if (!value) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toISOString();
+}
+
+function visibilityLabel(value: string): string {
+    if (value === 'public') return '公开';
+    if (value === 'owner_only') return '仅主人';
+    return '私密';
 }
 
 function toBase64(bytes: Uint8Array): string {
@@ -210,52 +311,204 @@ function putWithProgress(
     });
 }
 
+/* ---------------- 极简 1.5px 图标 ---------------- */
+
+const ICON_PATHS: Record<string, string[]> = {
+    menu: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
+    search: ['M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z', 'm20 20-3.6-3.6'],
+    close: ['M6 6l12 12', 'M18 6 6 18'],
+    plus: ['M12 5v14', 'M5 12h14'],
+    edit: ['M4 20h4l10-10a2.83 2.83 0 0 0-4-4L4 16v4Z', 'm14 6 4 4'],
+    trash: ['M4 7h16', 'M10 11v6', 'M14 11v6', 'M6 7l1 13h10l1-13', 'M9 7V4h6v3'],
+    lock: ['M6 11h12v9H6z', 'M9 11V8a3 3 0 0 1 6 0v3'],
+    external: ['M14 4h6v6', 'M20 4 11 13', 'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'],
+    settings: ['M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z', 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z'],
+    upload: ['M12 16V4', 'm7 9 5-5 5 5', 'M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2'],
+    grid: ['M4 4h7v7H4z', 'M13 4h7v7h-7z', 'M4 13h7v7H4z', 'M13 13h7v7h-7z'],
+    list: ['M8 6h12', 'M8 12h12', 'M8 18h12', 'M4 6h.01', 'M4 12h.01', 'M4 18h.01'],
+    'sort-desc': ['M7 4v16', 'm3 16 4 4 4-4', 'M14 6h7', 'M14 12h5', 'M14 18h3'],
+    'sort-asc': ['M7 20V4', 'm3 8 4-4 4 4', 'M14 6h7', 'M14 12h5', 'M14 18h3'],
+    'chev-left': ['m15 6-6 6 6 6'],
+    'chev-right': ['m9 6 6 6-6 6'],
+    chevron: ['m6 9 6 6 6-6'],
+    image: ['M4 5h16v14H4z', 'M4 15l4.5-4.5L14 16', 'M15 11h.01', 'm14 14 3-3 3 3'],
+    refresh: ['M20 11a8 8 0 1 0-2.3 5.7', 'M20 5v6h-6'],
+    check: ['m5 12 4 4L19 6'],
+    folder: ['M4 6h6l2 3h8v9H4z'],
+    link: ['M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1', 'M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1'],
+    alert: ['M12 4 3 20h18L12 4Z', 'M12 10v4', 'M12 17h.01'],
+    logout: ['M15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3', 'M10 8l-4 4 4 4', 'M6 12h9'],
+    send: ['M21 3 10.5 13.5', 'M21 3l-7 18-3.5-7.5L3 10z']
+};
+
+function Icon(props: { name: string; size?: number }) {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            width={props.size ?? 16}
+            height={props.size ?? 16}
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
+            <For each={ICON_PATHS[props.name] || []}>{(d) => <path d={d} />}</For>
+        </svg>
+    );
+}
+
 export default function AdminApp() {
     const [apiBase, setApiBase] = createSignal(sessionStorage.getItem(API_BASE_KEY) || DEFAULT_API_BASE);
+    const [endpointDraft, setEndpointDraft] = createSignal(apiBase());
+    const [endpointOpen, setEndpointOpen] = createSignal(false);
     const [token, setToken] = createSignal(sessionStorage.getItem(TOKEN_KEY) || '');
-    const [password, setPassword] = createSignal('');
+    const [passphrase, setPassphrase] = createSignal('');
     const [authed, setAuthed] = createSignal(false);
     const [authChecked, setAuthChecked] = createSignal(false);
     const [busy, setBusy] = createSignal(false);
-    const [message, setMessage] = createSignal('');
-    const [messageKind, setMessageKind] = createSignal<'info' | 'error'>('info');
-    const [apiOverride, setApiOverride] = createSignal(false);
+    const [toast, setToast] = createSignal<{ text: string; kind: 'info' | 'error' } | null>(null);
+    let toastTimer: number | undefined;
 
     const [albums, setAlbums] = createSignal<Album[]>([]);
     const [photos, setPhotos] = createSignal<Photo[]>([]);
+    const [loading, setLoading] = createSignal(false);
+    const [loadError, setLoadError] = createSignal('');
+    const [viewKind, setViewKind] = createSignal<ViewKind>('all');
     const [selectedAlbumId, setSelectedAlbumId] = createSignal('');
-    const [uploadAlbumId, setUploadAlbumId] = createSignal('');
-    const [allPhotoCount, setAllPhotoCount] = createSignal(0);
-    const [albumForm, setAlbumForm] = createSignal<AlbumForm>(emptyAlbumForm());
-    const [editingAlbumId, setEditingAlbumId] = createSignal('');
+
+    const [search, setSearch] = createSignal('');
+    const [visibility, setVisibility] = createSignal<'all' | 'public' | 'private'>('all');
+    const [sortKey, setSortKey] = createSignal<SortKey>('createdAt');
+    const [sortDir, setSortDir] = createSignal<'desc' | 'asc'>('desc');
+    const [layout, setLayout] = createSignal<'grid' | 'list'>('grid');
+    const [pageSize, setPageSize] = createSignal(PAGE_SIZE);
+    const [sidebarOpen, setSidebarOpen] = createSignal(false);
+
+    const [selected, setSelected] = createSignal<string[]>([]);
+    const [lastClicked, setLastClicked] = createSignal(-1);
+    const [batch, setBatch] = createSignal<BatchState | null>(null);
+
+    const [inspectorId, setInspectorId] = createSignal('');
+    const [photoForm, setPhotoForm] = createSignal<PhotoForm>(emptyPhotoForm());
+
+    const [uploadOpen, setUploadOpen] = createSignal(false);
     const [uploads, setUploads] = createSignal<UploadItem[]>([]);
-    const [dragActive, setDragActive] = createSignal(false);
+    const [uploadAlbumId, setUploadAlbumId] = createSignal('');
+    const [uploadVisibility, setUploadVisibility] = createSignal<'public' | 'private'>('public');
+    const [uploadRunning, setUploadRunning] = createSignal(false);
+    const [dragOver, setDragOver] = createSignal(false);
 
-    const [editingPhoto, setEditingPhoto] = createSignal<Photo | null>(null);
-    const [photoTitle, setPhotoTitle] = createSignal('');
-    const [photoCaption, setPhotoCaption] = createSignal('');
-    const [photoDate, setPhotoDate] = createSignal('');
-    const [photoCity, setPhotoCity] = createSignal('');
-    const [photoAlbumId, setPhotoAlbumId] = createSignal('');
+    const [albumModalOpen, setAlbumModalOpen] = createSignal(false);
+    const [editingAlbumId, setEditingAlbumId] = createSignal('');
+    const [albumForm, setAlbumForm] = createSignal<AlbumForm>(emptyAlbumForm());
+    const [albumFormError, setAlbumFormError] = createSignal('');
 
+    const [confirmState, setConfirmState] = createSignal<ConfirmState | null>(null);
+    const [confirmMode, setConfirmMode] = createSignal<'detach' | 'purge'>('detach');
+
+    const [health, setHealth] = createSignal<Health | null>(null);
+    const [healthError, setHealthError] = createSignal('');
+    const [publishResult, setPublishResult] = createSignal('');
+    const [backupResult, setBackupResult] = createSignal('');
     const [restoreKey, setRestoreKey] = createSignal('backups/latest.json');
     const [restoreConfirm, setRestoreConfirm] = createSignal('');
-    const [albumModalOpen, setAlbumModalOpen] = createSignal(false);
-    const [showRestore, setShowRestore] = createSignal(false);
 
-    // 首次加载才默认选中第一个相册；此后用户主动选「全部照片」不会被下次 loadAll 覆盖。
-    let hasInitialized = false;
-    // 照片列表请求序号：只有最后一次发出的请求可以写入状态，避免快速切换相册时旧响应盖掉新相册。
-    let photoReqSeq = 0;
-    let uploadBatchRunning = false;
+    let fileInput: HTMLInputElement | undefined;
+    let uploadAlbumSelect: HTMLSelectElement | undefined;
+    let photoAlbumSelect: HTMLSelectElement | undefined;
+    let loadSeq = 0;
 
-    const selectedAlbum = createMemo(() => albums().find((album) => album.id === selectedAlbumId()) || null);
-    const uploadAlbum = createMemo(() => albums().find((album) => album.id === uploadAlbumId()) || null);
+    const albumById = createMemo(() => new Map(albums().map((album) => [album.id, album])));
+    const currentAlbum = createMemo(() => albums().find((album) => album.id === selectedAlbumId()) || null);
+    const unassignedCount = createMemo(() => photos().filter((photo) => (photo.albumIds || []).length === 0).length);
 
-    function note(text: string, kind: 'info' | 'error' = 'info') {
-        setMessage(text);
-        setMessageKind(kind);
+    const scoped = createMemo<Photo[]>(() => {
+        const kind = viewKind();
+        if (kind === 'album') {
+            const id = selectedAlbumId();
+            return photos().filter((photo) => (photo.albumIds || []).includes(id));
+        }
+        if (kind === 'unassigned') return photos().filter((photo) => (photo.albumIds || []).length === 0);
+        return photos();
+    });
+
+    const filtered = createMemo<Photo[]>(() => {
+        const query = search().trim().toLowerCase();
+        const vis = visibility();
+        let list = scoped();
+        if (vis !== 'all') list = list.filter((photo) => photo.visibility === vis);
+        if (!query) return list;
+        return list.filter((photo) => {
+            const haystack = [photo.title, photo.city, photo.caption, fileOf(photo)].join(' ').toLowerCase();
+            return haystack.includes(query);
+        });
+    });
+
+    const sorted = createMemo<Photo[]>(() => {
+        const key = sortKey();
+        const dir = sortDir() === 'asc' ? 1 : -1;
+        const valueOf = (photo: Photo): number => {
+            if (key === 'sortOrder') return Number(photo.sortOrder) || 0;
+            const raw = key === 'dateTaken' ? photo.dateTaken : photo.createdAt;
+            if (!raw) return 0;
+            const time = Date.parse(raw);
+            return Number.isNaN(time) ? 0 : time;
+        };
+        return [...filtered()].sort((a, b) => (valueOf(a) - valueOf(b)) * dir);
+    });
+
+    const visible = createMemo<Photo[]>(() => sorted().slice(0, pageSize()));
+
+    const selectedCount = () => selected().length;
+    const selectedPhotos = () => photos().filter((photo) => selected().includes(photo.id));
+    const inspectorPhoto = createMemo(() => photos().find((photo) => photo.id === inspectorId()) || null);
+    const inspectorOpen = createMemo(() => inspectorId() !== '' && inspectorPhoto() !== null);
+    const inspectorIndex = createMemo(() => sorted().findIndex((photo) => photo.id === inspectorId()));
+    const currentAlbumId = createMemo(() => {
+        const photo = inspectorPhoto();
+        if (!photo) return '';
+        return photoForm().albumId || photo.album?.id || '';
+    });
+    const confirmAlbum = createMemo(() => {
+        const state = confirmState();
+        return state && state.kind === 'album' ? state.album : null;
+    });
+    const confirmPhotoTitle = createMemo(() => {
+        const state = confirmState();
+        return state && state.kind === 'photos' ? state.title : '';
+    });
+    const confirmPhotoIds = createMemo(() => {
+        const state = confirmState();
+        return state && state.kind === 'photos' ? state.ids : [];
+    });
+    const targetAlbumOfView = createMemo(() => (viewKind() === 'album' ? currentAlbum() : null));
+
+    // <For> 重建 option 后浏览器会把原生 select 重置到首项；值以信号为准，重建后回写一次。
+    createEffect(() => {
+        const albumId = uploadAlbumId();
+        albums();
+        if (uploadAlbumSelect && uploadAlbumSelect.value !== albumId) uploadAlbumSelect.value = albumId;
+    });
+
+    createEffect(() => {
+        const albumId = photoForm().albumId;
+        albums();
+        if (photoAlbumSelect && photoAlbumSelect.value !== albumId) photoAlbumSelect.value = albumId;
+    });
+
+    function toastMessage(text: string, kind: 'info' | 'error' = 'info') {
+        setToast({ text, kind });
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => setToast(null), 4200);
     }
+
+    onCleanup(() => {
+        if (toastTimer) window.clearTimeout(toastTimer);
+    });
+
+    /* ---------------- 网络与登录态 ---------------- */
 
     async function request<T>(
         path: string,
@@ -282,6 +535,10 @@ export default function AdminApp() {
             data = text;
         }
         if (!response.ok) {
+            if (response.status === 401) {
+                saveToken('');
+                setAuthed(false);
+            }
             const reason =
                 data && typeof data === 'object' && 'error' in data
                     ? String((data as { error: unknown }).error)
@@ -302,25 +559,51 @@ export default function AdminApp() {
     function saveApiBase(next: string) {
         const clean = next.trim().replace(/\/+$/, '');
         setApiBase(clean);
+        setEndpointDraft(clean);
         sessionStorage.setItem(API_BASE_KEY, clean);
     }
 
+    function applyEndpoint() {
+        saveApiBase(endpointDraft());
+        setEndpointOpen(false);
+        if (authed()) void checkAuth();
+    }
+
+    async function checkAuth() {
+        try {
+            const me = await request<{ authenticated: boolean }>('/auth/me');
+            if (me.authenticated) {
+                setAuthed(true);
+                await loadLibrary();
+                return;
+            }
+            if (token()) saveToken('');
+            setAuthed(false);
+        } catch (error) {
+            if (token()) toastMessage(messageOf(error), 'error');
+        } finally {
+            setAuthChecked(true);
+        }
+    }
+
     async function login() {
+        if (busy()) return;
+        // 端点折叠时先采用草稿，避免用户改完地址直接登录仍打到旧端点。
+        if (endpointDraft().trim().replace(/\/+$/, "") !== apiBase()) saveApiBase(endpointDraft());
         setBusy(true);
-        note('');
         try {
             const result = await request<{ ok: boolean; token: string }>('/auth/login', {
                 method: 'POST',
                 auth: false,
-                body: { [PASSWORD_FIELD]: password() }
+                body: { [PASSWORD_FIELD]: passphrase() }
             });
             saveToken(result.token || '');
-            setPassword('');
+            setPassphrase('');
             setAuthed(true);
-            await loadAll();
-            note('登录成功');
+            await loadLibrary();
+            toastMessage('已登录');
         } catch (error) {
-            note(error instanceof Error ? error.message : String(error), 'error');
+            toastMessage(messageOf(error), 'error');
         } finally {
             setBusy(false);
         }
@@ -334,71 +617,285 @@ export default function AdminApp() {
         }
         saveToken('');
         setAuthed(false);
-        setAlbums([]);
         setPhotos([]);
+        setAlbums([]);
+        setSelected([]);
         setSelectedAlbumId('');
+        setViewKind('all');
         setUploads([]);
-        setEditingPhoto(null);
-        setEditingAlbumId('');
+        setInspectorId('');
+        setConfirmState(null);
         setAlbumModalOpen(false);
-        setShowRestore(false);
-        hasInitialized = false;
-        photoReqSeq += 1;
-        note('已退出');
+        setUploadOpen(false);
+        setHealth(null);
+        toastMessage('已退出');
     }
 
-    async function fetchPhotos(albumId: string): Promise<Photo[]> {
-        const seq = ++photoReqSeq;
-        const query = albumId ? `?albumId=${encodeURIComponent(albumId)}&limit=200` : '?limit=200';
-        const result = await request<{ photos: Photo[]; total?: number }>(`/admin/photos${query}`);
-        if (seq !== photoReqSeq) return photos(); // 已有更晚的请求发出，丢弃这次过期响应
-        const list = result.photos || [];
-        setPhotos(list);
-        if (!albumId) setAllPhotoCount(typeof result.total === 'number' ? result.total : list.length);
-        return list;
-    }
+    /* ---------------- 数据加载 ---------------- */
 
-    async function loadAll() {
-        const albumResult = await request<{ albums: Album[] }>('/admin/albums');
-        const list = albumResult.albums || [];
-        setAlbums(list);
-        let activeId = selectedAlbumId();
-        if (activeId && !list.some((album) => album.id === activeId)) {
-            activeId = '';
-            setSelectedAlbumId('');
-        }
-        // 相册被删后，上传目标不能继续指向失效 id（否则上传会 404）
-        if (uploadAlbumId() && !list.some((album) => album.id === uploadAlbumId())) {
-            setUploadAlbumId('');
-        }
-        if (!hasInitialized && !activeId) {
-            // 默认「全部照片」，未归类照片也可见；不再自动跳到第一个相册。
-            activeId = '';
-            setSelectedAlbumId('');
-        }
-        hasInitialized = true;
-        await fetchPhotos(activeId);
-    }
-
-    async function refreshPhotos(albumId = selectedAlbumId()) {
+    /** 按 cursor 拉完全部照片：搜索/排序/未归类统计都在本地做，必须拿全量。 */
+    async function loadLibrary() {
+        const seq = ++loadSeq;
+        setLoading(true);
+        setLoadError('');
         try {
-            await fetchPhotos(albumId);
+            const albumResult = await request<{ albums: Album[] }>('/admin/albums');
+            if (seq !== loadSeq) return;
+            setAlbums(albumResult.albums || []);
+
+            const list: Photo[] = [];
+            let cursor: number | null = 0;
+            let pages = 0;
+            while (cursor !== null && pages < 60) {
+                const result: { photos?: Photo[]; nextCursor?: number | null } = await request<
+                    { photos?: Photo[]; nextCursor?: number | null }
+                >(`/admin/photos?limit=200&cursor=${cursor}`);
+                if (seq !== loadSeq) return;
+                list.push(...(result.photos || []));
+                cursor = typeof result.nextCursor === 'number' ? result.nextCursor : null;
+                pages += 1;
+            }
+            setPhotos(list);
+            setSelected((ids) => ids.filter((id) => list.some((photo) => photo.id === id)));
+            if (cursor !== null) toastMessage('照片数量超过 12000 张，列表只加载了前 12000 张', 'error');
         } catch (error) {
-            note(error instanceof Error ? error.message : String(error), 'error');
+            if (seq === loadSeq) setLoadError(messageOf(error));
+        } finally {
+            if (seq === loadSeq) setLoading(false);
         }
     }
 
-    async function reload() {
+    async function loadAlbums() {
         try {
-            await loadAll();
+            const result = await request<{ albums: Album[] }>('/admin/albums');
+            setAlbums(result.albums || []);
         } catch (error) {
-            note(error instanceof Error ? error.message : String(error), 'error');
+            toastMessage(messageOf(error), 'error');
         }
     }
+
+    async function loadHealth() {
+        setHealthError('');
+        try {
+            const result = await request<Health>('/health', { auth: false });
+            setHealth(result);
+        } catch (error) {
+            setHealthError(messageOf(error));
+        }
+    }
+
+    /* ---------------- 视图与筛选 ---------------- */
+
+    function resetPaging() {
+        setPageSize(PAGE_SIZE);
+    }
+
+    function showAll() {
+        setViewKind('all');
+        setSelectedAlbumId('');
+        setSelected([]);
+        setSidebarOpen(false);
+        resetPaging();
+    }
+
+    function showUnassigned() {
+        setViewKind('unassigned');
+        setSelectedAlbumId('');
+        setSelected([]);
+        setSidebarOpen(false);
+        resetPaging();
+    }
+
+    function showAlbum(album: Album) {
+        setViewKind('album');
+        setSelectedAlbumId(album.id);
+        setSelected([]);
+        setSidebarOpen(false);
+        resetPaging();
+    }
+
+    function showMaintenance() {
+        setViewKind('maintenance');
+        setSidebarOpen(false);
+        void loadHealth();
+    }
+
+    function viewTitle(): string {
+        if (viewKind() === 'maintenance') return '发布与维护';
+        if (viewKind() === 'unassigned') return '未归类';
+        if (viewKind() === 'album') return currentAlbum()?.title || '相册';
+        return '全部照片';
+    }
+
+    function albumPhotosCount(albumId: string): number {
+        return photos().filter((photo) => (photo.albumIds || []).includes(albumId)).length;
+    }
+
+    function albumNamesOf(photo: Photo): string {
+        const names = (photo.albumIds || []).map((id) => albumById().get(id)?.title).filter(Boolean);
+        return names.length ? names.join('、') : '未归类';
+    }
+
+    /* ---------------- 选择与批量 ---------------- */
+
+    function toggleSelect(id: string, shiftKey: boolean) {
+        const list = sorted().map((photo) => photo.id);
+        const index = list.indexOf(id);
+        const anchor = lastClicked();
+        if (shiftKey && anchor >= 0 && index >= 0) {
+            const [from, to] = anchor < index ? [anchor, index] : [index, anchor];
+            const range = list.slice(from, to + 1);
+            setSelected((prev) => Array.from(new Set([...prev, ...range])));
+            return;
+        }
+        setSelected((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+        setLastClicked(index);
+    }
+
+    function selectAllVisible() {
+        setSelected(sorted().map((photo) => photo.id));
+    }
+
+    function clearSelection() {
+        setSelected([]);
+    }
+
+    async function runBatch(label: string, ids: string[], task: (id: string) => Promise<void>) {
+        if (ids.length === 0) return;
+        let done = 0;
+        const failures: string[] = [];
+        const queue = [...ids];
+        setBatch({ label, done, total: ids.length });
+        const worker = async () => {
+            for (;;) {
+                const id = queue.shift();
+                if (!id) return;
+                try {
+                    await task(id);
+                } catch (error) {
+                    failures.push(`${id}：${messageOf(error)}`);
+                }
+                done += 1;
+                setBatch({ label, done, total: ids.length });
+            }
+        };
+        await Promise.all(Array.from({ length: Math.min(3, ids.length) }, worker));
+        setBatch(null);
+        await loadLibrary();
+        setSelected([]);
+        if (failures.length) {
+            toastMessage(`${label}：成功 ${ids.length - failures.length} 张，失败 ${failures.length} 张（${failures[0]}）`, 'error');
+        } else {
+            toastMessage(`${label}：${ids.length} 张已完成`);
+        }
+    }
+
+    async function moveSelected(albumId: string) {
+        const ids = [...selected()];
+        if (!ids.length || !albumId) return;
+        const album = albumById().get(albumId);
+        await runBatch(`移入「${album?.title || '相册'}」`, ids, async (id) => {
+            await request(`/admin/photos/${encodeURIComponent(id)}`, { method: 'PATCH', body: { albumId } });
+        });
+    }
+
+    async function removeSelected() {
+        const ids = [...selected()];
+        if (!ids.length) return;
+        await runBatch('移出相册', ids, async (id) => {
+            await request(`/admin/photos/${encodeURIComponent(id)}`, { method: 'PATCH', body: { albumId: '' } });
+        });
+    }
+
+    function requestBatchDelete(ids: string[], title: string) {
+        if (!ids.length) return;
+        setConfirmState({ kind: 'photos', ids, title });
+    }
+
+    /* ---------------- 照片检视器 ---------------- */
+
+    function openInspector(photo: Photo) {
+        setInspectorId(photo.id);
+        setPhotoForm({
+            title: photo.title || '',
+            caption: photo.caption || '',
+            dateTaken: toLocalInput(photo.dateTaken),
+            city: photo.city || '',
+            albumId: photo.album?.id || (photo.albumIds || [])[0] || '',
+            sortOrder: typeof photo.sortOrder === 'number' ? String(photo.sortOrder) : '',
+            exposeGps: photo.exposeGps === true
+        });
+    }
+
+    function closeInspector() {
+        setInspectorId('');
+    }
+
+    function navigateInspector(delta: number) {
+        const list = sorted();
+        const index = list.findIndex((photo) => photo.id === inspectorId());
+        const target = index >= 0 ? list[index + delta] : undefined;
+        if (target) openInspector(target);
+    }
+
+    function patchPhoto(next: Photo) {
+        setPhotos((list) => list.map((photo) => (photo.id === next.id ? { ...photo, ...next } : photo)));
+    }
+
+    async function savePhoto() {
+        const photo = inspectorPhoto();
+        if (!photo || busy()) return;
+        setBusy(true);
+        try {
+            const form = photoForm();
+            const body: Record<string, unknown> = {
+                title: form.title,
+                caption: form.caption,
+                dateTaken: fromLocalInput(form.dateTaken),
+                city: form.city,
+                exposeGps: form.exposeGps,
+                sortOrder: Number(form.sortOrder) || 0
+            };
+            const originalAlbumId = photo.album?.id || (photo.albumIds || [])[0] || '';
+            if (form.albumId !== originalAlbumId) body.albumId = form.albumId;
+            const result = await request<{ photo: Photo }>(`/admin/photos/${encodeURIComponent(photo.id)}`, {
+                method: 'PATCH',
+                body
+            });
+            patchPhoto(result.photo);
+            await loadAlbums();
+            toastMessage('照片信息已保存');
+        } catch (error) {
+            toastMessage(messageOf(error), 'error');
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function setCover(albumId: string) {
+        const photo = inspectorPhoto();
+        if (!photo || !albumId || busy()) return;
+        setBusy(true);
+        try {
+            await request(`/admin/albums/${encodeURIComponent(albumId)}`, {
+                method: 'PATCH',
+                body: { coverPhotoId: photo.id }
+            });
+            await loadAlbums();
+            toastMessage('已设为相册封面');
+        } catch (error) {
+            toastMessage(messageOf(error), 'error');
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    /* ---------------- 相册 ---------------- */
 
     function startCreateAlbum() {
         setEditingAlbumId('');
         setAlbumForm(emptyAlbumForm());
+        setAlbumFormError('');
         setAlbumModalOpen(true);
     }
 
@@ -410,8 +907,10 @@ export default function AdminApp() {
             description: album.description || '',
             visibility: album.visibility,
             exposeGps: album.exposeGps === true,
-            password: ''
+            sortOrder: typeof album.sortOrder === 'number' ? String(album.sortOrder) : '',
+            passphrase: ''
         });
+        setAlbumFormError('');
         setAlbumModalOpen(true);
     }
 
@@ -421,8 +920,9 @@ export default function AdminApp() {
 
     async function saveAlbum(event: Event) {
         event.preventDefault();
+        if (busy()) return;
         setBusy(true);
-        note('');
+        setAlbumFormError('');
         try {
             const form = albumForm();
             const body: Record<string, unknown> = {
@@ -432,59 +932,121 @@ export default function AdminApp() {
                 visibility: form.visibility,
                 exposeGps: form.exposeGps
             };
-            if (form.password) body[PASSWORD_FIELD] = form.password;
+            if (form.sortOrder.trim() !== '') body.sortOrder = Number(form.sortOrder) || 0;
+            if (form.passphrase) body[PASSWORD_FIELD] = form.passphrase;
             if (editingAlbumId()) {
                 await request(`/admin/albums/${encodeURIComponent(editingAlbumId())}`, { method: 'PATCH', body });
-                note('相册已更新');
+                await loadLibrary();
+                toastMessage('相册已更新');
             } else {
                 const created = await request<{ album: Album }>('/admin/albums', { method: 'POST', body });
-                setSelectedAlbumId(created.album.id);
-                note('相册已创建');
+                setAlbumModalOpen(false);
+                await loadLibrary();
+                if (created.album) showAlbum(created.album);
+                toastMessage('相册已创建');
             }
             setAlbumForm(emptyAlbumForm());
             setEditingAlbumId('');
             setAlbumModalOpen(false);
-            await loadAll();
         } catch (error) {
-            note(error instanceof Error ? error.message : String(error), 'error');
+            setAlbumFormError(messageOf(error));
         } finally {
             setBusy(false);
         }
     }
 
-    async function deleteAlbum(album: Album, deletePhotos: boolean) {
-        const hint = deletePhotos ? '连同相册内照片与 R2 对象一起删除？' : '只删除相册，照片保留为未分类？';
-        if (!window.confirm(`${album.title}\n\n${hint}`)) return;
+    /* ---------------- 自定义确认弹窗 ---------------- */
+
+    function requestAlbumDelete(album: Album) {
+        setConfirmMode('detach');
+        setConfirmState({ kind: 'album', album });
+    }
+
+    function closeConfirm() {
+        if (busy()) return;
+        setConfirmState(null);
+    }
+
+    async function runConfirm() {
+        const state = confirmState();
+        if (!state || busy()) return;
         setBusy(true);
         try {
-            await request(`/admin/albums/${encodeURIComponent(album.id)}?deletePhotos=${deletePhotos ? '1' : '0'}`, { method: 'DELETE' });
-            if (selectedAlbumId() === album.id) setSelectedAlbumId('');
-            await loadAll();
-            note('相册已删除');
+            if (state.kind === 'album') {
+                const purge = confirmMode() === 'purge';
+                const result = await request<{ deletedPhotos?: number; detachedPhotos?: number; warnings?: string[] }>(
+                    `/admin/albums/${encodeURIComponent(state.album.id)}?deletePhotos=${purge ? '1' : '0'}`,
+                    { method: 'DELETE' }
+                );
+                if (selectedAlbumId() === state.album.id) {
+                    setViewKind('all');
+                    setSelectedAlbumId('');
+                }
+                setConfirmState(null);
+                await loadLibrary();
+                if (result.warnings?.length) {
+                    toastMessage(
+                        `相册已删除，但有 ${result.warnings.length} 张照片未能删除：${result.warnings[0]}`,
+                        'error'
+                    );
+                } else {
+                    toastMessage(purge ? '相册与照片已删除' : '相册已删除，照片保留为未归类');
+                }
+            } else {
+                const ids = state.ids;
+                setConfirmState(null);
+                setBusy(false);
+                await runBatch('删除照片', ids, async (id) => {
+                    await request(`/admin/photos/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                    if (inspectorId() === id) setInspectorId('');
+                });
+            }
         } catch (error) {
-            note(error instanceof Error ? error.message : String(error), 'error');
+            toastMessage(messageOf(error), 'error');
         } finally {
             setBusy(false);
         }
+    }
+
+    /* ---------------- 上传 ---------------- */
+
+    function queueFiles(files: File[]) {
+        const list = files.filter((file) => file.type.startsWith('image/') || /\.(jpe?g|png|webp|avif)$/i.test(file.name));
+        if (!list.length) {
+            toastMessage('没有可上传的图片文件', 'error');
+            return;
+        }
+        const items: UploadItem[] = list.map((file) => ({
+            id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+            file,
+            name: file.name,
+            status: '排队',
+            progress: 0
+        }));
+        setUploads((current) => [...items, ...current]);
+        if (viewKind() === 'album') setUploadAlbumId(selectedAlbumId());
+        else if (uploadAlbumId() && !albumById().has(uploadAlbumId())) setUploadAlbumId('');
+        setUploadOpen(true);
     }
 
     function updateUpload(id: string, patch: Partial<UploadItem>) {
         setUploads((items) => items.map((item) => (item.id === id ? { ...item, ...patch } : item)));
     }
 
-    async function uploadOne(file: File, id: string, albumId: string) {
-        updateUpload(id, { status: '读取图片', progress: 4 });
+    async function uploadOne(item: UploadItem, albumId: string, visibility: 'public' | 'private') {
+        const file = item.file;
+        updateUpload(item.id, { status: '读取图片', progress: 4, error: undefined });
         const bitmap = await bitmapOf(file);
         try {
-            updateUpload(id, { status: '生成 EXIF / 缩略图', progress: 12 });
+            updateUpload(item.id, { status: '生成缩略图', progress: 12 });
             const thumb = await makeThumb(bitmap);
             const thumbHash = await thumbHashOf(bitmap);
             const hash = await sha256Hex(file);
             const meta = await readExif(file);
 
-            updateUpload(id, { status: '申请直传签名', progress: 22 });
+            updateUpload(item.id, { status: '申请签名', progress: 22 });
             const presign = await request<{
-                files: Array<{
+                files?: Array<{
                     photoId: string;
                     originalKey: string;
                     thumbKey: string;
@@ -497,6 +1059,7 @@ export default function AdminApp() {
                 method: 'POST',
                 body: {
                     albumId: albumId || undefined,
+                    visibility,
                     files: [
                         {
                             filename: file.name,
@@ -511,22 +1074,23 @@ export default function AdminApp() {
             const slot = presign.files?.[0];
             if (!slot) throw new Error('没有拿到直传签名');
 
-            updateUpload(id, { status: '直传原图', progress: 30 });
+            updateUpload(item.id, { status: '上传原图', progress: 30 });
             await putWithProgress(slot.originalPutUrl, slot.headers, file, (ratio) => {
-                updateUpload(id, { progress: 30 + Math.round(ratio * 30) });
+                updateUpload(item.id, { progress: 30 + Math.round(ratio * 30) });
             });
 
-            updateUpload(id, { status: '直传缩略图', progress: 62 });
+            updateUpload(item.id, { status: '上传缩略图', progress: 62 });
             await putWithProgress(slot.thumbPutUrl, slot.thumbHeaders, thumb.blob, (ratio) => {
-                updateUpload(id, { progress: 62 + Math.round(ratio * 22) });
+                updateUpload(item.id, { progress: 62 + Math.round(ratio * 22) });
             });
 
-            updateUpload(id, { status: '写入元数据', progress: 88 });
+            updateUpload(item.id, { status: '写入元数据', progress: 88 });
             await request('/admin/photos/commit', {
                 method: 'POST',
                 body: {
                     photoId: slot.photoId,
                     albumId: albumId || undefined,
+                    visibility,
                     originalKey: slot.originalKey,
                     thumbKey: slot.thumbKey,
                     width: bitmap.width,
@@ -542,129 +1106,87 @@ export default function AdminApp() {
                     city: ''
                 }
             });
-            updateUpload(id, { status: '完成', progress: 100 });
+            updateUpload(item.id, { status: '完成', progress: 100 });
         } finally {
             bitmap.close();
         }
     }
 
-    async function handleFiles(files: FileList | File[]) {
+    async function startUploads() {
+        if (uploadRunning()) return;
+        const items = uploads().filter((item) => item.status === '排队');
+        if (!items.length) return;
         const albumId = uploadAlbumId();
-        if (uploadBatchRunning) {
-            note('上一批上传还在进行，等它结束再添加新文件', 'error');
-            return;
-        }
-        const list = Array.from(files);
-        if (list.length === 0) return;
-        const pairs = list.map((file) => ({
-            file,
-            id: `${Date.now()}-${Math.random().toString(16).slice(2)}`
-        }));
-        setUploads((items) => [
-            ...pairs.map(({ file, id }) => ({ id, name: file.name, status: '排队', progress: 0 })),
-            ...items
-        ]);
-
-        const queue = [...pairs];
-        uploadBatchRunning = true;
-        const workers = Array.from({ length: Math.min(3, queue.length) }, async () => {
+        const visibility = uploadVisibility();
+        setUploadRunning(true);
+        const queue = [...items];
+        const worker = async () => {
             for (;;) {
-                const pair = queue.shift();
-                if (!pair) break;
+                const item = queue.shift();
+                if (!item) return;
                 try {
-                    await uploadOne(pair.file, pair.id, albumId);
+                    await uploadOne(item, albumId, visibility);
                 } catch (error) {
-                    updateUpload(pair.id, { status: '失败', error: error instanceof Error ? error.message : String(error) });
+                    updateUpload(item.id, { status: '失败', error: messageOf(error) });
                 }
             }
-        });
-        try {
-            await Promise.all(workers);
-            // 上传完成后切到实际目标，保证刚传的照片（含未归类）立即可见。
-            setSelectedAlbumId(albumId);
-            await loadAll();
-        } catch (error) {
-            note(`上传任务已结束，但刷新照片列表失败：${error instanceof Error ? error.message : String(error)}`, 'error');
-            return;
-        } finally {
-            uploadBatchRunning = false;
-        }
-        note('上传任务已结束，检查下方结果');
+        };
+        await Promise.all(Array.from({ length: Math.min(3, items.length) }, worker));
+        setUploadRunning(false);
+        await loadLibrary();
+        setViewKind(albumId ? 'album' : 'unassigned');
+        setSelectedAlbumId(albumId);
+        resetPaging();
+        const failed = uploads().filter((item) => item.status === '失败').length;
+        toastMessage(failed ? `上传结束，${failed} 张失败，可在队列里重试` : '上传完成', failed ? 'error' : 'info');
     }
 
-    function startEditPhoto(photo: Photo) {
-        setEditingPhoto(photo);
-        setPhotoTitle(photo.title || '');
-        setPhotoCaption(photo.caption || '');
-        setPhotoDate(photo.dateTaken || '');
-        setPhotoCity(photo.city || '');
-        setPhotoAlbumId(photo.album?.id || '');
+    function retryUpload(item: UploadItem) {
+        updateUpload(item.id, { status: '排队', progress: 0, error: undefined });
+        void startUploads();
     }
 
-    async function savePhoto(event: Event) {
-        event.preventDefault();
-        const photo = editingPhoto();
-        if (!photo) return;
-        setBusy(true);
-        try {
-            const body: Record<string, unknown> = {
-                title: photoTitle(),
-                caption: photoCaption(),
-                dateTaken: photoDate() || null,
-                city: photoCity()
-            };
-            // 只有用户真的改了归属才发送，避免把多相册照片意外收窄。
-            if (photoAlbumId() !== (photo.album?.id || '')) body.albumId = photoAlbumId();
-            await request(`/admin/photos/${encodeURIComponent(photo.id)}`, {
-                method: 'PATCH',
-                body
-            });
-            setEditingPhoto(null);
-            await loadAll();
-            note('照片信息已保存');
-        } catch (error) {
-            note(error instanceof Error ? error.message : String(error), 'error');
-        } finally {
-            setBusy(false);
-        }
+    function clearCompletedUploads() {
+        setUploads((items) => items.filter((item) => item.status !== '完成'));
     }
 
-    async function deletePhoto(photo: Photo) {
-        if (!window.confirm(`删除「${photo.title || photo.id}」？R2 原图与缩略图会一起删除。`)) return;
-        setBusy(true);
-        try {
-            await request(`/admin/photos/${encodeURIComponent(photo.id)}`, { method: 'DELETE' });
-            await loadAll();
-            note('照片已删除');
-        } catch (error) {
-            note(error instanceof Error ? error.message : String(error), 'error');
-        } finally {
-            setBusy(false);
-        }
-    }
+    /* ---------------- 发布 / 备份 / 恢复 ---------------- */
 
     async function publish(immediate: boolean) {
+        if (busy()) return;
         setBusy(true);
         try {
             const result = await request<{ via?: string; status?: number; warnings?: string[] }>('/admin/publish', {
                 method: 'POST',
                 body: { immediate }
             });
-            note(`发布请求已发出（${result.via || 'unknown'}${result.status ? ` / HTTP ${result.status}` : ''}）${result.warnings?.length ? `；降级告警：${result.warnings.join('；')}` : ''}`);
+            const text = `${immediate ? '立即发布' : '排队发布'}已发出（${result.via || '未知通道'}${result.status ? ` / HTTP ${result.status}` : ''}）${
+                result.warnings?.length ? `；告警：${result.warnings.join('；')}` : ''
+            }`;
+            setPublishResult(text);
+            toastMessage(text);
         } catch (error) {
-            note(error instanceof Error ? error.message : String(error), 'error');
+            setPublishResult(`发布失败：${messageOf(error)}`);
+            toastMessage(`发布失败：${messageOf(error)}`, 'error');
         } finally {
             setBusy(false);
         }
     }
 
     async function backup() {
+        if (busy()) return;
         setBusy(true);
         try {
-            const result = await request<{ key: string; photoCount: number; albumCount: number }>('/admin/backup', { method: 'POST' });
-            note(`备份完成：${result.key}（${result.albumCount} 个相册 / ${result.photoCount} 张照片）`);
+            const result = await request<{ key: string; photoCount: number; albumCount: number; bytes?: number }>('/admin/backup', {
+                method: 'POST'
+            });
+            const text = `备份完成：${result.key}（${result.albumCount} 个相册 / ${result.photoCount} 张照片${result.bytes ? ` / ${formatBytes(result.bytes)}` : ''}）`;
+            setBackupResult(text);
+            toastMessage(text);
+            void loadHealth();
         } catch (error) {
-            note(error instanceof Error ? error.message : String(error), 'error');
+            setBackupResult(`备份失败：${messageOf(error)}`);
+            toastMessage(`备份失败：${messageOf(error)}`, 'error');
         } finally {
             setBusy(false);
         }
@@ -672,506 +1194,1099 @@ export default function AdminApp() {
 
     async function restore() {
         if (restoreConfirm() !== 'RESTORE_OVERWRITE') {
-            note('恢复确认词必须是 RESTORE_OVERWRITE', 'error');
+            toastMessage('恢复确认词必须是 RESTORE_OVERWRITE', 'error');
             return;
         }
+        if (busy()) return;
         setBusy(true);
         try {
-            const result = await request<{ restoredFrom: string; preRestoreBackup: string; albums: number; photos: number }>('/admin/restore', {
-                method: 'POST',
-                body: { backupKey: restoreKey(), confirm: restoreConfirm() }
-            });
-            await loadAll();
-            note(`已从 ${result.restoredFrom} 恢复（${result.albums} 个相册 / ${result.photos} 张照片）；恢复前快照：${result.preRestoreBackup}`);
+            const result = await request<{ restoredFrom: string; preRestoreBackup: string; albums: number; photos: number }>(
+                '/admin/restore',
+                { method: 'POST', body: { backupKey: restoreKey(), confirm: restoreConfirm() } }
+            );
+            setRestoreConfirm('');
+            await loadLibrary();
+            await loadHealth();
+            toastMessage(`已恢复 ${result.albums} 个相册 / ${result.photos} 张照片；恢复前快照：${result.preRestoreBackup}`);
         } catch (error) {
-            note(error instanceof Error ? error.message : String(error), 'error');
+            toastMessage(messageOf(error), 'error');
         } finally {
             setBusy(false);
         }
     }
 
+    /* ---------------- 全局键盘 / 拖拽 ---------------- */
+
     onMount(() => {
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== 'Escape') return;
-            if (albumModalOpen()) {
-                setAlbumModalOpen(false);
-            } else if (editingPhoto()) {
-                setEditingPhoto(null);
-            } else if (showRestore()) {
-                setShowRestore(false);
+            const target = event.target as HTMLElement | null;
+            const typing = Boolean(target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable));
+            if (event.key === 'Escape') {
+                if (confirmState()) setConfirmState(null);
+                else if (albumModalOpen()) setAlbumModalOpen(false);
+                else if (uploadOpen()) setUploadOpen(false);
+                else if (inspectorOpen()) closeInspector();
+                return;
+            }
+            if (!inspectorOpen() || typing) return;
+            if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                navigateInspector(-1);
+            } else if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                navigateInspector(1);
             }
         };
         document.addEventListener('keydown', onKeyDown);
         onCleanup(() => document.removeEventListener('keydown', onKeyDown));
     });
 
-    onMount(async () => {
-        try {
-            // 即使 sessionStorage 没有 token，也先探测同源 HttpOnly Cookie。
-            const me = await request<{ authenticated: boolean }>('/auth/me');
-            if (me.authenticated) {
-                setAuthed(true);
-                await loadAll();
-            } else if (token()) {
-                saveToken('');
-            }
-        } catch (error) {
-            if (token()) note(error instanceof Error ? error.message : String(error), 'error');
-        } finally {
-            setAuthChecked(true);
+    onMount(() => {
+        let depth = 0;
+        const hasFiles = (event: DragEvent) => Array.from(event.dataTransfer?.types || []).includes('Files');
+        const onEnter = (event: DragEvent) => {
+            if (!hasFiles(event) || !authed()) return;
+            event.preventDefault();
+            depth += 1;
+            setDragOver(true);
+        };
+        const onOver = (event: DragEvent) => {
+            if (!hasFiles(event) || !authed()) return;
+            event.preventDefault();
+        };
+        const onLeave = (event: DragEvent) => {
+            if (!hasFiles(event)) return;
+            depth = Math.max(0, depth - 1);
+            if (depth === 0) setDragOver(false);
+        };
+        const onDrop = (event: DragEvent) => {
+            if (!hasFiles(event) || !authed()) return;
+            event.preventDefault();
+            depth = 0;
+            setDragOver(false);
+            const files = event.dataTransfer?.files;
+            if (files?.length) queueFiles(Array.from(files));
+        };
+        window.addEventListener('dragenter', onEnter);
+        window.addEventListener('dragover', onOver);
+        window.addEventListener('dragleave', onLeave);
+        window.addEventListener('drop', onDrop);
+        onCleanup(() => {
+            window.removeEventListener('dragenter', onEnter);
+            window.removeEventListener('dragover', onOver);
+            window.removeEventListener('dragleave', onLeave);
+            window.removeEventListener('drop', onDrop);
+        });
+    });
+
+    onMount(() => {
+        void checkAuth();
+    });
+
+    const exifRows = createMemo<Array<[string, string]>>(() => {
+        const photo = inspectorPhoto();
+        if (!photo) return [];
+        const exif = photo.exif || {};
+        const textOf = (key: string) => {
+            const value = exif[key];
+            return typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '';
+        };
+        const camera = [textOf('make'), textOf('model')].filter(Boolean).join(' ');
+        const rows: Array<[string, string]> = [];
+        if (camera) rows.push(['相机', camera]);
+        if (textOf('lens')) rows.push(['镜头', textOf('lens')]);
+        if (exif.fNumber) rows.push(['光圈', `f/${exif.fNumber}`]);
+        if (textOf('exposureTime')) rows.push(['快门', textOf('exposureTime')]);
+        if (exif.iso) rows.push(['ISO', String(exif.iso)]);
+        if (textOf('focalLength')) rows.push(['焦距', textOf('focalLength')]);
+        if (photo.width && photo.height) rows.push(['分辨率', `${photo.width} × ${photo.height}`]);
+        if (photo.size) rows.push(['文件大小', formatBytes(photo.size)]);
+        if (photo.dateTaken) rows.push(['拍摄时间', shortDate(photo.dateTaken)]);
+        if (photo.createdAt) rows.push(['上传时间', shortDate(photo.createdAt)]);
+        const gps = photo.gps;
+        if (gps && Number.isFinite(gps.lat) && Number.isFinite(gps.lng)) {
+            rows.push(['GPS', `${gps.lat.toFixed(4)}, ${gps.lng.toFixed(4)}${photo.exposeGps ? '（公开）' : '（不公开）'}`]);
         }
+        rows.push(['照片 ID', photo.id]);
+        return rows;
     });
 
     return (
-        <div class="admin-shell">
-            <header class="admin-topbar">
-                <div class="admin-topbar-inner">
-                    <div class="admin-brand">
-                        <a class="admin-brand-home" href="/photos/" title="返回公开相册">
-                            <span class="admin-brand-mark" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="9"></circle>
-                                    <path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"></path>
-                                </svg>
-                            </span>
-                            <span class="admin-brand-text">
-                                <strong>光影集</strong>
-                                <span class="admin-brand-tag">Studio</span>
-                            </span>
-                        </a>
-                        <span class="admin-topbar-sep" aria-hidden="true"></span>
-                        <a class="admin-back-link" href="/photos/">
-                            ← 公开画廊
-                        </a>
-                    </div>
-
-                    <div class="admin-topbar-actions">
-                        <button
-                            type="button"
-                            class={apiOverride() ? 'admin-btn is-ghost is-active' : 'admin-btn is-ghost'}
-                            onClick={() => setApiOverride(!apiOverride())}
-                        >
-                            API 端点
-                        </button>
-                        <Show when={authed()}>
-                            <button type="button" class="admin-btn is-ghost" disabled={busy()} onClick={() => void reload()}>
-                                刷新
-                            </button>
-                            <button type="button" class="admin-btn is-primary" disabled={busy()} onClick={() => void publish(true)}>
-                                立即发布
-                            </button>
-                            <button type="button" class="admin-btn" onClick={() => void logout()}>
-                                退出
-                            </button>
-                        </Show>
-                    </div>
+        <div class="adm-app">
+            <Show when={!authChecked()}>
+                <div class="adm-center">
+                    <span class="adm-spinner" aria-hidden="true" />
+                    <p class="adm-muted">正在校验登录状态…</p>
                 </div>
+            </Show>
 
-                <Show when={apiOverride()}>
-                    <div class="admin-endpoint-bar">
-                        <div class="admin-endpoint-inner">
-                            <label class="admin-endpoint-field">
-                                <span>API Base</span>
+            <Show when={authChecked() && !authed()}>
+                <div class="adm-login">
+                    <form
+                        class="adm-login-form"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            void login();
+                        }}
+                    >
+                        <h1>相册管理</h1>
+                        <label class="adm-field">
+                            <span>管理口令</span>
+                            <input
+                                type="password"
+                                value={passphrase()}
+                                onInput={(event) => setPassphrase(event.currentTarget.value)}
+                                autocomplete="current-password"
+                                required
+                            />
+                        </label>
+                        <button type="submit" class="adm-btn is-primary is-block" disabled={busy()}>
+                            {busy() ? '验证中…' : '登录'}
+                        </button>
+                        <Show when={endpointOpen()}>
+                            <label class="adm-field">
+                                <span>API 端点</span>
                                 <input
                                     type="url"
-                                    value={apiBase()}
-                                    onInput={(event) => saveApiBase(event.currentTarget.value)}
+                                    value={endpointDraft()}
+                                    onInput={(event) => setEndpointDraft(event.currentTarget.value)}
                                     placeholder="http://127.0.0.1:8787/api/photos"
                                 />
                             </label>
-                            <span class="admin-hint">本地联调：http://127.0.0.1:8787/api/photos</span>
-                            <button type="button" class="admin-btn is-ghost" onClick={() => setApiOverride(false)}>
-                                完成
+                            <button type="button" class="adm-btn is-block" onClick={applyEndpoint}>
+                                保存并重新连接
+                            </button>
+                        </Show>
+                        <div class="adm-login-foot">
+                            <button type="button" class="adm-text-btn" onClick={() => setEndpointOpen(!endpointOpen())}>
+                                {endpointOpen() ? '收起端点设置' : apiBase()}
                             </button>
                         </div>
-                    </div>
-                </Show>
-            </header>
+                    </form>
+                </div>
+            </Show>
 
-            <div class="admin-root">
-                <Show when={message()}>
-                    <div class={messageKind() === 'error' ? 'admin-toast is-error' : 'admin-toast'} role="status">
-                        <span>{message()}</span>
-                        <button type="button" class="admin-toast-close" aria-label="关闭提示" onClick={() => note('')}>
-                            ×
-                        </button>
-                    </div>
-                </Show>
+            <Show when={authed()}>
+                <div class="adm-shell">
+                    <Show when={sidebarOpen()}>
+                        <button type="button" class="adm-sidebar-scrim" aria-label="关闭目录" onClick={() => setSidebarOpen(false)} />
+                    </Show>
 
-                <Show when={!authChecked()}>
-                    <div class="admin-center-state">
-                        <span class="admin-spinner" aria-hidden="true"></span>
-                        <p class="admin-hint">正在校验登录状态…</p>
-                    </div>
-                </Show>
+                    <aside classList={{ 'adm-sidebar': true, 'is-open': sidebarOpen() }}>
+                        <div class="adm-sidebar-head">
+                            <a class="adm-brand" href="/photos/" title="返回公开相册">
+                                相册管理
+                                <Icon name="external" size={14} />
+                            </a>
+                        </div>
 
-                <Show when={authChecked() && !authed()}>
-                    <div class="admin-auth-wrap">
-                        <form
-                            class="admin-login-card"
-                            onSubmit={(event) => {
-                                event.preventDefault();
-                                void login();
-                            }}
-                        >
-                            <div class="admin-login-emblem" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="9"></circle>
-                                    <path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"></path>
-                                </svg>
-                            </div>
-                            <h1>光影集 Studio</h1>
-                            <p class="admin-login-desc">输入管理员口令，管理相册、直传照片与触发全站发布。</p>
-                            <label class="admin-field">
-                                <span>管理口令</span>
-                                <input
-                                    type="password"
-                                    value={password()}
-                                    onInput={(event) => setPassword(event.currentTarget.value)}
-                                    placeholder="••••••••••••"
-                                    autocomplete="current-password"
-                                    required
-                                />
-                            </label>
-                            <button type="submit" class="admin-btn is-primary is-block" disabled={busy()}>
-                                {busy() ? '验证中…' : '进入工作台'}
+                        <nav class="adm-nav" aria-label="图库视图">
+                            <button
+                                type="button"
+                                classList={{ 'adm-nav-item': true, 'is-active': viewKind() === 'all' }}
+                                onClick={showAll}
+                            >
+                                <span class="adm-nav-label">全部照片</span>
+                                <span class="adm-nav-count">{photos().length}</span>
                             </button>
-                            <div class="admin-login-foot">
-                                <span class="admin-endpoint-pill" title={apiBase()}>{apiBase()}</span>
-                                <button type="button" class="admin-link" onClick={() => setApiOverride(!apiOverride())}>
-                                    {apiOverride() ? '收起设置' : '切换端点'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </Show>
+                            <button
+                                type="button"
+                                classList={{ 'adm-nav-item': true, 'is-active': viewKind() === 'unassigned' }}
+                                onClick={showUnassigned}
+                            >
+                                <span class="adm-nav-label">未归类</span>
+                                <span class="adm-nav-count">{unassignedCount()}</span>
+                            </button>
+                        </nav>
 
-                <Show when={authed()}>
-                    <div class="admin-layout">
-                        <aside class="admin-sidebar">
-                            <div class="admin-sidebar-head">
-                                <h2>相册目录</h2>
-                                <button type="button" class="admin-btn is-sm is-primary" onClick={startCreateAlbum}>
-                                    + 新建
-                                </button>
-                            </div>
+                        <div class="adm-side-section">
+                            <span>相册</span>
+                            <button type="button" class="adm-icon-btn is-small" onClick={startCreateAlbum} aria-label="新建相册" title="新建相册">
+                                <Icon name="plus" size={15} />
+                            </button>
+                        </div>
 
-                            <ul class="admin-album-list">
-                                <li class={selectedAlbumId() === '' ? 'is-active' : ''}>
-                                    <button
-                                        type="button"
-                                        class="admin-album-select"
-                                        onClick={() => {
-                                            setSelectedAlbumId('');
-                                            void refreshPhotos('');
-                                        }}
-                                    >
-                                        <span class="admin-album-name">
-                                            <span class="admin-vis-dot is-all" aria-hidden="true"></span>
-                                            <strong>全部照片</strong>
-                                        </span>
-                                        <span class="admin-album-count">{allPhotoCount()}</span>
-                                    </button>
-                                </li>
-                                <For each={albums()}>
-                                    {(album) => (
-                                        <li class={album.id === selectedAlbumId() ? 'is-active' : ''}>
+                        <ul class="adm-album-list">
+                            <For each={albums()}>
+                                {(album) => (
+                                    <li classList={{ 'adm-album': true, 'is-active': viewKind() === 'album' && selectedAlbumId() === album.id }}>
+                                        <button type="button" class="adm-album-main" onClick={() => showAlbum(album)}>
+                                            <Show when={album.visibility !== 'public'}>
+                                                <Icon name="lock" size={13} />
+                                            </Show>
+                                            <span class="adm-album-title">{album.title}</span>
+                                            <span class="adm-album-count">{albumPhotosCount(album.id)}</span>
+                                        </button>
+                                        <span class="adm-album-tools">
+                                            <button type="button" class="adm-icon-btn is-small" onClick={() => startEditAlbum(album)} aria-label={`编辑相册 ${album.title}`} title="编辑相册">
+                                                <Icon name="edit" size={14} />
+                                            </button>
                                             <button
                                                 type="button"
-                                                class="admin-album-select"
-                                                onClick={() => {
-                                                    setSelectedAlbumId(album.id);
-                                                    void refreshPhotos(album.id);
-                                                }}
+                                                class="adm-icon-btn is-small is-danger"
+                                                onClick={() => requestAlbumDelete(album)}
+                                                aria-label={`删除相册 ${album.title}`}
+                                                title="删除相册"
                                             >
-                                                <span class="admin-album-name">
-                                                    <span
-                                                        class={`admin-vis-dot is-${album.visibility}`}
-                                                        title={album.visibility === 'public' ? '公开' : album.visibility === 'owner_only' ? '仅主人' : '私密'}
-                                                    ></span>
-                                                    <strong>{album.title}</strong>
-                                                </span>
-                                                <span class="admin-album-count">{album.photoCount || 0}</span>
+                                                <Icon name="trash" size={14} />
                                             </button>
-                                            <div class="admin-album-hover-actions">
-                                                <button type="button" class="admin-icon-btn" title="编辑相册" onClick={() => startEditAlbum(album)}>
-                                                    编辑
-                                                </button>
-                                                <button type="button" class="admin-icon-btn is-danger" title="删除相册" onClick={() => void deleteAlbum(album, true)}>
-                                                    删除
-                                                </button>
-                                            </div>
-                                        </li>
-                                    )}
-                                </For>
-                                <Show when={albums().length === 0}>
-                                    <li class="admin-empty-li">还没有相册，点击右上角新建。</li>
-                                </Show>
-                            </ul>
+                                        </span>
+                                    </li>
+                                )}
+                            </For>
+                            <Show when={albums().length === 0}>
+                                <li class="adm-album-empty">还没有相册</li>
+                            </Show>
+                        </ul>
 
-                            <div class="admin-sidebar-foot">
-                                <div class="admin-sidebar-ops">
-                                    <button type="button" class="admin-btn is-sm" disabled={busy()} onClick={() => void publish(false)}>
-                                        排队发布
+                        <div class="adm-sidebar-foot">
+                            <button
+                                type="button"
+                                classList={{ 'adm-nav-item': true, 'is-active': viewKind() === 'maintenance' }}
+                                onClick={showMaintenance}
+                            >
+                                <span class="adm-nav-label">发布与维护</span>
+                            </button>
+                            <button type="button" class="adm-nav-item" onClick={() => void logout()}>
+                                <span class="adm-nav-label">退出登录</span>
+                                <Icon name="logout" size={14} />
+                            </button>
+                        </div>
+                    </aside>
+
+                    <main class="adm-main">
+                        <Show
+                            when={viewKind() !== 'maintenance'}
+                            fallback={
+                                <header class="adm-toolbar">
+                                    <button type="button" class="adm-icon-btn adm-menu-btn" onClick={() => setSidebarOpen(true)} aria-label="打开目录">
+                                        <Icon name="menu" />
                                     </button>
-                                    <button type="button" class="admin-btn is-sm" disabled={busy()} onClick={() => void backup()}>
-                                        立即备份
-                                    </button>
-                                </div>
-                                <button type="button" class="admin-link" onClick={() => setShowRestore(!showRestore())}>
-                                    {showRestore() ? '收起灾备恢复' : '元数据恢复（高级）'}
+                                    <div class="adm-title">
+                                        <h1>发布与维护</h1>
+                                    </div>
+                                    <div class="adm-tools">
+                                        <button type="button" class="adm-btn is-sm" disabled={busy()} onClick={() => void loadHealth()}>
+                                            <Icon name="refresh" size={14} />
+                                            刷新状态
+                                        </button>
+                                    </div>
+                                </header>
+                            }
+                        >
+                            <header class="adm-toolbar">
+                                <button type="button" class="adm-icon-btn adm-menu-btn" onClick={() => setSidebarOpen(true)} aria-label="打开目录">
+                                    <Icon name="menu" />
                                 </button>
-                            </div>
-                        </aside>
-
-                        <main class="admin-main">
-                            <section class="admin-stage-head">
-                                <div class="admin-stage-title">
-                                    <h2>{selectedAlbum()?.title || '全部照片'}</h2>
-                                    <Show when={selectedAlbum()}>
+                                <div class="adm-title">
+                                    <h1>{viewTitle()}</h1>
+                                    <span class="adm-title-count">{scoped().length}</span>
+                                    <Show when={targetAlbumOfView()}>
                                         {(album) => (
-                                            <span class={`admin-pill is-${album().visibility}`}>
-                                                {album().visibility === 'public' ? '公开' : album().visibility === 'owner_only' ? '仅主人' : '私密'}
-                                            </span>
+                                            <>
+                                                <Show when={album().visibility === 'public'}>
+                                                    <a
+                                                        class="adm-icon-btn"
+                                                        href={`/photos/${album().slug}/`}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        title="打开公开页"
+                                                        aria-label="打开公开页"
+                                                    >
+                                                        <Icon name="external" size={15} />
+                                                    </a>
+                                                </Show>
+                                                <button
+                                                    type="button"
+                                                    class="adm-icon-btn"
+                                                    onClick={() => startEditAlbum(album())}
+                                                    title="相册设置"
+                                                    aria-label="相册设置"
+                                                >
+                                                    <Icon name="settings" size={15} />
+                                                </button>
+                                            </>
                                         )}
                                     </Show>
-                                    <span class="admin-stage-count">{photos().length} 张</span>
                                 </div>
-                                <Show when={selectedAlbum()?.description}>
-                                    <p class="admin-stage-desc">{selectedAlbum()?.description}</p>
-                                </Show>
-                                <Show when={selectedAlbum()}>
-                                    {(album) => (
-                                        <div class="admin-stage-actions">
-                                            <Show when={album().visibility === 'public'}>
-                                                <a class="admin-btn is-sm is-ghost" href={`/photos/${album().slug}/`} target="_blank" rel="noreferrer">
-                                                    查看公开页 ↗
-                                                </a>
-                                            </Show>
-                                            <button type="button" class="admin-btn is-sm" onClick={() => startEditAlbum(album())}>
-                                                相册设置
-                                            </button>
-                                        </div>
-                                    )}
-                                </Show>
-                            </section>
 
-                            <section class="admin-panel admin-upload-panel">
-                                <div
-                                    class={dragActive() ? 'admin-drop is-active' : 'admin-drop'}
-                                    onDragOver={(event) => {
-                                        event.preventDefault();
-                                        setDragActive(true);
-                                    }}
-                                    onDragLeave={() => setDragActive(false)}
-                                    onDrop={(event) => {
-                                        event.preventDefault();
-                                        setDragActive(false);
-                                        if (event.dataTransfer?.files) void handleFiles(event.dataTransfer.files);
-                                    }}
-                                >
-                                    <div class="admin-drop-icon" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M12 16V4m0 0l-4 4m4-4l4 4"></path>
-                                            <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
-                                        </svg>
-                                    </div>
-                                    <div class="admin-drop-copy">
-                                        <strong>
-                                            {uploadAlbum()
-                                                ? `拖入照片直传至「${uploadAlbum()?.title}」`
-                                                : '拖入照片直传（不归入相册，默认公开）'}
-                                        </strong>
-                                        <p class="admin-hint">浏览器端自动提取 EXIF、生成 600px WebP 缩略图与 ThumbHash，3 路并发直传 R2。</p>
-                                        <label class="admin-field admin-upload-target">
-                                            <span>上传到</span>
-                                            <select
-                                                value={uploadAlbumId()}
-                                                onChange={(event) => setUploadAlbumId(event.currentTarget.value)}
-                                            >
-                                                <option value="">不归入相册（默认公开）</option>
-                                                <For each={albums()}>
-                                                    {(album) => (
-                                                        <option value={album.id}>
-                                                            {album.title}（{album.visibility === 'public' ? '公开' : '私密'}）
-                                                        </option>
-                                                    )}
-                                                </For>
-                                            </select>
-                                        </label>
-                                    </div>
-                                    <label class="admin-btn is-primary">
-                                        选择照片
+                                <div class="adm-tools">
+                                    <label class="adm-search">
+                                        <Icon name="search" size={15} />
                                         <input
-                                            type="file"
-                                            accept="image/jpeg,image/png,image/webp,image/avif"
-                                            multiple
-                                            class="admin-file"
-                                            onChange={(event) => {
-                                                const files = event.currentTarget.files;
-                                                if (files) void handleFiles(files);
-                                                event.currentTarget.value = '';
+                                            type="search"
+                                            value={search()}
+                                            placeholder="搜索标题 / 城市 / 文件名"
+                                            aria-label="搜索照片"
+                                            onInput={(event) => {
+                                                setSearch(event.currentTarget.value);
+                                                resetPaging();
                                             }}
                                         />
                                     </label>
-                                </div>
-
-                                <Show when={uploads().length > 0}>
-                                    <ul class="admin-uploads">
-                                        <For each={uploads()}>
-                                            {(item) => (
-                                                <li>
-                                                    <div class="admin-upload-head">
-                                                        <span>{item.name}</span>
-                                                        <span class={item.error ? 'is-error' : ''}>
-                                                            {item.status}{item.error ? `：${item.error}` : ''}
-                                                        </span>
-                                                    </div>
-                                                    <div class="admin-progress">
-                                                        <span style={{ width: `${Math.max(0, Math.min(100, item.progress))}%` }} />
-                                                    </div>
-                                                </li>
-                                            )}
-                                        </For>
-                                    </ul>
-                                </Show>
-                            </section>
-
-                            <section class="admin-panel">
-                                <div class="admin-photo-grid">
-                                    <For each={photos()}>
-                                        {(photo) => (
-                                            <article class="admin-photo-card">
-                                                <button type="button" class="admin-photo-thumb" onClick={() => startEditPhoto(photo)} aria-label={`编辑 ${photo.title || '未命名'}`}>
-                                                    {photo.thumbUrl ? <img src={photo.thumbUrl} alt="" loading="lazy" /> : <span />}
-                                                    <span class={photo.visibility === 'public' ? 'admin-badge is-public' : 'admin-badge'}>
-                                                        {photo.visibility === 'public' ? '公开' : '私密'}
-                                                    </span>
-                                                </button>
-                                                <div class="admin-photo-body">
-                                                    <strong>{photo.title || '未命名'}</strong>
-                                                    <span class="admin-hint">
-                                                        {[photo.city, photo.dateTaken?.slice(0, 10) || '无日期'].filter(Boolean).join(' · ')}
-                                                    </span>
-                                                    <div class="admin-row-actions">
-                                                        <button type="button" class="admin-link" onClick={() => startEditPhoto(photo)}>
-                                                            编辑
-                                                        </button>
-                                                        <button type="button" class="admin-link is-danger" onClick={() => void deletePhoto(photo)}>
-                                                            删除
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </article>
-                                        )}
-                                    </For>
-                                </div>
-                                <Show when={photos().length === 0}>
-                                    <div class="admin-empty-state">
-                                        <p>当前相册还没有照片</p>
-                                        <span class="admin-hint">拖拽图片到上方区域即可开始上传</span>
-                                    </div>
-                                </Show>
-                            </section>
-
-                            <Show when={showRestore()}>
-                                <section class="admin-panel admin-danger-panel">
-                                    <div class="admin-panel-head">
-                                        <h3>从备份恢复元数据</h3>
-                                        <button type="button" class="admin-link" onClick={() => setShowRestore(false)}>
-                                            收起
+                                    <select
+                                        class="adm-select"
+                                        aria-label="可见性筛选"
+                                        value={visibility()}
+                                        onChange={(event) => {
+                                            setVisibility(event.currentTarget.value as 'all' | 'public' | 'private');
+                                            resetPaging();
+                                        }}
+                                    >
+                                        <option value="all">全部可见性</option>
+                                        <option value="public">公开</option>
+                                        <option value="private">私密</option>
+                                    </select>
+                                    <select
+                                        class="adm-select"
+                                        aria-label="排序方式"
+                                        value={sortKey()}
+                                        onChange={(event) => {
+                                            setSortKey(event.currentTarget.value as SortKey);
+                                            resetPaging();
+                                        }}
+                                    >
+                                        <option value="createdAt">上传时间</option>
+                                        <option value="dateTaken">拍摄时间</option>
+                                        <option value="sortOrder">排序权重</option>
+                                    </select>
+                                    <button
+                                        type="button"
+                                        class="adm-icon-btn"
+                                        title={sortDir() === 'desc' ? '当前降序' : '当前升序'}
+                                        aria-label={sortDir() === 'desc' ? '切换为升序' : '切换为降序'}
+                                        onClick={() => {
+                                            setSortDir(sortDir() === 'desc' ? 'asc' : 'desc');
+                                            resetPaging();
+                                        }}
+                                    >
+                                        <Icon name={sortDir() === 'desc' ? 'sort-desc' : 'sort-asc'} size={15} />
+                                    </button>
+                                    <div class="adm-seg" role="group" aria-label="视图方式">
+                                        <button
+                                            type="button"
+                                            classList={{ 'is-active': layout() === 'grid' }}
+                                            aria-pressed={layout() === 'grid'}
+                                            title="网格视图"
+                                            onClick={() => setLayout('grid')}
+                                        >
+                                            <Icon name="grid" size={15} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            classList={{ 'is-active': layout() === 'list' }}
+                                            aria-pressed={layout() === 'list'}
+                                            title="列表视图"
+                                            onClick={() => setLayout('list')}
+                                        >
+                                            <Icon name="list" size={15} />
                                         </button>
                                     </div>
-                                    <p class="admin-hint">恢复前会自动备份当前状态。请输入确认词 <code>RESTORE_OVERWRITE</code> 后执行。</p>
-                                    <div class="admin-restore-grid">
-                                        <label class="admin-field">
-                                            <span>快照 Key</span>
-                                            <input value={restoreKey()} onInput={(event) => setRestoreKey(event.currentTarget.value)} />
-                                        </label>
-                                        <label class="admin-field">
-                                            <span>确认词</span>
+                                    <button
+                                        type="button"
+                                        class="adm-btn is-primary is-sm"
+                                        onClick={() => fileInput?.click()}
+                                    >
+                                        <Icon name="upload" size={15} />
+                                        上传照片
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="adm-btn is-sm adm-publish-btn"
+                                        disabled={busy()}
+                                        onClick={() => void publish(false)}
+                                        title="排队发布（合并构建）"
+                                        aria-label="排队发布"
+                                    >
+                                        <Icon name="send" size={15} />
+                                        <span class="adm-btn-label">发布</span>
+                                    </button>
+                                </div>
+                            </header>
+
+                            <div class="adm-content">
+                                <Show when={loadError()}>
+                                    <div class="adm-error-bar">
+                                        <Icon name="alert" size={15} />
+                                        <span>{loadError()}</span>
+                                        <button type="button" class="adm-text-btn" onClick={() => void loadLibrary()}>
+                                            重试
+                                        </button>
+                                    </div>
+                                </Show>
+
+                                <Show when={loading() && photos().length === 0}>
+                                    <div class="adm-center">
+                                        <span class="adm-spinner" aria-hidden="true" />
+                                        <p class="adm-muted">正在读取图库…</p>
+                                    </div>
+                                </Show>
+
+                                <Show when={!loading() || photos().length > 0}>
+                                    <Show when={filtered().length === 0}>
+                                        <div class="adm-empty">
+                                            <Icon name="image" size={22} />
+                                            <p>{search() || visibility() !== 'all' ? '没有符合条件的照片' : '这里还没有照片'}</p>
+                                            <span class="adm-muted">把图片拖到窗口里，或点右上角「上传照片」</span>
+                                        </div>
+                                    </Show>
+
+                                    <Show when={filtered().length > 0 && layout() === 'grid'}>
+                                        <div class="adm-grid">
+                                            <For each={visible()}>
+                                                {(photo) => (
+                                                    <div classList={{ 'adm-card': true, 'is-selected': selected().includes(photo.id) }}>
+                                                        <button type="button" class="adm-thumb" onClick={() => openInspector(photo)} aria-label={`查看 ${photo.title || '未命名'}`}>
+                                                            <Show when={photo.thumbUrl} fallback={<span class="adm-thumb-empty" />}>
+                                                                <img src={photo.thumbUrl || ''} alt="" loading="lazy" />
+                                                            </Show>
+                                                            <Show when={currentAlbum()?.coverPhotoId === photo.id && viewKind() === 'album'}>
+                                                                <span class="adm-cover-tag">封面</span>
+                                                            </Show>
+                                                        </button>
+                                                        <label class="adm-check" title="选择">
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={selected().includes(photo.id)}
+                                                                onClick={(event) => toggleSelect(photo.id, event.shiftKey)}
+                                                            />
+                                                        </label>
+                                                        <div class="adm-card-meta">
+                                                            <span class="adm-card-title">{photo.title || '未命名'}</span>
+                                                            <span class="adm-card-sub">
+                                                                {[photo.city, shortDate(photo.dateTaken)].filter(Boolean).join(' · ') || '无日期'}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </For>
+                                        </div>
+                                    </Show>
+
+                                    <Show when={filtered().length > 0 && layout() === 'list'}>
+                                        <div class="adm-table">
+                                            <div class="adm-table-head">
+                                                <span class="adm-col-check" />
+                                                <span>照片</span>
+                                                <span class="adm-col-albums">所属相册</span>
+                                                <span class="adm-col-date">拍摄时间</span>
+                                                <span class="adm-col-size">尺寸 / 相机</span>
+                                                <span class="adm-col-vis">可见性</span>
+                                                <span class="adm-col-actions">操作</span>
+                                            </div>
+                                            <For each={visible()}>
+                                                {(photo) => (
+                                                    <div classList={{ 'adm-row': true, 'is-selected': selected().includes(photo.id) }}>
+                                                        <label class="adm-col-check">
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={selected().includes(photo.id)}
+                                                                onClick={(event) => toggleSelect(photo.id, event.shiftKey)}
+                                                                aria-label={`选择 ${photo.title || '未命名'}`}
+                                                            />
+                                                        </label>
+                                                        <button type="button" class="adm-row-main" onClick={() => openInspector(photo)}>
+                                                            <span class="adm-row-thumb">
+                                                                <Show when={photo.thumbUrl} fallback={<span class="adm-thumb-empty" />}>
+                                                                    <img src={photo.thumbUrl || ''} alt="" loading="lazy" />
+                                                                </Show>
+                                                            </span>
+                                                            <span class="adm-row-text">
+                                                                <strong>{photo.title || '未命名'}</strong>
+                                                                <span>{photo.city || photo.caption || '—'}</span>
+                                                            </span>
+                                                        </button>
+                                                        <span class="adm-cell adm-col-albums">{albumNamesOf(photo)}</span>
+                                                        <span class="adm-cell adm-col-date">{shortDate(photo.dateTaken) || '—'}</span>
+                                                        <span class="adm-cell adm-col-size">
+                                                            {photo.width && photo.height ? `${photo.width}×${photo.height}` : '—'}
+                                                            <span class="adm-muted">
+                                                                {typeof photo.exif?.model === 'string' ? ` · ${photo.exif.model}` : ''}
+                                                            </span>
+                                                        </span>
+                                                        <span class="adm-cell adm-col-vis">
+                                                            <span classList={{ 'adm-tag': true, 'is-public': photo.visibility === 'public' }}>
+                                                                {photo.visibility === 'public' ? '公开' : '私密'}
+                                                            </span>
+                                                        </span>
+                                                        <span class="adm-cell adm-col-actions">
+                                                            <button type="button" class="adm-text-btn" onClick={() => openInspector(photo)}>
+                                                                编辑
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                class="adm-text-btn is-danger"
+                                                                onClick={() => requestBatchDelete([photo.id], `「${photo.title || '未命名'}」`)}
+                                                            >
+                                                                删除
+                                                            </button>
+                                                        </span>
+                                                    </div>
+                                                )}
+                                            </For>
+                                        </div>
+                                    </Show>
+
+                                    <Show when={filtered().length > 0}>
+                                        <div class="adm-loadmore">
+                                            <span class="adm-muted">
+                                                已显示 {visible().length} / {filtered().length} 张
+                                                {filtered().length !== scoped().length ? `（本视图共 ${scoped().length} 张）` : ''}
+                                            </span>
+                                            <Show when={visible().length < filtered().length}>
+                                                <button type="button" class="adm-btn is-sm" onClick={() => setPageSize((size) => size + PAGE_SIZE)}>
+                                                    加载更多
+                                                </button>
+                                            </Show>
+                                        </div>
+                                    </Show>
+                                </Show>
+                            </div>
+                        </Show>
+
+                        <Show when={viewKind() === 'maintenance'}>
+                            <div class="adm-content adm-maint">
+                                <section class="adm-block">
+                                    <h2>系统状态</h2>
+                                    <Show when={healthError()}>
+                                        <p class="adm-inline-error">{healthError()}</p>
+                                    </Show>
+                                    <Show when={health()}>
+                                        {(info) => (
+                                            <dl class="adm-kv">
+                                                <div>
+                                                    <dt>服务</dt>
+                                                    <dd>{info().redis === 'ok' ? '正常' : '异常'}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt>R2 公开桶</dt>
+                                                    <dd>{info().r2Public === 'configured' ? '已配置' : '未配置'}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt>R2 私有桶</dt>
+                                                    <dd>{info().r2Private === 'configured' ? '已配置' : '未配置'}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt>管理鉴权</dt>
+                                                    <dd>{info().adminAuth === 'configured' ? '已配置' : '未配置'}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt>同步通道</dt>
+                                                    <dd>{info().syncHub === 'configured' ? '已配置' : '未配置'}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt>数据版本</dt>
+                                                    <dd class="adm-mono">{info().rev ?? 0}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt>最近备份</dt>
+                                                    <dd>{info().lastBackupAt ? new Date(info().lastBackupAt as string).toLocaleString() : '无记录'}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt>检查时间</dt>
+                                                    <dd>{info().at ? new Date(info().at as string).toLocaleString() : '—'}</dd>
+                                                </div>
+                                            </dl>
+                                        )}
+                                    </Show>
+                                    <dl class="adm-kv">
+                                        <div>
+                                            <dt>照片总数</dt>
+                                            <dd class="adm-mono">{photos().length}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>公开</dt>
+                                            <dd class="adm-mono">{photos().filter((photo) => photo.visibility === 'public').length}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>私密</dt>
+                                            <dd class="adm-mono">{photos().filter((photo) => photo.visibility === 'private').length}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>未归类</dt>
+                                            <dd class="adm-mono">{unassignedCount()}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>相册数</dt>
+                                            <dd class="adm-mono">{albums().length}</dd>
+                                        </div>
+                                    </dl>
+                                </section>
+
+                                <section class="adm-block">
+                                    <h2>站点发布</h2>
+                                    <p class="adm-muted">排队发布会合并构建；立即发布直接触发线上构建。</p>
+                                    <div class="adm-inline-actions">
+                                        <button type="button" class="adm-btn" disabled={busy()} onClick={() => void publish(false)}>
+                                            排队发布
+                                        </button>
+                                        <button type="button" class="adm-btn is-primary" disabled={busy()} onClick={() => void publish(true)}>
+                                            立即发布
+                                        </button>
+                                    </div>
+                                    <Show when={publishResult()}>
+                                        <p class="adm-result">{publishResult()}</p>
+                                    </Show>
+                                </section>
+
+                                <section class="adm-block">
+                                    <h2>数据备份</h2>
+                                    <p class="adm-muted">把相册与照片元数据快照写入私有桶。</p>
+                                    <div class="adm-inline-actions">
+                                        <button type="button" class="adm-btn" disabled={busy()} onClick={() => void backup()}>
+                                            立即备份
+                                        </button>
+                                        <Show when={health()?.lastBackupAt}>
+                                            <span class="adm-muted">最近备份：{new Date(health()?.lastBackupAt as string).toLocaleString()}</span>
+                                        </Show>
+                                    </div>
+                                    <Show when={backupResult()}>
+                                        <p class="adm-result">{backupResult()}</p>
+                                    </Show>
+
+                                    <details class="adm-danger-zone">
+                                        <summary>
+                                            <Icon name="alert" size={14} />
+                                            从备份恢复（覆盖现有数据）
+                                        </summary>
+                                        <p class="adm-muted">
+                                            恢复前会自动备份当前状态。输入确认词 <code>RESTORE_OVERWRITE</code> 后执行。
+                                        </p>
+                                        <div class="adm-form-row">
+                                            <label class="adm-field">
+                                                <span>快照 Key</span>
+                                                <input value={restoreKey()} onInput={(event) => setRestoreKey(event.currentTarget.value)} />
+                                            </label>
+                                            <label class="adm-field">
+                                                <span>确认词</span>
+                                                <input
+                                                    value={restoreConfirm()}
+                                                    onInput={(event) => setRestoreConfirm(event.currentTarget.value)}
+                                                    placeholder="RESTORE_OVERWRITE"
+                                                />
+                                            </label>
+                                        </div>
+                                        <div class="adm-inline-actions">
+                                            <button type="button" class="adm-btn is-danger" disabled={busy()} onClick={() => void restore()}>
+                                                执行恢复
+                                            </button>
+                                        </div>
+                                    </details>
+                                </section>
+
+                                <section class="adm-block">
+                                    <h2>连接</h2>
+                                    <label class="adm-field">
+                                        <span>API 端点</span>
+                                        <input
+                                            type="url"
+                                            value={endpointDraft()}
+                                            onInput={(event) => setEndpointDraft(event.currentTarget.value)}
+                                            placeholder="http://127.0.0.1:8787/api/photos"
+                                        />
+                                    </label>
+                                    <p class="adm-muted">本地联调：http://127.0.0.1:8787/api/photos</p>
+                                    <div class="adm-inline-actions">
+                                        <button type="button" class="adm-btn" onClick={applyEndpoint}>
+                                            保存并重新连接
+                                        </button>
+                                        <span class="adm-mono adm-muted">{apiBase()}</span>
+                                    </div>
+                                </section>
+                            </div>
+                        </Show>
+                    </main>
+                </div>
+            </Show>
+
+            <Show when={authed() && selectedCount() > 0 && viewKind() !== 'maintenance'}>
+                <div class="adm-bulk" role="toolbar" aria-label="批量操作">
+                    <span class="adm-bulk-count">已选 {selectedCount()} 张</span>
+                    <button type="button" class="adm-text-btn" onClick={selectAllVisible}>
+                        全选
+                    </button>
+                    <button type="button" class="adm-text-btn" onClick={clearSelection}>
+                        取消
+                    </button>
+                    <span class="adm-bulk-sep" aria-hidden="true" />
+                    <select
+                        class="adm-select is-small"
+                        aria-label="移入相册"
+                        disabled={Boolean(batch())}
+                        value=""
+                        onChange={(event) => {
+                            const value = event.currentTarget.value;
+                            event.currentTarget.value = '';
+                            if (value) void moveSelected(value);
+                        }}
+                    >
+                        <option value="">移入相册…</option>
+                        <For each={albums()}>{(album) => <option value={album.id}>{album.title}</option>}</For>
+                    </select>
+                    <button type="button" class="adm-btn is-sm" disabled={Boolean(batch())} onClick={() => void removeSelected()}>
+                        移出相册
+                    </button>
+                    <button
+                        type="button"
+                        class="adm-btn is-sm is-danger"
+                        disabled={Boolean(batch())}
+                        onClick={() => requestBatchDelete([...selected()], `选中的 ${selectedCount()} 张照片`)}
+                    >
+                        批量删除
+                    </button>
+                    <Show when={batch()}>
+                        {(state) => (
+                            <span class="adm-bulk-progress">
+                                {state().label} {state().done}/{state().total}
+                            </span>
+                        )}
+                    </Show>
+                    <Show when={selectedPhotos().length > 0 && batch() === null}>
+                        <span class="adm-bulk-hint" aria-hidden="true" />
+                    </Show>
+                </div>
+            </Show>
+
+            <Show when={dragOver()}>
+                <div class="adm-draglay" aria-hidden="true">
+                    <div class="adm-draglay-inner">
+                        <Icon name="upload" size={26} />
+                        <strong>松开以上传照片</strong>
+                        <span>将归入当前选择的目标相册</span>
+                    </div>
+                </div>
+            </Show>
+
+            <Show when={uploadOpen() && authed()}>
+                <section class="adm-uploader" role="dialog" aria-label="上传照片">
+                    <header class="adm-uploader-head">
+                        <h2>上传</h2>
+                        <button type="button" class="adm-icon-btn" onClick={() => setUploadOpen(false)} aria-label="关闭上传面板">
+                            <Icon name="close" size={16} />
+                        </button>
+                    </header>
+                    <div class="adm-uploader-body">
+                        <label class="adm-field">
+                            <span>目标相册</span>
+                            <select
+                                ref={uploadAlbumSelect}
+                                value={uploadAlbumId()}
+                                onChange={(event) => setUploadAlbumId(event.currentTarget.value)}
+                                disabled={uploadRunning()}
+                            >
+                                <option value="">不归入相册</option>
+                                <For each={albums()}>
+                                    {(album) => (
+                                        <option value={album.id}>
+                                            {album.title}（{visibilityLabel(album.visibility)}）
+                                        </option>
+                                    )}
+                                </For>
+                            </select>
+                        </label>
+                        <Show when={!uploadAlbumId()}>
+                            <div class="adm-seg adm-seg-wide" role="group" aria-label="上传可见性">
+                                <button
+                                    type="button"
+                                    classList={{ 'is-active': uploadVisibility() === 'public' }}
+                                    aria-pressed={uploadVisibility() === 'public'}
+                                    disabled={uploadRunning()}
+                                    onClick={() => setUploadVisibility('public')}
+                                >
+                                    公开
+                                </button>
+                                <button
+                                    type="button"
+                                    classList={{ 'is-active': uploadVisibility() === 'private' }}
+                                    aria-pressed={uploadVisibility() === 'private'}
+                                    disabled={uploadRunning()}
+                                    onClick={() => setUploadVisibility('private')}
+                                >
+                                    私密
+                                </button>
+                            </div>
+                        </Show>
+
+                        <Show when={uploads().length === 0}>
+                            <button type="button" class="adm-dropzone" onClick={() => fileInput?.click()}>
+                                <Icon name="plus" size={18} />
+                                <span>选择图片</span>
+                                <span class="adm-muted">或拖到窗口任意位置</span>
+                            </button>
+                        </Show>
+
+                        <Show when={uploads().length > 0}>
+                            <div class="adm-up-list-head">
+                                <span class="adm-muted">待传 {uploads().filter((item) => item.status === '排队').length} 张</span>
+                                <button type="button" class="adm-text-btn" disabled={uploadRunning()} onClick={() => fileInput?.click()}>
+                                    添加图片
+                                </button>
+                            </div>
+                            <ul class="adm-up-list">
+                                <For each={uploads()}>
+                                    {(item) => (
+                                        <li classList={{ 'adm-up-item': true, 'is-failed': item.status === '失败' }}>
+                                            <div class="adm-up-row">
+                                                <span class="adm-up-name" title={item.name}>
+                                                    {item.name}
+                                                </span>
+                                                <span class="adm-up-status">
+                                                    {item.status}
+                                                    {item.status === '失败' && item.error ? `：${item.error}` : ''}
+                                                </span>
+                                            </div>
+                                            <div class="adm-progress">
+                                                <span style={{ width: `${Math.max(0, Math.min(100, item.progress))}%` }} />
+                                            </div>
+                                            <Show when={item.status === '失败' && !uploadRunning()}>
+                                                <button type="button" class="adm-text-btn" onClick={() => retryUpload(item)}>
+                                                    重试
+                                                </button>
+                                            </Show>
+                                        </li>
+                                    )}
+                                </For>
+                            </ul>
+                        </Show>
+                    </div>
+                    <footer class="adm-uploader-foot">
+                        <button type="button" class="adm-text-btn" disabled={uploadRunning()} onClick={clearCompletedUploads}>
+                            清除已完成
+                        </button>
+                        <button
+                            type="button"
+                            class="adm-btn is-primary"
+                            disabled={uploadRunning() || !uploads().some((item) => item.status === '排队')}
+                            onClick={() => void startUploads()}
+                        >
+                            {uploadRunning() ? '上传中…' : '开始上传'}
+                        </button>
+                    </footer>
+                </section>
+            </Show>
+
+            <Show when={inspectorOpen()}>
+                <button type="button" class="adm-inspector-scrim" aria-label="关闭检视器" onClick={closeInspector} />
+                <Show when={inspectorPhoto()}>
+                    {(photo) => (
+                        <aside class="adm-inspector" role="dialog" aria-label="照片检视器">
+                            <header class="adm-inspector-head">
+                                <span class="adm-inspector-pos">
+                                    {inspectorIndex() >= 0 ? `${inspectorIndex() + 1} / ${sorted().length}` : '不在当前列表'}
+                                </span>
+                                <button type="button" class="adm-icon-btn" onClick={() => navigateInspector(-1)} aria-label="上一张" title="上一张（←）">
+                                    <Icon name="chev-left" size={16} />
+                                </button>
+                                <button type="button" class="adm-icon-btn" onClick={() => navigateInspector(1)} aria-label="下一张" title="下一张（→）">
+                                    <Icon name="chev-right" size={16} />
+                                </button>
+                                <button type="button" class="adm-icon-btn" onClick={closeInspector} aria-label="关闭检视器" title="关闭（Esc）">
+                                    <Icon name="close" size={16} />
+                                </button>
+                            </header>
+
+                            <div class="adm-inspector-scroll">
+                                <div class="adm-preview">
+                                    <Show when={photo().originalUrl || photo().thumbUrl} fallback={<span class="adm-preview-empty" />}>
+                                        <img
+                                            src={photo().originalUrl || photo().thumbUrl || ''}
+                                            alt={photo().title || '照片预览'}
+                                            onError={(event) => {
+                                                const image = event.currentTarget;
+                                                if (image.dataset.fallback || !photo().thumbUrl) return;
+                                                image.dataset.fallback = '1';
+                                                image.src = photo().thumbUrl || '';
+                                            }}
+                                        />
+                                    </Show>
+                                </div>
+
+                                <form
+                                    class="adm-form"
+                                    onSubmit={(event) => {
+                                        event.preventDefault();
+                                        void savePhoto();
+                                    }}
+                                >
+                                    <label class="adm-field">
+                                        <span>标题</span>
+                                        <input
+                                            value={photoForm().title}
+                                            onInput={(event) => setPhotoForm({ ...photoForm(), title: event.currentTarget.value })}
+                                        />
+                                    </label>
+                                    <label class="adm-field">
+                                        <span>描述</span>
+                                        <textarea
+                                            rows={2}
+                                            value={photoForm().caption}
+                                            onInput={(event) => setPhotoForm({ ...photoForm(), caption: event.currentTarget.value })}
+                                        />
+                                    </label>
+                                    <div class="adm-form-row">
+                                        <label class="adm-field">
+                                            <span>拍摄时间</span>
                                             <input
-                                                value={restoreConfirm()}
-                                                onInput={(event) => setRestoreConfirm(event.currentTarget.value)}
-                                                placeholder="RESTORE_OVERWRITE"
+                                                type="datetime-local"
+                                                value={photoForm().dateTaken}
+                                                onInput={(event) => setPhotoForm({ ...photoForm(), dateTaken: event.currentTarget.value })}
+                                            />
+                                        </label>
+                                        <label class="adm-field">
+                                            <span>城市</span>
+                                            <input
+                                                value={photoForm().city}
+                                                onInput={(event) => setPhotoForm({ ...photoForm(), city: event.currentTarget.value })}
                                             />
                                         </label>
                                     </div>
-                                    <div class="admin-form-actions">
-                                        <button type="button" class="admin-btn is-danger" disabled={busy()} onClick={() => void restore()}>
-                                            执行恢复
+                                    <label class="adm-field">
+                                        <span>所属相册</span>
+                                        <select
+                                            ref={photoAlbumSelect}
+                                            value={photoForm().albumId}
+                                            onChange={(event) => setPhotoForm({ ...photoForm(), albumId: event.currentTarget.value })}
+                                        >
+                                            <option value="">不归入相册</option>
+                                            <For each={albums()}>
+                                                {(album) => (
+                                                    <option value={album.id}>
+                                                        {album.title}（{visibilityLabel(album.visibility)}）
+                                                    </option>
+                                                )}
+                                            </For>
+                                        </select>
+                                    </label>
+                                    <div class="adm-form-row">
+                                        <label class="adm-field">
+                                            <span>排序权重</span>
+                                            <input
+                                                type="number"
+                                                value={photoForm().sortOrder}
+                                                placeholder="0"
+                                                onInput={(event) => setPhotoForm({ ...photoForm(), sortOrder: event.currentTarget.value })}
+                                            />
+                                        </label>
+                                        <label class="adm-switch">
+                                            <input
+                                                type="checkbox"
+                                                checked={photoForm().exposeGps}
+                                                onChange={(event) => setPhotoForm({ ...photoForm(), exposeGps: event.currentTarget.checked })}
+                                            />
+                                            <span>公开清单保留脱敏 GPS</span>
+                                        </label>
+                                    </div>
+
+                                    <div class="adm-inspector-actions">
+                                        <button type="submit" class="adm-btn is-primary" disabled={busy()}>
+                                            {busy() ? '保存中…' : '保存修改'}
+                                        </button>
+                                        <Show when={currentAlbumId()}>
+                                            {(albumId) => (
+                                                <button type="button" class="adm-btn" disabled={busy()} onClick={() => void setCover(albumId())}>
+                                                    设为封面
+                                                </button>
+                                            )}
+                                        </Show>
+                                        <button
+                                            type="button"
+                                            class="adm-btn is-danger"
+                                            disabled={busy()}
+                                            onClick={() => requestBatchDelete([photo().id], `「${photo().title || '未命名'}」`)}
+                                        >
+                                            删除照片
                                         </button>
                                     </div>
-                                </section>
-                            </Show>
-                        </main>
-                    </div>
+                                </form>
+
+                                <details class="adm-exif" open>
+                                    <summary>EXIF / 技术参数</summary>
+                                    <dl class="adm-kv is-compact">
+                                        <For each={exifRows()}>
+                                            {([label, value]) => (
+                                                <div>
+                                                    <dt>{label}</dt>
+                                                    <dd classList={{ 'adm-mono': label === '照片 ID' }}>{value}</dd>
+                                                </div>
+                                            )}
+                                        </For>
+                                    </dl>
+                                </details>
+                            </div>
+                        </aside>
+                    )}
                 </Show>
-            </div>
+            </Show>
 
             <Show when={albumModalOpen()}>
-                <div class="admin-modal-backdrop" onClick={() => setAlbumModalOpen(false)}>
-                    <div class="admin-modal" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
-                        <div class="admin-modal-head">
-                            <h3>{editingAlbumId() ? '编辑相册' : '新建相册'}</h3>
-                            <button type="button" class="admin-modal-close" aria-label="关闭" onClick={() => setAlbumModalOpen(false)}>
-                                ×
+                <div class="adm-backdrop" onClick={() => setAlbumModalOpen(false)}>
+                    <div class="adm-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+                        <header class="adm-dialog-head">
+                            <h2>{editingAlbumId() ? '编辑相册' : '新建相册'}</h2>
+                            <button type="button" class="adm-icon-btn" aria-label="关闭" onClick={() => setAlbumModalOpen(false)}>
+                                <Icon name="close" size={16} />
                             </button>
-                        </div>
-                        <form class="admin-form" onSubmit={(event) => void saveAlbum(event)}>
-                            <div class="admin-form-row">
-                                <label class="admin-field">
+                        </header>
+                        <form class="adm-form" onSubmit={(event) => void saveAlbum(event)}>
+                            <div class="adm-form-row">
+                                <label class="adm-field">
                                     <span>标题</span>
                                     <input
                                         value={albumForm().title}
                                         onInput={(event) => updateAlbumForm({ title: event.currentTarget.value })}
-                                        placeholder="2026 冬日切片"
                                         required
                                     />
                                 </label>
-                                <label class="admin-field">
+                                <label class="adm-field">
                                     <span>Slug</span>
                                     <input
                                         value={albumForm().slug}
                                         onInput={(event) => updateAlbumForm({ slug: event.currentTarget.value })}
-                                        placeholder="2026-winter"
-                                        pattern="[a-z0-9][a-z0-9-]*"
+                                        pattern="[a-z0-9][a-z0-9\-]*"
                                         required
                                     />
                                 </label>
                             </div>
-                            <label class="admin-field">
+                            <label class="adm-field">
                                 <span>简介</span>
                                 <textarea
                                     rows={2}
                                     value={albumForm().description}
                                     onInput={(event) => updateAlbumForm({ description: event.currentTarget.value })}
-                                    placeholder="展示在子相册页顶部的简短故事…"
                                 />
                             </label>
-                            <div class="admin-form-row">
-                                <label class="admin-field">
+                            <div class="adm-form-row">
+                                <label class="adm-field">
                                     <span>可见性</span>
                                     <select
                                         value={albumForm().visibility}
-                                        onChange={(event) => updateAlbumForm({ visibility: event.currentTarget.value as AlbumForm['visibility'] })}
+                                        onChange={(event) => updateAlbumForm({ visibility: event.currentTarget.value as AlbumVisibility })}
                                     >
                                         <option value="private">私密</option>
                                         <option value="public">公开</option>
                                         <option value="owner_only">仅主人</option>
                                     </select>
                                 </label>
-                                <label class="admin-field">
-                                    <span>访问口令（可选）</span>
+                                <label class="adm-field">
+                                    <span>排序权重</span>
                                     <input
-                                        type="password"
-                                        value={albumForm().password}
-                                        onInput={(event) => updateAlbumForm({ password: event.currentTarget.value })}
-                                        placeholder={editingAlbumId() ? '留空表示不修改' : '可选'}
+                                        type="number"
+                                        value={albumForm().sortOrder}
+                                        placeholder="留空自动"
+                                        onInput={(event) => updateAlbumForm({ sortOrder: event.currentTarget.value })}
                                     />
                                 </label>
                             </div>
-                            <label class="admin-check">
+                            <label class="adm-field">
+                                <span>访问口令（可选）</span>
+                                <input
+                                    type="password"
+                                    value={albumForm().passphrase}
+                                    onInput={(event) => updateAlbumForm({ passphrase: event.currentTarget.value })}
+                                    placeholder={editingAlbumId() ? '留空表示不修改' : '可选'}
+                                />
+                            </label>
+                            <label class="adm-switch">
                                 <input
                                     type="checkbox"
                                     checked={albumForm().exposeGps}
@@ -1179,77 +2294,104 @@ export default function AdminApp() {
                                 />
                                 <span>公开清单保留脱敏 GPS（城市级）</span>
                             </label>
-                            <div class="admin-modal-foot">
-                                <button type="button" class="admin-btn" onClick={() => setAlbumModalOpen(false)}>
+                            <Show when={albumFormError()}>
+                                <p class="adm-inline-error">{albumFormError()}</p>
+                            </Show>
+                            <footer class="adm-dialog-foot">
+                                <button type="button" class="adm-btn" onClick={() => setAlbumModalOpen(false)}>
                                     取消
                                 </button>
-                                <button type="submit" class="admin-btn is-primary" disabled={busy()}>
+                                <button type="submit" class="adm-btn is-primary" disabled={busy()}>
                                     {busy() ? '保存中…' : '保存相册'}
                                 </button>
-                            </div>
+                            </footer>
                         </form>
                     </div>
                 </div>
             </Show>
 
-            <Show when={editingPhoto()}>
-                {(photo) => (
-                    <div class="admin-modal-backdrop" onClick={() => setEditingPhoto(null)}>
-                        <div class="admin-modal is-wide" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
-                            <div class="admin-modal-head">
-                                <h3>编辑照片</h3>
-                                <button type="button" class="admin-modal-close" aria-label="关闭" onClick={() => setEditingPhoto(null)}>
-                                    ×
-                                </button>
-                            </div>
-                            <div class="admin-photo-editor">
-                                <div class="admin-photo-preview">
-                                    {photo().thumbUrl ? <img src={photo().thumbUrl || ''} alt="" /> : <div class="admin-photo-preview-empty" />}
-                                    <span class="admin-hint">{photo().id}</span>
+            <Show when={confirmState()}>
+                <div class="adm-backdrop" onClick={closeConfirm}>
+                    <div class="adm-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+                        <header class="adm-dialog-head">
+                            <h2>{confirmAlbum() ? '删除相册' : '删除照片'}</h2>
+                            <button type="button" class="adm-icon-btn" aria-label="关闭" onClick={closeConfirm}>
+                                <Icon name="close" size={16} />
+                            </button>
+                        </header>
+                        <Show when={confirmAlbum()}>
+                            {(album) => (
+                                <div class="adm-form">
+                                    <p>
+                                        <strong>{album().title}</strong>
+                                    </p>
+                                    <label class="adm-radio">
+                                        <input
+                                            type="radio"
+                                            name="confirm-mode"
+                                            checked={confirmMode() === 'detach'}
+                                            onChange={() => setConfirmMode('detach')}
+                                        />
+                                        <span>
+                                            仅删除相册（{albumPhotosCount(album().id)} 张照片保留为未归类）
+                                        </span>
+                                    </label>
+                                    <label class="adm-radio is-danger">
+                                        <input
+                                            type="radio"
+                                            name="confirm-mode"
+                                            checked={confirmMode() === 'purge'}
+                                            onChange={() => setConfirmMode('purge')}
+                                        />
+                                        <span>
+                                            连同相册内 {albumPhotosCount(album().id)} 张照片与 R2 文件永久删除
+                                        </span>
+                                    </label>
+                                    <p class="adm-muted">此操作不可撤销。</p>
                                 </div>
-                                <form class="admin-form" onSubmit={(event) => void savePhoto(event)}>
-                                    <label class="admin-field">
-                                        <span>标题</span>
-                                        <input value={photoTitle()} onInput={(event) => setPhotoTitle(event.currentTarget.value)} />
-                                    </label>
-                                    <label class="admin-field">
-                                        <span>描述</span>
-                                        <textarea rows={3} value={photoCaption()} onInput={(event) => setPhotoCaption(event.currentTarget.value)} />
-                                    </label>
-                                    <div class="admin-form-row">
-                                        <label class="admin-field">
-                                            <span>拍摄时间</span>
-                                            <input value={photoDate()} onInput={(event) => setPhotoDate(event.currentTarget.value)} placeholder="2026-01-18T15:42:00+08:00" />
-                                        </label>
-                                        <label class="admin-field">
-                                            <span>城市</span>
-                                            <input value={photoCity()} onInput={(event) => setPhotoCity(event.currentTarget.value)} />
-                                        </label>
-                                    </div>
-                                    <label class="admin-field">
-                                        <span>所属相册</span>
-                                        <select value={photoAlbumId()} onChange={(event) => setPhotoAlbumId(event.currentTarget.value)}>
-                                            <option value="">不归入相册（保留当前可见性）</option>
-                                            <For each={albums()}>
-                                                {(album) => (
-                                                    <option value={album.id}>
-                                                        {album.title}（{album.visibility === 'public' ? '公开' : '私密'}）
-                                                    </option>
-                                                )}
-                                            </For>
-                                        </select>
-                                    </label>
-                                    <div class="admin-modal-foot">
-                                        <button type="button" class="admin-btn" onClick={() => setEditingPhoto(null)}>
-                                            取消
-                                        </button>
-                                        <button type="submit" class="admin-btn is-primary" disabled={busy()}>
-                                            {busy() ? '保存中…' : '保存修改'}
-                                        </button>
-                                    </div>
-                                </form>
+                            )}
+                        </Show>
+                        <Show when={!confirmAlbum()}>
+                            <div class="adm-form">
+                                <p>
+                                    将删除 <strong>{confirmPhotoIds().length}</strong> 张照片
+                                    {confirmPhotoIds().length === 1 ? `：${confirmPhotoTitle()}` : ''}
+                                </p>
+                                <p class="adm-muted">R2 原图与缩略图会一起删除，且无法恢复。</p>
                             </div>
-                        </div>
+                        </Show>
+                        <footer class="adm-dialog-foot">
+                            <button type="button" class="adm-btn" disabled={busy()} onClick={closeConfirm}>
+                                取消
+                            </button>
+                            <button type="button" class="adm-btn is-danger" disabled={busy()} onClick={() => void runConfirm()}>
+                                {busy() ? '处理中…' : confirmAlbum() && confirmMode() === 'detach' ? '删除相册' : '永久删除'}
+                            </button>
+                        </footer>
+                    </div>
+                </div>
+            </Show>
+
+            <input
+                ref={fileInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                multiple
+                class="adm-file"
+                onChange={(event) => {
+                    const files = event.currentTarget.files;
+                    if (files?.length) queueFiles(Array.from(files));
+                    event.currentTarget.value = '';
+                }}
+            />
+
+            <Show when={toast()}>
+                {(item) => (
+                    <div classList={{ 'adm-toast': true, 'is-error': item().kind === 'error' }} role="status">
+                        <span>{item().text}</span>
+                        <button type="button" class="adm-icon-btn is-small" aria-label="关闭提示" onClick={() => setToast(null)}>
+                            <Icon name="close" size={14} />
+                        </button>
                     </div>
                 )}
             </Show>
