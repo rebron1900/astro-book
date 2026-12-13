@@ -21,7 +21,7 @@ describe('photos store：公开相册数据', () => {
         expect(totalPhotoCount()).toBe(publicPhotos.length);
         for (const photo of publicPhotos) {
             expect(photo.visibility).toBe('public');
-            expect(photo.albumIds.length).toBeGreaterThan(0);
+            expect(Array.isArray(photo.albumIds)).toBe(true);
         }
     });
 

@@ -72,8 +72,8 @@ export function checkPhotosManifest(manifest) {
         }
         if (photo.visibility !== 'public') errors.push(`photos[${index}] visibility=${String(photo.visibility)}`);
         if (typeof photo.id !== 'string' || !photo.id) errors.push(`photos[${index}] 缺少 id`);
-        if (!Array.isArray(photo.albumIds) || photo.albumIds.length === 0) {
-            errors.push(`photos[${index}] 缺少公开 albumIds`);
+        if (!Array.isArray(photo.albumIds)) {
+            errors.push(`photos[${index}] 缺少 albumIds 数组`);
         } else {
             for (const id of photo.albumIds) {
                 if (!albumIds.has(id)) errors.push(`photos[${index}] 引用了非公开相册 ${String(id)}`);

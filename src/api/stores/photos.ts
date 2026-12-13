@@ -85,15 +85,12 @@ export const publicAlbums: PhotoAlbum[] = (Array.isArray(manifest.albums) ? mani
     .filter((album) => album && typeof album.id === 'string' && typeof album.slug === 'string' && album.visibility !== 'private' && album.visibility !== 'owner_only')
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
 
-const albumIds = new Set(publicAlbums.map((album) => album.id));
-
-/** 只保留 public 且至少属于一个公开相册的照片。 */
+/** 只保留 public 且 URL 合法的照片；未归入相册的公开照片同样保留。 */
 export const publicPhotos: PhotoItem[] = (Array.isArray(manifest.photos) ? manifest.photos : []).filter(
     (photo) =>
         photo &&
         photo.visibility === 'public' &&
         Array.isArray(photo.albumIds) &&
-        photo.albumIds.some((id) => albumIds.has(id)) &&
         typeof photo.originalUrl === 'string' &&
         typeof photo.thumbUrl === 'string'
 );

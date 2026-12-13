@@ -39,6 +39,7 @@ type Photo = {
     caption?: string;
     visibility: 'public' | 'private';
     bucket: 'public' | 'private';
+    albumIds?: string[];
     thumbUrl?: string | null;
     originalUrl?: string | null;
     dateTaken?: string | null;
@@ -223,6 +224,8 @@ export default function AdminApp() {
     const [albums, setAlbums] = createSignal<Album[]>([]);
     const [photos, setPhotos] = createSignal<Photo[]>([]);
     const [selectedAlbumId, setSelectedAlbumId] = createSignal('');
+    const [uploadAlbumId, setUploadAlbumId] = createSignal('');
+    const [allPhotoCount, setAllPhotoCount] = createSignal(0);
     const [albumForm, setAlbumForm] = createSignal<AlbumForm>(emptyAlbumForm());
     const [editingAlbumId, setEditingAlbumId] = createSignal('');
     const [uploads, setUploads] = createSignal<UploadItem[]>([]);
@@ -233,6 +236,7 @@ export default function AdminApp() {
     const [photoCaption, setPhotoCaption] = createSignal('');
     const [photoDate, setPhotoDate] = createSignal('');
     const [photoCity, setPhotoCity] = createSignal('');
+    const [photoAlbumId, setPhotoAlbumId] = createSignal('');
 
     const [restoreKey, setRestoreKey] = createSignal('backups/latest.json');
     const [restoreConfirm, setRestoreConfirm] = createSignal('');
@@ -246,7 +250,7 @@ export default function AdminApp() {
     let uploadBatchRunning = false;
 
     const selectedAlbum = createMemo(() => albums().find((album) => album.id === selectedAlbumId()) || null);
-    const totalPhotoCount = createMemo(() => albums().reduce((sum, album) => sum + (album.photoCount || 0), 0));
+    const uploadAlbum = createMemo(() => albums().find((album) => album.id === uploadAlbumId()) || null);
 
     function note(text: string, kind: 'info' | 'error' = 'info') {
         setMessage(text);
@@ -346,10 +350,11 @@ export default function AdminApp() {
     async function fetchPhotos(albumId: string): Promise<Photo[]> {
         const seq = ++photoReqSeq;
         const query = albumId ? `?albumId=${encodeURIComponent(albumId)}&limit=200` : '?limit=200';
-        const result = await request<{ photos: Photo[] }>(`/admin/photos${query}`);
+        const result = await request<{ photos: Photo[]; total?: number }>(`/admin/photos${query}`);
         if (seq !== photoReqSeq) return photos(); // 已有更晚的请求发出，丢弃这次过期响应
         const list = result.photos || [];
         setPhotos(list);
+        if (!albumId) setAllPhotoCount(typeof result.total === 'number' ? result.total : list.length);
         return list;
     }
 
@@ -362,9 +367,10 @@ export default function AdminApp() {
             activeId = '';
             setSelectedAlbumId('');
         }
-        if (!hasInitialized && !activeId && list.length) {
-            activeId = list[0].id;
-            setSelectedAlbumId(activeId);
+        if (!hasInitialized && !activeId) {
+            // 默认「全部照片」，未归类照片也可见；不再自动跳到第一个相册。
+            activeId = '';
+            setSelectedAlbumId('');
         }
         hasInitialized = true;
         await fetchPhotos(activeId);
@@ -486,7 +492,7 @@ export default function AdminApp() {
             }>('/admin/uploads/presign', {
                 method: 'POST',
                 body: {
-                    albumId,
+                    albumId: albumId || undefined,
                     files: [
                         {
                             filename: file.name,
@@ -516,7 +522,7 @@ export default function AdminApp() {
                 method: 'POST',
                 body: {
                     photoId: slot.photoId,
-                    albumId,
+                    albumId: albumId || undefined,
                     originalKey: slot.originalKey,
                     thumbKey: slot.thumbKey,
                     width: bitmap.width,
@@ -539,11 +545,7 @@ export default function AdminApp() {
     }
 
     async function handleFiles(files: FileList | File[]) {
-        const albumId = selectedAlbumId();
-        if (!albumId) {
-            note('先在左侧选择一个相册，再上传照片', 'error');
-            return;
-        }
+        const albumId = uploadAlbumId();
         if (uploadBatchRunning) {
             note('上一批上传还在进行，等它结束再添加新文件', 'error');
             return;
@@ -574,6 +576,8 @@ export default function AdminApp() {
         });
         try {
             await Promise.all(workers);
+            // 上传完成后切到实际目标，保证刚传的照片（含未归类）立即可见。
+            setSelectedAlbumId(albumId);
             await loadAll();
         } catch (error) {
             note(`上传任务已结束，但刷新照片列表失败：${error instanceof Error ? error.message : String(error)}`, 'error');
@@ -590,6 +594,7 @@ export default function AdminApp() {
         setPhotoCaption(photo.caption || '');
         setPhotoDate(photo.dateTaken || '');
         setPhotoCity(photo.city || '');
+        setPhotoAlbumId(photo.album?.id || '');
     }
 
     async function savePhoto(event: Event) {
@@ -598,14 +603,17 @@ export default function AdminApp() {
         if (!photo) return;
         setBusy(true);
         try {
+            const body: Record<string, unknown> = {
+                title: photoTitle(),
+                caption: photoCaption(),
+                dateTaken: photoDate() || null,
+                city: photoCity()
+            };
+            // 只有用户真的改了归属才发送，避免把多相册照片意外收窄。
+            if (photoAlbumId() !== (photo.album?.id || '')) body.albumId = photoAlbumId();
             await request(`/admin/photos/${encodeURIComponent(photo.id)}`, {
                 method: 'PATCH',
-                body: {
-                    title: photoTitle(),
-                    caption: photoCaption(),
-                    dateTaken: photoDate() || null,
-                    city: photoCity()
-                }
+                body
             });
             setEditingPhoto(null);
             await loadAll();
@@ -858,7 +866,7 @@ export default function AdminApp() {
                                             <span class="admin-vis-dot is-all" aria-hidden="true"></span>
                                             <strong>全部照片</strong>
                                         </span>
-                                        <span class="admin-album-count">{totalPhotoCount()}</span>
+                                        <span class="admin-album-count">{allPhotoCount()}</span>
                                     </button>
                                 </li>
                                 <For each={albums()}>
@@ -966,19 +974,34 @@ export default function AdminApp() {
                                     </div>
                                     <div class="admin-drop-copy">
                                         <strong>
-                                            {selectedAlbum()
-                                                ? `拖入照片直传至「${selectedAlbum()?.title}」`
-                                                : '请先在左侧选择一个相册再上传'}
+                                            {uploadAlbum()
+                                                ? `拖入照片直传至「${uploadAlbum()?.title}」`
+                                                : '拖入照片直传（不归入相册，默认公开）'}
                                         </strong>
                                         <p class="admin-hint">浏览器端自动提取 EXIF、生成 600px WebP 缩略图与 ThumbHash，3 路并发直传 R2。</p>
+                                        <label class="admin-field admin-upload-target">
+                                            <span>上传到</span>
+                                            <select
+                                                value={uploadAlbumId()}
+                                                onChange={(event) => setUploadAlbumId(event.currentTarget.value)}
+                                            >
+                                                <option value="">不归入相册（默认公开）</option>
+                                                <For each={albums()}>
+                                                    {(album) => (
+                                                        <option value={album.id}>
+                                                            {album.title}（{album.visibility === 'public' ? '公开' : '私密'}）
+                                                        </option>
+                                                    )}
+                                                </For>
+                                            </select>
+                                        </label>
                                     </div>
-                                    <label class={selectedAlbum() ? 'admin-btn is-primary' : 'admin-btn is-disabled'}>
+                                    <label class="admin-btn is-primary">
                                         选择照片
                                         <input
                                             type="file"
                                             accept="image/jpeg,image/png,image/webp,image/avif"
                                             multiple
-                                            disabled={!selectedAlbum()}
                                             class="admin-file"
                                             onChange={(event) => {
                                                 const files = event.currentTarget.files;
@@ -1199,6 +1222,19 @@ export default function AdminApp() {
                                             <input value={photoCity()} onInput={(event) => setPhotoCity(event.currentTarget.value)} />
                                         </label>
                                     </div>
+                                    <label class="admin-field">
+                                        <span>所属相册</span>
+                                        <select value={photoAlbumId()} onChange={(event) => setPhotoAlbumId(event.currentTarget.value)}>
+                                            <option value="">不归入相册（保留当前可见性）</option>
+                                            <For each={albums()}>
+                                                {(album) => (
+                                                    <option value={album.id}>
+                                                        {album.title}（{album.visibility === 'public' ? '公开' : '私密'}）
+                                                    </option>
+                                                )}
+                                            </For>
+                                        </select>
+                                    </label>
                                     <div class="admin-modal-foot">
                                         <button type="button" class="admin-btn" onClick={() => setEditingPhoto(null)}>
                                             取消

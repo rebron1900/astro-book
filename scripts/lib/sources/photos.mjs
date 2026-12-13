@@ -6,6 +6,7 @@ import { colorFieldsFromThumbHash } from '../photos-color.mjs';
  * 三道隐私防线中的第二道：
  * 1. 后端 /public-manifest 只返回 visibility === 'public'；
  * 2. 本模块再按相册白名单过滤一遍，并只保留页面真正消费的字段；
+ *    未归入相册的公开照片保留（albumIds/albumSlugs 为空数组），不丢弃。
  * 3. 构建前 scripts/check-public-data.mjs 扫描 src/data 与 dist，命中私密标记直接失败。
  *
  * optional: true 是硬要求：NAS 离线、photo-api 重启或返回 5xx 时只告警，
@@ -97,7 +98,6 @@ function sanitizeColor(photo) {
 
 function sanitizePhoto(photo, publicAlbumIds, publicAlbumSlugs) {
   const albumIds = Array.isArray(photo?.albumIds) ? photo.albumIds.filter((id) => publicAlbumIds.has(id)) : [];
-  if (albumIds.length === 0) return null;
   const color = sanitizeColor(photo);
   return {
     id: asString(photo.id, 64),

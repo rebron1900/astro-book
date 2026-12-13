@@ -28,6 +28,15 @@ describe('check-public-data：相册隐私闸门', () => {
         expect(result).toMatchObject({ albums: 1, photos: 1 });
     });
 
+    it('未归入相册的公开照片通过校验（albumIds/albumSlugs 为空）', () => {
+        const manifest = structuredClone(PUBLIC_MANIFEST);
+        manifest.photos[0].albumIds = [];
+        manifest.photos[0].albumSlugs = [];
+        const result = checkPhotosManifest(manifest);
+        expect(result.ok).toBe(true);
+        expect(result.errors).toEqual([]);
+    });
+
     it('非 public 相册/照片被拒绝', () => {
         const manifest = structuredClone(PUBLIC_MANIFEST);
         manifest.albums[0].visibility = 'private';

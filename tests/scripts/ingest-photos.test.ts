@@ -142,6 +142,29 @@ describe('photos 源：公开清单落盘', () => {
         expect(existsSync(path.join(root, 'src/data/photos.json'))).toBe(false);
     });
 
+    it('normalizeManifest 保留未归入相册的公开照片', () => {
+        const normalized = normalizeManifest({
+            rev: 1,
+            generatedAt: '2026-12-13T00:00:00.000Z',
+            albums: [{ id: 'alb_public', slug: 'public', title: '公开', visibility: 'public' }],
+            photos: [
+                {
+                    id: 'ph_loose',
+                    albumIds: [],
+                    albumSlugs: [],
+                    title: '未归类',
+                    width: 1600,
+                    height: 1067,
+                    originalUrl: 'https://cdn.test/photos/pub/a.jpg',
+                    thumbUrl: 'https://cdn.test/photos/pub/a-thumb.webp',
+                    visibility: 'public'
+                }
+            ]
+        });
+        expect(normalized.photos).toHaveLength(1);
+        expect(normalized.photos[0]).toMatchObject({ id: 'ph_loose', albumIds: [], albumSlugs: [] });
+    });
+
     it('normalizeManifest 丢弃缺 albums/photos 的非法载荷', () => {
         expect(() => normalizeManifest({})).toThrow(/缺少 albums/);
         expect(() => normalizeManifest(null)).toThrow(/不是对象/);
