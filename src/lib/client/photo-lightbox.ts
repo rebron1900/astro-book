@@ -687,6 +687,8 @@ function build(): Parts {
     );
 
     stage.addEventListener('dblclick', (event) => {
+        const target = event.target as HTMLElement | null;
+        if (target?.closest('button, .plb-nav, .plb-zoom-pill')) return;
         event.preventDefault();
         if (scale > 1.01) resetTransform(true);
         else setZoom(2.5, event.clientX, event.clientY);
@@ -703,6 +705,8 @@ function build(): Parts {
 
     stage.addEventListener('pointerdown', (event) => {
         if (event.button !== 0) return;
+        const target = event.target as HTMLElement | null;
+        if (target?.closest('button, .plb-nav, .plb-zoom-pill')) return;
         pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
         if (pointers.size === 2) {
             const [a, b] = [...pointers.values()];
@@ -755,6 +759,9 @@ function build(): Parts {
         pointers.delete(event.pointerId);
         if (pointers.size < 2) pinchDistance = 0;
         dragging = false;
+        if (stage.hasPointerCapture?.(event.pointerId)) {
+            stage.releasePointerCapture(event.pointerId);
+        }
         stage.classList.remove('is-dragging');
     };
     stage.addEventListener('pointerup', endDrag);
