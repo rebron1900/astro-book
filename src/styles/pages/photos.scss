@@ -2660,11 +2660,11 @@ html.plb-open .canvas-rail {
         inline-size: auto;
         margin: 0;
         /* 默认只露 tab 条；点信息/评论后再展开内容抽屉。
-           高度 = 顶边 1px + 顶部留白 17px + tab 2.7rem + tab 底部分割线 1px，
+           高度 = 顶边 1px + 顶部留白 14px + tab 2rem + tab 底部分割线 1px = 48px，
            让分割线正好落在抽屉底边，与下方胶片条接缝重合，不再被 overflow 裁掉。
-           顶部留白与抓取条底边齐平（13px 顶距 + 4px 条高），
+           顶部留白与抓取条底边齐平（10px 顶距 + 4px 条高），
            tab 文案在抓取条底边与分割线之间垂直居中。 */
-        block-size: calc(17px + 2.7rem + 2px);
+        block-size: calc(14px + 2rem + 2px);
         max-block-size: 62vh;
         border-inline-start: 0;
         border-block-start: 1px solid rgb(255 255 255 / 0.14);
@@ -2680,8 +2680,8 @@ html.plb-open .canvas-rail {
 
     .plb-sheet-grabber {
         position: absolute;
-        /* 13px 顶距：圆角顶部留出更舒展的呼吸区，顶边到横杠视觉约 14px */
-        inset-block-start: 13px;
+        /* 10px 顶距：保持顶部呼吸区，同时不因抽屉整体收小而上移贴边 */
+        inset-block-start: 10px;
         inset-inline-start: 50%;
         z-index: 3;
         display: block;
@@ -2697,9 +2697,9 @@ html.plb-open .canvas-rail {
     }
 
     .plb-side-head {
-        /* 顶部留白与抓取条底边齐平（13px + 4px）：tab 区顶边紧接横杠下方，
+        /* 顶部留白与抓取条底边齐平（10px + 4px）：tab 区顶边紧接横杠下方，
            使文案到横杠、到分割线的间距相等 */
-        padding-block-start: 17px;
+        padding-block-start: 14px;
         /* 收起态下这条线就是 tab 区与缩略图画廊的分割线 */
         border-block-end-color: rgb(255 255 255 / 0.12);
         touch-action: none;
@@ -2707,11 +2707,12 @@ html.plb-open .canvas-rail {
 
     /* 移动端 tab 文案：行高交给字体自身（line-height: normal）——
        base 的 line-height:1 小于 CJK 字体的自然行高，flex 居中时字形会上浮约 3px；
-       normal 让字形与字体盒同心。3px 底部内边距补偿 CJK 视觉重心比字体盒中心低约 1.4px（居中时等效上移 1.5px），
-       按钮触控高度仍是 2.7rem。 */
+       normal 让字形与字体盒同心。2px 底部内边距做光学补偿（CJK 视觉重心略低于字体盒中心），
+       折叠态行高随抽屉高度收至 2rem。 */
     .plb-tab {
+        block-size: 2rem;
         line-height: normal;
-        padding-block-end: 3px;
+        padding-block-end: 2px;
     }
 
     .plb.is-card-open .plb-film {
