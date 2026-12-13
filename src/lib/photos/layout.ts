@@ -340,7 +340,8 @@ function periodOf(photos: CanvasPhoto[]): string {
 function draftIsland(group: GroupDraft, options: LayoutOptions) {
     const { gap, labelHeight } = options;
     const tileWidth = Math.round(options.tileWidth * 0.84);
-    const columnCount = clamp(Math.ceil(Math.sqrt(Math.max(1, group.photos.length) * 1.4)), 1, 4);
+    // 列数随照片数按平方根增长（对齐 Afilmory 原版），不设 4 列硬上限
+    const columnCount = Math.max(1, Math.ceil(Math.sqrt(group.photos.length)));
     const heights = group.photos.map((photo) => heightOf(photo, tileWidth));
     const stacks = packColumns(heights, columnCount, gap);
     const stride = tileWidth + gap;

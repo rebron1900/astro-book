@@ -25,6 +25,27 @@ const arrangements: CanvasArrangement[] = ['wall', 'color', 'date', 'camera', 'a
 const overlaps = (a: Rect, b: Rect) =>
     a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
+describe('分组列数', () => {
+    for (const [count, columns] of [
+        [1, 1],
+        [4, 2],
+        [9, 3],
+        [16, 4],
+        [24, 5]
+    ] as const) {
+        it(`${count} 张同一相机分组 → ${columns} 列（平方根增长，不锁 4 列）`, () => {
+            const many: CanvasPhoto[] = Array.from({ length: count }, (_, index) => ({
+                ...photos[0],
+                id: `same-${index}`,
+                camera: 'SONY A7'
+            }));
+            const result = buildLayout(many, 'camera', options);
+            const xs = new Set(result.items.map((item) => Math.round(item.rect.x)));
+            expect(xs.size).toBe(columns);
+        });
+    }
+});
+
 describe('相册画布排列', () => {
     for (const arrangement of arrangements) {
         it(`${ARRANGEMENT_LABELS[arrangement]}：每张照片恰好出现一次，且都落在 bounds 内`, () => {

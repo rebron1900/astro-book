@@ -248,6 +248,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     let lastInvValue = '';
     /** force：强制重算墙面节点（首帧、惯性结束、补间结束时用） */
     const applyCamera = (force = false) => {
+        // 照片墙锁定 1:1：即使外部动画/惯性把 scale 带到 0.18，也不拿它去铺墙
+        if (arrangement === 'wall') scale = WALL_SCALE;
         clampCamera();
         world.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
         const zoomText = `${Math.round(scale * 100)}%`;
@@ -481,16 +483,20 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             Math.abs(scale - lastReconcile.scale) < 0.02
         )
             return;
-        lastReconcile = { tx, ty, scale };
+        // 兜底：墙面只允许 1:1；并限制单帧实例数，避免异常缩放把 DOM 塞爆
+        const renderScale = arrangement === 'wall' ? WALL_SCALE : scale;
+        lastReconcile = { tx, ty, scale: renderScale };
         const view = viewportBox();
-        const margin = WALL_MARGIN / Math.max(scale, 0.35);
+        const margin = WALL_MARGIN / Math.max(renderScale, 0.35);
         const rect: Rect = {
-            x: (view.x - tx) / scale - margin,
-            y: (view.y - ty) / scale - margin,
-            w: view.w / scale + margin * 2,
-            h: view.h / scale + margin * 2
+            x: (view.x - tx) / renderScale - margin,
+            y: (view.y - ty) / renderScale - margin,
+            w: view.w / renderScale + margin * 2,
+            h: view.h / renderScale + margin * 2
         };
-        const instances = wallInstances(wall, wallPhotos, rect);
+        const MAX_WALL_INSTANCES = 160;
+        const allInstances = wallInstances(wall, wallPhotos, rect);
+        const instances = allInstances.length > MAX_WALL_INSTANCES ? allInstances.slice(0, MAX_WALL_INSTANCES) : allInstances;
         const keep = new Set(instances.map((instance) => instance.key));
         for (const [key, entry] of [...nodes]) {
             if (keep.has(key)) continue;
@@ -680,8 +686,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             islandLayer?.replaceChildren();
             // 节点已清空：下一次 reconcileWall 必须全量补齐
             lastReconcile = null;
-            // 回到 1:1 相机中心，同时触发 applyCamera → reconcileWall + scheduleLod
-            fitCamera(animate);
+            // 直接从分类模式的缩放态落位到 1:1 home 相机，绝不拿 0.18 的 scale 去铺墙
+            fitCamera(false);
             syncDock();
             return;
         }
