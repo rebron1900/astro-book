@@ -139,6 +139,29 @@ function titleFromFilename(name: string): string {
     return name.replace(/\.[a-z0-9]{2,6}$/i, '').replace(/[_-]+/g, ' ').trim() || name;
 }
 
+function pad2(value: number): string {
+    return String(value).padStart(2, '0');
+}
+
+/** 英文/数字标题转 slug；中文等无 ASCII 时返回空串，由调用方回退。 */
+function slugifyTitle(value: string): string {
+    return value
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 63)
+        .replace(/-+$/g, '');
+}
+
+function fallbackAlbumSlug(): string {
+    const now = new Date();
+    const stamp = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}`;
+    const random = Math.random().toString(36).slice(2, 6).padEnd(4, '0');
+    return `album-${stamp}-${random}`;
+}
+
 function messageOf(error: unknown): string {
     return error instanceof Error ? error.message : String(error);
 }
@@ -404,6 +427,9 @@ export default function AdminApp() {
     const [editingAlbumId, setEditingAlbumId] = createSignal('');
     const [albumForm, setAlbumForm] = createSignal<AlbumForm>(emptyAlbumForm());
     const [albumFormError, setAlbumFormError] = createSignal('');
+    // 新建相册时 slug 跟随标题自动生成；手动改过就停止覆盖，清空则恢复自动。
+    const [slugTouched, setSlugTouched] = createSignal(false);
+    let fallbackSlugBase = '';
 
     const [confirmState, setConfirmState] = createSignal<ConfirmState | null>(null);
     const [confirmMode, setConfirmMode] = createSignal<'detach' | 'purge'>('detach');
@@ -896,11 +922,15 @@ export default function AdminApp() {
         setEditingAlbumId('');
         setAlbumForm(emptyAlbumForm());
         setAlbumFormError('');
+        setSlugTouched(false);
+        fallbackSlugBase = '';
         setAlbumModalOpen(true);
     }
 
     function startEditAlbum(album: Album) {
         setEditingAlbumId(album.id);
+        setSlugTouched(true);
+        fallbackSlugBase = '';
         setAlbumForm({
             slug: album.slug,
             title: album.title,
@@ -916,6 +946,54 @@ export default function AdminApp() {
 
     function updateAlbumForm(patch: Partial<AlbumForm>) {
         setAlbumForm({ ...albumForm(), ...patch });
+    }
+
+    function uniqueAlbumSlug(base: string): string {
+        const taken = new Set(albums().map((album) => album.slug));
+        if (!taken.has(base)) return base;
+        for (let i = 2; i < 100; i += 1) {
+            const candidate = `${base.slice(0, 60)}-${i}`;
+            if (!taken.has(candidate)) return candidate;
+        }
+        return `${base.slice(0, 55)}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function autoSlugFor(title: string): string {
+        const base = slugifyTitle(title);
+        if (base) {
+            fallbackSlugBase = '';
+            return uniqueAlbumSlug(base);
+        }
+        if (!fallbackSlugBase) fallbackSlugBase = fallbackAlbumSlug();
+        return uniqueAlbumSlug(fallbackSlugBase);
+    }
+
+    function onAlbumTitleInput(value: string) {
+        setAlbumForm((form) => {
+            const next = { ...form, title: value };
+            if (!editingAlbumId() && !slugTouched()) next.slug = autoSlugFor(value);
+            return next;
+        });
+    }
+
+    function onAlbumSlugInput(value: string) {
+        if (editingAlbumId()) {
+            setAlbumForm({ ...albumForm(), slug: value });
+            return;
+        }
+        setSlugTouched(value.trim() !== '');
+        setAlbumForm({ ...albumForm(), slug: value.trim() === '' ? autoSlugFor(albumForm().title) : value });
+    }
+
+    function normalizeAlbumSlugInput(value: string) {
+        if (editingAlbumId()) return;
+        const clean = slugifyTitle(value);
+        if (!clean) {
+            setSlugTouched(false);
+            setAlbumForm({ ...albumForm(), slug: autoSlugFor(albumForm().title) });
+            return;
+        }
+        if (clean !== value) setAlbumForm({ ...albumForm(), slug: clean });
     }
 
     async function saveAlbum(event: Event) {
@@ -2233,7 +2311,7 @@ export default function AdminApp() {
                                     <span>标题</span>
                                     <input
                                         value={albumForm().title}
-                                        onInput={(event) => updateAlbumForm({ title: event.currentTarget.value })}
+                                        onInput={(event) => onAlbumTitleInput(event.currentTarget.value)}
                                         required
                                     />
                                 </label>
@@ -2241,7 +2319,9 @@ export default function AdminApp() {
                                     <span>Slug</span>
                                     <input
                                         value={albumForm().slug}
-                                        onInput={(event) => updateAlbumForm({ slug: event.currentTarget.value })}
+                                        onInput={(event) => onAlbumSlugInput(event.currentTarget.value)}
+                                        onBlur={(event) => normalizeAlbumSlugInput(event.currentTarget.value)}
+                                        placeholder={editingAlbumId() ? '可手动修改' : '由标题自动生成'}
                                         pattern="[a-z0-9][a-z0-9\-]*"
                                         required
                                     />

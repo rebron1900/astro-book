@@ -49,6 +49,7 @@ type Parts = {
 let parts: Parts | null = null;
 let controls: Controls | null = null;
 let layoutCleanup: (() => void) | null = null;
+let sheetDragCleanup: (() => void) | null = null;
 let activeKeydown: ((event: KeyboardEvent) => void) | null = null;
 let photos: PhotoItem[] = [];
 let index = -1;
@@ -640,6 +641,10 @@ function build(): Parts {
     stage.append(frame, prev, next, zoomPill, progress);
 
     const side = el('aside', 'plb-side');
+    const sheetGrabber = el('button', 'plb-sheet-grabber');
+    sheetGrabber.type = 'button';
+    sheetGrabber.setAttribute('aria-label', '收起照片信息');
+    sheetGrabber.title = '收起照片信息';
     const sideHead = el('div', 'plb-side-head');
     const tabs = el('div', 'plb-tabs');
     tabs.setAttribute('role', 'tablist');
@@ -689,7 +694,7 @@ function build(): Parts {
     const commentsHint = el('p', 'plb-comments-hint');
     commentsHint.textContent = '评论由 Artalk 提供，切到本页时按需加载。';
     paneComments.append(commentsEl, commentsHint);
-    side.append(sideHead, paneInfo, paneComments);
+    side.append(sheetGrabber, sideHead, paneInfo, paneComments);
 
     body.append(stage);
 
@@ -768,6 +773,7 @@ function build(): Parts {
         frame.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
         zoomLabel.textContent = `${Math.round(scale * 100)}%`;
         root.classList.toggle('is-zoomed', scale > 1.01);
+        root.classList.toggle('is-scaled', Math.abs(scale - 1) > 0.01);
     };
 
     const setZoom = (value: number, anchorX?: number, anchorY?: number) => {
@@ -857,7 +863,9 @@ function build(): Parts {
     next.addEventListener('click', () => setPhoto(index + 1, 1, true));
     zoomOut.addEventListener('click', () => setZoom(scale - 0.5));
     zoomIn.addEventListener('click', () => setZoom(scale + 0.5));
-    oneBtn.addEventListener('click', () => setZoom(naturalScale));
+    // 1:1 作为「复位」：回到适配视口的 100%，工具条随隐藏
+    oneBtn.title = '复位到 100%';
+    oneBtn.addEventListener('click', () => resetTransform(true));
 
     stage.addEventListener(
         'wheel',
@@ -1011,6 +1019,43 @@ function build(): Parts {
         }
         setTab(tab);
     };
+    const collapseSheet = () => {
+        if (!root.classList.contains('is-card-open')) return;
+        root.classList.remove('is-card-open');
+        syncTabs();
+    };
+    sheetGrabber.addEventListener('click', (event) => {
+        event.stopPropagation();
+        collapseSheet();
+    });
+
+    // 顶部区域下拉 > 48px 直接收起卡片（点按 Tab 仍按点击处理）
+    let sheetDragging = false;
+    let sheetStartY = 0;
+    const onSheetMove = (event: PointerEvent) => {
+        if (!sheetDragging) return;
+        if (event.clientY - sheetStartY > 48) {
+            sheetDragging = false;
+            collapseSheet();
+        }
+    };
+    const onSheetEnd = () => {
+        sheetDragging = false;
+    };
+    sideHead.addEventListener('pointerdown', (event) => {
+        if (!root.classList.contains('is-card-open') || event.button !== 0) return;
+        sheetDragging = true;
+        sheetStartY = event.clientY;
+    });
+    window.addEventListener('pointermove', onSheetMove, { passive: true });
+    window.addEventListener('pointerup', onSheetEnd, { passive: true });
+    window.addEventListener('pointercancel', onSheetEnd, { passive: true });
+    sheetDragCleanup = () => {
+        window.removeEventListener('pointermove', onSheetMove);
+        window.removeEventListener('pointerup', onSheetEnd);
+        window.removeEventListener('pointercancel', onSheetEnd);
+    };
+
     infoTab.addEventListener('click', () => toggleTab('info'));
     commentTab.addEventListener('click', () => toggleTab('comments'));
     (root as HTMLDivElement & { _syncTabs?: () => void })._syncTabs = syncTabs;
@@ -1357,6 +1402,8 @@ export function resetPhotoLightbox(): void {
     document.documentElement.classList.remove('plb-open');
     layoutCleanup?.();
     layoutCleanup = null;
+    sheetDragCleanup?.();
+    sheetDragCleanup = null;
     document.querySelectorAll('.plb').forEach((node) => node.remove());
     parts = null;
     controls = null;
