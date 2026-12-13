@@ -719,9 +719,14 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         });
         const shown = tabs.filter((tab) => !tab.hidden);
         if (dockIndicator) {
-            const index = Math.max(0, shown.findIndex((tab) => tab.classList.contains('is-active')));
+            const activeTab = shown.find((tab) => tab.classList.contains('is-active')) || null;
+            const index = Math.max(0, activeTab ? shown.indexOf(activeTab) : 0);
             dockIndicator.style.setProperty('--dock-index', String(index));
             dockIndicator.style.setProperty('--dock-count', String(Math.max(1, shown.length)));
+            if (activeTab) {
+                dockIndicator.style.setProperty('--dock-glide-left', `${activeTab.offsetLeft}px`);
+                dockIndicator.style.setProperty('--dock-glide-width', `${activeTab.offsetWidth}px`);
+            }
         }
         if (statusLabel) {
             const base = ARRANGEMENT_LABELS[arrangement];

@@ -1658,10 +1658,6 @@ html.plb-open .canvas-rail {
     cursor: grabbing;
 }
 
-.plb-stage.is-dragging {
-    cursor: grabbing;
-}
-
 .plb-frame {
     position: absolute;
     inset: 0;
@@ -1675,6 +1671,8 @@ html.plb-open .canvas-rail {
 .plb-slide {
     position: absolute;
     inset: 0;
+    /* 默认比例四周留白：顶部避开页码/操作按钮，底部与左右也留呼吸区 */
+    padding: 4rem 4rem 2.5rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1702,9 +1700,9 @@ html.plb-open .canvas-rail {
 }
 
 .plb-img {
-    inline-size: calc(100% - 2.4rem);
+    inline-size: 100%;
     block-size: 100%;
-    max-inline-size: calc(100% - 2.4rem);
+    max-inline-size: 100%;
     max-block-size: 100%;
     object-fit: contain;
     user-select: none;
@@ -2640,8 +2638,12 @@ html.plb-open .canvas-rail {
         margin-inline-end: 0;
     }
 
+    .plb-slide {
+        padding: calc(3.6rem + env(safe-area-inset-top, 0px)) 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    }
+
     .plb-img {
-        max-block-size: calc(100% - 1rem);
+        max-block-size: 100%;
     }
 
     .plb-film {
@@ -2668,16 +2670,34 @@ html.plb-open .canvas-rail {
     }
 
     .canvas-dock {
-        inset-inline: 0.6rem;
-        inset-block-end: 0.8rem;
-        justify-content: space-between;
-        transform: none;
+        /* 移动端按文字自适应宽度并水平居中，不再拉满整屏 */
+        inset-inline: auto;
+        inset-inline-start: 50%;
+        inset-block-end: calc(0.8rem + env(safe-area-inset-bottom, 0px));
+        justify-content: flex-start;
+        inline-size: max-content;
+        max-inline-size: calc(100% - 1.5rem);
+        overflow-x: auto;
+        transform: translateX(-50%);
+        scrollbar-width: none;
+        gap: 0.15rem;
+    }
+
+    .canvas-dock::-webkit-scrollbar {
+        display: none;
     }
 
     .canvas-dock-btn {
-        flex: 1;
-        padding: 0.42rem 0.2rem;
+        flex: 0 0 auto;
+        padding: 0.42rem 0.5rem;
         font-size: 0.7rem;
+    }
+
+    /* 滑块宽度/位置由 JS 按真实按钮 offsetLeft/offsetWidth 写入，避免等宽百分比错位 */
+    .canvas-dock-glide {
+        inset-inline-start: 0;
+        inline-size: var(--dock-glide-width, 0px);
+        transform: translateX(var(--dock-glide-left, 0px));
     }
 
     .canvas-hint-bar,
