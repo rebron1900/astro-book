@@ -367,6 +367,10 @@ export default function AdminApp() {
             activeId = '';
             setSelectedAlbumId('');
         }
+        // 相册被删后，上传目标不能继续指向失效 id（否则上传会 404）
+        if (uploadAlbumId() && !list.some((album) => album.id === uploadAlbumId())) {
+            setUploadAlbumId('');
+        }
         if (!hasInitialized && !activeId) {
             // 默认「全部照片」，未归类照片也可见；不再自动跳到第一个相册。
             activeId = '';

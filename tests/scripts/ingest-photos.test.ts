@@ -165,6 +165,52 @@ describe('photos 源：公开清单落盘', () => {
         expect(normalized.photos[0]).toMatchObject({ id: 'ph_loose', albumIds: [], albumSlugs: [] });
     });
 
+    it('normalizeManifest 丢弃只属于非公开相册的公开照片', () => {
+        const normalized = normalizeManifest({
+            rev: 1,
+            generatedAt: '2026-12-13T00:00:00.000Z',
+            albums: [
+                { id: 'alb_public', slug: 'public', title: '公开', visibility: 'public' },
+                { id: 'alb_private', slug: 'private', title: '私密', visibility: 'private' }
+            ],
+            photos: [
+                {
+                    id: 'ph_private_only',
+                    albumIds: ['alb_private'],
+                    title: '只在私密相册',
+                    width: 1600,
+                    height: 1067,
+                    originalUrl: 'https://cdn.test/photos/pub/priv.jpg',
+                    thumbUrl: 'https://cdn.test/photos/pub/priv-thumb.webp',
+                    visibility: 'public'
+                },
+                {
+                    id: 'ph_loose',
+                    albumIds: [],
+                    title: '未归类',
+                    width: 1600,
+                    height: 1067,
+                    originalUrl: 'https://cdn.test/photos/pub/loose.jpg',
+                    thumbUrl: 'https://cdn.test/photos/pub/loose-thumb.webp',
+                    visibility: 'public'
+                },
+                {
+                    id: 'ph_public',
+                    albumIds: ['alb_public', 'alb_private'],
+                    title: '同时属于公开与私密',
+                    width: 1600,
+                    height: 1067,
+                    originalUrl: 'https://cdn.test/photos/pub/ok.jpg',
+                    thumbUrl: 'https://cdn.test/photos/pub/ok-thumb.webp',
+                    visibility: 'public'
+                }
+            ]
+        });
+        expect(normalized.photos.map((photo: { id: string }) => photo.id)).toEqual(['ph_loose', 'ph_public']);
+        // 同时属于公开与私密的照片只保留公开相册 id，不暴露私密相册
+        expect(normalized.photos[1].albumIds).toEqual(['alb_public']);
+    });
+
     it('normalizeManifest 丢弃缺 albums/photos 的非法载荷', () => {
         expect(() => normalizeManifest({})).toThrow(/缺少 albums/);
         expect(() => normalizeManifest(null)).toThrow(/不是对象/);

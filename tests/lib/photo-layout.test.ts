@@ -107,6 +107,27 @@ describe('相册画布排列', () => {
         expect(album.islands.map((island) => island.label).sort()).toEqual(['城市', '山野', '未归类']);
     });
 
+    it('按日期：最早优先时月份群岛真实反转', () => {
+        const newest = buildLayout(photos, 'date', { ...options, sortOrder: 'newest' });
+        const oldest = buildLayout(photos, 'date', { ...options, sortOrder: 'oldest' });
+        const months = (result: typeof newest) => result.islands.map((island) => island.label).filter((label) => label !== '时间未记录');
+        expect(months(newest)).toEqual(['2026 年 10 月', '2026 年 5 月', '2026 年 1 月']);
+        expect(months(oldest)).toEqual(['2026 年 1 月', '2026 年 5 月', '2026 年 10 月']);
+        expect(months(oldest)).toEqual([...months(newest)].reverse());
+    });
+
+    it('分组包围盒把群岛外框与首排标题带一起纳入', () => {
+        const result = buildLayout(photos, 'date', options);
+        for (const island of result.islands) {
+            expect(island.rect.x).toBeGreaterThanOrEqual(0);
+            expect(island.rect.y).toBeGreaterThanOrEqual(0);
+            expect(island.rect.x + island.rect.w).toBeLessThanOrEqual(result.bounds.w + 0.001);
+            expect(island.rect.y + island.rect.h).toBeLessThanOrEqual(result.bounds.h + 0.001);
+        }
+        const firstRowY = Math.min(...result.items.map((item) => item.rect.y));
+        expect(firstRowY).toBeGreaterThanOrEqual(options.labelHeight);
+    });
+
     it('空列表不产生任何节点', () => {
         const result = buildLayout([], 'wall', options);
         expect(result.items).toEqual([]);

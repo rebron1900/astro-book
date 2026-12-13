@@ -97,7 +97,11 @@ function sanitizeColor(photo) {
 }
 
 function sanitizePhoto(photo, publicAlbumIds, publicAlbumSlugs) {
-  const albumIds = Array.isArray(photo?.albumIds) ? photo.albumIds.filter((id) => publicAlbumIds.has(id)) : [];
+  const rawIds = Array.isArray(photo?.albumIds) ? photo.albumIds.filter((id) => typeof id === 'string' && id) : [];
+  const albumIds = rawIds.filter((id) => publicAlbumIds.has(id));
+  // 原本就未归类（rawIds 为空）的公开照片保留；只属于非公开相册的照片必须丢弃，
+  // 不能因为白名单过滤后 albumIds 变空就被洗白成「未归类公开照」。
+  if (rawIds.length > 0 && albumIds.length === 0) return null;
   const color = sanitizeColor(photo);
   return {
     id: asString(photo.id, 64),

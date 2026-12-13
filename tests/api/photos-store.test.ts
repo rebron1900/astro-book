@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     albumBySlug,
+    albumScopeAllowed,
     exifSummary,
     photoAspectRatio,
     photoCamera,
@@ -32,6 +33,14 @@ describe('photos store：公开相册数据', () => {
         const photos = photosForAlbum(album);
         expect(photos.length).toBe(6);
         expect(photos.every((photo) => photo.albumIds.includes(album.id))).toBe(true);
+    });
+
+    it('相册闸门：未归类放行，只属于非公开相册的丢弃', () => {
+        const allowed = new Set(['alb_public']);
+        expect(albumScopeAllowed([], allowed)).toBe(true);
+        expect(albumScopeAllowed(['alb_public'], allowed)).toBe(true);
+        expect(albumScopeAllowed(['alb_public', 'alb_private'], allowed)).toBe(true);
+        expect(albumScopeAllowed(['alb_private'], allowed)).toBe(false);
     });
 
     it('年份 / 相机筛选值来自真实 EXIF', () => {

@@ -58,6 +58,8 @@ export interface LayoutResult {
     bounds: Rect;
 }
 
+export type LayoutSortOrder = 'newest' | 'oldest';
+
 export interface LayoutOptions {
     /** 照片墙单张目标宽度 */
     tileWidth: number;
@@ -66,6 +68,8 @@ export interface LayoutOptions {
     labelHeight: number;
     /** 视口宽高比，用来决定群岛换行宽度 */
     viewportAspect: number;
+    /** 日期分组内月份群岛的排列方向：newest 最新在前，oldest 最早在前 */
+    sortOrder?: LayoutSortOrder;
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -99,6 +103,13 @@ function finish(items: PlacedItem[], islands: IslandLabel[] = []): LayoutResult 
         minY = Math.min(minY, item.rect.y);
         maxX = Math.max(maxX, item.rect.x + item.rect.w);
         maxY = Math.max(maxY, item.rect.y + item.rect.h);
+    }
+    // 群岛外框同样纳入包围盒：否则最右/最下分组的外框与首排标题带会被切掉
+    for (const island of islands) {
+        minX = Math.min(minX, island.rect.x);
+        minY = Math.min(minY, island.rect.y);
+        maxX = Math.max(maxX, island.rect.x + island.rect.w);
+        maxY = Math.max(maxY, island.rect.y + island.rect.h);
     }
     const dx = -minX;
     const dy = -minY;
@@ -393,7 +404,11 @@ function groupedLayout(groups: GroupDraft[], options: LayoutOptions): LayoutResu
     return finish(items, islands);
 }
 
-function groupBy(photos: CanvasPhoto[], dimension: Exclude<CanvasArrangement, 'wall' | 'color'>): GroupDraft[] {
+function groupBy(
+    photos: CanvasPhoto[],
+    dimension: Exclude<CanvasArrangement, 'wall' | 'color'>,
+    sortOrder: LayoutSortOrder = 'newest'
+): GroupDraft[] {
     const map = new Map<string, CanvasPhoto[]>();
     for (const photo of photos) {
         let key = '';
@@ -407,10 +422,11 @@ function groupBy(photos: CanvasPhoto[], dimension: Exclude<CanvasArrangement, 'w
 
     let entries = [...map.entries()];
     if (dimension === 'date') {
+        const direction = sortOrder === 'oldest' ? 1 : -1;
         entries = entries.sort((a, b) => {
             if (!a[0] && b[0]) return 1;
             if (a[0] && !b[0]) return -1;
-            return b[0].localeCompare(a[0]);
+            return direction * a[0].localeCompare(b[0]);
         });
         return entries.map(([key, list]) => ({ label: monthLabel(key), photos: list }));
     }
@@ -431,7 +447,7 @@ export function buildLayout(
     if (photos.length === 0) return { items: [], islands: [], bounds: { x: 0, y: 0, w: 0, h: 0 } };
     if (arrangement === 'color') return colorLayout(photos, options);
     if (arrangement === 'wall') return wallLayout(photos, options);
-    return groupedLayout(groupBy(photos, arrangement), options);
+    return groupedLayout(groupBy(photos, arrangement, options.sortOrder), options);
 }
 
 /** 哪些排列在当前数据下真的有内容（没有相机/相册的清单不显示对应按钮）。 */

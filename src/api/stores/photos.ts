@@ -86,14 +86,29 @@ export const publicAlbums: PhotoAlbum[] = (Array.isArray(manifest.albums) ? mani
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
 
 /** 只保留 public 且 URL 合法的照片；未归入相册的公开照片同样保留。 */
-export const publicPhotos: PhotoItem[] = (Array.isArray(manifest.photos) ? manifest.photos : []).filter(
-    (photo) =>
-        photo &&
-        photo.visibility === 'public' &&
-        Array.isArray(photo.albumIds) &&
-        typeof photo.originalUrl === 'string' &&
-        typeof photo.thumbUrl === 'string'
-);
+export const publicPhotos: PhotoItem[] = (() => {
+    const allowedAlbumIds = new Set(publicAlbums.map((album) => album.id));
+    return (Array.isArray(manifest.photos) ? manifest.photos : []).filter(
+        (photo) =>
+            photo &&
+            photo.visibility === 'public' &&
+            Array.isArray(photo.albumIds) &&
+            albumScopeAllowed(photo.albumIds, allowedAlbumIds) &&
+            typeof photo.originalUrl === 'string' &&
+            typeof photo.thumbUrl === 'string'
+    );
+})();
+
+/**
+ * 相册归属的第二道闸门：
+ * - 没有相册（本来就没归类）→ 放行；
+ * - 有相册时必须至少命中一个公开相册，只属于非公开相册的照片一律丢弃。
+ */
+export function albumScopeAllowed(albumIds: string[], allowedAlbumIds: Iterable<string>): boolean {
+    if (!Array.isArray(albumIds) || albumIds.length === 0) return true;
+    const allowed = allowedAlbumIds instanceof Set ? allowedAlbumIds : new Set(allowedAlbumIds);
+    return albumIds.some((id) => allowed.has(id));
+}
 
 const photosById = new Map(publicPhotos.map((photo) => [photo.id, photo]));
 

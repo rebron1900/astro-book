@@ -59,9 +59,7 @@ const ANIM_MS = 420;
 /** 取景留白与原版 photo-canvas 的 FIT_PADDING 一致（每边 96px） */
 const FIT_PADDING = 96;
 /** 分组标题占用群岛顶部的固定高度，与原版 ISLAND_LABEL_HEIGHT 一致 */
-const LABEL_BAND = 56;
-/** 标题底边与照片顶边的间距，与原版 LABEL_GAP_PX 一致 */
-const LABEL_GAP = 6;
+const LABEL_BAND = 64;
 /** 无限照片墙缩到最小时仍然只渲染有限节点，限制最小缩放 */
 const WALL_MIN_SCALE = 0.5;
 
@@ -456,7 +454,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             const label = document.createElement('div');
             label.className = 'canvas-island-label';
             label.style.left = `${(island.rect.x - w0()).toFixed(1)}px`;
-            label.style.top = `${(island.rect.y + LABEL_BAND - LABEL_GAP - h0()).toFixed(1)}px`;
+            label.style.top = `${(island.rect.y + LABEL_BAND - h0()).toFixed(1)}px`;
 
             const focus = document.createElement('button');
             focus.type = 'button';
@@ -607,7 +605,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             return;
         }
         wall = null;
-        const result = buildLayout(converted, arrangement, opts);
+        const result = buildLayout(converted, arrangement, { ...opts, sortOrder: options.getSortOrder() });
         fitBounds = result.bounds;
         applyLayout(result, animate);
         if (!animate) fitCamera(false);
@@ -647,8 +645,9 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         rebuild(active);
     };
 
-    /** 分组排列的最远缩放：与原版一致，最多缩到取景的 85% */
-    const minGroupedScale = () => clamp(fitScaleOf(boundsOf()) * 0.85, MIN_SCALE, maxScale());
+    /** 分组排列的最远缩放：与原版一致，最多缩到取景的 85%；但不得低于全局最小缩放 */
+    const minGroupedScale = () =>
+        Math.max(MIN_SCALE, Math.min(fitScaleOf(boundsOf()), maxScale()) * 0.85);
 
     const clampScale = (value: number) =>
         clamp(
@@ -815,21 +814,41 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         const box = minimap.getBoundingClientRect();
         const mx = (event.clientX - box.left) * (minimap.width / Math.max(1, box.width));
         const my = (event.clientY - box.top) * (minimap.height / Math.max(1, box.height));
-        const worldX = (mx - projection.ox) / projection.s + w0();
-        const worldY = (my - projection.oy) / projection.s + h0();
+        // 小地图绘制以布局中心为原点，所以这里不能再加 w0()/h0()，否则整张画布偏移半屏
+        const worldX = (mx - projection.ox) / projection.s;
+        const worldY = (my - projection.oy) / projection.s;
         const view = viewportBox();
         tx = view.x + view.w / 2 - worldX * scale;
         ty = view.y + view.h / 2 - worldY * scale;
         applyCamera();
     };
 
+    let minimapDragging = false;
     const onMinimapPointerDown = (event: PointerEvent) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
         event.stopPropagation();
+        minimapDragging = true;
+        // 点下去就接管相机：先停掉进行中的补间/惯性，避免和点击位置抢镜头
+        stopAnimation();
         minimap?.setPointerCapture?.(event.pointerId);
         navigateMinimap(event);
     };
     const onMinimapPointerMove = (event: PointerEvent) => {
-        if (event.buttons > 0) navigateMinimap(event);
+        if (!minimapDragging) return;
+        event.preventDefault();
+        event.stopPropagation();
+        navigateMinimap(event);
+    };
+    const onMinimapPointerUp = (event: PointerEvent) => {
+        if (!minimapDragging) return;
+        minimapDragging = false;
+        event.stopPropagation();
+        try {
+            minimap?.releasePointerCapture?.(event.pointerId);
+        } catch {
+            // 指针已经释放（pointercancel 后）时忽略
+        }
     };
 
     canvas.addEventListener('pointerdown', onPointerDown);
@@ -842,6 +861,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     if (minimap) {
         minimap.addEventListener('pointerdown', onMinimapPointerDown);
         minimap.addEventListener('pointermove', onMinimapPointerMove);
+        minimap.addEventListener('pointerup', onMinimapPointerUp);
+        minimap.addEventListener('pointercancel', onMinimapPointerUp);
     }
 
     const dockTabs = Array.from(dock?.querySelectorAll<HTMLButtonElement>('[data-arrange]') || []);
@@ -886,6 +907,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             active = false;
             canvas.hidden = true;
             stopInertia();
+            minimapDragging = false;
             pointers.clear();
             dragging = false;
             pinchDistance = 0;
@@ -915,6 +937,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             if (minimap) {
                 minimap.removeEventListener('pointerdown', onMinimapPointerDown);
                 minimap.removeEventListener('pointermove', onMinimapPointerMove);
+                minimap.removeEventListener('pointerup', onMinimapPointerUp);
+                minimap.removeEventListener('pointercancel', onMinimapPointerUp);
             }
             world.replaceChildren();
             canvas.remove();

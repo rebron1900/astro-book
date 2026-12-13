@@ -166,6 +166,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
     const canvasTitleNode = canvas?.querySelector<HTMLElement>('[data-canvas-title]') ?? null;
     const canvasFiltersNode = canvas?.querySelector<HTMLElement>('[data-canvas-filters]') ?? null;
     const canvasTotalNode = canvas?.querySelector<HTMLElement>('[data-canvas-total]') ?? null;
+    const mapTotalNode = mapRoot?.querySelector<HTMLElement>('[data-photo-map-total]') ?? null;
     const canvasClearBtn = canvas?.querySelector<HTMLButtonElement>('[data-canvas-clear]') ?? null;
     const baseCanvasTitle = canvasTitleNode?.textContent?.trim() || '光影集';
 
@@ -426,6 +427,10 @@ function initRoot(root: HTMLElement): (() => void) | void {
         if (canvasTotalNode) {
             canvasTotalNode.textContent = hasFilter ? `${filtered.length} / ${all.length} 张` : `${all.length} 张`;
         }
+        // 地图顶栏的张数跟同一份筛选结果同步（地点数由地图控制器单独维护）
+        if (mapTotalNode) {
+            mapTotalNode.textContent = hasFilter ? `${filtered.length} / ${all.length} 张` : `${all.length} 张`;
+        }
         if (canvasClearBtn) {
             canvasClearBtn.hidden = !hasFilter;
         }
@@ -547,6 +552,17 @@ function initRoot(root: HTMLElement): (() => void) | void {
         { signal }
     );
 
+    // 地图模式：Esc 返回瀑布流（筛选面板开着时先由上面的处理器关面板）
+    document.addEventListener(
+        'keydown',
+        (event) => {
+            if (event.key !== 'Escape' || view !== 'map') return;
+            if (filterPanel && !filterPanel.hidden) return;
+            setActiveView('masonry');
+        },
+        { signal }
+    );
+
     // 筛选芯片：每组单选
     const filterGroups = Array.from(root.querySelectorAll<HTMLElement>('[data-filter-group]'));
     for (const group of filterGroups) {
@@ -598,16 +614,6 @@ function initRoot(root: HTMLElement): (() => void) | void {
         }
         applyFilters();
     });
-
-    for (const back of Array.from(root.querySelectorAll<HTMLButtonElement>('.canvas-rail [data-canvas-back]'))) {
-        back.addEventListener(
-            'click',
-            () => {
-                if (view === 'canvas') setActiveView('masonry');
-            },
-            { signal }
-        );
-    }
 
     // 首屏：把 ThumbHash 画成占位
     for (const ph of Array.from(grid?.querySelectorAll<HTMLImageElement>('img.pcard-ph[data-thumbhash]') || [])) {

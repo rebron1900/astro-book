@@ -921,7 +921,8 @@ html.photos-canvas-active .pce-album-intro {
     font: inherit;
     white-space: nowrap;
     pointer-events: auto;
-    transform: translateY(-100%) scale(var(--canvas-inv, 1));
+    /* 底部与照片顶边留出固定屏幕间距（12px），不随画布缩放变窄 */
+    transform: translateY(calc(-100% - var(--canvas-inv, 1) * 12px)) scale(var(--canvas-inv, 1));
     transform-origin: 0 100%;
     animation: canvas-label-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -960,41 +961,39 @@ html.photos-canvas-active .pce-album-intro {
     gap: 0.4rem;
 }
 
-/* 第二行末尾：按时间排序切换（最新优先 ⇄ 最早优先） */
+/* 第二行末尾：按时间排序切换（最新优先 ⇄ 最早优先），只是次级文字旁的图标，不做独立按钮外观 */
 .canvas-island-sort {
     grid-column: 2;
     grid-row: 2;
     align-self: end;
-    display: grid;
-    place-items: center;
-    inline-size: 1.16rem;
-    block-size: 1.16rem;
-    margin-inline-start: 0.08rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
     padding: 0;
-    border: 1px solid color-mix(in srgb, var(--body-font-color) 14%, transparent);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--body-background) 70%, transparent);
+    border: 0;
+    background: none;
     color: var(--text-muted);
+    font-size: 0.64rem;
+    line-height: 1;
     cursor: pointer;
-    transition:
-        color 160ms ease,
-        border-color 160ms ease,
-        background-color 160ms ease;
+    transition: color 160ms ease;
 }
 
 .canvas-island-sort:hover,
 .canvas-island-sort:focus-visible {
     color: var(--body-font-color);
-    border-color: color-mix(in srgb, var(--color-link) 55%, transparent);
-    background: color-mix(in srgb, var(--body-background) 92%, transparent);
 }
 
 .canvas-island-sort:focus-visible {
     outline: 2px solid color-mix(in srgb, var(--color-link) 60%, transparent);
     outline-offset: 2px;
+    border-radius: 3px;
 }
 
 .canvas-island-sort svg {
+    inline-size: 0.64rem;
+    block-size: 0.64rem;
     transition: transform 180ms ease;
 }
 
@@ -1011,28 +1010,25 @@ html.photos-canvas-active .pce-album-intro {
 
 .canvas-island-period {
     color: color-mix(in srgb, var(--text-muted) 72%, transparent);
-    font-size: 0.6rem;
+    font-size: 0.64rem;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
 }
 
 .canvas-island-count {
-    padding: 0.02rem 0.34rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--body-font-color) 7%, transparent);
     color: var(--text-muted);
-    font-size: 0.6rem;
+    font-size: 0.64rem;
     font-variant-numeric: tabular-nums;
 }
 
 @keyframes canvas-label-in {
     from {
         opacity: 0;
-        transform: translateY(calc(-100% + 6px)) scale(var(--canvas-inv, 1));
+        transform: translateY(calc(-100% - var(--canvas-inv, 1) * 12px + 6px)) scale(var(--canvas-inv, 1));
     }
     to {
         opacity: 1;
-        transform: translateY(-100%) scale(var(--canvas-inv, 1));
+        transform: translateY(calc(-100% - var(--canvas-inv, 1) * 12px)) scale(var(--canvas-inv, 1));
     }
 }
 
@@ -1242,17 +1238,25 @@ html.photos-canvas-active .pce-album-intro {
     transform: translate(0, -50%);
 }
 
+/* 漫游 / 地图共用的浮层尺寸与左侧安全边距：顶部状态条、底部 Dock、缩放条保持同一控制高度 */
+.photo-canvas,
+.photo-view-map {
+    --canvas-gutter: 5.15rem;
+    --canvas-control-h: 2.1rem;
+}
+
 /* 顶部状态条（避开左侧悬浮导航竖条，零重叠） */
 .canvas-topbar {
     position: absolute;
     inset-block-start: 1.1rem;
-    inset-inline-start: 5.15rem;
+    inset-inline-start: var(--canvas-gutter, 5.15rem);
     z-index: 92;
     display: flex;
     align-items: center;
     gap: 0.5rem;
     max-inline-size: calc(100vw - 12rem);
-    padding: 0.36rem 0.78rem;
+    min-block-size: var(--canvas-control-h, 2.1rem);
+    padding: 0 0.82rem;
     border: 1px solid color-mix(in srgb, var(--gray-300) 50%, transparent);
     border-radius: 999px;
     background: color-mix(in srgb, var(--body-background) 80%, transparent);
@@ -1277,7 +1281,8 @@ html.photos-canvas-active .pce-album-intro {
     display: inline-flex;
     align-items: center;
     gap: 0.32rem;
-    padding: 0.4rem 0.7rem;
+    min-block-size: var(--canvas-control-h, 2.1rem);
+    padding: 0 0.78rem;
     border: 1px solid color-mix(in srgb, var(--gray-300) 50%, transparent);
     border-radius: 999px;
     background: color-mix(in srgb, var(--body-background) 80%, transparent);
@@ -1370,6 +1375,11 @@ html.photos-canvas-active .pce-album-intro {
     background: color-mix(in srgb, var(--body-font-color) 16%, transparent);
 }
 
+/* display:grid 会覆盖 [hidden] 的 UA display:none，需要显式收回 */
+.canvas-clear[hidden] {
+    display: none;
+}
+
 /* 底部排列 Dock */
 .canvas-dock {
     position: absolute;
@@ -1379,7 +1389,8 @@ html.photos-canvas-active .pce-album-intro {
     display: flex;
     align-items: center;
     gap: 0.1rem;
-    padding: 0.28rem;
+    min-block-size: var(--canvas-control-h, 2.1rem);
+    padding: 0.24rem;
     border: 1px solid color-mix(in srgb, var(--gray-300) 55%, transparent);
     border-radius: 0.85rem;
     background: color-mix(in srgb, var(--body-background) 76%, transparent);
@@ -1390,9 +1401,9 @@ html.photos-canvas-active .pce-album-intro {
 
 .canvas-dock-glide {
     position: absolute;
-    inset-block: 0.28rem;
-    inset-inline-start: 0.28rem;
-    inline-size: calc((100% - 0.56rem) / var(--dock-count, 5));
+    inset-block: 0.24rem;
+    inset-inline-start: 0.24rem;
+    inline-size: calc((100% - 0.48rem) / var(--dock-count, 5));
     border-radius: 0.6rem;
     background: color-mix(in srgb, var(--body-font-color) 90%, transparent);
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.16);
@@ -1403,7 +1414,11 @@ html.photos-canvas-active .pce-album-intro {
 .canvas-dock-btn {
     position: relative;
     z-index: 1;
-    padding: 0.4rem 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    block-size: calc(var(--canvas-control-h, 2.1rem) - 0.48rem - 2px);
+    padding: 0 0.85rem;
     border: 0;
     border-radius: 0.6rem;
     background: transparent;
@@ -1466,8 +1481,8 @@ html.photos-canvas-active .pce-album-intro {
 
 .canvas-caption {
     position: absolute;
-    inset-block-end: 1.8rem;
-    inset-inline-start: 5.15rem;
+    inset-block-end: 1.5rem;
+    inset-inline-start: var(--canvas-gutter, 5.15rem);
     z-index: 90;
     padding: 0.26rem 0.55rem;
     border: 1px solid color-mix(in srgb, var(--gray-300) 45%, transparent);
@@ -1491,7 +1506,8 @@ html.photos-canvas-active .pce-album-intro {
     display: flex;
     align-items: center;
     gap: 0.15rem;
-    padding: 0.22rem;
+    min-block-size: var(--canvas-control-h, 2.1rem);
+    padding: 0.24rem;
     border: 1px solid color-mix(in srgb, var(--gray-300) 50%, transparent);
     border-radius: 999px;
     background: color-mix(in srgb, var(--body-background) 78%, transparent);
@@ -1501,8 +1517,8 @@ html.photos-canvas-active .pce-album-intro {
 .canvas-hud-btn {
     display: grid;
     place-items: center;
-    min-inline-size: 1.75rem;
-    block-size: 1.75rem;
+    min-inline-size: calc(var(--canvas-control-h, 2.1rem) - 0.48rem - 2px);
+    block-size: calc(var(--canvas-control-h, 2.1rem) - 0.48rem - 2px);
     padding: 0 0.3rem;
     border: 0;
     border-radius: 999px;
@@ -1589,10 +1605,6 @@ html.photos-canvas-active .book-page-sequence {
     inset: 0;
     overflow: hidden;
     background: var(--gray-100);
-}
-
-.photo-map .mapboxgl-canvas {
-    outline: none;
 }
 
 /* 自有栅格地图：DOM 瓦片层 + 标点层，无 WebGL */
@@ -2893,6 +2905,7 @@ html.plb-open .canvas-rail {
 
     .canvas-caption {
         inset-block-end: 4.2rem;
+        inset-inline-start: 0.8rem;
     }
 }
 
