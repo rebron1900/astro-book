@@ -1014,6 +1014,34 @@ html.photos-canvas-active .pce-album-intro {
     display: none;
 }
 
+/* 底部居中原项目致谢 */
+.canvas-credit {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: 0.34rem;
+    z-index: 91;
+    color: color-mix(in srgb, var(--text-muted) 72%, transparent);
+    font-size: 0.65rem;
+    line-height: 1;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+.canvas-credit a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    transition:
+        color 160ms ease,
+        border-color 160ms ease;
+}
+
+.canvas-credit a:hover,
+.canvas-credit a:focus-visible {
+    color: var(--body-font-color);
+    border-bottom-color: currentColor;
+}
+
 .canvas-hint-bar {
     position: absolute;
     inset-block-end: 5.4rem;
@@ -1600,61 +1628,76 @@ html.plb-open .canvas-rail {
     filter: drop-shadow(0 20px 60px rgb(0 0 0 / 0.5));
 }
 
-/* 原图加载进度胶囊：底部居中轻浮现 */
+/* 原图加载指示器：对齐原版 Afilmory LoadingIndicator（右下角黑透圆角卡片 + 旋转图标 + 百分比 + MB 进度） */
 .plb-progress {
     position: absolute;
-    inset-block-end: 0.9rem;
-    inset-inline-start: 50%;
-    z-index: 4;
-    display: inline-flex;
+    inset-inline-end: 1rem;
+    inset-block-end: 1rem;
+    z-index: 10;
+    display: flex;
     align-items: center;
-    gap: 0.55rem;
-    padding: 0.34rem 0.72rem;
-    border: 1px solid rgb(255 255 255 / 0.14);
-    border-radius: 999px;
-    background: rgb(16 18 22 / 0.68);
-    backdrop-filter: blur(14px);
-    color: rgb(255 255 255 / 0.88);
-    font-size: 0.7rem;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 0.75rem;
+    background: rgb(0 0 0 / 0.8);
+    backdrop-filter: blur(12px);
+    color: #fff;
     pointer-events: none;
-    transform: translateX(-50%);
 }
 
 .plb-progress[hidden] {
     display: none;
 }
 
-.plb-progress-track {
-    position: relative;
-    inline-size: 4.5rem;
-    block-size: 3px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.18);
+.plb-progress-spin {
+    flex: 0 0 auto;
+    color: #fff;
+    animation: plb-spin 0.9s linear infinite;
 }
 
-.plb-progress-fill {
-    display: block;
-    block-size: 100%;
-    inline-size: 0%;
-    border-radius: inherit;
-    background: rgb(255 255 255 / 0.92);
-    transition: inline-size 120ms ease-out;
+.plb-progress-body {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    gap: 0.125rem;
 }
 
-.plb-progress.is-indeterminate .plb-progress-fill {
-    inline-size: 40%;
-    animation: plb-progress-slide 1.1s ease-in-out infinite;
+.plb-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
 
-@keyframes plb-progress-slide {
-    0% {
-        transform: translateX(-100%);
-    }
-    100% {
-        transform: translateX(260%);
+.plb-progress-title {
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.plb-progress-pct {
+    color: rgb(255 255 255 / 0.6);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+}
+
+.plb-progress-bytes {
+    color: rgb(255 255 255 / 0.7);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+}
+
+.plb-progress-pct[hidden],
+.plb-progress-bytes[hidden] {
+    display: none;
+}
+
+@keyframes plb-spin {
+    to {
+        transform: rotate(360deg);
     }
 }
 
@@ -2440,9 +2483,13 @@ html.plb-open .canvas-rail {
 
     .canvas-dock {
         inset-inline: 0.6rem;
-        inset-block-end: 0.8rem;
+        inset-block-end: 1.4rem;
         justify-content: space-between;
         transform: none;
+    }
+
+    .canvas-credit {
+        inset-block-end: 0.28rem;
     }
 
     .canvas-dock-btn {

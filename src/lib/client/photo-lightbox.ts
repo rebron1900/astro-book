@@ -41,8 +41,9 @@ type Parts = {
     prevNav: HTMLButtonElement;
     nextNav: HTMLButtonElement;
     progress: HTMLDivElement;
-    progressBar: HTMLSpanElement;
-    progressText: HTMLSpanElement;
+    progressPct: HTMLSpanElement;
+    progressBytes: HTMLSpanElement;
+    progressTitle: HTMLSpanElement;
 };
 
 let parts: Parts | null = null;
@@ -93,23 +94,31 @@ function clearLayerImg(layer: Layer): void {
     layer.img.removeAttribute('src');
 }
 
-function setProgress(visible: boolean, percent: number | null = null): void {
+function setProgress(
+    visible: boolean,
+    percent: number | null = null,
+    loadedBytes = 0,
+    totalBytes = 0
+): void {
     if (!parts) return;
     parts.progress.hidden = !visible;
     if (!visible) {
-        parts.progress.classList.remove('is-indeterminate');
-        parts.progressBar.style.width = '0%';
+        parts.progressPct.hidden = true;
+        parts.progressBytes.hidden = true;
         return;
     }
+    parts.progressTitle.textContent = '加载中';
     if (percent === null) {
-        parts.progress.classList.add('is-indeterminate');
-        parts.progressBar.style.width = '38%';
-        parts.progressText.textContent = '加载原图…';
+        parts.progressPct.hidden = true;
     } else {
-        const p = Math.max(0, Math.min(100, Math.round(percent)));
-        parts.progress.classList.remove('is-indeterminate');
-        parts.progressBar.style.width = `${p}%`;
-        parts.progressText.textContent = `加载原图 ${p}%`;
+        parts.progressPct.hidden = false;
+        parts.progressPct.textContent = `${Math.max(0, Math.min(100, Math.round(percent)))}%`;
+    }
+    if (totalBytes > 0) {
+        parts.progressBytes.hidden = false;
+        parts.progressBytes.textContent = `${(loadedBytes / 1024 / 1024).toFixed(1)}MB / ${(totalBytes / 1024 / 1024).toFixed(1)}MB`;
+    } else {
+        parts.progressBytes.hidden = true;
     }
 }
 
@@ -595,12 +604,30 @@ function build(): Parts {
     progress.hidden = true;
     progress.setAttribute('role', 'status');
     progress.setAttribute('aria-live', 'polite');
-    const progressText = el('span', 'plb-progress-text');
-    progressText.textContent = '加载原图…';
-    const progressTrack = el('span', 'plb-progress-track');
-    const progressBar = el('span', 'plb-progress-fill');
-    progressTrack.append(progressBar);
-    progress.append(progressText, progressTrack);
+    const spinner = document.createElementNS(SVG_NS, 'svg');
+    spinner.setAttribute('viewBox', '0 0 24 24');
+    spinner.setAttribute('width', '18');
+    spinner.setAttribute('height', '18');
+    spinner.setAttribute('fill', 'none');
+    spinner.setAttribute('stroke', 'currentColor');
+    spinner.setAttribute('stroke-width', '2');
+    spinner.setAttribute('stroke-linecap', 'round');
+    spinner.setAttribute('aria-hidden', 'true');
+    spinner.classList.add('plb-progress-spin');
+    const arc = document.createElementNS(SVG_NS, 'path');
+    arc.setAttribute('d', 'M12 3a9 9 0 1 0 9 9');
+    spinner.append(arc);
+    const progressBody = el('div', 'plb-progress-body');
+    const progressRow = el('div', 'plb-progress-row');
+    const progressTitle = el('span', 'plb-progress-title');
+    progressTitle.textContent = '加载中';
+    const progressPct = el('span', 'plb-progress-pct');
+    progressPct.hidden = true;
+    progressRow.append(progressTitle, progressPct);
+    const progressBytes = el('span', 'plb-progress-bytes');
+    progressBytes.hidden = true;
+    progressBody.append(progressRow, progressBytes);
+    progress.append(spinner, progressBody);
 
     stage.append(frame, prev, next, zoomPill, progress);
 
@@ -931,8 +958,9 @@ function build(): Parts {
         prevNav: prev,
         nextNav: next,
         progress,
-        progressBar,
-        progressText
+        progressPct,
+        progressBytes,
+        progressTitle
     };
 }
 
@@ -1094,7 +1122,7 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
                     }
                     chunks.push(value);
                     loaded += value.byteLength;
-                    if (total > 0) setProgress(true, (loaded / total) * 100);
+                    if (total > 0) setProgress(true, (loaded / total) * 100, loaded, total);
                 }
                 return new Blob(chunks, { type: res.headers.get('content-type') || 'image/jpeg' });
             })
