@@ -8,10 +8,11 @@
 import { thumbHashToDataURL } from 'thumbhash';
 import { onPageLoad } from './mount';
 import { createCanvasController, type CanvasController } from './photo-canvas';
+import { createPhotoMapController, type PhotoMapController } from './photo-map';
 import { openPhotoLightbox, resetPhotoLightbox } from './photo-lightbox';
 import type { PhotoItem } from '../../api/stores/photos';
 
-type View = 'masonry' | 'list' | 'canvas';
+type View = 'masonry' | 'list' | 'canvas' | 'map';
 type SortOrder = 'newest' | 'oldest';
 type FilterKey = 'year' | 'camera' | 'lens' | 'focal';
 
@@ -24,7 +25,7 @@ type Filters = {
     focal: string;
 };
 
-const VIEW_INDEX: Record<View, number> = { masonry: 0, list: 1, canvas: 2 };
+const VIEW_INDEX: Record<View, number> = { masonry: 0, list: 1, canvas: 2, map: 3 };
 
 function cameraOf(photo: PhotoItem): string {
     const make = String(photo.exif?.make || '').trim();
@@ -130,6 +131,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
     const grid = root.querySelector<HTMLElement>('[data-photo-grid]');
     const listPanel = root.querySelector<HTMLElement>('[data-view-panel="list"]');
     const canvas = root.querySelector<HTMLElement>('[data-canvas]');
+    const mapRoot = root.querySelector<HTMLElement>('[data-photo-map-view]');
     const countNode = root.querySelector<HTMLElement>('[data-photo-count]');
     const emptyNode = root.querySelector<HTMLElement>('[data-empty]');
     const filterPanel = root.querySelector<HTMLElement>('[data-filter-panel]');
@@ -171,7 +173,15 @@ function initRoot(root: HTMLElement): (() => void) | void {
         ? createCanvasController(canvas, {
               albumTitles,
               onOpen: (photoId) => openById(photoId),
-              onExit: () => setActiveView('masonry')
+              onExit: () => setActiveView('masonry'),
+              getSortOrder: () => sortOrder,
+              onSortToggle: () => setSortOrder(sortOrder === 'newest' ? 'oldest' : 'newest')
+          })
+        : null;
+
+    const mapController: PhotoMapController | null = mapRoot
+        ? createPhotoMapController(mapRoot, {
+              onOpen: (photoId) => openById(photoId)
           })
         : null;
 
@@ -195,24 +205,47 @@ function initRoot(root: HTMLElement): (() => void) | void {
             panel.hidden = panel.dataset.viewPanel !== next;
         }
         const isCanvas = next === 'canvas';
-        document.documentElement.classList.toggle('photos-canvas-active', isCanvas);
-        document.documentElement.classList.toggle('photos-canvas-open', isCanvas);
+        const isMap = next === 'map';
+        const isImmersive = isCanvas || isMap;
+        document.documentElement.classList.toggle('photos-canvas-active', isImmersive);
+        document.documentElement.classList.toggle('photos-canvas-open', isImmersive);
+        document.documentElement.classList.toggle('photos-map-active', isMap);
         if (isCanvas) {
             if (filterPanel && canvas && filterPanel.parentElement !== canvas) canvas.appendChild(filterPanel);
             // 先喂照片再激活：setPhotos 在未激活时是空操作，激活后只重建一次
             canvasController?.setPhotos(filtered);
             canvasController?.activate();
+            mapController?.deactivate();
+        } else if (isMap) {
+            setFilterOpen(false);
+            if (filterPanel && mapRoot && filterPanel.parentElement !== mapRoot) mapRoot.appendChild(filterPanel);
+            mapController?.setPhotos(filtered);
+            mapController?.activate();
+            canvasController?.deactivate();
         } else {
             setFilterOpen(false);
             if (filterPanel && filterPanelHome && filterPanel.parentElement !== filterPanelHome) {
                 filterPanelHome.insertBefore(filterPanel, filterPanelAnchor);
             }
             canvasController?.deactivate();
+            mapController?.deactivate();
         }
         const url = new URL(window.location.href);
         if (next === 'masonry') url.searchParams.delete('view');
         else url.searchParams.set('view', next);
         window.history.replaceState(null, '', url);
+    }
+
+    /** 画布分组标题上的排序切换与筛选面板里的「最新/最早」保持同一份状态。 */
+    function setSortOrder(next: SortOrder) {
+        sortOrder = next;
+        // 筛选面板在漫游模式会被搬进 canvas（canvas 又挂在 body 下），这里用 document 查
+        for (const chip of Array.from(
+            document.querySelectorAll<HTMLButtonElement>('[data-filter-group="sort"] [data-filter-value]')
+        )) {
+            chip.classList.toggle('is-active', (chip.dataset.filterValue || 'newest') === next);
+        }
+        applyFilters();
     }
 
     const syncFilterBadge = () => {
@@ -419,6 +452,8 @@ function initRoot(root: HTMLElement): (() => void) | void {
         buildList(filtered);
         if (view === 'canvas') {
             canvasController?.setPhotos(filtered);
+        } else if (view === 'map') {
+            mapController?.setPhotos(filtered);
         }
     };
 
@@ -521,8 +556,11 @@ function initRoot(root: HTMLElement): (() => void) | void {
             chip.addEventListener('click', () => {
                 const value = chip.dataset.filterValue || '';
                 for (const item of chips) item.classList.toggle('is-active', item === chip);
-                if (key === 'sort') sortOrder = (value || 'newest') as SortOrder;
-                else filters[key as FilterKey] = value;
+                if (key === 'sort') {
+                    setSortOrder((value || 'newest') as SortOrder);
+                    return;
+                }
+                filters[key as FilterKey] = value;
                 applyFilters();
             });
         }
@@ -586,7 +624,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
     applyFilters();
 
     const queryView = new URLSearchParams(window.location.search).get('view');
-    if (queryView === 'masonry' || queryView === 'list') {
+    if (queryView === 'masonry' || queryView === 'list' || queryView === 'map') {
         setActiveView(queryView);
     } else {
         setActiveView('canvas');
@@ -603,9 +641,11 @@ function initRoot(root: HTMLElement): (() => void) | void {
         window.clearTimeout(autoTimer);
         abort.abort();
         canvasController?.destroy();
+        mapController?.destroy();
         resetPhotoLightbox();
         document.documentElement.classList.remove('photos-canvas-active');
         document.documentElement.classList.remove('photos-canvas-open');
+        document.documentElement.classList.remove('photos-map-active');
     };
 }
 

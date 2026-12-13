@@ -128,6 +128,14 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                     <span>漫游</span>
                 </button>
 
+                <button type="button" class="pce-roam-btn" data-view-btn="map" aria-label="在地图上查看照片">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2Z"></path>
+                        <path d="M9 4v14M15 6v14"></path>
+                    </svg>
+                    <span>地图</span>
+                </button>
+
                 <button
                     type="button"
                     class="pce-filter-btn"
@@ -262,6 +270,18 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                 <button
                     type="button"
                     class="canvas-filter-btn"
+                    data-view-btn="map"
+                    aria-label="在地图上查看照片"
+                >
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2Z"></path>
+                        <path d="M9 4v14M15 6v14"></path>
+                    </svg>
+                    <span>地图</span>
+                </button>
+                <button
+                    type="button"
+                    class="canvas-filter-btn"
                     data-filter-toggle
                     aria-expanded="false"
                     aria-controls="photo-filter-panel"
@@ -285,6 +305,48 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
             </div>
 
             <canvas class="canvas-minimap" data-canvas-minimap width="180" height="112" aria-label="画布鸟瞰图"></canvas>
+        </div>
+    </div>
+
+    <div class="photo-view photo-view-map" data-view-panel="map" data-photo-map-view hidden>
+        <div class="photo-map" data-photo-map></div>
+
+        <div class="canvas-topbar photo-map-bar">
+            <button type="button" class="canvas-back-mobile" data-view-btn="masonry" aria-label="返回瀑布流">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 5l-7 7 7 7"></path>
+                </svg>
+            </button>
+            <span class="canvas-title">照片地图</span>
+            <span class="canvas-status" data-photo-map-count>暂无地点</span>
+            <span class="canvas-total" data-photo-map-total>{photos.length} 张</span>
+        </div>
+
+        <div class="canvas-topright">
+            <button
+                type="button"
+                class="canvas-filter-btn"
+                data-filter-toggle
+                aria-expanded="false"
+                aria-controls="photo-filter-panel"
+                aria-label="筛选照片"
+            >
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 7h16M7 12h10M10 17h4"></path>
+                </svg>
+                <span>筛选</span>
+                <span class="pce-filter-count" data-filter-badge hidden>0</span>
+            </button>
+        </div>
+
+        <div class="photo-map-empty" data-photo-map-empty hidden>
+            <strong>还没有带位置的照片</strong>
+            <span>照片写入 GPS 信息后会自动出现在地图上；现在可以先用筛选和漫游浏览。</span>
+        </div>
+
+        <div class="photo-map-fail" data-photo-map-fail hidden>
+            <strong>地图底图暂时加载失败</strong>
+            <span>请检查网络后刷新页面，照片本身不受影响。</span>
         </div>
     </div>
 
