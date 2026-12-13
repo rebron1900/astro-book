@@ -137,35 +137,7 @@
     animation: 220ms var(--ease-out) 30ms both page-fade-in;
 }
 
-/* 博客 ↔ 全屏相册的双向专属过渡（由 toc-view-transition.ts 标注 data-gallery-transition） */
-@keyframes gallery-menu-out {
-    to {
-        opacity: 0;
-        transform: translateX(-28px) scale(0.985);
-    }
-}
-
-@keyframes gallery-menu-in {
-    from {
-        opacity: 0;
-        transform: translateX(-26px) scale(0.985);
-    }
-}
-
-@keyframes gallery-rail-in {
-    from {
-        opacity: 0;
-        transform: translateX(-20px) scale(0.95);
-    }
-}
-
-@keyframes gallery-rail-out {
-    to {
-        opacity: 0;
-        transform: translateX(-18px) scale(0.95);
-    }
-}
-
+/* 博客 ↔ 全屏相册的双向 View Transitions 形变过渡（由 toc-view-transition.ts 标注 data-gallery-transition） */
 @keyframes gallery-stage-enter {
     from {
         opacity: 0;
@@ -188,32 +160,49 @@ html[data-gallery-transition='enter']::view-transition-new(root) {
     animation: 340ms var(--ease-out) 30ms both gallery-stage-enter;
 }
 
-html[data-gallery-transition='enter']::view-transition-old(photos-shell-menu) {
-    animation: 240ms var(--ease-sheet) both gallery-menu-out;
+/* 共享 view-transition-name(photos-shell-nav)：博客侧栏 ⇄ 相册悬浮竖条平滑形变 */
+html[data-gallery-transition='enter']::view-transition-group(photos-shell-nav),
+html[data-gallery-transition='leave']::view-transition-group(photos-shell-nav) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+    border-radius: 1.15rem;
 }
 
-html[data-gallery-transition='enter']::view-transition-new(photos-shell-rail) {
-    animation: 340ms var(--ease-out) 60ms both gallery-rail-in;
+html[data-gallery-transition='enter']::view-transition-old(photos-shell-nav),
+html[data-gallery-transition='leave']::view-transition-old(photos-shell-nav) {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: left top;
+    mix-blend-mode: normal;
+    animation: 180ms cubic-bezier(0.4, 0, 1, 1) both page-fade-out;
 }
 
-html[data-gallery-transition='leave']::view-transition-old(photos-shell-rail) {
-    animation: 190ms cubic-bezier(0.4, 0, 1, 1) both gallery-rail-out;
+html[data-gallery-transition='enter']::view-transition-new(photos-shell-nav),
+html[data-gallery-transition='leave']::view-transition-new(photos-shell-nav) {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: left center;
+    mix-blend-mode: normal;
+    animation: 280ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both page-fade-in;
 }
 
-html[data-gallery-transition='leave']::view-transition-new(photos-shell-menu) {
-    animation: 340ms var(--ease-out) 40ms both gallery-menu-in;
+html[data-gallery-transition='leave']::view-transition-new(photos-shell-nav) {
+    object-position: left top;
 }
 
-html[data-gallery-transition='within']::view-transition-group(photos-shell-rail) {
+html[data-gallery-transition='within']::view-transition-group(photos-shell-nav) {
     animation: none;
 }
 
-html[data-gallery-transition='within']::view-transition-old(photos-shell-rail) {
+html[data-gallery-transition='within']::view-transition-old(photos-shell-nav) {
     opacity: 0;
     animation: none;
 }
 
-html[data-gallery-transition='within']::view-transition-new(photos-shell-rail) {
+html[data-gallery-transition='within']::view-transition-new(photos-shell-nav) {
     animation: none;
 }
 
