@@ -820,45 +820,17 @@
         "id": "https://neodb.social/movie/1CUas6mYbYCIv3FtPMN4cd",
         "title": "Spider-Man: Brand New Day",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/doubanmovie/2026/08/02/c36a8747-4acd-4259-a185-5445e57603b5.webp",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/b6aa0e35-f407-4b9a-b715-33ece1a8401a.jpg",
         "url": "/movie/1CUas6mYbYCIv3FtPMN4cd",
         "uuid": "1CUas6mYbYCIv3FtPMN4cd",
         "localized_title": [
           {
-            "lang": "en",
-            "text": "Spider-Man: Brand New Day"
+            "lang": "ko",
+            "text": "스파이더맨: 브랜드 뉴 데이"
           },
           {
-            "lang": "zh-cn",
-            "text": "蜘蛛侠：崭新之日"
-          },
-          {
-            "lang": "en",
-            "text": "Spider-Man 4"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "蜘蛛侠：崭新一天"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "蜘蛛侠：重生日"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "蜘蛛侠：全新日"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "蜘蛛侠4"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "蜘蛛人：重生日"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "蜘蛛俠：英雄重生"
+            "lang": "ja",
+            "text": "スパイダーマン：ブランド・ニュー・デイ"
           },
           {
             "lang": "pt",
@@ -867,6 +839,22 @@
           {
             "lang": "fr",
             "text": "Spider-Man : Brand New Day"
+          },
+          {
+            "lang": "zh-hk",
+            "text": "蜘蛛俠：英雄重生"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "蜘蛛人：重生日"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "蜘蛛侠：崭新之日"
+          },
+          {
+            "lang": "en",
+            "text": "Spider-Man: Brand New Day"
           }
         ],
         "type": "Movie",
@@ -2698,6 +2686,14 @@
           {
             "lang": "en",
             "text": "Season 1"
+          },
+          {
+            "lang": "it",
+            "text": "Stagione 1"
+          },
+          {
+            "lang": "da",
+            "text": "Sæson 1"
           }
         ],
         "type": "TVSeason",
@@ -4609,6 +4605,46 @@
           {
             "lang": "en",
             "text": "Live Up to Your Youth"
+          },
+          {
+            "lang": "ko",
+            "text": "시즌 1"
+          },
+          {
+            "lang": "ja",
+            "text": "シーズン1"
+          },
+          {
+            "lang": "pt",
+            "text": "Temporada 1"
+          },
+          {
+            "lang": "de",
+            "text": "Staffel 1"
+          },
+          {
+            "lang": "fr",
+            "text": "Saison 1"
+          },
+          {
+            "lang": "es",
+            "text": "Temporada 1"
+          },
+          {
+            "lang": "zh-hk",
+            "text": "第 1 季"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "第 1 季"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "第 1 季"
+          },
+          {
+            "lang": "en",
+            "text": "Season 1"
           }
         ],
         "type": "TVSeason",
@@ -7001,6 +7037,30 @@
           {
             "lang": "ko",
             "text": "랑랑산 꼬마요괴"
+          },
+          {
+            "lang": "zh",
+            "text": "浪浪山小妖怪"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "小妖怪的夏天：从前有座浪浪山"
+          },
+          {
+            "lang": "zh-hans",
+            "text": "浪浪山小妖怪"
+          },
+          {
+            "lang": "zh-sg",
+            "text": "浪浪山小妖怪"
+          },
+          {
+            "lang": "zh-mo",
+            "text": "浪浪山小妖怪"
+          },
+          {
+            "lang": "zh-my",
+            "text": "浪浪山小妖怪"
           }
         ],
         "type": "Movie",
@@ -8098,54 +8158,10 @@
         "id": "https://neodb.social/movie/4VVFclcC2giJKMKHyzQBz1",
         "title": "Superman",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/doubanmovie/2025/07/09/62cea7e7-63a2-493b-918d-16251196bcd7.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/2d9a06db-c6cf-4ab7-b61b-820153796033.jpg",
         "url": "/movie/4VVFclcC2giJKMKHyzQBz1",
         "uuid": "4VVFclcC2giJKMKHyzQBz1",
         "localized_title": [
-          {
-            "lang": "zh-cn",
-            "text": "超人：传承"
-          },
-          {
-            "lang": "id",
-            "text": "Superman: Legacy"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "超人：遗产"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "超人"
-          },
-          {
-            "lang": "en",
-            "text": "Superman"
-          },
-          {
-            "lang": "es",
-            "text": "Superman"
-          },
-          {
-            "lang": "it",
-            "text": "Superman"
-          },
-          {
-            "lang": "da",
-            "text": "Superman"
-          },
-          {
-            "lang": "pt",
-            "text": "Superman"
-          },
-          {
-            "lang": "de",
-            "text": "Superman"
-          },
-          {
-            "lang": "fr",
-            "text": "Superman"
-          },
           {
             "lang": "ko",
             "text": "슈퍼맨"
@@ -8164,48 +8180,16 @@
           },
           {
             "lang": "zh-cn",
-            "text": "超人：钢铁之躯2"
+            "text": "超人"
           },
           {
             "lang": "en",
-            "text": "Untitled Superman Project"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "超人2"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "Superman：last son of Krypton"
-          },
-          {
-            "lang": "ja",
             "text": "Superman"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "超人：傳承"
-          },
-          {
-            "lang": "zh",
-            "text": "超人"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "超人"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "新超人"
-          },
-          {
-            "lang": "en",
-            "text": "Superman: Legacy"
           }
         ],
         "type": "Movie",
-        "brief": "Superman must reconcile his alien Kryptonian heritage with his human upbringing as reporter Clark Kent. As the embodiment of truth, justice and the human way he soon finds himself in a world that views these as old-fashioned.",
-        "title_cn": "超人：传承"
+        "brief": "Superman, a journalist in Metropolis, embarks on a journey to reconcile his Kryptonian heritage with his human upbringing as Clark Kent.",
+        "title_cn": "超人"
       },
       "created_time": "2025-09-01T05:28:45.123Z",
       "visibility": 0
@@ -9532,38 +9516,10 @@
         "id": "https://neodb.social/movie/0NxFGhJflscHm7pEZaiW6Y",
         "title": "How to Train Your Dragon",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/doubanmovie/2025/06/13/6aefcb1d-a366-4c38-a8f9-616bafebf2ca.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/cce7db05-3680-456b-9ab4-61d694b204f9.jpg",
         "url": "/movie/0NxFGhJflscHm7pEZaiW6Y",
         "uuid": "0NxFGhJflscHm7pEZaiW6Y",
         "localized_title": [
-          {
-            "lang": "zh-cn",
-            "text": "新·驯龙高手"
-          },
-          {
-            "lang": "en",
-            "text": "How to Train Your Dragon"
-          },
-          {
-            "lang": "en",
-            "text": "How to Train Your Dragon Live-Action"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "驯龙高手"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "新驯龙高手"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "驯龙记"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "驯龙高手真人版"
-          },
           {
             "lang": "ko",
             "text": "드래곤 길들이기"
@@ -9598,39 +9554,11 @@
           },
           {
             "lang": "zh-cn",
-            "text": "驯龙记(港)"
+            "text": "新·驯龙高手"
           },
           {
-            "lang": "it",
-            "text": "Dragon Trainer"
-          },
-          {
-            "lang": "da",
+            "lang": "en",
             "text": "How to Train Your Dragon"
-          },
-          {
-            "lang": "zh",
-            "text": "馴龍高手"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "馴龍高手"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "驯龙高手"
-          },
-          {
-            "lang": "pt",
-            "text": "Como Treinar o Seu Dragão"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "如何驯服你的龙"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "馴龍記"
           }
         ],
         "type": "Movie",
@@ -9714,45 +9642,33 @@
         "id": "https://neodb.social/movie/2gAgVEvkE2JU1CMnxuCtJj",
         "title": "Karate Kid: Legends",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/doubanmovie/2025/09/01/793cdaf7-aeb9-4b81-b407-3ff339e5a830.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/2d0ee76e-5ca2-4f3f-b551-9714655daa77.jpg",
         "url": "/movie/2gAgVEvkE2JU1CMnxuCtJj",
         "uuid": "2gAgVEvkE2JU1CMnxuCtJj",
         "localized_title": [
           {
-            "lang": "zh-cn",
-            "text": "功夫梦：传奇少年(港)"
+            "lang": "ko",
+            "text": "베스트 키드: 레전드"
           },
           {
-            "lang": "de",
-            "text": "Kung Fu Kid 2"
+            "lang": "ja",
+            "text": "ベスト・キッド：レジェンズ"
           },
           {
-            "lang": "zh-cn",
-            "text": "新龙威小子"
+            "lang": "pt",
+            "text": "Karate Kid: Os Campeões"
+          },
+          {
+            "lang": "zh-hk",
+            "text": "功夫夢：傳奇少年"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "小子難纏：空手道傳奇"
           },
           {
             "lang": "zh-cn",
             "text": "功夫梦：融合之道"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "龙威小子重启版"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "小子难缠：空手道传奇(台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "功夫梦2"
-          },
-          {
-            "lang": "de",
-            "text": "Karate Kid: Legends"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "新龙威小子：传奇"
           },
           {
             "lang": "en",
@@ -9760,8 +9676,8 @@
           }
         ],
         "type": "Movie",
-        "brief": "功夫少年李峰（王班 饰）初入纽约，因帮朋友解围反遭当地空手道冠军“美式霸凌”，便决心参加空手道大赛赢回尊重。昔日恩师韩师傅（成龙 饰）远渡重洋携空手道大师丹尼尔（拉尔夫·马基奥 饰）出手相助，将纽约化成训练场对李峰开启宗师特训。在师傅们的教导下，李峰能否将两个武术流派融会贯通，用胜利赢得尊重并开辟属于自己的武学之道？",
-        "title_cn": "功夫梦：传奇少年(港)"
+        "brief": "After a family tragedy, kung fu prodigy Li Fong is uprooted from his home in Beijing and forced to move to New York City with his mother. When a new friend needs his help, Li enters a karate competition – but his skills alone aren't enough. Li's kung fu teacher Mr. Han enlists original Karate Kid Daniel LaRusso for help, and Li learns a new way to fight, merging their two styles into one for the ultimate martial arts showdown.",
+        "title_cn": "功夫梦：融合之道"
       },
       "created_time": "2025-07-10T01:59:50.856Z",
       "visibility": 0
@@ -14411,7 +14327,7 @@
         "id": "https://neodb.social/movie/4bpKwHff6KYw68xbDVU7VL",
         "title": "Alien: Romulus",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/imdb/2024/08/19/d922297a-fc9c-450e-b559-a2831e17ed39.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/2d8620af-9967-486a-bf6a-45d5364d9c5e.jpg",
         "url": "/movie/4bpKwHff6KYw68xbDVU7VL",
         "uuid": "4bpKwHff6KYw68xbDVU7VL",
         "localized_title": [
@@ -14424,24 +14340,12 @@
             "text": "エイリアン：ロムルス"
           },
           {
-            "lang": "pt",
-            "text": "Alien: Romulus"
-          },
-          {
-            "lang": "de",
-            "text": "Alien: Romulus"
-          },
-          {
             "lang": "fr",
-            "text": "Alien: Romulus"
+            "text": "Alien : Romulus"
           },
           {
             "lang": "es",
-            "text": "Alien: Romulus"
-          },
-          {
-            "lang": "en",
-            "text": "Alien: Romulus"
+            "text": "Alien. Romulus"
           },
           {
             "lang": "zh-hk",
@@ -14456,56 +14360,8 @@
             "text": "异形：夺命舰"
           },
           {
-            "lang": "zh-cn",
-            "text": "异形：罗穆路斯(台)"
-          },
-          {
-            "lang": "ro",
+            "lang": "en",
             "text": "Alien: Romulus"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "异形：罗穆卢斯(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "异形9"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "异形：罗慕路斯"
-          },
-          {
-            "lang": "it",
-            "text": "Alien: Romulus"
-          },
-          {
-            "lang": "da",
-            "text": "Alien: Romulus"
-          },
-          {
-            "lang": "zh",
-            "text": "異形：羅慕路斯"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "異形：羅慕路斯"
-          },
-          {
-            "lang": "zh-hans",
-            "text": "异形：夺命舰"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "異形：羅慕路斯"
-          },
-          {
-            "lang": "ja",
-            "text": "エイリアン:ロムルス"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "异形：罗穆卢斯"
           }
         ],
         "type": "Movie",
@@ -14617,18 +14473,10 @@
         "id": "https://neodb.social/movie/2gzky4gck88Gs8O1ZSX2iK",
         "title": "The Wild Robot",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/tmdb_movie/2024/03/08/faa68cbe-ed3c-4740-a855-b89430864d69.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/8183ae11-732e-4703-8013-a55223261415.jpg",
         "url": "/movie/2gzky4gck88Gs8O1ZSX2iK",
         "uuid": "2gzky4gck88Gs8O1ZSX2iK",
         "localized_title": [
-          {
-            "lang": "zh-cn",
-            "text": "荒野机器人"
-          },
-          {
-            "lang": "en",
-            "text": "The Wild Robot"
-          },
           {
             "lang": "ko",
             "text": "와일드 로봇"
@@ -14662,28 +14510,16 @@
             "text": "荒野機器人"
           },
           {
-            "lang": "nn",
+            "lang": "zh-cn",
+            "text": "荒野机器人"
+          },
+          {
+            "lang": "en",
             "text": "The Wild Robot"
-          },
-          {
-            "lang": "nb",
-            "text": "The Wild Robot"
-          },
-          {
-            "lang": "no",
-            "text": "Den ville roboten"
-          },
-          {
-            "lang": "sv",
-            "text": "Den vilda roboten"
-          },
-          {
-            "lang": "da",
-            "text": "Den vilde robot"
           }
         ],
         "type": "Movie",
-        "brief": "A robot — ROZZUM unit 7134, “Roz” for short — is shipwrecked on an uninhabited island and must learn to adapt to the harsh surroundings, gradually building relationships with the animals on the island and becoming the adoptive parent of an orphaned gosling.",
+        "brief": "After a shipwreck, an intelligent robot called Roz is stranded on an uninhabited island. To survive the harsh environment, Roz bonds with the island's animals and cares for an orphaned baby goose.",
         "title_cn": "荒野机器人"
       },
       "created_time": "2024-10-20T11:39:56.428Z",
@@ -14798,6 +14634,14 @@
           {
             "lang": "zh-cn",
             "text": "White Snake：Afloat"
+          },
+          {
+            "lang": "zh",
+            "text": "白蛇：浮生"
+          },
+          {
+            "lang": "ja",
+            "text": "白蛇：浮生　巡りめぐる運命の赤い糸"
           }
         ],
         "type": "Movie",
@@ -16737,7 +16581,7 @@
       "rating_grade": 8,
       "item": {
         "id": "https://neodb.social/movie/3jpaWQptX8KlAaEeQw4YgY",
-        "title": "打黑",
+        "title": "Black Storm",
         "category": "movie",
         "cover_image_url": "https://neodb.social/m/item/doubanmovie/2025/01/20/3a0f4779-a0db-41b2-b985-d73ce3d8b130.jpg",
         "url": "/movie/3jpaWQptX8KlAaEeQw4YgY",
@@ -16750,10 +16594,26 @@
           {
             "lang": "zh-cn",
             "text": "打黑"
+          },
+          {
+            "lang": "ko",
+            "text": "타흑"
+          },
+          {
+            "lang": "zh-hk",
+            "text": "打黑"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "打黑"
+          },
+          {
+            "lang": "en",
+            "text": "Black Storm"
           }
         ],
         "type": "Movie",
-        "brief": "村民古大鹤经营多年的废品收购站遭遇强拆，母亲的坟被强制挖出裸露在外。他实名举报黑恶头目魏天朗后被囚禁。妹妹在此期间也意外身亡。正值中央全面开展“扫黑除恶专项行动”，市公安局刑侦支队队长雷阳奉命调查此案，与这一盘踞多年的黑恶势力展开殊死搏斗。",
+        "brief": "After villager Gu Dahe reports criminal leader Wei Tianlang, he mysteriously disappears, and his sister dies under suspicious circumstances. Amid a nationwide anti-crime campaign, Lei Yang, captain of the criminal investigation unit, steps in to uncover the truth and bring justice.",
         "title_cn": "打黑"
       },
       "created_time": "2024-08-23T07:42:07.230Z",
@@ -17531,7 +17391,7 @@
         "id": "https://neodb.social/movie/36tOZQQNzhztXtvWuYFIJT",
         "title": "A Quiet Place",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/tmdb_movie/2025/01/07/cf2af03f-9365-49f2-b228-cc7b69bf50fe.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/21f36d92-1b52-4673-9631-42878f4049de.jpg",
         "url": "/movie/36tOZQQNzhztXtvWuYFIJT",
         "uuid": "36tOZQQNzhztXtvWuYFIJT",
         "localized_title": [
@@ -17548,20 +17408,12 @@
             "text": "Um Lugar Silencioso"
           },
           {
-            "lang": "de",
-            "text": "A Quiet Place"
-          },
-          {
             "lang": "fr",
             "text": "Sans un bruit"
           },
           {
             "lang": "es",
             "text": "Un lugar tranquilo"
-          },
-          {
-            "lang": "en",
-            "text": "A Quiet Place"
           },
           {
             "lang": "zh-hk",
@@ -17576,39 +17428,7 @@
             "text": "寂静之地"
           },
           {
-            "lang": "zh",
-            "text": "噤界"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "噤界"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "噤界"
-          },
-          {
-            "lang": "es",
-            "text": "A Quiet Place"
-          },
-          {
-            "lang": "pt",
-            "text": "A Quiet Place"
-          },
-          {
-            "lang": "ja",
-            "text": "ア・クワイエット・プレイス"
-          },
-          {
-            "lang": "fr",
-            "text": "A Quiet Place"
-          },
-          {
-            "lang": "it",
-            "text": "A Quiet Place - Un posto tranquillo"
-          },
-          {
-            "lang": "da",
+            "lang": "en",
             "text": "A Quiet Place"
           }
         ],
@@ -17879,7 +17699,7 @@
       "rating_grade": 8,
       "item": {
         "id": "https://neodb.social/tv/season/1yv84iw8G3ZX6oGWUFWeFe",
-        "title": "喜人奇妙夜",
+        "title": "Amazing Night (喜人奇妙夜)",
         "category": "tv",
         "cover_image_url": "https://neodb.social/m/item/doubanmovie/2024/06/30/837260ea-0e8b-4952-9cfc-5e06f0d42748.webp",
         "url": "/tv/season/1yv84iw8G3ZX6oGWUFWeFe",
@@ -19752,10 +19572,18 @@
           {
             "lang": "zh-cn",
             "text": "哥斯拉×金刚：新帝国"
+          },
+          {
+            "lang": "it",
+            "text": "Godzilla e Kong - Il nuovo impero"
+          },
+          {
+            "lang": "pt",
+            "text": "Godzilla x Kong: O Novo Império"
           }
         ],
         "type": "Movie",
-        "brief": "2024 film by Adam Wingard",
+        "brief": "Following their explosive showdown, Godzilla and Kong must reunite against a colossal undiscovered threat hidden within our world, challenging their very existence – and our own.",
         "title_cn": "哥斯拉大战金刚2：帝国崛起"
       },
       "created_time": "2024-05-24T23:02:19Z",
@@ -19770,125 +19598,49 @@
         "id": "https://neodb.social/movie/3BU3rgfjc2PaymhsN2rxwO",
         "title": "Howl's Moving Castle",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/140ecda37d-fab5-4d1d-9270-1ded9d5cc0d5.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/0312dbc5-0b91-4e8b-a3b4-e5d9b9f475ed.jpg",
         "url": "/movie/3BU3rgfjc2PaymhsN2rxwO",
         "uuid": "3BU3rgfjc2PaymhsN2rxwO",
         "localized_title": [
           {
-            "lang": "zh-cn",
-            "text": "哈尔的移动城堡"
+            "lang": "ko",
+            "text": "하울의 움직이는 성"
           },
           {
             "lang": "ja",
             "text": "ハウルの動く城"
           },
           {
-            "lang": "zh-cn",
-            "text": "哈尔移动城堡(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "霍尔的移动城堡(台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "呼啸山城"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "豪尔的机动城堡"
-          },
-          {
-            "lang": "en",
-            "text": "Howl's Moving Castle"
-          },
-          {
-            "lang": "hr",
-            "text": "Hauru no ugoku shiro"
-          },
-          {
-            "lang": "fr",
-            "text": "Le Château ambulant"
+            "lang": "pt",
+            "text": "O Castelo Andante"
           },
           {
             "lang": "de",
             "text": "Das wandelnde Schloss"
           },
           {
-            "lang": "nn",
-            "text": "ハウルの動く城"
-          },
-          {
-            "lang": "nb",
-            "text": "Det levende slottet"
-          },
-          {
-            "lang": "no",
-            "text": "Det levende slottet"
-          },
-          {
-            "lang": "sv",
-            "text": "Det levande slottet"
-          },
-          {
-            "lang": "da",
-            "text": "Det levende slot"
-          },
-          {
-            "lang": "so",
-            "text": "Hauru no ugoku shiro"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "霍爾的移動城堡"
-          },
-          {
-            "lang": "zh",
-            "text": "哈尔的移动城堡"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "哈爾移動城堡"
-          },
-          {
-            "lang": "zh-hans",
-            "text": "哈尔的移动城堡"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "霍爾的移動城堡"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "霍尔的移动城堡"
-          },
-          {
-            "lang": "zh-mo",
-            "text": "哈爾移動城堡"
-          },
-          {
-            "lang": "zh-my",
-            "text": "霍尔的移动城堡"
-          },
-          {
-            "lang": "es",
-            "text": "Howl no Ugoku Shiro"
-          },
-          {
-            "lang": "pt",
-            "text": "Hauru no Ugoku Shiro"
-          },
-          {
-            "lang": "ko",
-            "text": "하울의 움직이는 성"
+            "lang": "fr",
+            "text": "Le Château ambulant"
           },
           {
             "lang": "es",
             "text": "El castillo ambulante"
           },
           {
-            "lang": "pt-br",
-            "text": "O Castelo Animado"
+            "lang": "zh-hk",
+            "text": "哈爾移動城堡"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "霍爾的移動城堡"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "哈尔的移动城堡"
+          },
+          {
+            "lang": "en",
+            "text": "Howl's Moving Castle"
           }
         ],
         "type": "Movie",
@@ -27177,38 +26929,10 @@
         "id": "https://neodb.social/movie/6y7NC8rrSXcyg3TwPUTRnA",
         "title": "Rampage",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/1695a003a4-305e-4ec8-80ca-83dabaaa882d.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/ebd1df61-93a8-4903-9f6f-cd166e62e71c.jpg",
         "url": "/movie/6y7NC8rrSXcyg3TwPUTRnA",
         "uuid": "6y7NC8rrSXcyg3TwPUTRnA",
         "localized_title": [
-          {
-            "lang": "zh-cn",
-            "text": "狂暴巨兽"
-          },
-          {
-            "lang": "en",
-            "text": "Rampage"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "末日困兽战(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "毁灭大作战(台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "狂暴：世纪浩劫"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "狂暴"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "怪兽大破坏"
-          },
           {
             "lang": "ko",
             "text": "램페이지"
@@ -27242,36 +26966,12 @@
             "text": "毀滅大作戰"
           },
           {
-            "lang": "zh",
-            "text": "毀滅大作戰"
+            "lang": "zh-cn",
+            "text": "狂暴巨兽"
           },
           {
-            "lang": "zh-hant",
-            "text": "毀滅大作戰"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "末日困兽战"
-          },
-          {
-            "lang": "es",
+            "lang": "en",
             "text": "Rampage"
-          },
-          {
-            "lang": "fr",
-            "text": "Rampage - Hors de contrôle"
-          },
-          {
-            "lang": "de",
-            "text": "Rampage – Big Meets Bigger"
-          },
-          {
-            "lang": "pt",
-            "text": "Rampage"
-          },
-          {
-            "lang": "ja",
-            "text": "ランペイジ_巨獣大乱闘"
           }
         ],
         "type": "Movie",
@@ -27290,60 +26990,32 @@
         "id": "https://neodb.social/movie/5uyMKTQojkBakMi5k5hVD9",
         "title": "Avatar: The Way of Water",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2022/12/16402f66e2-f667-4580-a5fc-bfe7a0a9b485.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/f9316e35-61bb-4815-a063-2a7fb90e91cb.jpg",
         "url": "/movie/5uyMKTQojkBakMi5k5hVD9",
         "uuid": "5uyMKTQojkBakMi5k5hVD9",
         "localized_title": [
           {
-            "lang": "zh-cn",
-            "text": "阿凡达：水之道"
+            "lang": "ko",
+            "text": "아바타: 물의 길"
           },
           {
-            "lang": "en",
-            "text": "Avatar: The Way of Water"
+            "lang": "ja",
+            "text": "アバター：ウェイ・オブ・ウォーター"
           },
           {
-            "lang": "zh-cn",
-            "text": "阿凡达2"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "阿凡达2：水之道"
-          },
-          {
-            "lang": "tr",
-            "text": "Avatar 2"
+            "lang": "pt",
+            "text": "Avatar: O Caminho da Água"
           },
           {
             "lang": "fr",
             "text": "Avatar : La Voie de l'eau"
           },
           {
-            "lang": "de",
-            "text": "Avatar: The Way of Water"
+            "lang": "es",
+            "text": "Avatar: El sentido del agua"
           },
           {
-            "lang": "nn",
-            "text": "Avatar: The Way of Water"
-          },
-          {
-            "lang": "nb",
-            "text": "Avatar: The Way of Water"
-          },
-          {
-            "lang": "no",
-            "text": "Avatar: The Way of Water"
-          },
-          {
-            "lang": "sv",
-            "text": "Avatar: The Way of Water"
-          },
-          {
-            "lang": "da",
-            "text": "Avatar: The Way of Water"
-          },
-          {
-            "lang": "zh",
+            "lang": "zh-hk",
             "text": "阿凡達：水之道"
           },
           {
@@ -27351,28 +27023,12 @@
             "text": "阿凡達：水之道"
           },
           {
-            "lang": "zh-hk",
-            "text": "阿凡達：水之道"
+            "lang": "zh-cn",
+            "text": "阿凡达：水之道"
           },
           {
-            "lang": "zh-hant",
-            "text": "阿凡達：水之道"
-          },
-          {
-            "lang": "es",
+            "lang": "en",
             "text": "Avatar: The Way of Water"
-          },
-          {
-            "lang": "pt",
-            "text": "Avatar: O Caminho da Água"
-          },
-          {
-            "lang": "ja",
-            "text": "アバター2"
-          },
-          {
-            "lang": "ko",
-            "text": "아바타: 물의 길"
           }
         ],
         "type": "Movie",
@@ -34175,61 +33831,21 @@
         "id": "https://neodb.social/movie/6gYw2jRrHBq2d5WnkcKKBF",
         "title": "Gemini Man",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/1580905928-f642-4a98-93be-59a46d1146f9.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/c17858c6-7b59-4a4a-b029-f57808c902c5.jpg",
         "url": "/movie/6gYw2jRrHBq2d5WnkcKKBF",
         "uuid": "6gYw2jRrHBq2d5WnkcKKBF",
         "localized_title": [
           {
-            "lang": "zh-cn",
-            "text": "双子杀手"
-          },
-          {
-            "lang": "sw",
-            "text": "Gemini Man"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "双子任务：叠影危机(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "双子煞星"
-          },
-          {
-            "lang": "zh",
-            "text": "雙子殺手"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "雙子殺手"
-          },
-          {
-            "lang": "en",
-            "text": "Gemini Man"
-          },
-          {
-            "lang": "es",
-            "text": "Gemini Man"
-          },
-          {
-            "lang": "fr",
-            "text": "Gemini Man"
-          },
-          {
-            "lang": "de",
-            "text": "Gemini Man"
-          },
-          {
-            "lang": "pt",
-            "text": "Projeto Gemini"
+            "lang": "ko",
+            "text": "제미니 맨"
           },
           {
             "lang": "ja",
             "text": "ジェミニマン"
           },
           {
-            "lang": "ko",
-            "text": "제미니 맨"
+            "lang": "pt",
+            "text": "Projeto Gemini"
           },
           {
             "lang": "es",
@@ -34238,10 +33854,22 @@
           {
             "lang": "zh-hk",
             "text": "雙子任務：疊影危機"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "雙子殺手"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "双子杀手"
+          },
+          {
+            "lang": "en",
+            "text": "Gemini Man"
           }
         ],
         "type": "Movie",
-        "brief": "2019 film directed by Ang Lee",
+        "brief": "Henry Brogan is an elite 51-year-old assassin who's ready to call it quits after completing his 72nd job. His plans get turned upside down when he becomes the target of a mysterious operative who can seemingly predict his every move. To his horror, Brogan soon learns that the man who's trying to kill him is a younger, faster, cloned version of himself.",
         "title_cn": "双子杀手"
       },
       "created_time": "2023-01-16T00:52:47Z",
@@ -34422,82 +34050,10 @@
         "id": "https://neodb.social/movie/5owCXdJmXZJ7Ag7u5f7DBH",
         "title": "The Foreigner",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/15ab4175b9-18da-4547-98be-3ed3ed25e8b5.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/0fd7a5f2-9194-45a8-aef7-3d358745ee83.jpg",
         "url": "/movie/5owCXdJmXZJ7Ag7u5f7DBH",
         "uuid": "5owCXdJmXZJ7Ag7u5f7DBH",
         "localized_title": [
-          {
-            "lang": "it",
-            "text": "The Foreigner"
-          },
-          {
-            "lang": "da",
-            "text": "The Foreigner"
-          },
-          {
-            "lang": "pt",
-            "text": "O Estrangeiro"
-          },
-          {
-            "lang": "de",
-            "text": "The Foreigner"
-          },
-          {
-            "lang": "fr",
-            "text": "The Foreigner"
-          },
-          {
-            "lang": "es",
-            "text": "El extranjero"
-          },
-          {
-            "lang": "en",
-            "text": "The Foreigner"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "英伦对决"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "龙震天下"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "普通人"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "中国人"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "外国佬"
-          },
-          {
-            "lang": "en",
-            "text": "The Chinaman"
-          },
-          {
-            "lang": "zh",
-            "text": "英倫對決"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "英倫對決"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "英倫對決"
-          },
-          {
-            "lang": "ja",
-            "text": "ザ・フォリナー"
-          },
-          {
-            "lang": "ko",
-            "text": "외국인"
-          },
           {
             "lang": "ko",
             "text": "더 포리너"
@@ -34507,8 +34063,28 @@
             "text": "ザ・フォーリナー／復讐者"
           },
           {
+            "lang": "pt",
+            "text": "O Estrangeiro"
+          },
+          {
+            "lang": "es",
+            "text": "El extranjero"
+          },
+          {
             "lang": "zh-hk",
             "text": "英倫對決"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "英倫對決"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "英伦对决"
+          },
+          {
+            "lang": "en",
+            "text": "The Foreigner"
           }
         ],
         "type": "Movie",
@@ -36041,29 +35617,33 @@
         "id": "https://neodb.social/movie/3Um7nVXFW7M0L9696PncNR",
         "title": "The Martian",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/13a9c03ef4-33c1-4264-adbf-89a2ec1f34ab.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/5aa42a54-265d-4d2b-8329-b897edfa5a1f.jpg",
         "url": "/movie/3Um7nVXFW7M0L9696PncNR",
         "uuid": "3Um7nVXFW7M0L9696PncNR",
         "localized_title": [
           {
-            "lang": "zh-cn",
-            "text": "火星救援"
+            "lang": "ko",
+            "text": "마션"
           },
           {
-            "lang": "en",
-            "text": "The Martian"
+            "lang": "ja",
+            "text": "オデッセイ"
           },
           {
-            "lang": "zh-cn",
-            "text": "火星任务(港)"
+            "lang": "pt",
+            "text": "Perdido em Marte"
           },
           {
-            "lang": "zh-cn",
-            "text": "绝地救援(台)"
+            "lang": "de",
+            "text": "Der Marsianer - Rettet Mark Watney"
           },
           {
-            "lang": "zh-cn",
-            "text": "火星人"
+            "lang": "fr",
+            "text": "Seul sur Mars"
+          },
+          {
+            "lang": "es",
+            "text": "Marte (The Martian)"
           },
           {
             "lang": "zh-hk",
@@ -36074,88 +35654,12 @@
             "text": "絕地救援"
           },
           {
-            "lang": "fr",
-            "text": "Seul sur Mars"
-          },
-          {
-            "lang": "de",
-            "text": "Der Marsianer - Rettet Mark Watney"
-          },
-          {
-            "lang": "nn",
-            "text": "The Martian"
-          },
-          {
-            "lang": "nb",
-            "text": "The Martian: Strandet på Mars"
-          },
-          {
-            "lang": "no",
-            "text": "The Martian"
-          },
-          {
-            "lang": "sv",
-            "text": "The Martian"
-          },
-          {
-            "lang": "da",
-            "text": "The Martian"
-          },
-          {
-            "lang": "zh",
-            "text": "絕地救援"
-          },
-          {
-            "lang": "zh-hans",
-            "text": "火星救援"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "絕地救援"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "火星救援"
-          },
-          {
-            "lang": "zh-mo",
-            "text": "火星任務"
-          },
-          {
-            "lang": "zh-my",
-            "text": "火星救援"
-          },
-          {
-            "lang": "es",
-            "text": "Marte"
-          },
-          {
-            "lang": "de",
-            "text": "Der Marsianer – Rettet Mark Watney"
-          },
-          {
-            "lang": "pt",
-            "text": "Perdido em Marte"
-          },
-          {
-            "lang": "ja",
-            "text": "オデッセイ"
-          },
-          {
-            "lang": "ko",
-            "text": "마션"
-          },
-          {
-            "lang": "es",
-            "text": "Marte (The Martian)"
-          },
-          {
             "lang": "zh-cn",
-            "text": "火星任务"
+            "text": "火星救援"
           },
           {
-            "lang": "zh-cn",
-            "text": "绝地救援"
+            "lang": "en",
+            "text": "The Martian"
           }
         ],
         "type": "Movie",
@@ -37089,124 +36593,12 @@
       "rating_grade": null,
       "item": {
         "id": "https://neodb.social/movie/1RNb8RLEKZ04oOgVjFjD85",
-        "title": "Men in Black International",
+        "title": "Men in Black: International",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/164f069ab4-0452-4819-a6f3-d6a72019ed4d.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/664dc12b-c04e-4846-8264-7b597f8f6ddb.jpg",
         "url": "/movie/1RNb8RLEKZ04oOgVjFjD85",
         "uuid": "1RNb8RLEKZ04oOgVjFjD85",
         "localized_title": [
-          {
-            "lang": "zh-cn",
-            "text": "黑衣人：全球追缉"
-          },
-          {
-            "lang": "en",
-            "text": "Men in Black International"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "MIB星际战警：跨国行动(台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "黑超特警组：反转世界(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "黑衣人外传"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "黑衣人4"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "黑衣人23"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "黑超特警队4"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "黑衣人：国际守护者"
-          },
-          {
-            "lang": "de",
-            "text": "Men in Black 4"
-          },
-          {
-            "lang": "de",
-            "text": "Men in Black IV"
-          },
-          {
-            "lang": "sw",
-            "text": "MIB 23"
-          },
-          {
-            "lang": "sw",
-            "text": "MIB 4"
-          },
-          {
-            "lang": "fr",
-            "text": "Men in Black: International"
-          },
-          {
-            "lang": "de",
-            "text": "Men in Black - International"
-          },
-          {
-            "lang": "nn",
-            "text": "Men in Black: International"
-          },
-          {
-            "lang": "nb",
-            "text": "Men in Black: International"
-          },
-          {
-            "lang": "no",
-            "text": "Men in Black: International"
-          },
-          {
-            "lang": "sv",
-            "text": "Men in Black: International"
-          },
-          {
-            "lang": "en",
-            "text": "Men in Black: International"
-          },
-          {
-            "lang": "da",
-            "text": "Men in Black: International"
-          },
-          {
-            "lang": "zh",
-            "text": "黑超特警組：反轉世界"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "MIB星際戰警：跨國行動"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "星际战警反转世界"
-          },
-          {
-            "lang": "es",
-            "text": "Hombres de negro: Internacional"
-          },
-          {
-            "lang": "de",
-            "text": "Men in Black: International"
-          },
-          {
-            "lang": "pt",
-            "text": "Men in Black International"
-          },
-          {
-            "lang": "ja",
-            "text": "メン・イン・ブラック:インターナショナル"
-          },
           {
             "lang": "ko",
             "text": "맨 인 블랙: 인터내셔널"
@@ -37218,6 +36610,10 @@
           {
             "lang": "pt",
             "text": "MIB: Homens de Negro - Força Internacional"
+          },
+          {
+            "lang": "de",
+            "text": "Men in Black - International"
           },
           {
             "lang": "zh-hk",
@@ -37233,24 +36629,12 @@
           },
           {
             "lang": "en",
-            "text": "MIB:International"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "黑超特警組：反轉世界（港）"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "MIB星際戰警：跨國行動（台）"
-          },
-          {
-            "lang": "en",
-            "text": "Men in Black 4"
+            "text": "Men in Black: International"
           }
         ],
         "type": "Movie",
         "brief": "The Men in Black have always protected the Earth from the scum of the universe. In this new adventure, they tackle their biggest, most global threat to date: a mole in the Men in Black organization.",
-        "title_cn": "黑衣人：全球追缉"
+        "title_cn": "黑衣人：全球通缉"
       },
       "created_time": "2022-11-26T19:58:29Z",
       "visibility": 0
@@ -37491,74 +36875,10 @@
         "id": "https://neodb.social/movie/3oXZDYNQ96goe0u8hX9uNs",
         "title": "Spider-Man: Far From Home",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/15912bc2a5-79fd-4621-81ff-05cdea5d420b.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/25e77a83-1289-4aa1-adda-bedb027de153.jpg",
         "url": "/movie/3oXZDYNQ96goe0u8hX9uNs",
         "uuid": "3oXZDYNQ96goe0u8hX9uNs",
         "localized_title": [
-          {
-            "lang": "zh-cn",
-            "text": "蜘蛛侠：英雄远征"
-          },
-          {
-            "lang": "da",
-            "text": "Spider-Man: Far from Home"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "蜘蛛侠：决战千里(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "蜘蛛人：离家日(台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "蜘蛛侠2：远离家乡"
-          },
-          {
-            "lang": "zh",
-            "text": "蜘蛛人：離家日"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "蜘蛛人：離家日"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "蜘蛛俠：決戰千里"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "蜘蛛人：離家日"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "蜘蛛侠：决战千里"
-          },
-          {
-            "lang": "en",
-            "text": "Spider-Man: Far From Home"
-          },
-          {
-            "lang": "es",
-            "text": "Spider-Man: Far From Home"
-          },
-          {
-            "lang": "fr",
-            "text": "Spider-Man: Far from Home"
-          },
-          {
-            "lang": "de",
-            "text": "Spider-Man: Far From Home"
-          },
-          {
-            "lang": "pt",
-            "text": "Spider-Man: Far From Home"
-          },
-          {
-            "lang": "ja",
-            "text": "スパイダーマン:ファー・フロム・ホーム"
-          },
           {
             "lang": "ko",
             "text": "스파이더맨: 파 프롬 홈"
@@ -37580,12 +36900,24 @@
             "text": "Spider-Man: Lejos de casa"
           },
           {
+            "lang": "zh-hk",
+            "text": "蜘蛛俠：決戰千里"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "蜘蛛人：離家日"
+          },
+          {
             "lang": "zh-cn",
-            "text": "蜘蛛侠：远离故乡"
+            "text": "蜘蛛侠：英雄远征"
+          },
+          {
+            "lang": "en",
+            "text": "Spider-Man: Far From Home"
           }
         ],
         "type": "Movie",
-        "brief": "2019 film directed by Jon Watts",
+        "brief": "Peter Parker and his friends go on a summer trip to Europe. However, they will hardly be able to rest - Peter will have to agree to help Nick Fury uncover the mystery of creatures that cause natural disasters and destruction throughout the continent.",
         "title_cn": "蜘蛛侠：英雄远征"
       },
       "created_time": "2022-11-26T19:55:35Z",
@@ -37798,7 +37130,7 @@
         "id": "https://neodb.social/movie/3zJE5K5Er2NJTcKDrgrKsz",
         "title": "Avengers: Endgame",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/imdb/2023/09/24/284250b5-e2f6-46d8-b21b-533f7d69f320.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/c28b19f0-71c7-4bda-9747-fd8ea25cff5c.jpg",
         "url": "/movie/3zJE5K5Er2NJTcKDrgrKsz",
         "uuid": "3zJE5K5Er2NJTcKDrgrKsz",
         "localized_title": [
@@ -37815,10 +37147,6 @@
             "text": "Vingadores: Endgame"
           },
           {
-            "lang": "de",
-            "text": "Avengers: Endgame"
-          },
-          {
             "lang": "fr",
             "text": "Avengers : Endgame"
           },
@@ -37827,12 +37155,8 @@
             "text": "Vengadores: Endgame"
           },
           {
-            "lang": "en",
-            "text": "Avengers: Endgame"
-          },
-          {
             "lang": "zh-hk",
-            "text": "復仇者聯盟 4：終局之戰"
+            "text": "復仇者聯盟4：終局之戰"
           },
           {
             "lang": "zh-tw",
@@ -37843,51 +37167,7 @@
             "text": "复仇者联盟4：终局之战"
           },
           {
-            "lang": "da",
-            "text": "Avengers: Endgame"
-          },
-          {
-            "lang": "zh",
-            "text": "复仇者联盟4"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "復仇者聯盟4：終局之戰"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "復仇者聯盟4"
-          },
-          {
-            "lang": "fr",
-            "text": "Avengers: Endgame"
-          },
-          {
-            "lang": "ja",
-            "text": "アベンジャーズ・エンドゲーム"
-          },
-          {
             "lang": "en",
-            "text": "Avengers: Infinity War - Part II"
-          },
-          {
-            "lang": "en",
-            "text": "The Avengers 3: Part 2"
-          },
-          {
-            "lang": "en",
-            "text": "The Avengers 4: Endgame"
-          },
-          {
-            "lang": "en",
-            "text": "AVG4"
-          },
-          {
-            "lang": "pt",
-            "text": "Vingadores: Ultimato"
-          },
-          {
-            "lang": "it",
             "text": "Avengers: Endgame"
           }
         ],
@@ -38073,69 +37353,17 @@
         "id": "https://neodb.social/movie/1JGyfnOzFJdTIOtnj5tGPA",
         "title": "Bumblebee",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/151e7372c6-fc98-46fc-9af8-a626b9021ba6.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/c92a8cfb-a745-44db-a005-0ae08174cf27.jpg",
         "url": "/movie/1JGyfnOzFJdTIOtnj5tGPA",
         "uuid": "1JGyfnOzFJdTIOtnj5tGPA",
         "localized_title": [
           {
-            "lang": "zh-cn",
-            "text": "大黄蜂"
-          },
-          {
-            "lang": "en",
-            "text": "Bumblebee"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "大黄蜂大电影"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "大黄蜂独立电影"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "变形金刚外传：大黄蜂"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "变形金刚外传大黄蜂"
-          },
-          {
-            "lang": "en",
-            "text": "Brighton Falls"
-          },
-          {
-            "lang": "zh",
-            "text": "大黃蜂"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "大黃蜂"
-          },
-          {
-            "lang": "es",
-            "text": "Transformers Bumblebee: The Movie"
-          },
-          {
-            "lang": "fr",
-            "text": "Bumblebee"
-          },
-          {
-            "lang": "de",
-            "text": "Bumblebee"
-          },
-          {
-            "lang": "pt",
-            "text": "Bumblebee"
+            "lang": "ko",
+            "text": "범블비"
           },
           {
             "lang": "ja",
             "text": "バンブルビー"
-          },
-          {
-            "lang": "ko",
-            "text": "범블비"
           },
           {
             "lang": "zh-hk",
@@ -38147,11 +37375,15 @@
           },
           {
             "lang": "zh-cn",
-            "text": "变形金刚6"
+            "text": "大黄蜂"
+          },
+          {
+            "lang": "en",
+            "text": "Bumblebee"
           }
         ],
         "type": "Movie",
-        "brief": "2018 film by Travis Knight",
+        "brief": "On the run in the year 1987, Bumblebee finds refuge in a junkyard in a small Californian beach town. Charlie, on the cusp of turning 18 and trying to find her place in the world, discovers Bumblebee, battle-scarred and broken.  When Charlie revives him, she quickly learns this is no ordinary yellow VW bug.",
         "title_cn": "大黄蜂"
       },
       "created_time": "2022-11-26T19:54:51Z",
@@ -38918,90 +38150,10 @@
         "id": "https://neodb.social/movie/7Eub7dPGF1T90jgONn6HAg",
         "title": "Fast & Furious Presents: Hobbs & Shaw",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/165d6ca52a-a932-4f1d-84df-4f27280809d5.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/bea7b535-4e5a-4e0c-a32e-43e2f5216835.jpg",
         "url": "/movie/7Eub7dPGF1T90jgONn6HAg",
         "uuid": "7Eub7dPGF1T90jgONn6HAg",
         "localized_title": [
-          {
-            "lang": "zh-cn",
-            "text": "速度与激情：特别行动"
-          },
-          {
-            "lang": "en",
-            "text": "Fast & Furious Presents: Hobbs & Shaw"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "狂野时速：双雄联盟(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "玩命关头：特别行动(台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "霍布斯与肖"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "速度与激情外传"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "速度与激情衍生片"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "速度与基情(豆友译名)"
-          },
-          {
-            "lang": "en",
-            "text": "Hobbs and Shaw"
-          },
-          {
-            "lang": "en",
-            "text": "The Fast and the Furious Spinoff"
-          },
-          {
-            "lang": "zh",
-            "text": "玩命關頭：特別行動"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "玩命關頭：特別行動"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "玩命关头：特别行动"
-          },
-          {
-            "lang": "en",
-            "text": "Hobbs & Shaw"
-          },
-          {
-            "lang": "es",
-            "text": "Fast & Furious Presents: Hobbs & Shaw"
-          },
-          {
-            "lang": "fr",
-            "text": "Fast & Furious: Hobbs & Shaw"
-          },
-          {
-            "lang": "de",
-            "text": "Fast & Furious: Hobbs & Shaw"
-          },
-          {
-            "lang": "pt",
-            "text": "Hobbs & Shaw"
-          },
-          {
-            "lang": "ja",
-            "text": "ワイルド・スピード/スーパーコンボ"
-          },
-          {
-            "lang": "ko",
-            "text": "분노의 질주: 홉스&쇼"
-          },
           {
             "lang": "ko",
             "text": "분노의 질주: 홉스 & 쇼"
@@ -39013,6 +38165,10 @@
           {
             "lang": "pt",
             "text": "Velocidade Furiosa: Hobbs & Shaw"
+          },
+          {
+            "lang": "de",
+            "text": "Fast & Furious: Hobbs & Shaw"
           },
           {
             "lang": "fr",
@@ -39031,20 +38187,16 @@
             "text": "玩命關頭：特別行動"
           },
           {
-            "lang": "zh-tw",
-            "text": "狂野時速：雙雄聯盟（港）"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "玩命關頭：特別行動（台）"
-          },
-          {
             "lang": "zh-cn",
-            "text": "速度与激情外传：霍布斯与肖"
+            "text": "速度与激情：特别行动"
+          },
+          {
+            "lang": "en",
+            "text": "Fast & Furious Presents: Hobbs & Shaw"
           }
         ],
         "type": "Movie",
-        "brief": "2019 film directed by David Leitch",
+        "brief": "Ever since US Diplomatic Security Service Agent Hobbs and lawless outcast Shaw first faced off, they just have traded smack talk and body blows. But when cyber-genetically enhanced anarchist Brixton's ruthless actions threaten the future of humanity, they join forces to defeat him.",
         "title_cn": "速度与激情：特别行动"
       },
       "created_time": "2022-11-26T19:53:19Z",
@@ -39353,92 +38505,12 @@
       "rating_grade": null,
       "item": {
         "id": "https://neodb.social/movie/0esUiiRpn6mcdi6nxdvowV",
-        "title": "F9: The Fast Saga",
+        "title": "F9",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/1702973a1c-b119-4571-bb0e-bf8f248f8be4.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/84615bb5-0039-4baf-b1f0-1b31e1db7859.jpg",
         "url": "/movie/0esUiiRpn6mcdi6nxdvowV",
         "uuid": "0esUiiRpn6mcdi6nxdvowV",
         "localized_title": [
-          {
-            "lang": "zh-cn",
-            "text": "速度与激情9"
-          },
-          {
-            "lang": "en",
-            "text": "F9: The Fast Saga"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "F9狂野时速(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "玩命关头9(台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "狂野时速9"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "速激9"
-          },
-          {
-            "lang": "en",
-            "text": "FF9"
-          },
-          {
-            "lang": "en",
-            "text": "Fast & Furious 9"
-          },
-          {
-            "lang": "zh",
-            "text": "速度与激情9"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "玩命關頭9"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "F9狂野時速"
-          },
-          {
-            "lang": "zh-hans",
-            "text": "速度与激情9"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "玩命關頭9"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "玩命关头9"
-          },
-          {
-            "lang": "en",
-            "text": "F9"
-          },
-          {
-            "lang": "es",
-            "text": "The Faith of the Furious"
-          },
-          {
-            "lang": "fr",
-            "text": "Fast and Furious 9"
-          },
-          {
-            "lang": "de",
-            "text": "Fast & Furious 9"
-          },
-          {
-            "lang": "pt",
-            "text": "Fast & Furious 9"
-          },
-          {
-            "lang": "ja",
-            "text": "ワイルド・スピード 9"
-          },
           {
             "lang": "ko",
             "text": "분노의 질주: 더 얼티메이트"
@@ -39450,6 +38522,10 @@
           {
             "lang": "pt",
             "text": "Velocidade Furiosa 9"
+          },
+          {
+            "lang": "de",
+            "text": "Fast & Furious 9"
           },
           {
             "lang": "fr",
@@ -39465,19 +38541,19 @@
           },
           {
             "lang": "zh-tw",
-            "text": "F9狂野時速（港）"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "玩命關頭9（台）"
+            "text": "玩命關頭9"
           },
           {
             "lang": "zh-cn",
-            "text": "素鸡9"
+            "text": "速度与激情9"
+          },
+          {
+            "lang": "en",
+            "text": "F9"
           }
         ],
         "type": "Movie",
-        "brief": "2021 film directed by Justin Lin",
+        "brief": "Dominic Toretto and his crew battle the most skilled assassin and high-performance driver they've ever encountered: his forsaken brother.",
         "title_cn": "速度与激情9"
       },
       "created_time": "2022-11-26T19:52:31Z",
@@ -40318,14 +39394,10 @@
         "id": "https://neodb.social/movie/0VOokA5pUvBoPEFKEjzUI2",
         "title": "Spider-Man: No Way Home",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/tmdb_movie/2025/01/20/e8b12556-c98f-4f2f-b7e5-4136b10f2cb9.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/b69c8663-ec54-4839-9d71-ec6d1b22ae3a.jpg",
         "url": "/movie/0VOokA5pUvBoPEFKEjzUI2",
         "uuid": "0VOokA5pUvBoPEFKEjzUI2",
         "localized_title": [
-          {
-            "lang": "zh-cn",
-            "text": "蜘蛛侠：英雄无归"
-          },
           {
             "lang": "ko",
             "text": "스파이더맨: 노 웨이 홈"
@@ -40339,20 +39411,8 @@
             "text": "Homem-Aranha: Sem Volta a Casa"
           },
           {
-            "lang": "de",
-            "text": "Spider-Man: No Way Home"
-          },
-          {
             "lang": "fr",
             "text": "Spider-Man : No Way Home"
-          },
-          {
-            "lang": "es",
-            "text": "Spider-Man: No Way Home"
-          },
-          {
-            "lang": "en",
-            "text": "Spider-Man: No Way Home"
           },
           {
             "lang": "zh-hk",
@@ -40363,65 +39423,13 @@
             "text": "蜘蛛人：無家日"
           },
           {
-            "lang": "zh-tw",
-            "text": "蜘蛛俠：不戰無歸（港）"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "蜘蛛人：無家日（台）"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "蜘蛛侠：无家可归"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "蜘蛛侠：无回之战"
-          },
-          {
-            "lang": "zh",
-            "text": "蜘蛛侠：英雄无归"
-          },
-          {
-            "lang": "zh-hans",
-            "text": "蜘蛛侠:英雄无归"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "蜘蛛人：無家日"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "蜘蛛侠：不归之战"
-          },
-          {
-            "lang": "es",
-            "text": "Spider-Man: Sin camino a casa"
-          },
-          {
-            "lang": "fr",
-            "text": "Spider-Man: No Way Home"
-          },
-          {
-            "lang": "pt",
-            "text": "Spider-Man: No Way Home"
-          },
-          {
-            "lang": "pt",
-            "text": "Homem-Aranha: Sem Volta Para Casa"
-          },
-          {
-            "lang": "da",
-            "text": "Spider-Man: No Way Home"
-          },
-          {
-            "lang": "it",
+            "lang": "en",
             "text": "Spider-Man: No Way Home"
           }
         ],
         "type": "Movie",
         "brief": "Peter Parker is unmasked and no longer able to separate his normal life from the high-stakes of being a super-hero. When he asks for help from Doctor Strange the stakes become even more dangerous, forcing him to discover what it truly means to be Spider-Man.",
-        "title_cn": "蜘蛛侠：英雄无归"
+        "title_cn": "蜘蛛俠：不戰無歸"
       },
       "created_time": "2022-11-26T19:50:31Z",
       "visibility": 0
@@ -40786,35 +39794,19 @@
       "rating_grade": null,
       "item": {
         "id": "https://neodb.social/movie/5gOGNgQnJaPVZettGhDV0t",
-        "title": "Jurassic World: Dominion",
+        "title": "Jurassic World Dominion",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2022/08/078308ac0e-8159-41f7-814f-daf446101e69.webp",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/ff36fe99-3e26-4ef2-a5ce-ebe6b5390ae8.jpg",
         "url": "/movie/5gOGNgQnJaPVZettGhDV0t",
         "uuid": "5gOGNgQnJaPVZettGhDV0t",
         "localized_title": [
           {
-            "lang": "zh-cn",
-            "text": "侏罗纪世界3：统治"
+            "lang": "ko",
+            "text": "쥬라기 월드: 도미니언"
           },
           {
-            "lang": "en",
-            "text": "Jurassic World: Dominion"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "侏罗纪世界：统治霸权(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "侏罗纪世界：统霸天下(台)"
-          },
-          {
-            "lang": "it",
-            "text": "Jurassic World - Il dominio"
-          },
-          {
-            "lang": "da",
-            "text": "Jurassic World: Dominion"
+            "lang": "ja",
+            "text": "ジュラシック・ワールド／新たなる支配者"
           },
           {
             "lang": "pt",
@@ -40833,77 +39825,25 @@
             "text": "Jurassic World: Dominion"
           },
           {
-            "lang": "en",
-            "text": "Jurassic World Dominion"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "侏罗纪世界3"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "侏罗纪公园6"
-          },
-          {
-            "lang": "en",
-            "text": "Jurassic Park 6"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "侏羅紀世界：統治霸權（港）"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "侏羅紀世界：統霸天下（台）"
-          },
-          {
-            "lang": "zh",
-            "text": "侏羅紀世界3"
+            "lang": "zh-hk",
+            "text": "侏羅紀世界：統治霸權"
           },
           {
             "lang": "zh-tw",
             "text": "侏羅紀世界：統霸天下"
           },
           {
-            "lang": "zh-hant",
-            "text": "侏羅紀世界：統治霸權"
+            "lang": "zh-cn",
+            "text": "侏罗纪世界3"
           },
           {
-            "lang": "zh-sg",
-            "text": "侏罗纪世界：统霸天下"
-          },
-          {
-            "lang": "fr",
-            "text": "Jurassic World : Le Monde d'après"
-          },
-          {
-            "lang": "de",
-            "text": "Jurassic World: Ein neues Zeitalter"
-          },
-          {
-            "lang": "pt",
-            "text": "Jurassic World: Dominion"
-          },
-          {
-            "lang": "ja",
-            "text": "ジュラシック・ワールド/ドミニオン"
-          },
-          {
-            "lang": "ko",
-            "text": "쥬라기 월드: 도미니언"
-          },
-          {
-            "lang": "ja",
-            "text": "ジュラシック・ワールド／新たなる支配者"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "侏羅紀世界：統治霸權"
+            "lang": "en",
+            "text": "Jurassic World Dominion"
           }
         ],
         "type": "Movie",
-        "brief": "Four years after Isla Nublar was destroyed, dinosaurs now live—and hunt—alongside humans all over the world. This fragile balance will reshape the future and determine, once and for all, whether human beings are to remain the apex predators ona planet they now share with history's most fearsome creatures.",
-        "title_cn": "侏罗纪世界3：统治"
+        "brief": "Four years after Isla Nublar was destroyed, dinosaurs now live—and hunt—alongside humans all over the world. This fragile balance will reshape the future and determine, once and for all, whether human beings are to remain the apex predators on a planet they now share with history's most fearsome creatures.",
+        "title_cn": "侏罗纪世界3"
       },
       "created_time": "2022-11-26T19:49:39Z",
       "visibility": 0
@@ -41161,7 +40101,7 @@
         "id": "https://neodb.social/movie/5xUIKU7NVmsfQtwoDLA3Se",
         "title": "A Quiet Place Part II",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/tmdb_movie/2025/01/07/22b786b4-2150-40db-b466-9bab12c44d2c.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/c5938e88-a62a-4873-8ccf-ea69fb618815.jpg",
         "url": "/movie/5xUIKU7NVmsfQtwoDLA3Se",
         "uuid": "5xUIKU7NVmsfQtwoDLA3Se",
         "localized_title": [
@@ -41190,10 +40130,6 @@
             "text": "Un lugar tranquilo 2"
           },
           {
-            "lang": "en",
-            "text": "A Quiet Place Part II"
-          },
-          {
             "lang": "zh-hk",
             "text": "無聲絕境 2"
           },
@@ -41206,28 +40142,8 @@
             "text": "寂静之地2"
           },
           {
-            "lang": "zh",
-            "text": "寂静之地2"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "噤界II"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "噤界II"
-          },
-          {
             "lang": "en",
-            "text": "A Quiet Place: Part II"
-          },
-          {
-            "lang": "es",
             "text": "A Quiet Place Part II"
-          },
-          {
-            "lang": "pt",
-            "text": "A Quiet Place: Part II"
           }
         ],
         "type": "Movie",
@@ -41621,76 +40537,12 @@
       "rating_grade": null,
       "item": {
         "id": "https://neodb.social/movie/6uPgw6HXS0AErQuImGsirr",
-        "title": "GvK",
+        "title": "Godzilla vs. Kong",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/15008ed5e7-ab0d-4e4d-91d6-33d507b88824.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/9d916154-980d-460f-be84-a8e97ccdca43.jpg",
         "url": "/movie/6uPgw6HXS0AErQuImGsirr",
         "uuid": "6uPgw6HXS0AErQuImGsirr",
         "localized_title": [
-          {
-            "lang": "zh-cn",
-            "text": "哥斯拉大战金刚"
-          },
-          {
-            "lang": "sl",
-            "text": "Godzilla vs Kong"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "金刚大战哥斯拉"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "哥吉拉大战金刚(台)"
-          },
-          {
-            "lang": "tl",
-            "text": "King Kong vs. Godzilla"
-          },
-          {
-            "lang": "en",
-            "text": "GvK"
-          },
-          {
-            "lang": "zh",
-            "text": "哥斯拉對金剛"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "哥斯拉大戰金剛"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "哥吉拉大戰金剛"
-          },
-          {
-            "lang": "en",
-            "text": "Godzilla vs. Kong"
-          },
-          {
-            "lang": "es",
-            "text": "Godzilla vs. Kong"
-          },
-          {
-            "lang": "fr",
-            "text": "Godzilla vs Kong"
-          },
-          {
-            "lang": "de",
-            "text": "Godzilla vs. Kong"
-          },
-          {
-            "lang": "pt",
-            "text": "Godzilla vs. Kong"
-          },
-          {
-            "lang": "ja",
-            "text": "ゴジラVSコング"
-          },
-          {
-            "lang": "ko",
-            "text": "고질라 vs. 콩"
-          },
           {
             "lang": "ko",
             "text": "고질라 VS. 콩"
@@ -41700,16 +40552,24 @@
             "text": "ゴジラvsコング"
           },
           {
+            "lang": "zh-hk",
+            "text": "哥斯拉大戰金剛"
+          },
+          {
             "lang": "zh-tw",
             "text": "哥吉拉大戰金剛"
           },
           {
-            "lang": "sl",
+            "lang": "zh-cn",
+            "text": "哥斯拉大战金刚"
+          },
+          {
+            "lang": "en",
             "text": "Godzilla vs. Kong"
           }
         ],
         "type": "Movie",
-        "brief": "2021 film directed by Adam Wingard",
+        "brief": "In a time when monsters walk the Earth, humanity’s fight for its future sets Godzilla and Kong on a collision course that will see the two most powerful forces of nature on the planet collide in a spectacular battle for the ages.",
         "title_cn": "哥斯拉大战金刚"
       },
       "created_time": "2022-11-26T19:48:35Z",
@@ -42594,28 +41454,20 @@
         "id": "https://neodb.social/movie/1fMxlQ6wNI6McrEDQXk3K6",
         "title": "Black Adam",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2022/11/17f280e431-e809-41cf-ac30-98c5bbb2ebb8.webp",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/7d354c89-211f-49e8-abe0-bd4a97450afb.jpg",
         "url": "/movie/1fMxlQ6wNI6McrEDQXk3K6",
         "uuid": "1fMxlQ6wNI6McrEDQXk3K6",
         "localized_title": [
           {
-            "lang": "zh-cn",
-            "text": "黑亚当"
+            "lang": "ko",
+            "text": "블랙 아담"
           },
           {
-            "lang": "tr",
-            "text": "Black Adam"
+            "lang": "ja",
+            "text": "ブラックアダム"
           },
           {
-            "lang": "zh-cn",
-            "text": "霹雳亚当"
-          },
-          {
-            "lang": "sv",
-            "text": "Black Adam"
-          },
-          {
-            "lang": "zh",
+            "lang": "zh-hk",
             "text": "黑亞當"
           },
           {
@@ -42623,40 +41475,16 @@
             "text": "黑亞當"
           },
           {
-            "lang": "zh-hant",
-            "text": "黑亞當"
+            "lang": "zh-cn",
+            "text": "黑亚当"
           },
           {
             "lang": "en",
             "text": "Black Adam"
-          },
-          {
-            "lang": "es",
-            "text": "Black Adam"
-          },
-          {
-            "lang": "fr",
-            "text": "Black Adam"
-          },
-          {
-            "lang": "de",
-            "text": "Black Adam"
-          },
-          {
-            "lang": "pt",
-            "text": "Black Adam"
-          },
-          {
-            "lang": "ja",
-            "text": "ブラックアダム"
-          },
-          {
-            "lang": "ko",
-            "text": "블랙 아담"
           }
         ],
         "type": "Movie",
-        "brief": "2022 film directed by Jaume Collet-Serra",
+        "brief": "Nearly 5,000 years after he was bestowed with the almighty powers of the Egyptian gods—and imprisoned just as quickly—Black Adam is freed from his earthly tomb, ready to unleash his unique form of justice on the modern world.",
         "title_cn": "黑亚当"
       },
       "created_time": "2022-11-19T19:33:46Z",
@@ -43333,41 +42161,21 @@
         "id": "https://neodb.social/movie/63ZmictL2Xc3nthSiik2zV",
         "title": "Guardians of the Galaxy",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/136d59c873-0b06-405f-abb4-2df466401876.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/ee8594fe-a3d6-4bf1-9148-3bfa44a4ab0a.jpg",
         "url": "/movie/63ZmictL2Xc3nthSiik2zV",
         "uuid": "63ZmictL2Xc3nthSiik2zV",
         "localized_title": [
           {
-            "lang": "zh-cn",
-            "text": "银河护卫队"
+            "lang": "ko",
+            "text": "가디언즈 오브 갤럭시"
           },
           {
-            "lang": "en",
-            "text": "Guardians of the Galaxy"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "银河守护队(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "星际异攻队(台)"
+            "lang": "ja",
+            "text": "ガーディアンズ・オブ・ギャラクシー"
           },
           {
             "lang": "pt",
             "text": "Guardiões da Galáxia"
-          },
-          {
-            "lang": "it",
-            "text": "Guardiani della Galassia"
-          },
-          {
-            "lang": "da",
-            "text": "Guardians of the Galaxy"
-          },
-          {
-            "lang": "de",
-            "text": "Guardians of the Galaxy"
           },
           {
             "lang": "fr",
@@ -43378,60 +42186,20 @@
             "text": "Guardianes de la galaxia"
           },
           {
-            "lang": "nn",
-            "text": "Guardians of the Galaxy"
-          },
-          {
-            "lang": "nb",
-            "text": "Guardians of the Galaxy"
-          },
-          {
-            "lang": "no",
-            "text": "Guardians of the Galaxy"
-          },
-          {
-            "lang": "sv",
-            "text": "Guardians of the Galaxy"
-          },
-          {
-            "lang": "zh",
-            "text": "銀河守護隊"
-          },
-          {
             "lang": "zh-hk",
             "text": "銀河守護隊"
           },
           {
-            "lang": "zh-hans",
-            "text": "银河护卫队"
-          },
-          {
-            "lang": "zh-hant",
+            "lang": "zh-tw",
             "text": "星際異攻隊"
           },
           {
-            "lang": "es",
-            "text": "Guardianes de la Galaxia"
+            "lang": "zh-cn",
+            "text": "银河护卫队"
           },
           {
-            "lang": "pt",
+            "lang": "en",
             "text": "Guardians of the Galaxy"
-          },
-          {
-            "lang": "ja",
-            "text": "ガーディアンズ・オブ・ギャラクシー"
-          },
-          {
-            "lang": "ko",
-            "text": "가디언즈 오브 갤럭시"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "銀河守護隊（港）"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "星際異攻隊（台）"
           }
         ],
         "type": "Movie",
@@ -44746,7 +43514,7 @@
         "id": "https://neodb.social/movie/5DcLlWAneTa5TrQKKa3eG2",
         "title": "Venom",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/15f16e946b-7efa-41ba-bc08-d90a1d432bcd.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/ecfb4ec2-bf40-4946-8513-165e3e62812f.jpg",
         "url": "/movie/5DcLlWAneTa5TrQKKa3eG2",
         "uuid": "5DcLlWAneTa5TrQKKa3eG2",
         "localized_title": [
@@ -44757,26 +43525,6 @@
           {
             "lang": "ja",
             "text": "ヴェノム"
-          },
-          {
-            "lang": "pt",
-            "text": "Venom"
-          },
-          {
-            "lang": "de",
-            "text": "Venom"
-          },
-          {
-            "lang": "fr",
-            "text": "Venom"
-          },
-          {
-            "lang": "es",
-            "text": "Venom"
-          },
-          {
-            "lang": "en",
-            "text": "Venom"
           },
           {
             "lang": "zh-hk",
@@ -44791,32 +43539,8 @@
             "text": "毒液：致命守护者"
           },
           {
-            "lang": "it",
+            "lang": "en",
             "text": "Venom"
-          },
-          {
-            "lang": "da",
-            "text": "Venom"
-          },
-          {
-            "lang": "nn",
-            "text": "Venom"
-          },
-          {
-            "lang": "nb",
-            "text": "Venom"
-          },
-          {
-            "lang": "no",
-            "text": "Venom"
-          },
-          {
-            "lang": "sv",
-            "text": "Venom"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "猛毒"
           }
         ],
         "type": "Movie",
@@ -46003,10 +44727,42 @@
         "id": "https://neodb.social/movie/1pNp5MkFMiYvHvdOBHeUfQ",
         "title": "How to Train Your Dragon 2",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/167b8b7ebf-2d30-4b4b-8c56-bcb37bc32133.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/ed6547ca-ce48-4458-9f86-36db507405a0.jpg",
         "url": "/movie/1pNp5MkFMiYvHvdOBHeUfQ",
         "uuid": "1pNp5MkFMiYvHvdOBHeUfQ",
         "localized_title": [
+          {
+            "lang": "ko",
+            "text": "드래곤 길들이기 2"
+          },
+          {
+            "lang": "ja",
+            "text": "ヒックとドラゴン2"
+          },
+          {
+            "lang": "pt",
+            "text": "Como Treinares o Teu Dragão 2"
+          },
+          {
+            "lang": "de",
+            "text": "Drachenzähmen leicht gemacht 2"
+          },
+          {
+            "lang": "fr",
+            "text": "Dragons 2"
+          },
+          {
+            "lang": "es",
+            "text": "Cómo entrenar a tu dragón 2"
+          },
+          {
+            "lang": "zh-hk",
+            "text": "馴龍記 2"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "馴龍高手2"
+          },
           {
             "lang": "zh-cn",
             "text": "驯龙高手2"
@@ -46014,82 +44770,10 @@
           {
             "lang": "en",
             "text": "How to Train Your Dragon 2"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "驯龙记2(港)"
-          },
-          {
-            "lang": "fr",
-            "text": "Dragons 2"
-          },
-          {
-            "lang": "de",
-            "text": "Drachenzähmen leicht gemacht 2"
-          },
-          {
-            "lang": "nn",
-            "text": "Dragetreneren 2"
-          },
-          {
-            "lang": "nb",
-            "text": "Dragetreneren 2"
-          },
-          {
-            "lang": "no",
-            "text": "Dragetreneren 2"
-          },
-          {
-            "lang": "sv",
-            "text": "Draktränaren 2"
-          },
-          {
-            "lang": "da",
-            "text": "Sådan træner du din drage 2"
-          },
-          {
-            "lang": "zh",
-            "text": "驯龙高手2"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "馴龍高手2"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "馴龍記2"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "馴龍高手2"
-          },
-          {
-            "lang": "es",
-            "text": "Cómo entrenar a tu dragón 2"
-          },
-          {
-            "lang": "pt",
-            "text": "How to Train Your Dragon 2"
-          },
-          {
-            "lang": "ja",
-            "text": "ヒックとドラゴン2"
-          },
-          {
-            "lang": "ko",
-            "text": "드래곤 길들이기 2"
-          },
-          {
-            "lang": "pt",
-            "text": "Como Treinares o Teu Dragão 2"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "馴龍記 2"
           }
         ],
         "type": "Movie",
-        "brief": "Five years have passed since Hiccup and Toothless united the dragons and Vikings of Berk. Now, they spend their time charting unmapped territories. During one of their adventures, the pair discover a secret cave that houses hundreds of wild dragons -- and a mysterious dragon rider who turns out to be Hiccup's mother, Valka. Hiccup and Toothless then find themselves at the center of a battle to protect Berk from a power-hungry warrior named Drago.",
+        "brief": "Five years after uniting the dragons and Vikings of Berk, Hiccup and Toothless soar beyond their homeland, charting the vast unknown. During one of their adventures, the pair discover a secret cave that houses hundreds of wild dragons—and a mysterious dragon rider with a startling connection to Hiccup. And as the ruthless conqueror Drago Bludvist rises to seize control of both dragons and people alike, Hiccup must step into his role as a true leader and, alongside his friends and Toothless, protect Berk from a devastating war.",
         "title_cn": "驯龙高手2"
       },
       "created_time": "2022-10-19T20:17:32Z",
@@ -48873,7 +47557,7 @@
         "id": "https://neodb.social/movie/5ZD3Nli9yTkWQw9uTdUrv2",
         "title": "Harry Potter and the Goblet of Fire",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/imdb/2025/11/07/a33756a3-308e-45aa-b653-b3682080a021.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/752fcc0e-b8ce-4df4-a059-43119c9b679a.jpg",
         "url": "/movie/5ZD3Nli9yTkWQw9uTdUrv2",
         "uuid": "5ZD3Nli9yTkWQw9uTdUrv2",
         "localized_title": [
@@ -48902,10 +47586,6 @@
             "text": "Harry Potter y el cáliz de fuego"
           },
           {
-            "lang": "en",
-            "text": "Harry Potter and the Goblet of Fire"
-          },
-          {
             "lang": "zh-hk",
             "text": "哈利波特：火盃的考驗"
           },
@@ -48918,20 +47598,12 @@
             "text": "哈利·波特与火焰杯"
           },
           {
-            "lang": "it",
-            "text": "Harry Potter e il calice di fuoco"
-          },
-          {
-            "lang": "da",
-            "text": "Harry Potter og flammernes pokal"
-          },
-          {
-            "lang": "da",
-            "text": "Harry Potter og Flammernes Pokal"
+            "lang": "en",
+            "text": "Harry Potter and the Goblet of Fire"
           }
         ],
         "type": "Movie",
-        "brief": "When Harry Potter's name emerges from the Goblet of Fire, he becomes a competitor in a grueling battle for glory among three wizarding schools—the Triwizard Tournament. But since Harry never submitted his name for the Tournament, who did? Now Harry must confront a deadly dragon, fierce water demons and an enchanted maze only to find himself in the cruel grasp of He Who Must Not Be Named.",
+        "brief": "After his name emerges from the Goblet of Fire, Harry Potter becomes a competitor in a grueling battle for glory among three wizarding schools in the Triwizard Tournament. But if Harry never submitted his name for the Tournament, then who did? Nevertheless, Harry must confront a deadly dragon, fierce water monsters, and an enchanted maze—only to find himself in the cruel grasp of He Who Must Not Be Named.",
         "title_cn": "哈利·波特与火焰杯"
       },
       "created_time": "2022-08-20T18:06:24Z",
@@ -51814,6 +50486,26 @@
           {
             "lang": "zh-tw",
             "text": "搏擊會"
+          },
+          {
+            "lang": "it",
+            "text": "Fight Club"
+          },
+          {
+            "lang": "es",
+            "text": "El club de la lucha"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Clube da Luta"
+          },
+          {
+            "lang": "zh-hk",
+            "text": "搏击会"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "斗阵俱乐部"
           }
         ],
         "type": "Movie",
@@ -51931,6 +50623,14 @@
           {
             "lang": "ko",
             "text": "라이온 킹"
+          },
+          {
+            "lang": "it",
+            "text": "Il re leone"
+          },
+          {
+            "lang": "da",
+            "text": "Løvernes Konge"
           }
         ],
         "type": "Movie",
@@ -51949,62 +50649,10 @@
         "id": "https://neodb.social/movie/3QjgE0V4yaQGbcjGtpvRIz",
         "title": "Green Book",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/fedi/2025/01/20/9af3d23c-62c9-4794-a514-bd3f69ed9f76.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/0b93d225-7b62-401d-bccd-402f29848156.jpg",
         "url": "/movie/3QjgE0V4yaQGbcjGtpvRIz",
         "uuid": "3QjgE0V4yaQGbcjGtpvRIz",
         "localized_title": [
-          {
-            "lang": "fr",
-            "text": "Green Book : Sur les routes du Sud"
-          },
-          {
-            "lang": "de",
-            "text": "Green Book - Eine besondere Freundschaft"
-          },
-          {
-            "lang": "nn",
-            "text": "Green Book"
-          },
-          {
-            "lang": "nb",
-            "text": "Green Book"
-          },
-          {
-            "lang": "no",
-            "text": "Green Book"
-          },
-          {
-            "lang": "sv",
-            "text": "Green Book"
-          },
-          {
-            "lang": "en",
-            "text": "Green Book"
-          },
-          {
-            "lang": "da",
-            "text": "Green Book"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "绿皮书"
-          },
-          {
-            "lang": "nl",
-            "text": "Green Book"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "绿簿旅友(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "幸福绿皮书(台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "绿书"
-          },
           {
             "lang": "ko",
             "text": "그린 북"
@@ -52018,8 +50666,12 @@
             "text": "Green Book - Um Guia Para a Vida"
           },
           {
-            "lang": "es",
-            "text": "Green Book"
+            "lang": "de",
+            "text": "Green Book - Eine besondere Freundschaft"
+          },
+          {
+            "lang": "fr",
+            "text": "Green Book : Sur les routes du Sud"
           },
           {
             "lang": "zh-hk",
@@ -52030,32 +50682,12 @@
             "text": "幸福綠皮書"
           },
           {
-            "lang": "zh",
-            "text": "幸福綠皮書"
-          },
-          {
-            "lang": "zh-hans",
+            "lang": "zh-cn",
             "text": "绿皮书"
           },
           {
-            "lang": "zh-sg",
-            "text": "幸福绿皮书"
-          },
-          {
-            "lang": "zh-my",
-            "text": "幸福绿皮书"
-          },
-          {
-            "lang": "de",
-            "text": "Green Book – Eine besondere Freundschaft"
-          },
-          {
-            "lang": "pt",
+            "lang": "en",
             "text": "Green Book"
-          },
-          {
-            "lang": "ja",
-            "text": "グリーン・ブック"
           }
         ],
         "type": "Movie",
@@ -54734,7 +53366,7 @@
         "id": "https://neodb.social/movie/0QmsovHcL4VXLa4uBuRcQy",
         "title": "District 9",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/tmdb_movie/2025/01/01/c1540c8b-51cc-4cae-91ff-fe34d80fcbbe.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/de33c133-d8ca-41fc-be16-619397caa526.jpg",
         "url": "/movie/0QmsovHcL4VXLa4uBuRcQy",
         "uuid": "0QmsovHcL4VXLa4uBuRcQy",
         "localized_title": [
@@ -54751,24 +53383,8 @@
             "text": "Distrito 9"
           },
           {
-            "lang": "de",
-            "text": "District 9"
-          },
-          {
-            "lang": "fr",
-            "text": "District 9"
-          },
-          {
-            "lang": "es",
-            "text": "District 9"
-          },
-          {
-            "lang": "en",
-            "text": "District 9"
-          },
-          {
             "lang": "zh-hk",
-            "text": "D-9異形禁區"
+            "text": "D - 9 異形禁區"
           },
           {
             "lang": "zh-tw",
@@ -54779,60 +53395,8 @@
             "text": "第九区"
           },
           {
-            "lang": "nn",
+            "lang": "en",
             "text": "District 9"
-          },
-          {
-            "lang": "nb",
-            "text": "District 9"
-          },
-          {
-            "lang": "no",
-            "text": "District 9"
-          },
-          {
-            "lang": "sv",
-            "text": "District 9"
-          },
-          {
-            "lang": "da",
-            "text": "District 9"
-          },
-          {
-            "lang": "it",
-            "text": "District 9"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "D-9异形禁区(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "第九禁区(台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "第9区"
-          },
-          {
-            "lang": "zh",
-            "text": "第九区"
-          },
-          {
-            "lang": "zh-hans",
-            "text": "第九区"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "第九禁區"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "第九禁区"
-          },
-          {
-            "lang": "zh-my",
-            "text": "第九禁区"
           }
         ],
         "type": "Movie",
@@ -55637,6 +54201,14 @@
           {
             "lang": "ko",
             "text": "더 울프 오브 월 스트리트"
+          },
+          {
+            "lang": "it",
+            "text": "The Wolf of Wall Street"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "華爾街之狼"
           }
         ],
         "type": "Movie",
@@ -56960,70 +55532,10 @@
         "id": "https://neodb.social/movie/2KyIgmofNvF1zB3qhYM3h0",
         "title": "Fantastic Beasts: The Secrets of Dumbledore",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2022/05/08ce26bdb6-eb1d-4b5d-8baf-559ae723b8cd.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/a8158fb5-1331-4802-9e00-f8d1098637d0.jpg",
         "url": "/movie/2KyIgmofNvF1zB3qhYM3h0",
         "uuid": "2KyIgmofNvF1zB3qhYM3h0",
         "localized_title": [
-          {
-            "lang": "zh-cn",
-            "text": "神奇动物：邓布利多之谜"
-          },
-          {
-            "lang": "en",
-            "text": "Fantastic Beasts: The Secrets of Dumbledore"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "神奇动物在哪里3：邓布利多之谜"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "神奇生物在哪里3"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "怪兽与邓不利多的秘密(港/台)"
-          },
-          {
-            "lang": "zh",
-            "text": "怪獸與鄧不利多的秘密"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "怪獸與鄧不利多的秘密"
-          },
-          {
-            "lang": "zh-hans",
-            "text": "神奇动物：邓布利多之谜"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "怪獸與鄧不利多的秘密"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "怪兽与邓不利多的秘密"
-          },
-          {
-            "lang": "es",
-            "text": "Animales fantásticos: Los secretos de Dumbledore"
-          },
-          {
-            "lang": "fr",
-            "text": "Les Animaux fantastiques: Les Secrets de Dumbledore"
-          },
-          {
-            "lang": "de",
-            "text": "Phantastische Tierwesen: Dumbledores Geheimnisse"
-          },
-          {
-            "lang": "pt",
-            "text": "Animais Fantásticos: Os Segredos de Dumbledore"
-          },
-          {
-            "lang": "ja",
-            "text": "ファンタスティック・ビースト:ザ・シークレット・オブ・ダンブルドア"
-          },
           {
             "lang": "ko",
             "text": "신비한 동물들과 덤블도어의 비밀"
@@ -57037,12 +55549,32 @@
             "text": "Monstros Fantásticos: Os Segredos de Dumbledore"
           },
           {
+            "lang": "de",
+            "text": "Phantastische Tierwesen: Dumbledores Geheimnisse"
+          },
+          {
             "lang": "fr",
             "text": "Les Animaux fantastiques : Les Secrets de Dumbledore"
           },
           {
+            "lang": "es",
+            "text": "Animales fantásticos III. Los secretos de Dumbledore"
+          },
+          {
             "lang": "zh-hk",
             "text": "怪獸與鄧不利多的秘密"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "怪獸與鄧不利多的秘密"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "神奇动物：邓布利多之谜"
+          },
+          {
+            "lang": "en",
+            "text": "Fantastic Beasts: The Secrets of Dumbledore"
           }
         ],
         "type": "Movie",
@@ -57608,6 +56140,10 @@
           {
             "lang": "ko",
             "text": "탑건: 매버릭"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "捍衛戰士：獨行俠（台）"
           }
         ],
         "type": "Movie",
@@ -58315,111 +56851,35 @@
       "rating_grade": 6,
       "item": {
         "id": "https://neodb.social/movie/4tEM9ERBgTTMvg1upDdQyz",
-        "title": "Detective Pikachu",
+        "title": "Pokémon Detective Pikachu",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/1598364c89-b6dd-4d2e-afa1-260293c1ddb6.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/696aea66-6078-4207-9cda-9114aaa0cae6.jpg",
         "url": "/movie/4tEM9ERBgTTMvg1upDdQyz",
         "uuid": "4tEM9ERBgTTMvg1upDdQyz",
         "localized_title": [
           {
-            "lang": "zh-cn",
-            "text": "大侦探皮卡丘"
-          },
-          {
-            "lang": "cs",
-            "text": "Pokémon Detective Pikachu"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "精灵宝可梦：大侦探皮卡丘"
-          },
-          {
             "lang": "ko",
-            "text": "POKÉMON 名侦探皮卡丘(台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "宠物小精灵之名侦探皮卡丘"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "精灵宝可梦之名侦探皮卡丘"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "宠物小精灵"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "宠物小精灵真人版"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "精灵宝可梦"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "名侦探皮卡丘"
-          },
-          {
-            "lang": "en",
-            "text": "Detective Pikachu"
-          },
-          {
-            "lang": "en",
-            "text": "Pokemon"
-          },
-          {
-            "lang": "de",
-            "text": "Detective Pikachu"
-          },
-          {
-            "lang": "zh",
-            "text": "POKÉMON 名偵探皮卡丘"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "POKÉMON 名偵探皮卡丘"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "POKÉMON 神探皮卡丘"
-          },
-          {
-            "lang": "es",
-            "text": "Detective Pikachu"
-          },
-          {
-            "lang": "fr",
-            "text": "Pokémon: Détective Pikachu"
-          },
-          {
-            "lang": "de",
-            "text": "Pokémon: Meisterdetektiv Pikachu"
-          },
-          {
-            "lang": "pt",
-            "text": "Pokémon: Detetive Pikachu"
+            "text": "명탐정 피카츄"
           },
           {
             "lang": "ja",
             "text": "名探偵ピカチュウ"
           },
           {
-            "lang": "ko",
-            "text": "명탐정 피카츄"
+            "lang": "pt",
+            "text": "Pokémon: Detetive Pikachu"
+          },
+          {
+            "lang": "de",
+            "text": "Pokémon: Meisterdetektiv Pikachu"
           },
           {
             "lang": "fr",
             "text": "Pokémon Détective Pikachu"
           },
           {
-            "lang": "en",
-            "text": "Pokémon Detective Pikachu"
-          },
-          {
             "lang": "zh-hk",
-            "text": "POKÉMON 神探Pikachu"
+            "text": "POKÉMON 神探 Pikachu"
           },
           {
             "lang": "zh-tw",
@@ -58427,19 +56887,11 @@
           },
           {
             "lang": "zh-cn",
-            "text": "POKÉMON 神探 Pikachu"
-          },
-          {
-            "lang": "fr",
-            "text": "POKÉMON Détective Pikachu"
-          },
-          {
-            "lang": "de",
-            "text": "POKÉMON Meisterdetektiv Pikachu"
+            "text": "大侦探皮卡丘"
           },
           {
             "lang": "en",
-            "text": "POKÉMON Detective Pikachu"
+            "text": "Pokémon Detective Pikachu"
           }
         ],
         "type": "Movie",
@@ -59582,6 +58034,10 @@
           {
             "lang": "zh-tw",
             "text": "哥吉拉 II 怪獸之王（台）"
+          },
+          {
+            "lang": "it",
+            "text": "Godzilla II - King of the Monsters"
           }
         ],
         "type": "Movie",
@@ -59836,78 +58292,10 @@
         "id": "https://neodb.social/movie/55WiuF2JCFKg3xoEo0F0y0",
         "title": "Kong: Skull Island",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/168ffa08af-f681-48a5-b113-ccb30dbc9b9b.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/877b1f56-7520-4a22-8f39-0c430a4ec1e0.jpg",
         "url": "/movie/55WiuF2JCFKg3xoEo0F0y0",
         "uuid": "55WiuF2JCFKg3xoEo0F0y0",
         "localized_title": [
-          {
-            "lang": "zh-cn",
-            "text": "金刚：骷髅岛"
-          },
-          {
-            "lang": "tl",
-            "text": "Kong: Skull Island"
-          },
-          {
-            "lang": "sv",
-            "text": "Skull Island"
-          },
-          {
-            "lang": "fr",
-            "text": "Kong : Skull Island"
-          },
-          {
-            "lang": "de",
-            "text": "Kong: Skull Island"
-          },
-          {
-            "lang": "nn",
-            "text": "Kong: Skull Island"
-          },
-          {
-            "lang": "nb",
-            "text": "Kong: Skull Island"
-          },
-          {
-            "lang": "no",
-            "text": "Kong: Skull Island"
-          },
-          {
-            "lang": "sv",
-            "text": "Kong: Skull Island"
-          },
-          {
-            "lang": "en",
-            "text": "Kong: Skull Island"
-          },
-          {
-            "lang": "da",
-            "text": "Kong: Skull Island"
-          },
-          {
-            "lang": "zh",
-            "text": "金剛：骷髏島"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "金剛：骷髏島"
-          },
-          {
-            "lang": "es",
-            "text": "Skull Island: Blood Of The King"
-          },
-          {
-            "lang": "fr",
-            "text": "Kong: Skull Island"
-          },
-          {
-            "lang": "pt",
-            "text": "Kong: Skull Island"
-          },
-          {
-            "lang": "ja",
-            "text": "キングコング: 髑髏島の巨神"
-          },
           {
             "lang": "ko",
             "text": "콩: 스컬 아일랜드"
@@ -59921,8 +58309,12 @@
             "text": "Kong: Ilha da Caveira"
           },
           {
+            "lang": "fr",
+            "text": "Kong : Skull Island"
+          },
+          {
             "lang": "es",
-            "text": "Kong: La isla calavera"
+            "text": "Kong. La isla Calavera"
           },
           {
             "lang": "zh-hk",
@@ -59931,6 +58323,14 @@
           {
             "lang": "zh-tw",
             "text": "金剛：骷髏島"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "金刚：骷髅岛"
+          },
+          {
+            "lang": "en",
+            "text": "Kong: Skull Island"
           }
         ],
         "type": "Movie",
@@ -60910,86 +59310,10 @@
         "id": "https://neodb.social/movie/58zsYSJmFmFe2YETSvIKsm",
         "title": "Guardians of the Galaxy Vol. 2",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/15d42bca37-2a9d-4e29-9457-5da945d19ede.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/c6b4abee-1f8b-4606-af66-b7476ba9c94c.jpg",
         "url": "/movie/58zsYSJmFmFe2YETSvIKsm",
         "uuid": "58zsYSJmFmFe2YETSvIKsm",
         "localized_title": [
-          {
-            "lang": "zh-cn",
-            "text": "银河护卫队2"
-          },
-          {
-            "lang": "en",
-            "text": "Guardians of the Galaxy Vol. 2"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "星际异攻队2(台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "银河守护队2(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "银护2"
-          },
-          {
-            "lang": "en",
-            "text": "Guardians of the Galaxy 2"
-          },
-          {
-            "lang": "fr",
-            "text": "Les Gardiens de la Galaxie Vol. 2"
-          },
-          {
-            "lang": "de",
-            "text": "Guardians of the Galaxy Vol. 2"
-          },
-          {
-            "lang": "nn",
-            "text": "Guardians of the Galaxy Vol. 2"
-          },
-          {
-            "lang": "nb",
-            "text": "Guardians of the Galaxy Vol. 2"
-          },
-          {
-            "lang": "no",
-            "text": "Guardians of the Galaxy Vol. 2"
-          },
-          {
-            "lang": "sv",
-            "text": "Guardians of the Galaxy Vol. 2"
-          },
-          {
-            "lang": "da",
-            "text": "Guardians of the Galaxy Vol. 2"
-          },
-          {
-            "lang": "zh",
-            "text": "銀河守護隊2"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "銀河守護隊2"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "銀河守護隊2"
-          },
-          {
-            "lang": "es",
-            "text": "Guardianes de la Galaxia Vol. 2"
-          },
-          {
-            "lang": "pt",
-            "text": "Guardiões da Galáxia Vol. 2"
-          },
-          {
-            "lang": "ja",
-            "text": "ガーディアンズ・オブ・ギャラクシー Vol. 2"
-          },
           {
             "lang": "ko",
             "text": "가디언즈 오브 갤럭시 Vol. 2"
@@ -60997,6 +59321,14 @@
           {
             "lang": "ja",
             "text": "ガーディアンズ・オブ・ギャラクシー：リミックス"
+          },
+          {
+            "lang": "pt",
+            "text": "Guardiões da Galáxia Vol. 2"
+          },
+          {
+            "lang": "fr",
+            "text": "Les Gardiens de la Galaxie Vol. 2"
           },
           {
             "lang": "es",
@@ -61011,16 +59343,12 @@
             "text": "星際異攻隊2"
           },
           {
-            "lang": "zh-tw",
-            "text": "銀河守護隊2（港）"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "星際異攻隊2（台）"
-          },
-          {
             "lang": "zh-cn",
-            "text": "银河护卫队Vol. 2"
+            "text": "银河护卫队2"
+          },
+          {
+            "lang": "en",
+            "text": "Guardians of the Galaxy Vol. 2"
           }
         ],
         "type": "Movie",
@@ -62346,117 +60674,29 @@
         "id": "https://neodb.social/movie/1KacNQek4vGUD8gr1C6Q79",
         "title": "The Hobbit: The Battle of the Five Armies",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/15c51b3ce4-a5dc-4551-9244-f30b471f5513.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/42778f31-5fa8-42d9-b8c4-ff1ea08495d4.jpg",
         "url": "/movie/1KacNQek4vGUD8gr1C6Q79",
         "uuid": "1KacNQek4vGUD8gr1C6Q79",
         "localized_title": [
           {
-            "lang": "zh-cn",
-            "text": "霍比特人3：五军之战"
-          },
-          {
-            "lang": "en",
-            "text": "The Hobbit: The Battle of the Five Armies"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "哈比人：五军之战(港/台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "哈比人：奇境再返(台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "哈比人：汗血回归"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "指环王前传：霍比特人(下)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "霍比特人3：去而复返"
-          },
-          {
-            "lang": "en",
-            "text": "There and Back Again"
-          },
-          {
-            "lang": "fr",
-            "text": "Le Hobbit : La Bataille des cinq armées"
-          },
-          {
-            "lang": "de",
-            "text": "Der Hobbit - Die Schlacht der fünf Heere"
-          },
-          {
-            "lang": "nn",
-            "text": "Hobbiten: Femhærerslaget"
-          },
-          {
-            "lang": "nb",
-            "text": "Hobbiten: Femhærerslaget"
-          },
-          {
-            "lang": "no",
-            "text": "Hobbiten: Femhærerslaget"
-          },
-          {
-            "lang": "sv",
-            "text": "Hobbit: Femhäraslaget"
-          },
-          {
-            "lang": "da",
-            "text": "Hobbitten III: Femhæreslaget"
-          },
-          {
-            "lang": "zh",
-            "text": "哈比人：五軍之戰"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "哈比人：五軍之戰"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "哈比人：五軍之戰"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "哈比人：五军之战"
-          },
-          {
-            "lang": "zh-my",
-            "text": "哈比人：五军之战"
-          },
-          {
-            "lang": "es",
-            "text": "El hobbit: la batalla de los Cinco Ejércitos"
-          },
-          {
-            "lang": "fr",
-            "text": "Le Hobbit : La Bataille des Cinq Armées"
-          },
-          {
-            "lang": "de",
-            "text": "Der Hobbit: Die Schlacht der Fünf Heere"
-          },
-          {
-            "lang": "pt",
-            "text": "O Hobbit: A Batalha dos Cinco Exércitos"
+            "lang": "ko",
+            "text": "호빗: 다섯 군대 전투"
           },
           {
             "lang": "ja",
             "text": "ホビット 決戦のゆくえ"
           },
           {
-            "lang": "ko",
-            "text": "호빗: 다섯 군대 전투"
-          },
-          {
             "lang": "pt",
             "text": "O Hobbit - A Batalha dos Cinco Exércitos"
+          },
+          {
+            "lang": "de",
+            "text": "Der Hobbit - Die Schlacht der fünf Heere"
+          },
+          {
+            "lang": "fr",
+            "text": "Le Hobbit : La Bataille des cinq armées"
           },
           {
             "lang": "es",
@@ -62468,11 +60708,19 @@
           },
           {
             "lang": "zh-tw",
-            "text": "哈比人：五軍之戰（港）"
+            "text": "哈比人：五軍之戰"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "霍比特人3：五军之战"
+          },
+          {
+            "lang": "en",
+            "text": "The Hobbit: The Battle of the Five Armies"
           }
         ],
         "type": "Movie",
-        "brief": "被吵醒的史矛革大闹长湖镇，最终为人类巴德（卢克·伊万斯 Luke Evans 饰）射杀。索林·橡木盾（理查德·阿米蒂奇 Richard Armitage 饰）多年的夙愿终于实现，孤山埃尔波尔重新回到矮人手中。然而这位矮人王子仿佛被史矛革的贪婪和堆成山的黄金迷惑了心窍，他 疯狂地搜寻象征王位的阿肯宝石，不仅撕毁了付给长湖镇报酬的约定，更拒绝了精灵王（李·佩斯 Lee Pace 饰）索要本族国宝的要求，为此导致三族的战争一触即发。与此同时，苍白半兽人阿索格率领大军浩浩荡荡向孤山逼…",
+        "brief": "在上一部结尾处，比尔博一行人对巨龙史矛革声称将要重新收复自己的家园，但却不知不觉地被一股强大致命的力量推向世界黑暗的更深处，而巨龙史矛革的重现将自身无尽的愤怒对准了长湖镇的男女老少。索林迷恋自己收回的财富，他牺牲了队友的友谊，却把霍比特人推向了绝望与危险的境地，殊不知有更大的危险在前方等待。劲敌索伦派出了第四军团的半兽人在孤山秘密埋伏袭击，但只有灰袍巫师甘道夫洞悉了这一危险。面对不断高涨的黑暗势力的冲突，矮人、精灵以及人类必须决定是否联合，否则均将会被毁灭。比尔博在五军联合的…",
         "brief_zh": true,
         "title_cn": "霍比特人3：五军之战"
       },
@@ -65878,6 +64126,18 @@
           {
             "lang": "ko",
             "text": "바스터즈: 거친 녀석들"
+          },
+          {
+            "lang": "it",
+            "text": "Bastardi senza gloria"
+          },
+          {
+            "lang": "pt",
+            "text": "Sacanas Sem Lei"
+          },
+          {
+            "lang": "pt",
+            "text": "Bastardos Inglórios"
           }
         ],
         "type": "Movie",
@@ -69138,10 +67398,42 @@
         "id": "https://neodb.social/movie/7InMSIPwehrrpOB8DZfOpQ",
         "title": "The Lord of the Rings: The Return of the King",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/1381492ac5-a5fd-408e-9ea9-81552ff08be2.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/5e622975-148d-47de-80e4-302545b2c404.jpg",
         "url": "/movie/7InMSIPwehrrpOB8DZfOpQ",
         "uuid": "7InMSIPwehrrpOB8DZfOpQ",
         "localized_title": [
+          {
+            "lang": "ko",
+            "text": "반지의 제왕: 왕의 귀환"
+          },
+          {
+            "lang": "ja",
+            "text": "ロード・オブ・ザ・リング／王の帰還"
+          },
+          {
+            "lang": "pt",
+            "text": "O Senhor dos Anéis: O Regresso do Rei"
+          },
+          {
+            "lang": "de",
+            "text": "Der Herr der Ringe - Die Rückkehr des Königs"
+          },
+          {
+            "lang": "fr",
+            "text": "Le Seigneur des anneaux : Le Retour du roi"
+          },
+          {
+            "lang": "es",
+            "text": "El señor de los anillos: El retorno del rey"
+          },
+          {
+            "lang": "zh-hk",
+            "text": "魔戒三部曲：王者再臨"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "魔戒三部曲：王者再臨"
+          },
           {
             "lang": "zh-cn",
             "text": "指环王3：王者无敌"
@@ -69149,118 +67441,6 @@
           {
             "lang": "en",
             "text": "The Lord of the Rings: The Return of the King"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "魔戒三部曲：王者再临(台/港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "指环王III：王者无敌"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "魔戒3：王者归来"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "指环王3：国王归来"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "指环王3：皇上回宫(豆友译名)"
-          },
-          {
-            "lang": "fr",
-            "text": "Le Seigneur des anneaux : Le Retour du roi"
-          },
-          {
-            "lang": "de",
-            "text": "Der Herr der Ringe - Die Rückkehr des Königs"
-          },
-          {
-            "lang": "nn",
-            "text": "The Lord of the Rings: The Return of the King"
-          },
-          {
-            "lang": "nb",
-            "text": "Ringenes herre - Atter en konge"
-          },
-          {
-            "lang": "no",
-            "text": "Ringenes herre - Atter en konge"
-          },
-          {
-            "lang": "sv",
-            "text": "Sagan om konungens återkomst - härskarringen"
-          },
-          {
-            "lang": "da",
-            "text": "Ringenes herre - Kongen vender tilbage"
-          },
-          {
-            "lang": "zh",
-            "text": "指环王：王者归来"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "指环王：王者归来"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "魔戒三部曲：王者再臨"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "魔戒三部曲：王者再臨"
-          },
-          {
-            "lang": "zh-hans",
-            "text": "指环王：王者归来"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "魔戒三部曲：王者再臨"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "魔戒三部曲：王者再临"
-          },
-          {
-            "lang": "zh-my",
-            "text": "魔戒三部曲：王者再临"
-          },
-          {
-            "lang": "es",
-            "text": "El Señor de los Anillos: el retorno del Rey"
-          },
-          {
-            "lang": "de",
-            "text": "Der Herr der Ringe: Die Rückkehr des Königs"
-          },
-          {
-            "lang": "pt",
-            "text": "O Senhor dos Anéis - O Retorno do Rei"
-          },
-          {
-            "lang": "ja",
-            "text": "ロード・オブ・ザ・リング/王の帰還"
-          },
-          {
-            "lang": "ko",
-            "text": "반지의 제왕: 왕의 귀환"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "魔戒三部曲：国王归来"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "魔戒三部曲：王者再临"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "指环王：王者无敌"
           }
         ],
         "type": "Movie",
@@ -73871,17 +72051,17 @@
         "id": "https://neodb.social/movie/1j6gaZEDVK1IDx4CWMhV5q",
         "title": "The Pursuit of Happyness",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/movie/2021/09/1506dd12e7-f31e-4954-a991-f75e84b4afc6.jpg",
+        "cover_image_url": "https://neodb.social/m/item/imdb/2026/12/09/042c3db0-f888-4fee-a587-57dd0603688c.jpg",
         "url": "/movie/1j6gaZEDVK1IDx4CWMhV5q",
         "uuid": "1j6gaZEDVK1IDx4CWMhV5q",
         "localized_title": [
           {
-            "lang": "it",
-            "text": "La ricerca della felicità"
+            "lang": "ko",
+            "text": "행복을 찾아서"
           },
           {
-            "lang": "da",
-            "text": "Jagten på lykke"
+            "lang": "ja",
+            "text": "幸せのちから"
           },
           {
             "lang": "pt",
@@ -73900,64 +72080,20 @@
             "text": "En busca de la felicidad"
           },
           {
-            "lang": "en",
-            "text": "The Pursuit of Happyness"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "当幸福来敲门"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "寻找快乐的故事(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "追求快乐"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "幸福追击"
-          },
-          {
-            "lang": "en",
-            "text": "The Pursuit of Happiness"
-          },
-          {
-            "lang": "zh",
-            "text": "當幸福來敲門"
+            "lang": "zh-hk",
+            "text": "尋找快樂的故事"
           },
           {
             "lang": "zh-tw",
             "text": "當幸福來敲門"
           },
           {
-            "lang": "zh-hk",
-            "text": "尋找快樂的故事"
-          },
-          {
-            "lang": "zh-hans",
+            "lang": "zh-cn",
             "text": "当幸福来敲门"
           },
           {
-            "lang": "zh-hant",
-            "text": "當幸福來敲門"
-          },
-          {
-            "lang": "zh-sg",
-            "text": "我要的幸福"
-          },
-          {
-            "lang": "pt",
+            "lang": "en",
             "text": "The Pursuit of Happyness"
-          },
-          {
-            "lang": "ja",
-            "text": "幸せのちから"
-          },
-          {
-            "lang": "ko",
-            "text": "행복을 찾아서"
           }
         ],
         "type": "Movie",
