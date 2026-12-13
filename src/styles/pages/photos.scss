@@ -851,11 +851,15 @@ html.photos-canvas-active .pce-album-intro {
 }
 
 .canvas-filter-btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.32rem;
+    justify-content: center;
+    gap: 0;
+    inline-size: var(--canvas-control-h, 2.1rem);
     min-block-size: var(--canvas-control-h, 2.1rem);
-    padding: 0 0.78rem;
+    padding: 0;
+    text-decoration: none;
     border: 1px solid color-mix(in srgb, var(--gray-300) 50%, transparent);
     border-radius: 999px;
     background: color-mix(in srgb, var(--body-background) 80%, transparent);
@@ -871,6 +875,19 @@ html.photos-canvas-active .pce-album-intro {
 .canvas-filter-btn.is-open {
     color: var(--body-font-color);
     border-color: color-mix(in srgb, var(--color-link) 40%, transparent);
+}
+
+/* 筛选计数：图标按钮右上角的小角标，不撑大按钮 */
+.canvas-filter-btn .pce-filter-count {
+    position: absolute;
+    inset-block-start: -4px;
+    inset-inline-end: -4px;
+    min-inline-size: 15px;
+    block-size: 15px;
+    padding-inline: 3px;
+    border: 2px solid color-mix(in srgb, var(--body-background) 90%, transparent);
+    font-size: 9px;
+    line-height: 1;
 }
 
 /* 筛选面板被搬进画布时的位置：右上角下拉 */
