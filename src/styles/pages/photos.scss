@@ -2863,3 +2863,10 @@ html.plb-open .canvas-rail {
         max-width: calc(100vw - 24px) !important;
     }
 }
+
+
+/* 旧相册地址在禁用 JS 时的兜底入口 */
+.photo-redirect-fallback {
+    padding: 2rem 1rem;
+    text-align: center;
+}

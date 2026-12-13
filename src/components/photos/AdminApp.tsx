@@ -1565,7 +1565,7 @@ export default function AdminApp() {
                                                 <Show when={album().visibility === 'public'}>
                                                     <a
                                                         class="adm-icon-btn"
-                                                        href={`/photos/${album().slug}/`}
+                                                        href={`/photos/?album=${encodeURIComponent(album().slug)}`}
                                                         target="_blank"
                                                         rel="noreferrer"
                                                         title="打开公开页"

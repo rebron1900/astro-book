@@ -70,6 +70,7 @@ let originalAbort: AbortController | null = null;
 let kickOriginal: (() => void) | null = null;
 let activeTab: 'info' | 'comments' = 'info';
 let albumTitles: Record<string, string> = {};
+let albumSelectHandler: ((slug: string) => void) | null = null;
 const MIN_SCALE = 1;
 const MAX_SCALE = 5;
 
@@ -453,8 +454,14 @@ function renderInfo(photo: PhotoItem): void {
         const albums = sectionTitle('相册', 'album');
         const chips = el('div', 'plb-album-chips');
         const link = el('a', 'plb-album-chip');
-        link.href = `/photos/${slug}/`;
+        link.href = `/photos/?album=${encodeURIComponent(slug)}`;
         link.textContent = albumTitles[slug] || slug;
+        link.addEventListener('click', (event) => {
+            if (!albumSelectHandler) return;
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            albumSelectHandler(slug);
+        });
         chips.append(link);
         albums.append(chips);
         body.append(albums);
@@ -860,12 +867,15 @@ function build(): Parts {
         }, 200);
         lastFocus?.focus?.({ preventScroll: true });
         lastFocus = null;
+        document.dispatchEvent(new CustomEvent('photo-lightbox:close'));
     };
 
     copyBtn.addEventListener('click', () => {
         const photo = photos[index];
         if (!photo) return;
-        const url = new URL(`${window.location.origin}/photos/${albumSlugOf(photo)}/`);
+        const url = new URL(`${window.location.origin}/photos/`);
+        const slug = albumSlugOf(photo);
+        if (slug) url.searchParams.set('album', slug);
         url.searchParams.set('p', photo.id);
         const text = url.toString();
         const fallback = () => showToast('复制失败，可手动复制地址栏链接');
@@ -1441,11 +1451,17 @@ async function ensureComments(): Promise<void> {
 
 // ---------------- 对外接口 ----------------
 
-export function openPhotoLightbox(list: PhotoItem[], startIndex = 0, titles: Record<string, string> = {}): void {
+export function openPhotoLightbox(
+    list: PhotoItem[],
+    startIndex = 0,
+    titles: Record<string, string> = {},
+    options: { onAlbumSelect?: (slug: string) => void } = {}
+): void {
     if (parts && !parts.root.isConnected) resetPhotoLightbox();
     if (list.length === 0) return;
     photos = list;
     albumTitles = titles;
+    albumSelectHandler = options.onAlbumSelect ?? null;
     if (!parts) parts = build();
     lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     isOpen = true;
@@ -1491,6 +1507,7 @@ export function resetPhotoLightbox(): void {
         activeKeydown = null;
     }
     photos = [];
+    albumSelectHandler = null;
     index = -1;
     layerIndex = 0;
     scale = 1;

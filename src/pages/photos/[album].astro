@@ -41,6 +41,25 @@ const page = {
     <Menu slot="menu" />
 
     <article slot="content" class="photos-page photos-album-page">
+    <script is:inline define:vars={{ albumSlug: album.slug }}>
+        (() => {
+            try {
+                const url = new URL('/photos/', window.location.origin);
+                url.searchParams.set('album', albumSlug);
+                const photo = new URLSearchParams(window.location.search).get('p');
+                if (photo) url.searchParams.set('p', photo);
+                window.location.replace(url.toString());
+            } catch {
+                // 保留静态页作为兜底
+            }
+        })();
+    </script>
+
+        <noscript>
+            <p class="photo-redirect-fallback">
+                <a href={`/photos/?album=${album.slug}`}>进入「{album.title}」相册</a>
+            </p>
+        </noscript>
         <PhotoExplorer
             photos={photos}
             albums={publicAlbums}
