@@ -48,7 +48,6 @@ type Parts = {
 
 let parts: Parts | null = null;
 let controls: Controls | null = null;
-let layoutCleanup: (() => void) | null = null;
 let sheetDragCleanup: (() => void) | null = null;
 let activeKeydown: ((event: KeyboardEvent) => void) | null = null;
 let photos: PhotoItem[] = [];
@@ -536,9 +535,9 @@ function build(): Parts {
 
     const veil = el('div', 'plb-veil');
 
-    const top = el('header', 'plb-top');
     const count = el('span', 'plb-counter');
     const topActions = el('div', 'plb-actions');
+    const stageTop = el('div', 'plb-stage-top');
 
     const copyBtn = el('button', 'plb-glass');
     copyBtn.type = 'button';
@@ -565,7 +564,7 @@ function build(): Parts {
     closeLabel.textContent = '关闭';
     closeBtn.append(icon('close'), closeLabel);
 
-    top.append(count, topActions);
+    stageTop.append(count, topActions);
 
     const body = el('div', 'plb-body');
     const stage = el('div', 'plb-stage');
@@ -638,7 +637,7 @@ function build(): Parts {
     progressBody.append(progressRow, progressBytes);
     progress.append(spinner, progressBody);
 
-    stage.append(frame, prev, next, zoomPill, progress);
+    stage.append(stageTop, frame, prev, next, zoomPill, progress);
 
     const side = el('aside', 'plb-side');
     const sheetGrabber = el('button', 'plb-sheet-grabber');
@@ -653,35 +652,16 @@ function build(): Parts {
     infoTab.type = 'button';
     infoTab.setAttribute('role', 'tab');
     infoTab.setAttribute('aria-selected', 'true');
-    infoTab.append(document.createTextNode('信息'));
+    infoTab.append(document.createTextNode('照片信息'));
     const commentTab = el('button', 'plb-tab');
     commentTab.type = 'button';
     commentTab.setAttribute('role', 'tab');
     commentTab.setAttribute('aria-selected', 'false');
     commentTab.append(document.createTextNode('评论'));
-    // 桌面：五个 tab 平铺成一条 tab bar（信息 / 评论 / 分享 / 原图 / 关闭）
-    for (const node of [copyBtn, openLink, closeBtn]) node.classList.add('plb-tab');
-    tabs.append(infoTab, commentTab, copyBtn, openLink, closeBtn);
+    // 全端统一：底栏只留「照片信息 / 评论」，分享 / 原图 / 关闭固定在照片区右上角
+    tabs.append(infoTab, commentTab);
+    topActions.append(copyBtn, openLink, closeBtn);
     sideHead.append(tabs);
-
-    // 移动端：底栏只留「照片信息 / 评论」，分享 / 原图 / 关闭移到顶部右侧
-    const narrowLayout = window.matchMedia('(max-width: 58rem)');
-    const applyTabLayout = () => {
-        const narrow = narrowLayout.matches;
-        if (narrow) {
-            topActions.append(copyBtn, openLink, closeBtn);
-            tabs.append(infoTab, commentTab);
-            infoTab.textContent = '照片信息';
-            for (const node of [copyBtn, openLink, closeBtn]) node.classList.remove('plb-tab');
-        } else {
-            tabs.append(infoTab, commentTab, copyBtn, openLink, closeBtn);
-            infoTab.textContent = '信息';
-            for (const node of [copyBtn, openLink, closeBtn]) node.classList.add('plb-tab');
-        }
-    };
-    narrowLayout.addEventListener('change', applyTabLayout);
-    layoutCleanup = () => narrowLayout.removeEventListener('change', applyTabLayout);
-    applyTabLayout();
 
     const paneInfo = el('div', 'plb-pane plb-pane-info');
     paneInfo.setAttribute('role', 'tabpanel');
@@ -766,7 +746,7 @@ function build(): Parts {
     toast.hidden = true;
 
     // 侧栏是独立的一列：从顶栏下方一直到底边，胶片条只铺在图片列下面
-    root.append(ambientWrap, veil, top, body, side, film, toast);
+    root.append(ambientWrap, veil, body, side, film, toast);
     document.body.appendChild(root);
 
     const applyTransform = () => {
@@ -774,6 +754,24 @@ function build(): Parts {
         zoomLabel.textContent = `${Math.round(scale * 100)}%`;
         root.classList.toggle('is-zoomed', scale > 1.01);
         root.classList.toggle('is-scaled', Math.abs(scale - 1) > 0.01);
+    };
+
+    /** 放大态平移边界：只允许在照片自身范围内移动，缩回 100% 时自动归零 */
+    const clampPan = () => {
+        const img = frame.querySelector<HTMLImageElement>('.plb-slide.is-current .plb-img');
+        if (!img || !img.naturalWidth || !img.naturalHeight) return;
+        const boxW = img.clientWidth;
+        const boxH = img.clientHeight;
+        if (!boxW || !boxH) return;
+        const fit = Math.min(boxW / img.naturalWidth, boxH / img.naturalHeight);
+        const scaledW = img.naturalWidth * fit * scale;
+        const scaledH = img.naturalHeight * fit * scale;
+        const stageW = stage.clientWidth;
+        const stageH = stage.clientHeight;
+        const limitX = Math.max(0, (scaledW - stageW) / 2);
+        const limitY = Math.max(0, (scaledH - stageH) / 2);
+        tx = Math.max(-limitX, Math.min(limitX, tx));
+        ty = Math.max(-limitY, Math.min(limitY, ty));
     };
 
     const setZoom = (value: number, anchorX?: number, anchorY?: number) => {
@@ -788,6 +786,7 @@ function build(): Parts {
         scale = clamped;
         tx = cx - worldX * scale;
         ty = cy - worldY * scale;
+        clampPan();
         applyTransform();
         if (scale > 1.05) kickOriginal?.();
     };
@@ -796,6 +795,7 @@ function build(): Parts {
         scale = 1;
         tx = 0;
         ty = 0;
+        clampPan();
         frame.style.transition = animate ? 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
         applyTransform();
         if (animate) {
@@ -878,7 +878,7 @@ function build(): Parts {
 
     stage.addEventListener('dblclick', (event) => {
         const target = event.target as HTMLElement | null;
-        if (target?.closest('button, .plb-nav, .plb-zoom-pill')) return;
+        if (target?.closest('button, a, .plb-nav, .plb-zoom-pill')) return;
         event.preventDefault();
         if (scale > 1.01) resetTransform(true);
         else setZoom(2.5, event.clientX, event.clientY);
@@ -896,7 +896,8 @@ function build(): Parts {
     stage.addEventListener('pointerdown', (event) => {
         if (event.button !== 0) return;
         const target = event.target as HTMLElement | null;
-        if (target?.closest('button, .plb-nav, .plb-zoom-pill')) return;
+        if (target?.closest('button, a, .plb-nav, .plb-zoom-pill')) return;
+        event.preventDefault();
         pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
         if (pointers.size === 2) {
             const [a, b] = [...pointers.values()];
@@ -910,7 +911,11 @@ function build(): Parts {
         lastX = event.clientX;
         lastY = event.clientY;
         moved = 0;
-        stage.setPointerCapture?.(event.pointerId);
+        try {
+            stage.setPointerCapture(event.pointerId);
+        } catch {
+            // 合成事件/边界情况下拿不到捕获时，仍可在舞台内拖动
+        }
         stage.classList.add('is-dragging');
     });
 
@@ -939,8 +944,10 @@ function build(): Parts {
         lastY = event.clientY;
         moved += Math.hypot(dx, dy);
         if (scale > 1.01) {
+            event.preventDefault();
             tx += dx;
             ty += dy;
+            clampPan();
             applyTransform();
         }
     });
@@ -1400,8 +1407,6 @@ export function resetPhotoLightbox(): void {
     ty = 0;
     activeTab = 'info';
     document.documentElement.classList.remove('plb-open');
-    layoutCleanup?.();
-    layoutCleanup = null;
     sheetDragCleanup?.();
     sheetDragCleanup = null;
     document.querySelectorAll('.plb').forEach((node) => node.remove());

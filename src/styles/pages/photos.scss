@@ -1534,54 +1534,54 @@ html.plb-open .canvas-rail {
     background: radial-gradient(120% 90% at 50% 42%, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.16) 58%, rgb(0 0 0 / 0.46) 100%);
 }
 
-.plb-top {
-    /* 悬浮在画面上方，不再占掉一整行高度 */
+/* 照片展示区顶部：左侧页码、右侧分享/原图/关闭 */
+.plb-stage-top {
     position: absolute;
-    inset-block-start: 0;
-    inset-inline: 0;
-    z-index: 6;
+    inset-block-start: calc(0.9rem + env(safe-area-inset-top, 0px));
+    inset-inline: 1.1rem 0.9rem;
+    z-index: 8;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.9rem 0.9rem 0.9rem 1.1rem;
     pointer-events: none;
 }
 
-/* 移动端顶部右侧操作组；桌面端按钮仍留在侧栏 Tab 条里 */
-.plb-actions {
-    display: none;
-    inline-size: auto;
-    gap: 0.4rem;
-}
-
-.plb-top > * {
+.plb-stage-top > * {
     pointer-events: auto;
 }
 
-.plb-counter {
-    padding: 0.28rem 0.6rem;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.07);
-    color: rgb(255 255 255 / 0.62);
-    font-size: 0.72rem;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.04em;
-    backdrop-filter: blur(12px);
-}
-
 .plb-actions {
+    display: flex;
     align-items: center;
     gap: 0.4rem;
 }
 
-/* 桌面 Tab 条保持纯文字；移动端顶部操作只显示图标 */
-.plb-tabs .plb-glass svg {
-    display: none;
+.plb-actions .plb-glass {
+    inline-size: 2.2rem;
+    block-size: 2.2rem;
 }
 
 .plb-actions .plb-tab-label {
     display: none;
+}
+
+.plb-counter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 3rem;
+    block-size: 2.2rem;
+    padding: 0 0.6rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+    background: rgb(18 20 24 / 0.46);
+    color: rgb(255 255 255 / 0.82);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
 }
 
 .plb-glass {
@@ -1597,6 +1597,7 @@ html.plb-open .canvas-rail {
     text-decoration: none;
     cursor: pointer;
     backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
     transition:
         background-color 180ms ease,
         color 180ms ease,
@@ -1630,11 +1631,6 @@ html.plb-open .canvas-rail {
     min-block-size: 0;
 }
 
-/* 信息卡收起时侧栏只剩顶部 tab 条，主图占满整行，和底部胶片条保持同轴居中 */
-.plb:not(.is-card-open) .plb-body {
-    grid-column: 1 / -1;
-}
-
 .plb-stage {
     position: relative;
     display: flex;
@@ -1645,7 +1641,16 @@ html.plb-open .canvas-rail {
     min-block-size: 0;
     overflow: hidden;
     touch-action: none;
+    cursor: default;
+}
+
+/* 只有放大态才可拖动；拖动中统一 grabbing */
+.plb.is-scaled .plb-stage {
     cursor: grab;
+}
+
+.plb-stage.is-dragging {
+    cursor: grabbing;
 }
 
 .plb-stage.is-dragging {
@@ -1829,7 +1834,7 @@ html.plb-open .canvas-rail {
 .plb-zoom-pill {
     position: absolute;
     inset-block-end: 1rem;
-    inset-inline-start: 1.1rem;
+    inset-inline-start: 50%;
     z-index: 3;
     display: flex;
     align-items: center;
@@ -1843,25 +1848,17 @@ html.plb-open .canvas-rail {
     box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
     opacity: 0;
     pointer-events: none;
-    transform: translateY(4px) scale(0.98);
+    transform: translate(-50%, 6px) scale(0.98);
     transition:
         opacity 180ms ease,
         transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.plb.is-scaled .plb-zoom-pill {
+.plb.is-scaled .plb-zoom-pill,
+.plb-zoom-pill:has(:focus-visible) {
     opacity: 1;
     pointer-events: auto;
-    transform: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .plb-stage:hover .plb-zoom-pill,
-    .plb-zoom-pill:focus-within {
-        opacity: 1;
-        pointer-events: auto;
-        transform: none;
-    }
+    transform: translate(-50%, 0) scale(1);
 }
 
 .plb-zoom-btn {
@@ -1913,8 +1910,8 @@ html.plb-open .canvas-rail {
     overflow: hidden;
     transition: block-size 300ms cubic-bezier(0.22, 1, 0.36, 1);
     border-inline-start: 1px solid rgb(255 255 255 / 0.12);
-    background: linear-gradient(135deg, rgb(30 33 40 / 0.72), rgb(12 14 19 / 0.8));
-    backdrop-filter: blur(30px) saturate(1.55);
+    background: rgb(14 16 21 / 0.82);
+    backdrop-filter: blur(26px) saturate(1.5);
 }
 
 /* Bottom Sheet 抓取条：仅移动端显示 */
@@ -2419,8 +2416,8 @@ html.plb-open .canvas-rail {
     margin-inline-end: 0;
     transition: margin-inline-end 300ms cubic-bezier(0.22, 1, 0.36, 1);
     padding: 0 0.55rem;
-    background: linear-gradient(to top, rgb(6 7 9 / 0.62), rgb(6 7 9 / 0.18));
-    backdrop-filter: blur(18px);
+    background: rgb(14 16 21 / 0.82);
+    backdrop-filter: blur(26px) saturate(1.5);
 }
 
 .plb.is-card-open .plb-film {
@@ -2550,36 +2547,9 @@ html.plb-open .canvas-rail {
 /* ---------------- 响应式 ---------------- */
 
 @media (max-width: 58rem) {
-    .plb-top {
-        padding-block-start: calc(0.9rem + env(safe-area-inset-top, 0px));
-    }
-
-    .plb-actions {
-        display: flex;
-    }
-
-    .plb-actions .plb-glass {
-        inline-size: 2.2rem;
-        block-size: 2.2rem;
-    }
-
-    .plb-counter {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-inline-size: 3rem;
-        block-size: 2.2rem;
-        padding: 0 0.6rem;
-        border: 1px solid rgb(255 255 255 / 0.14);
-        border-radius: 999px;
-        background: rgb(18 20 24 / 0.46);
-        color: rgb(255 255 255 / 0.82);
-        backdrop-filter: blur(16px) saturate(1.4);
-        box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
-    }
-
-    .plb-actions .plb-glass {
-        box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+    .plb-stage-top {
+        inset-block-start: calc(0.7rem + env(safe-area-inset-top, 0px));
+        inset-inline: 0.9rem;
     }
 
     .plb-progress {
@@ -2606,6 +2576,11 @@ html.plb-open .canvas-rail {
     /* 信息卡展开时底部被抽屉占满，缩放胶囊让位 */
     .plb.is-card-open .plb-zoom-pill {
         display: none;
+    }
+
+    /* 手机端信息卡收起时主图占满整行；桌面端保留右侧 20rem 栏，避免顶部按钮与折叠 Tab 重叠 */
+    .plb:not(.is-card-open) .plb-body {
+        grid-column: 1 / -1;
     }
 
     .plb-side {
@@ -2655,13 +2630,6 @@ html.plb-open .canvas-rail {
 
     .plb.is-card-open .plb-film {
         margin-inline-end: 0;
-    }
-
-    /* Tab 栏与胶片条共用同一层毛玻璃底，消除色差断层 */
-    .plb-side,
-    .plb-film {
-        background: rgb(14 16 21 / 0.82);
-        backdrop-filter: blur(26px) saturate(1.5);
     }
 
     .plb-img {
@@ -2845,10 +2813,6 @@ html.plb-open .canvas-rail {
 
     .pce-filter-group {
         grid-template-columns: 2.5rem minmax(0, 1fr);
-    }
-
-    .plb-top {
-        padding: 0.7rem 0.7rem;
     }
 
     .plb-counter {
