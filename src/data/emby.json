@@ -1,5 +1,20 @@
 [
   {
+    "id": "42130",
+    "type": "episode",
+    "title": "火旺",
+    "episodeCode": "S01E04",
+    "episodeTitle": "第 4 集",
+    "minutes": 26,
+    "rating": null,
+    "seriesRating": 8.7,
+    "seriesOverview": "改编自另类修仙小说《道诡异仙》。诡异的天道，异常的仙佛，是真？是假？ 陷入迷惘的李火旺无法分辨。",
+    "played": false,
+    "playedPercent": 12,
+    "lastPlayedAt": 1797175383000,
+    "cover": "/emby-cover/42068.jpg"
+  },
+  {
     "id": "42055",
     "type": "episode",
     "title": "多喜一家人",
