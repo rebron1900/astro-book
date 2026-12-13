@@ -1,6 +1,6 @@
 {
-  "rev": 378,
-  "generatedAt": "2026-12-13T07:21:42.168Z",
+  "rev": 432,
+  "generatedAt": "2026-12-13T07:48:28.147Z",
   "albums": [
     {
       "id": "alb_b8fd56ca50bab9a6",
@@ -19,12 +19,12 @@
       "slug": "neijiang-travel",
       "title": "内江一日游",
       "description": "2024年4月",
-      "coverPhotoId": null,
-      "coverUrl": null,
-      "photoCount": 0,
+      "coverPhotoId": "ph_0186b1b8ce2a07798ea7",
+      "coverUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_0186b1b8ce2a07798ea7/thumb.webp",
+      "photoCount": 54,
       "sortOrder": 1797144492154,
       "createdAt": "2026-12-13T06:48:12.154Z",
-      "updatedAt": "2026-12-13T07:12:24.167Z"
+      "updatedAt": "2026-12-13T07:44:28.791Z"
     }
   ],
   "photos": [
@@ -757,6 +757,1356 @@
       "hue": 200,
       "sat": 0.11,
       "light": 0.66,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_0186b1b8ce2a07798ea7",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781614",
+      "caption": "",
+      "width": 2659,
+      "height": 3548,
+      "thumbHash": "XggKDQB/laenqFnnh6uohztlkEQH",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_0186b1b8ce2a07798ea7/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_0186b1b8ce2a07798ea7/thumb.webp",
+      "dominantColor": "#7f7b71",
+      "hue": 43,
+      "sat": 0.06,
+      "light": 0.47,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_465a58a0efbbf6a91d76",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781581",
+      "caption": "",
+      "width": 2659,
+      "height": 3548,
+      "thumbHash": "EFkGDQYkJIC5Onp2tnslSU5P0fZF",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_465a58a0efbbf6a91d76/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_465a58a0efbbf6a91d76/thumb.webp",
+      "dominantColor": "#633728",
+      "hue": 14,
+      "sat": 0.42,
+      "light": 0.27,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_3b9941fbd2279fe74dfb",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781598",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "lRgKHYJ1aIaAmolld4d3hlClBoAt",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_3b9941fbd2279fe74dfb/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_3b9941fbd2279fe74dfb/thumb.webp",
+      "dominantColor": "#625648",
+      "hue": 32,
+      "sat": 0.16,
+      "light": 0.33,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_5916ad93f7ecb22153f3",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781630",
+      "caption": "",
+      "width": 2659,
+      "height": 3548,
+      "thumbHash": "4PcZDQKYiICHmGeIh4d4eBVnb8DH",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_5916ad93f7ecb22153f3/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_5916ad93f7ecb22153f3/thumb.webp",
+      "dominantColor": "#7e8284",
+      "hue": 200,
+      "sat": 0.02,
+      "light": 0.51,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_45760eff5341642f8276",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781645",
+      "caption": "",
+      "width": 2659,
+      "height": 3548,
+      "thumbHash": "FfgJDQJ2d29k92TIhk1olzeAkweZ",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_45760eff5341642f8276/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_45760eff5341642f8276/thumb.webp",
+      "dominantColor": "#545852",
+      "hue": 100,
+      "sat": 0.04,
+      "light": 0.33,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_bdfa0963d52f5a9b988d",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781658",
+      "caption": "",
+      "width": 2659,
+      "height": 3548,
+      "thumbHash": "ZQgGBQB5d3+Il5iXl3d4mI2fiunz",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_bdfa0963d52f5a9b988d/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_bdfa0963d52f5a9b988d/thumb.webp",
+      "dominantColor": "#9c988e",
+      "hue": 43,
+      "sat": 0.07,
+      "light": 0.58,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_6018da94942795aa8efd",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781673",
+      "caption": "",
+      "width": 2659,
+      "height": 3547,
+      "thumbHash": "jsgFDQIKma1UKKhnt2mFdxuvY2BF",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6018da94942795aa8efd/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6018da94942795aa8efd/thumb.webp",
+      "dominantColor": "#314e2b",
+      "hue": 109,
+      "sat": 0.28,
+      "light": 0.24,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_02fe0591fcf5a1889e58",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781691",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "YggKBYCmt5iKd3d8c0WWcMiHnwQZ",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_02fe0591fcf5a1889e58/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_02fe0591fcf5a1889e58/thumb.webp",
+      "dominantColor": "#908c82",
+      "hue": 43,
+      "sat": 0.06,
+      "light": 0.54,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_7448428019de8ee799dd",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781706",
+      "caption": "",
+      "width": 2659,
+      "height": 3548,
+      "thumbHash": "TggKDQAH4WB8KHZ8eZp3mAdxcwOI",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7448428019de8ee799dd/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7448428019de8ee799dd/thumb.webp",
+      "dominantColor": "#3f3b31",
+      "hue": 43,
+      "sat": 0.13,
+      "light": 0.22,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_6b74628aa0c7c0a45477",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781727",
+      "caption": "",
+      "width": 2659,
+      "height": 3548,
+      "thumbHash": "phgKBQDAl2aGh1h3eHhmeFAGqCCA",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6b74628aa0c7c0a45477/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6b74628aa0c7c0a45477/thumb.webp",
+      "dominantColor": "#a79a8c",
+      "hue": 32,
+      "sat": 0.13,
+      "light": 0.6,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_b51e2a296a4795456960",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781750",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "kMkFHYKHiodfh3d1ZpiIiYlvtu/r",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b51e2a296a4795456960/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b51e2a296a4795456960/thumb.webp",
+      "dominantColor": "#44601e",
+      "hue": 85,
+      "sat": 0.53,
+      "light": 0.25,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_ec85da26128511ffacaa",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781736",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "qRgGBYBQh3Vod4d9dnaIhVB4u1r1",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ec85da26128511ffacaa/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ec85da26128511ffacaa/thumb.webp",
+      "dominantColor": "#b3a798",
+      "hue": 32,
+      "sat": 0.15,
+      "light": 0.65,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_f05d84d18c8939cbc47f",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781757",
+      "caption": "",
+      "width": 3547,
+      "height": 2659,
+      "thumbHash": "3PgJDYJqh3hxd4dgmIiIccmgqYkG",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_f05d84d18c8939cbc47f/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_f05d84d18c8939cbc47f/thumb.webp",
+      "dominantColor": "#797d5e",
+      "hue": 68,
+      "sat": 0.14,
+      "light": 0.43,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_c7f30f4c1f264e0247e3",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781768",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "HPgZDYBod4iPeIeIeFiIh2eSL/ZJ",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c7f30f4c1f264e0247e3/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c7f30f4c1f264e0247e3/thumb.webp",
+      "dominantColor": "#71756f",
+      "hue": 100,
+      "sat": 0.03,
+      "light": 0.45,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_d7967ecf05a5734e8b0e",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781785",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "GvgFDYIDi4WTmFeDqTbCiDDWDCas",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_d7967ecf05a5734e8b0e/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_d7967ecf05a5734e8b0e/thumb.webp",
+      "dominantColor": "#696d67",
+      "hue": 100,
+      "sat": 0.03,
+      "light": 0.41,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_8c9dc88d5f586aa7e55e",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781796",
+      "caption": "",
+      "width": 2659,
+      "height": 3547,
+      "thumbHash": "YPgZDQJmh393d5l4iHh3d5mTf2X3",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_8c9dc88d5f586aa7e55e/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_8c9dc88d5f586aa7e55e/thumb.webp",
+      "dominantColor": "#848879",
+      "hue": 77,
+      "sat": 0.06,
+      "light": 0.5,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_1edd2d56800c77cd6941",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781809",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "4RgKDYIGldZViJdndUWoNFB9Ifcp",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1edd2d56800c77cd6941/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1edd2d56800c77cd6941/thumb.webp",
+      "dominantColor": "#958973",
+      "hue": 39,
+      "sat": 0.14,
+      "light": 0.52,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_7a74e62e4635559f31f7",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781819",
+      "caption": "",
+      "width": 2659,
+      "height": 3548,
+      "thumbHash": "nfgNFQL7uIx0l2d4iIeIeBZvmj95",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7a74e62e4635559f31f7/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7a74e62e4635559f31f7/thumb.webp",
+      "dominantColor": "#7a7e68",
+      "hue": 71,
+      "sat": 0.1,
+      "light": 0.45,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_060ebbf49bdd0aa697c0",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781827",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "pwgGDYJ6d4h/dolvmHelf1yF0DYI",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_060ebbf49bdd0aa697c0/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_060ebbf49bdd0aa697c0/thumb.webp",
+      "dominantColor": "#a7a390",
+      "hue": 49,
+      "sat": 0.11,
+      "light": 0.61,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_ffa8f4befcad8fb65669",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781834",
+      "caption": "",
+      "width": 2659,
+      "height": 3548,
+      "thumbHash": "YwgGDQL2aaqFqDiWWKwlZ5igmAqJ",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ffa8f4befcad8fb65669/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ffa8f4befcad8fb65669/thumb.webp",
+      "dominantColor": "#949086",
+      "hue": 43,
+      "sat": 0.06,
+      "light": 0.55,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_c23c7a5744cec1b1fbc2",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781845",
+      "caption": "",
+      "width": 2659,
+      "height": 3548,
+      "thumbHash": "qggGBQC7hG+XyFZqipLZZVhAqgN1",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c23c7a5744cec1b1fbc2/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c23c7a5744cec1b1fbc2/thumb.webp",
+      "dominantColor": "#b3af9d",
+      "hue": 49,
+      "sat": 0.13,
+      "light": 0.66,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_68bdfe08f1614ff03b1f",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781852",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "YQgGDYCZiWegeYhzeQeYkXmaQIcK",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_68bdfe08f1614ff03b1f/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_68bdfe08f1614ff03b1f/thumb.webp",
+      "dominantColor": "#8c887d",
+      "hue": 43,
+      "sat": 0.06,
+      "light": 0.52,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_115b555a44c3b9b7cf02",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781860",
+      "caption": "",
+      "width": 2659,
+      "height": 3548,
+      "thumbHash": "lBgKDQJgemaXR3oXqnaHaIJzX1j3",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_115b555a44c3b9b7cf02/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_115b555a44c3b9b7cf02/thumb.webp",
+      "dominantColor": "#5e5243",
+      "hue": 32,
+      "sat": 0.16,
+      "light": 0.32,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_b41c53e8a3b218730a50",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781881",
+      "caption": "",
+      "width": 2659,
+      "height": 3547,
+      "thumbHash": "nBgOBQCYh3+H12eIiHeIiJt/7v62",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b41c53e8a3b218730a50/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b41c53e8a3b218730a50/thumb.webp",
+      "dominantColor": "#7e7264",
+      "hue": 32,
+      "sat": 0.12,
+      "light": 0.44,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_1f12b2b68497c94084c3",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781902",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "YfgRBYCreHaPdod7h1iJePg1CT1E",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1f12b2b68497c94084c3/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1f12b2b68497c94084c3/thumb.webp",
+      "dominantColor": "#888c7d",
+      "hue": 77,
+      "sat": 0.06,
+      "light": 0.52,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_feb8952483f06aed4e70",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781894",
+      "caption": "",
+      "width": 2659,
+      "height": 3548,
+      "thumbHash": "3ygOFQSoeX+Fd1dnmHh3aPd5e4+4",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_feb8952483f06aed4e70/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_feb8952483f06aed4e70/thumb.webp",
+      "dominantColor": "#917d6b",
+      "hue": 28,
+      "sat": 0.15,
+      "light": 0.49,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_8ad04846279b750dcf1c",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781909",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "0MgJFYIZi3aFioiAWahnixeFAFY5",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_8ad04846279b750dcf1c/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_8ad04846279b750dcf1c/thumb.webp",
+      "dominantColor": "#3c582e",
+      "hue": 100,
+      "sat": 0.32,
+      "light": 0.26,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_1520ef149f40fdc7cf87",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781925",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "VAgWDYJneHeIeIeAeVh3d1aGYEUI",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1520ef149f40fdc7cf87/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1520ef149f40fdc7cf87/thumb.webp",
+      "dominantColor": "#575349",
+      "hue": 43,
+      "sat": 0.09,
+      "light": 0.31,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_6991b43327a610a3d179",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781946",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "oRgOFYI4h3iPd5h3iaeWlIuAxAoo",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6991b43327a610a3d179/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6991b43327a610a3d179/thumb.webp",
+      "dominantColor": "#928678",
+      "hue": 32,
+      "sat": 0.11,
+      "light": 0.52,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_883f4b2fff14d367ce5e",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781964",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "lxgKFYa9iYiminifp3d7nI5A9zlU",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_883f4b2fff14d367ce5e/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_883f4b2fff14d367ce5e/thumb.webp",
+      "dominantColor": "#6a5e50",
+      "hue": 32,
+      "sat": 0.14,
+      "light": 0.36,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_42e1df89136551b1bcdf",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781977",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "YwgKFYJo2ad/e4V1aEiVhZqnkHgM",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_42e1df89136551b1bcdf/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_42e1df89136551b1bcdf/thumb.webp",
+      "dominantColor": "#949086",
+      "hue": 43,
+      "sat": 0.06,
+      "light": 0.55,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_ca47819e320a40f24749",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382781987",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "IfgVBYBnh3h/eIeHeWh4dz0/+iK0",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ca47819e320a40f24749/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ca47819e320a40f24749/thumb.webp",
+      "dominantColor": "#858983",
+      "hue": 100,
+      "sat": 0.03,
+      "light": 0.53,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_3f1a2577671c0b1fc43b",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782000",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "VPgJBYIa61Ngh5YjdoW7fHDZCThV",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_3f1a2577671c0b1fc43b/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_3f1a2577671c0b1fc43b/thumb.webp",
+      "dominantColor": "#535749",
+      "hue": 77,
+      "sat": 0.09,
+      "light": 0.31,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_06e9585cd52a5e9db14c",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782010",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "2zgKDYRxZnagdGlip8lomHB1oyCM",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_06e9585cd52a5e9db14c/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_06e9585cd52a5e9db14c/thumb.webp",
+      "dominantColor": "#85695a",
+      "hue": 20,
+      "sat": 0.19,
+      "light": 0.44,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_2d6348da2c684f025e8d",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782025",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "ihgGHYSuWWq/ioaChyiXhp+896lq",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_2d6348da2c684f025e8d/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_2d6348da2c684f025e8d/thumb.webp",
+      "dominantColor": "#35291b",
+      "hue": 32,
+      "sat": 0.33,
+      "light": 0.16,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_89e399641af92b2e94a6",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782040",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "ThgKDQJa+paE/VgYmHk5pwivXsX5",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_89e399641af92b2e94a6/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_89e399641af92b2e94a6/thumb.webp",
+      "dominantColor": "#433731",
+      "hue": 20,
+      "sat": 0.16,
+      "light": 0.23,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_da7b214254ef76e8f53c",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782053",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "2+cRFYRneHh/eHd8iIeYlqlkkJoH",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_da7b214254ef76e8f53c/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_da7b214254ef76e8f53c/thumb.webp",
+      "dominantColor": "#667270",
+      "hue": 170,
+      "sat": 0.06,
+      "light": 0.42,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_fdf09a4109ccabcc994c",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782066",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "EdkJDYJaeHmCmXlziPhWdMyAgQSo",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_fdf09a4109ccabcc994c/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_fdf09a4109ccabcc994c/thumb.webp",
+      "dominantColor": "#475b2d",
+      "hue": 86,
+      "sat": 0.34,
+      "light": 0.27,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_74ce0de42060e8ea02f4",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782083",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "nBgOFQSJeJ94yHhoiIeHZ2dwdgdX",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_74ce0de42060e8ea02f4/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_74ce0de42060e8ea02f4/thumb.webp",
+      "dominantColor": "#7e7264",
+      "hue": 32,
+      "sat": 0.12,
+      "light": 0.44,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_dff4cf58986088aab140",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782097",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "1dgJFQR3aGqHt3eXiIP4doyPCgZn",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_dff4cf58986088aab140/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_dff4cf58986088aab140/thumb.webp",
+      "dominantColor": "#546942",
+      "hue": 92,
+      "sat": 0.23,
+      "light": 0.33,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_996f074841d377789312",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782116",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "WwgKBQJaZ293yGeHl4R3iTxY0IUF",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_996f074841d377789312/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_996f074841d377789312/thumb.webp",
+      "dominantColor": "#736f65",
+      "hue": 43,
+      "sat": 0.07,
+      "light": 0.42,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_14472dfe7bbf147e8cc8",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782133",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "V/gJDQJieG93aXhnh6mGmLD06LAh",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_14472dfe7bbf147e8cc8/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_14472dfe7bbf147e8cc8/thumb.webp",
+      "dominantColor": "#5f6355",
+      "hue": 77,
+      "sat": 0.08,
+      "light": 0.36,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_b9f7e2e3090f796cf089",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782142",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "W/gNDQKAdoB5iHqHeHeop6+fXPl3",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b9f7e2e3090f796cf089/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b9f7e2e3090f796cf089/thumb.webp",
+      "dominantColor": "#6f7365",
+      "hue": 77,
+      "sat": 0.07,
+      "light": 0.42,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_7f16dbaa691744f5b017",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782157",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "lhgKDQJnZo93KYhYh4Y3mGx/Z4IJ",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7f16dbaa691744f5b017/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7f16dbaa691744f5b017/thumb.webp",
+      "dominantColor": "#665a4c",
+      "hue": 32,
+      "sat": 0.15,
+      "light": 0.35,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_621e3b3979c0ecb9930f",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782174",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "VegRDQKth69ot3eGdnmYh0pg1/3L",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_621e3b3979c0ecb9930f/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_621e3b3979c0ecb9930f/thumb.webp",
+      "dominantColor": "#535f4d",
+      "hue": 100,
+      "sat": 0.11,
+      "light": 0.34,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_069a2b5a23a10da7a06d",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782189",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "W/gVDQJoh4+Hp3iYh3h4d0eAB/9j",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_069a2b5a23a10da7a06d/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_069a2b5a23a10da7a06d/thumb.webp",
+      "dominantColor": "#6f7365",
+      "hue": 77,
+      "sat": 0.07,
+      "light": 0.42,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_06aad9f7d1293b15f954",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782199",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "kBgKDQKXivh7l3qYqKiVhkCgIwac",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_06aad9f7d1293b15f954/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_06aad9f7d1293b15f954/thumb.webp",
+      "dominantColor": "#4e4133",
+      "hue": 32,
+      "sat": 0.2,
+      "light": 0.25,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_4bef87e4dd4c72748a75",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782211",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "XPgJDQJJKXWICIhmeGW4iGhwcQc4",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_4bef87e4dd4c72748a75/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_4bef87e4dd4c72748a75/thumb.webp",
+      "dominantColor": "#737769",
+      "hue": 77,
+      "sat": 0.06,
+      "light": 0.44,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_533a9f73d7a8dd0f8310",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782230",
+      "caption": "",
+      "width": 2365,
+      "height": 3548,
+      "thumbHash": "mOgFDQLapgV9ijaHRnPJZVSOYBr1",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_533a9f73d7a8dd0f8310/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_533a9f73d7a8dd0f8310/thumb.webp",
+      "dominantColor": "#626e54",
+      "hue": 88,
+      "sat": 0.14,
+      "light": 0.38,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_b45ce166d296da29d8ba",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782276",
+      "caption": "",
+      "width": 3547,
+      "height": 2660,
+      "thumbHash": "nQgGFYQwH1nsenVQZYiDnXqfpvhp",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b45ce166d296da29d8ba/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b45ce166d296da29d8ba/thumb.webp",
+      "dominantColor": "#7e7a68",
+      "hue": 49,
+      "sat": 0.1,
+      "light": 0.45,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_49a3172dee1df7a079f1",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782289",
+      "caption": "",
+      "width": 3072,
+      "height": 3072,
+      "thumbHash": "nxgKBwACZ0dqhod2h2h4mHeJEYCWAWcN",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_49a3172dee1df7a079f1/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_49a3172dee1df7a079f1/thumb.webp",
+      "dominantColor": "#8a7e70",
+      "hue": 32,
+      "sat": 0.11,
+      "light": 0.49,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_6364a436d99b17a58495",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782256",
+      "caption": "",
+      "width": 2365,
+      "height": 3548,
+      "thumbHash": "kxgKHQYGl49nd5eGhnmYiAiUdFBo",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6364a436d99b17a58495/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6364a436d99b17a58495/thumb.webp",
+      "dominantColor": "#5a4e3f",
+      "hue": 32,
+      "sat": 0.17,
+      "light": 0.3,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_adfff73b9f3bfa51c9fa",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782300",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "4RgGFYLnenkqppjYiRqf4j/F8yIL",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_adfff73b9f3bfa51c9fa/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_adfff73b9f3bfa51c9fa/thumb.webp",
+      "dominantColor": "#958973",
+      "hue": 39,
+      "sat": 0.14,
+      "light": 0.52,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_fb3f5085b9a5d77973af",
+      "albumIds": [
+        "alb_0f1238e2d3a51fd2"
+      ],
+      "albumSlugs": [
+        "neijiang-travel"
+      ],
+      "title": "1712382782312",
+      "caption": "",
+      "width": 2508,
+      "height": 3762,
+      "thumbHash": "HAgOBQBJaX+FmHd4iImIeIuQoApn",
+      "dateTaken": null,
+      "city": "",
+      "exif": {},
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_fb3f5085b9a5d77973af/orig.webp",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_fb3f5085b9a5d77973af/thumb.webp",
+      "dominantColor": "#75716f",
+      "hue": 20,
+      "sat": 0.03,
+      "light": 0.45,
       "visibility": "public"
     }
   ]
