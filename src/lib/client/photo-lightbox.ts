@@ -24,7 +24,7 @@ type Controls = {
 
 type Parts = {
     root: HTMLDivElement;
-    ambient: [HTMLDivElement, HTMLDivElement];
+    ambient: [HTMLImageElement, HTMLImageElement];
     layers: [Layer, Layer];
     frame: HTMLDivElement;
     stage: HTMLDivElement;
@@ -71,6 +71,10 @@ let kickOriginal: (() => void) | null = null;
 let activeTab: 'info' | 'comments' = 'info';
 let albumTitles: Record<string, string> = {};
 let albumSelectHandler: ((slug: string) => void) | null = null;
+let ambientBase = -1;
+let ambientBusy = false;
+let ambientPending: PhotoItem | null = null;
+let ambientToken = 0;
 const MIN_SCALE = 1;
 const MAX_SCALE = 5;
 
@@ -516,15 +520,104 @@ function centerFilm(): void {
     track.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
 }
 
-function setAmbient(photo: PhotoItem): void {
+/**
+ * 氛围背景：旧图始终保持不透明垫底，新图在更上层从 0 淡入。
+ * 旧实现让两层同时交叉淡化，中途各约 0.5 透明度会漏出黑底，移动端看起来就是闪一下。
+ * 过渡进行中再次切图只记下最后一张，等本次淡入结束后再补，避免回退到半透明中间态。
+ */
+function setAmbient(photo: PhotoItem, instant = false): void {
     if (!parts) return;
-    const url = thumbDataUrl(photo) || photo.thumbUrl;
-    const current = parts.ambient.findIndex((layer) => layer.classList.contains('is-current'));
-    const next = parts.ambient[current === 0 ? 1 : 0];
-    next.style.backgroundImage = url ? `url("${url}")` : '';
-    next.classList.add('is-current');
-    parts.ambient.forEach((layer) => {
-        if (layer !== next) layer.classList.remove('is-current');
+    if (ambientBusy && !instant) {
+        ambientPending = photo;
+        return;
+    }
+
+    const baseIndex = ambientBase;
+    const base = baseIndex >= 0 ? parts.ambient[baseIndex] : null;
+    const incoming = parts.ambient[baseIndex === 0 ? 1 : 0];
+    const hash = thumbDataUrl(photo);
+
+    incoming.hidden = false;
+    incoming.classList.remove('is-current', 'is-visible');
+    // 先把这一层压回透明且不参与过渡，避免留下上一轮的残影
+    incoming.style.transition = 'none';
+    incoming.style.opacity = '0';
+    incoming.style.backgroundColor = photo.dominantColor || '#101216';
+    const source = hash || photo.thumbUrl || '';
+    if (source) {
+        incoming.src = source;
+    } else {
+        incoming.removeAttribute('src');
+    }
+    void incoming.offsetWidth;
+    incoming.style.transition = '';
+    incoming.style.opacity = '';
+
+    const settle = () => {
+        ambientBusy = false;
+        const pending = ambientPending;
+        ambientPending = null;
+        if (pending) setAmbient(pending);
+    };
+
+    const promote = () => {
+        if (!parts) return;
+        // 收起底图前把新层补到完全不透明，过渡尾部的 1%–3% 不会在收层瞬间跳一下
+        incoming.style.transition = 'none';
+        incoming.style.opacity = '1';
+        void incoming.offsetWidth;
+        incoming.style.transition = '';
+        incoming.style.opacity = '';
+        incoming.classList.add('is-current');
+        incoming.classList.remove('is-visible');
+        if (base) {
+            base.classList.remove('is-current');
+            base.hidden = true;
+            base.removeAttribute('src');
+        }
+        ambientBase = parts.ambient.indexOf(incoming);
+        settle();
+    };
+
+    if (instant) {
+        promote();
+        return;
+    }
+
+    if (!source) {
+        // 没有可用图源时仅保留底色，旧图继续垫底，不空播一层
+        settle();
+        return;
+    }
+
+    ambientBusy = true;
+    const token = ++ambientToken;
+    const start = () => {
+        if (!parts || token !== ambientToken) return;
+        incoming.classList.add('is-visible');
+        window.setTimeout(() => {
+            if (!parts || token !== ambientToken) return;
+            promote();
+        }, 440);
+    };
+
+    const decoded = incoming.decode?.();
+    if (!decoded) {
+        start();
+        return;
+    }
+    decoded.then(start).catch(() => {
+        if (!parts || token !== ambientToken) return;
+        // 缩略图地址解码失败时退回 ThumbHash 微图；再失败保留旧背景，不卡住后续切图
+        const fallback = photo.thumbUrl && incoming.src !== photo.thumbUrl ? photo.thumbUrl : '';
+        if (!fallback) {
+            settle();
+            return;
+        }
+        incoming.src = fallback;
+        const retry = incoming.decode?.();
+        if (retry) retry.then(start).catch(() => settle());
+        else start();
     });
 }
 
@@ -540,8 +633,13 @@ function build(): Parts {
 
     const ambientWrap = el('div', 'plb-ambient');
     ambientWrap.setAttribute('aria-hidden', 'true');
-    const ambientA = el('div', 'plb-ambient-layer');
-    const ambientB = el('div', 'plb-ambient-layer');
+    const ambientA = el('img', 'plb-ambient-layer');
+    const ambientB = el('img', 'plb-ambient-layer');
+    for (const layer of [ambientA, ambientB]) {
+        layer.alt = '';
+        layer.decoding = 'async';
+        layer.draggable = false;
+    }
     ambientWrap.append(ambientA, ambientB);
 
     const veil = el('div', 'plb-veil');
@@ -860,7 +958,7 @@ function build(): Parts {
             parts.root.hidden = true;
             for (const layer of parts.layers) {
                 layer.el.hidden = true;
-                layer.el.classList.remove('is-current', 'is-leaving');
+                layer.el.classList.remove('is-current', 'is-leaving', 'is-base');
                 clearLayerImg(layer);
             }
             resetTransform(false);
@@ -1209,6 +1307,7 @@ function prefetchNeighbors(): void {
         img.decoding = 'async';
         img.loading = 'lazy';
         img.src = url;
+        void img.decode?.().catch(() => {});
         prefetched.set(neighbor.id, img);
         if (prefetched.size > 12) {
             const oldest = prefetched.keys().next().value;
@@ -1243,29 +1342,31 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     const isThumbPreview = Boolean(photo.originalUrl && !cachedOriginal && photo.originalUrl !== photo.thumbUrl);
     if (!changed) {
         currentLayer.el.hidden = false;
-        currentLayer.el.classList.remove('is-leaving');
+        currentLayer.el.classList.remove('is-leaving', 'is-base');
         currentLayer.img.classList.toggle('is-thumb', isThumbPreview);
         currentLayer.img.src = initialSrc;
         currentLayer.el.classList.add('is-current');
         otherLayer.el.hidden = true;
-        otherLayer.el.classList.remove('is-current', 'is-leaving');
+        otherLayer.el.classList.remove('is-current', 'is-leaving', 'is-base');
         clearLayerImg(otherLayer);
     } else {
         const nextLayer = otherLayer;
         controls?.resetTransform(false);
         nextLayer.el.hidden = false;
         if (animate) {
-            currentLayer.el.style.setProperty('--out-x', direction > 0 ? '-32px' : '32px');
+            // 旧图保持不透明垫底，新图在上层滑入并淡入；两层同时半透明会漏出氛围背景
             currentLayer.el.classList.remove('is-current');
-            currentLayer.el.classList.add('is-leaving');
+            currentLayer.el.classList.add('is-base');
+            nextLayer.el.style.transition = 'none';
+            nextLayer.el.classList.remove('is-current', 'is-leaving', 'is-base');
             nextLayer.el.style.setProperty('--in-x', direction > 0 ? '32px' : '-32px');
-            nextLayer.el.classList.remove('is-current', 'is-leaving');
             void nextLayer.el.offsetWidth;
+            nextLayer.el.style.transition = '';
         } else {
             currentLayer.el.hidden = true;
-            currentLayer.el.classList.remove('is-current', 'is-leaving');
+            currentLayer.el.classList.remove('is-current', 'is-leaving', 'is-base');
             clearLayerImg(currentLayer);
-            nextLayer.el.classList.remove('is-leaving');
+            nextLayer.el.classList.remove('is-leaving', 'is-base');
         }
         nextLayer.img.classList.toggle('is-thumb', isThumbPreview);
         nextLayer.img.src = initialSrc;
@@ -1276,10 +1377,19 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
             leaveTimer = window.setTimeout(() => {
                 leaveTimer = 0;
                 if (!parts || prevLayer.el.classList.contains('is-current')) return;
+                // 收起旧图前先确保新图已经完全不透明，避免末帧透出氛围背景
+                const active = parts.layers[layerIndex]?.el;
+                if (active) {
+                    active.style.transition = 'none';
+                    active.style.opacity = '1';
+                    void active.offsetWidth;
+                    active.style.transition = '';
+                    active.style.opacity = '';
+                }
                 prevLayer.el.hidden = true;
-                prevLayer.el.classList.remove('is-leaving');
+                prevLayer.el.classList.remove('is-leaving', 'is-base');
                 clearLayerImg(prevLayer);
-            }, 260);
+            }, 300);
         }
     }
 
@@ -1290,7 +1400,7 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     parts.openLink.href = photo.originalUrl;
     activeImg.alt = photo.title || '相册照片';
     naturalScale = Math.max(1, (Number(photo.width) || 1) / Math.max(parts.frame.clientWidth, 1));
-    setAmbient(photo);
+    setAmbient(photo, !animate);
     renderInfo(photo);
     syncFilmActive();
     centerFilm();
@@ -1463,6 +1573,15 @@ export function openPhotoLightbox(
     albumTitles = titles;
     albumSelectHandler = options.onAlbumSelect ?? null;
     if (!parts) parts = build();
+    ambientBase = -1;
+    ambientBusy = false;
+    ambientPending = null;
+    ambientToken += 1;
+    for (const layer of parts.ambient) {
+        layer.hidden = true;
+        layer.removeAttribute('src');
+        layer.classList.remove('is-current', 'is-visible');
+    }
     lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     isOpen = true;
     index = -1;
@@ -1499,6 +1618,10 @@ export function resetPhotoLightbox(): void {
     kickOriginal = null;
     loadToken += 1;
     isOpen = false;
+    ambientToken += 1;
+    ambientBusy = false;
+    ambientPending = null;
+    ambientBase = -1;
     destroyComments();
     for (const url of originalBlobCache.values()) URL.revokeObjectURL(url);
     originalBlobCache.clear();

@@ -1547,6 +1547,12 @@ html.plb-open .canvas-rail {
     color: #f5f6f8;
     opacity: 0;
     transition: opacity 220ms ease;
+    /* 移动端点按不出现灰色高亮，避免切图时按钮/舞台闪一下 */
+    -webkit-tap-highlight-color: transparent;
+}
+
+.plb * {
+    -webkit-tap-highlight-color: transparent;
 }
 
 .plb.is-open {
@@ -1557,27 +1563,39 @@ html.plb-open .canvas-rail {
     display: none;
 }
 
-/* 双缓冲模糊氛围背景：缩略图铺满 + 高斯模糊，切图交叉溶解 */
 .plb-ambient {
     position: absolute;
     inset: -12%;
     z-index: 0;
     overflow: hidden;
     background: #0a0b0d;
+    contain: paint;
 }
 
+/* 双层氛围背景：底图始终不透明，新图（.is-visible）压在更上层淡入，中途不会漏黑底 */
 .plb-ambient-layer {
     position: absolute;
     inset: 0;
-    background-size: cover;
-    background-position: center;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    background-color: #101216;
     opacity: 0;
+    z-index: 1;
     filter: blur(64px) saturate(1.7) brightness(0.92);
-    transform: scale(1.2);
+    transform: scale(1.2) translateZ(0);
     transition: opacity 420ms ease;
+    will-change: opacity;
+    backface-visibility: hidden;
+    pointer-events: none;
 }
 
 .plb-ambient-layer.is-current {
+    opacity: 1;
+}
+
+.plb-ambient-layer.is-visible {
+    z-index: 2;
     opacity: 1;
 }
 
@@ -1726,6 +1744,7 @@ html.plb-open .canvas-rail {
     align-items: center;
     justify-content: center;
     opacity: 0;
+    z-index: 2;
     transform: translateX(var(--in-x, 0)) scale(0.975);
     transition:
         opacity 200ms ease,
@@ -1736,7 +1755,16 @@ html.plb-open .canvas-rail {
 
 .plb-slide.is-current {
     opacity: 1;
+    z-index: 2;
     transform: none;
+}
+
+/* 上一张保持不透明垫底，新图在上层淡入，交叉过程中不会漏出氛围背景 */
+.plb-slide.is-base {
+    z-index: 1;
+    opacity: 1;
+    transform: none;
+    transition: none;
 }
 
 .plb-slide.is-leaving {
