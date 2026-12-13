@@ -7,6 +7,7 @@ import PhotoExplorer from '../../components/photos/PhotoExplorer.astro';
 import PhotoViews from '../../components/photos/PhotoViews.astro';
 import { photoYear, photosForAlbum, publicAlbums } from '../../api/stores/photos';
 import { settings } from '../../api/store';
+import { navLabelFor } from '../../lib/utils/nav-text';
 import '../../styles/pages/photos.scss';
 
 export function getStaticPaths() {
@@ -17,6 +18,7 @@ export function getStaticPaths() {
 }
 
 const { album } = Astro.props;
+const rootTitle = navLabelFor(settings?.navigation, '/photos/', '相册');
 const photos = photosForAlbum(album);
 const years = [...new Set(photos.map((photo) => photoYear(photo)).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 const yearNote = years.length === 0 ? '' : years.length === 1 ? years[0] : `${years[0]}–${years[years.length - 1]}`;
@@ -35,7 +37,7 @@ const page = {
 ---
 
 <BaseLayout post={page}>
-    <Head slot="head" post={page} site={settings} title={`${album.title} | 相册 | ${settings?.title ?? '1900'}`} />
+    <Head slot="head" post={page} site={settings} title={`${album.title} | ${rootTitle} | ${settings?.title ?? '1900'}`} />
     <Menu slot="menu" />
 
     <article slot="content" class="photos-page photos-album-page">
@@ -45,6 +47,7 @@ const page = {
             activeAlbumSlug={album.slug}
             albumTabsMode="link"
             heading={album.title}
+            rootTitle={rootTitle}
             description={yearNote}
             albumStory={album.description || ''}
         />

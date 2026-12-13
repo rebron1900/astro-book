@@ -20,6 +20,8 @@ interface Props {
     activeAlbumSlug?: string;
     albumTabsMode?: 'filter' | 'link';
     heading?: string;
+    /** Ghost navigation 里 /photos/ 的菜单名（去 emoji），默认「相册」 */
+    rootTitle?: string;
     description?: string;
     albumStory?: string;
 }
@@ -30,6 +32,7 @@ const {
     activeAlbumSlug = '',
     albumTabsMode = 'filter',
     heading = '相册',
+    rootTitle = '相册',
     description = '',
     albumStory = ''
 } = Astro.props;
@@ -58,6 +61,7 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
     data-view="canvas"
     data-album-tabs-mode={albumTabsMode}
     data-active-album={activeAlbumSlug}
+    data-root-title={rootTitle}
 >
     <script type="application/json" data-photo-data set:html={dataJson}></script>
     <script type="application/json" data-album-data set:html={albumJson}></script>
@@ -113,7 +117,7 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M15 5l-7 7 7 7"></path>
                             </svg>
-                            <span>全部光影集</span>
+                            <span>全部{rootTitle}</span>
                         </a>
                         {description && <span class="pce-album-period">{description}</span>}
                     </div>
@@ -150,7 +154,7 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                         <path d="M15 5l-7 7 7 7"></path>
                     </svg>
                 </a>
-                <span class="canvas-title" data-canvas-title>{activeAlbumSlug ? heading : '光影集'}</span>
+                <span class="canvas-title" data-canvas-title>{activeAlbumSlug ? heading : rootTitle}</span>
                 <span class="canvas-status" data-canvas-status>照片墙</span>
                 <span class="canvas-filters" data-canvas-filters hidden></span>
                 <span class="canvas-total" data-canvas-total>{photos.length} 张</span>

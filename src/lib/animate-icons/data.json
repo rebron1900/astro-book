@@ -1362,5 +1362,90 @@
     ]
    }
   ]
+ },
+ "Images": {
+  "name": "images",
+  "library": "lucide",
+  "tag": "svg",
+  "attrs": {
+   "xmlns": "http://www.w3.org/2000/svg",
+   "viewBox": "0 0 24 24",
+   "fill": "none",
+   "stroke": "currentColor",
+   "stroke-width": "2",
+   "stroke-linecap": "round",
+   "stroke-linejoin": "round"
+  },
+  "children": [
+   {
+    "tag": "g",
+    "normal": {
+     "scale": 1,
+     "rotate": 0
+    },
+    "animate": {
+     "scale": [
+      1,
+      0.94,
+      1.03,
+      1
+     ],
+     "rotate": [
+      0,
+      -2,
+      1.5,
+      0
+     ],
+     "transition": {
+      "duration": 0.7,
+      "ease": "easeInOut",
+      "times": [
+       0,
+       0.35,
+       0.75,
+       1
+      ]
+     }
+    },
+    "style": {
+     "transformBox": "view-box",
+     "originX": "12px",
+     "originY": "12px"
+    },
+    "children": [
+     {
+      "tag": "path",
+      "attrs": {
+       "d": "m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"
+      }
+     },
+     {
+      "tag": "path",
+      "attrs": {
+       "d": "M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"
+      }
+     },
+     {
+      "tag": "circle",
+      "attrs": {
+       "cx": "13",
+       "cy": "7",
+       "r": "1",
+       "fill": "currentColor"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": "8",
+       "y": "2",
+       "width": "14",
+       "height": "14",
+       "rx": "2"
+      }
+     }
+    ]
+   }
+  ]
  }
 }

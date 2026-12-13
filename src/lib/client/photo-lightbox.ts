@@ -644,7 +644,7 @@ function build(): Parts {
     const lightboxTips: Array<ReturnType<typeof createTippy>[number]> = [];
     const addLightboxTip = (target: Element, content: string, placement: 'top' | 'bottom' = 'bottom') => {
         target.removeAttribute('title');
-        lightboxTips.push(...createTippy(target, { content, placement, touch: false, zIndex: 100002 }));
+        lightboxTips.push(...createTippy(target, { content, placement, touch: false, zIndex: 100002, appendTo: () => document.body }));
     };
     addLightboxTip(copyBtn, '分享链接');
     addLightboxTip(openLink, '查看原图');

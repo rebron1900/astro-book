@@ -6,13 +6,15 @@ import PhotoExplorer from '../../components/photos/PhotoExplorer.astro';
 import PhotoViews from '../../components/photos/PhotoViews.astro';
 import { photoFilters, publicAlbums, publicPhotos } from '../../api/stores/photos';
 import { settings } from '../../api/store';
+import { navLabelFor } from '../../lib/utils/nav-text';
 import '../../styles/pages/photos.scss';
 
+const rootTitle = navLabelFor(settings?.navigation, '/photos/', '相册');
 const years = photoFilters(publicPhotos).years;
 const yearNote = years.length === 0 ? '' : years.length === 1 ? years[0] : `${years[years.length - 1]}–${years[0]}`;
 
 const page = {
-    title: '相册',
+    title: rootTitle,
     slug: 'photos',
     html: '',
     excerpt: '按相册收拢的公开照片，以漫游画布呈现，可切到照片地图，点开灯箱看 EXIF。',
@@ -25,7 +27,7 @@ const page = {
 ---
 
 <BaseLayout post={page}>
-    <Head slot="head" post={page} site={settings} title={`相册 | ${settings?.title ?? '1900'}`} />
+    <Head slot="head" post={page} site={settings} title={`${rootTitle} | ${settings?.title ?? '1900'}`} />
     <Menu slot="menu" />
 
     <article slot="content" class="photos-page">
@@ -33,6 +35,7 @@ const page = {
             photos={publicPhotos}
             albums={publicAlbums}
             heading="全部照片"
+            rootTitle={rootTitle}
             description={yearNote}
         />
         <PhotoViews />

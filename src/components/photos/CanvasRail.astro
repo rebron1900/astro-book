@@ -42,7 +42,11 @@ const ANIM_MAP: Record<string, string> = {
     '🧗': 'footprints',
     '🪴': 'leaf',
     '📦': 'package',
-    '📌': 'tags'
+    '📌': 'tags',
+    '📷': 'images',
+    '📸': 'images',
+    '🖼️': 'images',
+    '🖼': 'images'
 };
 
 const nav = settings?.navigation ?? [];
@@ -54,7 +58,7 @@ const items = nav.map((item) => {
         url: item.url,
         label: emoji ? item.label.replace(EMOJI_SEQ, '').trim() : item.label,
         icon: (emoji ? ICON_MAP[emoji] : undefined) ?? (isPhotos ? Images : undefined),
-        anim: emoji ? ANIM_MAP[emoji] : undefined,
+        anim: (emoji ? ANIM_MAP[emoji] : undefined) ?? (isPhotos ? 'images' : undefined),
         current: matchesActiveUrl(Astro.url.pathname, item.url)
     };
 });

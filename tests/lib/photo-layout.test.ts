@@ -25,6 +25,89 @@ const arrangements: CanvasArrangement[] = ['wall', 'color', 'date', 'camera', 'a
 const overlaps = (a: Rect, b: Rect) =>
     a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
+describe('按颜色排列（对齐 Afilmory spectrum）', () => {
+    const colorPhoto = (id: string, hue: number, sat: number, light: number): CanvasPhoto => ({
+        ...photos[0],
+        id,
+        aspect: 1.5,
+        hue,
+        sat,
+        light
+    });
+    const columnsOf = (result: ReturnType<typeof buildLayout>) => {
+        const byX = new Map<number, Array<{ id: string; hue: number; light: number }>>();
+        for (const item of result.items) {
+            const key = Math.round(item.rect.x);
+            const photo = photosById(item.id);
+            byX.set(key, [...(byX.get(key) || []), photo]);
+        }
+        return [...byX.entries()].sort((a, b) => a[0] - b[0]);
+    };
+    const photosById = (id: string) => {
+        const all = [...photos, ...colorPhotos];
+        return all.find((photo) => photo.id === id)!;
+    };
+    const colorPhotos: CanvasPhoto[] = [];
+
+    it('不同色相桶不混列，列内按亮度从亮到暗', () => {
+        colorPhotos.length = 0;
+        colorPhotos.push(
+            colorPhoto('h1', 10, 0.5, 0.3),
+            colorPhoto('h2', 15, 0.5, 0.8),
+            colorPhoto('h3', 20, 0.5, 0.5),
+            colorPhoto('c1', 205, 0.5, 0.4),
+            colorPhoto('c2', 210, 0.5, 0.9),
+            colorPhoto('c3', 215, 0.5, 0.6),
+            colorPhoto('w1', 300, 0.5, 0.7),
+            colorPhoto('w2', 305, 0.5, 0.2)
+        );
+        const result = buildLayout(colorPhotos, 'color', options);
+        const columns = columnsOf(result);
+        expect(columns.length).toBeGreaterThan(1);
+        for (const [, column] of columns) {
+            const hues = column.map((photo) => photo.hue).sort((a, b) => a - b);
+            expect(hues[hues.length - 1] - hues[0]).toBeLessThanOrEqual(60);
+            for (let i = 1; i < column.length; i += 1) {
+                expect(column[i - 1].light).toBeGreaterThanOrEqual(column[i].light);
+            }
+        }
+    });
+
+    it('不连续色相段之间留白', () => {
+        colorPhotos.length = 0;
+        colorPhotos.push(
+            colorPhoto('a1', 10, 0.5, 0.5),
+            colorPhoto('a2', 12, 0.5, 0.4),
+            colorPhoto('b1', 300, 0.5, 0.5),
+            colorPhoto('b2', 302, 0.5, 0.4)
+        );
+        const result = buildLayout(colorPhotos, 'color', options);
+        const columns = columnsOf(result);
+        const stride = options.tileWidth + options.gap;
+        expect(columns.length).toBe(2);
+        expect(columns[1][0] - columns[0][0]).toBeGreaterThan(stride * 1.2);
+    });
+
+    it('灰阶段与彩色段之间留白', () => {
+        colorPhotos.length = 0;
+        colorPhotos.push(
+            colorPhoto('a1', 10, 0.5, 0.5),
+            colorPhoto('a2', 12, 0.5, 0.4),
+            colorPhoto('c1', 200, 0.5, 0.5),
+            colorPhoto('n1', 0, 0.01, 0.6),
+            colorPhoto('n2', 0, 0.01, 0.4)
+        );
+        const result = buildLayout(colorPhotos, 'color', options);
+        const columns = columnsOf(result);
+        const neutral = columns.find(([, column]) => column.some((photo) => photo.id.startsWith('n')));
+        expect(neutral).toBeTruthy();
+        const neutralIndex = columns.indexOf(neutral!);
+        expect(neutralIndex).toBeGreaterThan(0);
+        const stride = options.tileWidth + options.gap;
+        expect(neutral![0] - columns[neutralIndex - 1][0]).toBeGreaterThan(stride * 1.2);
+    });
+});
+
 describe('分组列数', () => {
     for (const [count, columns] of [
         [1, 1],

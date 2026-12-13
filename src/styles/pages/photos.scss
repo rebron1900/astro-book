@@ -2844,3 +2844,22 @@ html.plb-open .canvas-rail {
         animation: none !important;
     }
 }
+
+
+/* 致谢 tippy：桌面放宽到 460px，手机不超出视口 */
+.tippy-box[data-theme~='photo-credit'] {
+    max-inline-size: min(460px, calc(100vw - 24px));
+    line-height: 1.6;
+}
+
+.tippy-box[data-theme~='photo-credit'] .tippy-content a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .tippy-box[data-theme~='photo-credit'] {
+        max-width: calc(100vw - 24px) !important;
+    }
+}

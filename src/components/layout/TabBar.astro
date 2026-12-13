@@ -1,5 +1,6 @@
 ---
-import { DoorOpen, Ellipsis, Flower2, HouseHeart, MessageCircleHeart, Package, Sparkles, SportShoe, Sprout, Tags } from '@lucide/astro';
+import { DoorOpen, Ellipsis, Flower2, HouseHeart, Images, MessageCircleHeart, Package, Sparkles, SportShoe, Sprout, Tags } from '@lucide/astro';
+import { normalizePath } from '../../lib/utils/active-url';
 import { settings } from '../../api/stores/ghost-store';
 import AnimatedIcon from '../ui/AnimatedIcon.astro';
 import { buildTabBar } from '../../lib/tabbar';
@@ -13,16 +14,20 @@ const { tabs, more } = buildTabBar(settings?.navigation, Astro.url.pathname);
 
 const ICONS: Record<string, typeof HouseHeart> = {
     '/': HouseHeart,
-    '/timeline/memo/': MessageCircleHeart,
-    '/activity/': SportShoe,
-    '/douban/': Sparkles,
+    '/timeline/memo': MessageCircleHeart,
+    '/activity': SportShoe,
+    '/douban': Sparkles,
     // 「更多」里那几个入口用和左栏菜单同一套图标
-    '/links/': DoorOpen,
-    '/about/': Sprout,
-    '/garden/': Flower2,
-    '/archives/': Package,
-    '/tags/': Tags
+    '/links': DoorOpen,
+    '/about': Sprout,
+    '/garden': Flower2,
+    '/archives': Package,
+    '/tags': Tags,
+    '/photos': Images
 };
+
+/** 导航地址带不带尾斜杠都能取到图标。 */
+const iconFor = (url: string) => ICONS[normalizePath(url)];
 
 /** 底栏 4 个常驻格子 + 「更多」换成带动效的图标；「更多」浮层里的入口保持静态 */
 const ANIM: Record<string, string> = {
@@ -53,7 +58,7 @@ const activeIndex = [...tabs.map((item) => item.active), moreActive].findIndex(B
 
     {
         tabs.map((item) => {
-            const Icon = ICONS[item.url] ?? HouseHeart;
+            const Icon = iconFor(item.url) ?? HouseHeart;
             return (
                 <a
                     class:list={['bk-tab', { 'is-active': item.active }]}
@@ -104,7 +109,7 @@ const activeIndex = [...tabs.map((item) => item.active), moreActive].findIndex(B
         <ul class="bk-more-list">
             {
                 more.map((item) => {
-                    const Icon = ICONS[item.url];
+                    const Icon = iconFor(item.url);
                     return (
                         <li>
                             <a class:list={[{ 'is-active': item.active }]} href={item.url}>

@@ -6,6 +6,7 @@
  * 以后增减导航只需要改 Ghost 后台的菜单；要换常驻项改 TAB_PRIMARY 这一个数组。
  */
 import { isActiveUrl, normalizePath } from './utils/active-url';
+import { stripNavEmoji } from './utils/nav-text';
 
 export interface NavLink {
     url: string;
@@ -42,11 +43,7 @@ const ALIASES = byPath({
     '/timeline/memo/': ['/timeline/']
 });
 
-// 末尾 emoji 序列：支持 ZWJ 组合与肤色修饰符（与左栏菜单同一套规则）
-const EMOJI_SEQ = /(\p{RI}\p{RI}|\p{Emoji}[\uFE0F\uFE0E]?(\p{Emoji_Modifier}|\u200D\p{Emoji}[\uFE0F\uFE0E]?)*)$/u;
-
-/** 去掉菜单名末尾的 emoji，留下纯文字。 */
-export const stripNavEmoji = (label: string): string => label.replace(EMOJI_SEQ, '').trim();
+export { stripNavEmoji } from './utils/nav-text';
 
 /** 一个入口是否点亮：自身路径 + 它代表的整片区域（如 /timeline/ 各频道都算 Now）。 */
 export const isTabUrlActive = (pathname: string, url: string): boolean =>

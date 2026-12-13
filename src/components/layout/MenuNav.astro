@@ -43,7 +43,11 @@ const ANIM_MAP: Record<string, string> = {
     '🧗': 'footprints',
     '🪴': 'leaf', // 原 Flower2，animateicons 没有，换成叶子
     '📦': 'package',
-    '📌': 'tags'
+    '📌': 'tags',
+    '📷': 'images',
+    '📸': 'images',
+    '🖼️': 'images',
+    '🖼': 'images'
 };
 
 const nav = settings?.navigation ?? [];
@@ -51,6 +55,7 @@ const nav = settings?.navigation ?? [];
 const menus = nav.map((rawItem) => {
     // 先准备返回骨架
     const node: { icon?: typeof StickyNote; anim?: string; item: typeof rawItem; cleanLabel?: string } = { item: rawItem };
+    const isPhotos = rawItem.url.replace(/\/+$/, '') === '/photos';
 
     // 尝试摘 emoji
     const emojiMatch = rawItem.label.match(EMOJI_SEQ);
@@ -59,14 +64,15 @@ const menus = nav.map((rawItem) => {
         const Comp = ICON_MAP[emoji];
         if (Comp) {
             node.icon = Comp; // 只在新结构里放图标
-            node.anim = ANIM_MAP[emoji];
+            node.anim = ANIM_MAP[emoji] ?? (isPhotos ? 'images' : undefined);
             node.cleanLabel = rawItem.label.replace(EMOJI_SEQ, '').trim();
         }
     }
-    if (!node.icon && rawItem.url.replace(/\/+$/, '') === '/photos') {
+    if (!node.icon && isPhotos) {
         node.icon = Images;
         if (emojiMatch) node.cleanLabel = rawItem.label.replace(EMOJI_SEQ, '').trim();
     }
+    if (!node.anim && isPhotos) node.anim = 'images';
     return node;
 });
 

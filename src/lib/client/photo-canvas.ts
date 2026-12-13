@@ -563,7 +563,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
                 options.onSortToggle();
             });
 
-            islandTips.push(...createTippy(sort, { content: sortLabel, placement: 'top', touch: false, zIndex: 100001 }));
+            islandTips.push(...createTippy(sort, { content: sortLabel, placement: 'top', touch: false, zIndex: 100001, appendTo: () => document.body }));
 
             head.append(focus, sort);
 

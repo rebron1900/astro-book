@@ -76,7 +76,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 
 const heightOf = (photo: CanvasPhoto, width: number) => width / Math.max(photo.aspect, 0.25);
 
-const isNeutral = (photo: CanvasPhoto) => photo.sat < 0.1 || photo.light < 0.08 || photo.light > 0.94;
+const isNeutral = (photo: CanvasPhoto) => photo.sat < 0.05 || photo.light < 0.03 || photo.light > 0.97;
 
 const monthOf = (photo: CanvasPhoto): string => {
     const match = /^(\d{4})-(\d{2})/.exec(photo.dateTaken || '');
@@ -274,42 +274,70 @@ export function wallInstances(layout: WallLayout, photos: CanvasPhoto[], rect: R
 }
 
 function colorLayout(photos: CanvasPhoto[], options: LayoutOptions): LayoutResult {
+    if (photos.length === 0) return finish([]);
     const { tileWidth, gap } = options;
-    const sorted = [...photos].sort((a, b) => {
-        const an = isNeutral(a) ? 1 : 0;
-        const bn = isNeutral(b) ? 1 : 0;
-        if (an !== bn) return an - bn;
-        return a.hue - b.hue || b.light - a.light || a.id.localeCompare(b.id);
-    });
-    const columnCount = clamp(Math.round(Math.sqrt(photos.length * Math.max(0.8, options.viewportAspect) * 1.2)), 2, 8);
-    const perColumn = Math.max(1, Math.ceil(sorted.length / columnCount));
     const stride = tileWidth + gap;
+    const heights = photos.map((photo) => heightOf(photo, tileWidth));
+    const averageHeight = heights.reduce((sum, height) => sum + height + gap, 0) / photos.length;
+    const targetColumns = Math.max(
+        1,
+        Math.round(Math.sqrt((photos.length * averageHeight * Math.max(0.8, options.viewportAspect)) / stride))
+    );
+    const perColumn = Math.max(1, Math.ceil(photos.length / targetColumns));
+    const bucketCount = Math.min(36, Math.max(6, targetColumns));
 
-    // 先切成列，但绝不让「有色」和「灰阶」混在同一列，色谱与灰阶之间才能留白。
-    const columns: CanvasPhoto[][] = [];
-    for (const photo of sorted) {
-        const last = columns[columns.length - 1];
-        const neutral = isNeutral(photo);
-        if (!last || last.length >= perColumn || (last.length > 0 && isNeutral(last[0]) !== neutral)) {
-            columns.push([photo]);
-        } else {
-            last.push(photo);
+    // 与 Afilmory spectrum 一致：0..360° 切成 bucketCount 个色相桶，灰阶单独一段
+    const buckets: number[][] = Array.from({ length: bucketCount }, () => []);
+    const neutral: number[] = [];
+    photos.forEach((photo, index) => {
+        if (isNeutral(photo)) {
+            neutral.push(index);
+            return;
+        }
+        const bucket = Math.min(bucketCount - 1, Math.floor((photo.hue / 360) * bucketCount));
+        buckets[bucket].push(index);
+    });
+
+    const lightOf = (index: number) => photos[index].light;
+    const byHueThenLight = (a: number, b: number) =>
+        photos[a].hue - photos[b].hue || lightOf(b) - lightOf(a) || photos[a].id.localeCompare(photos[b].id);
+    const byLight = (a: number, b: number) =>
+        lightOf(b) - lightOf(a) || photos[a].id.localeCompare(photos[b].id);
+
+    type ColorColumn = { indices: number[] } | { gap: number };
+    const columns: ColorColumn[] = [];
+    let lastBucket = -1;
+    buckets.forEach((bucket, bucketIndex) => {
+        if (bucket.length === 0) return;
+        // 中间跨过空桶 = 色系不连续，插一段留白把暖色/冷色分开
+        if (lastBucket >= 0 && bucketIndex - lastBucket > 1) columns.push({ gap: 0.35 });
+        bucket.sort(byHueThenLight);
+        for (let startIndex = 0; startIndex < bucket.length; startIndex += perColumn) {
+            columns.push({ indices: bucket.slice(startIndex, startIndex + perColumn).sort(byLight) });
+        }
+        lastBucket = bucketIndex;
+    });
+    if (neutral.length > 0) {
+        if (columns.length > 0) columns.push({ gap: 0.4 });
+        neutral.sort(byLight);
+        for (let startIndex = 0; startIndex < neutral.length; startIndex += perColumn) {
+            columns.push({ indices: neutral.slice(startIndex, startIndex + perColumn).sort(byLight) });
         }
     }
 
     const items: PlacedItem[] = [];
     let x = 0;
-    let previousNeutral = false;
     for (const column of columns) {
-        const neutral = isNeutral(column[0]);
-        if (x > 0 && neutral && !previousNeutral) x += stride * 0.45; // 色谱与灰阶之间留白
-        previousNeutral = neutral;
-        const total = column.reduce((sum, photo) => sum + heightOf(photo, tileWidth) + gap, 0) - gap;
+        if ('gap' in column) {
+            x += stride * column.gap;
+            continue;
+        }
+        const total =
+            column.indices.reduce((sum, index) => sum + heights[index] + gap, 0) - gap;
         let y = -total / 2;
-        for (const photo of column) {
-            const height = heightOf(photo, tileWidth);
-            items.push({ id: photo.id, rect: { x, y, w: tileWidth, h: height } });
-            y += height + gap;
+        for (const index of column.indices) {
+            items.push({ id: photos[index].id, rect: { x, y, w: tileWidth, h: heights[index] } });
+            y += heights[index] + gap;
         }
         x += stride;
     }

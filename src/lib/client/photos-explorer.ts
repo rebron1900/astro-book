@@ -126,7 +126,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
     const canvasClearBtn = canvas?.querySelector<HTMLButtonElement>('[data-canvas-clear]') ?? null;
     const canvasEmptyNode = canvas?.querySelector<HTMLElement>('[data-canvas-empty]') ?? null;
     const mapTotalNode = mapRoot?.querySelector<HTMLElement>('[data-photo-map-total]') ?? null;
-    const baseCanvasTitle = canvasTitleNode?.textContent?.trim() || '光影集';
+    const baseCanvasTitle = canvasTitleNode?.textContent?.trim() || root.dataset.rootTitle || '相册';
 
     let canvasController: CanvasController | null = null;
     canvasController = canvas
@@ -360,7 +360,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
     ) => {
         if (!target) return;
         target.removeAttribute('title');
-        tips.push(...createTippy(target, { content, placement, touch: false, zIndex: 100001 }));
+        tips.push(...createTippy(target, { content, placement, touch: false, zIndex: 100001, appendTo: () => document.body }));
     };
 
     const credit = document.querySelector<HTMLElement>('[data-credit-toggle]');
@@ -375,8 +375,10 @@ function initRoot(root: HTMLElement): (() => void) | void {
                 placement: 'top-start',
                 trigger: 'mouseenter focus click',
                 hideOnClick: true,
-                maxWidth: 320,
-                zIndex: 100001
+                theme: 'photo-credit',
+                maxWidth: 460,
+                zIndex: 100001,
+                appendTo: () => document.body
             })
         );
     }
