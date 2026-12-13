@@ -161,6 +161,12 @@ function initRoot(root: HTMLElement): (() => void) | void {
     let view: View = 'masonry';
     let filtered: PhotoItem[] = [];
 
+    const canvasTitleNode = canvas?.querySelector<HTMLElement>('[data-canvas-title]') ?? null;
+    const canvasFiltersNode = canvas?.querySelector<HTMLElement>('[data-canvas-filters]') ?? null;
+    const canvasTotalNode = canvas?.querySelector<HTMLElement>('[data-canvas-total]') ?? null;
+    const canvasClearBtn = canvas?.querySelector<HTMLButtonElement>('[data-canvas-clear]') ?? null;
+    const baseCanvasTitle = canvasTitleNode?.textContent?.trim() || '光影集';
+
     const canvasController: CanvasController | null = canvas
         ? createCanvasController(canvas, {
               albumTitles,
@@ -350,6 +356,56 @@ function initRoot(root: HTMLElement): (() => void) | void {
         }
     };
 
+    const FOCAL_LABELS: Record<string, string> = {
+        wide: '广角',
+        standard: '标准',
+        tele: '长焦'
+    };
+
+    const syncCanvasTopbar = () => {
+        if (!canvas) return;
+        const albumModeIsLink = root.dataset.albumTabsMode === 'link';
+        const activeAlbum = albumModeIsLink ? '' : filters.album;
+        if (canvasTitleNode) {
+            canvasTitleNode.textContent = activeAlbum ? albumTitles[activeAlbum] || activeAlbum : baseCanvasTitle;
+        }
+        const parts: string[] = [];
+        if (filters.year) parts.push(`${filters.year}年`);
+        if (filters.camera) parts.push(filters.camera);
+        if (filters.lens) parts.push(filters.lens);
+        if (filters.focal) parts.push(FOCAL_LABELS[filters.focal] || filters.focal);
+        if (filters.search) parts.push(`“${filters.search}”`);
+        if (sortOrder === 'oldest') parts.push('最早优先');
+
+        const hasFilter = Boolean(activeAlbum || parts.length > 0);
+        if (canvasFiltersNode) {
+            if (parts.length > 0) {
+                const shown = parts.slice(0, 2).join(' · ');
+                canvasFiltersNode.textContent = parts.length > 2 ? `${shown} +${parts.length - 2}` : shown;
+                canvasFiltersNode.title = parts.join(' · ');
+                canvasFiltersNode.hidden = false;
+            } else {
+                canvasFiltersNode.textContent = '';
+                canvasFiltersNode.title = '';
+                canvasFiltersNode.hidden = true;
+            }
+        }
+        if (canvasTotalNode) {
+            canvasTotalNode.textContent = hasFilter ? `${filtered.length} / ${all.length} 张` : `${all.length} 张`;
+        }
+        if (canvasClearBtn) {
+            canvasClearBtn.hidden = !hasFilter;
+        }
+    };
+
+    canvasClearBtn?.addEventListener(
+        'click',
+        () => {
+            resetButton?.click();
+        },
+        { signal }
+    );
+
     const applyFilters = () => {
         filtered = sortPhotos(
             all.filter((photo) => matches(photo, filters)),
@@ -358,6 +414,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
         if (countNode) countNode.textContent = `${filtered.length} 张`;
         if (emptyNode) emptyNode.hidden = filtered.length > 0;
         syncFilterBadge();
+        syncCanvasTopbar();
         applyMasonry(filtered);
         buildList(filtered);
         if (view === 'canvas') {

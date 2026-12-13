@@ -597,7 +597,11 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             dockIndicator.style.setProperty('--dock-index', String(index));
             dockIndicator.style.setProperty('--dock-count', String(Math.max(1, shown.length)));
         }
-        if (statusLabel) statusLabel.textContent = ARRANGEMENT_LABELS[arrangement];
+        if (statusLabel) {
+            const base = ARRANGEMENT_LABELS[arrangement];
+            const groupCount = arrangement === 'wall' ? 0 : layout.islands.length;
+            statusLabel.textContent = groupCount > 0 ? `${base} · ${groupCount} 组` : base;
+        }
         if (minimap) minimap.hidden = arrangement === 'wall';
     };
 

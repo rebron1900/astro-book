@@ -238,9 +238,11 @@ const groups: Array<{ key: string; label: string; values: string[] }> = [
                         <path d="M15 5l-7 7 7 7"></path>
                     </svg>
                 </button>
-                <span class="canvas-title">{activeAlbumSlug ? heading : '光影集'}</span>
+                <span class="canvas-title" data-canvas-title>{activeAlbumSlug ? heading : '光影集'}</span>
                 <span class="canvas-status" data-canvas-status>照片墙</span>
-                <span class="canvas-total">{photos.length} 张</span>
+                <span class="canvas-filters" data-canvas-filters hidden></span>
+                <span class="canvas-total" data-canvas-total>{photos.length} 张</span>
+                <button type="button" class="canvas-clear" data-canvas-clear hidden aria-label="清空筛选" title="清空筛选">×</button>
             </div>
 
             <div class="canvas-world" data-canvas-world>
