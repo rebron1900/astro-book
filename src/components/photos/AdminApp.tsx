@@ -13,7 +13,7 @@ import { rgbaToThumbHash } from 'thumbhash';
 
 const DEFAULT_API_BASE =
     ((import.meta.env.PUBLIC_PHOTOS_API_BASE as string | undefined) ?? '').replace(/\/+$/, '') ||
-    'https://less.190102.xyz:4433/api/photos';
+    '/photos-api';
 const TOKEN_KEY = 'photo_admin_token';
 const API_BASE_KEY = 'photo_admin_api_base';
 // 拆开写，避免源码里出现容易被误认成占位符的连续花括号。
