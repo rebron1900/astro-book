@@ -20,7 +20,7 @@ import {
 } from '../../vendor/photo-canvas';
 import { ARRANGEMENT_LABELS, type CanvasArrangement } from '../../photos/arrangements';
 import { LABEL_BASE_FONT, LABEL_HIDE_RATIO, labelCamera } from '../../photos/label-scale';
-import { cameraOf, clamp, dateLabel } from '../../photos/meta';
+import { cameraOf, dateLabel } from '../../photos/meta';
 import { decodeThumbHash } from '../../photos/thumbhash';
 import type { PhotoItem } from '../../photos/types';
 import { createFallbackGrid } from './fallback-grid';

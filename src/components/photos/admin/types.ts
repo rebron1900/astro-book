@@ -78,7 +78,7 @@ export type PhotoForm = {
     exposeGps: boolean;
 };
 
-export type UploadStatus = '排队' | '读取图片' | '生成缩略图' | '申请签名' | '上传原图' | '上传缩略图' | '写入元数据' | '完成' | '失败';
+export type UploadStatus = '排队' | '读取图片' | '生成缩略图' | '准备上传' | '上传原图' | '上传缩略图' | '保存信息' | '完成' | '失败';
 
 export type UploadItem = {
     id: string;

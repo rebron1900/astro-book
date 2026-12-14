@@ -46,6 +46,35 @@ const LOCAL_ENDPOINT_HOSTS = new Set(['127.0.0.1', 'localhost']);
 /** 生产构建不暴露端点编辑；开发构建默认展开。 */
 const ENDPOINT_EDITABLE = import.meta.env.DEV;
 
+/**
+ * 端点白名单：同源路径（以 / 开头），或开发环境的本机 http(s) 服务。
+ * 启动读取 sessionStorage 与用户保存共用这一条规则，返回 null 表示不可用。
+ */
+function normalizeEndpoint(next: string): string | null {
+    const clean = next.trim().replace(/\/+$/, '');
+    if (!clean || clean.startsWith('//')) return null;
+    if (clean.startsWith('/')) return clean;
+    let url: URL;
+    try {
+        url = new URL(clean);
+    } catch {
+        return null;
+    }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    if (!import.meta.env.DEV || !LOCAL_ENDPOINT_HOSTS.has(url.hostname)) return null;
+    return clean;
+}
+
+/** 启动时读取上次端点；不合法就丢掉并回到默认值。 */
+function readStoredApiBase(): string {
+    const stored = sessionStorage.getItem(API_BASE_KEY);
+    if (!stored) return DEFAULT_API_BASE;
+    const clean = normalizeEndpoint(stored);
+    if (clean) return clean;
+    sessionStorage.removeItem(API_BASE_KEY);
+    return DEFAULT_API_BASE;
+}
+
 type BusyOp = 'login' | 'photo' | 'album' | 'publish' | 'backup' | 'restore' | 'health';
 
 const emptyAlbumForm = (): AlbumForm => ({
@@ -69,7 +98,7 @@ const emptyPhotoForm = (): PhotoForm => ({
 });
 
 export default function AdminApp() {
-    const [apiBase, setApiBase] = createSignal(sessionStorage.getItem(API_BASE_KEY) || DEFAULT_API_BASE);
+    const [apiBase, setApiBase] = createSignal(readStoredApiBase());
     const [endpointDraft, setEndpointDraft] = createSignal(apiBase());
     const [endpointOpen, setEndpointOpen] = createSignal(ENDPOINT_EDITABLE);
     const [token, setToken] = createSignal(sessionStorage.getItem(TOKEN_KEY) || '');
@@ -264,34 +293,14 @@ export default function AdminApp() {
      * 返回 false 时保持原端点不变并提示，绝不把任意地址保存进 sessionStorage。
      */
     function saveApiBase(next: string): boolean {
-        const clean = next.trim().replace(/\/+$/, '');
+        const clean = normalizeEndpoint(next);
         if (!clean) {
-            toastMessage('接口地址不能为空', 'error');
-            return false;
-        }
-        if (clean.startsWith('/')) {
-            if (clean.startsWith('//')) {
-                toastMessage('接口地址不能是协议相对地址，请用 / 开头的同源路径', 'error');
-                return false;
-            }
-            setApiBase(clean);
-            setEndpointDraft(clean);
-            sessionStorage.setItem(API_BASE_KEY, clean);
-            return true;
-        }
-        let url: URL;
-        try {
-            url = new URL(clean);
-        } catch {
-            toastMessage('接口地址格式不对：请填 / 开头的同源路径，或开发环境的本机地址', 'error');
-            return false;
-        }
-        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-            toastMessage('接口地址只支持 http(s)', 'error');
-            return false;
-        }
-        if (!import.meta.env.DEV || !LOCAL_ENDPOINT_HOSTS.has(url.hostname)) {
-            toastMessage('正式环境只能用同源路径（以 / 开头）', 'error');
+            toastMessage(
+                ENDPOINT_EDITABLE
+                    ? '接口地址只能是 / 开头的同源路径，开发环境可用 http://127.0.0.1 或 http://localhost'
+                    : '接口地址只能是 / 开头的同源路径',
+                'error'
+            );
             return false;
         }
         setApiBase(clean);
@@ -839,7 +848,7 @@ export default function AdminApp() {
             const hash = await sha256Hex(file);
             const meta = await readExif(file);
 
-            updateUpload(item.id, { status: '申请签名', progress: 22 });
+            updateUpload(item.id, { status: '准备上传', progress: 22 });
             const presign = await request<{
                 files?: Array<{
                     photoId: string;
@@ -867,7 +876,7 @@ export default function AdminApp() {
                 }
             });
             const slot = presign.files?.[0];
-            if (!slot) throw new Error('没有拿到直传签名');
+            if (!slot) throw new Error('无法开始上传，请重试');
 
             updateUpload(item.id, { status: '上传原图', progress: 30 });
             await putWithProgress(slot.originalPutUrl, slot.headers, file, (ratio) => {
@@ -879,7 +888,7 @@ export default function AdminApp() {
                 updateUpload(item.id, { progress: 62 + Math.round(ratio * 22) });
             });
 
-            updateUpload(item.id, { status: '写入元数据', progress: 88 });
+            updateUpload(item.id, { status: '保存信息', progress: 88 });
             await request('/admin/photos/commit', {
                 method: 'POST',
                 body: {

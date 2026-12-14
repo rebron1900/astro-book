@@ -100,7 +100,8 @@ export function createAmbient(layers: [HTMLImageElement, HTMLImageElement]): Amb
         }
 
         const current = ++token;
-        state = { phase: 'busy', token: current, base: layers.indexOf(incoming), pending: null };
+        // 淡入期间 state.base 仍指向当前可见的底图层，promote() 完成后再切到新层
+        state = { phase: 'busy', token: current, base, pending: null };
         const start = () => {
             if (current !== token) return;
             incoming.classList.add('is-visible');
