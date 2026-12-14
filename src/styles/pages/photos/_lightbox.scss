@@ -208,9 +208,8 @@ html.plb-open .canvas-rail {
     inset: 0;
     /* 默认比例四周统一留白 1.5rem，保证上下左右对称 */
     padding: 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     /* 切图占位：ThumbHash 由 JS 内联到 background-image，尺寸按图片区域等比铺底。
        占位图必须与 .plb-img 同属 content-box：padding 是给图片的留白，
        若按默认 padding-box 绘制，占位图会比成图大出 1.5rem，在移动端顶部操作栏下/
@@ -251,6 +250,7 @@ html.plb-open .canvas-rail {
 }
 
 .plb-img {
+    grid-area: 1 / 1;
     inline-size: 100%;
     block-size: 100%;
     max-inline-size: 100%;
@@ -259,11 +259,24 @@ html.plb-open .canvas-rail {
     user-select: none;
     -webkit-user-drag: none;
     filter: drop-shadow(0 20px 60px rgb(0 0 0 / 0.5));
-    transition: filter 220ms ease-out;
 }
 
 .plb-img.is-thumb {
     filter: blur(4px) drop-shadow(0 20px 60px rgb(0 0 0 / 0.5));
+}
+
+/* 原图渐进叠加层：在缩略图正上方等比对齐，解码就绪后再淡入，绝不覆盖缩略图 src 导致闪白 */
+.plb-img.is-hi {
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+}
+
+.plb-img.is-hi.is-ready {
+    opacity: 1;
+}
+
+.plb-img.is-hi[hidden] {
+    display: none;
 }
 
 /* 原图加载指示器：对齐原版 Afilmory LoadingIndicator（右下角黑透圆角卡片 + 旋转图标 + 百分比 + MB 进度） */

@@ -25,7 +25,7 @@ import { planSlideSwap } from './lightbox/swap';
 import { canCollapseSheet, resolveTabClick } from './lightbox/sheet';
 import { createZoomSlider, steppedScale, type ZoomSliderController } from './photo-canvas/zoom-slider';
 
-type Layer = { el: HTMLDivElement; img: HTMLImageElement };
+type Layer = { el: HTMLDivElement; img: HTMLImageElement; hiImg: HTMLImageElement };
 
 type Controls = {
     close: () => void;
@@ -103,7 +103,12 @@ function cacheOriginalUrl(id: string, url: string): void {
 
 function clearLayerImg(layer: Layer): void {
     layer.img.alt = '';
+    layer.img.classList.remove('is-thumb');
     layer.img.removeAttribute('src');
+    layer.hiImg.alt = '';
+    layer.hiImg.hidden = true;
+    layer.hiImg.classList.remove('is-ready');
+    layer.hiImg.removeAttribute('src');
 }
 
 function setProgress(
@@ -244,8 +249,13 @@ function build(): Parts {
         img.alt = '';
         img.decoding = 'async';
         img.draggable = false;
-        layer.append(img);
-        const created: Layer = { el: layer, img };
+        const hiImg = el('img', 'plb-img is-hi');
+        hiImg.alt = '';
+        hiImg.decoding = 'async';
+        hiImg.draggable = false;
+        hiImg.hidden = true;
+        layer.append(img, hiImg);
+        const created: Layer = { el: layer, img, hiImg };
         // 成图到位即撤掉 ThumbHash 占位，避免占位图一直盖在背景上形成硬边
         bindSlidePlaceholder(created);
         return created;
@@ -801,7 +811,7 @@ function build(): Parts {
     });
     loader = createImageLoader({
         isOpen: () => isOpen,
-        currentImg: () => parts?.layers[layerIndex]?.img ?? null,
+        currentImg: () => parts?.layers[layerIndex]?.hiImg ?? null,
         setProgress,
         cache: cacheOriginalUrl
     });
@@ -881,6 +891,9 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
         currentLayer.el.style.removeProperty('--out-x');
         currentLayer.el.style.setProperty('--in-x', '0px');
         currentLayer.el.style.backgroundImage = '';
+        currentLayer.hiImg.hidden = true;
+        currentLayer.hiImg.classList.remove('is-ready');
+        currentLayer.hiImg.removeAttribute('src');
         currentLayer.img.classList.toggle('is-thumb', isThumbPreview);
         currentLayer.img.src = initialSrc;
         // 命中缓存时不会再派发 load，这里补一次就绪检查
@@ -898,6 +911,9 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
         nextLayer.el.classList.remove('is-current', 'is-leaving');
         nextLayer.el.style.removeProperty('--out-x');
         nextLayer.el.hidden = false;
+        nextLayer.hiImg.hidden = true;
+        nextLayer.hiImg.classList.remove('is-ready');
+        nextLayer.hiImg.removeAttribute('src');
         // 目标图 ThumbHash 铺底：仅在目标图未解码时垫底，成图就绪后立即清除
         nextLayer.el.style.backgroundImage = plan.placeholder ? `url("${plan.placeholder}")` : '';
         nextLayer.img.classList.toggle('is-thumb', isThumbPreview);
@@ -934,12 +950,13 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
         layerIndex = layerIndex === 0 ? 1 : 0;
     }
 
-    const activeImg = parts.layers[layerIndex].img;
+    const activeLayer = parts.layers[layerIndex];
     parts.count.textContent = `${index + 1} / ${photos.length}`;
     parts.prevNav.hidden = index <= 0;
     parts.nextNav.hidden = index >= photos.length - 1;
     parts.openLink.href = photo.originalUrl;
-    activeImg.alt = photo.title || '相册照片';
+    activeLayer.img.alt = photo.title || '相册照片';
+    activeLayer.hiImg.alt = photo.title || '相册照片';
     ambient?.show(photo, !animate);
     renderInfo(photo, { body: parts.infoBody, albumTitles, onAlbumSelect: albumSelectHandler, onTagSelect: tagSelectHandler });
     syncFilmActive();

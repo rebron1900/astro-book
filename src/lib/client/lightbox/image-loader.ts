@@ -53,7 +53,7 @@ export function createImageLoader(options: ImageLoaderOptions): ImageLoaderContr
     let photoId = '';
     // 本次加载绑定的目标层图片：切图后层被复用，旧请求的回调不得往新层写图。
     let activeTarget: HTMLImageElement | null = null;
-    const swap = (current: number, src: string) => {
+    const swap = async (current: number, src: string) => {
         if (!valid(current)) return;
         const target = options.currentImg();
         if (
@@ -70,8 +70,16 @@ export function createImageLoader(options: ImageLoaderOptions): ImageLoaderContr
         const resolved = activeTarget;
         if (!resolved) return;
         options.cache(photoId, src);
+        resolved.classList.remove('is-ready');
+        resolved.hidden = false;
         resolved.src = src;
-        resolved.classList.remove('is-thumb');
+        try {
+            await resolved.decode?.();
+        } catch {
+            // 解码失败仍显示已加载图片
+        }
+        if (!valid(current) || resolved !== options.currentImg()) return;
+        resolved.classList.add('is-ready');
         options.setProgress(false);
     };
 
@@ -120,7 +128,7 @@ export function createImageLoader(options: ImageLoaderOptions): ImageLoaderContr
                     URL.revokeObjectURL(objectUrl);
                     return;
                 }
-                swap(current, objectUrl);
+                await swap(current, objectUrl);
             })
             .catch((err) => {
                 if (ac.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) return;
@@ -130,12 +138,11 @@ export function createImageLoader(options: ImageLoaderOptions): ImageLoaderContr
                 options.setProgress(true, null);
                 const pre = new Image();
                 pre.decoding = 'async';
-                pre.onload = () => swap(current, photo.originalUrl);
+                pre.onload = () => void swap(current, photo.originalUrl);
                 pre.onerror = () => {
                     if (!valid(current)) return;
                     const target = options.currentImg();
                     if (!target || target !== activeTarget) return;
-                    target.classList.remove('is-thumb');
                     options.setProgress(false);
                 };
                 pre.src = photo.originalUrl;
