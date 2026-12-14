@@ -9,6 +9,7 @@
 import exifr from 'exifr';
 import { rgbaToThumbHash } from 'thumbhash';
 import { formatExposure } from './format';
+import { extractXmpTags, XMP_TAG_FIELDS } from '../../../lib/photos/xmp';
 
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'] as const;
@@ -108,16 +109,33 @@ export interface ExifResult {
     exif: Record<string, unknown>;
     gps: { lat: number; lng: number } | null;
     dateTaken: string | null;
+    /** XMP 关键词（Subject/Keywords/WeightedFlatSubject/HierarchicalSubject），供提交时兜底 */
+    tags: string[];
 }
 
 export async function readExif(file: File): Promise<ExifResult> {
     try {
         const raw = (await exifr.parse(file, {
-            pick: ['Make', 'Model', 'LensModel', 'Lens', 'FNumber', 'ExposureTime', 'ISO', 'FocalLength', 'DateTimeOriginal', 'CreateDate', 'latitude', 'longitude'],
+            pick: [
+                'Make',
+                'Model',
+                'LensModel',
+                'Lens',
+                'FNumber',
+                'ExposureTime',
+                'ISO',
+                'FocalLength',
+                'DateTimeOriginal',
+                'CreateDate',
+                'latitude',
+                'longitude',
+                ...XMP_TAG_FIELDS
+            ],
+            xmp: true,
             gps: true,
             translateValues: true
         })) as Record<string, unknown> | undefined;
-        if (!raw) return { exif: {}, gps: null, dateTaken: null };
+        if (!raw) return { exif: {}, gps: null, dateTaken: null, tags: [] };
         const exif: Record<string, unknown> = {
             make: typeof raw.Make === 'string' ? raw.Make.trim() : '',
             model: typeof raw.Model === 'string' ? raw.Model.trim() : '',
@@ -133,9 +151,9 @@ export async function readExif(file: File): Promise<ExifResult> {
         const taken = raw.DateTimeOriginal || raw.CreateDate;
         const date = taken ? new Date(taken as string | number | Date) : null;
         const dateTaken = date && !Number.isNaN(date.getTime()) ? date.toISOString() : null;
-        return { exif, gps, dateTaken };
+        return { exif, gps, dateTaken, tags: extractXmpTags(raw) };
     } catch {
-        return { exif: {}, gps: null, dateTaken: null };
+        return { exif: {}, gps: null, dateTaken: null, tags: [] };
     }
 }
 

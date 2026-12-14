@@ -77,6 +77,25 @@ export function photoFilters(photos: PhotoItem[] = publicPhotos): PhotoFilters {
     };
 }
 
+/** 兼容无 tags 的旧清单：统一返回清洗后的字符串数组。 */
+export function photoTags(photo: PhotoItem): string[] {
+    return Array.isArray(photo.tags) ? photo.tags.filter((tag): tag is string => typeof tag === 'string' && tag.trim() !== '') : [];
+}
+
+/** 标签频次：按出现次数降序、同频按中文排序。 */
+export function tagCounts(photos: PhotoItem[] = publicPhotos): Array<{ tag: string; count: number }> {
+    const counts = new Map<string, { tag: string; count: number }>();
+    for (const photo of photos) {
+        for (const tag of photoTags(photo)) {
+            const key = tag.toLowerCase();
+            const entry = counts.get(key);
+            if (entry) entry.count += 1;
+            else counts.set(key, { tag, count: 1 });
+        }
+    }
+    return [...counts.values()].sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh-CN'));
+}
+
 export const photoYear = yearOf;
 export const photoCamera = cameraOf;
 export const photoLens = lensOf;

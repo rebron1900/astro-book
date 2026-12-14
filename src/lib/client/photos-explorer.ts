@@ -66,7 +66,9 @@ function initRoot(root: HTMLElement): (() => void) | void {
         year: '',
         camera: '',
         lens: '',
-        focal: ''
+        focal: '',
+        tags: [],
+        tagMode: 'or'
     };
     let sortOrder: SortOrder = 'newest';
     let view: View = 'canvas';
@@ -168,6 +170,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
             filters.camera,
             filters.lens,
             filters.focal,
+            filters.tags.length > 0 ? 'tags' : '',
             sortOrder === 'oldest' ? 'oldest' : ''
         ].filter(Boolean).length;
         for (const badge of filterBadges) {
@@ -194,6 +197,10 @@ function initRoot(root: HTMLElement): (() => void) | void {
         if (filters.camera) parts.push(filters.camera);
         if (filters.lens) parts.push(filters.lens);
         if (filters.focal) parts.push(filters.focal);
+        if (filters.tags.length > 0) {
+            const shownTags = filters.tags.slice(0, 2).join(' / ');
+            parts.push(filters.tags.length > 2 ? `标签 ${shownTags} +${filters.tags.length - 2}` : `标签 ${shownTags}`);
+        }
         if (filters.search) parts.push(`“${filters.search}”`);
         if (sortOrder === 'oldest') parts.push('最早优先');
 
@@ -247,6 +254,10 @@ function initRoot(root: HTMLElement): (() => void) | void {
             onAlbumSelect: (slug) => {
                 closePhotoLightbox();
                 setAlbumFilter(slug, true);
+            },
+            onTagSelect: (tag) => {
+                closePhotoLightbox();
+                setTagFilter([tag]);
             }
         });
         if (push) {
@@ -310,6 +321,50 @@ function initRoot(root: HTMLElement): (() => void) | void {
         }
     }
 
+    /** 标签多选：chip 可多选，mode 为任一（OR）/ 全部（AND）。 */
+    function syncTagChips() {
+        for (const chip of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag-value]'))) {
+            chip.classList.toggle('is-active', filters.tags.includes(chip.dataset.tagValue || ''));
+        }
+        for (const chip of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag-mode]'))) {
+            chip.classList.toggle('is-active', (chip.dataset.tagMode === 'and' ? 'and' : 'or') === filters.tagMode);
+        }
+    }
+
+    /** 灯箱点标签：关闭灯箱并只保留这一个标签筛选。 */
+    function setTagFilter(tags: string[]) {
+        filters.tags = [...new Set(tags.filter(Boolean))];
+        filters.tagMode = 'or';
+        syncTagChips();
+        applyFilters();
+    }
+
+    for (const chip of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag-value]'))) {
+        chip.addEventListener(
+            'click',
+            () => {
+                const value = chip.dataset.tagValue || '';
+                if (!value) return;
+                filters.tags = filters.tags.includes(value) ? filters.tags.filter((tag) => tag !== value) : [...filters.tags, value];
+                syncTagChips();
+                applyFilters();
+            },
+            { signal }
+        );
+    }
+    for (const chip of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag-mode]'))) {
+        chip.addEventListener(
+            'click',
+            () => {
+                filters.tagMode = chip.dataset.tagMode === 'and' ? 'and' : 'or';
+                syncTagChips();
+                applyFilters();
+            },
+            { signal }
+        );
+    }
+    syncTagChips();
+
     for (const group of Array.from(root.querySelectorAll<HTMLElement>('[data-filter-group]'))) {
         const key = group.dataset.filterGroup || '';
         const chips = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-filter-value]'));
@@ -349,6 +404,8 @@ function initRoot(root: HTMLElement): (() => void) | void {
         filters.camera = '';
         filters.lens = '';
         filters.focal = '';
+        filters.tags = [];
+        filters.tagMode = 'or';
         sortOrder = 'newest';
         if (albumTabsMode !== 'link') filters.album = '';
         for (const group of Array.from(root.querySelectorAll<HTMLElement>('[data-filter-group]'))) {
@@ -358,6 +415,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
                 chip.classList.toggle('is-active', isDefault);
             }
         }
+        syncTagChips();
         applyFilters();
         if (albumTabsMode !== 'link') {
             window.history.pushState(mergeHistoryState({ album: '' }), '', photosUrlWithAlbum(window.location.href, ''));

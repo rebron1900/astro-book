@@ -22,6 +22,8 @@ const filters = (overrides: Partial<PhotoFilterState> = {}): PhotoFilterState =>
     camera: '',
     lens: '',
     focal: '',
+    tags: [],
+    tagMode: 'or',
     ...overrides
 });
 

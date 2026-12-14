@@ -11,6 +11,7 @@ import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount }
 import { createApiClient, friendlyMessage, withErrorToast } from './admin/api';
 import { fallbackAlbumSlug, fileOf, formatBytes, fromLocalInput, shortDate, slugifyTitle, titleFromFilename, toLocalInput, visibilityLabel } from './admin/format';
 import { Icon } from './admin/Icons';
+import AiSettings from './admin/AiSettings';
 import {
     ACCEPT_ATTR,
     bitmapOf,
@@ -94,7 +95,8 @@ const emptyPhotoForm = (): PhotoForm => ({
     city: '',
     albumId: '',
     sortOrder: '',
-    exposeGps: false
+    exposeGps: false,
+    tags: []
 });
 
 export default function AdminApp() {
@@ -142,6 +144,7 @@ export default function AdminApp() {
 
     const [inspectorId, setInspectorId] = createSignal('');
     const [photoForm, setPhotoForm] = createSignal<PhotoForm>(emptyPhotoForm());
+    const [tagDraft, setTagDraft] = createSignal('');
 
     const [uploadOpen, setUploadOpen] = createSignal(false);
     const [uploads, setUploads] = createSignal<UploadItem[]>([]);
@@ -488,6 +491,18 @@ export default function AdminApp() {
         return names.length ? names.join('、') : '未归类';
     }
 
+    const tagsOfPhoto = (photo: Photo): string[] => (Array.isArray(photo.tags) ? photo.tags.filter(Boolean) : []);
+
+    /** 标签状态徽章文案：失败 > 待打标 > 来源。 */
+    function tagBadge(photo: Photo): string {
+        if (photo.tagStatus === 'failed') return '打标失败';
+        if (photo.tagStatus === 'pending' || photo.tagStatus === 'processing') return '待打标';
+        if (photo.tagSource === 'manual') return '手工';
+        if (photo.tagSource === 'xmp') return 'XMP';
+        if (photo.tagSource === 'ai') return 'AI';
+        return '';
+    }
+
     /* ---------------- 选择与批量 ---------------- */
 
     function toggleSelect(id: string, shiftKey: boolean) {
@@ -575,8 +590,10 @@ export default function AdminApp() {
             city: photo.city || '',
             albumId: photo.album?.id || (photo.albumIds || [])[0] || '',
             sortOrder: typeof photo.sortOrder === 'number' ? String(photo.sortOrder) : '',
-            exposeGps: photo.exposeGps === true
+            exposeGps: photo.exposeGps === true,
+            tags: tagsOfPhoto(photo)
         });
+        setTagDraft('');
     }
 
     function closeInspector() {
@@ -610,6 +627,8 @@ export default function AdminApp() {
             };
             const originalAlbumId = photo.album?.id || (photo.albumIds || [])[0] || '';
             if (form.albumId !== originalAlbumId) body.albumId = form.albumId;
+            // 只有用户真的改了标签才提交，避免保存标题时把 AI/XMP 标签误标成 manual。
+            if (JSON.stringify(form.tags) !== JSON.stringify(tagsOfPhoto(photo))) body.tags = form.tags;
             const result = await request<{ photo: Photo }>(`/admin/photos/${encodeURIComponent(photo.id)}`, {
                 method: 'PATCH',
                 body
@@ -617,6 +636,32 @@ export default function AdminApp() {
             patchPhoto(result.photo);
             await loadAlbums();
             toastMessage('照片信息已保存');
+        } catch (error) {
+            toastMessage(friendlyMessage(error), 'error');
+        } finally {
+            end('photo');
+        }
+    }
+
+    function addTagDraft() {
+        const text = tagDraft().trim().replace(/\s+/g, ' ').slice(0, 32);
+        if (!text) return;
+        const current = photoForm().tags;
+        if (!current.some((tag) => tag.toLowerCase() === text.toLowerCase())) {
+            setPhotoForm({ ...photoForm(), tags: [...current, text].slice(0, 10) });
+        }
+        setTagDraft('');
+    }
+
+    async function retryTag(photo: Photo) {
+        if (busyOf('photo')) return;
+        begin('photo');
+        try {
+            const result = await request<{ photo: Photo }>(`/admin/photos/${encodeURIComponent(photo.id)}/retry-tag`, {
+                method: 'POST'
+            });
+            patchPhoto(result.photo);
+            toastMessage('已重新加入打标队列');
         } catch (error) {
             toastMessage(friendlyMessage(error), 'error');
         } finally {
@@ -907,7 +952,8 @@ export default function AdminApp() {
                     caption: '',
                     exif: meta.exif,
                     gps: meta.gps,
-                    city: ''
+                    city: '',
+                    tags: meta.tags
                 }
             });
             updateUpload(item.id, { status: '完成', progress: 100 });
@@ -1461,6 +1507,29 @@ export default function AdminApp() {
                                                             <span class="adm-card-sub">
                                                                 {[photo.city, shortDate(photo.dateTaken)].filter(Boolean).join(' · ') || '无日期'}
                                                             </span>
+                                                            <Show when={tagsOfPhoto(photo).length > 0 || tagBadge(photo)}>
+                                                                <span class="adm-card-tags">
+                                                                    <For each={tagsOfPhoto(photo).slice(0, 3)}>
+                                                                        {(tag) => <span class="adm-tag is-label">{tag}</span>}
+                                                                    </For>
+                                                                    <Show when={tagsOfPhoto(photo).length > 3}>
+                                                                        <span class="adm-tag">+{tagsOfPhoto(photo).length - 3}</span>
+                                                                    </Show>
+                                                                    <Show when={tagBadge(photo)}>
+                                                                        <span
+                                                                            classList={{
+                                                                                'adm-tag': true,
+                                                                                'is-tag-state': true,
+                                                                                'is-failed': photo.tagStatus === 'failed',
+                                                                                'is-pending': photo.tagStatus === 'pending' || photo.tagStatus === 'processing',
+                                                                                'is-source': Boolean(photo.tagSource) && photo.tagStatus !== 'failed' && photo.tagStatus !== 'pending'
+                                                                            }}
+                                                                        >
+                                                                            {tagBadge(photo)}
+                                                                        </span>
+                                                                    </Show>
+                                                                </span>
+                                                            </Show>
                                                         </div>
                                                     </div>
                                                 )}
@@ -1499,6 +1568,16 @@ export default function AdminApp() {
                                                             <span class="adm-row-text">
                                                                 <strong>{photo.title || '未命名'}</strong>
                                                                 <span>{photo.city || photo.caption || '—'}</span>
+                                                                <Show when={tagsOfPhoto(photo).length > 0 || tagBadge(photo)}>
+                                                                    <span class="adm-row-tags">
+                                                                        <For each={tagsOfPhoto(photo).slice(0, 3)}>
+                                                                            {(tag) => <span class="adm-tag is-label">{tag}</span>}
+                                                                        </For>
+                                                                        <Show when={tagBadge(photo)}>
+                                                                            <span class="adm-tag is-tag-state">{tagBadge(photo)}</span>
+                                                                        </Show>
+                                                                    </span>
+                                                                </Show>
                                                             </span>
                                                         </button>
                                                         <span class="adm-cell adm-col-albums">{albumNamesOf(photo)}</span>
@@ -1617,6 +1696,8 @@ export default function AdminApp() {
                                         </div>
                                     </dl>
                                 </section>
+
+                                <AiSettings request={request} toast={(text, kind) => toastMessage(text, kind)} />
 
                                 <section class="adm-block">
                                     <h2>站点发布</h2>
@@ -1984,10 +2065,65 @@ export default function AdminApp() {
                                         </label>
                                     </div>
 
+                                    <div class="adm-field adm-tag-editor">
+                                        <span>
+                                            标签 <em class="adm-muted">{tagBadge(photo()) || '未打标'}</em>
+                                        </span>
+                                        <div class="adm-tag-list">
+                                            <For each={photoForm().tags}>
+                                                {(tag, index) => (
+                                                    <span class="adm-tag is-label">
+                                                        {tag}
+                                                        <button
+                                                            type="button"
+                                                            class="adm-tag-remove"
+                                                            aria-label={`移除标签 ${tag}`}
+                                                            onClick={() =>
+                                                                setPhotoForm({
+                                                                    ...photoForm(),
+                                                                    tags: photoForm().tags.filter((_, i) => i !== index())
+                                                                })
+                                                            }
+                                                        >
+                                                            ×
+                                                        </button>
+                                                    </span>
+                                                )}
+                                            </For>
+                                            <Show when={photoForm().tags.length === 0}>
+                                                <span class="adm-muted">暂无标签</span>
+                                            </Show>
+                                        </div>
+                                        <div class="adm-tag-add">
+                                            <input
+                                                value={tagDraft()}
+                                                maxlength={32}
+                                                placeholder="输入标签后回车"
+                                                onInput={(event) => setTagDraft(event.currentTarget.value)}
+                                                onKeyDown={(event) => {
+                                                    if (event.key !== 'Enter' || event.isComposing) return;
+                                                    event.preventDefault();
+                                                    addTagDraft();
+                                                }}
+                                            />
+                                            <button type="button" class="adm-btn is-sm" onClick={addTagDraft}>
+                                                添加
+                                            </button>
+                                        </div>
+                                        <Show when={photo().tagStatus === 'failed' && photo().tagError}>
+                                            <p class="adm-inline-error">打标失败：{photo().tagError}</p>
+                                        </Show>
+                                    </div>
+
                                     <div class="adm-inspector-actions">
                                         <button type="submit" class="adm-btn is-primary" disabled={busyOf('photo')}>
                                             {busyOf('photo') ? '保存中…' : '保存修改'}
                                         </button>
+                                        <Show when={photo().tagStatus === 'failed' || photo().tagStatus === 'pending'}>
+                                            <button type="button" class="adm-btn" disabled={busyOf('photo')} onClick={() => void retryTag(photo())}>
+                                                重试打标
+                                            </button>
+                                        </Show>
                                         <Show when={currentAlbumId()}>
                                             {(albumId) => (
                                                 <button type="button" class="adm-btn" disabled={busyOf('photo')} onClick={() => void setCover(albumId())}>

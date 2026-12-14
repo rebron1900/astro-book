@@ -96,6 +96,24 @@ function sanitizeColor(photo) {
   return colorFieldsFromThumbHash(typeof photo?.thumbHash === 'string' ? photo.thumbHash : '');
 }
 
+function sanitizeTags(tags) {
+  if (!Array.isArray(tags)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const raw of tags) {
+    if (typeof raw !== 'string') continue;
+    let tag = raw.trim().replace(/\s+/g, ' ');
+    if (tag.length > 32) tag = tag.slice(0, 32).trim();
+    if (!tag) continue;
+    const key = tag.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(tag);
+    if (out.length >= 10) break;
+  }
+  return out;
+}
+
 function sanitizePhoto(photo, publicAlbumIds, publicAlbumSlugs) {
   const rawIds = Array.isArray(photo?.albumIds) ? photo.albumIds.filter((id) => typeof id === 'string' && id) : [];
   const albumIds = rawIds.filter((id) => publicAlbumIds.has(id));
@@ -114,6 +132,7 @@ function sanitizePhoto(photo, publicAlbumIds, publicAlbumSlugs) {
     thumbHash: asString(photo.thumbHash, 256),
     dateTaken: asNullableString(photo.dateTaken, 40),
     city: asString(photo.city, 80),
+    tags: sanitizeTags(photo.tags),
     exif: sanitizeExif(photo.exif),
     gps: sanitizeGps(photo.gps),
     originalUrl: asString(photo.originalUrl, 1000),

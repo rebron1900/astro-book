@@ -569,3 +569,26 @@
 .plb-toast[hidden] {
     display: none;
 }
+
+/* 标签胶囊：点击后关闭灯箱并按该标签筛选 */
+.plb-tag-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.plb-tag-chip {
+    padding: 0.24rem 0.62rem;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.06);
+    color: rgb(255 255 255 / 0.86);
+    font-size: 0.72rem;
+    cursor: pointer;
+}
+
+.plb-tag-chip:hover,
+.plb-tag-chip:focus-visible {
+    border-color: rgb(255 255 255 / 0.42);
+    color: #fff;
+}

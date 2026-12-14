@@ -6,7 +6,7 @@
  * src/lib/client/photos-explorer.ts、photo-canvas.ts 与 photo-lightbox.ts 里完成。
  */
 import CanvasRail from './CanvasRail.astro';
-import { photoFilters } from '../../api/stores/photos';
+import { photoFilters, tagCounts } from '../../api/stores/photos';
 import { focalBucket as photoFocalBucket, lensOf as photoLens } from '../../lib/photos/meta';
 import type { PhotoAlbum, PhotoItem } from '../../lib/photos/types';
 
@@ -37,6 +37,7 @@ const albumCities = [...new Set(photos.map((photo) => photo.city).filter(Boolean
 const albumCameras = photoFilters(photos).cameras;
 
 const filters = photoFilters(photos);
+const tags = tagCounts(photos);
 const lenses = [...new Set(photos.map((photo) => photoLens(photo)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
 const focals = [...new Set(photos.map((photo) => photoFocalBucket(photo)).filter(Boolean))];
 const albumTitles = Object.fromEntries(albums.map((album) => [album.slug, album.title]));
@@ -92,6 +93,26 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
                     </div>
                 </div>
             ))
+        }
+
+        {
+            tags.length > 0 && (
+                <div class="pce-filter-group" data-filter-group="tags">
+                    <span class="pce-filter-label">标签</span>
+                    <div class="pce-tag-mode" role="group" aria-label="标签匹配方式">
+                        <button type="button" class="pce-chip is-active" data-tag-mode="or">任一（OR）</button>
+                        <button type="button" class="pce-chip" data-tag-mode="and">全部（AND）</button>
+                    </div>
+                    <div class="pce-filter-chips pce-tag-chips">
+                        {tags.map(({ tag, count }) => (
+                            <button type="button" class="pce-chip" data-tag-value={tag}>
+                                {tag}
+                                <span class="pce-chip-count">{count}</span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )
         }
 
         <div class="pce-filter-group" data-filter-group="sort">
@@ -190,6 +211,7 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
                 <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="date">按日期</button>
                 <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="camera">按相机</button>
                 <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="album">按相册</button>
+                <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="tag">按标签</button>
                 </div>
                 <button
                     type="button"

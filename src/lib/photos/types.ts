@@ -59,6 +59,8 @@ export interface PhotoItem extends PhotoColor {
     city?: string;
     exif?: PhotoExif;
     gps?: PhotoGps | null;
+    /** 照片标签；旧清单可能缺省，消费端按 [] 处理 */
+    tags?: string[];
     originalUrl: string;
     thumbUrl: string;
     visibility?: string;

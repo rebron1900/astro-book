@@ -69,6 +69,7 @@ let leaveTimer = 0;
 let activeTab: 'info' | 'comments' = 'info';
 let albumTitles: Record<string, string> = {};
 let albumSelectHandler: ((slug: string) => void) | null = null;
+let tagSelectHandler: ((tag: string) => void) | null = null;
 const MIN_SCALE = 1;
 const MAX_SCALE = 5;
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -846,7 +847,7 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     parts.openLink.href = photo.originalUrl;
     activeImg.alt = photo.title || '相册照片';
     ambient?.show(photo, !animate);
-    renderInfo(photo, { body: parts.infoBody, albumTitles, onAlbumSelect: albumSelectHandler });
+    renderInfo(photo, { body: parts.infoBody, albumTitles, onAlbumSelect: albumSelectHandler, onTagSelect: tagSelectHandler });
     syncFilmActive();
     centerFilm();
     if (activeTab === 'comments') comments?.ensure(commentKey(photo));
@@ -868,13 +869,14 @@ export function openPhotoLightbox(
     list: PhotoItem[],
     startIndex = 0,
     titles: Record<string, string> = {},
-    options: { onAlbumSelect?: (slug: string) => void } = {}
+    options: { onAlbumSelect?: (slug: string) => void; onTagSelect?: (tag: string) => void } = {}
 ): void {
     if (parts && !parts.root.isConnected) resetPhotoLightbox();
     if (list.length === 0) return;
     photos = list;
     albumTitles = titles;
     albumSelectHandler = options.onAlbumSelect ?? null;
+    tagSelectHandler = options.onTagSelect ?? null;
     if (!parts) parts = build();
     ambient?.reset();
     lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -919,6 +921,7 @@ export function resetPhotoLightbox(): void {
     }
     photos = [];
     albumSelectHandler = null;
+    tagSelectHandler = null;
     index = -1;
     layerIndex = 0;
     scale = 1;

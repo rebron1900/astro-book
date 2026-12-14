@@ -43,6 +43,14 @@ export interface Photo {
     exif?: Record<string, unknown>;
     gps?: { lat: number; lng: number } | null;
     album?: { id: string; slug: string; title: string; visibility: string; exposeGps?: boolean } | null;
+    /** 照片标签（公开侧原样透出；后台可手工编辑） */
+    tags?: string[];
+    tagSource?: 'xmp' | 'ai' | 'manual' | '';
+    tagStatus?: 'done' | 'pending' | 'processing' | 'failed' | '';
+    tagError?: string;
+    tagModel?: string;
+    tagUpdatedAt?: string | null;
+    tagRetries?: number;
 }
 
 export interface Health {
@@ -76,6 +84,8 @@ export type PhotoForm = {
     albumId: string;
     sortOrder: string;
     exposeGps: boolean;
+    /** 当前编辑器里的标签；保存时只有变化才随 PATCH 提交 */
+    tags: string[];
 };
 
 export type UploadStatus = '排队' | '读取图片' | '生成缩略图' | '准备上传' | '上传原图' | '上传缩略图' | '保存信息' | '完成' | '失败';

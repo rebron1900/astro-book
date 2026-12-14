@@ -73,7 +73,8 @@ const ENGINE_ARRANGEMENT: Record<CanvasArrangement, Arrangement> = {
     color: 'color',
     date: 'month',
     camera: 'camera',
-    album: 'album'
+    album: 'album',
+    tag: 'tag'
 };
 
 const reducedMotion = () =>
@@ -150,6 +151,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         if (photos.some((photo) => photo.dateTaken)) list.push('date');
         if (photos.some((photo) => cameraOf(photo))) list.push('camera');
         if (photos.some((photo) => (photo.albumSlugs?.[0] || '') !== '')) list.push('album');
+        if (photos.some((photo) => Array.isArray(photo.tags) && photo.tags.length > 0)) list.push('tag');
         return list;
     };
 
@@ -170,7 +172,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             thumbHash: decodeThumbHash(photo.thumbHash),
             dateTaken: photo.dateTaken || '',
             camera: cameraOf(photo) || null,
-            tags: [],
+            tags: Array.isArray(photo.tags) ? photo.tags : [],
             place: photo.city || null,
             album: album || null
         };

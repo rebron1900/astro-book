@@ -164,3 +164,28 @@
     color: var(--color-link);
     border-color: var(--color-link);
 }
+
+/* 标签多选：胶囊数量 + 任一/全部切换 */
+.pce-tag-mode {
+    display: flex;
+    gap: 0.3rem;
+    margin-block-end: 0.35rem;
+}
+
+.pce-tag-chips {
+    max-block-size: 9rem;
+    overflow-y: auto;
+    padding-inline-end: 0.2rem;
+}
+
+.pce-chip-count {
+    margin-inline-start: 0.28rem;
+    color: var(--gray-500);
+    font-size: 0.62rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.pce-chip.is-active .pce-chip-count {
+    color: inherit;
+    opacity: 0.72;
+}

@@ -25,7 +25,7 @@ const MISSING_LABELS: Record<GroupDimension, string> = {
   month: '未知日期',
   camera: '未知器材',
   album: '未分类',
-  tag: '未分类',
+  tag: '无标签',
   location: '位置未记录',
 }
 

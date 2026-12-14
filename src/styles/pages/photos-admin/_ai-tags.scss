@@ -1,0 +1,146 @@
+/* AI 标签设置、照片标签胶囊与状态徽章 */
+
+.adm-card-tags,
+.adm-row-tags,
+.adm-tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.adm-card-tags {
+    margin-top: 3px;
+}
+
+.adm-row-tags {
+    margin-top: 2px;
+}
+
+.adm-tag.is-label {
+    max-width: 120px;
+    overflow: hidden;
+    border: 1px solid var(--adm-border);
+    background: var(--adm-surface);
+    color: var(--adm-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.adm-tag.is-tag-state {
+    border: 1px solid transparent;
+    font-weight: 500;
+}
+
+.adm-tag.is-tag-state.is-source {
+    background: var(--adm-accent-soft);
+    color: var(--adm-accent);
+}
+
+.adm-tag.is-tag-state.is-pending {
+    background: rgba(234, 179, 8, 0.16);
+    color: #a16207;
+}
+
+.adm-tag.is-tag-state.is-failed {
+    background: rgba(220, 38, 38, 0.14);
+    color: var(--adm-danger);
+}
+
+@media (prefers-color-scheme: dark) {
+    .adm-tag.is-tag-state.is-pending {
+        color: #fbbf24;
+    }
+}
+
+.adm-tag-editor {
+    gap: 6px;
+}
+
+.adm-tag-editor > span {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.adm-tag-editor em {
+    font-style: normal;
+    font-size: 11.5px;
+}
+
+.adm-tag-list {
+    padding: 6px;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-sm);
+    background: var(--adm-subtle);
+}
+
+.adm-tag-remove {
+    margin-left: 2px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--adm-muted);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.adm-tag-remove:hover {
+    color: var(--adm-danger);
+}
+
+.adm-tag-add {
+    display: flex;
+    gap: 6px;
+}
+
+.adm-tag-add input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.adm-ai > summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.adm-ai > summary::-webkit-details-marker {
+    display: none;
+}
+
+.adm-ai > summary h2 {
+    margin: 0;
+}
+
+.adm-ai > summary .adm-muted {
+    font-size: 11.5px;
+}
+
+.adm-ai-sub {
+    margin: 14px 0 6px;
+    color: var(--adm-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.adm-form-row-3 {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.adm-ai-runtime {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--adm-border);
+}
+
+.adm-field em {
+    font-style: normal;
+    font-size: 11px;
+}

@@ -5,12 +5,13 @@
  * 站点侧只需要这层薄的映射。
  */
 
-export type CanvasArrangement = 'wall' | 'color' | 'date' | 'camera' | 'album';
+export type CanvasArrangement = 'wall' | 'color' | 'date' | 'camera' | 'album' | 'tag';
 
 export const ARRANGEMENT_LABELS: Record<CanvasArrangement, string> = {
     wall: '照片墙',
     color: '按颜色',
     date: '按日期',
     camera: '按相机',
-    album: '按相册'
+    album: '按相册',
+    tag: '按标签'
 };

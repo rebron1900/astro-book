@@ -39,7 +39,7 @@ export const PHOTO_LEAK_MARKERS = [
 ];
 
 /** 公开清单中不允许出现的内部字段（key / bucket / hash 只属于后端）。 */
-export const PHOTO_PRIVATE_FIELDS = ['originalKey', 'thumbKey', 'bucket', 'passwordHash', 'gpsRaw'];
+export const PHOTO_PRIVATE_FIELDS = ['originalKey', 'thumbKey', 'bucket', 'passwordHash', 'gpsRaw', 'tagStatus', 'tagError', 'tagModel', 'tagSource', 'tagUpdatedAt', 'tagRetries', 'aiConfig', 'apiKey'];
 
 /** 检查一份 photos.json 是否只含公开数据；返回错误描述，不打印任何图片内容。 */
 export function checkPhotosManifest(manifest) {

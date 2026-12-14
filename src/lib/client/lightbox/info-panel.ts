@@ -34,9 +34,10 @@ export interface InfoRenderOptions {
     body: HTMLElement;
     albumTitles: Record<string, string>;
     onAlbumSelect: ((slug: string) => void) | null;
+    onTagSelect: ((tag: string) => void) | null;
 }
 
-export function renderInfo(photo: PhotoItem, { body, albumTitles, onAlbumSelect }: InfoRenderOptions): void {
+export function renderInfo(photo: PhotoItem, { body, albumTitles, onAlbumSelect, onTagSelect }: InfoRenderOptions): void {
     body.replaceChildren();
 
     const headline = el('div', 'plb-headline');
@@ -120,6 +121,26 @@ export function renderInfo(photo: PhotoItem, { body, albumTitles, onAlbumSelect 
         swatch.append(chip, swatchText);
         palette.append(swatch);
         body.append(palette);
+    }
+
+    const tags = Array.isArray(photo.tags) ? photo.tags.filter((tag) => typeof tag === 'string' && tag.trim() !== '') : [];
+    if (tags.length > 0) {
+        const tagSection = sectionTitle('标签', 'info');
+        const chips = el('div', 'plb-tag-chips');
+        for (const tag of tags) {
+            const chip = el('button', 'plb-tag-chip');
+            chip.type = 'button';
+            chip.textContent = tag;
+            chip.title = `只看「${tag}」`;
+            chip.addEventListener('click', (event) => {
+                if (!onTagSelect) return;
+                event.preventDefault();
+                onTagSelect(tag);
+            });
+            chips.append(chip);
+        }
+        tagSection.append(chips);
+        body.append(tagSection);
     }
 
     const slug = albumSlugOf(photo);
