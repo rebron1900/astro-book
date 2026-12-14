@@ -196,13 +196,18 @@ function bindTabLens(nav: HTMLElement): TabLens {
         nav.classList.add('is-lifted');
     };
 
-    const settle = () => {
+    const settle = (instant = false) => {
+        if (instant) lens.style.transition = 'none';
         nav.classList.remove('is-dragging');
         nav.classList.remove('is-lifted');
         nav.style.setProperty('--bk-drag', '0px');
         // 回落到原始大小：scale 与位移同一条 transform，用同一个弹性曲线落回去
         nav.style.setProperty('--bk-sx', '1');
         nav.style.setProperty('--bk-sy', '1');
+        if (instant) {
+            void lens.offsetWidth;
+            lens.style.transition = '';
+        }
     };
 
     const release = () => {
@@ -226,17 +231,22 @@ function bindTabLens(nav: HTMLElement): TabLens {
         const index = items.indexOf(tab);
         if (index < 0) return;
         if (!slot) measure();
+        const previous = Number.parseInt(nav.style.getPropertyValue('--bk-index'), 10) || 0;
         gesture = {
             id: event.pointerId,
             startX: event.clientX,
             startY: event.clientY,
             startIndex: index,
-            // 按下去之前的落点：点「更多」这种不换页的格子，松手要退回原位
-            previous: Number.parseInt(nav.style.getPropertyValue("--bk-index"), 10) || 0,
+            // 按下去之前的落点：点「更多」或取消拖动时，退回原位
+            previous,
             moved: false,
             anchor: tab
         };
-        lift(index);
+        // 只有按在当前激活格上才立刻上浮；点按其他格时不要提前改 --bk-index，
+        // 避免 CSS 补间跑到半路被 View Transition 快照截断造成「中断回弹」
+        if (!nav.classList.contains('is-idle') && index === previous) {
+            lift(index);
+        }
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -245,6 +255,7 @@ function bindTabLens(nav: HTMLElement): TabLens {
         const dy = event.clientY - gesture.startY;
         if (!gesture.moved && Math.abs(dx) > DRAG_START && Math.abs(dx) > Math.abs(dy)) {
             gesture.moved = true;
+            if (!nav.classList.contains('is-lifted')) lift(gesture.startIndex);
             nav.classList.add('is-dragging');
             try {
                 nav.setPointerCapture(event.pointerId);
@@ -263,12 +274,14 @@ function bindTabLens(nav: HTMLElement): TabLens {
 
     const onPointerUp = (event: PointerEvent) => {
         if (!gesture || event.pointerId !== gesture.id) return;
-        // 手指离开了底栏（竖直滑动滚页面）：取消，不导航
+        // 手指离开了底栏（竖直滑动滚页面）：取消，不导航，滑块退回原位
         const box = nav.getBoundingClientRect();
         const outside = event.clientY < box.top - 28 || event.clientY > box.bottom + 28;
         if (outside && gesture.moved) {
+            const { previous } = gesture;
             release();
             settle();
+            nav.style.setProperty('--bk-index', String(previous));
             return;
         }
         const moved = gesture.moved;
@@ -277,8 +290,8 @@ function bindTabLens(nav: HTMLElement): TabLens {
         const { previous, anchor } = gesture;
         release();
         if (!moved) {
-            // 普通点按：交给原生 click 走导航，透镜回落后由换页逻辑接管位置；
-            // 「更多」是不换页的按钮，松手就把透镜退回原来那一格
+            // 普通点按：交给原生 click / View Transition 接管位置滑动；
+            // 「更多」或未移动的其他格保持原位
             settle();
             if (!anchor.hasAttribute('href')) nav.style.setProperty('--bk-index', String(previous));
             return;
@@ -301,8 +314,10 @@ function bindTabLens(nav: HTMLElement): TabLens {
 
     const onPointerCancel = (event: PointerEvent) => {
         if (!gesture || event.pointerId !== gesture.id) return;
+        const { previous } = gesture;
         release();
         settle();
+        nav.style.setProperty('--bk-index', String(previous));
     };
 
     const onClickCapture = (event: MouseEvent) => {
@@ -312,8 +327,11 @@ function bindTabLens(nav: HTMLElement): TabLens {
         event.stopPropagation();
     };
 
-    // 换页前把透镜放平：否则 View Transition 的 old 快照会拍到一枚正在上浮的透镜
-    const onNavigate = () => settle();
+    // 换页前瞬间把透镜放平：避免 View Transition 的 old 快照拍到半路缩放或偏移
+    const onNavigate = () => {
+        release();
+        settle(true);
+    };
 
     const onResize = () => {
         settle();
