@@ -193,7 +193,7 @@
     .canvas-zoom-range-wrap {
         position: absolute;
         /* 底部工具栏上方居中：限宽避免贴边，长屏也不至于拉成一条细线 */
-        inset-inline: 50%;
+        inset-inline-start: 50%;
         inline-size: min(18rem, calc(100vw - 1.8rem));
         transform: translateX(-50%);
         inset-block-end: calc(4.6rem + env(safe-area-inset-bottom, 0px));
