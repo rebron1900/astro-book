@@ -8,8 +8,31 @@
  * 后端也接受 HttpOnly Cookie，这里继续用 Bearer 即可零返工。
  */
 import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
-import exifr from 'exifr';
-import { rgbaToThumbHash } from 'thumbhash';
+import { createApiClient, friendlyMessage, withErrorToast } from './admin/api';
+import { fallbackAlbumSlug, fileOf, formatBytes, fromLocalInput, shortDate, slugifyTitle, titleFromFilename, toLocalInput, visibilityLabel } from './admin/format';
+import { Icon } from './admin/Icons';
+import {
+    ACCEPT_ATTR,
+    bitmapOf,
+    classifyFiles,
+    makeThumb,
+    putWithProgress,
+    readExif,
+    sha256Hex,
+    thumbHashOf
+} from './admin/image-pipeline';
+import {
+    INITIAL_ALBUM_MODAL,
+    INITIAL_AUTH,
+    INITIAL_VIEW,
+    albumCountMapOf,
+    selectedSetOf,
+    type AdminView,
+    type AlbumModalState,
+    type AuthState,
+    type ConfirmState
+} from './admin/state';
+import type { Album, AlbumForm, AlbumVisibility, BatchState, Health, Photo, PhotoForm, SortKey, UploadItem } from './admin/types';
 
 const DEFAULT_API_BASE =
     ((import.meta.env.PUBLIC_PHOTOS_API_BASE as string | undefined) ?? '').replace(/\/+$/, '') ||
@@ -19,101 +42,11 @@ const API_BASE_KEY = 'photo_admin_api_base';
 // 拆开写，避免源码里出现容易被误认成占位符的连续花括号。
 const PASSWORD_FIELD = 'pass' + 'word';
 const PAGE_SIZE = 60;
+const LOCAL_ENDPOINT_HOSTS = new Set(['127.0.0.1', 'localhost']);
+/** 生产构建不暴露端点编辑；开发构建默认展开。 */
+const ENDPOINT_EDITABLE = import.meta.env.DEV;
 
-type AlbumVisibility = 'public' | 'private' | 'owner_only';
-
-type Album = {
-    id: string;
-    slug: string;
-    title: string;
-    description?: string;
-    visibility: AlbumVisibility;
-    exposeGps?: boolean;
-    coverPhotoId?: string | null;
-    photoCount?: number;
-    sortOrder?: number;
-    createdAt?: string;
-    updatedAt?: string;
-};
-
-type Photo = {
-    id: string;
-    title?: string;
-    caption?: string;
-    visibility: 'public' | 'private';
-    bucket: 'public' | 'private';
-    albumIds?: string[];
-    thumbUrl?: string | null;
-    originalUrl?: string | null;
-    originalKey?: string;
-    thumbKey?: string;
-    dateTaken?: string | null;
-    city?: string;
-    width?: number;
-    height?: number;
-    size?: number;
-    sortOrder?: number;
-    exposeGps?: boolean;
-    createdAt?: string;
-    updatedAt?: string;
-    exif?: Record<string, unknown>;
-    gps?: { lat: number; lng: number } | null;
-    album?: { id: string; slug: string; title: string; visibility: string; exposeGps?: boolean } | null;
-};
-
-type Health = {
-    ok: boolean;
-    worker?: string;
-    at?: string;
-    redis?: string;
-    r2Public?: string;
-    r2Private?: string;
-    adminAuth?: string;
-    syncHub?: string;
-    lastBackupAt?: string | null;
-    rev?: number;
-};
-
-type AlbumForm = {
-    slug: string;
-    title: string;
-    description: string;
-    visibility: AlbumVisibility;
-    exposeGps: boolean;
-    sortOrder: string;
-    passphrase: string;
-};
-
-type PhotoForm = {
-    title: string;
-    caption: string;
-    dateTaken: string;
-    city: string;
-    albumId: string;
-    sortOrder: string;
-    exposeGps: boolean;
-};
-
-type UploadStatus = '排队' | '读取图片' | '生成缩略图' | '申请签名' | '上传原图' | '上传缩略图' | '写入元数据' | '完成' | '失败';
-
-type UploadItem = {
-    id: string;
-    file: File;
-    name: string;
-    status: UploadStatus;
-    progress: number;
-    error?: string;
-};
-
-type ConfirmState =
-    | { kind: 'album'; album: Album }
-    | { kind: 'photos'; ids: string[]; title: string };
-
-type ViewKind = 'all' | 'unassigned' | 'album' | 'maintenance';
-
-type SortKey = 'dateTaken' | 'createdAt' | 'sortOrder';
-
-type BatchState = { label: string; done: number; total: number };
+type BusyOp = 'login' | 'photo' | 'album' | 'publish' | 'backup' | 'restore' | 'health';
 
 const emptyAlbumForm = (): AlbumForm => ({
     slug: '',
@@ -135,262 +68,23 @@ const emptyPhotoForm = (): PhotoForm => ({
     exposeGps: false
 });
 
-function titleFromFilename(name: string): string {
-    return name.replace(/\.[a-z0-9]{2,6}$/i, '').replace(/[_-]+/g, ' ').trim() || name;
-}
-
-function pad2(value: number): string {
-    return String(value).padStart(2, '0');
-}
-
-/** 英文/数字标题转 slug；中文等无 ASCII 时返回空串，由调用方回退。 */
-function slugifyTitle(value: string): string {
-    return value
-        .normalize('NFKD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-        .slice(0, 63)
-        .replace(/-+$/g, '');
-}
-
-function fallbackAlbumSlug(): string {
-    const now = new Date();
-    const stamp = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}`;
-    const random = Math.random().toString(36).slice(2, 6).padEnd(4, '0');
-    return `album-${stamp}-${random}`;
-}
-
-function messageOf(error: unknown): string {
-    return error instanceof Error ? error.message : String(error);
-}
-
-function fileOf(photo: Photo): string {
-    const key = photo.originalKey || '';
-    return key.split('/').pop() || '';
-}
-
-function formatBytes(value: number | undefined): string {
-    if (!value || !Number.isFinite(value)) return '';
-    if (value >= 1024 * 1024) return `${(value / 1024 / 1024).toFixed(1)} MB`;
-    if (value >= 1024) return `${Math.round(value / 1024)} KB`;
-    return `${value} B`;
-}
-
-function shortDate(value: string | null | undefined): string {
-    if (!value) return '';
-    return value.slice(0, 10);
-}
-
-function toLocalInput(value: string | null | undefined): string {
-    if (!value) return '';
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return value.slice(0, 16);
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function fromLocalInput(value: string): string | null {
-    if (!value) return null;
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : date.toISOString();
-}
-
-function visibilityLabel(value: string): string {
-    if (value === 'public') return '公开';
-    if (value === 'owner_only') return '仅主人';
-    return '私密';
-}
-
-function toBase64(bytes: Uint8Array): string {
-    let binary = '';
-    for (const byte of bytes) binary += String.fromCharCode(byte);
-    return btoa(binary);
-}
-
-function formatExposure(value: unknown): string {
-    if (typeof value === 'string' && value.trim()) return value.trim();
-    const n = Number(value);
-    if (!Number.isFinite(n) || n <= 0) return '';
-    if (n >= 1) return `${Math.round(n * 10) / 10}s`;
-    return `1/${Math.round(1 / n)}s`;
-}
-
-async function sha256Hex(file: File): Promise<string> {
-    const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
-    return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-
-async function bitmapOf(file: File): Promise<ImageBitmap> {
-    try {
-        return await createImageBitmap(file);
-    } catch {
-        throw new Error('浏览器无法解码这张图；HEIC 请先转成 JPG/PNG/WebP 再上传');
-    }
-}
-
-async function canvasBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob> {
-    return await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob(
-            (blob) => {
-                if (blob) resolve(blob);
-                else reject(new Error('缩略图生成失败'));
-            },
-            type,
-            quality
-        );
-    });
-}
-
-async function makeThumb(bitmap: ImageBitmap): Promise<{ blob: Blob; contentType: string; width: number; height: number }> {
-    const scale = Math.min(1, 600 / Math.max(bitmap.width, 1));
-    const width = Math.max(1, Math.round(bitmap.width * scale));
-    const height = Math.max(1, Math.round(bitmap.height * scale));
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('浏览器不支持 Canvas 2D');
-    ctx.drawImage(bitmap, 0, 0, width, height);
-    let blob = await canvasBlob(canvas, 'image/webp', 0.82);
-    let contentType = blob.type || 'image/webp';
-    if (contentType !== 'image/webp' && contentType !== 'image/jpeg') {
-        blob = await canvasBlob(canvas, 'image/jpeg', 0.85);
-        contentType = blob.type || 'image/jpeg';
-    }
-    return { blob, contentType, width, height };
-}
-
-async function thumbHashOf(bitmap: ImageBitmap): Promise<string> {
-    const scale = Math.min(1, 100 / Math.max(bitmap.width, bitmap.height, 1));
-    const width = Math.max(1, Math.round(bitmap.width * scale));
-    const height = Math.max(1, Math.round(bitmap.height * scale));
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return '';
-    ctx.drawImage(bitmap, 0, 0, width, height);
-    const data = ctx.getImageData(0, 0, width, height).data;
-    return toBase64(rgbaToThumbHash(width, height, data));
-}
-
-type ExifResult = {
-    exif: Record<string, unknown>;
-    gps: { lat: number; lng: number } | null;
-    dateTaken: string | null;
-};
-
-async function readExif(file: File): Promise<ExifResult> {
-    try {
-        const raw = (await exifr.parse(file, {
-            pick: ['Make', 'Model', 'LensModel', 'Lens', 'FNumber', 'ExposureTime', 'ISO', 'FocalLength', 'DateTimeOriginal', 'CreateDate', 'latitude', 'longitude'],
-            gps: true,
-            translateValues: true
-        })) as Record<string, unknown> | undefined;
-        if (!raw) return { exif: {}, gps: null, dateTaken: null };
-        const exif: Record<string, unknown> = {
-            make: typeof raw.Make === 'string' ? raw.Make.trim() : '',
-            model: typeof raw.Model === 'string' ? raw.Model.trim() : '',
-            lens: typeof raw.LensModel === 'string' ? raw.LensModel : typeof raw.Lens === 'string' ? raw.Lens : '',
-            fNumber: Number(raw.FNumber) || undefined,
-            exposureTime: formatExposure(raw.ExposureTime),
-            iso: Number(raw.ISO) || undefined,
-            focalLength: Number(raw.FocalLength) ? `${Math.round(Number(raw.FocalLength))}mm` : ''
-        };
-        const lat = Number(raw.latitude);
-        const lng = Number(raw.longitude);
-        const gps = Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
-        const taken = raw.DateTimeOriginal || raw.CreateDate;
-        const date = taken ? new Date(taken as string | number | Date) : null;
-        const dateTaken = date && !Number.isNaN(date.getTime()) ? date.toISOString() : null;
-        return { exif, gps, dateTaken };
-    } catch {
-        return { exif: {}, gps: null, dateTaken: null };
-    }
-}
-
-function putWithProgress(
-    url: string,
-    headers: Record<string, string>,
-    blob: Blob,
-    onProgress: (ratio: number) => void
-): Promise<void> {
-    return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('PUT', url, true);
-        for (const [name, value] of Object.entries(headers)) xhr.setRequestHeader(name, value);
-        xhr.upload.onprogress = (event) => {
-            if (event.lengthComputable && event.total > 0) onProgress(event.loaded / event.total);
-        };
-        xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) resolve();
-            else reject(new Error(`R2 上传失败：HTTP ${xhr.status}`));
-        };
-        xhr.onerror = () => reject(new Error('R2 上传网络错误'));
-        xhr.ontimeout = () => reject(new Error('R2 上传超时'));
-        xhr.send(blob);
-    });
-}
-
-/* ---------------- 极简 1.5px 图标 ---------------- */
-
-const ICON_PATHS: Record<string, string[]> = {
-    menu: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
-    search: ['M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z', 'm20 20-3.6-3.6'],
-    close: ['M6 6l12 12', 'M18 6 6 18'],
-    plus: ['M12 5v14', 'M5 12h14'],
-    edit: ['M4 20h4l10-10a2.83 2.83 0 0 0-4-4L4 16v4Z', 'm14 6 4 4'],
-    trash: ['M4 7h16', 'M10 11v6', 'M14 11v6', 'M6 7l1 13h10l1-13', 'M9 7V4h6v3'],
-    lock: ['M6 11h12v9H6z', 'M9 11V8a3 3 0 0 1 6 0v3'],
-    external: ['M14 4h6v6', 'M20 4 11 13', 'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'],
-    settings: ['M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z', 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z'],
-    upload: ['M12 16V4', 'm7 9 5-5 5 5', 'M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2'],
-    grid: ['M4 4h7v7H4z', 'M13 4h7v7h-7z', 'M4 13h7v7H4z', 'M13 13h7v7h-7z'],
-    list: ['M8 6h12', 'M8 12h12', 'M8 18h12', 'M4 6h.01', 'M4 12h.01', 'M4 18h.01'],
-    'sort-desc': ['M7 4v16', 'm3 16 4 4 4-4', 'M14 6h7', 'M14 12h5', 'M14 18h3'],
-    'sort-asc': ['M7 20V4', 'm3 8 4-4 4 4', 'M14 6h7', 'M14 12h5', 'M14 18h3'],
-    'chev-left': ['m15 6-6 6 6 6'],
-    'chev-right': ['m9 6 6 6-6 6'],
-    chevron: ['m6 9 6 6 6-6'],
-    image: ['M4 5h16v14H4z', 'M4 15l4.5-4.5L14 16', 'M15 11h.01', 'm14 14 3-3 3 3'],
-    refresh: ['M20 11a8 8 0 1 0-2.3 5.7', 'M20 5v6h-6'],
-    check: ['m5 12 4 4L19 6'],
-    folder: ['M4 6h6l2 3h8v9H4z'],
-    link: ['M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1', 'M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1'],
-    alert: ['M12 4 3 20h18L12 4Z', 'M12 10v4', 'M12 17h.01'],
-    logout: ['M15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3', 'M10 8l-4 4 4 4', 'M6 12h9'],
-    send: ['M21 3 10.5 13.5', 'M21 3l-7 18-3.5-7.5L3 10z']
-};
-
-function Icon(props: { name: string; size?: number }) {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            width={props.size ?? 16}
-            height={props.size ?? 16}
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-        >
-            <For each={ICON_PATHS[props.name] || []}>{(d) => <path d={d} />}</For>
-        </svg>
-    );
-}
-
 export default function AdminApp() {
     const [apiBase, setApiBase] = createSignal(sessionStorage.getItem(API_BASE_KEY) || DEFAULT_API_BASE);
     const [endpointDraft, setEndpointDraft] = createSignal(apiBase());
-    const [endpointOpen, setEndpointOpen] = createSignal(false);
+    const [endpointOpen, setEndpointOpen] = createSignal(ENDPOINT_EDITABLE);
     const [token, setToken] = createSignal(sessionStorage.getItem(TOKEN_KEY) || '');
     const [passphrase, setPassphrase] = createSignal('');
-    const [authed, setAuthed] = createSignal(false);
-    const [authChecked, setAuthChecked] = createSignal(false);
-    const [busy, setBusy] = createSignal(false);
+    const [auth, setAuth] = createSignal<AuthState>(INITIAL_AUTH);
+    const authed = () => auth().phase === 'authed';
+    const authChecked = () => auth().phase !== 'checking';
+    const [busyOps, setBusyOps] = createSignal<Partial<Record<BusyOp, boolean>>>({});
+    const busyOf = (op: BusyOp) => Boolean(busyOps()[op]);
+    const begin = (op: BusyOp) => setBusyOps((ops) => ({ ...ops, [op]: true }));
+    const end = (op: BusyOp) => setBusyOps((ops) => {
+        const next = { ...ops };
+        delete next[op];
+        return next;
+    });
     const [toast, setToast] = createSignal<{ text: string; kind: 'info' | 'error' } | null>(null);
     let toastTimer: number | undefined;
 
@@ -398,8 +92,12 @@ export default function AdminApp() {
     const [photos, setPhotos] = createSignal<Photo[]>([]);
     const [loading, setLoading] = createSignal(false);
     const [loadError, setLoadError] = createSignal('');
-    const [viewKind, setViewKind] = createSignal<ViewKind>('all');
-    const [selectedAlbumId, setSelectedAlbumId] = createSignal('');
+    const [view, setView] = createSignal<AdminView>(INITIAL_VIEW);
+    const viewKind = () => view().kind;
+    const selectedAlbumId = () => {
+        const current = view();
+        return current.kind === 'album' ? current.albumId : '';
+    };
 
     const [search, setSearch] = createSignal('');
     const [visibility, setVisibility] = createSignal<'all' | 'public' | 'private'>('all');
@@ -423,8 +121,12 @@ export default function AdminApp() {
     const [uploadRunning, setUploadRunning] = createSignal(false);
     const [dragOver, setDragOver] = createSignal(false);
 
-    const [albumModalOpen, setAlbumModalOpen] = createSignal(false);
-    const [editingAlbumId, setEditingAlbumId] = createSignal('');
+    const [albumModal, setAlbumModal] = createSignal<AlbumModalState>(INITIAL_ALBUM_MODAL);
+    const albumModalOpen = () => albumModal().kind !== 'closed';
+    const editingAlbumId = () => {
+        const modal = albumModal();
+        return modal.kind === 'edit' ? modal.albumId : '';
+    };
     const [albumForm, setAlbumForm] = createSignal<AlbumForm>(emptyAlbumForm());
     const [albumFormError, setAlbumFormError] = createSignal('');
     // 新建相册时 slug 跟随标题自动生成；手动改过就停止覆盖，清空则恢复自动。
@@ -432,7 +134,10 @@ export default function AdminApp() {
     let fallbackSlugBase = '';
 
     const [confirmState, setConfirmState] = createSignal<ConfirmState | null>(null);
-    const [confirmMode, setConfirmMode] = createSignal<'detach' | 'purge'>('detach');
+    const confirmMode = () => {
+        const state = confirmState();
+        return state && state.kind === 'album' ? state.mode : 'detach';
+    };
 
     const [health, setHealth] = createSignal<Health | null>(null);
     const [healthError, setHealthError] = createSignal('');
@@ -445,8 +150,11 @@ export default function AdminApp() {
     let uploadAlbumSelect: HTMLSelectElement | undefined;
     let photoAlbumSelect: HTMLSelectElement | undefined;
     let loadSeq = 0;
+    let loadAbort: AbortController | null = null;
 
     const albumById = createMemo(() => new Map(albums().map((album) => [album.id, album])));
+    const selectedSet = createMemo(() => selectedSetOf(selected()));
+    const albumCountMap = createMemo(() => albumCountMapOf(photos()));
     const currentAlbum = createMemo(() => albums().find((album) => album.id === selectedAlbumId()) || null);
     const unassignedCount = createMemo(() => photos().filter((photo) => (photo.albumIds || []).length === 0).length);
 
@@ -488,7 +196,6 @@ export default function AdminApp() {
     const visible = createMemo<Photo[]>(() => sorted().slice(0, pageSize()));
 
     const selectedCount = () => selected().length;
-    const selectedPhotos = () => photos().filter((photo) => selected().includes(photo.id));
     const inspectorPhoto = createMemo(() => photos().find((photo) => photo.id === inspectorId()) || null);
     const inspectorOpen = createMemo(() => inspectorId() !== '' && inspectorPhoto() !== null);
     const inspectorIndex = createMemo(() => sorted().findIndex((photo) => photo.id === inspectorId()));
@@ -536,45 +243,15 @@ export default function AdminApp() {
 
     /* ---------------- 网络与登录态 ---------------- */
 
-    async function request<T>(
-        path: string,
-        options: { method?: string; body?: unknown; auth?: boolean } = {}
-    ): Promise<T> {
-        const headers: Record<string, string> = { 'X-Requested-With': 'photo-admin' };
-        if (options.auth !== false && token()) headers.Authorization = `Bearer ${token()}`;
-        let body: BodyInit | undefined;
-        if (options.body !== undefined) {
-            headers['Content-Type'] = 'application/json';
-            body = JSON.stringify(options.body);
+    const api = createApiClient({
+        base: () => apiBase(),
+        token: () => token(),
+        onUnauthorized: () => {
+            saveToken('');
+            setAuth({ phase: 'guest' });
         }
-        const response = await fetch(`${apiBase()}${path}`, {
-            method: options.method || 'GET',
-            headers,
-            body,
-            credentials: 'include'
-        });
-        const text = await response.text();
-        let data: unknown = null;
-        try {
-            data = text ? JSON.parse(text) : null;
-        } catch {
-            data = text;
-        }
-        if (!response.ok) {
-            if (response.status === 401) {
-                saveToken('');
-                setAuthed(false);
-            }
-            const reason =
-                data && typeof data === 'object' && 'error' in data
-                    ? String((data as { error: unknown }).error)
-                    : `HTTP ${response.status}`;
-            const error = new Error(reason);
-            (error as Error & { status?: number }).status = response.status;
-            throw error;
-        }
-        return data as T;
-    }
+    });
+    const request = api.request;
 
     function saveToken(next: string) {
         setToken(next);
@@ -582,15 +259,49 @@ export default function AdminApp() {
         else sessionStorage.removeItem(TOKEN_KEY);
     }
 
-    function saveApiBase(next: string) {
+    /**
+     * 端点只允许同源路径（以 / 开头）；开发环境额外允许本机 http 服务。
+     * 返回 false 时保持原端点不变并提示，绝不把任意地址保存进 sessionStorage。
+     */
+    function saveApiBase(next: string): boolean {
         const clean = next.trim().replace(/\/+$/, '');
+        if (!clean) {
+            toastMessage('接口地址不能为空', 'error');
+            return false;
+        }
+        if (clean.startsWith('/')) {
+            if (clean.startsWith('//')) {
+                toastMessage('接口地址不能是协议相对地址，请用 / 开头的同源路径', 'error');
+                return false;
+            }
+            setApiBase(clean);
+            setEndpointDraft(clean);
+            sessionStorage.setItem(API_BASE_KEY, clean);
+            return true;
+        }
+        let url: URL;
+        try {
+            url = new URL(clean);
+        } catch {
+            toastMessage('接口地址格式不对：请填 / 开头的同源路径，或开发环境的本机地址', 'error');
+            return false;
+        }
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+            toastMessage('接口地址只支持 http(s)', 'error');
+            return false;
+        }
+        if (!import.meta.env.DEV || !LOCAL_ENDPOINT_HOSTS.has(url.hostname)) {
+            toastMessage('正式环境只能用同源路径（以 / 开头）', 'error');
+            return false;
+        }
         setApiBase(clean);
         setEndpointDraft(clean);
         sessionStorage.setItem(API_BASE_KEY, clean);
+        return true;
     }
 
     function applyEndpoint() {
-        saveApiBase(endpointDraft());
+        if (!saveApiBase(endpointDraft())) return;
         setEndpointOpen(false);
         if (authed()) void checkAuth();
     }
@@ -599,24 +310,24 @@ export default function AdminApp() {
         try {
             const me = await request<{ authenticated: boolean }>('/auth/me');
             if (me.authenticated) {
-                setAuthed(true);
+                setAuth({ phase: 'authed' });
                 await loadLibrary();
                 return;
             }
             if (token()) saveToken('');
-            setAuthed(false);
+            setAuth({ phase: 'guest' });
         } catch (error) {
-            if (token()) toastMessage(messageOf(error), 'error');
-        } finally {
-            setAuthChecked(true);
+            // 请求失败也算「已判定」，否则登录页会一直停在“正在校验”
+            setAuth({ phase: 'guest' });
+            if (token()) toastMessage(friendlyMessage(error), 'error');
         }
     }
 
     async function login() {
-        if (busy()) return;
+        if (busyOf('login')) return;
         // 端点折叠时先采用草稿，避免用户改完地址直接登录仍打到旧端点。
-        if (endpointDraft().trim().replace(/\/+$/, "") !== apiBase()) saveApiBase(endpointDraft());
-        setBusy(true);
+        if (endpointDraft().trim().replace(/\/+$/, '') !== apiBase() && !saveApiBase(endpointDraft())) return;
+        begin('login');
         try {
             const result = await request<{ ok: boolean; token: string }>('/auth/login', {
                 method: 'POST',
@@ -625,13 +336,13 @@ export default function AdminApp() {
             });
             saveToken(result.token || '');
             setPassphrase('');
-            setAuthed(true);
+            setAuth({ phase: 'authed' });
             await loadLibrary();
             toastMessage('已登录');
         } catch (error) {
-            toastMessage(messageOf(error), 'error');
+            toastMessage(friendlyMessage(error), 'error');
         } finally {
-            setBusy(false);
+            end('login');
         }
     }
 
@@ -642,16 +353,17 @@ export default function AdminApp() {
             // 本地清掉即可
         }
         saveToken('');
-        setAuthed(false);
+        setAuth({ phase: 'guest' });
+        loadAbort?.abort();
+        loadSeq += 1;
         setPhotos([]);
         setAlbums([]);
         setSelected([]);
-        setSelectedAlbumId('');
-        setViewKind('all');
+        setView({ kind: 'all' });
         setUploads([]);
         setInspectorId('');
         setConfirmState(null);
-        setAlbumModalOpen(false);
+        setAlbumModal({ kind: 'closed' });
         setUploadOpen(false);
         setHealth(null);
         toastMessage('已退出');
@@ -661,11 +373,14 @@ export default function AdminApp() {
 
     /** 按 cursor 拉完全部照片：搜索/排序/未归类统计都在本地做，必须拿全量。 */
     async function loadLibrary() {
+        loadAbort?.abort();
+        const controller = new AbortController();
+        loadAbort = controller;
         const seq = ++loadSeq;
         setLoading(true);
         setLoadError('');
         try {
-            const albumResult = await request<{ albums: Album[] }>('/admin/albums');
+            const albumResult = await request<{ albums: Album[] }>('/admin/albums', { signal: controller.signal });
             if (seq !== loadSeq) return;
             setAlbums(albumResult.albums || []);
 
@@ -675,7 +390,7 @@ export default function AdminApp() {
             while (cursor !== null && pages < 60) {
                 const result: { photos?: Photo[]; nextCursor?: number | null } = await request<
                     { photos?: Photo[]; nextCursor?: number | null }
-                >(`/admin/photos?limit=200&cursor=${cursor}`);
+                >(`/admin/photos?limit=200&cursor=${cursor}`, { signal: controller.signal });
                 if (seq !== loadSeq) return;
                 list.push(...(result.photos || []));
                 cursor = typeof result.nextCursor === 'number' ? result.nextCursor : null;
@@ -685,28 +400,33 @@ export default function AdminApp() {
             setSelected((ids) => ids.filter((id) => list.some((photo) => photo.id === id)));
             if (cursor !== null) toastMessage('照片数量超过 12000 张，列表只加载了前 12000 张', 'error');
         } catch (error) {
-            if (seq === loadSeq) setLoadError(messageOf(error));
+            if (controller.signal.aborted) return;
+            if (seq === loadSeq) setLoadError(friendlyMessage(error));
         } finally {
+            if (loadAbort === controller) loadAbort = null;
             if (seq === loadSeq) setLoading(false);
         }
     }
 
     async function loadAlbums() {
-        try {
-            const result = await request<{ albums: Album[] }>('/admin/albums');
-            setAlbums(result.albums || []);
-        } catch (error) {
-            toastMessage(messageOf(error), 'error');
-        }
+        const result = await withErrorToast(
+            (text) => toastMessage(text, 'error'),
+            () => request<{ albums: Album[] }>('/admin/albums')
+        );
+        if (result) setAlbums(result.albums || []);
     }
 
     async function loadHealth() {
+        if (busyOf('health')) return;
+        begin('health');
         setHealthError('');
         try {
             const result = await request<Health>('/health', { auth: false });
             setHealth(result);
         } catch (error) {
-            setHealthError(messageOf(error));
+            setHealthError(friendlyMessage(error));
+        } finally {
+            end('health');
         }
     }
 
@@ -717,31 +437,28 @@ export default function AdminApp() {
     }
 
     function showAll() {
-        setViewKind('all');
-        setSelectedAlbumId('');
+        setView({ kind: 'all' });
         setSelected([]);
         setSidebarOpen(false);
         resetPaging();
     }
 
     function showUnassigned() {
-        setViewKind('unassigned');
-        setSelectedAlbumId('');
+        setView({ kind: 'unassigned' });
         setSelected([]);
         setSidebarOpen(false);
         resetPaging();
     }
 
     function showAlbum(album: Album) {
-        setViewKind('album');
-        setSelectedAlbumId(album.id);
+        setView({ kind: 'album', albumId: album.id });
         setSelected([]);
         setSidebarOpen(false);
         resetPaging();
     }
 
     function showMaintenance() {
-        setViewKind('maintenance');
+        setView({ kind: 'maintenance' });
         setSidebarOpen(false);
         void loadHealth();
     }
@@ -754,7 +471,7 @@ export default function AdminApp() {
     }
 
     function albumPhotosCount(albumId: string): number {
-        return photos().filter((photo) => (photo.albumIds || []).includes(albumId)).length;
+        return albumCountMap().get(albumId) || 0;
     }
 
     function albumNamesOf(photo: Photo): string {
@@ -799,7 +516,7 @@ export default function AdminApp() {
                 try {
                     await task(id);
                 } catch (error) {
-                    failures.push(`${id}：${messageOf(error)}`);
+                    failures.push(`${id}：${friendlyMessage(error)}`);
                 }
                 done += 1;
                 setBatch({ label, done, total: ids.length });
@@ -870,8 +587,8 @@ export default function AdminApp() {
 
     async function savePhoto() {
         const photo = inspectorPhoto();
-        if (!photo || busy()) return;
-        setBusy(true);
+        if (!photo || busyOf('photo')) return;
+        begin('photo');
         try {
             const form = photoForm();
             const body: Record<string, unknown> = {
@@ -892,16 +609,16 @@ export default function AdminApp() {
             await loadAlbums();
             toastMessage('照片信息已保存');
         } catch (error) {
-            toastMessage(messageOf(error), 'error');
+            toastMessage(friendlyMessage(error), 'error');
         } finally {
-            setBusy(false);
+            end('photo');
         }
     }
 
     async function setCover(albumId: string) {
         const photo = inspectorPhoto();
-        if (!photo || !albumId || busy()) return;
-        setBusy(true);
+        if (!photo || !albumId || busyOf('photo')) return;
+        begin('photo');
         try {
             await request(`/admin/albums/${encodeURIComponent(albumId)}`, {
                 method: 'PATCH',
@@ -910,25 +627,24 @@ export default function AdminApp() {
             await loadAlbums();
             toastMessage('已设为相册封面');
         } catch (error) {
-            toastMessage(messageOf(error), 'error');
+            toastMessage(friendlyMessage(error), 'error');
         } finally {
-            setBusy(false);
+            end('photo');
         }
     }
 
     /* ---------------- 相册 ---------------- */
 
     function startCreateAlbum() {
-        setEditingAlbumId('');
+        setAlbumModal({ kind: 'create' });
         setAlbumForm(emptyAlbumForm());
         setAlbumFormError('');
         setSlugTouched(false);
         fallbackSlugBase = '';
-        setAlbumModalOpen(true);
     }
 
     function startEditAlbum(album: Album) {
-        setEditingAlbumId(album.id);
+        setAlbumModal({ kind: 'edit', albumId: album.id });
         setSlugTouched(true);
         fallbackSlugBase = '';
         setAlbumForm({
@@ -941,7 +657,6 @@ export default function AdminApp() {
             passphrase: ''
         });
         setAlbumFormError('');
-        setAlbumModalOpen(true);
     }
 
     function updateAlbumForm(patch: Partial<AlbumForm>) {
@@ -998,8 +713,8 @@ export default function AdminApp() {
 
     async function saveAlbum(event: Event) {
         event.preventDefault();
-        if (busy()) return;
-        setBusy(true);
+        if (busyOf('album')) return;
+        begin('album');
         setAlbumFormError('');
         try {
             const form = albumForm();
@@ -1018,83 +733,85 @@ export default function AdminApp() {
                 toastMessage('相册已更新');
             } else {
                 const created = await request<{ album: Album }>('/admin/albums', { method: 'POST', body });
-                setAlbumModalOpen(false);
+                setAlbumModal({ kind: 'closed' });
                 await loadLibrary();
                 if (created.album) showAlbum(created.album);
                 toastMessage('相册已创建');
             }
             setAlbumForm(emptyAlbumForm());
-            setEditingAlbumId('');
-            setAlbumModalOpen(false);
+            setAlbumModal({ kind: 'closed' });
         } catch (error) {
-            setAlbumFormError(messageOf(error));
+            setAlbumFormError(friendlyMessage(error));
         } finally {
-            setBusy(false);
+            end('album');
         }
     }
 
     /* ---------------- 自定义确认弹窗 ---------------- */
 
     function requestAlbumDelete(album: Album) {
-        setConfirmMode('detach');
-        setConfirmState({ kind: 'album', album });
+        setConfirmState({ kind: 'album', album, mode: 'detach' });
     }
 
     function closeConfirm() {
-        if (busy()) return;
+        if (busyOf('album') || batch() !== null) return;
         setConfirmState(null);
     }
 
     async function runConfirm() {
         const state = confirmState();
-        if (!state || busy()) return;
-        setBusy(true);
+        if (!state) return;
+        if (state.kind === 'photos') {
+            // 批量删除以 batch() 为锁：同一时刻只允许一轮批量操作
+            if (batch() !== null) return;
+            setConfirmState(null);
+            await runBatch('删除照片', state.ids, async (id) => {
+                await request(`/admin/photos/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                if (inspectorId() === id) setInspectorId('');
+            });
+            return;
+        }
+        if (busyOf('album')) return;
+        begin('album');
         try {
-            if (state.kind === 'album') {
-                const purge = confirmMode() === 'purge';
-                const result = await request<{ deletedPhotos?: number; detachedPhotos?: number; warnings?: string[] }>(
-                    `/admin/albums/${encodeURIComponent(state.album.id)}?deletePhotos=${purge ? '1' : '0'}`,
-                    { method: 'DELETE' }
-                );
-                if (selectedAlbumId() === state.album.id) {
-                    setViewKind('all');
-                    setSelectedAlbumId('');
-                }
-                setConfirmState(null);
-                await loadLibrary();
-                if (result.warnings?.length) {
-                    toastMessage(
-                        `相册已删除，但有 ${result.warnings.length} 张照片未能删除：${result.warnings[0]}`,
-                        'error'
-                    );
-                } else {
-                    toastMessage(purge ? '相册与照片已删除' : '相册已删除，照片保留为未归类');
-                }
+            const purge = state.mode === 'purge';
+            const result = await request<{ deletedPhotos?: number; detachedPhotos?: number; warnings?: string[] }>(
+                `/admin/albums/${encodeURIComponent(state.album.id)}?deletePhotos=${purge ? '1' : '0'}`,
+                { method: 'DELETE' }
+            );
+            if (selectedAlbumId() === state.album.id) setView({ kind: 'all' });
+            setConfirmState(null);
+            await loadLibrary();
+            if (result.warnings?.length) {
+                toastMessage(`相册已删除，但有 ${result.warnings.length} 张照片未能删除：${result.warnings[0]}`, 'error');
             } else {
-                const ids = state.ids;
-                setConfirmState(null);
-                setBusy(false);
-                await runBatch('删除照片', ids, async (id) => {
-                    await request(`/admin/photos/${encodeURIComponent(id)}`, { method: 'DELETE' });
-                    if (inspectorId() === id) setInspectorId('');
-                });
+                toastMessage(purge ? '相册与照片已删除' : '相册已删除，照片保留为未归类');
             }
         } catch (error) {
-            toastMessage(messageOf(error), 'error');
+            toastMessage(friendlyMessage(error), 'error');
         } finally {
-            setBusy(false);
+            end('album');
         }
     }
 
     /* ---------------- 上传 ---------------- */
 
     function queueFiles(files: File[]) {
-        const list = files.filter((file) => file.type.startsWith('image/') || /\.(jpe?g|png|webp|avif)$/i.test(file.name));
-        if (!list.length) {
-            toastMessage('没有可上传的图片文件', 'error');
+        const { accepted, rejected } = classifyFiles(files);
+        if (rejected.length) {
+            // 只列前两个，避免一次拖一堆把提示撑爆
+            const detail = rejected
+                .slice(0, 2)
+                .map((item) => `${item.name}：${item.reason}`)
+                .join('；');
+            const more = rejected.length > 2 ? ` 等 ${rejected.length} 个文件` : '';
+            toastMessage(`已跳过 ${detail}${more}`, 'error');
+        }
+        if (!accepted.length) {
+            if (!rejected.length) toastMessage('没有可上传的图片文件', 'error');
             return;
         }
-        const items: UploadItem[] = list.map((file) => ({
+        const items: UploadItem[] = accepted.map((file) => ({
             id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
             file,
             name: file.name,
@@ -1205,15 +922,14 @@ export default function AdminApp() {
                 try {
                     await uploadOne(item, albumId, visibility);
                 } catch (error) {
-                    updateUpload(item.id, { status: '失败', error: messageOf(error) });
+                    updateUpload(item.id, { status: '失败', error: friendlyMessage(error) });
                 }
             }
         };
         await Promise.all(Array.from({ length: Math.min(3, items.length) }, worker));
         setUploadRunning(false);
         await loadLibrary();
-        setViewKind(albumId ? 'album' : 'unassigned');
-        setSelectedAlbumId(albumId);
+        setView(albumId ? { kind: 'album', albumId } : { kind: 'unassigned' });
         resetPaging();
         const failed = uploads().filter((item) => item.status === '失败').length;
         toastMessage(failed ? `上传结束，${failed} 张失败，可在队列里重试` : '上传完成', failed ? 'error' : 'info');
@@ -1231,29 +947,29 @@ export default function AdminApp() {
     /* ---------------- 发布 / 备份 / 恢复 ---------------- */
 
     async function publish(immediate: boolean) {
-        if (busy()) return;
-        setBusy(true);
+        if (busyOf('publish')) return;
+        begin('publish');
         try {
             const result = await request<{ via?: string; status?: number; warnings?: string[] }>('/admin/publish', {
                 method: 'POST',
                 body: { immediate }
             });
-            const text = `${immediate ? '立即发布' : '排队发布'}已发出（${result.via || '未知通道'}${result.status ? ` / HTTP ${result.status}` : ''}）${
-                result.warnings?.length ? `；告警：${result.warnings.join('；')}` : ''
+            const text = `${immediate ? '立即发布' : '排队发布'}已提交${
+                result.warnings?.length ? `；有 ${result.warnings.length} 条告警：${result.warnings.join('；')}` : ''
             }`;
             setPublishResult(text);
             toastMessage(text);
         } catch (error) {
-            setPublishResult(`发布失败：${messageOf(error)}`);
-            toastMessage(`发布失败：${messageOf(error)}`, 'error');
+            setPublishResult(`发布失败：${friendlyMessage(error)}`);
+            toastMessage(`发布失败：${friendlyMessage(error)}`, 'error');
         } finally {
-            setBusy(false);
+            end('publish');
         }
     }
 
     async function backup() {
-        if (busy()) return;
-        setBusy(true);
+        if (busyOf('backup')) return;
+        begin('backup');
         try {
             const result = await request<{ key: string; photoCount: number; albumCount: number; bytes?: number }>('/admin/backup', {
                 method: 'POST'
@@ -1263,10 +979,10 @@ export default function AdminApp() {
             toastMessage(text);
             void loadHealth();
         } catch (error) {
-            setBackupResult(`备份失败：${messageOf(error)}`);
-            toastMessage(`备份失败：${messageOf(error)}`, 'error');
+            setBackupResult(`备份失败：${friendlyMessage(error)}`);
+            toastMessage(`备份失败：${friendlyMessage(error)}`, 'error');
         } finally {
-            setBusy(false);
+            end('backup');
         }
     }
 
@@ -1275,8 +991,8 @@ export default function AdminApp() {
             toastMessage('恢复确认词必须是 RESTORE_OVERWRITE', 'error');
             return;
         }
-        if (busy()) return;
-        setBusy(true);
+        if (busyOf('restore')) return;
+        begin('restore');
         try {
             const result = await request<{ restoredFrom: string; preRestoreBackup: string; albums: number; photos: number }>(
                 '/admin/restore',
@@ -1287,9 +1003,9 @@ export default function AdminApp() {
             await loadHealth();
             toastMessage(`已恢复 ${result.albums} 个相册 / ${result.photos} 张照片；恢复前快照：${result.preRestoreBackup}`);
         } catch (error) {
-            toastMessage(messageOf(error), 'error');
+            toastMessage(friendlyMessage(error), 'error');
         } finally {
-            setBusy(false);
+            end('restore');
         }
     }
 
@@ -1301,7 +1017,7 @@ export default function AdminApp() {
             const typing = Boolean(target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable));
             if (event.key === 'Escape') {
                 if (confirmState()) setConfirmState(null);
-                else if (albumModalOpen()) setAlbumModalOpen(false);
+                else if (albumModalOpen()) setAlbumModal({ kind: 'closed' });
                 else if (uploadOpen()) setUploadOpen(false);
                 else if (inspectorOpen()) closeInspector();
                 return;
@@ -1418,10 +1134,10 @@ export default function AdminApp() {
                                 required
                             />
                         </label>
-                        <button type="submit" class="adm-btn is-primary is-block" disabled={busy()}>
-                            {busy() ? '验证中…' : '登录'}
+                        <button type="submit" class="adm-btn is-primary is-block" disabled={busyOf('login')}>
+                            {busyOf('login') ? '验证中…' : '登录'}
                         </button>
-                        <Show when={endpointOpen()}>
+                        <Show when={ENDPOINT_EDITABLE && endpointOpen()}>
                             <label class="adm-field">
                                 <span>API 端点</span>
                                 <input
@@ -1435,11 +1151,13 @@ export default function AdminApp() {
                                 保存并重新连接
                             </button>
                         </Show>
-                        <div class="adm-login-foot">
-                            <button type="button" class="adm-text-btn" onClick={() => setEndpointOpen(!endpointOpen())}>
-                                {endpointOpen() ? '收起端点设置' : apiBase()}
-                            </button>
-                        </div>
+                        <Show when={ENDPOINT_EDITABLE}>
+                            <div class="adm-login-foot">
+                                <button type="button" class="adm-text-btn" onClick={() => setEndpointOpen(!endpointOpen())}>
+                                    {endpointOpen() ? '收起端点设置' : apiBase()}
+                                </button>
+                            </div>
+                        </Show>
                     </form>
                 </div>
             </Show>
@@ -1544,7 +1262,7 @@ export default function AdminApp() {
                                         <h1>发布与维护</h1>
                                     </div>
                                     <div class="adm-tools">
-                                        <button type="button" class="adm-btn is-sm" disabled={busy()} onClick={() => void loadHealth()}>
+                                        <button type="button" class="adm-btn is-sm" disabled={busyOf('health')} onClick={() => void loadHealth()}>
                                             <Icon name="refresh" size={14} />
                                             刷新状态
                                         </button>
@@ -1671,7 +1389,7 @@ export default function AdminApp() {
                                     <button
                                         type="button"
                                         class="adm-btn is-sm adm-publish-btn"
-                                        disabled={busy()}
+                                        disabled={busyOf('publish')}
                                         onClick={() => void publish(false)}
                                         title="排队发布（合并构建）"
                                         aria-label="排队发布"
@@ -1713,7 +1431,7 @@ export default function AdminApp() {
                                         <div class="adm-grid">
                                             <For each={visible()}>
                                                 {(photo) => (
-                                                    <div classList={{ 'adm-card': true, 'is-selected': selected().includes(photo.id) }}>
+                                                    <div classList={{ 'adm-card': true, 'is-selected': selectedSet().has(photo.id) }}>
                                                         <button type="button" class="adm-thumb" onClick={() => openInspector(photo)} aria-label={`查看 ${photo.title || '未命名'}`}>
                                                             <Show when={photo.thumbUrl} fallback={<span class="adm-thumb-empty" />}>
                                                                 <img src={photo.thumbUrl || ''} alt="" loading="lazy" />
@@ -1725,7 +1443,7 @@ export default function AdminApp() {
                                                         <label class="adm-check" title="选择">
                                                             <input
                                                                 type="checkbox"
-                                                                checked={selected().includes(photo.id)}
+                                                                checked={selectedSet().has(photo.id)}
                                                                 onClick={(event) => toggleSelect(photo.id, event.shiftKey)}
                                                             />
                                                         </label>
@@ -1754,11 +1472,11 @@ export default function AdminApp() {
                                             </div>
                                             <For each={visible()}>
                                                 {(photo) => (
-                                                    <div classList={{ 'adm-row': true, 'is-selected': selected().includes(photo.id) }}>
+                                                    <div classList={{ 'adm-row': true, 'is-selected': selectedSet().has(photo.id) }}>
                                                         <label class="adm-col-check">
                                                             <input
                                                                 type="checkbox"
-                                                                checked={selected().includes(photo.id)}
+                                                                checked={selectedSet().has(photo.id)}
                                                                 onClick={(event) => toggleSelect(photo.id, event.shiftKey)}
                                                                 aria-label={`选择 ${photo.title || '未命名'}`}
                                                             />
@@ -1895,10 +1613,10 @@ export default function AdminApp() {
                                     <h2>站点发布</h2>
                                     <p class="adm-muted">排队发布会合并构建；立即发布直接触发线上构建。</p>
                                     <div class="adm-inline-actions">
-                                        <button type="button" class="adm-btn" disabled={busy()} onClick={() => void publish(false)}>
+                                        <button type="button" class="adm-btn" disabled={busyOf('publish')} onClick={() => void publish(false)}>
                                             排队发布
                                         </button>
-                                        <button type="button" class="adm-btn is-primary" disabled={busy()} onClick={() => void publish(true)}>
+                                        <button type="button" class="adm-btn is-primary" disabled={busyOf('publish')} onClick={() => void publish(true)}>
                                             立即发布
                                         </button>
                                     </div>
@@ -1911,7 +1629,7 @@ export default function AdminApp() {
                                     <h2>数据备份</h2>
                                     <p class="adm-muted">把相册与照片元数据快照写入私有桶。</p>
                                     <div class="adm-inline-actions">
-                                        <button type="button" class="adm-btn" disabled={busy()} onClick={() => void backup()}>
+                                        <button type="button" class="adm-btn" disabled={busyOf('backup')} onClick={() => void backup()}>
                                             立即备份
                                         </button>
                                         <Show when={health()?.lastBackupAt}>
@@ -1945,13 +1663,14 @@ export default function AdminApp() {
                                             </label>
                                         </div>
                                         <div class="adm-inline-actions">
-                                            <button type="button" class="adm-btn is-danger" disabled={busy()} onClick={() => void restore()}>
+                                            <button type="button" class="adm-btn is-danger" disabled={busyOf('restore')} onClick={() => void restore()}>
                                                 执行恢复
                                             </button>
                                         </div>
                                     </details>
                                 </section>
 
+                                <Show when={ENDPOINT_EDITABLE}>
                                 <section class="adm-block">
                                     <h2>连接</h2>
                                     <label class="adm-field">
@@ -1971,6 +1690,7 @@ export default function AdminApp() {
                                         <span class="adm-mono adm-muted">{apiBase()}</span>
                                     </div>
                                 </section>
+                                </Show>
                             </div>
                         </Show>
                     </main>
@@ -2019,7 +1739,7 @@ export default function AdminApp() {
                             </span>
                         )}
                     </Show>
-                    <Show when={selectedPhotos().length > 0 && batch() === null}>
+                    <Show when={selectedCount() > 0 && batch() === null}>
                         <span class="adm-bulk-hint" aria-hidden="true" />
                     </Show>
                 </div>
@@ -2256,12 +1976,12 @@ export default function AdminApp() {
                                     </div>
 
                                     <div class="adm-inspector-actions">
-                                        <button type="submit" class="adm-btn is-primary" disabled={busy()}>
-                                            {busy() ? '保存中…' : '保存修改'}
+                                        <button type="submit" class="adm-btn is-primary" disabled={busyOf('photo')}>
+                                            {busyOf('photo') ? '保存中…' : '保存修改'}
                                         </button>
                                         <Show when={currentAlbumId()}>
                                             {(albumId) => (
-                                                <button type="button" class="adm-btn" disabled={busy()} onClick={() => void setCover(albumId())}>
+                                                <button type="button" class="adm-btn" disabled={busyOf('photo')} onClick={() => void setCover(albumId())}>
                                                     设为封面
                                                 </button>
                                             )}
@@ -2269,7 +1989,7 @@ export default function AdminApp() {
                                         <button
                                             type="button"
                                             class="adm-btn is-danger"
-                                            disabled={busy()}
+                                            disabled={batch() !== null}
                                             onClick={() => requestBatchDelete([photo().id], `「${photo().title || '未命名'}」`)}
                                         >
                                             删除照片
@@ -2297,11 +2017,11 @@ export default function AdminApp() {
             </Show>
 
             <Show when={albumModalOpen()}>
-                <div class="adm-backdrop" onClick={() => setAlbumModalOpen(false)}>
+                <div class="adm-backdrop" onClick={() => setAlbumModal({ kind: 'closed' })}>
                     <div class="adm-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
                         <header class="adm-dialog-head">
                             <h2>{editingAlbumId() ? '编辑相册' : '新建相册'}</h2>
-                            <button type="button" class="adm-icon-btn" aria-label="关闭" onClick={() => setAlbumModalOpen(false)}>
+                            <button type="button" class="adm-icon-btn" aria-label="关闭" onClick={() => setAlbumModal({ kind: 'closed' })}>
                                 <Icon name="close" size={16} />
                             </button>
                         </header>
@@ -2378,11 +2098,11 @@ export default function AdminApp() {
                                 <p class="adm-inline-error">{albumFormError()}</p>
                             </Show>
                             <footer class="adm-dialog-foot">
-                                <button type="button" class="adm-btn" onClick={() => setAlbumModalOpen(false)}>
+                                <button type="button" class="adm-btn" onClick={() => setAlbumModal({ kind: 'closed' })}>
                                     取消
                                 </button>
-                                <button type="submit" class="adm-btn is-primary" disabled={busy()}>
-                                    {busy() ? '保存中…' : '保存相册'}
+                                <button type="submit" class="adm-btn is-primary" disabled={busyOf('album')}>
+                                    {busyOf('album') ? '保存中…' : '保存相册'}
                                 </button>
                             </footer>
                         </form>
@@ -2410,7 +2130,7 @@ export default function AdminApp() {
                                             type="radio"
                                             name="confirm-mode"
                                             checked={confirmMode() === 'detach'}
-                                            onChange={() => setConfirmMode('detach')}
+                                            onChange={() => setConfirmState((state) => (state && state.kind === 'album' ? { ...state, mode: 'detach' } : state))}
                                         />
                                         <span>
                                             仅删除相册（{albumPhotosCount(album().id)} 张照片保留为未归类）
@@ -2421,7 +2141,7 @@ export default function AdminApp() {
                                             type="radio"
                                             name="confirm-mode"
                                             checked={confirmMode() === 'purge'}
-                                            onChange={() => setConfirmMode('purge')}
+                                            onChange={() => setConfirmState((state) => (state && state.kind === 'album' ? { ...state, mode: 'purge' } : state))}
                                         />
                                         <span>
                                             连同相册内 {albumPhotosCount(album().id)} 张照片与 R2 文件永久删除
@@ -2441,11 +2161,11 @@ export default function AdminApp() {
                             </div>
                         </Show>
                         <footer class="adm-dialog-foot">
-                            <button type="button" class="adm-btn" disabled={busy()} onClick={closeConfirm}>
+                            <button type="button" class="adm-btn" disabled={busyOf('album') || batch() !== null} onClick={closeConfirm}>
                                 取消
                             </button>
-                            <button type="button" class="adm-btn is-danger" disabled={busy()} onClick={() => void runConfirm()}>
-                                {busy() ? '处理中…' : confirmAlbum() && confirmMode() === 'detach' ? '删除相册' : '永久删除'}
+                            <button type="button" class="adm-btn is-danger" disabled={busyOf('album') || batch() !== null} onClick={() => void runConfirm()}>
+                                {busyOf('album') || batch() !== null ? '处理中…' : confirmAlbum() && confirmMode() === 'detach' ? '删除相册' : '永久删除'}
                             </button>
                         </footer>
                     </div>
@@ -2455,7 +2175,7 @@ export default function AdminApp() {
             <input
                 ref={fileInput}
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/avif"
+                accept={ACCEPT_ATTR}
                 multiple
                 class="adm-file"
                 onChange={(event) => {
