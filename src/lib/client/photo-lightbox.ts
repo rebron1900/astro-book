@@ -21,6 +21,7 @@ import { createImageLoader, type ImageLoaderController } from './lightbox/image-
 import { attachSheetDrag, createComments, renderInfo, type CommentsController } from './lightbox/info-panel';
 import { attachStageGestures } from './lightbox/stage-gestures';
 import { planSlideSwap } from './lightbox/swap';
+import { canCollapseSheet, resolveTabClick } from './lightbox/sheet';
 
 type Layer = { el: HTMLDivElement; img: HTMLImageElement };
 
@@ -66,13 +67,15 @@ let scale = 1;
 let tx = 0;
 let ty = 0;
 let lastFocus: HTMLElement | null = null;
-let leaveTimer = 0;
 let activeTab: 'info' | 'comments' = 'info';
 let albumTitles: Record<string, string> = {};
 let albumSelectHandler: ((slug: string) => void) | null = null;
 let tagSelectHandler: ((tag: string) => void) | null = null;
 const MIN_SCALE = 1;
 const MAX_SCALE = 5;
+/** PC（信息栏常驻展开）与移动端（底部抽屉）的唯一断点，与 CSS 58.0625rem 对齐。 */
+const DESKTOP_MEDIA_QUERY = '(min-width: 58.0625rem)';
+const isDesktop = () => window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const originalBlobCache = new Map<string, string>();
@@ -492,8 +495,6 @@ function build(): Parts {
     const close = () => {
         if (!isOpen) return;
         isOpen = false;
-        window.clearTimeout(leaveTimer);
-        leaveTimer = 0;
         loader?.cancel();
         setProgress(false);
         comments?.destroy();
@@ -655,7 +656,7 @@ function build(): Parts {
     };
 
     // PC 常驻展开：窗口从窄屏变宽时补上展开态，变窄时回到移动端默认收起。
-    const desktopQuery = window.matchMedia('(min-width: 58.0625rem)');
+    const desktopQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
     desktopQuery.addEventListener(
         'change',
         (event) => {
@@ -665,23 +666,25 @@ function build(): Parts {
         { signal }
     );
 
-    // 点 tab 弹出卡片；再点同一个 tab 收起
+    // 点 tab 切换内容：移动端再点同一个 tab 收起；PC 常驻展开，只切 Tab
     const toggleTab = (tab: 'info' | 'comments') => {
-        const open = root.classList.contains('is-card-open');
-        if (!open) {
-            root.classList.add('is-card-open');
-            setTab(tab);
-            return;
-        }
-        if (activeTab === tab) {
+        const intent = resolveTabClick({
+            isDesktop: isDesktop(),
+            isCardOpen: root.classList.contains('is-card-open'),
+            activeTab,
+            clickedTab: tab
+        });
+        if (intent === 'collapse-card') {
             root.classList.remove('is-card-open');
             syncTabs();
             return;
         }
+        root.classList.add('is-card-open');
         setTab(tab);
     };
     const collapseSheet = () => {
-        if (!root.classList.contains('is-card-open')) return;
+        // PC 信息栏不提供收起：不允许 Tab 点击或顶部下拉把内容区收空
+        if (!canCollapseSheet({ isDesktop: isDesktop(), isCardOpen: root.classList.contains('is-card-open') })) return;
         root.classList.remove('is-card-open');
         syncTabs();
     };
@@ -820,9 +823,6 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     index = clamped;
     const photo = photos[index];
 
-    window.clearTimeout(leaveTimer);
-    leaveTimer = 0;
-
     const cachedOriginal = originalBlobCache.get(photo.id) || '';
     const initialSrc = cachedOriginal || photo.thumbUrl || photo.originalUrl;
 
@@ -917,7 +917,7 @@ export function openPhotoLightbox(
     layerIndex = 0;
     parts.root.hidden = false;
     parts.root.classList.add('is-open');
-    parts.root.classList.toggle('is-card-open', window.innerWidth >= 928);
+    parts.root.classList.toggle('is-card-open', isDesktop());
     parts.wakeNav();
     parts.syncTabs();
     document.documentElement.classList.add('plb-open');
@@ -936,8 +936,6 @@ export function closePhotoLightbox(): void {
 export function resetPhotoLightbox(): void {
     parts?.destroyTips();
     parts?.stopNav();
-    window.clearTimeout(leaveTimer);
-    leaveTimer = 0;
     loader?.cancel();
     loader = null;
     comments?.destroy();

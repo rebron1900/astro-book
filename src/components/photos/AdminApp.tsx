@@ -942,6 +942,8 @@ export default function AdminApp() {
                     visibility,
                     originalKey: slot.originalKey,
                     thumbKey: slot.thumbKey,
+                    // 真实 R2 key 是 orig.<ext>，AI 标题占位判断需要原始文件名
+                    originalFilename: file.name,
                     width: bitmap.width,
                     height: bitmap.height,
                     size: file.size,

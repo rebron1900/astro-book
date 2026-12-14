@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { canCollapseSheet, resolveTabClick } from '../../src/lib/client/lightbox/sheet';
 import { canApplyLoadedImage, planSlideSwap } from '../../src/lib/client/lightbox/swap';
 
 describe('planSlideSwap', () => {
@@ -22,6 +23,27 @@ describe('planSlideSwap', () => {
         expect(plan.clearPrevious).toBe(false);
         expect(plan.instant).toBe(false);
         expect(plan.placeholder).toBe('ph');
+    });
+});
+
+describe('canCollapseSheet / resolveTabClick', () => {
+    it('PC 端任何情况下都不允许收起信息栏（Tab 点击、顶部下拉都不行）', () => {
+        expect(canCollapseSheet({ isDesktop: true, isCardOpen: true })).toBe(false);
+        expect(canCollapseSheet({ isDesktop: true, isCardOpen: false })).toBe(false);
+        const intents = [
+            resolveTabClick({ isDesktop: true, isCardOpen: true, activeTab: 'info', clickedTab: 'info' }),
+            resolveTabClick({ isDesktop: true, isCardOpen: true, activeTab: 'info', clickedTab: 'comments' }),
+            resolveTabClick({ isDesktop: true, isCardOpen: false, activeTab: 'info', clickedTab: 'info' })
+        ];
+        expect(intents).toEqual(['switch-tab', 'switch-tab', 'switch-tab']);
+    });
+
+    it('移动端：展开时点当前 Tab 才收起，点另一个 Tab 只切换', () => {
+        expect(canCollapseSheet({ isDesktop: false, isCardOpen: true })).toBe(true);
+        expect(canCollapseSheet({ isDesktop: false, isCardOpen: false })).toBe(false);
+        expect(resolveTabClick({ isDesktop: false, isCardOpen: true, activeTab: 'info', clickedTab: 'info' })).toBe('collapse-card');
+        expect(resolveTabClick({ isDesktop: false, isCardOpen: true, activeTab: 'info', clickedTab: 'comments' })).toBe('switch-tab');
+        expect(resolveTabClick({ isDesktop: false, isCardOpen: false, activeTab: 'info', clickedTab: 'info' })).toBe('switch-tab');
     });
 });
 

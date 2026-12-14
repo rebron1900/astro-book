@@ -549,3 +549,10 @@
     border-color: rgb(255 255 255 / 0.42);
     color: #fff;
 }
+
+/* PC 端信息栏常驻展开：即使 is-card-open 意外缺失，内容区也不能被收起隐藏（防止侧栏整块空白） */
+@media (min-width: 58.0625rem) {
+    .plb:not(.is-card-open) .plb-pane {
+        display: flex;
+    }
+}
