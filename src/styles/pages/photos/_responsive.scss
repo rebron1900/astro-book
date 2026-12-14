@@ -15,12 +15,12 @@
         transform: translate(-50%, -50%);
     }
 
-    /* 居中放在底部 Tab 条上方的留白处，仅在缩放后浮现 */
+    /* 居中放在底部把手条上方的留白处，仅在缩放后浮现 */
     .plb-zoom-dial {
         z-index: 7;
         inset-inline-start: 50%;
         inset-inline-end: auto;
-        inset-block-end: 3.8rem;
+        inset-block-end: calc(4.85rem + env(safe-area-inset-bottom, 0px));
         inline-size: 10.6rem;
         block-size: 1.85rem;
         transform: translate(-50%, 6px) scale(0.98);
@@ -49,12 +49,8 @@
         z-index: 6;
         inline-size: auto;
         margin: 0;
-        /* 默认只露 tab 条；点信息/评论后再展开内容抽屉。
-           高度 = 顶边 1px + 顶部留白 14px + tab 2rem + tab 底部分割线 1px = 48px，
-           让分割线正好落在抽屉底边，与下方胶片条接缝重合，不再被 overflow 裁掉。
-           顶部留白与抓取条底边齐平（10px 顶距 + 4px 条高），
-           tab 文案在抓取条底边与分割线之间垂直居中。 */
-        block-size: calc(14px + 2rem + 2px);
+        /* 默认收起只留 22px 把手条；点击或上拉横杠后再展开信息/评论抽屉 */
+        block-size: 1.375rem;
         max-block-size: 62vh;
         border-inline-start: 0;
         border-block-start: 1px solid rgb(255 255 255 / 0.14);
@@ -68,29 +64,42 @@
         transform: none;
     }
 
+    /* 把手热区铺满顶部 22px 区域，视觉横杠居中绘在 ::after，避免 4px 细条难点中 */
     .plb-sheet-grabber {
         position: absolute;
-        /* 10px 顶距：保持顶部呼吸区，同时不因抽屉整体收小而上移贴边 */
-        inset-block-start: 10px;
-        inset-inline-start: 50%;
+        inset-block-start: 0;
+        inset-inline: 0;
         z-index: 3;
         display: block;
-        inline-size: 36px;
-        block-size: 4px;
+        inline-size: 100%;
+        block-size: 22px;
         padding: 0;
         border: 0;
-        border-radius: 999px;
-        background: rgb(255 255 255 / 0.32);
-        transform: translateX(-50%);
+        border-radius: 1rem 1rem 0 0;
+        background: transparent;
         cursor: grab;
         touch-action: none;
     }
 
+    .plb-sheet-grabber::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 9px;
+        inset-inline-start: 50%;
+        inline-size: 36px;
+        block-size: 4px;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.36);
+        transform: translateX(-50%);
+    }
+
+    .plb:not(.is-card-open) .plb-side-head {
+        display: none;
+    }
+
     .plb-side-head {
-        /* 顶部留白与抓取条底边齐平（10px + 4px）：tab 区顶边紧接横杠下方，
-           使文案到横杠、到分割线的间距相等 */
-        padding-block-start: 14px;
-        /* 收起态下这条线就是 tab 区与缩略图画廊的分割线 */
+        /* 留出顶部 22px 把手热区，避免遮挡下方 Tab 点击 */
+        padding-block-start: 22px;
         border-block-end-color: rgb(255 255 255 / 0.12);
         touch-action: none;
     }
