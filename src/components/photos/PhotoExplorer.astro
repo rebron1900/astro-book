@@ -52,7 +52,19 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
     { key: 'year', label: '年份', options: filters.years.map((value) => ({ value, label: value })) },
     { key: 'camera', label: '相机', options: filters.cameras.map((value) => ({ value, label: value })) },
     { key: 'lens', label: '镜头', options: lenses.map((value) => ({ value, label: value })) },
-    { key: 'focal', label: '焦段', options: focals.map((value) => ({ value, label: value })) }
+    { key: 'focal', label: '焦段', options: focals.map((value) => ({ value, label: value })) },
+    {
+        key: 'rating',
+        label: '评分',
+        options: [
+            { value: '5', label: '5 星' },
+            { value: '4', label: '4 星' },
+            { value: '3', label: '3 星' },
+            { value: '2', label: '2 星' },
+            { value: '1', label: '1 星' },
+            { value: '0', label: '未评分' }
+        ]
+    }
 ];
 ---
 
@@ -213,6 +225,7 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
                     <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="camera">按相机</button>
                     <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="album">按相册</button>
                     <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="tag">按标签</button>
+                    <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="rating">按评分</button>
                 </div>
                 <button
                     type="button"

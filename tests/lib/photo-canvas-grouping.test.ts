@@ -104,6 +104,19 @@ describe('漫游画布分组（vendor 适配）', () => {
         expect(rich).toContain('month');
         expect(rich).toContain('camera');
         expect(rich).toContain('album');
+        expect(rich).toContain('rating');
         expect(availableArrangements([])).toEqual(['wall']);
+    });
+
+    it('按评分分组按 5→1 星降序排列，未评分置底', () => {
+        const photos = [
+            photo({ id: 'p2', rating: 2 }),
+            photo({ id: 'p5', rating: 5 }),
+            photo({ id: 'p0', rating: 0 }),
+            photo({ id: 'p4', rating: 4 })
+        ];
+        const groups = groupPhotos(photos, 'rating');
+        expect(groups.map((group) => group.label)).toEqual(['5 星', '4 星', '2 星', '未评分']);
+        expect(groups[3].kind).toBe('missing');
     });
 });

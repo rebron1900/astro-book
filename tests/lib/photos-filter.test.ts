@@ -125,3 +125,22 @@ describe('筛选结果排序', () => {
         expect(input.map((item) => item.id)).toEqual(['middle', 'newest']);
     });
 });
+
+describe('按评分筛选', () => {
+    const p5 = photo({ id: 'p5' });
+    const p3 = photo({ id: 'p3' });
+    const pNone = photo({ id: 'p0' });
+    const ratings = {
+        p5: { avg: 4.8, count: 4 },
+        p3: { avg: 3.2, count: 2 }
+    };
+    const base = { search: '', album: '', year: '', camera: '', lens: '', focal: '', tags: [], tagMode: 'or' as const };
+
+    it('按四舍五入星级与未评分精确过滤', () => {
+        expect(matchesPhotoFilters(p5, { ...base, rating: '5' }, ratings)).toBe(true);
+        expect(matchesPhotoFilters(p3, { ...base, rating: '5' }, ratings)).toBe(false);
+        expect(matchesPhotoFilters(p3, { ...base, rating: '3' }, ratings)).toBe(true);
+        expect(matchesPhotoFilters(pNone, { ...base, rating: '0' }, ratings)).toBe(true);
+        expect(matchesPhotoFilters(p5, { ...base, rating: '0' }, ratings)).toBe(false);
+    });
+});

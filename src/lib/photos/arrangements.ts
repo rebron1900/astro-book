@@ -5,7 +5,7 @@
  * 站点侧只需要这层薄的映射。
  */
 
-export type CanvasArrangement = 'wall' | 'color' | 'date' | 'camera' | 'album' | 'tag';
+export type CanvasArrangement = 'wall' | 'color' | 'date' | 'camera' | 'album' | 'tag' | 'rating';
 
 export const ARRANGEMENT_LABELS: Record<CanvasArrangement, string> = {
     wall: '照片墙',
@@ -13,5 +13,6 @@ export const ARRANGEMENT_LABELS: Record<CanvasArrangement, string> = {
     date: '按日期',
     camera: '按相机',
     album: '按相册',
-    tag: '按标签'
+    tag: '按标签',
+    rating: '按评分'
 };

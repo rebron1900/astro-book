@@ -29,6 +29,7 @@ import { labelDomDiff, labelStyleFor, type LabelStyle } from './label-style';
 import { createMinimap } from './minimap';
 import { createZoomHud } from './zoom-hud';
 import { createZoomSlider } from './zoom-slider';
+import { getCachedRating, ratingBucketOf } from '../photo-ratings';
 
 export interface CanvasControllerOptions {
     onOpen: (photoId: string) => void;
@@ -76,7 +77,8 @@ const ENGINE_ARRANGEMENT: Record<CanvasArrangement, Arrangement> = {
     date: 'month',
     camera: 'camera',
     album: 'album',
-    tag: 'tag'
+    tag: 'tag',
+    rating: 'rating'
 };
 
 const reducedMotion = () =>
@@ -153,6 +155,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         if (photos.some((photo) => cameraOf(photo))) list.push('camera');
         if (photos.some((photo) => (photo.albumSlugs?.[0] || '') !== '')) list.push('album');
         if (photos.some((photo) => Array.isArray(photo.tags) && photo.tags.length > 0)) list.push('tag');
+        list.push('rating');
         return list;
     };
 
@@ -175,7 +178,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             camera: cameraOf(photo) || null,
             tags: Array.isArray(photo.tags) ? photo.tags : [],
             place: photo.city || null,
-            album: album || null
+            album: album || null,
+            rating: ratingBucketOf(getCachedRating(photo.id))
         };
     };
 

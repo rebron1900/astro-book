@@ -9,6 +9,7 @@ import { icon } from './icons';
 import { albumSlugOf, aspectLabel, dateLong, el } from './dom';
 import { histogramSection } from './histogram';
 import { cameraOf } from '../../photos/meta';
+import { getCachedMyScore, getCachedRating } from '../photo-ratings';
 
 /* ------------------------------ 照片信息 ------------------------------ */
 
@@ -61,6 +62,14 @@ export function renderInfo(photo: PhotoItem, { body, albumTitles, onAlbumSelect,
     if (photo.width && photo.height) basic.append(kv('比例', aspectLabel(photo)));
     if (dateLong(photo)) basic.append(kv('拍摄时间', dateLong(photo)));
     if (photo.city) basic.append(kv('城市', photo.city));
+    const rating = getCachedRating(photo.id);
+    const myScore = getCachedMyScore(photo.id);
+    if (rating && rating.count > 0) {
+        const mineText = myScore > 0 ? ` · 我评 ${myScore}★` : '';
+        basic.append(kv('访客评分', `★ ${rating.avg.toFixed(1)}（${rating.count} 人）${mineText}`));
+    } else {
+        basic.append(kv('访客评分', '暂无评分'));
+    }
     body.append(basic);
 
     const exif = photo.exif || {};

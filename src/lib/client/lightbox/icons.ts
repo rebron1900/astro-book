@@ -22,7 +22,8 @@ const ICONS: Record<string, string[]> = {
     palette: ['M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 0-4H13a1.5 1.5 0 0 1 0-3h3a4 4 0 0 0 0-8h-1a9 9 0 0 0-3-3z', 'M7.5 9h.01M10 6.5h.01M14 6.5h.01'],
     album: ['M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z'],
     chart: ['M5 19V10', 'M12 19V5', 'M19 19v-6'],
-    'panel-right': ['M4 5h16v14H4z', 'M15 5v14']
+    'panel-right': ['M4 5h16v14H4z', 'M15 5v14'],
+    star: ['M12 2.7l2.85 5.78 6.38.93-4.61 4.5 1.09 6.35L12 17.26l-5.71 3 1.09-6.35-4.61-4.5 6.38-.93z']
 };
 
 export function icon(name: string, size = 18): SVGSVGElement {

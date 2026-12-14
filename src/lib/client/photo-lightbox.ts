@@ -24,6 +24,13 @@ import { bindSlidePlaceholder, syncSlidePlaceholder } from './lightbox/slide-pla
 import { planSlideSwap } from './lightbox/swap';
 import { canCollapseSheet, resolveTabClick } from './lightbox/sheet';
 import { createZoomSlider, steppedScale, type ZoomSliderController } from './photo-canvas/zoom-slider';
+import {
+    getCachedMyScore,
+    getCachedRating,
+    loadAllRatings,
+    RATING_CHANGE_EVENT,
+    submitPhotoRating
+} from './photo-ratings';
 
 type Layer = { el: HTMLDivElement; img: HTMLImageElement; hiImg: HTMLImageElement };
 
@@ -52,6 +59,7 @@ type Parts = {
     destroyTips: () => void;
     syncTabs: () => void;
     setTab: (tab: 'info' | 'comments') => void;
+    syncRating: (photoId: string, popUntil?: number) => void;
 };
 
 let parts: Parts | null = null;
@@ -361,7 +369,98 @@ function build(): Parts {
     addLightboxTip(zoomOut, '缩小', 'top');
     addLightboxTip(zoomIn, '放大', 'top');
 
-    stage.append(stageTop, frame, prev, next, zoomDial, progress);
+    // 灯箱底部内凹 5 星评分条：支持悬停预览与点击评分（带错峰弹跳动效）
+    const ratingBar = el('div', 'plb-rating-bar');
+    ratingBar.setAttribute('role', 'group');
+    ratingBar.setAttribute('aria-label', '照片评分');
+    const starBtns: HTMLButtonElement[] = [];
+    let hoverStar = 0;
+    let ratingPhotoId = '';
+    const ratingMeta = el('span', 'plb-rating-meta');
+
+    const applyStarVisual = (activeStars: number, mine: number, popUntil = 0) => {
+        const displayStars = hoverStar > 0 ? hoverStar : activeStars;
+        ratingBar.classList.toggle('is-rated', mine > 0);
+        ratingBar.classList.toggle('is-previewing', hoverStar > 0);
+        starBtns.forEach((btn, idx) => {
+            const rank = idx + 1;
+            const lit = rank <= displayStars;
+            btn.classList.toggle('is-lit', lit);
+            btn.classList.toggle('is-mine', mine > 0 && rank <= mine);
+            btn.setAttribute('aria-pressed', mine === rank ? 'true' : 'false');
+            btn.classList.remove('is-pop');
+            if (popUntil > 0 && rank <= popUntil) {
+                btn.style.setProperty('--star-delay', `${idx * 36}ms`);
+                void btn.offsetWidth;
+                btn.classList.add('is-pop');
+            }
+        });
+    };
+
+    const syncRating = (photoId: string, popUntil = 0) => {
+        ratingPhotoId = photoId;
+        const summary = getCachedRating(photoId);
+        const mine = getCachedMyScore(photoId);
+        const roundedAvg = summary && summary.count > 0 ? Math.min(5, Math.max(1, Math.round(summary.avg))) : 0;
+        const activeStars = mine > 0 ? mine : roundedAvg;
+        applyStarVisual(activeStars, mine, popUntil);
+        if (summary && summary.count > 0) {
+            ratingMeta.textContent = `${summary.avg.toFixed(1)} (${summary.count})`;
+        } else if (mine > 0) {
+            ratingMeta.textContent = `${mine}.0 (1)`;
+        } else {
+            ratingMeta.textContent = '评分';
+        }
+    };
+
+    for (let s = 1; s <= 5; s += 1) {
+        const btn = el('button', 'plb-star-btn');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `评 ${s} 星`);
+        btn.append(icon('star', 14));
+        btn.addEventListener('pointerenter', () => {
+            hoverStar = s;
+            const summary = getCachedRating(ratingPhotoId);
+            const mine = getCachedMyScore(ratingPhotoId);
+            const fallback = summary && summary.count > 0 ? Math.round(summary.avg) : 0;
+            applyStarVisual(mine > 0 ? mine : fallback, mine);
+        });
+        btn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const current = photos[index];
+            if (!current) return;
+            hoverStar = 0;
+            // 立即展示点击弹性动效与本地乐观高亮
+            applyStarVisual(s, s, s);
+            ratingBar.classList.remove('is-pulse');
+            void ratingBar.offsetWidth;
+            ratingBar.classList.add('is-pulse');
+            void submitPhotoRating(current.id, s).then((res) => {
+                if (photos[index]?.id !== current.id) return;
+                if (res.ok) {
+                    syncRating(current.id);
+                    renderInfo(current, {
+                        body: infoBody,
+                        albumTitles,
+                        onAlbumSelect: albumSelectHandler,
+                        onTagSelect: tagSelectHandler
+                    });
+                } else {
+                    syncRating(current.id);
+                }
+            });
+        });
+        starBtns.push(btn);
+        ratingBar.append(btn);
+    }
+    ratingBar.addEventListener('pointerleave', () => {
+        if (!hoverStar) return;
+        hoverStar = 0;
+        if (ratingPhotoId) syncRating(ratingPhotoId);
+    });
+    ratingBar.append(ratingMeta);
+
+    stage.append(stageTop, frame, prev, next, zoomDial, ratingBar, progress);
 
     const side = el('aside', 'plb-side');
     const sheetGrabber = el('button', 'plb-sheet-grabber');
@@ -837,6 +936,15 @@ function build(): Parts {
 
     controls = { close, setZoom, resetTransform };
 
+    const onRatingExternal = (event: Event) => {
+        const detail = (event as CustomEvent<{ photoId?: string }>).detail;
+        const current = photos[index];
+        if (!isOpen || !current || detail?.photoId !== current.id) return;
+        syncRating(current.id);
+        renderInfo(current, { body: infoBody, albumTitles, onAlbumSelect: albumSelectHandler, onTagSelect: tagSelectHandler });
+    };
+    window.addEventListener(RATING_CHANGE_EVENT, onRatingExternal, { signal });
+
     return {
         root,
         layers: [layerA, layerB],
@@ -855,6 +963,7 @@ function build(): Parts {
         stopNav,
         syncTabs,
         setTab,
+        syncRating,
         destroyTips: () => {
             lightboxTips.forEach((tip) => tip.destroy());
             lightboxTips.length = 0;
@@ -977,7 +1086,13 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     activeLayer.img.alt = photo.title || '相册照片';
     activeLayer.hiImg.alt = photo.title || '相册照片';
     ambient?.show(photo, !animate);
+    parts.syncRating(photo.id);
     renderInfo(photo, { body: parts.infoBody, albumTitles, onAlbumSelect: albumSelectHandler, onTagSelect: tagSelectHandler });
+    void loadAllRatings().then(() => {
+        if (!isOpen || !parts || photos[index]?.id !== photo.id) return;
+        parts.syncRating(photo.id);
+        renderInfo(photo, { body: parts.infoBody, albumTitles, onAlbumSelect: albumSelectHandler, onTagSelect: tagSelectHandler });
+    });
     syncFilmActive();
     centerFilm();
     if (activeTab === 'comments') comments?.ensure(commentKey(photo));

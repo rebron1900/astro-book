@@ -26,6 +26,7 @@ const MISSING_LABELS: Record<GroupDimension, string> = {
   camera: '未知器材',
   album: '未分类',
   tag: '无标签',
+  rating: '未评分',
   location: '位置未记录',
 }
 
@@ -45,6 +46,10 @@ const valuesOf = (photo: CanvasPhoto, dimension: GroupDimension, byYear: boolean
   }
   if (dimension === 'tag') {
     return photo.tags
+  }
+  if (dimension === 'rating') {
+    const score = Number(photo.rating) || 0
+    return score >= 1 && score <= 5 ? [`${score} 星`] : []
   }
   return photo.place ? [photo.place] : []
 }
@@ -119,10 +124,12 @@ export const groupPhotos = (photos: CanvasPhoto[], dimension: GroupDimension): P
   const ordered
     = dimension === 'month'
       ? collected.groups
-      : collected.groups
-          .map((group, order) => ({ group, order }))
-          .sort((a, b) => b.group.photoIndexes.length - a.group.photoIndexes.length || a.order - b.order)
-          .map(entry => entry.group)
+      : dimension === 'rating'
+        ? [...collected.groups].sort((a, b) => Number.parseInt(b.label, 10) - Number.parseInt(a.label, 10))
+        : collected.groups
+            .map((group, order) => ({ group, order }))
+            .sort((a, b) => b.group.photoIndexes.length - a.group.photoIndexes.length || a.order - b.order)
+            .map(entry => entry.group)
   const hasMissing = collected.missing.length > 0
   const capped = capGroups(ordered, hasMissing ? 1 : 0)
   const groups = hasMissing
@@ -142,6 +149,7 @@ export const availableArrangements = (photos: CanvasPhoto[]): Arrangement[] => {
     ...(photos.some(photo => photo.camera) ? (['camera'] as const) : []),
     ...(photos.some(photo => photo.album) ? (['album'] as const) : []),
     ...(photos.some(photo => photo.tags.length > 0) ? (['tag'] as const) : []),
+    ...(photos.length > 0 ? (['rating'] as const) : []),
     ...(photos.some(photo => photo.place) ? (['location'] as const) : []),
   ]
 }

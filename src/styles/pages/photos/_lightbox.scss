@@ -407,10 +407,10 @@ html.plb-open .canvas-rail {
     display: none;
 }
 
-/* 横向精密光学刻度拨轮：默认不挡图，缩放后、拖动或桌面悬停舞台时浮现 */
+/* 横向精密光学刻度拨轮：默认不挡图，缩放后、拖动或桌面悬停舞台时浮现在评分条上方 */
 .plb-zoom-dial {
     position: absolute;
-    inset-block-end: 1rem;
+    inset-block-end: 3.45rem;
     inset-inline-start: 50%;
     z-index: 4;
     display: flex;
@@ -629,4 +629,122 @@ html.plb-open .canvas-rail {
 .plb-zoom-dial:focus-within .plb-zoom-readout {
     opacity: 1;
     transform: translate(-50%, 0);
+}
+
+/* 灯箱底部内凹 5 星评分条 */
+.plb-rating-bar {
+    position: absolute;
+    inset-block-end: 0.95rem;
+    inset-inline-start: 50%;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.14rem;
+    block-size: 1.9rem;
+    padding: 0 0.65rem 0 0.45rem;
+    border: 1px solid rgb(0 0 0 / 0.48);
+    border-block-end-color: rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+    background: rgb(8 10 14 / 0.58);
+    backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow:
+        inset 0 2px 5px rgb(0 0 0 / 0.68),
+        inset 0 1px 1px rgb(0 0 0 / 0.48),
+        0 1px 0 rgb(255 255 255 / 0.12);
+    transform: translateX(-50%);
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+        border-color 180ms ease,
+        background-color 180ms ease,
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plb-rating-bar:hover {
+    border-color: rgb(255 255 255 / 0.22);
+    background: rgb(10 12 17 / 0.68);
+}
+
+.plb-rating-bar.is-pulse {
+    animation: plb-rating-press 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plb-star-btn {
+    display: grid;
+    place-items: center;
+    inline-size: 1.45rem;
+    block-size: 1.45rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: rgb(255 255 255 / 0.28);
+    cursor: pointer;
+    transition:
+        color 160ms ease,
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 160ms ease;
+}
+
+.plb-star-btn svg {
+    fill: transparent;
+    transition:
+        fill 160ms ease,
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plb-star-btn:hover {
+    transform: scale(1.16);
+}
+
+.plb-star-btn.is-lit {
+    color: #f5c451;
+    filter: drop-shadow(0 0 5px rgb(245 196 81 / 0.38));
+}
+
+.plb-star-btn.is-lit svg {
+    fill: currentColor;
+}
+
+.plb-star-btn.is-pop {
+    animation: plb-star-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--star-delay, 0ms) both;
+}
+
+.plb-rating-meta {
+    margin-inline-start: 0.28rem;
+    padding-inline-start: 0.38rem;
+    border-inline-start: 1px solid rgb(255 255 255 / 0.14);
+    color: rgb(255 255 255 / 0.78);
+    font-size: 0.7rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+@keyframes plb-star-pop {
+    0% {
+        transform: scale(0.88);
+    }
+    45% {
+        transform: scale(1.36) rotate(-8deg);
+    }
+    75% {
+        transform: scale(0.94) rotate(2deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+@keyframes plb-rating-press {
+    0% {
+        transform: translateX(-50%) scale(1);
+    }
+    40% {
+        transform: translateX(-50%) scale(0.96);
+    }
+    100% {
+        transform: translateX(-50%) scale(1);
+    }
 }

@@ -15,7 +15,7 @@ export interface Point {
   y: number
 }
 
-export type Arrangement = 'wall' | 'month' | 'camera' | 'album' | 'tag' | 'location' | 'color'
+export type Arrangement = 'wall' | 'month' | 'camera' | 'album' | 'tag' | 'rating' | 'location' | 'color'
 
 export interface CanvasPhoto {
   id: string
@@ -28,6 +28,8 @@ export interface CanvasPhoto {
   place: string | null
   /** 相册名（已本地化）；没有相册时为 null */
   album: string | null
+  /** 访客评分分档（1..5）；0 或缺省表示未评分 */
+  rating?: number
 }
 
 export interface Instance extends Rect {

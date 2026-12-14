@@ -11,6 +11,7 @@ export const sameLayoutInput = (a: CanvasPhoto[], b: CanvasPhoto[]) =>
       && photo.camera === other.camera
       && photo.album === other.album
       && photo.place === other.place
+      && (photo.rating ?? 0) === (other.rating ?? 0)
       && (photo.thumbHash === null) === (other.thumbHash === null)
       && photo.tags.length === other.tags.length
       && photo.tags.every((tag, tagIndex) => tag === other.tags[tagIndex])

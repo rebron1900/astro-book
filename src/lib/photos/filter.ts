@@ -18,6 +18,8 @@ export type PhotoFilterState = {
     camera: string;
     lens: string;
     focal: string;
+    /** 评分分档筛选：'' 不限，'5'..'1' 对应星级，'0' 表示未评分 */
+    rating?: string;
     /** 选中的标签；空数组表示不限 */
     tags: string[];
     /** 多选标签的匹配方式：任一命中 / 全部命中 */
@@ -26,8 +28,17 @@ export type PhotoFilterState = {
 
 const tagsOf = (photo: PhotoItem): string[] => (Array.isArray(photo.tags) ? photo.tags : []);
 
+export interface PhotoRatingBucketSource {
+    avg: number;
+    count: number;
+}
+
 /** 单张照片是否命中当前筛选；所有条件是 AND，同组单选，标签组按 tagMode。 */
-export function matchesPhotoFilters(photo: PhotoItem, filters: PhotoFilterState): boolean {
+export function matchesPhotoFilters(
+    photo: PhotoItem,
+    filters: PhotoFilterState,
+    ratings?: Record<string, PhotoRatingBucketSource>
+): boolean {
     const search = filters.search.trim().toLowerCase();
     if (search) {
         const haystack = [
@@ -48,6 +59,11 @@ export function matchesPhotoFilters(photo: PhotoItem, filters: PhotoFilterState)
     if (filters.camera && cameraOf(photo) !== filters.camera) return false;
     if (filters.lens && lensOf(photo) !== filters.lens) return false;
     if (filters.focal && focalBucket(photo) !== filters.focal) return false;
+    if (filters.rating) {
+        const entry = ratings?.[photo.id];
+        const bucket = entry && entry.count > 0 && entry.avg > 0 ? Math.min(5, Math.max(1, Math.round(entry.avg))) : 0;
+        if (String(bucket) !== filters.rating) return false;
+    }
 
     const selected = (Array.isArray(filters.tags) ? filters.tags : []).filter(Boolean);
     if (selected.length > 0) {

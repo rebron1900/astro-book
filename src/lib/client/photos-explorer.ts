@@ -16,10 +16,11 @@ import { createFilterPanel } from './explorer/filter-panel';
 import { albumFromSearch, photoIdFromSearch, photosUrlWithAlbum, photosUrlWithPhoto } from '../utils/photo-url';
 import { matchesPhotoFilters, sortPhotos, type PhotoFilterState } from '../photos/filter';
 import type { PhotoItem, PhotoSortOrder } from '../photos/types';
+import { getCachedRatingsSnapshot, loadAllRatings, RATING_CHANGE_EVENT } from './photo-ratings';
 
 type View = 'canvas' | 'map';
 type SortOrder = PhotoSortOrder;
-type FilterKey = 'year' | 'camera' | 'lens' | 'focal';
+type FilterKey = 'year' | 'camera' | 'lens' | 'focal' | 'rating';
 type Filters = PhotoFilterState;
 
 /** 保留 Astro ClientRouter 写在 history.state 里的 index/scroll，只叠加自己的键。 */
@@ -67,6 +68,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
         camera: '',
         lens: '',
         focal: '',
+        rating: '',
         tags: [],
         tagMode: 'or'
     };
@@ -170,6 +172,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
             filters.camera,
             filters.lens,
             filters.focal,
+            filters.rating || '',
             filters.tags.length > 0 ? 'tags' : '',
             sortOrder === 'oldest' ? 'oldest' : ''
         ].filter(Boolean).length;
@@ -197,6 +200,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
         if (filters.camera) parts.push(filters.camera);
         if (filters.lens) parts.push(filters.lens);
         if (filters.focal) parts.push(filters.focal);
+        if (filters.rating) parts.push(filters.rating === '0' ? '未评分' : `${filters.rating} 星`);
         if (filters.tags.length > 0) {
             const shownTags = filters.tags.slice(0, 2).join(' / ');
             parts.push(filters.tags.length > 2 ? `标签 ${shownTags} +${filters.tags.length - 2}` : `标签 ${shownTags}`);
@@ -229,8 +233,9 @@ function initRoot(root: HTMLElement): (() => void) | void {
     };
 
     const applyFilters = () => {
+        const ratings = getCachedRatingsSnapshot().ratings;
         filtered = sortPhotos(
-            all.filter((photo) => matchesPhotoFilters(photo, filters)),
+            all.filter((photo) => matchesPhotoFilters(photo, filters, ratings)),
             sortOrder
         );
         syncFilterBadge();
@@ -405,6 +410,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
         filters.camera = '';
         filters.lens = '';
         filters.focal = '';
+        filters.rating = '';
         filters.tags = [];
         filters.tagMode = 'or';
         sortOrder = 'newest';
@@ -461,6 +467,18 @@ function initRoot(root: HTMLElement): (() => void) | void {
         },
         { signal }
     );
+
+    window.addEventListener(
+        RATING_CHANGE_EVENT,
+        () => {
+            applyFilters();
+        },
+        { signal }
+    );
+
+    void loadAllRatings().then(() => {
+        if (!signal.aborted) applyFilters();
+    });
 
     return () => {
         tooltips.destroy();
