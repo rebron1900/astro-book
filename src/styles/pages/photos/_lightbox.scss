@@ -407,10 +407,10 @@ html.plb-open .canvas-rail {
     display: none;
 }
 
-/* 横向精密光学刻度拨轮：默认不挡图，缩放后、拖动或桌面悬停舞台时浮现在评分条上方 */
+/* 横向精密光学刻度拨轮：未缩放悬停在星星上方，进入缩放后星星隐藏、拨轮落至底部正中 */
 .plb-zoom-dial {
     position: absolute;
-    inset-block-end: 3.45rem;
+    inset-block-end: 3.35rem;
     inset-inline-start: 50%;
     z-index: 4;
     display: flex;
@@ -443,6 +443,7 @@ html.plb-open .canvas-rail {
 .plb.is-scaled .plb-zoom-dial,
 .plb-zoom-dial.is-dragging,
 .plb-zoom-dial:has(:focus-visible) {
+    inset-block-end: 1rem;
     opacity: 1;
     pointer-events: auto;
     transform: translate(-50%, 0) scale(1);
@@ -656,6 +657,13 @@ html.plb-open .canvas-rail {
 .plb-rating-bar.is-previewing,
 .plb-rating-bar:focus-within {
     opacity: 1;
+}
+
+/* 照片缩放或拖动缩放拨轮时隐藏星星，让位给底部的缩放条 */
+.plb.is-scaled .plb-rating-bar,
+.plb-stage:has(.plb-zoom-dial.is-dragging) .plb-rating-bar {
+    opacity: 0;
+    pointer-events: none;
 }
 
 .plb-star-btn {

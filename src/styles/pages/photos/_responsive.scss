@@ -15,12 +15,12 @@
         transform: translate(-50%, -50%);
     }
 
-    /* 居中放在底部评分条上方，仅在缩放后浮现 */
+    /* 居中放在底部把手条上方（与星星同位置，缩放后星星隐藏、拨轮替补出现） */
     .plb-zoom-dial {
         z-index: 7;
         inset-inline-start: 50%;
         inset-inline-end: auto;
-        inset-block-end: 4.35rem;
+        inset-block-end: 2rem;
         inline-size: 10.6rem;
         block-size: 1.85rem;
         transform: translate(-50%, 6px) scale(0.98);
@@ -33,6 +33,7 @@
 
     .plb.is-scaled .plb-zoom-dial,
     .plb-zoom-dial.is-dragging {
+        inset-block-end: 2rem;
         transform: translate(-50%, 0) scale(1);
     }
 
