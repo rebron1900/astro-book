@@ -406,6 +406,7 @@ function build(): Parts {
         const mine = getCachedMyScore(photoId);
         const snappedAvg = summary && summary.count > 0 ? snapHalfStar(summary.avg) : 0;
         const activeScore = mine > 0 ? mine : snappedAvg;
+        ratingBar.classList.toggle('is-has-rating', activeScore > 0);
         applyStarVisual(activeScore, mine, popUntil);
         const tipText =
             summary && summary.count > 0
@@ -446,6 +447,7 @@ function build(): Parts {
             // detail === 0 表示键盘触发（Enter/Space），取整星
             const chosen = event.detail === 0 ? s : scoreAtPointer(btn, s, event.clientX);
             hoverScore = 0;
+            ratingBar.classList.add('is-has-rating');
             applyStarVisual(chosen, chosen, chosen);
             void submitPhotoRating(current.id, chosen).then((res) => {
                 if (photos[index]?.id !== current.id) return;

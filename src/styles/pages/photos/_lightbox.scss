@@ -631,7 +631,7 @@ html.plb-open .canvas-rail {
     transform: translate(-50%, 0);
 }
 
-/* 灯箱底部纯粹 5 颗内凹星数：无文字、无外框，星星本身呈现雕刻内凹质感 */
+/* 灯箱底部纯粹 5 颗内凹星数：无文字、无外框，平时按是否有评分分级淡化，悬停恢复 */
 .plb-rating-bar {
     position: absolute;
     inset-block-end: 0.95rem;
@@ -641,9 +641,21 @@ html.plb-open .canvas-rail {
     align-items: center;
     gap: 0.28rem;
     padding: 0.15rem 0.3rem;
+    opacity: 0.36;
     transform: translateX(-50%);
+    transition: opacity 200ms ease;
     user-select: none;
     -webkit-user-select: none;
+}
+
+.plb-rating-bar.is-has-rating {
+    opacity: 0.72;
+}
+
+.plb-rating-bar:hover,
+.plb-rating-bar.is-previewing,
+.plb-rating-bar:focus-within {
+    opacity: 1;
 }
 
 .plb-star-btn {
