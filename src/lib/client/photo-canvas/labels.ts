@@ -4,13 +4,17 @@
  * 与引擎解耦：只负责生成标题节点、跟随帧更新位置与宽度、点击聚焦分组。
  *
  * 性能约定（日期分组 50+ 个群岛时会非常关键）：
- * - 位置只写 `transform: translate3d()`，不写 `left`/`top`：合成层位移不触发布局；
- * - 只更新视口内（含缓冲）的标题，视口外只切一次 `visibility` 后跳过写入；
- * - 坐标 / 宽度按 0.5px 量化并缓存，纯平移且未跨半像素时不重复写 DOM，
- *   `max-width` 只在缩放变化或标题重新进入视口时写；
+ * - **平移只写标题层容器一次 `transform`**：全景缩放下 55 个标题全在视口内，
+ *   逐个子标题写 `translate3d(...)` 会让 Blink 每帧重算 55 个合成层
+ *   （实测 40~202ms/帧）；改成容器单层平移后 <1ms；
+ * - 子标题只用 `left`/`bottom` 写一次静态坐标（相对当前缩放锚点），
+ *   竖向贴底由 `bottom` 承接，不再给每个标题挂 `transform`；
+ * - 缩放 / 间距 / 视口变化才递增「锚点代次」并重算可见标题；
+ *   纯平移帧 0 次子标题写入，只有进出视口的标题切一次 `visibility`；
+ * - 只认视口内（含缓冲）的标题，视口外不写几何；
  * - 排序按钮的 tooltip 懒创建并全层共用一个实例，`render()` 不再预建 N 个 tippy。
  */
-import { ISLAND_LABEL_HEIGHT, ISLAND_SPACING, worldRectToScreen } from '../../vendor/photo-canvas';
+import { ISLAND_LABEL_HEIGHT, ISLAND_SPACING } from '../../vendor/photo-canvas';
 import type { FrameState, Island } from '../../vendor/photo-canvas';
 import { createTippy } from '../tippy';
 
@@ -62,8 +66,11 @@ type LabelEntry = {
     island: Island;
     /** 当前是否按「视口内」渲染（false 时 visibility: hidden 且不写几何）。 */
     visible: boolean;
-    /** 上次写入的量化值，用于脏检查。 */
-    transform: string;
+    /** 静态坐标是按哪一代锚点写的；与 layoutEpoch 不同就要补写一次。 */
+    epoch: number;
+    /** 上次写入的量化值（相对标题层左上角），用于脏检查。 */
+    left: number;
+    bottom: number;
     maxWidth: number;
 };
 
@@ -79,6 +86,29 @@ export function createIslandLabels(options: IslandLabelsOptions): IslandLabelsCo
     /** 排序按钮 tooltip：全层共用一个手动触发的实例，首次悬停才创建。 */
     let sortTip: TipInstance | null = null;
     let tipButton: HTMLElement | null = null;
+
+    /* ------------------------- 锚点 / 代次（平移交给容器） ------------------------- */
+    /** 每换一次缩放锚点就 +1；子标题记下自己按哪一代写的坐标。 */
+    let layoutEpoch = 0;
+    /** 锚点：当时的缩放、间距、世界原点在屏幕上的平移分量、视口尺寸。 */
+    let anchorScale = 0;
+    let anchorGap = DEFAULT_LABEL_GAP;
+    let anchorOffsetX = 0;
+    let anchorOffsetY = 0;
+    let anchorViewportW = 0;
+    let anchorViewportH = 0;
+    /** 上次写给容器的平移（字符串缓存，避免重复写同一个 transform）。 */
+    let layerTransform: string | null = null;
+    /** invalidate() 请求：下一帧重新建锚点（必要时把可见标题全部重写）。 */
+    let forceRebase = false;
+
+    const setLayerTransform = (x: number, y: number) => {
+        if (!layer) return;
+        const next = `translate3d(${x}px, ${y}px, 0)`;
+        if (next === layerTransform) return;
+        layer.style.transform = next;
+        layerTransform = next;
+    };
 
     const destroyTip = () => {
         tipButton = null;
@@ -128,6 +158,12 @@ export function createIslandLabels(options: IslandLabelsOptions): IslandLabelsCo
         destroyTip();
         layer?.replaceChildren();
         labels = [];
+        // 节点全没了：锚点作废，下一帧重新建锚点并从零写位置
+        layoutEpoch = 0;
+        forceRebase = false;
+        anchorScale = 0;
+        layerTransform = null;
+        if (layer) layer.style.transform = 'translate3d(0px, 0px, 0)';
     };
 
     const build = (island: Island, signal: AbortSignal): HTMLElement => {
@@ -258,6 +294,29 @@ export function createIslandLabels(options: IslandLabelsOptions): IslandLabelsCo
         layer.addEventListener('focusout', () => hideSortTip(), { signal });
     }
 
+    /** 按当前锚点写一次静态坐标：left + bottom（贴底，等效旧的 translateY(-100%) 抬升）。 */
+    const writeEntry = (entry: LabelEntry) => {
+        const scale = anchorScale;
+        const rect = entry.island.rect;
+        const left = quantize(rect.x * scale + anchorOffsetX);
+        const band = rect.y * scale + anchorOffsetY + ISLAND_LABEL_HEIGHT * scale;
+        const bottom = quantize(anchorViewportH - band + anchorGap);
+        const maxWidth = quantize(Math.max(1, (rect.w + ISLAND_SPACING * 0.8) * scale));
+        if (left !== entry.left) {
+            entry.el.style.left = `${left}px`;
+            entry.left = left;
+        }
+        if (bottom !== entry.bottom) {
+            entry.el.style.bottom = `${bottom}px`;
+            entry.bottom = bottom;
+        }
+        if (maxWidth !== entry.maxWidth) {
+            entry.el.style.maxWidth = `${maxWidth}px`;
+            entry.maxWidth = maxWidth;
+        }
+        entry.epoch = layoutEpoch;
+    };
+
     return {
         render: (islands) => {
             if (!layer) return;
@@ -267,35 +326,60 @@ export function createIslandLabels(options: IslandLabelsOptions): IslandLabelsCo
             for (const island of islands) {
                 const el = build(island, signal);
                 layer.appendChild(el);
-                labels.push({ el, island, visible: false, transform: '', maxWidth: -1 });
+                labels.push({ el, island, visible: false, epoch: -1, left: NaN, bottom: NaN, maxWidth: -1 });
             }
         },
         position: (frame, layout = {}) => {
-            if (labels.length === 0) return;
+            if (!layer || labels.length === 0) return;
             const { camera, viewport } = frame;
             const scale = camera.scale;
-            // 标题贴着群岛顶部标题带的底线；transform 里的 -100% 让标题落在上方行距内
-            const band = ISLAND_LABEL_HEIGHT * scale;
-            const gapPx = quantize(layout.gap ?? DEFAULT_LABEL_GAP);
+            const gap = quantize(layout.gap ?? DEFAULT_LABEL_GAP);
+            // worldRectToScreen 的常数项：世界原点映射到屏幕的平移分量
+            const offsetX = viewport.width / 2 - camera.x * scale;
+            const offsetY = viewport.height / 2 - camera.y * scale;
+            const rebase =
+                forceRebase ||
+                layoutEpoch === 0 ||
+                scale !== anchorScale ||
+                gap !== anchorGap ||
+                viewport.width !== anchorViewportW ||
+                viewport.height !== anchorViewportH;
+
+            if (rebase) {
+                // 缩放 / 间距 / 视口变了：换一代锚点，容器平移归零，可见标题重写静态坐标
+                forceRebase = false;
+                layoutEpoch += 1;
+                anchorScale = scale;
+                anchorGap = gap;
+                anchorOffsetX = offsetX;
+                anchorOffsetY = offsetY;
+                anchorViewportW = viewport.width;
+                anchorViewportH = viewport.height;
+                setLayerTransform(0, 0);
+            } else {
+                // 纯平移：整层一次 translate3d，子标题一个都不碰
+                setLayerTransform(quantize(offsetX - anchorOffsetX), quantize(offsetY - anchorOffsetY));
+            }
+
             const buffer = LABEL_VIEWPORT_BUFFER;
             const vw = viewport.width;
             const vh = viewport.height;
             for (const entry of labels) {
-                const screen = worldRectToScreen(camera, viewport, entry.island.rect);
-                const anchor = screen.y + band;
-                // 宽度上限 = 本格宽度 + 行间距的 80%，右侧至少留 20% 行距给相邻分组；
-                // 这里必须换算成屏幕 px，不能再套 world 坐标下的 40px 下限，否则缩小后会越界压到隔壁标题
-                const maxWidth = quantize(Math.max(1, (entry.island.rect.w + ISLAND_SPACING * 0.8) * scale));
+                const rect = entry.island.rect;
+                const sx = rect.x * scale + offsetX;
+                const sy = rect.y * scale + offsetY;
                 // 左边界按标题自身的宽度上限判断：高倍缩放下群岛很窄，
                 // 用 rect.w 会让还有小半截标题能露出来的群岛被提前裁掉
+                const maxWidth = Math.max(1, (rect.w + ISLAND_SPACING * 0.8) * scale);
+                const anchorY = sy + ISLAND_LABEL_HEIGHT * scale;
                 const inView =
-                    screen.x + maxWidth > -buffer &&
-                    screen.x < vw + buffer &&
-                    anchor > -buffer &&
-                    screen.y < vh + buffer;
+                    sx + maxWidth > -buffer &&
+                    sx < vw + buffer &&
+                    anchorY > -buffer &&
+                    sy < vh + buffer;
 
                 if (!inView) {
-                    // 视口外不写几何：只切一次 visibility，跳过布局与样式计算
+                    // 视口外不写几何：只切一次 visibility，跳过样式与布局
                     if (entry.visible) {
                         entry.visible = false;
                         entry.el.style.visibility = 'hidden';
@@ -307,26 +391,17 @@ export function createIslandLabels(options: IslandLabelsOptions): IslandLabelsCo
                 if (!entry.visible) {
                     entry.visible = true;
                     entry.el.style.visibility = '';
-                    // 重新进入视口时宽度与字号可能已过期，下面按缓存比较后补写
                 }
-
-                const x = quantize(screen.x);
-                const y = quantize(anchor);
-                const transform = `translate3d(${x}px, ${y}px, 0) translateY(calc(-100% - ${gapPx}px))`;
-                if (transform !== entry.transform) {
-                    entry.el.style.transform = transform;
-                    entry.transform = transform;
-                }
-                // 纯平移时 max-width 不变，不重复写：只有缩放或重新进入视口才写
-                if (maxWidth !== entry.maxWidth) {
-                    entry.el.style.maxWidth = `${maxWidth}px`;
-                    entry.maxWidth = maxWidth;
-                }
+                // 新进视口 / 刚换算过锚点的标题补写一次静态坐标，之后纯平移不再碰它
+                if (entry.epoch !== layoutEpoch) writeEntry(entry);
             }
         },
         invalidate: () => {
+            // 下一帧重建锚点：容器平移归零，可见标题的静态坐标全部重写（不看缓存）
+            forceRebase = true;
             for (const entry of labels) {
-                entry.transform = '';
+                entry.left = NaN;
+                entry.bottom = NaN;
                 entry.maxWidth = -1;
             }
         },

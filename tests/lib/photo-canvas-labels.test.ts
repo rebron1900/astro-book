@@ -38,8 +38,13 @@ const css = (el: HTMLElement, prop: string) =>
 const clearWrites = (el: HTMLElement) => {
     el.style.transform = '';
     el.style.maxWidth = '';
-    el.style.fontSize = '';
+    el.style.left = '';
+    el.style.bottom = '';
 };
+
+/** 最近一次 setup 建出来的标题层（容器 transform 断言用） */
+let lastLayer: HTMLElement;
+const layer = () => lastLayer;
 
 const setup = () => {
     const layer = document.createElement('div');
@@ -54,6 +59,7 @@ const setup = () => {
         focusIsland
     });
     const labelOf = (key: string) => layer.querySelector<HTMLElement>(`[data-island-key="${key}"]`) as HTMLElement;
+    lastLayer = layer;
     return { layer, controller, focusIsland, onSortToggle, labelOf };
 };
 
@@ -63,41 +69,99 @@ beforeEach(() => {
     Object.values(tipMock).forEach((fn) => (fn as ReturnType<typeof vi.fn>).mockClear());
 });
 
-describe('分组标题层：定位', () => {
-    it('用 translate3d 定位并把标题抬到标题带上方，不再写 left/top', () => {
+describe('分组标题层：定位（容器单 transform + 锚点代次）', () => {
+    it('首次定位：容器 transform 归零，子标题只写一次 left/bottom/max-width', () => {
         const { controller, labelOf } = setup();
         controller.render([island('a', 0, 0)]);
         controller.position(frame());
 
         const el = labelOf('a');
-        expect(css(el, 'left')).toBe('');
-        expect(css(el, 'top')).toBe('');
-        // 视口中心 (500, 400) + 标题带 56px；向上抬自身高度再留 12px 间距
-        expect(css(el, 'transform')).toBe('translate3d(500px, 456px, 0) translateY(calc(-100% - 12px))');
-        // 宽度上限 = 格宽 + 行间距 80%
+        // 整层承接平移：这一帧还没有位移
+        expect(css(layer(), 'transform')).toBe('translate3d(0px, 0px, 0)');
+        // 子标题不再挂 transform，用 left + bottom 贴住标题带底线
+        expect(css(el, 'transform')).toBe('');
+        expect(css(el, 'left')).toBe('500px');
+        // bottom = 视口高 - (群岛 y + 标题带 56) + 间距 12 = 800 - 456 + 12
+        expect(css(el, 'bottom')).toBe('356px');
+        // 宽度上限 = 格宽 200 + 行间距 80%
         expect(css(el, 'maxWidth')).toBe('408px');
         expect(css(el, 'visibility')).toBe('');
     });
 
-    it('间距按 0.5px 量化后写进 transform', () => {
+    it('纯平移：每帧只写 1 次容器 transform，0 次子标题写入', () => {
         const { controller, labelOf } = setup();
         controller.render([island('a', 0, 0)]);
-        controller.position(frame(), { gap: 12.3 });
-        expect(css(labelOf('a'), 'transform')).toContain('calc(-100% - 12.5px)');
+        controller.position(frame());
+        const el = labelOf('a');
+        clearWrites(el);
+
+        controller.position(frame({ x: 10, y: 6, scale: 1 }));
+        expect(css(layer(), 'transform')).toBe('translate3d(-10px, -6px, 0)');
+        expect(css(el, 'left')).toBe('');
+        expect(css(el, 'bottom')).toBe('');
+        expect(css(el, 'maxWidth')).toBe('');
+        expect(css(el, 'transform')).toBe('');
     });
 
-    it('视口外（含缓冲）的标题隐藏且不写几何', () => {
+    it('亚像素平移按 0.5px 量化：未过半像素不写容器', () => {
+        const { controller } = setup();
+        controller.render([island('a', 0, 0)]);
+        controller.position(frame());
+        const layerEl = layer();
+        clearWrites(layerEl);
+
+        controller.position(frame({ x: 0.2, y: 0, scale: 1 }));
+        expect(css(layerEl, 'transform')).toBe('');
+        controller.position(frame({ x: 0.6, y: 0, scale: 1 }));
+        expect(css(layerEl, 'transform')).toBe('translate3d(-0.5px, 0px, 0)');
+    });
+
+    it('缩放变化：重设锚点、容器平移归零，并按新比例重写可见标题', () => {
         const { controller, labelOf } = setup();
-        controller.render([island('near', 0, 0), island('far', -5000, 0)]);
+        controller.render([island('a', 0, 0)]);
+        controller.position(frame());
+        controller.position(frame({ x: 10, y: 0, scale: 1 }));
+        const el = labelOf('a');
+
+        controller.position(frame({ x: 10, y: 0, scale: 0.5 }));
+        // 锚点换算：位移重新从容器自身算起
+        expect(css(layer(), 'transform')).toBe('translate3d(0px, 0px, 0)');
+        // 相机在世界 10、缩放 0.5：世界原点落在屏幕 500 - 10*0.5 = 495
+        expect(css(el, 'left')).toBe('495px');
+        expect(css(el, 'maxWidth')).toBe('204px');
+        expect(css(el, 'bottom')).toBe('384px');
+    });
+
+    it('间距（gap）变化同样重设锚点，并按新间距重写 bottom', () => {
+        const { controller, labelOf } = setup();
+        controller.render([island('a', 0, 0)]);
+        controller.position(frame(), { gap: 12 });
+        const el = labelOf('a');
+        expect(css(el, 'bottom')).toBe('356px');
+
+        controller.position(frame(), { gap: 12.5 });
+        expect(css(el, 'bottom')).toBe('356.5px');
+    });
+
+    it('视口外的标题隐藏且不写几何，进入视口的那一帧才补写静态坐标', () => {
+        const { controller, labelOf } = setup();
+        controller.render([island('near', 0, 0), island('far', 2000, 0)]);
         controller.position(frame());
 
         const far = labelOf('far');
+        // 屏幕 x = 2500，远在缓冲外
         expect(css(far, 'visibility')).toBe('hidden');
-        expect(css(far, 'transform')).toBe('');
+        expect(css(far, 'left')).toBe('');
 
-        const near = labelOf('near');
-        expect(css(near, 'visibility')).toBe('');
-        expect(css(near, 'transform')).not.toBe('');
+        // 相机移到世界 1600：世界 2000 落到屏幕 2000 - 1600 + 500 = 900，进入视口
+        controller.position(frame({ x: 1600, y: 0, scale: 1 }));
+        expect(css(far, 'visibility')).toBe('');
+        // 静态坐标仍按原锚点写（left 750 = 世界 2000 - 锚点相机 0 + 500 是错的，
+        // 这里应换算成相对锚点的屏幕坐标：2000 + (500 - 0) = 2500 - 1600 的容器位移）
+        expect(css(far, 'left')).toBe('2500px');
+        expect(css(layer(), 'transform')).toBe('translate3d(-1600px, 0px, 0)');
+        // 两者叠加 = 900px，与相机位置一致
+        expect(2500 - 1600).toBe(900);
     });
 
     it('高缩放下窄群岛按标题宽度上限判定左边界，不提前裁掉', () => {
@@ -107,7 +171,7 @@ describe('分组标题层：定位', () => {
         controller.position(frame());
         // 左边界按 maxWidth 算：-300 + 218 > -160，还有一截标题能露出，要显示
         expect(css(labelOf('narrow'), 'visibility')).toBe('');
-        expect(css(labelOf('narrow'), 'transform')).not.toBe('');
+        expect(css(labelOf('narrow'), 'left')).toBe('-300px');
         // -400 + 218 < -160，整块都在缓冲外，才隐藏
         expect(css(labelOf('gone'), 'visibility')).toBe('hidden');
     });
@@ -118,7 +182,7 @@ describe('分组标题层：定位', () => {
         controller.render([island('edge', -600, 0)]);
         controller.position(frame());
         expect(css(labelOf('edge'), 'visibility')).toBe('');
-        expect(css(labelOf('edge'), 'transform')).not.toBe('');
+        expect(css(labelOf('edge'), 'left')).toBe('-100px');
 
         // 相机右移 3000px 后它落到屏幕 -3100，移出缓冲
         controller.position(frame({ x: 3000, y: 0, scale: 1 }));
@@ -126,69 +190,57 @@ describe('分组标题层：定位', () => {
     });
 });
 
-describe('分组标题层：脏检查', () => {
-    it('相机没动时不重复写 transform / max-width', () => {
+describe('分组标题层：脏检查与锚点重置', () => {
+    it('相机没动时不重复写容器或子标题', () => {
         const { controller, labelOf } = setup();
         controller.render([island('a', 0, 0)]);
         controller.position(frame());
+        const layerEl = layer();
         const el = labelOf('a');
-        const first = css(el, 'transform');
-
+        clearWrites(layerEl);
         clearWrites(el);
+
         controller.position(frame());
-        expect(css(el, 'transform')).toBe('');
+        expect(css(layerEl, 'transform')).toBe('');
+        expect(css(el, 'left')).toBe('');
+        expect(css(el, 'bottom')).toBe('');
         expect(css(el, 'maxWidth')).toBe('');
-        // 首次确实写过坐标
-        expect(first).toContain('translate3d(500px, 456px, 0)');
     });
 
-    it('纯平移只改坐标，绝不重复写 max-width', () => {
+    it('invalidate() 后下一帧重建锚点并重写全部可见标题', () => {
         const { controller, labelOf } = setup();
         controller.render([island('a', 0, 0)]);
         controller.position(frame());
-        const el = labelOf('a');
-        clearWrites(el);
-
         controller.position(frame({ x: 10, y: 0, scale: 1 }));
-        expect(css(el, 'transform')).toBe('translate3d(490px, 456px, 0) translateY(calc(-100% - 12px))');
-        expect(css(el, 'maxWidth')).toBe('');
-    });
-
-    it('坐标按 0.5px 量化：亚像素平移不写 DOM，跨过半像素才写', () => {
-        const { controller, labelOf } = setup();
-        controller.render([island('a', 0, 0)]);
-        controller.position(frame());
         const el = labelOf('a');
+        const layerEl = layer();
         clearWrites(el);
-
-        controller.position(frame({ x: 0.2, y: 0, scale: 1 }));
-        expect(css(el, 'transform')).toBe('');
-        controller.position(frame({ x: 0.6, y: 0, scale: 1 }));
-        expect(css(el, 'transform')).toBe('translate3d(499.5px, 456px, 0) translateY(calc(-100% - 12px))');
-    });
-
-    it('缩放变化会补写 max-width', () => {
-        const { controller, labelOf } = setup();
-        controller.render([island('a', 0, 0)]);
-        controller.position(frame());
-        const el = labelOf('a');
-        clearWrites(el);
-
-        controller.position(frame({ x: 0, y: 0, scale: 0.5 }));
-        expect(css(el, 'maxWidth')).toBe('204px');
-    });
-
-    it('invalidate() 强制下一次重写全部可见标题（隐藏后恢复用）', () => {
-        const { controller, labelOf } = setup();
-        controller.render([island('a', 0, 0)]);
-        controller.position(frame());
-        const el = labelOf('a');
-        clearWrites(el);
+        clearWrites(layerEl);
 
         controller.invalidate();
-        controller.position(frame());
-        expect(css(el, 'transform')).toBe('translate3d(500px, 456px, 0) translateY(calc(-100% - 12px))');
+        controller.position(frame({ x: 10, y: 0, scale: 1 }));
+        expect(css(layerEl, 'transform')).toBe('translate3d(0px, 0px, 0)');
+        expect(css(el, 'left')).toBe('490px');
+        expect(css(el, 'bottom')).toBe('356px');
         expect(css(el, 'maxWidth')).toBe('408px');
+    });
+
+    it('render() / clear() 重置锚点与容器平移', () => {
+        const { controller, labelOf } = setup();
+        controller.render([island('a', 0, 0)]);
+        controller.position(frame());
+        controller.position(frame({ x: 40, y: 0, scale: 1 }));
+        expect(css(layer(), 'transform')).toBe('translate3d(-40px, 0px, 0)');
+
+        controller.render([island('b', 300, 0)]);
+        // 重建后容器归零，新标题按新锚点写坐标
+        expect(css(layer(), 'transform')).toBe('translate3d(0px, 0px, 0)');
+        controller.position(frame({ x: 40, y: 0, scale: 1 }));
+        expect(css(labelOf('b'), 'left')).toBe('760px');
+
+        controller.clear();
+        expect(css(layer(), 'transform')).toBe('translate3d(0px, 0px, 0)');
+        expect(controller.count()).toBe(0);
     });
 });
 
