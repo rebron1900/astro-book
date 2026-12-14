@@ -4,13 +4,15 @@
  * - 默认与首屏都是漫游画布，`?view=map` 才进照片地图；历史遗留的
  *   `?view=masonry|list|canvas` 一律落到漫游画布并清掉该参数；
  * - 画布由 photo-canvas.ts 负责，排列（照片墙/颜色/日期/相机/相册）在底部 Dock 切换；
- * - 点击任意照片打开独立 photo-lightbox.ts。
+ * - 点击任意照片打开独立 photo-lightbox.ts；
+ * - 筛选面板的开合与图标提示分别在 explorer/filter-panel.ts、explorer/tooltips.ts。
  */
 import { onPageLoad } from './mount';
-import { createTippy } from './tippy';
 import { createCanvasController, type CanvasController } from './photo-canvas';
 import { createPhotoMapController, type PhotoMapController } from './photo-map';
 import { closePhotoLightbox, openPhotoLightbox, resetPhotoLightbox } from './photo-lightbox';
+import { createExplorerTooltips, type TipInstance } from './explorer/tooltips';
+import { createFilterPanel } from './explorer/filter-panel';
 import { albumFromSearch, photoIdFromSearch, photosUrlWithAlbum, photosUrlWithPhoto } from '../utils/photo-url';
 import { matchesPhotoFilters, sortPhotos, type PhotoFilterState } from '../photos/filter';
 import type { PhotoItem, PhotoSortOrder } from '../photos/types';
@@ -19,6 +21,9 @@ type View = 'canvas' | 'map';
 type SortOrder = PhotoSortOrder;
 type FilterKey = 'year' | 'camera' | 'lens' | 'focal';
 type Filters = PhotoFilterState;
+
+/** 保留 Astro ClientRouter 写在 history.state 里的 index/scroll，只叠加自己的键。 */
+const mergeHistoryState = (patch: Record<string, unknown>) => ({ ...(window.history.state || {}), ...patch });
 
 function initRoot(root: HTMLElement): (() => void) | void {
     const dataNode = root.querySelector<HTMLScriptElement>('[data-photo-data]');
@@ -43,9 +48,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
     const filterPanel = root.querySelector<HTMLElement>('[data-filter-panel]');
     const filterToggles = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter-toggle]'));
     const filterBadges = Array.from(root.querySelectorAll<HTMLElement>('[data-filter-badge]'));
-    const filterClose = root.querySelector<HTMLButtonElement>('[data-filter-close]');
     const viewButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-view-btn]'));
-    const albumTabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-album-tab]'));
     const searchInput = root.querySelector<HTMLInputElement>('[data-filter-search]');
     const resetButton = root.querySelector<HTMLButtonElement>('[data-filter-reset]');
 
@@ -53,10 +56,11 @@ function initRoot(root: HTMLElement): (() => void) | void {
     const signal = abort.signal;
     const albumSlugs = Object.keys(albumTitles);
     const rootTitle = root.dataset.rootTitle || '相册';
+    const albumTabsMode = root.dataset.albumTabsMode === 'link' ? 'link' : 'filter';
     const filters: Filters = {
         search: '',
         album:
-            root.dataset.albumTabsMode === 'link'
+            albumTabsMode === 'link'
                 ? root.dataset.activeAlbum || ''
                 : albumFromSearch(window.location.search, albumSlugs),
         year: '',
@@ -67,7 +71,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
     let sortOrder: SortOrder = 'newest';
     let view: View = 'canvas';
     let filtered: PhotoItem[] = [];
-    let clearFilterTip: ReturnType<typeof createTippy>[number] | null = null;
+    let clearFilterTip: TipInstance | null = null;
 
     const canvasTitleNode = canvas?.querySelector<HTMLElement>('[data-canvas-title]') ?? null;
     const canvasFiltersNode = canvas?.querySelector<HTMLElement>('[data-canvas-filters]') ?? null;
@@ -76,6 +80,13 @@ function initRoot(root: HTMLElement): (() => void) | void {
     const canvasEmptyNode = canvas?.querySelector<HTMLElement>('[data-canvas-empty]') ?? null;
     const mapTotalNode = mapRoot?.querySelector<HTMLElement>('[data-photo-map-total]') ?? null;
     const baseCanvasTitle = canvasTitleNode?.textContent?.trim() || root.dataset.rootTitle || '相册';
+
+    const filterPanelCtl = createFilterPanel({
+        panel: filterPanel,
+        toggles: filterToggles,
+        closeButton: root.querySelector<HTMLButtonElement>('[data-filter-close]'),
+        signal
+    });
 
     let canvasController: CanvasController | null = null;
     canvasController = canvas
@@ -105,12 +116,9 @@ function initRoot(root: HTMLElement): (() => void) | void {
         for (const panel of Array.from(root.querySelectorAll<HTMLElement>('[data-view-panel]'))) {
             panel.hidden = panel.dataset.viewPanel !== next;
         }
-        const isMap = next === 'map';
         document.documentElement.classList.add('photos-canvas-active');
-        document.documentElement.classList.toggle('photos-canvas-open', true);
-        document.documentElement.classList.toggle('photos-map-active', isMap);
-        if (isMap) {
-            setFilterOpen(false);
+        if (next === 'map') {
+            filterPanelCtl.setOpen(false);
             if (filterPanel && mapRoot && filterPanel.parentElement !== mapRoot) mapRoot.appendChild(filterPanel);
             mapController?.setPhotos(filtered);
             mapController?.activate();
@@ -125,7 +133,6 @@ function initRoot(root: HTMLElement): (() => void) | void {
         const url = new URL(window.location.href);
         if (next === 'map') url.searchParams.set('view', 'map');
         else url.searchParams.delete('view');
-        // 保留 Astro ClientRouter 写在 history.state 里的 index/scroll，否则前进后退会丢状态
         window.history.replaceState(window.history.state, '', url);
     }
 
@@ -141,26 +148,19 @@ function initRoot(root: HTMLElement): (() => void) | void {
         applyFilters();
     }
 
-    /** 相册筛选统一入口：更新 chips/tabs、过滤结果，并把 ?album= 同步进 history。 */
+    /** 相册筛选统一入口：更新 chips、过滤结果，并把 ?album= 同步进 history。 */
     function setAlbumFilter(slug: string, push = true) {
         const active = slug && albumTitles[slug] ? slug : '';
         filters.album = active;
-        for (const tab of albumTabs) {
-            tab.classList.toggle('is-active', (tab.dataset.albumValue || '') === active);
-        }
         syncAlbumChips();
         applyFilters();
         if (push) {
-            window.history.pushState(
-                { album: active },
-                '',
-                photosUrlWithAlbum(window.location.href, active)
-            );
+            window.history.pushState(mergeHistoryState({ album: active }), '', photosUrlWithAlbum(window.location.href, active));
         }
     }
 
     const syncFilterBadge = () => {
-        const albumActive = root.dataset.albumTabsMode === 'link' ? '' : filters.album;
+        const albumActive = albumTabsMode === 'link' ? '' : filters.album;
         const count = [
             filters.search,
             albumActive,
@@ -176,16 +176,9 @@ function initRoot(root: HTMLElement): (() => void) | void {
         }
     };
 
-    const FOCAL_LABELS: Record<string, string> = {
-        wide: '广角',
-        standard: '标准',
-        tele: '长焦'
-    };
-
     const syncCanvasTopbar = () => {
         if (!canvas) return;
-        const albumModeIsLink = root.dataset.albumTabsMode === 'link';
-        const activeAlbum = albumModeIsLink ? '' : filters.album;
+        const activeAlbum = albumTabsMode === 'link' ? '' : filters.album;
         if (canvasTitleNode) {
             canvasTitleNode.textContent = activeAlbum ? albumTitles[activeAlbum] || activeAlbum : baseCanvasTitle;
         }
@@ -194,16 +187,13 @@ function initRoot(root: HTMLElement): (() => void) | void {
         }
         const canvasBack = canvas?.querySelector<HTMLElement>('.canvas-back-mobile') ?? null;
         if (canvasBack) {
-            canvasBack.setAttribute(
-                'aria-label',
-                activeAlbum ? `返回全部${rootTitle}` : '返回博客首页'
-            );
+            canvasBack.setAttribute('aria-label', activeAlbum ? `返回全部${rootTitle}` : '返回博客首页');
         }
         const parts: string[] = [];
         if (filters.year) parts.push(`${filters.year}年`);
         if (filters.camera) parts.push(filters.camera);
         if (filters.lens) parts.push(filters.lens);
-        if (filters.focal) parts.push(FOCAL_LABELS[filters.focal] || filters.focal);
+        if (filters.focal) parts.push(filters.focal);
         if (filters.search) parts.push(`“${filters.search}”`);
         if (sortOrder === 'oldest') parts.push('最早优先');
 
@@ -220,42 +210,16 @@ function initRoot(root: HTMLElement): (() => void) | void {
                 canvasFiltersNode.hidden = true;
             }
         }
-        if (canvasTotalNode) {
-            canvasTotalNode.textContent = hasFilter ? `${filtered.length} / ${all.length} 张` : `${all.length} 张`;
-        }
+        const total = hasFilter ? `${filtered.length} / ${all.length} 张` : `${all.length} 张`;
+        if (canvasTotalNode) canvasTotalNode.textContent = total;
         // 地图顶栏的张数跟同一份筛选结果同步（地点数由地图控制器单独维护）
-        if (mapTotalNode) {
-            mapTotalNode.textContent = hasFilter ? `${filtered.length} / ${all.length} 张` : `${all.length} 张`;
-        }
-        if (canvasClearBtn) {
-            canvasClearBtn.hidden = !hasFilter;
-        }
+        if (mapTotalNode) mapTotalNode.textContent = total;
+        if (canvasClearBtn) canvasClearBtn.hidden = !hasFilter;
         if (canvasEmptyNode) {
             // 0 张照片由 SSR 的空态负责；这里只提示「筛选后没结果」
             canvasEmptyNode.hidden = all.length === 0 || filtered.length > 0;
         }
     };
-
-    canvasClearBtn?.addEventListener(
-        'click',
-        () => {
-            resetButton?.click();
-        },
-        { signal }
-    );
-
-    // 相册筛选时，移动端左上角返回键直接清空相册筛选（不离开 /photos/）
-    canvas?.querySelectorAll<HTMLElement>('.canvas-back-mobile').forEach((button) => {
-        button.addEventListener(
-            'click',
-            (event) => {
-                if (!filters.album || root.dataset.albumTabsMode === 'link') return;
-                event.preventDefault();
-                setAlbumFilter('', true);
-            },
-            { signal }
-        );
-    });
 
     const applyFilters = () => {
         filtered = sortPhotos(
@@ -285,8 +249,31 @@ function initRoot(root: HTMLElement): (() => void) | void {
                 setAlbumFilter(slug, true);
             }
         });
-        if (push) window.history.pushState({ photo: photoId }, '', photosUrlWithPhoto(window.location.href, photoId));
+        if (push) {
+            window.history.pushState(mergeHistoryState({ photo: photoId }), '', photosUrlWithPhoto(window.location.href, photoId));
+        }
     }
+
+    canvasClearBtn?.addEventListener(
+        'click',
+        () => {
+            resetButton?.click();
+        },
+        { signal }
+    );
+
+    // 相册筛选时，移动端左上角返回键直接清空相册筛选（不离开 /photos/）
+    canvas?.querySelectorAll<HTMLElement>('.canvas-back-mobile').forEach((button) => {
+        button.addEventListener(
+            'click',
+            (event) => {
+                if (!filters.album || albumTabsMode === 'link') return;
+                event.preventDefault();
+                setAlbumFilter('', true);
+            },
+            { signal }
+        );
+    });
 
     // 视图切换（漫游 ⇄ 地图）
     for (const button of viewButtons) {
@@ -297,116 +284,23 @@ function initRoot(root: HTMLElement): (() => void) | void {
         });
     }
 
-    // 相册 Tabs（筛选模式）
-    albumTabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-            setAlbumFilter(tab.dataset.albumValue || '', true);
-        });
-    });
-
-    // 筛选面板
-    function setFilterOpen(open: boolean) {
-        if (!filterPanel) return;
-        filterPanel.hidden = !open;
-        for (const toggle of filterToggles) {
-            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-            toggle.classList.toggle('is-open', open);
-        }
-    }
-    for (const toggle of filterToggles) {
-        toggle.addEventListener('click', (event) => {
-            event.stopPropagation();
-            setFilterOpen(filterPanel?.hidden !== false);
-        });
-    }
-    filterClose?.addEventListener('click', () => setFilterOpen(false));
-    document.addEventListener(
-        'pointerdown',
-        (event) => {
-            if (!filterPanel || filterPanel.hidden) return;
-            const target = event.target as Node | null;
-            if (target && (filterPanel.contains(target) || filterToggles.some((toggle) => toggle.contains(target)))) return;
-            setFilterOpen(false);
-        },
-        { signal }
-    );
-    document.addEventListener(
-        'keydown',
-        (event) => {
-            if (event.key !== 'Escape' || !filterPanel || filterPanel.hidden) return;
-            setFilterOpen(false);
-            // 面板吃掉这次 Esc：画布/灯箱的 window 监听器不再收到，避免同时退出漫游
-            event.stopImmediatePropagation();
-        },
-        { signal }
-    );
-
-    // 地图模式：Esc 回到漫游画布（筛选面板开着时先由上面的处理器关面板）
+    // 地图模式：Esc 回到漫游画布（筛选面板开着时先由 filter-panel 关面板并吃掉按键）
     document.addEventListener(
         'keydown',
         (event) => {
             if (event.key !== 'Escape' || view !== 'map') return;
-            if (filterPanel && !filterPanel.hidden) return;
+            if (filterPanelCtl.isOpen()) return;
             setActiveView('canvas');
         },
         { signal }
     );
 
     // 全站统一 tippy：画布与灯箱里的纯图标/隐性交互控件
-    const tips: Array<ReturnType<typeof createTippy>[number]> = [];
-    const addTip = (
-        target: Element | null,
-        content: string,
-        placement: 'top' | 'bottom' | 'top-start' = 'bottom'
-    ) => {
-        if (!target) return null;
-        target.removeAttribute('title');
-        const created = createTippy(target, { content, placement, touch: false, zIndex: 100001, appendTo: () => document.body });
-        tips.push(...created);
-        return created[0] ?? null;
-    };
-
-    const credit = document.querySelector<HTMLElement>('[data-credit-toggle]');
-    if (credit) {
-        credit.removeAttribute('title');
-        tips.push(
-            ...createTippy(credit, {
-                content:
-                    '本页面通过 AI 借鉴 <a href="https://github.com/Afilmory/Afilmory" target="_blank" rel="noreferrer">Afilmory</a> 项目，感谢 <a href="https://github.com/Innei" target="_blank" rel="noreferrer">Innei</a>！<br>漫游画布使用 <a href="https://github.com/Afilmory/Afilmory/tree/main/packages/photo-canvas" target="_blank" rel="noreferrer">@afilmory/photo-canvas</a>（MIT License）渲染，照片墙 / 群岛布局源自该项目。',
-                allowHTML: true,
-                interactive: true,
-                placement: 'top-start',
-                trigger: 'mouseenter focus click',
-                hideOnClick: true,
-                theme: 'photo-credit',
-                maxWidth: 460,
-                zIndex: 100001,
-                appendTo: () => document.body
-            })
-        );
-    }
-
-    document.querySelectorAll<HTMLElement>('.canvas-topright [data-view-btn="map"]').forEach((node) => addTip(node, '照片地图'));
-    document.querySelectorAll<HTMLElement>('[data-filter-toggle]').forEach((node) => addTip(node, '筛选照片'));
-    document.querySelectorAll<HTMLElement>('.canvas-login-btn').forEach((node) => addTip(node, '管理登录'));
-    document.querySelectorAll<HTMLElement>('.canvas-back-mobile').forEach((node) =>
-        addTip(node, node.getAttribute('aria-label') || '返回')
-    );
-    document.querySelectorAll<HTMLElement>('[data-canvas-zoom-out]').forEach((node) => addTip(node, '缩小', 'top'));
-    document.querySelectorAll<HTMLElement>('[data-canvas-zoom-in]').forEach((node) => addTip(node, '放大', 'top'));
-    document.querySelectorAll<HTMLElement>('[data-canvas-zoom]').forEach((node) =>
-        addTip(node, '单击居中 · 双击输入比例', 'top')
-    );
-    clearFilterTip =
-        addTip(document.querySelector<HTMLElement>('[data-canvas-clear]'), '清空筛选') ?? clearFilterTip;
+    const tooltips = createExplorerTooltips();
+    clearFilterTip = tooltips.addTip(canvasClearBtn, '清空筛选');
     syncCanvasTopbar();
-    document.querySelectorAll<HTMLElement>('[data-filter-close]').forEach((node) =>
-        addTip(node, node.getAttribute('aria-label') || '关闭筛选')
-    );
 
     // 筛选芯片：每组单选
-    const filterGroups = Array.from(root.querySelectorAll<HTMLElement>('[data-filter-group]'));
-
     /** 相册 chips 可能随口面板被搬进 canvas，用 document 查；供初始、切换、重置、前进后退共用。 */
     function syncAlbumChips() {
         for (const chip of Array.from(
@@ -416,7 +310,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
         }
     }
 
-    for (const group of filterGroups) {
+    for (const group of Array.from(root.querySelectorAll<HTMLElement>('[data-filter-group]'))) {
         const key = group.dataset.filterGroup || '';
         const chips = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-filter-value]'));
         for (const chip of chips) {
@@ -456,28 +350,21 @@ function initRoot(root: HTMLElement): (() => void) | void {
         filters.lens = '';
         filters.focal = '';
         sortOrder = 'newest';
-        if (root.dataset.albumTabsMode !== 'link') {
-            filters.album = '';
-            for (const tab of albumTabs) tab.classList.toggle('is-active', (tab.dataset.albumValue || '') === '');
-        }
-        for (const group of filterGroups) {
+        if (albumTabsMode !== 'link') filters.album = '';
+        for (const group of Array.from(root.querySelectorAll<HTMLElement>('[data-filter-group]'))) {
             const key = group.dataset.filterGroup;
-            const chips = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-filter-value]'));
-            for (const chip of chips) {
+            for (const chip of Array.from(group.querySelectorAll<HTMLButtonElement>('[data-filter-value]'))) {
                 const isDefault = key === 'sort' ? chip.dataset.filterValue === 'newest' : chip.dataset.filterValue === '';
                 chip.classList.toggle('is-active', isDefault);
             }
         }
         applyFilters();
-        if (root.dataset.albumTabsMode !== 'link') {
-            window.history.pushState({ album: '' }, '', photosUrlWithAlbum(window.location.href, ''));
+        if (albumTabsMode !== 'link') {
+            window.history.pushState(mergeHistoryState({ album: '' }), '', photosUrlWithAlbum(window.location.href, ''));
         }
     });
 
     applyFilters();
-    for (const tab of albumTabs) {
-        tab.classList.toggle('is-active', (tab.dataset.albumValue || '') === filters.album);
-    }
 
     // 只有 ?view=map 才进地图；masonry/list/canvas 等历史参数一律回落漫游画布并清 URL
     const queryView = new URLSearchParams(window.location.search).get('view');
@@ -485,9 +372,9 @@ function initRoot(root: HTMLElement): (() => void) | void {
 
     // ?p=<photoId> / ?photo=<id> 自动打开（不新增 history）
     let autoTimer = 0;
-    const photoId = photoIdFromSearch(window.location.search);
-    if (photoId) {
-        autoTimer = window.setTimeout(() => openById(photoId, false), 160);
+    const initialPhotoId = photoIdFromSearch(window.location.search);
+    if (initialPhotoId) {
+        autoTimer = window.setTimeout(() => openById(initialPhotoId, false), 160);
     }
 
     // 关闭灯箱时把 ?p 从地址栏移除；popstate 时还原相册与灯箱
@@ -505,11 +392,8 @@ function initRoot(root: HTMLElement): (() => void) | void {
     window.addEventListener(
         'popstate',
         () => {
-            const slug = root.dataset.albumTabsMode === 'link' ? filters.album : albumFromSearch(window.location.search, albumSlugs);
-            filters.album = slug;
-            for (const tab of albumTabs) {
-                tab.classList.toggle('is-active', (tab.dataset.albumValue || '') === slug);
-            }
+            filters.album =
+                albumTabsMode === 'link' ? filters.album : albumFromSearch(window.location.search, albumSlugs);
             syncAlbumChips();
             applyFilters();
             const id = photoIdFromSearch(window.location.search);
@@ -520,15 +404,13 @@ function initRoot(root: HTMLElement): (() => void) | void {
     );
 
     return () => {
-        tips.forEach((tip) => tip.destroy());
+        tooltips.destroy();
         window.clearTimeout(autoTimer);
         abort.abort();
         canvasController?.destroy();
         mapController?.destroy();
         resetPhotoLightbox();
         document.documentElement.classList.remove('photos-canvas-active');
-        document.documentElement.classList.remove('photos-canvas-open');
-        document.documentElement.classList.remove('photos-map-active');
     };
 }
 

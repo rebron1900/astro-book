@@ -1,0 +1,566 @@
+/**
+ * 漫游画布：WebGL2 引擎（`@afilmory/photo-canvas`，MIT）负责照片块渲染，
+ * DOM 只保留工具条、Dock、缩放 HUD、小地图与分组标题覆盖层。
+ *
+ * 引擎负责：照片纹理图集 / ThumbHash 占位 / LOD 缩略图 / 平移缩放惯性 /
+ * 排列过渡 / 点击与悬停命中 / 相机取景。
+ * 本文件只做编排：生命周期状态机、排列与排序、帧同步与键鼠习惯；
+ * 标题层 / 小地图 / 缩放 HUD / 降级网格分别在 ./labels、./minimap、
+ * ./zoom-hud、./fallback-grid。
+ */
+import {
+    ISLAND_LABEL_HEIGHT,
+    ISLAND_SPACING,
+    PhotoCanvasEngine,
+    isPhotoCanvasSupported,
+    type Arrangement,
+    type CanvasPhoto as EnginePhoto,
+    type FrameState,
+    type Island
+} from '../../vendor/photo-canvas';
+import { ARRANGEMENT_LABELS, type CanvasArrangement } from '../../photos/arrangements';
+import { LABEL_BASE_FONT, LABEL_HIDE_RATIO, labelCamera } from '../../photos/label-scale';
+import { cameraOf, clamp, dateLabel } from '../../photos/meta';
+import { decodeThumbHash } from '../../photos/thumbhash';
+import type { PhotoItem } from '../../photos/types';
+import { createFallbackGrid } from './fallback-grid';
+import { createIslandLabels } from './labels';
+import { createMinimap } from './minimap';
+import { createZoomHud } from './zoom-hud';
+
+export interface CanvasControllerOptions {
+    onOpen: (photoId: string) => void;
+    onExit: () => void;
+    albumTitles: Record<string, string>;
+    /** 分组标题第二行的排序切换：当前顺序与点击切换 */
+    getSortOrder: () => 'newest' | 'oldest';
+    onSortToggle: () => void;
+}
+
+export interface CanvasController {
+    activate: () => void;
+    /** 拉回居中鸟瞰视图（漫游里的 Esc / 「居中」按钮） */
+    resetCamera: () => void;
+    deactivate: () => void;
+    setPhotos: (list: PhotoItem[]) => void;
+    setArrangement: (next: CanvasArrangement) => void;
+    getArrangement: () => CanvasArrangement;
+    /** 灯箱打开时暂停渲染循环 */
+    pause: () => void;
+    /** 灯箱关闭、回到画布时恢复渲染 */
+    resume: () => void;
+    destroy: () => void;
+}
+
+type RenderMode = 'engine' | 'fallback';
+
+/**
+ * 画布生命周期显式化：可见性（idle/hidden/paused/active）与渲染方式
+ * （engine/fallback）合成一个判别联合，取代散落的 active/paused/fallback/destroyed。
+ */
+type CanvasLifecycle =
+    | { kind: 'idle'; render: RenderMode }
+    | { kind: 'hidden'; render: RenderMode }
+    | { kind: 'paused'; render: RenderMode }
+    | { kind: 'active'; render: RenderMode }
+    | { kind: 'destroyed' };
+
+/** 标题可用世界高度：群岛标题带 + 行间距（与 vendor scene.ts 常量对齐） */
+const LABEL_ROOM = ISLAND_LABEL_HEIGHT + ISLAND_SPACING;
+
+const ENGINE_ARRANGEMENT: Record<CanvasArrangement, Arrangement> = {
+    wall: 'wall',
+    color: 'color',
+    date: 'month',
+    camera: 'camera',
+    album: 'album'
+};
+
+const reducedMotion = () =>
+    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function createCanvasController(canvas: HTMLElement, options: CanvasControllerOptions): CanvasController {
+    const glCanvas = canvas.querySelector<HTMLCanvasElement>('[data-canvas-gl]');
+    const islandLayer = canvas.querySelector<HTMLElement>('[data-canvas-islands]');
+    const zoomLabel = canvas.querySelector<HTMLElement>('[data-canvas-zoom]');
+    const zoomInput = canvas.querySelector<HTMLInputElement>('[data-canvas-zoom-input]');
+    const minimapEl = canvas.querySelector<HTMLCanvasElement>('[data-canvas-minimap]');
+    const caption = canvas.querySelector<HTMLElement>('[data-canvas-caption]');
+    const dock = canvas.querySelector<HTMLElement>('[data-canvas-dock]');
+    const dockIndicator = canvas.querySelector<HTMLElement>('[data-dock-indicator]');
+    const statusLabel = canvas.querySelector<HTMLElement>('[data-canvas-status]');
+    const hud = canvas.querySelector<HTMLElement>('.canvas-hud');
+    if (!glCanvas) throw new Error('[photo-canvas] WebGL canvas missing');
+
+    // 全屏画布挂到 body：避免被 .book-page 的包含块和过渡动画限制。
+    document.body.appendChild(canvas);
+    canvas.hidden = true;
+
+    const abort = new AbortController();
+    const { signal } = abort;
+
+    let lifecycle: CanvasLifecycle = { kind: 'idle', render: 'engine' };
+    let photos: PhotoItem[] = [];
+    let photoById = new Map<string, PhotoItem>();
+    let arrangement: CanvasArrangement = 'wall';
+    let engine: PhotoCanvasEngine | null = null;
+    let latestFrame: FrameState | null = null;
+    let activateFrame = 0;
+    let resizeFrame = 0;
+    let labelBaseFont = LABEL_BASE_FONT;
+    let lastIslands: Island[] | null = null;
+    let lastLabelStyle = '';
+    let lastStatusText = '';
+
+    const destroyed = () => lifecycle.kind === 'destroyed';
+    /** 当前渲染方式；销毁后固定为 engine（不会再渲染）。 */
+    const currentRender = (): RenderMode => (lifecycle.kind === 'destroyed' ? 'engine' : lifecycle.render);
+    /** 只切换渲染方式，保留可见性状态。 */
+    const withRender = (render: RenderMode): CanvasLifecycle =>
+        lifecycle.kind === 'destroyed' ? lifecycle : { ...lifecycle, render };
+    /** 画布当前是否在页面上可见（激活或灯箱暂停），对应旧 `active`。 */
+    const visible = () => lifecycle.kind === 'active' || lifecycle.kind === 'paused';
+    /** 引擎是否应该继续渲染，对应旧 `active && !paused`。 */
+    const running = () => lifecycle.kind === 'active';
+    const isFallback = () => lifecycle.kind !== 'destroyed' && lifecycle.render === 'fallback';
+
+    const labels = createIslandLabels({
+        layer: islandLayer,
+        getSortOrder: options.getSortOrder,
+        onSortToggle: options.onSortToggle,
+        focusIsland: (key) => engine?.flyToIsland(key)
+    });
+    const minimap = minimapEl ? createMinimap({ canvas: minimapEl, flyToWorld: (point) => engine?.flyToWorld(point) }) : null;
+    const fallbackGrid = createFallbackGrid({ canvas, onOpen: options.onOpen });
+
+    const siteArrangement = (): CanvasArrangement => arrangement;
+
+    /**
+     * Dock 按钮联动：与旧实现相同，没有内容的排列不显示。
+     * （引擎自带的 availableArrangements 还包含 tag/location，本页 UI 不暴露。）
+     */
+    const available = (): CanvasArrangement[] => {
+        const list: CanvasArrangement[] = ['wall'];
+        if (photos.length === 0) return list;
+        list.push('color');
+        if (photos.some((photo) => photo.dateTaken)) list.push('date');
+        if (photos.some((photo) => cameraOf(photo))) list.push('camera');
+        if (photos.some((photo) => (photo.albumSlugs?.[0] || '') !== '')) list.push('album');
+        return list;
+    };
+
+    const refreshLabelBase = () => {
+        const rootFont = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        labelBaseFont = rootFont * 0.74;
+    };
+
+    const toEnginePhoto = (photo: PhotoItem): EnginePhoto => {
+        const width = Number(photo.width) || 0;
+        const height = Number(photo.height) || 0;
+        const slug = photo.albumSlugs?.[0] || '';
+        const album = slug ? options.albumTitles[slug] || slug : '';
+        return {
+            id: photo.id,
+            aspectRatio: width > 0 && height > 0 ? width / height : 1.5,
+            thumbnailUrl: photo.thumbUrl,
+            thumbHash: decodeThumbHash(photo.thumbHash),
+            dateTaken: photo.dateTaken || '',
+            camera: cameraOf(photo) || null,
+            tags: [],
+            place: photo.city || null,
+            album: album || null
+        };
+    };
+
+    const enginePhotos = () => photos.map(toEnginePhoto);
+
+    const destroyEngine = () => {
+        const current = engine;
+        engine = null;
+        if (!current) return;
+        try {
+            current.destroy();
+        } catch {
+            // 上下文已经丢失时 destroy 内部可能拿不到资源，忽略即可
+        }
+    };
+
+    const updateCaption = (photoId: string | null) => {
+        if (!caption) return;
+        const photo = photoId ? photoById.get(photoId) : undefined;
+        if (!photo) {
+            caption.hidden = true;
+            return;
+        }
+        caption.hidden = false;
+        caption.textContent = [photo.title || '', dateLabel(photo), cameraOf(photo)].filter(Boolean).join(' · ');
+    };
+
+    /* ------------------------------ 帧同步 ------------------------------ */
+
+    const syncStatus = (groupCount: number) => {
+        if (!statusLabel) return;
+        const base = ARRANGEMENT_LABELS[arrangement];
+        // 回退态也按普通照片墙显示，不在顶部额外解释降级原因
+        const next = groupCount > 0 ? `${base} · ${groupCount} 组` : base;
+        if (next !== lastStatusText) {
+            statusLabel.textContent = next;
+            lastStatusText = next;
+        }
+    };
+
+    const zoomHud = createZoomHud({
+        label: zoomLabel,
+        input: zoomInput,
+        zoomable: () => arrangement !== 'wall' && !isFallback(),
+        getScale: () => latestFrame?.camera.scale ?? 1,
+        getLimits: () => latestFrame?.limits ?? null,
+        zoomBy: (factor) => {
+            if (arrangement === 'wall') return;
+            engine?.zoomAt(viewportCenter(), factor);
+        },
+        reset: () => engine?.reset()
+    });
+
+    const syncFrame = (frame: FrameState) => {
+        if (!visible()) return;
+        latestFrame = frame;
+        const scale = frame.camera.scale;
+
+        zoomHud.setText(`${Math.round(scale * 100)}%`);
+
+        const metrics = labelCamera(scale, LABEL_ROOM, labelBaseFont);
+        const detail = metrics.ratio < LABEL_HIDE_RATIO ? 'off' : metrics.compact ? 'compact' : 'full';
+        // --canvas-label-gap 也参与脏检查：缩放时每帧都在变，不能只比较字号
+        const gap = (metrics.gap * scale).toFixed(2);
+        const labelStyle = `${detail}:${metrics.ratio.toFixed(4)}:${labelBaseFont.toFixed(2)}:${gap}`;
+        if (labelStyle !== lastLabelStyle) {
+            canvas.dataset.labelDetail = detail;
+            canvas.style.setProperty('--canvas-label-size', `${(labelBaseFont * metrics.ratio).toFixed(2)}px`);
+            canvas.style.setProperty('--canvas-label-gap', `${gap}px`);
+            lastLabelStyle = labelStyle;
+        }
+
+        const islands = frame.islands;
+        if (islands !== lastIslands && (islands.length > 0 || labels.count() > 0)) {
+            labels.render(islands);
+            lastIslands = islands;
+        }
+        labels.position(frame);
+
+        if (arrangement !== 'wall') minimap?.draw(frame);
+        syncStatus(arrangement === 'wall' ? 0 : islands.length);
+    };
+
+    /* ------------------------------ 工具栏 / Dock ------------------------------ */
+
+    const syncDock = () => {
+        const fallback = isFallback();
+        if (dock) dock.hidden = fallback;
+        canvas.dataset.arrangement = arrangement;
+        canvas.dataset.canvasEngine = fallback ? 'fallback' : 'webgl';
+        if (minimapEl) minimapEl.hidden = fallback || arrangement === 'wall';
+        if (hud) hud.hidden = fallback || arrangement === 'wall';
+        const tabs = Array.from(dock?.querySelectorAll<HTMLButtonElement>('[data-arrange]') || []);
+        const visibleArrangements = available();
+        tabs.forEach((tab) => {
+            const value = tab.dataset.arrange as CanvasArrangement;
+            const supported = visibleArrangements.includes(value);
+            tab.hidden = !supported;
+            const selected = value === arrangement;
+            tab.classList.toggle('is-active', selected);
+            tab.setAttribute('aria-checked', selected ? 'true' : 'false');
+        });
+        const shown = tabs.filter((tab) => !tab.hidden);
+        if (dockIndicator) {
+            const activeTab = shown.find((tab) => tab.classList.contains('is-active')) || null;
+            const index = Math.max(0, activeTab ? shown.indexOf(activeTab) : 0);
+            dockIndicator.style.setProperty('--dock-index', String(index));
+            dockIndicator.style.setProperty('--dock-count', String(Math.max(1, shown.length)));
+            if (activeTab) {
+                dockIndicator.style.setProperty('--dock-glide-left', `${activeTab.offsetLeft}px`);
+                dockIndicator.style.setProperty('--dock-glide-width', `${activeTab.offsetWidth}px`);
+            }
+        }
+        syncStatus(latestFrame && arrangement !== 'wall' ? latestFrame.islands.length : 0);
+    };
+
+    /* ------------------------------ 静态降级 ------------------------------ */
+
+    const showFallback = () => {
+        if (destroyed() || isFallback()) return;
+        lifecycle = withRender('fallback');
+        labels.clear();
+        lastIslands = null;
+        minimap?.reset();
+        fallbackGrid.show();
+        fallbackGrid.render(photos);
+        syncDock();
+    };
+
+    /* ------------------------------ 引擎生命周期 ------------------------------ */
+
+    const ensureEngine = (): PhotoCanvasEngine | null => {
+        if (destroyed() || isFallback()) return null;
+        if (engine) return engine;
+        if (!isPhotoCanvasSupported()) {
+            showFallback();
+            return null;
+        }
+        try {
+            engine = new PhotoCanvasEngine(glCanvas, {
+                reducedMotion: reducedMotion(),
+                onPhotoClick: (photoId) => options.onOpen(photoId),
+                onHover: (photoId) => updateCaption(photoId),
+                onFrame: (frame) => syncFrame(frame),
+                onUnavailable: () => {
+                    // 上下文恢复失败：等引擎当前调用栈结束后再销毁并切静态降级
+                    window.setTimeout(() => {
+                        if (destroyed() || !visible()) return;
+                        destroyEngine();
+                        showFallback();
+                    }, 0);
+                }
+            });
+        } catch (error) {
+            console.warn('[photo-canvas] WebGL2 初始化失败，改用静态照片网格:', error);
+            engine = null;
+            // 构造失败的半成品上下文也主动交还，避免占着 WebGL2 名额
+            try {
+                glCanvas
+                    .getContext('webgl2')
+                    ?.getExtension('WEBGL_lose_context')
+                    ?.loseContext();
+            } catch {
+                // 没有成功创建上下文时忽略
+            }
+            showFallback();
+            return null;
+        }
+        engine.setArrangement(ENGINE_ARRANGEMENT[arrangement]);
+        engine.setPhotos(enginePhotos());
+        return engine;
+    };
+
+    /* ------------------------------ 缩放 / 平移输入 ------------------------------ */
+
+    function viewportCenter() {
+        const frame = latestFrame;
+        return {
+            x: frame ? frame.viewport.width / 2 : canvas.clientWidth / 2,
+            y: frame ? frame.viewport.height / 2 : canvas.clientHeight / 2
+        };
+    }
+
+    const localPoint = (event: MouseEvent | WheelEvent) => {
+        const box = canvas.getBoundingClientRect();
+        return { x: event.clientX - box.left, y: event.clientY - box.top };
+    };
+
+    /** 滚轮沿用站点习惯：分组视图滚动即缩放；照片墙滚动即平移（锁定 1:1）。 */
+    const onWheel = (event: WheelEvent) => {
+        if (!visible() || isFallback()) return;
+        const target = event.target as Element | null;
+        if (target?.closest('[data-filter-panel], .canvas-topright')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (arrangement === 'wall') {
+            const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? Math.max(1, canvas.clientHeight) : 1;
+            // 与引擎 wheelAction 一致：滚轮向下 -> 画布向上（内容上移）
+            engine?.panBy(-event.deltaX * unit, -event.deltaY * unit);
+            return;
+        }
+        engine?.zoomAt(localPoint(event), Math.exp(-event.deltaY * 0.0015));
+    };
+
+    const onKeydown = (event: KeyboardEvent) => {
+        if (!running() || isFallback()) return;
+        const tag = (event.target as HTMLElement | null)?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (event.key === 'Escape') {
+            // 筛选面板开着时，Esc 先关面板（由 photos-explorer 处理），不退出漫游
+            const panel = canvas.querySelector<HTMLElement>('[data-filter-panel]');
+            if (panel && !panel.hidden) return;
+            options.onExit();
+            return;
+        }
+        const step = 90;
+        if (event.key === 'ArrowLeft') engine?.panBy(step, 0);
+        else if (event.key === 'ArrowRight') engine?.panBy(-step, 0);
+        else if (event.key === 'ArrowUp') engine?.panBy(0, step);
+        else if (event.key === 'ArrowDown') engine?.panBy(0, -step);
+        else if (event.key === '+' || event.key === '=') {
+            if (arrangement === 'wall') return;
+            engine?.zoomAt(viewportCenter(), 1.2);
+        } else if (event.key === '-') {
+            if (arrangement === 'wall') return;
+            engine?.zoomAt(viewportCenter(), 1 / 1.2);
+        } else if (event.key === '0') {
+            engine?.reset();
+            return;
+        } else return;
+        event.preventDefault();
+    };
+
+    /* ------------------------------ 监听绑定 ------------------------------ */
+
+    // 捕获阶段先于引擎自己的 wheel 监听器：分组视图缩放、照片墙平移，
+    // 避免同一次滚轮既被站点缩放又被引擎当作平移。
+    canvas.addEventListener('wheel', onWheel, { passive: false, capture: true, signal });
+    window.addEventListener('keydown', onKeydown, { signal });
+
+    const dockTabs = Array.from(dock?.querySelectorAll<HTMLButtonElement>('[data-arrange]') || []);
+    for (const tab of dockTabs) {
+        tab.addEventListener(
+            'click',
+            () => {
+                setArrangement(tab.dataset.arrange as CanvasArrangement);
+            },
+            { signal }
+        );
+    }
+
+    canvas.querySelectorAll('[data-canvas-zoom-in]').forEach((node) => {
+        node.addEventListener(
+            'click',
+            () => {
+                if (arrangement === 'wall') return;
+                engine?.zoomAt(viewportCenter(), 1.25);
+            },
+            { signal }
+        );
+    });
+    canvas.querySelectorAll('[data-canvas-zoom-out]').forEach((node) => {
+        node.addEventListener(
+            'click',
+            () => {
+                if (arrangement === 'wall') return;
+                engine?.zoomAt(viewportCenter(), 1 / 1.25);
+            },
+            { signal }
+        );
+    });
+
+    zoomHud.attach(signal);
+    minimap?.attach(signal);
+
+    const resizeObserver =
+        typeof ResizeObserver === 'undefined'
+            ? null
+            : new ResizeObserver(() => {
+                  if (!visible()) return;
+                  if (resizeFrame) return;
+                  resizeFrame = requestAnimationFrame(() => {
+                      resizeFrame = 0;
+                      if (!visible()) return;
+                      refreshLabelBase();
+                      // 断点/横竖屏切换会改变 Dock 按钮宽度与位置，
+                      // 必须重算滑块；否则 --dock-glide-left/width 停留在旧尺寸。
+                      syncDock();
+                      if (latestFrame) syncFrame(latestFrame);
+                  });
+              });
+    resizeObserver?.observe(canvas);
+    window.addEventListener(
+        'resize',
+        () => {
+            if (!visible()) return;
+            refreshLabelBase();
+        },
+        { passive: true, signal }
+    );
+
+    /* ------------------------------ 对外接口 ------------------------------ */
+
+    const setArrangement = (next: CanvasArrangement) => {
+        if (next === arrangement) return;
+        if (!available().includes(next)) return;
+        arrangement = next;
+        if (engine) engine.setArrangement(ENGINE_ARRANGEMENT[next]);
+        syncDock();
+    };
+
+    const setPhotos = (next: PhotoItem[]) => {
+        photos = next;
+        photoById = new Map(photos.map((photo) => [photo.id, photo]));
+        if (!available().includes(arrangement)) arrangement = 'wall';
+        if (isFallback()) {
+            fallbackGrid.render(photos);
+            syncDock();
+            return;
+        }
+        if (engine) {
+            engine.setArrangement(ENGINE_ARRANGEMENT[arrangement]);
+            engine.setPhotos(enginePhotos());
+        }
+        syncDock();
+    };
+
+    return {
+        activate: () => {
+            if (destroyed()) return;
+            lifecycle = { kind: 'active', render: currentRender() };
+            canvas.hidden = false;
+            refreshLabelBase();
+            if (activateFrame) cancelAnimationFrame(activateFrame);
+            // 等一帧拿到完成布局后的视口尺寸再创建引擎，避免一次无效 resize
+            activateFrame = requestAnimationFrame(() => {
+                activateFrame = 0;
+                if (!visible()) return;
+                refreshLabelBase();
+                if (!ensureEngine()) return;
+                // 灯箱可能在首帧 rAF 之前就已打开（?p= 自动打开），
+                // 此时不能无条件 resume，否则会在灯箱背后继续渲染。
+                if (lifecycle.kind === 'paused') engine?.pause();
+                else engine?.resume();
+                syncDock();
+            });
+        },
+        resetCamera: () => {
+            if (isFallback()) {
+                fallbackGrid.scrollToTop(!reducedMotion());
+                return;
+            }
+            engine?.reset();
+        },
+        deactivate: () => {
+            if (destroyed()) return;
+            lifecycle = { kind: 'hidden', render: currentRender() };
+            canvas.hidden = true;
+            cancelAnimationFrame(activateFrame);
+            activateFrame = 0;
+            engine?.pause();
+            updateCaption(null);
+        },
+        setPhotos,
+        setArrangement,
+        getArrangement: () => siteArrangement(),
+        pause: () => {
+            if (lifecycle.kind !== 'active') return;
+            lifecycle = { kind: 'paused', render: currentRender() };
+            engine?.pause();
+            updateCaption(null);
+        },
+        resume: () => {
+            if (lifecycle.kind !== 'paused') return;
+            lifecycle = { kind: 'active', render: currentRender() };
+            engine?.resume();
+        },
+        destroy: () => {
+            if (destroyed()) return;
+            lifecycle = { kind: 'destroyed' };
+            cancelAnimationFrame(activateFrame);
+            activateFrame = 0;
+            cancelAnimationFrame(resizeFrame);
+            resizeFrame = 0;
+            zoomHud.destroy();
+            labels.destroy();
+            minimap?.destroy();
+            fallbackGrid.destroy();
+            resizeObserver?.disconnect();
+            abort.abort();
+            destroyEngine();
+            canvas.remove();
+        }
+    };
+}

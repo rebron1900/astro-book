@@ -13,6 +13,7 @@
  *
  * supercluster 按需动态加载，首屏不增加体积。
  */
+import { fitCameraToPoints, MAX_LAT, MAX_ZOOM, MIN_ZOOM, project, TILE, unproject } from '../photos/map-projection';
 import { clamp } from '../photos/meta';
 import type { PhotoItem } from '../photos/types';
 
@@ -38,17 +39,30 @@ interface MapFeature {
     geometry: { type: 'Point'; coordinates: [number, number] };
 }
 
-interface ClusterIndex {
+/** `supercluster` 的返回类型是 unknown[]，逐项校验后再当 MapFeature 用。 */
+const isMapFeature = (value: unknown): value is MapFeature => {
+    if (!value || typeof value !== 'object') return false;
+    const feature = value as { geometry?: { type?: string; coordinates?: unknown } };
+    const geometry = feature.geometry;
+    return Boolean(
+        geometry &&
+            geometry.type === 'Point' &&
+            Array.isArray(geometry.coordinates) &&
+            geometry.coordinates.length === 2 &&
+            geometry.coordinates.every((n) => Number.isFinite(n))
+    );
+};
+
+/** 与 `src/env.d.ts` 里的 supercluster 声明保持一致，避免 `as unknown as` 强转。 */
+type ClusterIndex = {
     load(points: unknown[]): void;
-    getClusters(bbox: number[], zoom: number): MapFeature[];
-}
+    getClusters(bbox: number[], zoom: number): unknown[];
+};
 
 type GeoPhoto = { photo: PhotoItem; lng: number; lat: number };
 
-const TILE = 256;
-const MAX_LAT = 85.05112878;
-const MIN_ZOOM = 2;
-const MAX_ZOOM = 17;
+type OverlayState = 'ready' | 'empty' | 'fail';
+
 const CLUSTER_AT = 17;
 
 const isDarkTheme = () => {
@@ -60,60 +74,6 @@ const isDarkTheme = () => {
     }
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
 };
-
-/** Web Mercator：经纬度 → 该缩放层级下的世界像素坐标。 */
-function project(lat: number, lng: number, zoom: number) {
-    const size = TILE * 2 ** zoom;
-    const sin = Math.sin((clamp(lat, -MAX_LAT, MAX_LAT) * Math.PI) / 180);
-    return {
-        x: ((lng + 180) / 360) * size,
-        y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * size
-    };
-}
-
-function unproject(x: number, y: number, zoom: number) {
-    const size = TILE * 2 ** zoom;
-    const n = Math.PI - (2 * Math.PI * y) / size;
-    return {
-        lng: (x / size) * 360 - 180,
-        lat: (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)))
-    };
-}
-
-/** 自动取景的纯几何：初始 zoom 必须是 MIN_ZOOM，避免跨度大/容器为 0 时锁死在最大层级。 */
-export function fitCameraToPoints(
-    points: Array<{ lat: number; lng: number }>,
-    width: number,
-    height: number
-): { lat: number; lng: number; zoom: number } | null {
-    if (points.length === 0) return null;
-    let minLat = 90;
-    let maxLat = -90;
-    let minLng = 180;
-    let maxLng = -180;
-    for (const point of points) {
-        minLat = Math.min(minLat, point.lat);
-        maxLat = Math.max(maxLat, point.lat);
-        minLng = Math.min(minLng, point.lng);
-        maxLng = Math.max(maxLng, point.lng);
-    }
-    let zoom = MIN_ZOOM;
-    for (let candidate = MAX_ZOOM; candidate >= MIN_ZOOM; candidate -= 1) {
-        const a = project(maxLat, minLng, candidate);
-        const b = project(minLat, maxLng, candidate);
-        const spanX = Math.abs(b.x - a.x);
-        const spanY = Math.abs(b.y - a.y);
-        if (spanX <= width - 160 && spanY <= height - 160) {
-            zoom = candidate;
-            break;
-        }
-    }
-    return {
-        lat: (minLat + maxLat) / 2,
-        lng: (minLng + maxLng) / 2,
-        zoom: clamp(zoom, MIN_ZOOM, 10)
-    };
-}
 
 export function createPhotoMapController(root: HTMLElement, options: PhotoMapOptions): PhotoMapController {
     const container = root.querySelector<HTMLElement>('[data-photo-map]');
@@ -130,6 +90,11 @@ export function createPhotoMapController(root: HTMLElement, options: PhotoMapOpt
     /** 进入过地图视图、容器有尺寸后才导入 supercluster 并请求瓦片 */
     let initialised = false;
     let destroyed = false;
+
+    // 所有 DOM / document / matchMedia 监听器都挂在同一个 AbortController 上，
+    // destroy() 一次 abort 就全部释放，不再逐个 remove。
+    const abort = new AbortController();
+    const { signal } = abort;
 
     const stage = document.createElement('div');
     stage.className = 'photo-map-stage';
@@ -179,23 +144,32 @@ export function createPhotoMapController(root: HTMLElement, options: PhotoMapOpt
         markerLayer.style.transform = transform;
     };
 
-    /** 当前视口内的瓦片全部失败才提示底图不可用，单张 404 不弹错误。 */
-    const evaluateTileFailure = () => {
+    /**
+     * 空态与底图失败态互斥，由单一状态推导（不再各自改 hidden，避免
+     * 瓦片恢复后空态永久消失）：
+     * - fail：初始化失败，或当前视口内瓦片全部失败；
+     * - empty：没有带 GPS 的照片；
+     * - ready：其余情况，两个提示都收起。
+     */
+    let initFailed = false;
+    const tilesFailed = () => {
         const list = [...tiles.values()];
-        const failed = list.length > 0 && list.every((img) => img.dataset.tileState === 'fail');
-        if (failNode) failNode.hidden = !failed;
-        if (failed && emptyNode) emptyNode.hidden = true;
+        return list.length > 0 && list.every((img) => img.dataset.tileState === 'fail');
+    };
+    const syncOverlay = (state?: OverlayState) => {
+        const next: OverlayState = state ?? (initFailed || tilesFailed() ? 'fail' : points.length === 0 ? 'empty' : 'ready');
+        if (failNode) failNode.hidden = next !== 'fail';
+        if (emptyNode) emptyNode.hidden = next !== 'empty';
     };
 
     const markTile = (img: HTMLImageElement, state: 'ok' | 'fail') => {
         img.dataset.tileState = state;
-        if (state === 'ok' && failNode) failNode.hidden = true;
-        evaluateTileFailure();
+        syncOverlay();
     };
 
     const syncMeta = () => {
         if (countNode) countNode.textContent = points.length > 0 ? `${points.length} 个地点` : '暂无地点';
-        if (emptyNode) emptyNode.hidden = points.length > 0;
+        syncOverlay();
     };
 
     const size = () => ({
@@ -219,10 +193,9 @@ export function createPhotoMapController(root: HTMLElement, options: PhotoMapOpt
         const topLeft = unproject(center.x - width / 2, center.y - height / 2, camera.zoom);
         const bottomRight = unproject(center.x + width / 2, center.y + height / 2, camera.zoom);
         const zoom = clamp(Math.floor(camera.zoom), 0, CLUSTER_AT);
-        const features = index.getClusters(
-            [topLeft.lng, bottomRight.lat, bottomRight.lng, topLeft.lat],
-            zoom
-        );
+        const features = index
+            .getClusters([topLeft.lng, bottomRight.lat, bottomRight.lng, topLeft.lat], zoom)
+            .filter(isMapFeature);
         for (const feature of features) {
             const [lng, lat] = feature.geometry.coordinates;
             const world = project(lat, lng, camera.zoom);
@@ -323,7 +296,8 @@ export function createPhotoMapController(root: HTMLElement, options: PhotoMapOpt
             img.remove();
             tiles.delete(key);
         }
-        if (failNode) failNode.hidden = true;
+        // 新一层瓦片全部重新加载：先把失败提示收回，再按加载结果重新推导
+        syncOverlay();
         render();
         if (animate) {
             stage.animate(
@@ -370,17 +344,14 @@ export function createPhotoMapController(root: HTMLElement, options: PhotoMapOpt
             const module = await import('supercluster');
             // 异步 import 返回前已经离开地图/销毁：不再接后续初始化
             if (destroyed) return;
-            const Supercluster = module.default as unknown as new (opts?: Record<string, unknown>) => ClusterIndex;
-            index = new Supercluster({ radius: 56, maxZoom: CLUSTER_AT });
+            index = new module.default({ radius: 56, maxZoom: CLUSTER_AT });
             updateIndex();
         } catch (error) {
             if (destroyed) return;
             console.warn('[photo-map] 地图初始化失败:', error);
-            if (failNode) {
-                failNode.hidden = false;
-                failNode.dataset.mapError = error instanceof Error ? error.message : String(error);
-            }
-            if (emptyNode) emptyNode.hidden = true;
+            if (failNode) failNode.dataset.mapError = error instanceof Error ? error.message : String(error);
+            initFailed = true;
+            syncOverlay('fail');
         }
     };
 
@@ -406,7 +377,7 @@ export function createPhotoMapController(root: HTMLElement, options: PhotoMapOpt
         lastX = event.clientX;
         lastY = event.clientY;
         stage.setPointerCapture?.(event.pointerId);
-    });
+    }, { signal });
     stage.addEventListener('pointermove', (event) => {
         if (!dragging || event.pointerId !== dragPointer) return;
         const dx = event.clientX - lastX;
@@ -418,7 +389,7 @@ export function createPhotoMapController(root: HTMLElement, options: PhotoMapOpt
         clampCenter();
         // 拖拽过程中只平移世界层；瓦片与标点等松手再重建
         applyTransform();
-    });
+    }, { signal });
     const endDrag = (event: PointerEvent) => {
         if (event.pointerId !== dragPointer) return;
         dragging = false;
@@ -430,8 +401,8 @@ export function createPhotoMapController(root: HTMLElement, options: PhotoMapOpt
         }
         render();
     };
-    stage.addEventListener('pointerup', endDrag);
-    stage.addEventListener('pointercancel', endDrag);
+    stage.addEventListener('pointerup', endDrag, { signal });
+    stage.addEventListener('pointercancel', endDrag, { signal });
     stage.addEventListener(
         'wheel',
         (event) => {
@@ -441,7 +412,7 @@ export function createPhotoMapController(root: HTMLElement, options: PhotoMapOpt
             const anchorY = event.clientY - rect.top - rect.height / 2;
             zoomTo(camera.zoom + (event.deltaY < 0 ? 1 : -1), anchorX, anchorY);
         },
-        { passive: false }
+        { passive: false, signal }
     );
     stage.addEventListener('dblclick', (event) => {
         const rect = stage.getBoundingClientRect();
@@ -450,9 +421,9 @@ export function createPhotoMapController(root: HTMLElement, options: PhotoMapOpt
             event.clientX - rect.left - rect.width / 2,
             event.clientY - rect.top - rect.height / 2
         );
-    });
-    zoomIn.addEventListener('click', () => zoomTo(camera.zoom + 1, 0, 0));
-    zoomOut.addEventListener('click', () => zoomTo(camera.zoom - 1, 0, 0));
+    }, { signal });
+    zoomIn.addEventListener('click', () => zoomTo(camera.zoom + 1, 0, 0), { signal });
+    zoomOut.addEventListener('click', () => zoomTo(camera.zoom - 1, 0, 0), { signal });
 
     const observer = new ResizeObserver(() => {
         if (destroyed) return;
@@ -468,8 +439,8 @@ export function createPhotoMapController(root: HTMLElement, options: PhotoMapOpt
     const media = window.matchMedia?.('(prefers-color-scheme: dark)');
     const onThemeChange = () => applyTheme();
     const onSchemeChange = () => applyTheme();
-    document.addEventListener('theme-changed', onThemeChange);
-    media?.addEventListener?.('change', onSchemeChange);
+    document.addEventListener('theme-changed', onThemeChange, { signal });
+    media?.addEventListener?.('change', onSchemeChange, { signal });
 
     // 未进入地图视图时不 import supercluster、不请求 OSM 瓦片；只同步一下计数
     updateIndex();
@@ -497,8 +468,7 @@ export function createPhotoMapController(root: HTMLElement, options: PhotoMapOpt
             destroyed = true;
             active = false;
             observer.disconnect();
-            document.removeEventListener('theme-changed', onThemeChange);
-            media?.removeEventListener?.('change', onSchemeChange);
+            abort.abort();
             stage.remove();
             zoomBox.remove();
             attribution.remove();

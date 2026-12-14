@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fitCameraToPoints } from '../../src/lib/client/photo-map';
+import { fitCameraToPoints } from '../../src/lib/photos/map-projection';
 
 describe('照片地图自动取景', () => {
     it('没有带 GPS 的照片时不返回相机', () => {
