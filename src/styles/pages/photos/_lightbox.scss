@@ -632,7 +632,7 @@ html.plb-open .canvas-rail {
     transform: translate(-50%, 0);
 }
 
-/* 灯箱底部纯粹 5 颗内凹星数：无文字、无外框，平时按是否有评分分级淡化，悬停恢复 */
+/* 灯箱底部纯粹 5 颗内凹星数：无文字、无外框，平时若隐若现，悬停恢复 */
 .plb-rating-bar {
     position: absolute;
     inset-block-end: 0.95rem;
@@ -642,15 +642,15 @@ html.plb-open .canvas-rail {
     align-items: center;
     gap: 0.28rem;
     padding: 0.15rem 0.3rem;
-    opacity: 0.36;
+    opacity: 0.26;
     transform: translateX(-50%);
-    transition: opacity 200ms ease;
+    transition: opacity 220ms ease;
     user-select: none;
     -webkit-user-select: none;
 }
 
 .plb-rating-bar.is-has-rating {
-    opacity: 0.72;
+    opacity: 0.52;
 }
 
 .plb-rating-bar:hover,
@@ -699,15 +699,15 @@ html.plb-open .canvas-rail {
 }
 
 .plb-star-base svg {
-    fill: rgb(255 255 255 / 0.08);
-    stroke: rgb(255 255 255 / 0.16);
-    stroke-width: 1.1;
+    fill: rgb(0 0 0 / 0.34);
+    stroke: rgb(0 0 0 / 0.28);
+    stroke-width: 0.75;
     filter:
-        drop-shadow(0 -1px 0 rgb(0 0 0 / 0.45))
-        drop-shadow(0 1px 0 rgb(255 255 255 / 0.16));
+        drop-shadow(0 -1px 0.5px rgb(0 0 0 / 0.55))
+        drop-shadow(0 1px 0 rgb(255 255 255 / 0.22));
 }
 
-/* 上层：按 0 / 0.5 / 1 裁剪出的亮星（支持半星），去掉外溢光晕保持轮廓锐利 */
+/* 上层：按 0 / 0.5 / 1 裁剪出的亮星（支持半星），带轻微克制的暖光 */
 .plb-star-fill {
     clip-path: inset(0 100% 0 0);
     transition: clip-path 150ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -716,7 +716,13 @@ html.plb-open .canvas-rail {
 .plb-star-fill svg {
     fill: #f5c451;
     stroke: none;
-    filter: none;
+    filter: drop-shadow(0 0 3px rgb(245 196 81 / 0.26));
+    transition: filter 180ms ease;
+}
+
+.plb-rating-bar:hover .plb-star-fill svg,
+.plb-rating-bar.is-previewing .plb-star-fill svg {
+    filter: drop-shadow(0 0 5px rgb(245 196 81 / 0.36));
 }
 
 .plb-star-btn:hover {
