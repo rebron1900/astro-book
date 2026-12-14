@@ -82,7 +82,8 @@ function applySnapshot(next: Partial<RatingsSnapshot>): void {
     }
     if (next.myScores) {
         for (const [id, score] of Object.entries(next.myScores)) {
-            if (score >= 1 && score <= 5) state.myScores[id] = score;
+            const clean = Math.round(Number(score) * 2) / 2;
+            if (clean >= 0.5 && clean <= 5) state.myScores[id] = clean;
         }
     }
 }
@@ -121,8 +122,8 @@ export async function submitPhotoRating(
     photoId: string,
     score: number
 ): Promise<{ ok: boolean; rating?: PhotoRatingSummary; myScore?: number; error?: string }> {
-    const cleanScore = Math.round(score);
-    if (!photoId || cleanScore < 1 || cleanScore > 5) {
+    const cleanScore = Math.round(Number(score) * 2) / 2;
+    if (!photoId || !Number.isFinite(cleanScore) || cleanScore < 0.5 || cleanScore > 5) {
         return { ok: false, error: 'invalid_score' };
     }
     const voterId = getVoterId();

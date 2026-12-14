@@ -369,27 +369,30 @@ function build(): Parts {
     addLightboxTip(zoomOut, '缩小', 'top');
     addLightboxTip(zoomIn, '放大', 'top');
 
-    // 灯箱底部内凹 5 星评分条：支持悬停预览与点击评分（带错峰弹跳动效）
+    // 灯箱底部内凹 5 星评分条：纯粹 5 颗内凹星星，支持 0.5 级半星悬停预览与点击评分
     const ratingBar = el('div', 'plb-rating-bar');
     ratingBar.setAttribute('role', 'group');
     ratingBar.setAttribute('aria-label', '照片评分');
-    const starBtns: HTMLButtonElement[] = [];
-    let hoverStar = 0;
+    const starBtns: Array<{ btn: HTMLButtonElement; fillEl: HTMLElement }> = [];
+    let hoverScore = 0;
     let ratingPhotoId = '';
-    const ratingMeta = el('span', 'plb-rating-meta');
 
-    const applyStarVisual = (activeStars: number, mine: number, popUntil = 0) => {
-        const displayStars = hoverStar > 0 ? hoverStar : activeStars;
+    const snapHalfStar = (num: number): number => Math.min(5, Math.max(0, Math.round(num * 2) / 2));
+
+    const applyStarVisual = (activeScore: number, mine: number, popUntil = 0) => {
+        const displayScore = hoverScore > 0 ? hoverScore : activeScore;
         ratingBar.classList.toggle('is-rated', mine > 0);
-        ratingBar.classList.toggle('is-previewing', hoverStar > 0);
-        starBtns.forEach((btn, idx) => {
+        ratingBar.classList.toggle('is-previewing', hoverScore > 0);
+        starBtns.forEach(({ btn, fillEl }, idx) => {
             const rank = idx + 1;
-            const lit = rank <= displayStars;
+            const ratio = Math.max(0, Math.min(1, displayScore - (rank - 1)));
+            const lit = ratio > 0;
             btn.classList.toggle('is-lit', lit);
-            btn.classList.toggle('is-mine', mine > 0 && rank <= mine);
-            btn.setAttribute('aria-pressed', mine === rank ? 'true' : 'false');
+            btn.classList.toggle('is-half', ratio > 0 && ratio < 1);
+            fillEl.style.clipPath = `inset(0 ${Math.round((1 - ratio) * 100)}% 0 0)`;
+            btn.setAttribute('aria-pressed', mine > 0 && Math.ceil(mine) === rank ? 'true' : 'false');
             btn.classList.remove('is-pop');
-            if (popUntil > 0 && rank <= popUntil) {
+            if (popUntil > 0 && rank <= Math.ceil(popUntil)) {
                 btn.style.setProperty('--star-delay', `${idx * 36}ms`);
                 void btn.offsetWidth;
                 btn.classList.add('is-pop');
@@ -401,41 +404,50 @@ function build(): Parts {
         ratingPhotoId = photoId;
         const summary = getCachedRating(photoId);
         const mine = getCachedMyScore(photoId);
-        const roundedAvg = summary && summary.count > 0 ? Math.min(5, Math.max(1, Math.round(summary.avg))) : 0;
-        const activeStars = mine > 0 ? mine : roundedAvg;
-        applyStarVisual(activeStars, mine, popUntil);
-        if (summary && summary.count > 0) {
-            ratingMeta.textContent = `${summary.avg.toFixed(1)} (${summary.count})`;
-        } else if (mine > 0) {
-            ratingMeta.textContent = `${mine}.0 (1)`;
-        } else {
-            ratingMeta.textContent = '评分';
-        }
+        const snappedAvg = summary && summary.count > 0 ? snapHalfStar(summary.avg) : 0;
+        const activeScore = mine > 0 ? mine : snappedAvg;
+        applyStarVisual(activeScore, mine, popUntil);
+        const tipText =
+            summary && summary.count > 0
+                ? `${summary.avg.toFixed(1)} 分 · ${summary.count} 人${mine > 0 ? `（你评 ${mine} 星）` : ''}`
+                : '点击星星评分（支持半星）';
+        ratingBar.setAttribute('aria-label', tipText);
+    };
+
+    const scoreAtPointer = (btn: HTMLButtonElement, rank: number, clientX: number): number => {
+        const rect = btn.getBoundingClientRect();
+        if (rect.width <= 0 || clientX <= 0) return rank;
+        return clientX - rect.left < rect.width / 2 ? rank - 0.5 : rank;
     };
 
     for (let s = 1; s <= 5; s += 1) {
         const btn = el('button', 'plb-star-btn');
         btn.type = 'button';
         btn.setAttribute('aria-label', `评 ${s} 星`);
-        btn.append(icon('star', 14));
-        btn.addEventListener('pointerenter', () => {
-            hoverStar = s;
+        const baseStar = el('span', 'plb-star-base');
+        baseStar.append(icon('star', 18));
+        const fillStar = el('span', 'plb-star-fill');
+        fillStar.append(icon('star', 18));
+        btn.append(baseStar, fillStar);
+
+        const updateHover = (event: PointerEvent) => {
+            hoverScore = scoreAtPointer(btn, s, event.clientX);
             const summary = getCachedRating(ratingPhotoId);
             const mine = getCachedMyScore(ratingPhotoId);
-            const fallback = summary && summary.count > 0 ? Math.round(summary.avg) : 0;
+            const fallback = summary && summary.count > 0 ? snapHalfStar(summary.avg) : 0;
             applyStarVisual(mine > 0 ? mine : fallback, mine);
-        });
+        };
+        btn.addEventListener('pointerenter', updateHover);
+        btn.addEventListener('pointermove', updateHover);
         btn.addEventListener('click', (event) => {
             event.stopPropagation();
             const current = photos[index];
             if (!current) return;
-            hoverStar = 0;
-            // 立即展示点击弹性动效与本地乐观高亮
-            applyStarVisual(s, s, s);
-            ratingBar.classList.remove('is-pulse');
-            void ratingBar.offsetWidth;
-            ratingBar.classList.add('is-pulse');
-            void submitPhotoRating(current.id, s).then((res) => {
+            // detail === 0 表示键盘触发（Enter/Space），取整星
+            const chosen = event.detail === 0 ? s : scoreAtPointer(btn, s, event.clientX);
+            hoverScore = 0;
+            applyStarVisual(chosen, chosen, chosen);
+            void submitPhotoRating(current.id, chosen).then((res) => {
                 if (photos[index]?.id !== current.id) return;
                 if (res.ok) {
                     syncRating(current.id);
@@ -450,15 +462,14 @@ function build(): Parts {
                 }
             });
         });
-        starBtns.push(btn);
+        starBtns.push({ btn, fillEl: fillStar });
         ratingBar.append(btn);
     }
     ratingBar.addEventListener('pointerleave', () => {
-        if (!hoverStar) return;
-        hoverStar = 0;
+        if (!hoverScore) return;
+        hoverScore = 0;
         if (ratingPhotoId) syncRating(ratingPhotoId);
     });
-    ratingBar.append(ratingMeta);
 
     stage.append(stageTop, frame, prev, next, zoomDial, ratingBar, progress);
 

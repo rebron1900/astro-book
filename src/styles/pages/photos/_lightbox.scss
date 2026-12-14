@@ -631,7 +631,7 @@ html.plb-open .canvas-rail {
     transform: translate(-50%, 0);
 }
 
-/* 灯箱底部内凹 5 星评分条 */
+/* 灯箱底部纯粹 5 颗内凹星数：无文字、无外框，星星本身呈现雕刻内凹质感 */
 .plb-rating-bar {
     position: absolute;
     inset-block-end: 0.95rem;
@@ -639,112 +639,84 @@ html.plb-open .canvas-rail {
     z-index: 4;
     display: inline-flex;
     align-items: center;
-    gap: 0.14rem;
-    block-size: 1.9rem;
-    padding: 0 0.65rem 0 0.45rem;
-    border: 1px solid rgb(0 0 0 / 0.48);
-    border-block-end-color: rgb(255 255 255 / 0.14);
-    border-radius: 999px;
-    background: rgb(8 10 14 / 0.58);
-    backdrop-filter: blur(18px) saturate(1.4);
-    box-shadow:
-        inset 0 2px 5px rgb(0 0 0 / 0.68),
-        inset 0 1px 1px rgb(0 0 0 / 0.48),
-        0 1px 0 rgb(255 255 255 / 0.12);
+    gap: 0.28rem;
+    padding: 0.15rem 0.3rem;
     transform: translateX(-50%);
     user-select: none;
     -webkit-user-select: none;
-    transition:
-        border-color 180ms ease,
-        background-color 180ms ease,
-        transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.plb-rating-bar:hover {
-    border-color: rgb(255 255 255 / 0.22);
-    background: rgb(10 12 17 / 0.68);
-}
-
-.plb-rating-bar.is-pulse {
-    animation: plb-rating-press 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .plb-star-btn {
+    position: relative;
     display: grid;
     place-items: center;
-    inline-size: 1.45rem;
-    block-size: 1.45rem;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
     padding: 0;
     border: 0;
     border-radius: 999px;
     background: transparent;
-    color: rgb(255 255 255 / 0.28);
     cursor: pointer;
-    transition:
-        color 160ms ease,
-        transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-        filter 160ms ease;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.plb-star-btn svg {
-    fill: transparent;
-    transition:
-        fill 160ms ease,
-        transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+.plb-star-base,
+.plb-star-fill {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+
+/* 底层：物理内凹星槽（深色凹底 + 顶部内阴影 + 底缘微反光） */
+.plb-star-base svg {
+    fill: rgb(8 10 14 / 0.52);
+    stroke: rgb(0 0 0 / 0.65);
+    stroke-width: 1.6;
+    filter:
+        drop-shadow(0 -1px 0.5px rgb(0 0 0 / 0.85))
+        drop-shadow(0 1px 0 rgb(255 255 255 / 0.22));
+}
+
+/* 上层：按 0 / 0.5 / 1 裁剪出的亮星（支持半星） */
+.plb-star-fill {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plb-star-fill svg {
+    fill: #f5c451;
+    stroke: #e3a92b;
+    stroke-width: 1.2;
+    filter:
+        drop-shadow(0 1px 1px rgb(0 0 0 / 0.45))
+        drop-shadow(0 0 6px rgb(245 196 81 / 0.42));
 }
 
 .plb-star-btn:hover {
-    transform: scale(1.16);
+    transform: scale(1.18);
 }
 
-.plb-star-btn.is-lit {
-    color: #f5c451;
-    filter: drop-shadow(0 0 5px rgb(245 196 81 / 0.38));
-}
-
-.plb-star-btn.is-lit svg {
-    fill: currentColor;
+.plb-star-btn:active {
+    transform: scale(0.92);
 }
 
 .plb-star-btn.is-pop {
     animation: plb-star-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--star-delay, 0ms) both;
 }
 
-.plb-rating-meta {
-    margin-inline-start: 0.28rem;
-    padding-inline-start: 0.38rem;
-    border-inline-start: 1px solid rgb(255 255 255 / 0.14);
-    color: rgb(255 255 255 / 0.78);
-    font-size: 0.7rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    white-space: nowrap;
-}
-
 @keyframes plb-star-pop {
     0% {
-        transform: scale(0.88);
+        transform: scale(0.86);
     }
     45% {
-        transform: scale(1.36) rotate(-8deg);
+        transform: scale(1.34) rotate(-8deg);
     }
     75% {
         transform: scale(0.94) rotate(2deg);
     }
     100% {
         transform: scale(1) rotate(0deg);
-    }
-}
-
-@keyframes plb-rating-press {
-    0% {
-        transform: translateX(-50%) scale(1);
-    }
-    40% {
-        transform: translateX(-50%) scale(0.96);
-    }
-    100% {
-        transform: translateX(-50%) scale(1);
     }
 }
