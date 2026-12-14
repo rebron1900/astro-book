@@ -214,6 +214,29 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
                 <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="album">按相册</button>
                 <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="tag">按标签</button>
                 </div>
+            </div>
+
+            <div class="canvas-right-controls">
+                <div class="canvas-zoom-slider" data-canvas-zoom-slider hidden>
+                    <button type="button" class="canvas-zoom-step" data-canvas-zoom-in aria-label="放大">+</button>
+                    <div
+                        class="canvas-zoom-track"
+                        data-canvas-zoom-track
+                        role="slider"
+                        tabindex="0"
+                        aria-label="画布缩放比例"
+                        aria-orientation="vertical"
+                        aria-valuemin="100"
+                        aria-valuemax="500"
+                        aria-valuenow="100"
+                        aria-valuetext="100%"
+                    >
+                        <span class="canvas-zoom-rail" aria-hidden="true"></span>
+                        <span class="canvas-zoom-fill" aria-hidden="true"></span>
+                        <span class="canvas-zoom-thumb" aria-hidden="true"></span>
+                    </div>
+                    <button type="button" class="canvas-zoom-step" data-canvas-zoom-out aria-label="缩小">−</button>
+                </div>
                 <button
                     type="button"
                     class="canvas-filter-btn"
@@ -290,19 +313,6 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
                     hidden
                 />
                 <button type="button" class="canvas-hud-btn" data-canvas-zoom-in aria-label="放大">+</button>
-            </div>
-
-            <div class="canvas-zoom-range-wrap" data-canvas-zoom-range-wrap hidden>
-                <input
-                    class="canvas-zoom-range"
-                    data-canvas-zoom-range
-                    type="range"
-                    min="100"
-                    max="500"
-                    step="1"
-                    value="100"
-                    aria-label="画布缩放比例"
-                />
             </div>
 
             <canvas class="canvas-minimap" data-canvas-minimap width="180" height="112" aria-label="画布鸟瞰图"></canvas>
