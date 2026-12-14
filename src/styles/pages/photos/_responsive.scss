@@ -146,15 +146,31 @@
         inset-block-start: 0.8rem;
     }
 
+    /* 移动端底栏：有 Dock 时 Dock + 筛选并排居中（Dock 可横向滚），降级无 Dock 时筛选按钮居中 */
     .canvas-bottombar {
+        inset-inline: 0.75rem;
         inset-block-end: calc(0.8rem + env(safe-area-inset-bottom, 0px));
-        max-inline-size: calc(100% - 1.5rem);
-        gap: 0.4rem;
+        gap: 0.45rem;
+        max-inline-size: none;
+        justify-content: center;
+        transform: none;
     }
 
-    /* Dock 与筛选按钮同行：Dock 可横向滚动，筛选按钮固定不压缩 */
+    /* 移动端筛选按钮回归普通流，紧跟 Dock 或独自居中 */
+    .canvas-bottombar:has(.canvas-dock:not([hidden])) .canvas-filter-btn {
+        position: relative;
+        inset: auto;
+        transform: none;
+    }
+
+    /* 地图视图的筛选按钮同样居中贴底 */
+    .canvas-bottombar-map {
+        inset-inline: 0.75rem;
+    }
+
+    /* Dock 内容短时自适应居中，超出时横向滚动 */
     .canvas-bottombar .canvas-dock {
-        flex: 1 1 auto;
+        flex: 0 1 auto;
         min-inline-size: 0;
         inline-size: auto;
         max-inline-size: none;
@@ -185,36 +201,15 @@
         display: none;
     }
 
-    /* 移动端用滑条替代 - / 100% / + 胶囊 */
-    .canvas-hud {
-        display: none;
+    /* 移动端竖向缩放拨轮停在右下角、底栏正上方，不压住模式栏与筛选按钮 */
+    .canvas-right-controls {
+        inset-inline-end: 0.75rem;
+        inset-block-end: calc(0.8rem + var(--canvas-control-h, 2.1rem) + 12px + env(safe-area-inset-bottom, 0px));
     }
 
-    .canvas-zoom-range-wrap {
-        position: absolute;
-        /* 底部工具栏上方居中：限宽避免贴边，长屏也不至于拉成一条细线 */
-        inset-inline-start: 50%;
-        inline-size: min(18rem, calc(100vw - 1.8rem));
-        transform: translateX(-50%);
-        inset-block-end: calc(4.6rem + env(safe-area-inset-bottom, 0px));
-        z-index: 92;
-        align-items: center;
-        padding: 0.28rem 0.75rem;
-        border: 1px solid color-mix(in srgb, var(--gray-300) 50%, transparent);
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--body-background) 80%, transparent);
-        backdrop-filter: blur(16px) saturate(1.5);
-    }
-
-    .canvas-zoom-range-wrap:not([hidden]) {
-        display: flex;
-    }
-
-    .canvas-zoom-range {
-        inline-size: 100%;
-        margin: 0;
-        block-size: 1.1rem;
-        accent-color: var(--body-font-color);
+    .canvas-zoom-slider {
+        inline-size: 2.3rem;
+        block-size: 142px;
     }
 
     .canvas-fallback {
@@ -227,12 +222,12 @@
     }
 
     .canvas-bottomleft {
-        /* 单行：照片信息与致谢并排；抬到缩放滑条上方，避免贴边遮挡 */
+        /* 单行：照片信息与致谢并排；底栏已只留 Dock，信息列回落到 Dock 上方 */
         flex-direction: row;
         align-items: center;
         gap: 0.4rem;
-        max-inline-size: calc(100vw - 1.6rem);
-        inset-block-end: calc(7.2rem + env(safe-area-inset-bottom, 0px));
+        max-inline-size: calc(100vw - 5.5rem);
+        inset-block-end: calc(4.2rem + env(safe-area-inset-bottom, 0px));
         inset-inline-start: 0.8rem;
     }
 
@@ -260,11 +255,7 @@
         block-size: 13px;
     }
 
-    /* 照片墙模式没有缩放滑条：信息列可贴近底栏 */
-    .photo-canvas:has(.canvas-hud[hidden]) .canvas-bottomleft {
-        inset-block-end: calc(4.2rem + env(safe-area-inset-bottom, 0px));
-    }
-
+    /* 照片墙模式没有缩放滑杆：滑杆已隐藏，信息列位置不再需要条件分支 */
     .canvas-caption {
         max-inline-size: 100%;
     }

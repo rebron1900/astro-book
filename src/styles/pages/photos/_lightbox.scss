@@ -41,14 +41,17 @@ html.plb-open .canvas-rail {
 
 .plb-ambient {
     position: absolute;
-    inset: -12%;
+    inset: 0;
     z-index: 0;
     overflow: hidden;
     background: #0a0b0d;
-    contain: paint;
 }
 
-/* 双层氛围背景：底图始终不透明，新图（.is-visible）压在更上层淡入，中途不会漏黑底 */
+/* 双层氛围背景：底图始终不透明，新图（.is-visible）压在更上层淡入，中途不会漏黑底。
+   底色直接用 ThumbHash 微图（23×32）铺满：它本身就是照片的模糊缩影，
+   再叠 filter: blur() 只会把整块背景提升成超大的滤镜合成层，
+   移动端切图后会复用上一帧的模糊纹理，顶部留下一截上一张的旧底色（背景断层）。
+   所以这里只保留普通图片与 opacity 过渡，不放大、不模糊、不强制合成。 */
 .plb-ambient-layer {
     position: absolute;
     inset: 0;
@@ -58,11 +61,7 @@ html.plb-open .canvas-rail {
     background-color: #101216;
     opacity: 0;
     z-index: 1;
-    filter: blur(64px) saturate(1.7) brightness(0.92);
-    transform: scale(1.2) translateZ(0);
     transition: opacity 420ms ease;
-    will-change: opacity;
-    backface-visibility: hidden;
     pointer-events: none;
 }
 
@@ -212,10 +211,15 @@ html.plb-open .canvas-rail {
     display: flex;
     align-items: center;
     justify-content: center;
-    /* 切图占位：ThumbHash 由 JS 内联到 background-image，尺寸按图片区域等比铺底 */
+    /* 切图占位：ThumbHash 由 JS 内联到 background-image，尺寸按图片区域等比铺底。
+       占位图必须与 .plb-img 同属 content-box：padding 是给图片的留白，
+       若按默认 padding-box 绘制，占位图会比成图大出 1.5rem，在移动端顶部操作栏下/
+       底部抽屉上、PC 四边露出锋利的水平硬边。 */
     background-position: center;
     background-repeat: no-repeat;
     background-size: contain;
+    background-origin: content-box;
+    background-clip: content-box;
     opacity: 0;
     z-index: 2;
     transform: translateX(var(--in-x, 0)) scale(0.975);

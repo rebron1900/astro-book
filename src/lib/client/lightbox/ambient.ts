@@ -43,6 +43,9 @@ export function createAmbient(layers: [HTMLImageElement, HTMLImageElement]): Amb
             state = { ...state, pending: photo };
             return;
         }
+        // 立即切换（首开/减少动态）可能撞上进行中的淡入：先让旧定时器失效，
+        // 否则它会到点后 promote 一层已经不该当值的图，把刚切好的背景又收起来
+        if (instant) token += 1;
 
         const base = state.phase === 'idle' ? -1 : state.base;
         const baseLayer = base >= 0 ? layers[base] : null;
@@ -95,6 +98,8 @@ export function createAmbient(layers: [HTMLImageElement, HTMLImageElement]): Amb
 
         if (!source) {
             // 没有可用图源时仅保留底色，旧图继续垫底，不空播一层
+            // 新层必须收回（它前面已经被解 hidden 并清过状态，留着会占着一个透明层）
+            incoming.hidden = true;
             settle(base);
             return;
         }
@@ -126,8 +131,15 @@ export function createAmbient(layers: [HTMLImageElement, HTMLImageElement]): Amb
             }
             incoming.src = fallback;
             const retry = incoming.decode?.();
-            if (retry) retry.then(start).catch(() => settle(base));
-            else start();
+            if (retry) {
+                retry.then(start).catch(() => {
+                    // 重试期间可能已经切到新照片，旧回调不能再改写 state
+                    if (current !== token) return;
+                    settle(base);
+                });
+            } else {
+                start();
+            }
         });
     };
 
