@@ -19,6 +19,8 @@ interface AiConfigView {
     primaryModel: string;
     fallbackModel: string;
     prompt: string;
+    defaultPrompt: string;
+    maxTags: number;
     autoPublishOnDrain: boolean;
     timeoutMs: number;
     failureThreshold: number;
@@ -57,6 +59,7 @@ interface AiForm {
     primaryModel: string;
     fallbackModel: string;
     prompt: string;
+    maxTags: string;
     autoPublishOnDrain: boolean;
     timeoutMs: string;
     failureThreshold: string;
@@ -81,6 +84,7 @@ const emptyForm = (): AiForm => ({
     primaryModel: '',
     fallbackModel: '',
     prompt: '',
+    maxTags: '3',
     autoPublishOnDrain: true,
     timeoutMs: '15000',
     failureThreshold: '3',
@@ -99,10 +103,17 @@ const beijingTime = (iso: string | null | undefined): string => {
     return new Date(time).toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' });
 };
 
+const clampMaxTags = (value: string | number): number => {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n)) return 3;
+    return Math.min(10, Math.max(1, n));
+};
+
 export default function AiSettings(props: Props) {
     const [form, setForm] = createSignal<AiForm>(emptyForm());
     const [runtime, setRuntime] = createSignal<AiRuntimeView | null>(null);
     const [hint, setHint] = createSignal('未配置');
+    const [defaultPrompt, setDefaultPrompt] = createSignal('');
     const [loading, setLoading] = createSignal(false);
     const [busy, setBusy] = createSignal<'' | 'save' | 'test' | 'process' | 'backfill'>('');
     const [testResult, setTestResult] = createSignal('');
@@ -132,6 +143,7 @@ export default function AiSettings(props: Props) {
                 primaryModel: config.primaryModel,
                 fallbackModel: config.fallbackModel,
                 prompt: config.prompt,
+                maxTags: String(config.maxTags),
                 autoPublishOnDrain: config.autoPublishOnDrain,
                 timeoutMs: String(config.timeoutMs),
                 failureThreshold: String(config.failureThreshold),
@@ -143,6 +155,7 @@ export default function AiSettings(props: Props) {
                 maxRetries: String(config.maxRetries)
             });
             setHint(config.apiKeyConfigured ? `已配置 ${config.apiKeyHint}` : '未配置');
+            setDefaultPrompt(config.defaultPrompt || '');
             setRuntime(result.runtime);
             if (config.apiBaseUrl) void pullModels(true);
         } catch (error) {
@@ -162,6 +175,7 @@ export default function AiSettings(props: Props) {
                 primaryModel: current.primaryModel,
                 fallbackModel: current.fallbackModel,
                 prompt: current.prompt,
+                maxTags: clampMaxTags(current.maxTags),
                 autoPublishOnDrain: current.autoPublishOnDrain,
                 timeoutMs: Number(current.timeoutMs) || 15000,
                 failureThreshold: Number(current.failureThreshold) || 3,
@@ -179,6 +193,7 @@ export default function AiSettings(props: Props) {
                 body
             });
             setHint(result.config.apiKeyConfigured ? `已配置 ${result.config.apiKeyHint}` : '未配置');
+            if (result.config.defaultPrompt) setDefaultPrompt(result.config.defaultPrompt);
             setRuntime(result.runtime);
             setForm({ ...form(), apiKey: '', clearApiKey: false });
             props.toast('AI 标签设置已保存');
@@ -238,6 +253,7 @@ export default function AiSettings(props: Props) {
                         apiBaseUrl: current.apiBaseUrl,
                         primaryModel: current.primaryModel,
                         model: current.primaryModel,
+                        maxTags: clampMaxTags(current.maxTags),
                         timeoutMs: Number(current.timeoutMs) || 15000,
                         ...(current.apiKey.trim() ? { apiKey: current.apiKey.trim() } : {})
                     }
@@ -303,7 +319,10 @@ export default function AiSettings(props: Props) {
             </summary>
 
             <p class="adm-muted">
-                上传带 XMP 标签的照片会直接完成；没有标签的进入队列，由 Callit Cron 或手动触发的视觉模型打标。密钥只写不回显。
+                上传带 XMP 标签的照片会直接完成；没有标签的进入队列，由 Callit Cron 或手动触发的视觉模型打标。
+                模型按权重返回最多{' '}
+                {clampMaxTags(form().maxTags)}
+                {' '}个核心标签，并同时补写一句简短描述（已有描述不会被覆盖）。密钥只写不回显。
             </p>
 
             <div class="adm-form-row">
@@ -406,7 +425,32 @@ export default function AiSettings(props: Props) {
             <label class="adm-field">
                 <span>标签 Prompt</span>
                 <textarea rows={4} value={form().prompt} onInput={(event) => patch({ prompt: event.currentTarget.value })} />
+                <em class="adm-muted">
+                    用 {'{maxTags}'} 占位标签数上限，会自动替换成当前值；需同时返回 tags 数组与 caption 描述。
+                </em>
             </label>
+
+            <div class="adm-form-row">
+                <label class="adm-field">
+                    <span>单张 AI 标签上限（1-10）</span>
+                    <input
+                        type="number"
+                        min="1"
+                        max="10"
+                        value={form().maxTags}
+                        onInput={(event) => patch({ maxTags: event.currentTarget.value })}
+                    />
+                    <em class="adm-muted">默认 3；只限 AI 生成，手工编辑与 XMP 仍最多 10 个</em>
+                </label>
+                <div class="adm-inline-actions">
+                    <button type="button" class="adm-btn" disabled={Boolean(busy())} onClick={() => patch({ prompt: defaultPrompt() })}>
+                        恢复默认提示词
+                    </button>
+                    <Show when={defaultPrompt()}>
+                        <span class="adm-muted">没自定义过旧默认提示词时，后端读取也会自动升级</span>
+                    </Show>
+                </div>
+            </div>
 
             <h3 class="adm-ai-sub">熔断与限流</h3>
             <div class="adm-form-row adm-form-row-3">
