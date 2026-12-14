@@ -323,8 +323,9 @@ function initRoot(root: HTMLElement): (() => void) | void {
 
     /** 标签多选：chip 可多选，mode 为任一（OR）/ 全部（AND）。 */
     function syncTagChips() {
+        const selected = new Set(filters.tags.map((tag) => tag.toLowerCase()));
         for (const chip of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag-value]'))) {
-            chip.classList.toggle('is-active', filters.tags.includes(chip.dataset.tagValue || ''));
+            chip.classList.toggle('is-active', selected.has((chip.dataset.tagValue || '').toLowerCase()));
         }
         for (const chip of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag-mode]'))) {
             chip.classList.toggle('is-active', (chip.dataset.tagMode === 'and' ? 'and' : 'or') === filters.tagMode);

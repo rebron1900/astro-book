@@ -9,7 +9,7 @@
 import exifr from 'exifr';
 import { rgbaToThumbHash } from 'thumbhash';
 import { formatExposure } from './format';
-import { extractXmpTags, XMP_TAG_FIELDS } from '../../../lib/photos/xmp';
+import { extractXmpTags } from '../../../lib/photos/xmp';
 
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'] as const;
@@ -115,22 +115,9 @@ export interface ExifResult {
 
 export async function readExif(file: File): Promise<ExifResult> {
     try {
+        // 注意：exifr 的全局 pick 会禁用动态 XMP 段（XMP 标签不在静态字典里），
+        // 因此这里不用 pick，改为解析后手动读取需要的 EXIF 字段。
         const raw = (await exifr.parse(file, {
-            pick: [
-                'Make',
-                'Model',
-                'LensModel',
-                'Lens',
-                'FNumber',
-                'ExposureTime',
-                'ISO',
-                'FocalLength',
-                'DateTimeOriginal',
-                'CreateDate',
-                'latitude',
-                'longitude',
-                ...XMP_TAG_FIELDS
-            ],
             xmp: true,
             gps: true,
             translateValues: true
