@@ -3,8 +3,13 @@
  *
  * 密钥只写不回显：输入框留空 = 保留旧值，勾选「清空」才会删除；界面只显示尾号。
  */
-import { Show, createSignal, onMount } from 'solid-js';
+import { For, Show, createSignal, onMount } from 'solid-js';
 import { friendlyMessage, type ApiClient } from './api';
+
+interface AiModelOption {
+    id: string;
+    ownedBy?: string;
+}
 
 interface AiConfigView {
     enabled: boolean;
@@ -101,8 +106,18 @@ export default function AiSettings(props: Props) {
     const [loading, setLoading] = createSignal(false);
     const [busy, setBusy] = createSignal<'' | 'save' | 'test' | 'process' | 'backfill'>('');
     const [testResult, setTestResult] = createSignal('');
+    const [models, setModels] = createSignal<AiModelOption[]>([]);
+    const [modelsBusy, setModelsBusy] = createSignal(false);
+    const [modelsHint, setModelsHint] = createSignal('');
+    const [manualModel, setManualModel] = createSignal(false);
 
     const patch = (next: Partial<AiForm>) => setForm({ ...form(), ...next });
+
+    const modelIds = (current: string): string[] => {
+        const ids = models().map((item) => item.id);
+        if (current && !ids.includes(current)) ids.unshift(current);
+        return ids;
+    };
 
     async function load() {
         setLoading(true);
@@ -129,6 +144,7 @@ export default function AiSettings(props: Props) {
             });
             setHint(config.apiKeyConfigured ? `已配置 ${config.apiKeyHint}` : '未配置');
             setRuntime(result.runtime);
+            if (config.apiBaseUrl) void pullModels(true);
         } catch (error) {
             props.toast(friendlyMessage(error), 'error');
         } finally {
@@ -173,6 +189,42 @@ export default function AiSettings(props: Props) {
         }
     }
 
+    async function pullModels(silent = false) {
+        const current = form();
+        if (!current.apiBaseUrl.trim()) {
+            if (!silent) props.toast('请先填写 Magpie API Base URL', 'error');
+            return;
+        }
+        setModelsBusy(true);
+        if (!silent) setModelsHint('');
+        try {
+            const result = await props.request<{ ok: boolean; models: AiModelOption[]; error?: string }>('/admin/ai/models', {
+                method: 'POST',
+                body: {
+                    apiBaseUrl: current.apiBaseUrl.trim(),
+                    timeoutMs: Number(current.timeoutMs) || 15000,
+                    ...(current.apiKey.trim() ? { apiKey: current.apiKey.trim() } : {})
+                }
+            });
+            if (result.ok) {
+                setModels(result.models);
+                if (result.models.length === 0) {
+                    if (!silent) setModelsHint('接口返回了空列表，可手动输入模型 ID');
+                } else {
+                    setModelsHint(`已获取 ${result.models.length} 个模型`);
+                    if (!form().primaryModel.trim()) patch({ primaryModel: result.models[0].id });
+                    if (!silent) props.toast(`已获取 ${result.models.length} 个模型`);
+                }
+            } else if (!silent) {
+                setModelsHint(result.error || '拉取失败，可手动输入模型 ID');
+            }
+        } catch (error) {
+            if (!silent) setModelsHint(friendlyMessage(error));
+        } finally {
+            setModelsBusy(false);
+        }
+    }
+
     async function testConnection() {
         setBusy('test');
         setTestResult('');
@@ -194,7 +246,7 @@ export default function AiSettings(props: Props) {
             setTestResult(
                 result.ok
                     ? `连接成功：${result.model} · ${result.latencyMs}ms${result.sample ? ` · ${result.sample}` : ''}`
-                    : `连接失败：${result.error || '未知错误'}`
+                    : `连接失败：${result.error || '未知错误'}${result.sample ? `（模型原文：${result.sample}）` : ''}`
             );
         } catch (error) {
             setTestResult(`连接失败：${friendlyMessage(error)}`);
@@ -302,12 +354,53 @@ export default function AiSettings(props: Props) {
             <div class="adm-form-row">
                 <label class="adm-field">
                     <span>主模型 ID</span>
-                    <input value={form().primaryModel} onInput={(event) => patch({ primaryModel: event.currentTarget.value })} />
+                    <Show
+                        when={!manualModel() && models().length > 0}
+                        fallback={
+                            <input value={form().primaryModel} onInput={(event) => patch({ primaryModel: event.currentTarget.value })} />
+                        }
+                    >
+                        <select value={form().primaryModel} onChange={(event) => patch({ primaryModel: event.currentTarget.value })}>
+                            <option value="">（未选择）</option>
+                            <For each={modelIds(form().primaryModel)}>
+                                {(id) => <option value={id}>{id}</option>}
+                            </For>
+                        </select>
+                    </Show>
                 </label>
                 <label class="adm-field">
                     <span>备用模型 ID</span>
-                    <input value={form().fallbackModel} onInput={(event) => patch({ fallbackModel: event.currentTarget.value })} />
+                    <Show
+                        when={!manualModel() && models().length > 0}
+                        fallback={
+                            <input value={form().fallbackModel} onInput={(event) => patch({ fallbackModel: event.currentTarget.value })} />
+                        }
+                    >
+                        <select value={form().fallbackModel} onChange={(event) => patch({ fallbackModel: event.currentTarget.value })}>
+                            <option value="">（未选择）</option>
+                            <For each={modelIds(form().fallbackModel)}>
+                                {(id) => <option value={id}>{id}</option>}
+                            </For>
+                        </select>
+                    </Show>
                 </label>
+            </div>
+
+            <div class="adm-inline-actions">
+                <button type="button" class="adm-btn" disabled={modelsBusy()} onClick={() => void pullModels(false)}>
+                    {modelsBusy() ? '拉取中…' : '拉取模型列表'}
+                </button>
+                <label class="adm-switch">
+                    <input
+                        type="checkbox"
+                        checked={manualModel()}
+                        onChange={(event) => setManualModel(event.currentTarget.checked)}
+                    />
+                    <span>手动输入模型 ID</span>
+                </label>
+                <Show when={modelsHint()}>
+                    <span class="adm-muted">{modelsHint()}</span>
+                </Show>
             </div>
 
             <label class="adm-field">
