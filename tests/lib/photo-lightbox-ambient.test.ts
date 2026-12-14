@@ -111,9 +111,61 @@ describe('灯箱氛围背景的切图状态机', () => {
         await vi.advanceTimersByTimeAsync(440);
         expect(ambient.state()).toEqual({ phase: 'ready', base: 0 });
         expect(a.hidden).toBe(false);
-        // 空图源不占用新层：它保持透明且没有 src，旧层继续当值
+        // 空图源不占用新层：它被收回（hidden）且没有 src，旧层继续当值
+        expect(b.hidden).toBe(true);
         expect(b.src).toBe('');
         expect((a as unknown as FakeLayer).classList.contains('is-current')).toBe(true);
+    });
+
+    it('淡入中立即切图（instant）会作废旧定时器，不会把背景再切回去', async () => {
+        const a = layer();
+        const b = layer();
+        const ambient = createAmbient([a, b]);
+        ambient.show(photo('1'));
+        await vi.advanceTimersByTimeAsync(440);
+        expect(ambient.state()).toEqual({ phase: 'ready', base: 0 });
+        // 第二张开始淡入：b 成为 incoming，定时器 T 排入
+        ambient.show(photo('2'));
+        await vi.advanceTimersByTimeAsync(100);
+        // 不等淡入结束，连续两次立即切图：b → a，最终 a 当值
+        ambient.show(photo('3'), true);
+        ambient.show(photo('4'), true);
+        expect(ambient.state()).toEqual({ phase: 'ready', base: 0 });
+        // T 到点：旧轮次必须已失效，否则它会 promote 回 b，把 a 收掉
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(ambient.state()).toEqual({ phase: 'ready', base: 0 });
+        expect(a.hidden).toBe(false);
+        expect((a as unknown as FakeLayer).classList.contains('is-current')).toBe(true);
+        expect(b.hidden).toBe(true);
+    });
+
+    it('缩略图解码失败后的重试期间切了图，旧回调不再改写状态', async () => {
+        const a = layer();
+        const b = layer();
+        const ambient = createAmbient([a, b]);
+        ambient.show(photo('1'));
+        await vi.advanceTimersByTimeAsync(440);
+
+        // 第二张：两次解码都失败（ThumbHash 微图 → 缩略图重试）
+        const rejecters: Array<(error: unknown) => void> = [];
+        (b as unknown as FakeLayer).decode = () =>
+            new Promise((_resolve, reject) => {
+                rejecters.push(reject);
+            });
+        ambient.show(photo('2'));
+        expect(rejecters.length).toBe(1);
+        rejecters[0](new Error('decode fail'));
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(rejecters.length).toBe(2);
+
+        // 重试还悬着时用户直接打开了下一张
+        ambient.show(photo('3'), true);
+        const settled = ambient.state();
+        rejecters[1](new Error('retry fail'));
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(ambient.state()).toEqual(settled);
     });
 
     it('reset 收掉两层并清空 src / 过渡', async () => {
@@ -155,5 +207,12 @@ describe('氛围背景样式不再使用滤镜合成层（移动端切图断层�
         expect(body).not.toMatch(/contain:/);
         expect(body).toMatch(/inset: 0;/);
         expect(body).toMatch(/overflow: hidden/);
+    });
+
+    it('.plb-slide 的 ThumbHash 占位按 content-box 绘制，不外溢到 1.5rem 留白', () => {
+        const body = ruleBody('.plb-slide');
+        expect(body).toMatch(/background-size: contain/);
+        expect(body).toMatch(/background-origin: content-box/);
+        expect(body).toMatch(/background-clip: content-box/);
     });
 });

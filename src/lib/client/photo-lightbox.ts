@@ -20,6 +20,7 @@ import { icon } from './lightbox/icons';
 import { createImageLoader, type ImageLoaderController } from './lightbox/image-loader';
 import { attachSheetDrag, createComments, renderInfo, type CommentsController } from './lightbox/info-panel';
 import { attachStageGestures } from './lightbox/stage-gestures';
+import { bindSlidePlaceholder, syncSlidePlaceholder } from './lightbox/slide-placeholder';
 import { planSlideSwap } from './lightbox/swap';
 import { canCollapseSheet, resolveTabClick } from './lightbox/sheet';
 
@@ -239,7 +240,10 @@ function build(): Parts {
         img.decoding = 'async';
         img.draggable = false;
         layer.append(img);
-        return { el: layer, img };
+        const created: Layer = { el: layer, img };
+        // 成图到位即撤掉 ThumbHash 占位，避免占位图一直盖在背景上形成硬边
+        bindSlidePlaceholder(created);
+        return created;
     };
     const layerA = makeLayer();
     const layerB = makeLayer();
@@ -836,6 +840,8 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
         currentLayer.el.style.backgroundImage = '';
         currentLayer.img.classList.toggle('is-thumb', isThumbPreview);
         currentLayer.img.src = initialSrc;
+        // 命中缓存时不会再派发 load，这里补一次就绪检查
+        syncSlidePlaceholder(currentLayer);
         currentLayer.el.classList.add('is-current');
         otherLayer.el.hidden = true;
         otherLayer.el.classList.remove('is-current', 'is-base', 'is-instant');
@@ -860,6 +866,8 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
         nextLayer.el.style.backgroundImage = plan.placeholder ? `url("${plan.placeholder}")` : '';
         nextLayer.img.classList.toggle('is-thumb', isThumbPreview);
         nextLayer.img.src = initialSrc;
+        // 目标图已就绪（缩略图命中缓存/已解码）就不必再垫 ThumbHash 占位
+        syncSlidePlaceholder(nextLayer);
         if (plan.instant) nextLayer.el.classList.add('is-instant');
         if (animate) {
             nextLayer.el.style.setProperty('--in-x', plan.incomingX);
