@@ -133,6 +133,7 @@ describe('竖向缩放条：指针/键盘控制器', () => {
                 style: { setProperty: (name: string, value: string) => props.set(name, value) },
                 setAttribute: (name: string, value: string) => attrs.set(name, value),
                 getAttribute: (name: string) => attrs.get(name) ?? null,
+                focus: () => {},
                 setPointerCapture: () => {},
                 releasePointerCapture: () => {}
             }
@@ -195,6 +196,13 @@ describe('竖向缩放条：指针/键盘控制器', () => {
         expect(track.props.get('--zoom-ratio')).toBe(ratioAfterDown);
         fire('pointermove', { clientY: 200 });
         expect(calls.length).toBe(2);
+        // 帧回调里的旧比例还没跟上，第二次移动必须基于手指上一次落点算倍率
+        expect(calls[0]).toBeCloseTo(ratioToScale(pointerRatio(140, { top: 100, height: 120 }, 6.5), { min: 0.4, max: 4 }), 6);
+        expect(calls[1]).toBeCloseTo(
+            ratioToScale(pointerRatio(200, { top: 100, height: 120 }, 6.5), { min: 0.4, max: 4 }) /
+                ratioToScale(pointerRatio(140, { top: 100, height: 120 }, 6.5), { min: 0.4, max: 4 }),
+            6
+        );
         fire('pointerup', {});
         expect(slider.isActive()).toBe(false);
         slider.sync(1, { min: 0.4, max: 4 });

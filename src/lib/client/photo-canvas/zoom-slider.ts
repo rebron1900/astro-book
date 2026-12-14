@@ -94,6 +94,9 @@ export function createZoomSlider(options: ZoomSliderOptions): ZoomSliderControll
     let lastPercent = -1;
     let lastMin = '';
     let lastMax = '';
+    /** 拖动期间自己维护的比例：帧回调（latestFrame）可能落后于手指，
+     *  用上一帧回写的旧比例算倍率会一下子跳过头。 */
+    let dragScale: number | null = null;
 
     const limitsNow = (): ZoomLimits | null => {
         const limits = options.getLimits();
@@ -141,16 +144,18 @@ export function createZoomSlider(options: ZoomSliderOptions): ZoomSliderControll
     /** 定位到某个占比：先画、再缩放（引擎会按上下限夹紧真实比例）。 */
     const seek = (ratio: number) => {
         const limits = limitsNow();
-        const scale = options.getScale();
-        if (!limits || !(scale > 0)) return;
+        const base = dragScale ?? options.getScale();
+        if (!limits || !(base > 0)) return;
         paintRatio(ratio, limits);
         const target = ratioToScale(ratio, limits);
-        const factor = target / scale;
+        dragScale = target;
+        const factor = target / base;
         if (Math.abs(factor - 1) < 1e-4) return;
         options.zoomBy(factor);
     };
 
     const release = () => {
+        dragScale = null;
         if (pointerId !== null) {
             try {
                 track?.releasePointerCapture(pointerId);
@@ -177,6 +182,8 @@ export function createZoomSlider(options: ZoomSliderOptions): ZoomSliderControll
                     thumbSize = Number.isFinite(thumb) && thumb > 0 ? thumb : 13;
                     event.preventDefault();
                     event.stopPropagation();
+                    // pointerdown 被 preventDefault 后浏览器不会再给焦点，手动补上
+                    track.focus({ preventScroll: true });
                     active = true;
                     pointerId = event.pointerId;
                     try {
