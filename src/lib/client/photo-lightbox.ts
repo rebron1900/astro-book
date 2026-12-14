@@ -23,6 +23,7 @@ import { attachStageGestures } from './lightbox/stage-gestures';
 import { bindSlidePlaceholder, syncSlidePlaceholder } from './lightbox/slide-placeholder';
 import { planSlideSwap } from './lightbox/swap';
 import { canCollapseSheet, resolveTabClick } from './lightbox/sheet';
+import { createZoomSlider, steppedScale, type ZoomSliderController } from './photo-canvas/zoom-slider';
 
 type Layer = { el: HTMLDivElement; img: HTMLImageElement };
 
@@ -59,6 +60,8 @@ let activeKeydown: ((event: KeyboardEvent) => void) | null = null;
 let ambient: AmbientController | null = null;
 let comments: CommentsController | null = null;
 let loader: ImageLoaderController | null = null;
+let zoomSlider: ZoomSliderController | null = null;
+let swapTimer = 0;
 let lightboxAbort = new AbortController();
 let photos: PhotoItem[] = [];
 let index = -1;
@@ -74,6 +77,8 @@ let albumSelectHandler: ((slug: string) => void) | null = null;
 let tagSelectHandler: ((tag: string) => void) | null = null;
 const MIN_SCALE = 1;
 const MAX_SCALE = 5;
+const LIGHTBOX_ZOOM_LIMITS = { min: MIN_SCALE, max: MAX_SCALE };
+const SWAP_CLEANUP_MS = 230;
 /** PC（信息栏常驻展开）与移动端（底部抽屉）的唯一断点，与 CSS 58.0625rem 对齐。 */
 const DESKTOP_MEDIA_QUERY = '(min-width: 58.0625rem)';
 const isDesktop = () => window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
@@ -258,21 +263,43 @@ function build(): Parts {
     next.setAttribute('aria-label', '下一张');
     next.append(icon('right', 22));
 
-    const zoomPill = el('div', 'plb-zoom-pill');
-    const zoomOut = el('button', 'plb-zoom-btn');
+    const zoomDial = el('div', 'plb-zoom-dial');
+    const zoomOut = el('button', 'plb-zoom-step');
     zoomOut.type = 'button';
     zoomOut.setAttribute('aria-label', '缩小');
-    zoomOut.append(icon('minus', 15));
-    const zoomLabel = el('span', 'plb-zoom-label');
-    zoomLabel.textContent = '100%';
-    const zoomIn = el('button', 'plb-zoom-btn');
+    zoomOut.append(icon('minus', 12));
+    const zoomTrack = el('div', 'plb-zoom-track');
+    zoomTrack.setAttribute('role', 'slider');
+    zoomTrack.tabIndex = 0;
+    zoomTrack.setAttribute('aria-label', '照片缩放比例');
+    zoomTrack.setAttribute('aria-orientation', 'horizontal');
+    zoomTrack.setAttribute('aria-valuemin', '100');
+    zoomTrack.setAttribute('aria-valuemax', '500');
+    zoomTrack.setAttribute('aria-valuenow', '100');
+    zoomTrack.setAttribute('aria-valuetext', '100%');
+    const zoomTicks = el('span', 'plb-zoom-ticks');
+    zoomTicks.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 7; i += 1) {
+        const tick = document.createElement('i');
+        if (i === 0 || i === 3 || i === 6) tick.className = 'is-major';
+        zoomTicks.append(tick);
+    }
+    const zoomRail = el('span', 'plb-zoom-rail');
+    zoomRail.setAttribute('aria-hidden', 'true');
+    const zoomFill = el('span', 'plb-zoom-fill');
+    zoomFill.setAttribute('aria-hidden', 'true');
+    const zoomThumb = el('span', 'plb-zoom-thumb');
+    zoomThumb.setAttribute('aria-hidden', 'true');
+    const zoomReadout = el('span', 'plb-zoom-readout');
+    zoomReadout.setAttribute('data-zoom-readout', '');
+    zoomReadout.setAttribute('aria-hidden', 'true');
+    zoomReadout.textContent = '100%';
+    zoomTrack.append(zoomTicks, zoomRail, zoomFill, zoomThumb, zoomReadout);
+    const zoomIn = el('button', 'plb-zoom-step');
     zoomIn.type = 'button';
     zoomIn.setAttribute('aria-label', '放大');
-    zoomIn.append(icon('plus', 15));
-    const oneBtn = el('button', 'plb-zoom-btn is-text');
-    oneBtn.type = 'button';
-    oneBtn.textContent = '1:1';
-    zoomPill.append(zoomOut, zoomLabel, zoomIn, oneBtn);
+    zoomIn.append(icon('plus', 12));
+    zoomDial.append(zoomOut, zoomTrack, zoomIn);
 
     const progress = el('div', 'plb-progress');
     progress.hidden = true;
@@ -317,9 +344,8 @@ function build(): Parts {
     addLightboxTip(next, '下一张 (→)', 'top');
     addLightboxTip(zoomOut, '缩小', 'top');
     addLightboxTip(zoomIn, '放大', 'top');
-    addLightboxTip(oneBtn, '复位 100%', 'top');
 
-    stage.append(stageTop, frame, prev, next, zoomPill, progress);
+    stage.append(stageTop, frame, prev, next, zoomDial, progress);
 
     const side = el('aside', 'plb-side');
     const sheetGrabber = el('button', 'plb-sheet-grabber');
@@ -433,7 +459,7 @@ function build(): Parts {
 
     const applyTransform = () => {
         frame.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
-        zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+        zoomSlider?.sync(scale, LIGHTBOX_ZOOM_LIMITS);
         root.classList.toggle('is-scaled', Math.abs(scale - 1) > 0.01);
     };
 
@@ -499,6 +525,8 @@ function build(): Parts {
     const close = () => {
         if (!isOpen) return;
         isOpen = false;
+        window.clearTimeout(swapTimer);
+        swapTimer = 0;
         loader?.cancel();
         setProgress(false);
         comments?.destroy();
@@ -509,7 +537,9 @@ function build(): Parts {
             parts.root.hidden = true;
             for (const layer of parts.layers) {
                 layer.el.hidden = true;
-                layer.el.classList.remove('is-current', 'is-base', 'is-instant');
+                layer.el.classList.remove('is-current', 'is-leaving');
+                layer.el.style.removeProperty('--out-x');
+                layer.el.style.removeProperty('--in-x');
                 layer.el.style.backgroundImage = '';
                 clearLayerImg(layer);
             }
@@ -539,10 +569,19 @@ function build(): Parts {
     veil.addEventListener('click', close);
     prev.addEventListener('click', () => setPhoto(index - 1, -1, true));
     next.addEventListener('click', () => setPhoto(index + 1, 1, true));
-    zoomOut.addEventListener('click', () => setZoom(scale - 0.5));
-    zoomIn.addEventListener('click', () => setZoom(scale + 0.5));
-    // 1:1 作为「复位」：回到适配视口的 100%，工具条随隐藏
-    oneBtn.addEventListener('click', () => resetTransform(true));
+    zoomOut.addEventListener('click', () => setZoom(steppedScale(scale, -1, LIGHTBOX_ZOOM_LIMITS)));
+    zoomIn.addEventListener('click', () => setZoom(steppedScale(scale, 1, LIGHTBOX_ZOOM_LIMITS)));
+
+    zoomSlider = createZoomSlider({
+        root: zoomDial,
+        track: zoomTrack,
+        orientation: 'horizontal',
+        zoomable: () => isOpen,
+        getLimits: () => LIGHTBOX_ZOOM_LIMITS,
+        getScale: () => scale,
+        zoomBy: (factor) => setZoom(scale * factor)
+    });
+    zoomSlider.attach(signal);
 
     // 舞台手势：拖动 / 滑动切图 / 双指缩放 / 滚轮 / 双击，状态机在 stage-gestures.ts
     const transform = {
@@ -834,9 +873,13 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     const otherLayer = parts.layers[layerIndex === 0 ? 1 : 0];
     const isThumbPreview = Boolean(photo.originalUrl && !cachedOriginal && photo.originalUrl !== photo.thumbUrl);
     const plan = planSlideSwap({ changed, animate, direction, placeholder: thumbDataUrl(photo) });
+    window.clearTimeout(swapTimer);
+    swapTimer = 0;
     if (!changed) {
         currentLayer.el.hidden = false;
-        currentLayer.el.classList.remove('is-base', 'is-instant');
+        currentLayer.el.classList.remove('is-leaving');
+        currentLayer.el.style.removeProperty('--out-x');
+        currentLayer.el.style.setProperty('--in-x', '0px');
         currentLayer.el.style.backgroundImage = '';
         currentLayer.img.classList.toggle('is-thumb', isThumbPreview);
         currentLayer.img.src = initialSrc;
@@ -844,36 +887,50 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
         syncSlidePlaceholder(currentLayer);
         currentLayer.el.classList.add('is-current');
         otherLayer.el.hidden = true;
-        otherLayer.el.classList.remove('is-current', 'is-base', 'is-instant');
+        otherLayer.el.classList.remove('is-current', 'is-leaving');
+        otherLayer.el.style.removeProperty('--out-x');
+        otherLayer.el.style.removeProperty('--in-x');
         otherLayer.el.style.backgroundImage = '';
         clearLayerImg(otherLayer);
     } else {
         const nextLayer = otherLayer;
         controls?.resetTransform(false);
-        // 旧图立即撤场（plan.hidePrevious）：不保留上一层淡出，切图瞬间不会看到上一张照片。
-        if (plan.hidePrevious) {
-            currentLayer.el.hidden = true;
-            currentLayer.el.classList.remove('is-current', 'is-base', 'is-instant');
-        }
-        if (plan.clearPrevious) {
-            currentLayer.el.style.backgroundImage = '';
-            clearLayerImg(currentLayer);
-        }
-
+        nextLayer.el.classList.remove('is-current', 'is-leaving');
+        nextLayer.el.style.removeProperty('--out-x');
         nextLayer.el.hidden = false;
-        nextLayer.el.classList.remove('is-current', 'is-base');
-        // 目标图 ThumbHash 立刻铺底：成图未到前显示的是目标图的模糊占位，而不是旧照片或黑底。
+        // 目标图 ThumbHash 铺底：仅在目标图未解码时垫底，成图就绪后立即清除
         nextLayer.el.style.backgroundImage = plan.placeholder ? `url("${plan.placeholder}")` : '';
         nextLayer.img.classList.toggle('is-thumb', isThumbPreview);
         nextLayer.img.src = initialSrc;
-        // 目标图已就绪（缩略图命中缓存/已解码）就不必再垫 ThumbHash 占位
         syncSlidePlaceholder(nextLayer);
-        if (plan.instant) nextLayer.el.classList.add('is-instant');
-        if (animate) {
+
+        if (plan.animateSwap) {
+            currentLayer.el.classList.remove('is-current');
+            currentLayer.el.style.setProperty('--out-x', plan.outgoingX);
+            currentLayer.el.classList.add('is-leaving');
+
             nextLayer.el.style.setProperty('--in-x', plan.incomingX);
             void nextLayer.el.offsetWidth;
+            nextLayer.el.classList.add('is-current');
+
+            swapTimer = window.setTimeout(() => {
+                swapTimer = 0;
+                currentLayer.el.hidden = true;
+                currentLayer.el.classList.remove('is-leaving');
+                currentLayer.el.style.removeProperty('--out-x');
+                currentLayer.el.style.backgroundImage = '';
+                clearLayerImg(currentLayer);
+            }, SWAP_CLEANUP_MS);
+        } else {
+            currentLayer.el.hidden = true;
+            currentLayer.el.classList.remove('is-current', 'is-leaving');
+            currentLayer.el.style.removeProperty('--out-x');
+            currentLayer.el.style.backgroundImage = '';
+            clearLayerImg(currentLayer);
+
+            nextLayer.el.style.setProperty('--in-x', '0px');
+            nextLayer.el.classList.add('is-current');
         }
-        nextLayer.el.classList.add('is-current');
         layerIndex = layerIndex === 0 ? 1 : 0;
     }
 
@@ -942,6 +999,10 @@ export function closePhotoLightbox(): void {
 }
 
 export function resetPhotoLightbox(): void {
+    window.clearTimeout(swapTimer);
+    swapTimer = 0;
+    zoomSlider?.destroy();
+    zoomSlider = null;
     parts?.destroyTips();
     parts?.stopNav();
     loader?.cancel();
