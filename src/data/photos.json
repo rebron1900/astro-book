@@ -1,6 +1,6 @@
 {
-  "rev": 541,
-  "generatedAt": "2026-12-14T06:43:28.503Z",
+  "rev": 564,
+  "generatedAt": "2026-12-14T09:17:42.741Z",
   "albums": [
     {
       "id": "alb_b8fd56ca50bab9a6",
@@ -267,13 +267,17 @@
         "leiduomanying"
       ],
       "title": "IMG 20250504 102156",
-      "caption": "",
+      "caption": "浅水泥石滩上散落着大小石块，水洼映着天光，远处灌木与山影安静相伴。",
       "width": 3000,
       "height": 4000,
       "thumbHash": "IAgGBQCZh1d3B4Y4h4JYd19j+AVX",
       "dateTaken": "2025-05-04T02:21:56.000Z",
       "city": "",
-      "tags": [],
+      "tags": [
+        "碎石浅滩",
+        "水洼",
+        "户外自然"
+      ],
       "exif": {
         "make": "Xiaomi",
         "model": "2203121C",
@@ -300,13 +304,17 @@
         "leiduomanying"
       ],
       "title": "IMG 20250504 105025",
-      "caption": "",
+      "caption": "两位徒步者坐在碎石坡上歇息，远处是连绵的雪山与灰云笼罩的山谷。",
       "width": 4096,
       "height": 3072,
       "thumbHash": "GwgKHYJEaYhfdoh+eJeIiJqQhgh5",
       "dateTaken": "2025-05-04T02:50:25.000Z",
       "city": "",
-      "tags": [],
+      "tags": [
+        "徒步者",
+        "山谷",
+        "阴天"
+      ],
       "exif": {
         "make": "Xiaomi",
         "model": "2203121C",
@@ -366,13 +374,17 @@
         "leiduomanying"
       ],
       "title": "IMG 20250504 173942",
-      "caption": "",
+      "caption": "一头灰白毛驴凑近镜头，身后是白色帐篷与覆雪山坡，天色阴沉清冷。",
       "width": 3000,
       "height": 4000,
       "thumbHash": "4PcVFQJ3eH94h4iHiIh3d4iAlwho",
       "dateTaken": "2025-05-04T09:39:42.000Z",
       "city": "",
-      "tags": [],
+      "tags": [
+        "毛驴特写",
+        "帐篷营地",
+        "阴天山地"
+      ],
       "exif": {
         "make": "Xiaomi",
         "model": "2203121C",
@@ -399,13 +411,17 @@
         "leiduomanying"
       ],
       "title": "IMG 20250505 071858",
-      "caption": "",
+      "caption": "蓝衣人躺在雪坡上，远山隐入阴云，画面清冷静谧。",
       "width": 3000,
       "height": 4000,
       "thumbHash": "6NYFBQDxVjt3mGiHqoxENZBEBSky",
       "dateTaken": "2025-05-04T23:18:58.000Z",
       "city": "",
-      "tags": [],
+      "tags": [
+        "雪地仰卧",
+        "雪山雪坡",
+        "阴云冷光"
+      ],
       "exif": {
         "make": "Xiaomi",
         "model": "2203121C",
@@ -465,13 +481,17 @@
         "leiduomanying"
       ],
       "title": "mmexport1746484568668",
-      "caption": "",
+      "caption": "溪水在灰黑乱石间奔流，白色水花映出清冷山野气息。",
       "width": 4080,
       "height": 3072,
       "thumbHash": "FggGBYA4hImQmmZwiViWWPNKfL/k",
       "dateTaken": "2025-05-05T22:36:08.000Z",
       "city": "",
-      "tags": [],
+      "tags": [
+        "溪流",
+        "山涧乱石",
+        "清冷"
+      ],
       "exif": {
         "exposureTime": "1/113s",
         "focalLength": "22mm",
@@ -496,13 +516,17 @@
         "leiduomanying"
       ],
       "title": "mmexport1746484785117",
-      "caption": "",
+      "caption": "巍峨雪山覆盖白雪，在蓝天与暖阳映照下更显壮丽。",
       "width": 4096,
       "height": 3072,
       "thumbHash": "HqYFNYpWd3V/d5myeUVnYmeDcCYI",
       "dateTaken": "2025-05-05T22:39:45.000Z",
       "city": "",
-      "tags": [],
+      "tags": [
+        "雪山",
+        "蓝天",
+        "暖阳"
+      ],
       "exif": {
         "exposureTime": "1/399s",
         "focalLength": "7mm",
@@ -527,13 +551,17 @@
         "leiduomanying"
       ],
       "title": "mmexport1746484631937",
-      "caption": "",
+      "caption": "荒凉山坡上，蓝门石屋静立，冷光中显得格外孤寂。",
       "width": 4080,
       "height": 3072,
       "thumbHash": "XggGDYBVm3aQiIh9llh1qGiQn68W",
       "dateTaken": "2025-05-05T22:37:11.000Z",
       "city": "",
-      "tags": [],
+      "tags": [
+        "蓝门石屋",
+        "荒坡",
+        "冷光"
+      ],
       "exif": {
         "exposureTime": "1/1092s",
         "focalLength": "22mm",
@@ -671,13 +699,17 @@
         "leiduomanying"
       ],
       "title": "mmexport1746510725433",
-      "caption": "",
+      "caption": "连绵雪山覆盖白雪，在冷色天空下显得壮阔宁静。",
       "width": 6000,
       "height": 4000,
       "thumbHash": "IucFBYB6mHhvd3iHeHZ3dk4AiwmS",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "自然风光",
+        "山川",
+        "冷调"
+      ],
       "exif": {
         "exposureTime": "1/320s",
         "focalLength": "92mm",
@@ -759,13 +791,17 @@
         "leiduomanying"
       ],
       "title": "mmexport1746485732204",
-      "caption": "",
+      "caption": "巍峨雪峰被低角度的阳光染成暖金色，映衬着湛蓝天空与淡云，冷峻而壮美。",
       "width": 4672,
       "height": 7008,
       "thumbHash": "mtYJJQZKeW95WHg3d3bJaWeBcBYI",
       "dateTaken": "2025-05-05T22:55:32.000Z",
       "city": "",
-      "tags": [],
+      "tags": [
+        "自然风光",
+        "山川",
+        "日出日落"
+      ],
       "exif": {
         "lens": "E 28-200mm F2.8-5.6 A071",
         "exposureTime": "1/125s",
@@ -791,13 +827,17 @@
         "leiduomanying"
       ],
       "title": "retouch 2025051310292987",
-      "caption": "",
+      "caption": "戴蓝色毛线帽的人弯腰站在雪地中，身后是灰蒙的雪山，画面清冷。",
       "width": 3000,
       "height": 4000,
       "thumbHash": "qucFDQDKJ3+EumVouJOXp2d/U8II",
       "dateTaken": "2025-05-05T00:01:07.000Z",
       "city": "",
-      "tags": [],
+      "tags": [
+        "人像",
+        "自然风光",
+        "冷调"
+      ],
       "exif": {
         "make": "Xiaomi",
         "model": "2203121C",
@@ -824,13 +864,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781614",
-      "caption": "",
+      "caption": "斑驳的老屋顶瓦缝间长出细嫩野草，在浅景深中透出安静的生命力。",
       "width": 2659,
       "height": 3548,
       "thumbHash": "XggKDQB/laenqFnnh6uohztlkEQH",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "建筑",
+        "户外"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_0186b1b8ce2a07798ea7/orig.webp",
@@ -850,13 +894,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781581",
-      "caption": "",
+      "caption": "红色墙面长廊里堆放着拖把、花盆等杂物，透出日常居家的暖色气息。",
       "width": 2659,
       "height": 3548,
       "thumbHash": "EFkGDQYkJIC5Onp2tnslSU5P0fZF",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "室内",
+        "居家",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_465a58a0efbbf6a91d76/orig.webp",
@@ -876,13 +924,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781598",
-      "caption": "",
+      "caption": "石窟内木构梁柱与岩壁浮雕相映，红光映照，氛围古朴幽静。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "lRgKHYJ1aIaAmolld4d3hlClBoAt",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "室内",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_3b9941fbd2279fe74dfb/orig.webp",
@@ -902,13 +954,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781630",
-      "caption": "",
+      "caption": "传统建筑的蓝色飞檐与金色龙纹装饰在白色天空下格外醒目。",
       "width": 2659,
       "height": 3548,
       "thumbHash": "4PcZDQKYiICHmGeIh4d4eBVnb8DH",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "户外",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_5916ad93f7ecb22153f3/orig.webp",
@@ -928,13 +984,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781645",
-      "caption": "",
+      "caption": "古院落中一棵枝叶繁茂的大树盘根错节，游人从旁走过，氛围古朴静谧。",
       "width": 2659,
       "height": 3548,
       "thumbHash": "FfgJDQJ2d29k92TIhk1olzeAkweZ",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "建筑",
+        "街景"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_45760eff5341642f8276/orig.webp",
@@ -954,13 +1014,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781658",
-      "caption": "",
+      "caption": "灰色碎石路面铺满粗糙颗粒，中央浅色水渍泛着微光，画面冷峻抽象。",
       "width": 2659,
       "height": 3548,
       "thumbHash": "ZQgGBQB5d3+Il5iXl3d4mI2fiunz",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "静物",
+        "黑白",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_bdfa0963d52f5a9b988d/orig.webp",
@@ -980,13 +1044,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781673",
-      "caption": "",
+      "caption": "暗绿色三叶草丛中，几朵粉白车轴草花静立，叶片上凝着细小露珠。",
       "width": 2659,
       "height": 3547,
       "thumbHash": "jsgFDQIKma1UKKhnt2mFdxuvY2BF",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "自然风光",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6018da94942795aa8efd/orig.webp",
@@ -1006,13 +1074,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781691",
-      "caption": "",
+      "caption": "灰墙上挂着一幅深色山水画，墨色浓重，下方配有一行小字说明。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "YggKBYCmt5iKd3d8c0WWcMiHnwQZ",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "静物",
+        "室内",
+        "山川"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_02fe0591fcf5a1889e58/orig.webp",
@@ -1032,13 +1104,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781706",
-      "caption": "",
+      "caption": "展厅内巨幅山水画卷悬垂，灯光昏暗，观众剪影静立观赏。",
       "width": 2659,
       "height": 3548,
       "thumbHash": "TggKDQAH4WB8KHZ8eZp3mAdxcwOI",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "室内",
+        "静物",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7448428019de8ee799dd/orig.webp",
@@ -1058,13 +1134,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781727",
-      "caption": "",
+      "caption": "室内墙面上挂着一幅书法作品，墨色大字笔画厚重，旁边贴有小标签。",
       "width": 2659,
       "height": 3548,
       "thumbHash": "phgKBQDAl2aGh1h3eHhmeFAGqCCA",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "静物",
+        "室内",
+        "黑白"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6b74628aa0c7c0a45477/orig.webp",
@@ -1084,13 +1164,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781750",
-      "caption": "",
+      "caption": "大片金黄色小花盛开在绿叶丛中，色彩明快，充满生机与清新气息。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "kMkFHYKHiodfh3d1ZpiIiYlvtu/r",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "自然风光",
+        "户外"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b51e2a296a4795456960/orig.webp",
@@ -1110,13 +1194,16 @@
         "neijiang-travel"
       ],
       "title": "1712382781736",
-      "caption": "",
+      "caption": "米色背景上竖排印着关于临摹的画论文字，底部配英文小字，整体安静素雅。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "qRgGBYBQh3Vod4d9dnaIhVB4u1r1",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "静物",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ec85da26128511ffacaa/orig.webp",
@@ -1136,13 +1223,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781757",
-      "caption": "",
+      "caption": "白色墙面上波浪纹浮雕与攀爬的绿色藤蔓相映，清新自然。",
       "width": 3547,
       "height": 2659,
       "thumbHash": "3PgJDYJqh3hxd4dgmIiIccmgqYkG",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "建筑",
+        "户外"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_f05d84d18c8939cbc47f/orig.webp",
@@ -1162,13 +1253,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781768",
-      "caption": "",
+      "caption": "山坡上几座花瓣造型的玻璃建筑，被绿树草地环绕，天色阴沉。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "HPgZDYBod4iPeIeIeFiIh2eSL/ZJ",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "户外",
+        "阴雨"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c7f30f4c1f264e0247e3/orig.webp",
@@ -1188,13 +1283,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781785",
-      "caption": "",
+      "caption": "两枚浅色贝壳静卧在粗糙的深色岩石上，纹理清晰，画面安静朴素。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "GvgFDYIDi4WTmFeDqTbCiDDWDCas",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "静物",
+        "户外",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_d7967ecf05a5734e8b0e/orig.webp",
@@ -1214,13 +1313,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781796",
-      "caption": "",
+      "caption": "茂密绿植与红叶框住远处城市天际线，江桥横跨其间，天色朦胧安静。",
       "width": 2659,
       "height": 3547,
       "thumbHash": "YPgZDQJmh393d5l4iHh3d5mTf2X3",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "城市",
+        "植物"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_8c9dc88d5f586aa7e55e/orig.webp",
@@ -1240,13 +1343,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781809",
-      "caption": "",
+      "caption": "白色展墙上整齐排列着水墨花鸟画作，暖光下透着安静雅致的展览气息。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "4RgKDYIGldZViJdndUWoNFB9Ifcp",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "室内",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1edd2d56800c77cd6941/orig.webp",
@@ -1266,13 +1373,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781819",
-      "caption": "",
+      "caption": "透过黑色窗框望向窗外，茂密的竹叶透着清冷的绿意，安静而略显阴郁。",
       "width": 2659,
       "height": 3548,
       "thumbHash": "nfgNFQL7uIx0l2d4iIeIeBZvmj95",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "户外",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7a74e62e4635559f31f7/orig.webp",
@@ -1292,13 +1403,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781827",
-      "caption": "",
+      "caption": "一幅绘有荷花的水墨画，纸面带折痕，左侧配书法题字，色调温润古朴。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "pwgGDYJ6d4h/dolvmHelf1yF0DYI",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "静物",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_060ebbf49bdd0aa697c0/orig.webp",
@@ -1318,13 +1433,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781834",
-      "caption": "",
+      "caption": "墙上悬挂的水墨画中，一位壮汉举着大酒坛仰头畅饮，笔触粗犷，墨色浓淡相宜。",
       "width": 2659,
       "height": 3548,
       "thumbHash": "YwgGDQL2aaqFqDiWWKwlZ5igmAqJ",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "人像",
+        "黑白",
+        "室内"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ffa8f4befcad8fb65669/orig.webp",
@@ -1344,13 +1463,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781845",
-      "caption": "",
+      "caption": "一幅水墨雄鸡图，旁配行书题字与红色印章，画面古朴雅致。",
       "width": 2659,
       "height": 3548,
       "thumbHash": "qggGBQC7hG+XyFZqipLZZVhAqgN1",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "静物",
+        "室内",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c23c7a5744cec1b1fbc2/orig.webp",
@@ -1370,13 +1493,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781852",
-      "caption": "",
+      "caption": "灰色石材墙面上镶嵌着一排金色艺术馆题字，画面简洁清冷。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "YQgGDYCZiWegeYhzeQeYkXmaQIcK",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "户外",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_68bdfe08f1614ff03b1f/orig.webp",
@@ -1396,13 +1523,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781860",
-      "caption": "",
+      "caption": "墙上挂着一幅装裱画作，雪原上几头牦牛昂首伫立，画面沉静古朴。",
       "width": 2659,
       "height": 3548,
       "thumbHash": "lBgKDQJgemaXR3oXqnaHaIJzX1j3",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "静物",
+        "室内",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_115b555a44c3b9b7cf02/orig.webp",
@@ -1422,13 +1553,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781881",
-      "caption": "",
+      "caption": "墙上挂着一幅装裱好的水墨画，画面描绘滩涂与人物，玻璃上映着灯光反光。",
       "width": 2659,
       "height": 3547,
       "thumbHash": "nBgOBQCYh3+H12eIiHeIiJt/7v62",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "静物",
+        "室内",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b41c53e8a3b218730a50/orig.webp",
@@ -1448,13 +1583,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781902",
-      "caption": "",
+      "caption": "灰色石材建筑前立着立体字招牌，门旁一棵造型松树，阴天光线柔和。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "YfgRBYCreHaPdod7h1iJePg1CT1E",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "户外",
+        "阴雨"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1f12b2b68497c94084c3/orig.webp",
@@ -1474,13 +1613,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781894",
-      "caption": "",
+      "caption": "墙上挂着红木框装裱的青蓝山水画，云雾缭绕山间，画面底部点缀细小人物剪影。",
       "width": 2659,
       "height": 3548,
       "thumbHash": "3ygOFQSoeX+Fd1dnmHh3aPd5e4+4",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "静物",
+        "室内",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_feb8952483f06aed4e70/orig.webp",
@@ -1500,13 +1643,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781909",
-      "caption": "",
+      "caption": "绿叶间簇生着淡黄白色小花，花瓣细嫩，画面清新自然，透着生机。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "0MgJFYIZi3aFioiAWahnixeFAFY5",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "户外",
+        "自然风光"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_8ad04846279b750dcf1c/orig.webp",
@@ -1526,13 +1673,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781925",
-      "caption": "",
+      "caption": "展厅内聚光灯照着刻满古文的展板，四周昏暗，气氛庄重沉静。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "VAgWDYJneHeIeIeAeVh3d1aGYEUI",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "静物",
+        "室内",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1520ef149f40fdc7cf87/orig.webp",
@@ -1552,13 +1703,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781946",
-      "caption": "",
+      "caption": "两名穿橙色围裙的工作人员在厨房备餐，台面摆满食材和碗碟。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "oRgOFYI4h3iPd5h3iaeWlIuAxAoo",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "人像",
+        "美食",
+        "室内"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6991b43327a610a3d179/orig.webp",
@@ -1578,13 +1733,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781964",
-      "caption": "",
+      "caption": "街边餐馆门前聚集着人群，红衣店员忙碌招呼，充满市井烟火气。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "lxgKFYa9iYiminifp3d7nI5A9zlU",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "街景",
+        "城市",
+        "餐饮"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_883f4b2fff14d367ce5e/orig.webp",
@@ -1604,13 +1763,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781977",
-      "caption": "",
+      "caption": "小吃店里顾客排队点单，工作人员在灶台前忙碌，画面透着市井烟火气。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "YwgKFYJo2ad/e4V1aEiVhZqnkHgM",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "人像",
+        "美食",
+        "室内"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_42e1df89136551b1bcdf/orig.webp",
@@ -1630,13 +1793,17 @@
         "neijiang-travel"
       ],
       "title": "1712382781987",
-      "caption": "",
+      "caption": "阴天下的城市道路上车辆排队缓行，两侧高楼林立，画面略显沉闷。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "IfgVBYBnh3h/eIeHeWh4dz0/+iK0",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "街景",
+        "城市",
+        "阴雨"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ca47819e320a40f24749/orig.webp",
@@ -1656,13 +1823,17 @@
         "neijiang-travel"
       ],
       "title": "1712382782000",
-      "caption": "",
+      "caption": "街边人行道绿树掩映，店铺招牌林立，行人提着篮子走过，路边停着汽车与摩托车。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "VPgJBYIa61Ngh5YjdoW7fHDZCThV",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "街景",
+        "城市",
+        "户外"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_3f1a2577671c0b1fc43b/orig.webp",
@@ -1682,13 +1853,17 @@
         "neijiang-travel"
       ],
       "title": "1712382782010",
-      "caption": "",
+      "caption": "雨后紫红色叶片上挂满晶莹水珠，背景绿意虚化，清新而静谧。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "2zgKDYRxZnagdGlip8lomHB1oyCM",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "户外",
+        "阴雨"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_06e9585cd52a5e9db14c/orig.webp",
@@ -1708,13 +1883,17 @@
         "neijiang-travel"
       ],
       "title": "1712382782025",
-      "caption": "",
+      "caption": "幽暗室内，木墙上满是书法刻字，暖黄灯笼照着桌案与花枝，静谧雅致。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "ihgGHYSuWWq/ioaChyiXhp+896lq",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "室内",
+        "暖调",
+        "建筑"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_2d6348da2c684f025e8d/orig.webp",
@@ -1733,14 +1912,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782040",
-      "caption": "",
+      "title": "灯笼下的茶室",
+      "caption": "暖黄灯笼悬在木窗前，几位客人静坐室内，氛围安宁。",
       "width": 2660,
       "height": 3548,
       "thumbHash": "ThgKDQJa+paE/VgYmHk5pwivXsX5",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "静物",
+        "室内",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_89e399641af92b2e94a6/orig.webp",
@@ -1759,14 +1942,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782053",
-      "caption": "",
+      "title": "古建拱桥水影",
+      "caption": "青瓦飞檐的古建筑临水而立，石拱桥横跨碧绿池面，水中倒影清晰。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "2+cRFYRneHh/eHd8iIeYlqlkkJoH",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "户外",
+        "晴天"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_da7b214254ef76e8f53c/orig.webp",
@@ -1785,14 +1972,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782066",
-      "caption": "",
+      "title": "池中晒背的乌龟",
+      "caption": "几只乌龟在碧绿的水面上探出头来，聚在一起安静地晒着太阳，画面闲适。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "EdkJDYJaeHmCmXlziPhWdMyAgQSo",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "宠物",
+        "水域",
+        "户外"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_fdf09a4109ccabcc994c/orig.webp",
@@ -1811,14 +2002,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782083",
-      "caption": "",
+      "title": "古寺飞檐红门",
+      "caption": "灰瓦飞檐的中式古建筑，朱红门窗与红灯笼相映，天空阴沉，透着古朴静谧。",
       "width": 2660,
       "height": 3548,
       "thumbHash": "nBgOFQSJeJ94yHhoiIeHZ2dwdgdX",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "户外",
+        "阴雨"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_74ce0de42060e8ea02f4/orig.webp",
@@ -1837,14 +2032,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782097",
-      "caption": "",
+      "title": "古建绿荫",
+      "caption": "绿树掩映下的中式古建筑，黑底金字牌匾醒目。",
       "width": 2660,
       "height": 3548,
       "thumbHash": "1dgJFQR3aGqHt3eXiIP4doyPCgZn",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "建筑",
+        "户外"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_dff4cf58986088aab140/orig.webp",
@@ -1863,14 +2062,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782116",
-      "caption": "",
+      "title": "古寺飞檐",
+      "caption": "层叠的青灰瓦顶与朱红格窗相映，绿叶掩映间透出古朴静谧的气息。",
       "width": 2660,
       "height": 3548,
       "thumbHash": "WwgKBQJaZ293yGeHl4R3iTxY0IUF",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "植物",
+        "户外"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_996f074841d377789312/orig.webp",
@@ -1915,14 +2118,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782142",
-      "caption": "",
+      "title": "陶盆浮叶映水光",
+      "caption": "陶盆水面上浮着几片带水珠的圆叶，枯叶点缀其间，映出树影，安静清冷。",
       "width": 2660,
       "height": 3548,
       "thumbHash": "W/gNDQKAdoB5iHqHeHeop6+fXPl3",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "静物",
+        "阴雨"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b9f7e2e3090f796cf089/orig.webp",
@@ -1941,14 +2148,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782157",
-      "caption": "",
+      "title": "红墙黛瓦绿意浓",
+      "caption": "红墙灰瓦的传统屋宇掩映在翠绿枝叶之间，透着古朴温暖的气息。",
       "width": 2660,
       "height": 3548,
       "thumbHash": "lhgKDQJnZo93KYhYh4Y3mGx/Z4IJ",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "植物",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7f16dbaa691744f5b017/orig.webp",
@@ -1967,14 +2178,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782174",
-      "caption": "",
+      "title": "绿藤爬满高楼",
+      "caption": "整栋高楼被浓密绿藤几乎完全覆盖，只露出一扇小窗，天空阴沉。",
       "width": 2660,
       "height": 3548,
       "thumbHash": "VegRDQKth69ot3eGdnmYh0pg1/3L",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "建筑",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_621e3b3979c0ecb9930f/orig.webp",
@@ -1993,14 +2208,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782189",
-      "caption": "",
+      "title": "瓦檐青苔新绿",
+      "caption": "古旧瓦檐上覆满青苔，一株嫩绿小苗从缝隙间探出，透着清新的生机。",
       "width": 2660,
       "height": 3548,
       "thumbHash": "W/gVDQJoh4+Hp3iYh3h4d0eAB/9j",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "建筑",
+        "户外"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_069a2b5a23a10da7a06d/orig.webp",
@@ -2019,14 +2238,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782199",
-      "caption": "",
+      "title": "檐下花枝映红墙",
+      "caption": "橙红墙面的屋檐下，花枝在阳光里舒展，背后衬着高耸的松树。",
       "width": 2660,
       "height": 3548,
       "thumbHash": "kBgKDQKXivh7l3qYqKiVhkCgIwac",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "建筑",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_06aad9f7d1293b15f954/orig.webp",
@@ -2045,14 +2268,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782211",
-      "caption": "",
+      "title": "展厅黑白水墨双幅",
+      "caption": "深灰墙面上并排挂着两幅水墨画，笔触奔放，展厅氛围安静。",
       "width": 2660,
       "height": 3548,
       "thumbHash": "XPgJDQJJKXWICIhmeGW4iGhwcQc4",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "静物",
+        "室内",
+        "黑白"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_4bef87e4dd4c72748a75/orig.webp",
@@ -2071,14 +2298,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782230",
-      "caption": "",
+      "title": "绿荫坡道街景",
+      "caption": "绿树掩映的坡道上画着黄色折线，斑马线静静地延伸，城市一角安静清新。",
       "width": 2365,
       "height": 3548,
       "thumbHash": "mOgFDQLapgV9ijaHRnPJZVSOYBr1",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "街景",
+        "城市",
+        "建筑"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_533a9f73d7a8dd0f8310/orig.webp",
@@ -2097,14 +2328,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782276",
-      "caption": "",
+      "title": "白桦林前的海浪",
+      "caption": "白桦林与翻涌浪花同框的画面，金黄的秋叶点缀其间，树干上缠着红布条，气氛热烈。",
       "width": 3547,
       "height": 2660,
       "thumbHash": "nQgGFYQwH1nsenVQZYiDnXqfpvhp",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "自然风光",
+        "植物",
+        "水域"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b45ce166d296da29d8ba/orig.webp",
@@ -2123,14 +2358,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782289",
-      "caption": "",
+      "title": "墙上的水墨人物画",
+      "caption": "灰墙上错落悬挂着装裱好的水墨人物画，中间横卷人物排开，气息安静。",
       "width": 3072,
       "height": 3072,
       "thumbHash": "nxgKBwACZ0dqhod2h2h4mHeJEYCWAWcN",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "人像",
+        "室内",
+        "黑白"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_49a3172dee1df7a079f1/orig.webp",
@@ -2149,14 +2388,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782256",
-      "caption": "",
+      "title": "展柜中的观音画像",
+      "caption": "金色底色的观音菩萨立像陈列于玻璃展柜中，色调温暖古朴。",
       "width": 2365,
       "height": 3548,
       "thumbHash": "kxgKHQYGl49nd5eGhnmYiAiUdFBo",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "人像",
+        "室内",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6364a436d99b17a58495/orig.webp",
@@ -2175,14 +2418,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782300",
-      "caption": "",
+      "title": "粥配小菜与豆花",
+      "caption": "木桌上摆着热腾腾的杂粮粥、凉拌小菜与嫩白豆花，暖意十足。",
       "width": 3548,
       "height": 2660,
       "thumbHash": "4RgGFYLnenkqppjYiRqf4j/F8yIL",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "美食",
+        "餐饮",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_adfff73b9f3bfa51c9fa/orig.webp",
@@ -2201,14 +2448,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382782312",
-      "caption": "",
+      "title": "老城石阶街巷",
+      "caption": "高耸的居民楼夹着长长的石阶，街面湿润，行人与车辆点缀其间，透着老城生活气息。",
       "width": 2508,
       "height": 3762,
       "thumbHash": "HAgOBQBJaX+FmHd4iImIeIuQoApn",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "城市",
+        "街景"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_fb3f5085b9a5d77973af/orig.webp",
@@ -2228,13 +2479,17 @@
         "jieqi"
       ],
       "title": "296、大雪",
-      "caption": "",
+      "caption": "夕阳透过行道树洒在街道上，车辆缓缓行驶，暖光与树影交织。",
       "width": 1536,
       "height": 2048,
       "thumbHash": "0ygGFQIGxq1nyYeHiHaHpirPlPBc",
       "dateTaken": "2026-12-07T10:07:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "街景",
+        "交通工具",
+        "日出日落"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7d23ad86049d6eb9edc4/orig.jpg",
