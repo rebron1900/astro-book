@@ -1,6 +1,6 @@
 {
-  "rev": 564,
-  "generatedAt": "2026-12-14T09:17:42.741Z",
+  "rev": 620,
+  "generatedAt": "2026-12-14T11:16:24.866Z",
   "albums": [
     {
       "id": "alb_b8fd56ca50bab9a6",
@@ -37,6 +37,18 @@
       "sortOrder": 1797156839445,
       "createdAt": "2026-12-13T10:13:59.445Z",
       "updatedAt": "2026-12-13T10:16:02.473Z"
+    },
+    {
+      "id": "alb_3fafab2f3c458337",
+      "slug": "album-20261214-1otg",
+      "title": "重庆一日游",
+      "description": "",
+      "coverPhotoId": "ph_961415ba42eb2c5a23df",
+      "coverUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_961415ba42eb2c5a23df/thumb.webp",
+      "photoCount": 37,
+      "sortOrder": 1797246809461,
+      "createdAt": "2026-12-14T11:13:29.461Z",
+      "updatedAt": "2026-12-14T11:14:44.720Z"
     }
   ],
   "photos": [
@@ -2509,13 +2521,17 @@
         "jieqi"
       ],
       "title": "295、小雪",
-      "caption": "",
+      "caption": "黄昏的楼宇剪影之间，街灯静静亮起，小巷陷入幽暗而安静的氛围。",
       "width": 1080,
       "height": 1440,
       "thumbHash": "DAgKDQIlh29W+VbHdmiYdndvnfjG",
       "dateTaken": "2026-11-22T10:19:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "街景",
+        "夜景"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7c64f1cb46cc423ed888/orig.jpg",
@@ -2535,13 +2551,17 @@
         "jieqi"
       ],
       "title": "293、霜降",
-      "caption": "",
+      "caption": "白猫安静蹲在石墙旁的设备箱上，旁边伸出的监控探头与老旧石墙相映，氛围清冷。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "XwgKDQAkgn+HNpeaeJh3h0CfV/WK",
       "dateTaken": "2026-10-23T16:59:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "宠物",
+        "户外",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_36854cbe937895e0b157/orig.jpg",
@@ -2561,13 +2581,17 @@
         "jieqi"
       ],
       "title": "294、立冬",
-      "caption": "",
+      "caption": "阴雨天的火车站台显得空旷安静，铁轨与接触网向远处延伸，几位旅客在站台边等候。",
       "width": 1080,
       "height": 1440,
       "thumbHash": "GggOFQJvhap4p5pnh3aIh1mAqASH",
       "dateTaken": "2026-11-07T10:53:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "城市",
+        "阴雨"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_bfb3808f36b6015c3bc3/orig.jpg",
@@ -2587,13 +2611,17 @@
         "jieqi"
       ],
       "title": "292、寒露",
-      "caption": "",
+      "caption": "列车车厢过道里乘客靠窗而坐，光线柔和，透着旅途的疲惫与安静。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "XAgODQBlZ69oh4l4mIh3d4R/CqyW",
       "dateTaken": "2026-10-08T10:44:30.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "人像",
+        "交通工具",
+        "室内"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_74f42613e8ee3bdfb258/orig.jpg",
@@ -2613,13 +2641,17 @@
         "jieqi"
       ],
       "title": "290、白露",
-      "caption": "",
+      "caption": "街边地面铺满粉色落花，红色消防栓静静立在一旁，透着安静的日常气息。",
       "width": 1080,
       "height": 1440,
       "thumbHash": "HCgKFQhgl0yGeGeod2yXhk+i5QYX",
       "dateTaken": "2026-09-07T09:18:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "街景",
+        "户外",
+        "植物"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_421be6a34b6796c57a16/orig.jpg",
@@ -2639,13 +2671,17 @@
         "jieqi"
       ],
       "title": "291、秋分",
-      "caption": "",
+      "caption": "夜晚狭窄小巷地面湿润反光，路灯散出光晕，四周静谧幽深。",
       "width": 1080,
       "height": 1440,
       "thumbHash": "lvgJDQArRY+X13mHiHdodwxsGjUF",
       "dateTaken": "2026-09-23T11:52:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "街景",
+        "夜景",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1624359beeca1923465d/orig.jpg",
@@ -2717,13 +2753,17 @@
         "jieqi"
       ],
       "title": "288、大暑",
-      "caption": "",
+      "caption": "庭院草地上长着一株叶片宽大的海芋，阳光洒落，绿意清新自然。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "VugJDQRniHCHeHd3eImYpwKAl4f4",
       "dateTaken": "2026-07-23T15:55:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "户外",
+        "居家"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_fc5dd3de10cfa4e203db/orig.jpg",
@@ -2743,13 +2783,17 @@
         "jieqi"
       ],
       "title": "286、夏至",
-      "caption": "",
+      "caption": "阳光下的江边码头停着几辆车，人们在水边整理装备，远处城市与青山相映。",
       "width": 1080,
       "height": 1920,
       "thumbHash": "oucNHAR4+Ig3d3eoqIeJdJAJFw==",
       "dateTaken": "2026-06-21T10:54:25.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "交通工具",
+        "水域",
+        "晴天"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_28a1b98083cc99531e94/orig.jpg",
@@ -2769,13 +2813,17 @@
         "jieqi"
       ],
       "title": "287、小暑",
-      "caption": "",
+      "caption": "夏日树荫下的街道上，两位戴黄色头盔的骑手驶过斑马线，路人穿行于街边。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "FAgKDQJnhnBot4dnd4d4l0h4UAmH",
       "dateTaken": "2026-07-07T17:00:01.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "街景",
+        "交通工具",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_33695362f294fee70a05/orig.jpg",
@@ -2795,13 +2843,17 @@
         "jieqi"
       ],
       "title": "285、芒种",
-      "caption": "",
+      "caption": "夕阳的暖光洒在空旷的柏油路上，一位老人独自前行，背影安静。",
       "width": 1080,
       "height": 1920,
       "thumbHash": "DfgFDAKFV5mnep+Hmtmgc1IIRw==",
       "dateTaken": "2026-06-05T10:52:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "街景",
+        "人像",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e84ce68eb6192ef0595b/orig.jpg",
@@ -2821,13 +2873,17 @@
         "jieqi"
       ],
       "title": "283、立夏",
-      "caption": "",
+      "caption": "昏暗门洞中，穿橙红上衣的人抬手远眺明亮雪山，逆光下画面静谧开阔。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "zPcNBQBHZHt3B5hKmHh4l8mgvgqq",
       "dateTaken": "2026-05-05T16:28:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "人像",
+        "自然风光",
+        "逆光"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_eaacb37d139d86451aaf/orig.jpg",
@@ -2847,13 +2903,17 @@
         "jieqi"
       ],
       "title": "282、谷雨",
-      "caption": "",
+      "caption": "阳光透过树枝照亮片片绿叶，叶脉清晰可见，背景蓝天明亮，画面清新宁静。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "EtgFFQJgV5FoOpaMV3eqhQxn8sWW",
       "dateTaken": "2026-04-20T18:44:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "户外",
+        "逆光"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1c358fe2cd1fd43dbbf2/orig.jpg",
@@ -2873,13 +2933,17 @@
         "jieqi"
       ],
       "title": "284、小满",
-      "caption": "",
+      "caption": "灰蓝色天空下，一群飞鸟的黑色剪影错落飞过，画面安静而清冷。",
       "width": 1279,
       "height": 2275,
       "thumbHash": "WucBBABB9rm2O3WblLhmgKn4Vg==",
       "dateTaken": "2026-05-21T14:50:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "自然风光",
+        "户外",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b0106efa95b03cc813d5/orig.jpg",
@@ -2899,13 +2963,17 @@
         "jieqi"
       ],
       "title": "281、清明",
-      "caption": "",
+      "caption": "深青色夜空里一道闪电劈向城市楼群，画面幽暗而震撼。",
       "width": 879,
       "height": 1172,
       "thumbHash": "2tcJDQQrdYt4B5eoeHd4eEmAcwqX",
       "dateTaken": "2026-04-05T09:49:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "夜景",
+        "城市",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_5e2874de413851557886/orig.jpg",
@@ -2925,13 +2993,17 @@
         "jieqi"
       ],
       "title": "277、立春",
-      "caption": "",
+      "caption": "密集的人群聚集在楼宇间的露天菜市场，摊位上堆满新鲜蔬菜，天色阴沉。",
       "width": 1279,
       "height": 1706,
       "thumbHash": "IwgOFQJZiH93lmiIZoZ4d1dwcwcJ",
       "dateTaken": "2026-02-04T10:29:34.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "街景",
+        "城市",
+        "户外"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_9e8956d6c25fbbc186bc/orig.jpg",
@@ -2951,13 +3023,17 @@
         "jieqi"
       ],
       "title": "278、雨水",
-      "caption": "",
+      "caption": "交错的深色枝条缀满白色小花，衬着灰白天空，清冷而静谧。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "p+cJBQAHRoqIhkl3hZa4V4ZwYQsX",
       "dateTaken": "2026-02-25T10:25:49.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "户外",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7ec9b9af1ffcfea60a0b/orig.jpg",
@@ -2977,13 +3053,17 @@
         "jieqi"
       ],
       "title": "280、春分",
-      "caption": "",
+      "caption": "黑白画面中，建筑钢架与防护网在浅色天空下形成交错剪影，线条冷峻。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "HPgZBQBQiYl2d3iHeId3eFCI93qH",
       "dateTaken": "2026-03-20T18:09:45.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "黑白",
+        "逆光"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_30848b9a0f176be00552/orig.jpg",
@@ -3003,13 +3083,17 @@
         "jieqi"
       ],
       "title": "279、惊蛰",
-      "caption": "",
+      "caption": "仰拍老旧楼宇与树影，黑白天空云层舒展，画面沉静。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "0/cRBQBEeW92aJdmiHh3eDRftwta",
       "dateTaken": "2026-03-06T09:51:58.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "城市",
+        "黑白"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_979aa40c75ccb7b201cd/orig.jpg",
@@ -3055,13 +3139,17 @@
         "jieqi"
       ],
       "title": "275、小寒",
-      "caption": "",
+      "caption": "狭窄巷弄两侧是老式公寓，尽头一片湛蓝天空与流云，清冷而安静。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "1NYNLQhImI92mIh3p3d4d5iAhQpI",
       "dateTaken": "2026-01-05T17:05:06.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "街景",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6f56e8ef8c2eef677223/orig.jpg",
@@ -3081,13 +3169,17 @@
         "jieqi"
       ],
       "title": "273、大雪",
-      "caption": "",
+      "caption": "布满污渍与裂纹的玻璃上映出两道人物剪影，橙色标记点缀其间，氛围冷峻。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "6QcWBQCoeH93Z2eIiXaId2OBQAE4",
       "dateTaken": "2025-12-07T07:05:28.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "人像",
+        "黑白",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_9456437e8650a4d8fb8b/orig.jpg",
@@ -3107,13 +3199,17 @@
         "jieqi"
       ],
       "title": "272、小雪",
-      "caption": "",
+      "caption": "夜晚的商业街中，巨大的发光方块装置透着暖光，一人蹲在前方静静留影。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "lBgKFQIop3Z5B5e4aIZ4twlzlABm",
       "dateTaken": "2025-11-22T13:23:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "夜景",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e7f44e998d99215a9657/orig.jpg",
@@ -3133,13 +3229,17 @@
         "jieqi"
       ],
       "title": "274、冬至",
-      "caption": "",
+      "caption": "夕阳穿过光秃的树枝洒下金色光芒，街边停着电动车，冬日傍晚温暖而宁静。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "VDkKFQJqhZ93V5ZIh4eYiWmfkuYJ",
       "dateTaken": "2025-12-21T16:20:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "日出日落",
+        "植物",
+        "城市"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c4bf7081c52da9a876a4/orig.jpg",
@@ -3159,13 +3259,17 @@
         "jieqi"
       ],
       "title": "271、立冬",
-      "caption": "",
+      "caption": "阳光斜照进窄窄的街巷，车辆与行人错落其间，树影斑驳，透着安静的日常气息。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "3OcRFQRGeF+Ht3dmh4Z3d4xQpwh3",
       "dateTaken": "2025-11-07T18:15:09.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "街景",
+        "城市",
+        "晴天"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_269459c065438871275d/orig.jpg",
@@ -3185,13 +3289,17 @@
         "jieqi"
       ],
       "title": "270、霜降",
-      "caption": "",
+      "caption": "明亮的走廊里，一位穿浅色外套的人独自走向深处，光洁地面映着灯光。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "GfgJDQCBiE+o11eKZnxolmWwDgVX",
       "dateTaken": "2025-10-24T09:55:33.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "室内",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_862a842eda1a7b599f1f/orig.jpg",
@@ -3211,13 +3319,17 @@
         "jieqi"
       ],
       "title": "269、寒露",
-      "caption": "",
+      "caption": "湛蓝天空中挂着一轮皎洁圆月，底部屋檐剪影映衬出宁静氛围。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "3VQFJQZqeF93B4m4aGZ4eYWgXgjq",
       "dateTaken": "2025-10-09T09:04:54.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "自然风光",
+        "建筑",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_d483492f8b6975c6804b/orig.jpg",
@@ -3237,13 +3349,17 @@
         "jieqi"
       ],
       "title": "267、白露",
-      "caption": "",
+      "caption": "茂密绿树掩映着河边的白字旧墙，浑浊水面映着树影，画面安静而质朴。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "FPgFJQR2h4iJ6If4h3uoiIiAWgiK",
       "dateTaken": "2025-09-07T14:54:06.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "自然风光",
+        "建筑",
+        "水域"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_17e72fc8caccb754dcfe/orig.jpg",
@@ -3263,13 +3379,17 @@
         "jieqi"
       ],
       "title": "268、秋分",
-      "caption": "",
+      "caption": "深色夜幕下，紫红三角梅与绿叶被一束暖光照亮，层次分明。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "ThgGFQQzuHN4B7hoqJtlV3BxlvMD",
       "dateTaken": "2025-09-23T12:11:21.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "夜景",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e438ba32b62bf4178e53/orig.jpg",
@@ -3289,13 +3409,17 @@
         "jieqi"
       ],
       "title": "266、处暑",
-      "caption": "",
+      "caption": "傍晚城市路口红灯亮起，骑车人与车辆穿行，远处橙红晚霞映照天空。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "EggKFQQ8ap+Gh5dYd4mGV2Z3UGUH",
       "dateTaken": "2025-08-23T09:14:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "街景",
+        "城市",
+        "日出日落"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_0c85be4e9c11c1b9af84/orig.jpg",
@@ -3315,13 +3439,17 @@
         "jieqi"
       ],
       "title": "264、大暑",
-      "caption": "",
+      "caption": "阳光从云层间透出，树木化作深色剪影，光晕朦胧而安静。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "YggSBQBmZ5+GN5iIh4eHdy28cPhq",
       "dateTaken": "2025-07-22T09:37:37.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "自然风光",
+        "逆光",
+        "植物"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_374a555c4a78cc92a3dd/orig.jpg",
@@ -3341,13 +3469,17 @@
         "jieqi"
       ],
       "title": "263、小暑",
-      "caption": "",
+      "caption": "厚重云层下城市楼群静立，天际线透出一抹橙黄暮光。",
       "width": 2000,
       "height": 1500,
       "thumbHash": "FugNFYRoeHiPh3dweIiHiHeAggho",
       "dateTaken": "2025-07-07T12:38:48.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "城市",
+        "日出日落"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_43584562b214e3a7304d/orig.jpg",
@@ -3367,13 +3499,17 @@
         "jieqi"
       ],
       "title": "261、芒种",
-      "caption": "",
+      "caption": "翠绿的番茄叶片卷曲，几颗青色果实藏在枝叶间，透着清新气息。",
       "width": 2000,
       "height": 1500,
       "thumbHash": "VNgFDYTjWkUwRYqIuzR7KXifKQgm",
       "dateTaken": "2025-06-05T09:49:59.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "户外",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_983476eff295e2c0342f/orig.jpg",
@@ -3393,13 +3529,17 @@
         "jieqi"
       ],
       "title": "262、夏至",
-      "caption": "",
+      "caption": "夕阳把天空染成橙粉色，云霞与树影一同倒映在平静的湖面上。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "XCgKJQZqd3+ISIeYaYinV2hgkgUG",
       "dateTaken": "2025-06-21T22:04:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "日出日落",
+        "自然风光",
+        "水域"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_af0134093905de2397b3/orig.jpg",
@@ -3419,13 +3559,17 @@
         "jieqi"
       ],
       "title": "259、立夏",
-      "caption": "",
+      "caption": "一个人戴着蓝帽子在雪地弯腰举杆自拍，身后是雾气中的雪山。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "qucFDQDKJ3+EumVnuJOXp2d/U7II",
       "dateTaken": "2025-05-13T10:38:37.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "人像",
+        "户外",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_90fcf86477b4724ae67e/orig.jpg",
@@ -3445,13 +3589,17 @@
         "jieqi"
       ],
       "title": "260、小满",
-      "caption": "",
+      "caption": "窗边逆光中的蛛网，细密丝线泛着微光，静默而透亮。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "GvgRBQAWeZ92h4mHeId3eDd+r4b4",
       "dateTaken": "2025-05-21T13:14:00.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "逆光",
+        "静物",
+        "室内"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6057f1925e85d02a91f9/orig.jpg",
@@ -3471,13 +3619,17 @@
         "jieqi"
       ],
       "title": "258、谷雨",
-      "caption": "",
+      "caption": "深绿枝叶间簇拥着粉白小雏菊，嫩绿花心点缀，画面清新柔和。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "kAgGDQI4p2WKCZm2emOXQzRgA6UH",
       "dateTaken": "2025-04-20T09:47:35.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "自然风光",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1cbe9f81b6fbb5a12af4/orig.jpg",
@@ -3497,13 +3649,17 @@
         "jieqi"
       ],
       "title": "256、春分",
-      "caption": "",
+      "caption": "水滴落入湛蓝的水面，激起层层涟漪和细小气泡，画面清凉静谧。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "YsYNLQafh1iHmIh3iHeHeJxwmQl2",
       "dateTaken": "2025-03-20T11:21:04.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "静物",
+        "水域",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_22b4fa9ae95456d5cb85/orig.jpg",
@@ -3523,13 +3679,17 @@
         "jieqi"
       ],
       "title": "257、清明",
-      "caption": "",
+      "caption": "几朵橙黄小蘑菇从绿草丛中探出，斜阳暖照，画面宁静而温暖。",
       "width": 2000,
       "height": 1500,
       "thumbHash": "jggKDYJphphviHhriIeHeV0/hHBG",
       "dateTaken": "2025-04-04T22:51:28.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "户外",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_41d8388270e9e604d5f2/orig.jpg",
@@ -3549,13 +3709,17 @@
         "jieqi"
       ],
       "title": "255、惊蛰",
-      "caption": "",
+      "caption": "灰色混凝土立柱整齐排列，缝隙间透出远处绿树，氛围冷峻安静。",
       "width": 2000,
       "height": 2667,
       "thumbHash": "WPgJBQD5cnR6OHmJh4mXl/iQoY9F",
       "dateTaken": "2025-03-05T15:49:39.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "户外",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_46b36925e9eece822e5f/orig.jpg",
@@ -3575,13 +3739,17 @@
         "jieqi"
       ],
       "title": "253、立春",
-      "caption": "",
+      "caption": "红色条幅上金色毛笔字写着福启新岁，喜庆的节日氛围扑面而来。",
       "width": 2000,
       "height": 2668,
       "thumbHash": "G1gKNRD6CIpYdHd3iHd3hweHd3CI",
       "dateTaken": "2025-02-03T22:33:12.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "静物",
+        "暖调",
+        "街景"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7422fa1e90bdf40299fb/orig.jpg",
@@ -3601,13 +3769,17 @@
         "jieqi"
       ],
       "title": "252、大寒",
-      "caption": "",
+      "caption": "室内花枝上开着淡黄色小花，前景红花虚化成暖色光斑，安静柔和。",
       "width": 2000,
       "height": 2668,
       "thumbHash": "1agGFQ6wlzGph2lmeJdmeJJQNg12",
       "dateTaken": "2025-01-20T11:05:17.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "室内",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_45473133cdd04cef3de0/orig.jpg",
@@ -3653,13 +3825,17 @@
         "jieqi"
       ],
       "title": "251、小寒",
-      "caption": "",
+      "caption": "太阳从云海中升起，天空由深蓝渐变为橙红，山巅人影静静伫立。",
       "width": 1599,
       "height": 2400,
       "thumbHash": "TecNHQRoiHx3B4dHiIuXV3eAeAdo",
       "dateTaken": "2025-01-05T18:07:47.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "日出日落",
+        "自然风光",
+        "逆光"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_4fa7f4f6fd420273d949/orig.jpg",
@@ -3679,13 +3855,17 @@
         "jieqi"
       ],
       "title": "24、冬至",
-      "caption": "",
+      "caption": "灰白天空下的城市街道，公交车与私家车缓缓前行，两旁绿树与旧楼相伴。",
       "width": 2000,
       "height": 2668,
       "thumbHash": "3vcZDQBYeY+Hh5lnh3iHh0qfqsMM",
       "dateTaken": "2024-12-22T09:55:33.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "街景",
+        "城市",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_8ba60f3a4223db008153/orig.jpg",
@@ -3705,13 +3885,17 @@
         "jieqi"
       ],
       "title": "23、大雪",
-      "caption": "",
+      "caption": "公园水畔草木葱茏，画面仅底部草地保留鲜绿，其余呈黑白灰调。",
       "width": 2000,
       "height": 2669,
       "thumbHash": "X/gNHQBqeL92eIl3iYZomIeAe/1J",
       "dateTaken": "2024-12-06T01:00:38.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "公园",
+        "黑白",
+        "自然风光"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_bb4e25e6ac0313013d73/orig.jpg",
@@ -3731,13 +3915,17 @@
         "jieqi"
       ],
       "title": "22、小雪",
-      "caption": "",
+      "caption": "逆光中电线杆与楼宇化作黑色剪影，阳光从云隙间透出。",
       "width": 2000,
       "height": 2668,
       "thumbHash": "GvgNDQIfao2WR4eWiHaIeEavSPeq",
       "dateTaken": "2024-11-22T13:42:02.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "城市",
+        "逆光"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_743d20ba537f2d80c741/orig.jpg",
@@ -3757,13 +3945,17 @@
         "jieqi"
       ],
       "title": "21、立冬",
-      "caption": "",
+      "caption": "橙红色的花朵在深绿叶片间盛开，花瓣层叠柔和，背景暗沉，氛围静谧。",
       "width": 2000,
       "height": 2668,
       "thumbHash": "zigGFQjJXNd6CXi3YJeIirjHgIsM",
       "dateTaken": "2024-11-07T09:39:02.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "户外",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_9c992b86378ae9e08b28/orig.jpg",
@@ -3783,13 +3975,17 @@
         "jieqi"
       ],
       "title": "20、霜降",
-      "caption": "",
+      "caption": "一只白猫端坐在蓝色塑料凳上，隔着玻璃窗安静地向外张望。",
       "width": 2000,
       "height": 2668,
       "thumbHash": "HPgJDQBoYoN514hIZ4QIV/R/Z/55",
       "dateTaken": "2024-10-23T16:39:40.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "宠物",
+        "室内",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_8117c6866b7c15bec5ec/orig.jpg",
@@ -3809,13 +4005,17 @@
         "jieqi"
       ],
       "title": "19、寒露",
-      "caption": "",
+      "caption": "石缝与苔藓间长出几株带斑纹的叶片，画面清冷而静谧。",
       "width": 2000,
       "height": 2668,
       "thumbHash": "ZAgKBQKIlX+Hpnonp4poprWvV/h4",
       "dateTaken": "2024-10-09T15:04:15.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "户外",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_67f794e590992a5e6514/orig.jpg",
@@ -3835,13 +4035,17 @@
         "jieqi"
       ],
       "title": "18、秋分",
-      "caption": "",
+      "caption": "阳光斜照在茂密的绿树与老居民楼之间，墙面和枝叶泛着温暖的午后气息。",
       "width": 2000,
       "height": 2668,
       "thumbHash": "VfgFDQKCZxiraIb3Z0THtw96QAtW",
       "dateTaken": "2024-09-23T09:42:03.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "植物",
+        "建筑",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_57c5364223a6afb89c46/orig.jpg",
@@ -3861,13 +4065,17 @@
         "jieqi"
       ],
       "title": "17，白露",
-      "caption": "",
+      "caption": "傍晚天空泛着橙粉色云霞，一辆自行车静静停在路边护栏前。",
       "width": 2000,
       "height": 2668,
       "thumbHash": "YQgWFQKHd393Z4dXeIl3d3BGEmcE",
       "dateTaken": "2024-09-07T20:36:15.000+08:00",
       "city": "",
-      "tags": [],
+      "tags": [
+        "交通工具",
+        "户外",
+        "日出日落"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_0b28219f60447df82dd5/orig.jpg",
@@ -5124,6 +5332,1260 @@
       "hue": 200,
       "sat": 0.03,
       "light": 0.41,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_961415ba42eb2c5a23df",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240810 154358",
+      "caption": "",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "ZggKBQBpeH+HWIind5aIdphwHBgH",
+      "dateTaken": "2024-08-10T07:43:58.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/87s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 372
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_961415ba42eb2c5a23df/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_961415ba42eb2c5a23df/thumb.webp",
+      "dominantColor": "#a09c92",
+      "hue": 43,
+      "sat": 0.07,
+      "light": 0.6,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_c2c0c4c56697ac39f5f3",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240810 113419",
+      "caption": "",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "3wcKDQTbn66IF3r2dmlXeZWAJCcJ",
+      "dateTaken": "2024-08-10T03:34:19.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/429s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c2c0c4c56697ac39f5f3/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c2c0c4c56697ac39f5f3/thumb.webp",
+      "dominantColor": "#7e7a80",
+      "hue": 280,
+      "sat": 0.02,
+      "light": 0.49,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_bd849b7a9285637f283a",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240810 104113",
+      "caption": "",
+      "width": 4096,
+      "height": 3072,
+      "thumbHash": "GvgNHYJimXePlniJiHiJd7ZgCSt5",
+      "dateTaken": "2024-08-10T02:41:13.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/1120s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 100
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_bd849b7a9285637f283a/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_bd849b7a9285637f283a/thumb.webp",
+      "dominantColor": "#696d67",
+      "hue": 100,
+      "sat": 0.03,
+      "light": 0.41,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_a6f6c30047ac2d1cc467",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240810 171636",
+      "caption": "",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "VggGBQCAZHaYOGp5d2s4d/NckPeG",
+      "dateTaken": "2024-08-10T09:16:37.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/11s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 12800
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_a6f6c30047ac2d1cc467/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_a6f6c30047ac2d1cc467/thumb.webp",
+      "dominantColor": "#5f5b51",
+      "hue": 43,
+      "sat": 0.08,
+      "light": 0.35,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_bf21458ae5a2f0706b51",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240810 170914",
+      "caption": "",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "IPgRDQBqeH+IqHiHd3ZoaGtgVQlp",
+      "dateTaken": "2024-08-10T09:09:14.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/1667s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 200
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_bf21458ae5a2f0706b51/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_bf21458ae5a2f0706b51/thumb.webp",
+      "dominantColor": "#81857f",
+      "hue": 100,
+      "sat": 0.02,
+      "light": 0.51,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_c128373120b38e096bef",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240810 192653",
+      "caption": "",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "1EcKDQJodo93N5hniImXd7RgZ5sH",
+      "dateTaken": "2024-08-10T11:26:53.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/33s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 998
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c128373120b38e096bef/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c128373120b38e096bef/thumb.webp",
+      "dominantColor": "#623d54",
+      "hue": 323,
+      "sat": 0.23,
+      "light": 0.31,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_0795f88677f03280a57d",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240810 193134",
+      "caption": "",
+      "width": 4096,
+      "height": 3072,
+      "thumbHash": "FHQFHYYFd3mfaXajeudGc8lwuw+2",
+      "dateTaken": "2024-08-10T11:31:34.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/40s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 410
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_0795f88677f03280a57d/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_0795f88677f03280a57d/thumb.webp",
+      "dominantColor": "#054aa5",
+      "hue": 214,
+      "sat": 0.94,
+      "light": 0.33,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_aa5235807c244745d673",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 102714",
+      "caption": "",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "nggKFQB4d5B4eHp4mHV4hyqLkPRY",
+      "dateTaken": "2024-08-11T02:27:14.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/200s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 139
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_aa5235807c244745d673/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_aa5235807c244745d673/thumb.webp",
+      "dominantColor": "#827e6c",
+      "hue": 49,
+      "sat": 0.09,
+      "light": 0.47,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_751b9392db17b94d078b",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 102638",
+      "caption": "",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "XfgJFQKCiWCIt3g3h3tXl3p/hA4E",
+      "dateTaken": "2024-08-11T02:26:38.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/100s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 75
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_751b9392db17b94d078b/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_751b9392db17b94d078b/thumb.webp",
+      "dominantColor": "#777b6d",
+      "hue": 77,
+      "sat": 0.06,
+      "light": 0.46,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_b9e092b9eeba478695e4",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 110117",
+      "caption": "",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "EQgGDQK+iXF2aGd4qFC5p56fpd36",
+      "dateTaken": "2024-08-11T03:01:18.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/126s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b9e092b9eeba478695e4/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b9e092b9eeba478695e4/thumb.webp",
+      "dominantColor": "#484442",
+      "hue": 20,
+      "sat": 0.04,
+      "light": 0.27,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_e4dabc01c3fa853ec83a",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 111327",
+      "caption": "",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "l/gJFQICiXuUGJpJpXVomftxmgi3",
+      "dateTaken": "2024-08-11T03:13:28.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/3349s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e4dabc01c3fa853ec83a/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e4dabc01c3fa853ec83a/thumb.webp",
+      "dominantColor": "#626650",
+      "hue": 71,
+      "sat": 0.12,
+      "light": 0.36,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_e410300cec5a9bb7912b",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 111342",
+      "caption": "",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "H/gNFQJJeM+Fh2iYh3V4hcVAbAZ6",
+      "dateTaken": "2024-08-11T03:13:42.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/3020s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e410300cec5a9bb7912b/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e410300cec5a9bb7912b/thumb.webp",
+      "dominantColor": "#7d817b",
+      "hue": 100,
+      "sat": 0.02,
+      "light": 0.49,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_a47933aae9307f732fae",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 121027",
+      "caption": "",
+      "width": 4096,
+      "height": 3072,
+      "thumbHash": "n/cRHYRkZ3ZvdneYZnh4hpug1wd5",
+      "dateTaken": "2024-08-11T04:10:27.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/1910s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_a47933aae9307f732fae/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_a47933aae9307f732fae/thumb.webp",
+      "dominantColor": "#777b86",
+      "hue": 223,
+      "sat": 0.06,
+      "light": 0.5,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_e335093719f0e48b33d8",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 120236",
+      "caption": "",
+      "width": 4096,
+      "height": 3072,
+      "thumbHash": "pOcRFYKIeHePiIh2d1iIiXeAigeo",
+      "dateTaken": "2024-08-11T04:02:36.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/2932s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e335093719f0e48b33d8/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e335093719f0e48b33d8/thumb.webp",
+      "dominantColor": "#88949a",
+      "hue": 200,
+      "sat": 0.08,
+      "light": 0.57,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_09936dcce2c79226baad",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 121444",
+      "caption": "",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "WPgJHQIIpnxnaEWXh2aJV4WQOPog",
+      "dateTaken": "2024-08-11T04:14:44.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/1748s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_09936dcce2c79226baad/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_09936dcce2c79226baad/thumb.webp",
+      "dominantColor": "#636759",
+      "hue": 77,
+      "sat": 0.07,
+      "light": 0.38,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_d1bb334eadc6ecf10cac",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 150324",
+      "caption": "",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "2PcJFQIBnGt2aZiGh3d4d9+C2w91",
+      "dateTaken": "2024-08-11T07:03:24.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/2000s",
+        "focalLength": "2mm",
+        "fNumber": 2.2,
+        "iso": 70
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_d1bb334eadc6ecf10cac/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_d1bb334eadc6ecf10cac/thumb.webp",
+      "dominantColor": "#5e6264",
+      "hue": 200,
+      "sat": 0.03,
+      "light": 0.38,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_dbbfb56a21a59d610632",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 144224",
+      "caption": "",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "2AcGFQI1WIl3l1iGdoCMN4aQYgkZ",
+      "dateTaken": "2024-08-11T06:42:24.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/1722s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_dbbfb56a21a59d610632/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_dbbfb56a21a59d610632/thumb.webp",
+      "dominantColor": "#625e64",
+      "hue": 280,
+      "sat": 0.03,
+      "light": 0.38,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_2053f963bdb214e8172b",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 151058",
+      "caption": "",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "WggKDQIGmH2Gp4doiHl3iHZo4P96",
+      "dateTaken": "2024-08-11T07:10:58.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/271s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_2053f963bdb214e8172b/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_2053f963bdb214e8172b/thumb.webp",
+      "dominantColor": "#6f6b61",
+      "hue": 43,
+      "sat": 0.07,
+      "light": 0.41,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_727c5e4249768e8c0eda",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 155619",
+      "caption": "",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "khgGDQBHpX+HN4i3h3dZlnmPg/dI",
+      "dateTaken": "2024-08-11T07:56:19.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/120s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 756
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_727c5e4249768e8c0eda/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_727c5e4249768e8c0eda/thumb.webp",
+      "dominantColor": "#564a3b",
+      "hue": 32,
+      "sat": 0.18,
+      "light": 0.28,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_cdbc70633bc2a55e791a",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 151540",
+      "caption": "",
+      "width": 4896,
+      "height": 6528,
+      "thumbHash": "lfcJDQJlVutlB6qWtqmXiYYnj4fy",
+      "dateTaken": "2024-08-11T07:15:40.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/498s",
+        "focalLength": "3mm",
+        "fNumber": 2.4,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_cdbc70633bc2a55e791a/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_cdbc70633bc2a55e791a/thumb.webp",
+      "dominantColor": "#4f535d",
+      "hue": 223,
+      "sat": 0.08,
+      "light": 0.34,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_4c190044e6e739dda36d",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 161841",
+      "caption": "",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "m0kGFQK/3IlnxZWIaIhKGDh4gLAm",
+      "dateTaken": "2024-08-11T08:18:41.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/60s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 395
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_4c190044e6e739dda36d/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_4c190044e6e739dda36d/thumb.webp",
+      "dominantColor": "#916d4a",
+      "hue": 29,
+      "sat": 0.32,
+      "light": 0.43,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_81af37baed9b880be52f",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 181620",
+      "caption": "",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "2hgKHQQCMoF2KJh5l4V3VkRPs1IK",
+      "dateTaken": "2024-08-11T10:16:20.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/128s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_81af37baed9b880be52f/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_81af37baed9b880be52f/thumb.webp",
+      "dominantColor": "#796d56",
+      "hue": 39,
+      "sat": 0.17,
+      "light": 0.41,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_3e9d1a14f5e59df0521a",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 182221",
+      "caption": "",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "XAgOBQB2VKaIaIgIh3dGdjvwH7DU",
+      "dateTaken": "2024-08-11T10:22:21.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/669s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_3e9d1a14f5e59df0521a/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_3e9d1a14f5e59df0521a/thumb.webp",
+      "dominantColor": "#777369",
+      "hue": 43,
+      "sat": 0.06,
+      "light": 0.44,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_c6961f795ce9b8092381",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "IMG 20240811 191113",
+      "caption": "",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "lhgSFQJWeI93h4h2d3VYWFiwhAVL",
+      "dateTaken": "2024-08-11T11:11:13.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/100s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 497
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c6961f795ce9b8092381/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c6961f795ce9b8092381/thumb.webp",
+      "dominantColor": "#665a4c",
+      "hue": 32,
+      "sat": 0.15,
+      "light": 0.35,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_d96344bcd758fd3c1f0f",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "retouch 2024081107382137",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "zbkGHQiGh4GHB4rnhodXl5ZwgAkW",
+      "dateTaken": "2024-08-10T12:11:09.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/25s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 180
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_d96344bcd758fd3c1f0f/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_d96344bcd758fd3c1f0f/thumb.webp",
+      "dominantColor": "#771a0c",
+      "hue": 8,
+      "sat": 0.82,
+      "light": 0.26,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_d38b6ac4e71a452cf53d",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "retouch 2024081317340344",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "ZAgSBYKIeIiPd3eKeIh3hjlQhgd3",
+      "dateTaken": "2024-08-10T02:53:38.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/455s",
+        "focalLength": "2mm",
+        "fNumber": 2.2,
+        "iso": 125
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_d38b6ac4e71a452cf53d/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_d38b6ac4e71a452cf53d/thumb.webp",
+      "dominantColor": "#98948a",
+      "hue": 43,
+      "sat": 0.06,
+      "light": 0.57,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_f10fff6c94acd3845044",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "retouch 2024081317412653",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "V+gRDQJ4h494l4eYaIeHh/VkivWH",
+      "dateTaken": "2024-08-10T07:14:15.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/100s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 190
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_f10fff6c94acd3845044/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_f10fff6c94acd3845044/thumb.webp",
+      "dominantColor": "#5b6755",
+      "hue": 100,
+      "sat": 0.1,
+      "light": 0.37,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_a3558760879d8e897354",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "retouch 2024081317412817",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "p+cVBQB5eH94SIeHiHiIeJWuj/in",
+      "dateTaken": "2024-08-10T07:15:24.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/588s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_a3558760879d8e897354/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_a3558760879d8e897354/thumb.webp",
+      "dominantColor": "#94a0a6",
+      "hue": 200,
+      "sat": 0.09,
+      "light": 0.62,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_b9679715f7d4edaab135",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "retouch 2024081317413021",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "GPgVBYB5eHh2eHdweIh3eMeKb4v3",
+      "dateTaken": "2024-08-10T08:01:15.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/909s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b9679715f7d4edaab135/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b9679715f7d4edaab135/thumb.webp",
+      "dominantColor": "#60655e",
+      "hue": 100,
+      "sat": 0.03,
+      "light": 0.38,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_af48ae278c4ef9b7d7b6",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "retouch 2024081317413189",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "IPgNDQKWd4+Gp4hod4mYd4dwSBj4",
+      "dateTaken": "2024-08-10T08:49:33.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/100s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 217
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_af48ae278c4ef9b7d7b6/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_af48ae278c4ef9b7d7b6/thumb.webp",
+      "dominantColor": "#81857f",
+      "hue": 100,
+      "sat": 0.02,
+      "light": 0.51,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_0bd84805d59592eddc75",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "retouch 2024081317460156",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "1+gNHQKViGeH93aIhnqHl6hgWAr2",
+      "dateTaken": "2024-08-10T10:21:06.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/100s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 60
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_0bd84805d59592eddc75/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_0bd84805d59592eddc75/thumb.webp",
+      "dominantColor": "#606d4a",
+      "hue": 81,
+      "sat": 0.19,
+      "light": 0.36,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_a6568184575a3ed78e19",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "retouch 2024081317460992",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "YQgSDYJViXiPd4d4eIeIlpqw1Akb",
+      "dateTaken": "2024-08-10T23:07:40.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/103s",
+        "focalLength": "2mm",
+        "fNumber": 2.2,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_a6568184575a3ed78e19/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_a6568184575a3ed78e19/thumb.webp",
+      "dominantColor": "#8c887d",
+      "hue": 43,
+      "sat": 0.06,
+      "light": 0.52,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_4ffbbb8ee96aa548bc8a",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "retouch 2024081317461648",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "n/gNDQSxaH+Hl3d4h4mIePxUXPtq",
+      "dateTaken": "2024-08-10T23:08:39.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/100s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 70
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_4ffbbb8ee96aa548bc8a/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_4ffbbb8ee96aa548bc8a/thumb.webp",
+      "dominantColor": "#828670",
+      "hue": 71,
+      "sat": 0.09,
+      "light": 0.48,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_d0ce3d51de90a991564c",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "retouch 2024081317505061",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "nRgKFQaAh36Fl3eXZoi2loV6UHcI",
+      "dateTaken": "2024-08-10T23:19:54.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/100s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 245
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_d0ce3d51de90a991564c/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_d0ce3d51de90a991564c/thumb.webp",
+      "dominantColor": "#827668",
+      "hue": 32,
+      "sat": 0.11,
+      "light": 0.46,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_bbb2e75b19085f7e97ad",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "retouch 2024081317560928",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "DPgFBQDxCIh3N4mGZ3lXZyB79Dqb",
+      "dateTaken": "2024-08-11T06:31:48.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/204s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_bbb2e75b19085f7e97ad/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_bbb2e75b19085f7e97ad/thumb.webp",
+      "dominantColor": "#30342e",
+      "hue": 100,
+      "sat": 0.06,
+      "light": 0.19,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_e03c0db810caec1576f9",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "retouch 2024081317561279",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "lxgKFQQTB013OJi3aXWImEVfVPQ2",
+      "dateTaken": "2024-08-11T06:53:18.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/1250s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 100
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e03c0db810caec1576f9/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e03c0db810caec1576f9/thumb.webp",
+      "dominantColor": "#6a5e50",
+      "hue": 32,
+      "sat": 0.14,
+      "light": 0.36,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_8aa45e63a2123bf508a5",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "retouch 2024081410585697",
+      "caption": "",
+      "width": 3548,
+      "height": 2660,
+      "thumbHash": "V1kGFYTyx9eYpnKIliY2YhVghCBl",
+      "dateTaken": "2024-08-11T08:18:16.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/182s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 717
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_8aa45e63a2123bf508a5/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_8aa45e63a2123bf508a5/thumb.webp",
+      "dominantColor": "#82563f",
+      "hue": 20,
+      "sat": 0.34,
+      "light": 0.38,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_93ffa86e8431b5b8c693",
+      "albumIds": [
+        "alb_3fafab2f3c458337"
+      ],
+      "albumSlugs": [
+        "album-20261214-1otg"
+      ],
+      "title": "retouch 2024081318010145",
+      "caption": "",
+      "width": 2660,
+      "height": 3548,
+      "thumbHash": "UwgGDQImx4d4CMeYeJt1R/h3nZ/3",
+      "dateTaken": "2024-08-11T10:27:17.000Z",
+      "city": "",
+      "tags": [],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "2203121C",
+        "exposureTime": "1/130s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_93ffa86e8431b5b8c693/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_93ffa86e8431b5b8c693/thumb.webp",
+      "dominantColor": "#534f45",
+      "hue": 43,
+      "sat": 0.09,
+      "light": 0.3,
       "visibility": "public"
     }
   ]
