@@ -437,12 +437,15 @@
 }
 
 /* 筛选面板被搬进画布时的位置：右上角下拉 */
+/* 筛选面板固定向上弹出，底边落在底栏上方，永不越过视口顶部 */
 .photo-canvas .photo-filter-popover {
     position: absolute;
-    inset-block-start: 3.9rem;
-    inset-inline: auto 1.2rem;
+    inset-block-start: auto;
+    inset-block-end: calc(4.9rem + env(safe-area-inset-bottom, 0px));
+    inset-inline: 0;
+    margin-inline: auto;
     z-index: 97;
-    max-block-size: calc(100dvh - 9rem);
+    max-block-size: min(calc(100dvh - 12rem), 32rem);
     overflow: auto;
     box-shadow: 0 18px 44px rgb(0 0 0 / 0.24);
 }
@@ -584,6 +587,37 @@
     display: none;
 }
 
+/* 底部同行工具条：排列 Dock + 筛选按钮，统一居中；筛选面板从这一行向上弹出 */
+.canvas-bottombar {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    z-index: 93;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-inline-size: calc(100% - 2rem);
+    transform: translateX(-50%);
+}
+
+/* 进入底栏后 Dock 不再自己定位/居中，由 flex 行排布 */
+.canvas-bottombar .canvas-dock {
+    position: relative;
+    inset: auto;
+    transform: none;
+}
+
+.canvas-bottombar .canvas-filter-btn {
+    flex: 0 0 auto;
+    inline-size: var(--canvas-control-h, 2.1rem);
+    min-block-size: var(--canvas-control-h, 2.1rem);
+}
+
+/* 地图视图只有筛选按钮，同样贴底居中 */
+.canvas-bottombar-map {
+    gap: 0;
+}
+
 
 /* 左下角信息列：hover 照片信息 + 原项目致谢，同列同样式 */
 .canvas-bottomleft {
@@ -720,6 +754,11 @@
     font-size: 0.68rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
+}
+
+/* 移动端缩放滑条：桌面隐藏，只在小屏替代 - / 100% / + 胶囊 */
+.canvas-zoom-range-wrap {
+    display: none;
 }
 
 .canvas-minimap {

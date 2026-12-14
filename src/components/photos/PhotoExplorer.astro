@@ -182,13 +182,28 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
                 <span>试试清空筛选或换一个相册。</span>
             </div>
 
-            <div class="canvas-dock" data-canvas-dock role="radiogroup" aria-label="画布排列方式">
+            <div class="canvas-bottombar">
+                <div class="canvas-dock" data-canvas-dock role="radiogroup" aria-label="画布排列方式">
                 <span class="canvas-dock-glide" data-dock-indicator aria-hidden="true"></span>
                 <button type="button" class="canvas-dock-btn is-active" role="radio" aria-checked="true" data-arrange="wall">照片墙</button>
                 <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="color">按颜色</button>
                 <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="date">按日期</button>
                 <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="camera">按相机</button>
                 <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="album">按相册</button>
+                </div>
+                <button
+                    type="button"
+                    class="canvas-filter-btn"
+                    data-filter-toggle
+                    aria-expanded="false"
+                    aria-controls="photo-filter-panel"
+                    aria-label="筛选照片"
+                >
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 7h16M7 12h10M10 17h4"></path>
+                    </svg>
+                    <span class="pce-filter-count" data-filter-badge hidden>0</span>
+                </button>
             </div>
 
             <div class="canvas-topright">
@@ -202,19 +217,6 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
                         <path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2Z"></path>
                         <path d="M9 4v14M15 6v14"></path>
                     </svg>
-                </button>
-                <button
-                    type="button"
-                    class="canvas-filter-btn"
-                    data-filter-toggle
-                    aria-expanded="false"
-                    aria-controls="photo-filter-panel"
-                    aria-label="筛选照片"
-                >
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-                        <path d="M4 7h16M7 12h10M10 17h4"></path>
-                    </svg>
-                    <span class="pce-filter-count" data-filter-badge hidden>0</span>
                 </button>
                 <a
                     class="canvas-filter-btn canvas-login-btn"
@@ -237,9 +239,10 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
                     aria-label="致谢说明：漫游画布使用 @afilmory/photo-canvas（MIT License）"
                     data-credit="漫游画布使用 @afilmory/photo-canvas（MIT License）渲染"
                 >
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-                        <path d="M12 5.5v8.5"></path>
-                        <path d="M12 18.5h.01"></path>
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.5"></circle>
+                        <path d="M12 11v5.2"></path>
+                        <path d="M12 7.6h.01"></path>
                     </svg>
                 </button>
                 <div class="canvas-caption" data-canvas-caption hidden></div>
@@ -266,6 +269,19 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
                 <button type="button" class="canvas-hud-btn" data-canvas-zoom-in aria-label="放大">+</button>
             </div>
 
+            <div class="canvas-zoom-range-wrap" data-canvas-zoom-range-wrap hidden>
+                <input
+                    class="canvas-zoom-range"
+                    data-canvas-zoom-range
+                    type="range"
+                    min="100"
+                    max="500"
+                    step="1"
+                    value="100"
+                    aria-label="画布缩放比例"
+                />
+            </div>
+
             <canvas class="canvas-minimap" data-canvas-minimap width="180" height="112" aria-label="画布鸟瞰图"></canvas>
         </div>
     </div>
@@ -285,6 +301,19 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
         </div>
 
         <div class="canvas-topright">
+            <a
+                class="canvas-filter-btn canvas-login-btn"
+                href="/photos/admin/"
+                rel="nofollow"
+                aria-label="管理登录"
+            >
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.5"></circle>
+                    <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"></path>
+                </svg>
+            </a>
+        </div>
+        <div class="canvas-bottombar canvas-bottombar-map">
             <button
                 type="button"
                 class="canvas-filter-btn"
@@ -298,18 +327,8 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
                 </svg>
                 <span class="pce-filter-count" data-filter-badge hidden>0</span>
             </button>
-            <a
-                class="canvas-filter-btn canvas-login-btn"
-                href="/photos/admin/"
-                rel="nofollow"
-                aria-label="管理登录"
-            >
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="8" r="3.5"></circle>
-                    <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"></path>
-                </svg>
-            </a>
         </div>
+
 
         <div class="photo-map-empty" data-photo-map-empty hidden>
             <strong>还没有带位置的照片</strong>

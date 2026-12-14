@@ -127,10 +127,12 @@
 
 .photo-view-map .photo-filter-popover {
     position: absolute;
-    inset-block-start: 3.9rem;
-    inset-inline: auto 1.2rem;
+    inset-block-start: auto;
+    inset-block-end: calc(4.9rem + env(safe-area-inset-bottom, 0px));
+    inset-inline: 0;
+    margin-inline: auto;
     z-index: 97;
-    max-block-size: calc(100dvh - 9rem);
+    max-block-size: min(calc(100dvh - 12rem), 32rem);
     overflow: auto;
     box-shadow: 0 18px 44px rgb(0 0 0 / 0.24);
 }

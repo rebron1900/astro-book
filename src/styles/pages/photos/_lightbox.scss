@@ -110,6 +110,11 @@ html.plb-open .canvas-rail {
     block-size: 2.2rem;
 }
 
+/* 信息栏横向折叠只在 PC 提供；移动端沿用底部抽屉 */
+.plb-actions .is-side-toggle {
+    display: none;
+}
+
 .plb-counter {
     display: inline-flex;
     align-items: center;

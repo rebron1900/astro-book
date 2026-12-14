@@ -146,16 +146,20 @@
         inset-block-start: 0.8rem;
     }
 
-    .canvas-dock {
-        /* 移动端按文字自适应宽度并水平居中，不再拉满整屏 */
-        inset-inline: auto;
-        inset-inline-start: 50%;
+    .canvas-bottombar {
         inset-block-end: calc(0.8rem + env(safe-area-inset-bottom, 0px));
-        justify-content: flex-start;
-        inline-size: max-content;
         max-inline-size: calc(100% - 1.5rem);
+        gap: 0.4rem;
+    }
+
+    /* Dock 与筛选按钮同行：Dock 可横向滚动，筛选按钮固定不压缩 */
+    .canvas-bottombar .canvas-dock {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        inline-size: auto;
+        max-inline-size: none;
         overflow-x: auto;
-        transform: translateX(-50%);
+        justify-content: flex-start;
         scrollbar-width: none;
         gap: 0.15rem;
     }
@@ -181,9 +185,36 @@
         display: none;
     }
 
+    /* 移动端用滑条替代 - / 100% / + 胶囊 */
     .canvas-hud {
-        inset-block-end: calc(4.1rem + env(safe-area-inset-bottom, 0px));
-        inset-inline-end: 0.7rem;
+        display: none;
+    }
+
+    .canvas-zoom-range-wrap {
+        position: absolute;
+        /* 底部工具栏上方居中：限宽避免贴边，长屏也不至于拉成一条细线 */
+        inset-inline: 50%;
+        inline-size: min(18rem, calc(100vw - 1.8rem));
+        transform: translateX(-50%);
+        inset-block-end: calc(4.6rem + env(safe-area-inset-bottom, 0px));
+        z-index: 92;
+        align-items: center;
+        padding: 0.28rem 0.75rem;
+        border: 1px solid color-mix(in srgb, var(--gray-300) 50%, transparent);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--body-background) 80%, transparent);
+        backdrop-filter: blur(16px) saturate(1.5);
+    }
+
+    .canvas-zoom-range-wrap:not([hidden]) {
+        display: flex;
+    }
+
+    .canvas-zoom-range {
+        inline-size: 100%;
+        margin: 0;
+        block-size: 1.1rem;
+        accent-color: var(--body-font-color);
     }
 
     .canvas-fallback {
@@ -196,13 +227,12 @@
     }
 
     .canvas-bottomleft {
-        /* 单行：致谢按钮与展开内容并排，整体避开右侧缩放 HUD */
+        /* 单行：照片信息与致谢并排；抬到缩放滑条上方，避免贴边遮挡 */
         flex-direction: row;
         align-items: center;
         gap: 0.4rem;
-        max-inline-size: calc(100vw - 11.5rem);
-        /* 与右侧缩放 HUD 同底线 */
-        inset-block-end: calc(4.1rem + env(safe-area-inset-bottom, 0px));
+        max-inline-size: calc(100vw - 1.6rem);
+        inset-block-end: calc(7.2rem + env(safe-area-inset-bottom, 0px));
         inset-inline-start: 0.8rem;
     }
 
@@ -213,8 +243,9 @@
         white-space: nowrap;
     }
 
+    /* 移动端不展示致谢按钮 */
     .canvas-credit-toggle {
-        position: relative;
+        display: none;
     }
 
     .canvas-credit-toggle::after {
@@ -229,18 +260,15 @@
         block-size: 13px;
     }
 
-    /* 缩放条隐藏（照片墙模式）时，致谢恢复整行可用宽度 */
+    /* 照片墙模式没有缩放滑条：信息列可贴近底栏 */
     .photo-canvas:has(.canvas-hud[hidden]) .canvas-bottomleft {
-        max-inline-size: calc(100vw - 1.6rem);
+        inset-block-end: calc(4.2rem + env(safe-area-inset-bottom, 0px));
     }
 
     .canvas-caption {
         max-inline-size: 100%;
     }
 
-    .canvas-dock {
-        inset-block-end: calc(0.8rem + env(safe-area-inset-bottom, 0px));
-    }
 }
 
 /* 站点进入手机版（底部 Tabbar）时，全屏画廊改用底栏导航：收起悬浮竖条，并回收左侧为竖条预留的内边距。 */
@@ -305,10 +333,14 @@
         padding-inline: 0.6rem;
     }
 
-    .photo-filter-popover {
-        inset-block-start: 6.6rem;
+    .photo-canvas .photo-filter-popover,
+    .photo-view-map .photo-filter-popover {
+        inset-block-start: auto;
+        inset-block-end: calc(5.4rem + env(safe-area-inset-bottom, 0px));
         inset-inline: 0;
         inline-size: auto;
+        margin-inline: 0.6rem;
+        max-block-size: calc(100dvh - 10rem);
     }
 
     .pce-filter-group {

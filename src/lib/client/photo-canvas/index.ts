@@ -85,6 +85,10 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const zoomLabel = canvas.querySelector<HTMLElement>('[data-canvas-zoom]');
     const zoomInput = canvas.querySelector<HTMLInputElement>('[data-canvas-zoom-input]');
     const minimapEl = canvas.querySelector<HTMLCanvasElement>('[data-canvas-minimap]');
+    const zoomRangeWrap = canvas.querySelector<HTMLElement>('[data-canvas-zoom-range-wrap]');
+    const zoomRange = canvas.querySelector<HTMLInputElement>('[data-canvas-zoom-range]');
+    /** 拖动/键盘操作滑条期间不被帧同步回写，避免和手指抢位置 */
+    let zoomRangeActive = false;
     const caption = canvas.querySelector<HTMLElement>('[data-canvas-caption]');
     const dock = canvas.querySelector<HTMLElement>('[data-canvas-dock]');
     const dockIndicator = canvas.querySelector<HTMLElement>('[data-dock-indicator]');
@@ -222,12 +226,22 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         reset: () => engine?.reset()
     });
 
+    const syncZoomRange = (frame: FrameState) => {
+        if (!zoomRange) return;
+        const min = String(Math.round(frame.limits.min * 100));
+        const max = String(Math.round(frame.limits.max * 100));
+        if (zoomRange.min !== min) zoomRange.min = min;
+        if (zoomRange.max !== max) zoomRange.max = max;
+        if (!zoomRangeActive) zoomRange.value = String(Math.round(frame.camera.scale * 100));
+    };
+
     const syncFrame = (frame: FrameState) => {
         if (!visible()) return;
         latestFrame = frame;
         const scale = frame.camera.scale;
 
         zoomHud.setText(`${Math.round(scale * 100)}%`);
+        syncZoomRange(frame);
 
         const metrics = labelCamera(scale, LABEL_ROOM, labelBaseFont);
         const detail = metrics.ratio < LABEL_HIDE_RATIO ? 'off' : metrics.compact ? 'compact' : 'full';
@@ -261,6 +275,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         canvas.dataset.canvasEngine = fallback ? 'fallback' : 'webgl';
         if (minimapEl) minimapEl.hidden = fallback || arrangement === 'wall';
         if (hud) hud.hidden = fallback || arrangement === 'wall';
+        // 移动端滑条与桌面 HUD 同一可见性：照片墙锁定 1:1、降级态都收起
+        if (zoomRangeWrap) zoomRangeWrap.hidden = fallback || arrangement === 'wall';
         const tabs = Array.from(dock?.querySelectorAll<HTMLButtonElement>('[data-arrange]') || []);
         const visibleArrangements = available();
         tabs.forEach((tab) => {
@@ -443,6 +459,32 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
 
     zoomHud.attach(signal);
     minimap?.attach(signal);
+
+    // 移动端缩放滑条：与画布当前比例双向同步
+    if (zoomRange) {
+        const endRange = () => {
+            zoomRangeActive = false;
+        };
+        zoomRange.addEventListener('pointerdown', () => {
+            zoomRangeActive = true;
+        }, { signal });
+        zoomRange.addEventListener('focus', () => {
+            zoomRangeActive = true;
+        }, { signal });
+        zoomRange.addEventListener('blur', endRange, { signal });
+        window.addEventListener('pointerup', endRange, { signal });
+        window.addEventListener('pointercancel', endRange, { signal });
+        zoomRange.addEventListener('input', () => {
+            if (arrangement === 'wall' || isFallback()) return;
+            const limits = latestFrame?.limits;
+            const current = latestFrame?.camera.scale ?? 0;
+            if (!limits || current <= 0) return;
+            const target = Math.min(limits.max, Math.max(limits.min, Number(zoomRange.value) / 100));
+            if (!Number.isFinite(target)) return;
+            zoomRangeActive = true;
+            engine?.zoomAt(viewportCenter(), target / current);
+        }, { signal });
+    }
 
     const resizeObserver =
         typeof ResizeObserver === 'undefined'

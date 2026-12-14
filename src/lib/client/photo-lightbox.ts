@@ -219,6 +219,13 @@ function build(): Parts {
     closeBtn.setAttribute('aria-label', '关闭');
     closeBtn.append(icon('close'));
 
+    // PC 端信息栏横向折叠开关（移动端由 CSS 隐藏，继续用底部抽屉）
+    const sideToggle = el('button', 'plb-glass is-side-toggle');
+    sideToggle.type = 'button';
+    sideToggle.setAttribute('aria-label', '收起信息栏');
+    sideToggle.setAttribute('aria-expanded', 'true');
+    sideToggle.append(icon('panel-right'));
+
     stageTop.append(count, topActions);
 
     const body = el('div', 'plb-body');
@@ -295,11 +302,14 @@ function build(): Parts {
     const lightboxTips: Array<ReturnType<typeof createTippy>[number]> = [];
     const addLightboxTip = (target: Element, content: string, placement: 'top' | 'bottom' = 'bottom') => {
         target.removeAttribute('title');
-        lightboxTips.push(...createTippy(target, { content, placement, touch: false, zIndex: 100002, appendTo: () => document.body }));
+        const created = createTippy(target, { content, placement, touch: false, zIndex: 100002, appendTo: () => document.body });
+        lightboxTips.push(...created);
+        return created[0] ?? null;
     };
     addLightboxTip(copyBtn, '分享链接');
     addLightboxTip(openLink, '查看原图');
     addLightboxTip(closeBtn, '关闭 (Esc)');
+    const sideTip = addLightboxTip(sideToggle, '收起信息栏');
     addLightboxTip(prev, '上一张 (←)', 'top');
     addLightboxTip(next, '下一张 (→)', 'top');
     addLightboxTip(zoomOut, '缩小', 'top');
@@ -329,7 +339,7 @@ function build(): Parts {
     commentTab.append(document.createTextNode('评论'));
     // 全端统一：底栏只留「照片信息 / 评论」，分享 / 原图 / 关闭固定在照片区右上角
     tabs.append(infoTab, commentTab);
-    topActions.append(copyBtn, openLink, closeBtn);
+    topActions.append(copyBtn, openLink, closeBtn, sideToggle);
     sideHead.append(tabs);
 
     const paneInfo = el('div', 'plb-pane plb-pane-info');
@@ -626,6 +636,10 @@ function build(): Parts {
 
     const syncTabs = () => {
         const open = root.classList.contains('is-card-open');
+        const sideLabel = open ? '收起信息栏' : '展开信息栏';
+        sideToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        sideToggle.setAttribute('aria-label', sideLabel);
+        sideTip?.setContent(sideLabel);
         for (const [button, name] of [
             [infoTab, 'info'],
             [commentTab, 'comments']
@@ -679,6 +693,15 @@ function build(): Parts {
 
     infoTab.addEventListener('click', () => toggleTab('info'));
     commentTab.addEventListener('click', () => toggleTab('comments'));
+    sideToggle.addEventListener('click', () => {
+        if (root.classList.contains('is-card-open')) {
+            root.classList.remove('is-card-open');
+            syncTabs();
+            return;
+        }
+        root.classList.add('is-card-open');
+        setTab(activeTab);
+    });
 
     ambient = createAmbient([ambientA, ambientB]);
     comments = createComments({
