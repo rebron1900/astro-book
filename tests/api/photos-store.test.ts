@@ -13,8 +13,8 @@ import {
     publicAlbums,
     publicPhotos,
     totalPhotoCount,
-    type PhotoItem
 } from '../../src/api/stores/photos';
+import type { PhotoItem } from '../../src/lib/photos/types';
 
 const FIXTURE_PHOTOS: PhotoItem[] = [
     {

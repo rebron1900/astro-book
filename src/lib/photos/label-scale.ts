@@ -7,6 +7,7 @@
  *   否则会盖住上一行分组的照片；
  * - 极小缩放时允许把字号压到很低（由调用方决定是否隐藏），但不得出现负值。
  */
+import { clamp } from './meta';
 
 /** 标题在 1:1 时的基准字号（与 .canvas-island-label 的 0.74rem 对应） */
 export const LABEL_BASE_FONT = 11.84;
@@ -28,8 +29,6 @@ export interface LabelCamera {
     /** 标题盒底部与照片顶边的屏幕间距，换算回世界坐标 */
     gap: number;
 }
-
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /**
  * @param scale  相机缩放

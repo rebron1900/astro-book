@@ -6,13 +6,9 @@
  * src/lib/client/photos-explorer.ts、photo-canvas.ts 与 photo-lightbox.ts 里完成。
  */
 import CanvasRail from './CanvasRail.astro';
-import {
-    photoFilters,
-    photoFocalBucket,
-    photoLens,
-    type PhotoAlbum,
-    type PhotoItem
-} from '../../api/stores/photos';
+import { photoFilters } from '../../api/stores/photos';
+import { focalBucket as photoFocalBucket, lensOf as photoLens } from '../../lib/photos/meta';
+import type { PhotoAlbum, PhotoItem } from '../../lib/photos/types';
 
 interface Props {
     photos: PhotoItem[];

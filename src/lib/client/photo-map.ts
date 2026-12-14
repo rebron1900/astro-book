@@ -13,7 +13,8 @@
  *
  * supercluster 按需动态加载，首屏不增加体积。
  */
-import type { PhotoItem } from '../../api/stores/photos';
+import { clamp } from '../photos/meta';
+import type { PhotoItem } from '../photos/types';
 
 export interface PhotoMapOptions {
     onOpen: (photoId: string) => void;
@@ -49,8 +50,6 @@ const MAX_LAT = 85.05112878;
 const MIN_ZOOM = 2;
 const MAX_ZOOM = 17;
 const CLUSTER_AT = 17;
-
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 const isDarkTheme = () => {
     try {

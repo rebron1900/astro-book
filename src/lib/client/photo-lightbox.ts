@@ -11,7 +11,8 @@
  * 清理：resetPhotoLightbox() 由页面在 astro:before-swap 与 explorer 清理函数里调用。
  */
 import { thumbHashToDataURL } from 'thumbhash';
-import type { PhotoItem } from '../../api/stores/photos';
+import { cameraOf } from '../photos/meta';
+import type { PhotoItem } from '../photos/types';
 import { createTippy } from './tippy';
 
 type Layer = { el: HTMLDivElement; img: HTMLImageElement };
@@ -201,13 +202,6 @@ function dateLong(photo: PhotoItem): string {
     if (!match) return '';
     const time = match[4] && match[5] ? ` · ${match[4]}:${match[5]}` : '';
     return `${match[1]}.${match[2]}.${match[3]}${time}`;
-}
-
-function cameraOf(photo: PhotoItem): string {
-    const make = String(photo.exif?.make || '').trim();
-    const model = String(photo.exif?.model || '').trim();
-    if (make && model && !model.toLowerCase().startsWith(make.toLowerCase())) return `${make} ${model}`;
-    return model || make || '';
 }
 
 function thumbDataUrl(photo: PhotoItem): string {

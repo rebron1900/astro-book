@@ -12,16 +12,8 @@ import { createCanvasController, type CanvasController } from './photo-canvas';
 import { createPhotoMapController, type PhotoMapController } from './photo-map';
 import { closePhotoLightbox, openPhotoLightbox, resetPhotoLightbox } from './photo-lightbox';
 import { albumFromSearch, photoIdFromSearch, photosUrlWithAlbum, photosUrlWithPhoto } from '../utils/photo-url';
-import {
-    cameraOf,
-    focalBucket,
-    lensOf,
-    matchesPhotoFilters,
-    sortPhotos,
-    type PhotoFilterState,
-    type PhotoSortOrder
-} from '../photos/filter';
-import type { PhotoItem } from '../../api/stores/photos';
+import { matchesPhotoFilters, sortPhotos, type PhotoFilterState } from '../photos/filter';
+import type { PhotoItem, PhotoSortOrder } from '../photos/types';
 
 type View = 'canvas' | 'map';
 type SortOrder = PhotoSortOrder;

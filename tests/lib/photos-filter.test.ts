@@ -1,15 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PhotoItem } from '../../src/api/stores/photos';
-import {
-    cameraOf,
-    focalBucket,
-    lensOf,
-    matchesPhotoFilters,
-    sortPhotos,
-    yearOf,
-    type PhotoFilterState
-} from '../../src/lib/photos/filter';
+import { matchesPhotoFilters, sortPhotos, type PhotoFilterState } from '../../src/lib/photos/filter';
+import { cameraOf, focalBucket, lensOf, yearOf } from '../../src/lib/photos/meta';
+import type { PhotoItem } from '../../src/lib/photos/types';
 
 const photo = (overrides: Partial<PhotoItem> = {}): PhotoItem => ({
     id: 'p',

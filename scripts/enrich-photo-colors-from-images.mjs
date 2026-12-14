@@ -14,9 +14,18 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import sharp from 'sharp';
-
 import { rgbToHsl, toHex } from './lib/photos-color.mjs';
+
+/** sharp 是可选的重型依赖，按需加载，未安装时给出可操作的中文提示。 */
+let sharp;
+try {
+    ({ default: sharp } = await import('sharp'));
+} catch {
+    console.error('[photo-colors] 未安装 sharp，无法从真实图片取色。');
+    console.error('[photo-colors] 请先安装：npm install --no-save sharp（或 yarn add -D sharp），然后重跑本脚本。');
+    console.error('[photo-colors] 仅需 ThumbHash 平均色时，请用 node scripts/apply-photo-colors.mjs。');
+    process.exit(1);
+}
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = path.join(ROOT, 'src', 'data', 'photos.json');

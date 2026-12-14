@@ -2,12 +2,11 @@
  * 相册浏览器的筛选与排序（纯函数，无 DOM，可在 Node 里单测）。
  *
  * 与 `photos-explorer.ts` 共用同一份口径：相册按 `photo.albumSlugs` 的 slug
- * 精确匹配，年份取 `dateTaken` 前四位，相机按 `make + model` 归一，镜头取
- * EXIF `lens`，焦段按毫米数分桶。筛选面板、回退静态墙、灯箱共用这里的结果。
+ * 精确匹配，年份/相机/镜头/焦段来自 `src/lib/photos/meta.ts`。筛选面板、
+ * 回退静态墙、灯箱共用这里的结果。
  */
-import type { PhotoItem } from '../../api/stores/photos';
-
-export type PhotoSortOrder = 'newest' | 'oldest';
+import { cameraOf, focalBucket, lensOf, yearOf } from './meta';
+import type { PhotoItem, PhotoSortOrder } from './types';
 
 export type PhotoFilterState = {
     search: string;
@@ -18,33 +17,6 @@ export type PhotoFilterState = {
     lens: string;
     focal: string;
 };
-
-export function cameraOf(photo: PhotoItem): string {
-    const make = String(photo.exif?.make || '').trim();
-    const model = String(photo.exif?.model || '').trim();
-    if (make && model && !model.toLowerCase().startsWith(make.toLowerCase())) return `${make} ${model}`;
-    return model || make;
-}
-
-export function lensOf(photo: PhotoItem): string {
-    return String(photo.exif?.lens || '');
-}
-
-export function focalBucket(photo: PhotoItem): string {
-    const match = /(\d+(?:\.\d+)?)/.exec(String(photo.exif?.focalLength || ''));
-    if (!match) return '';
-    const mm = Number(match[1]);
-    if (!Number.isFinite(mm)) return '';
-    if (mm < 24) return '<24mm';
-    if (mm < 35) return '24–35mm';
-    if (mm < 70) return '35–70mm';
-    if (mm < 135) return '70–135mm';
-    return '≥135mm';
-}
-
-export function yearOf(photo: PhotoItem): string {
-    return (/^(\d{4})/.exec(photo.dateTaken || '') || [])[1] || '';
-}
 
 /** 单张照片是否命中当前筛选；所有条件是 AND，同组单选。 */
 export function matchesPhotoFilters(photo: PhotoItem, filters: PhotoFilterState): boolean {

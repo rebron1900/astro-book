@@ -18,10 +18,12 @@ import {
     type FrameState,
     type Island
 } from '../vendor/photo-canvas';
-import { ARRANGEMENT_LABELS, type CanvasArrangement } from '../photos/layout';
+import { ARRANGEMENT_LABELS, type CanvasArrangement } from '../photos/arrangements';
 import { LABEL_BASE_FONT, LABEL_HIDE_RATIO, labelCamera } from '../photos/label-scale';
+import { cameraOf, clamp, dateLabel } from '../photos/meta';
+import { decodeThumbHash } from '../photos/thumbhash';
 import { createTippy } from './tippy';
-import type { PhotoItem } from '../../api/stores/photos';
+import type { PhotoItem } from '../photos/types';
 
 export interface CanvasControllerOptions {
     onOpen: (photoId: string) => void;
@@ -62,33 +64,6 @@ const ENGINE_ARRANGEMENT: Record<CanvasArrangement, Arrangement> = {
 
 /** 标题可用世界高度：群岛标题带 + 行间距（与 vendor scene.ts 常量对齐） */
 const LABEL_ROOM = ISLAND_LABEL_HEIGHT + ISLAND_SPACING;
-
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-
-function cameraOf(photo: PhotoItem): string {
-    const make = String(photo.exif?.make || '').trim();
-    const model = String(photo.exif?.model || '').trim();
-    if (make && model && !model.toLowerCase().startsWith(make.toLowerCase())) return `${make} ${model}`;
-    return model || make;
-}
-
-function dateLabel(photo: PhotoItem): string {
-    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(photo.dateTaken || '');
-    return match ? `${match[1]}.${match[2]}.${match[3]}` : '';
-}
-
-/** base64 ThumbHash → Uint8Array；解码失败时返回 null，引擎保留纯色占位。 */
-function decodeThumbHash(hash?: string): Uint8Array | null {
-    if (!hash) return null;
-    try {
-        const binary = atob(hash);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-        return bytes;
-    } catch {
-        return null;
-    }
-}
 
 const reducedMotion = () =>
     typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
