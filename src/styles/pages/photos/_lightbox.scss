@@ -209,6 +209,8 @@ html.plb-open .canvas-rail {
     /* 默认比例四周统一留白 1.5rem，保证上下左右对称 */
     padding: 1.5rem;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     place-items: center;
     /* 切图占位：ThumbHash 由 JS 内联到 background-image，尺寸按图片区域等比铺底。
        占位图必须与 .plb-img 同属 content-box：padding 是给图片的留白，
@@ -251,6 +253,8 @@ html.plb-open .canvas-rail {
 
 .plb-img {
     grid-area: 1 / 1;
+    min-inline-size: 0;
+    min-block-size: 0;
     inline-size: 100%;
     block-size: 100%;
     max-inline-size: 100%;
