@@ -1,0 +1,197 @@
+/* 外壳、侧栏与主区框架。 */
+/* ---------------- 外壳 / 侧栏 ---------------- */
+
+.adm-shell {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 220px minmax(0, 1fr);
+    min-height: 0;
+}
+
+.adm-sidebar {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 1px solid var(--adm-border);
+    background: var(--adm-bg);
+}
+
+.adm-sidebar-head {
+    padding: 16px 16px 8px;
+}
+
+.adm-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--adm-text);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+}
+
+.adm-brand svg {
+    color: var(--adm-muted);
+}
+
+.adm-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 8px;
+}
+
+.adm-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: var(--adm-radius-sm);
+    background: transparent;
+    color: var(--adm-muted);
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.adm-nav-item:hover {
+    background: var(--adm-subtle);
+    color: var(--adm-text);
+}
+
+.adm-nav-item.is-active {
+    background: var(--adm-subtle);
+    color: var(--adm-text);
+    font-weight: 600;
+}
+
+.adm-nav-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.adm-nav-count {
+    margin-left: auto;
+    color: var(--adm-muted);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.adm-side-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px 4px;
+    color: var(--adm-muted);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+}
+
+.adm-album-list {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0 8px;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.adm-album {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-radius: var(--adm-radius-sm);
+}
+
+.adm-album:hover,
+.adm-album:focus-within {
+    background: var(--adm-subtle);
+}
+
+.adm-album.is-active {
+    background: var(--adm-subtle);
+}
+
+.adm-album-main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 0;
+    background: none;
+    color: var(--adm-text);
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.adm-album.is-active .adm-album-main {
+    font-weight: 600;
+}
+
+.adm-album-main svg {
+    flex: 0 0 auto;
+    color: var(--adm-muted);
+}
+
+.adm-album-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.adm-album-count {
+    margin-left: auto;
+    color: var(--adm-muted);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.adm-album-tools {
+    position: absolute;
+    right: 4px;
+    display: none;
+    gap: 1px;
+    padding-left: 4px;
+    background: var(--adm-subtle);
+}
+
+.adm-album:hover .adm-album-tools,
+.adm-album:focus-within .adm-album-tools {
+    display: flex;
+}
+
+.adm-album:hover .adm-album-count,
+.adm-album:focus-within .adm-album-count {
+    visibility: hidden;
+}
+
+.adm-album-empty {
+    padding: 8px;
+    color: var(--adm-muted);
+    font-size: 12px;
+}
+
+.adm-sidebar-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 8px;
+    border-top: 1px solid var(--adm-border);
+}
+
+.adm-sidebar-foot .adm-nav-item svg {
+    margin-left: auto;
+}
+
+.adm-sidebar-scrim {
+    display: none;
+}

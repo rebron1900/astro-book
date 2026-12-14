@@ -1,0 +1,254 @@
+/* 登录表单、按钮与输入控件。 */
+/* ---------------- 登录 ---------------- */
+
+.adm-login {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    padding: 24px;
+    overflow: auto;
+}
+
+.adm-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 272px;
+}
+
+.adm-login-form h1 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.adm-login-foot {
+    margin-top: 4px;
+    text-align: center;
+}
+
+.adm-login-foot .adm-text-btn {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    color: var(--adm-muted);
+    font-size: 11px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------------- 按钮 / 输入 ---------------- */
+
+.adm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-sm);
+    background: var(--adm-surface);
+    color: var(--adm-text);
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.adm-btn:hover:not(:disabled) {
+    background: var(--adm-subtle);
+}
+
+.adm-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.adm-btn.is-primary {
+    border-color: var(--adm-invert-bg);
+    background: var(--adm-invert-bg);
+    color: var(--adm-invert-fg);
+}
+
+.adm-btn.is-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--adm-invert-bg) 86%, var(--adm-text));
+}
+
+.adm-btn.is-danger {
+    border-color: var(--adm-danger);
+    background: var(--adm-danger);
+    color: #ffffff;
+}
+
+.adm-btn.is-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--adm-danger) 86%, #000000);
+}
+
+.adm-btn.is-sm {
+    height: 26px;
+    padding: 0 8px;
+    font-size: 12px;
+}
+
+.adm-btn.is-block {
+    height: 32px;
+    width: 100%;
+}
+
+.adm-icon-btn {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--adm-radius-sm);
+    background: transparent;
+    color: var(--adm-muted);
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+
+.adm-icon-btn:hover:not(:disabled) {
+    background: var(--adm-subtle);
+    color: var(--adm-text);
+}
+
+.adm-icon-btn.is-small {
+    width: 24px;
+    height: 24px;
+}
+
+.adm-icon-btn.is-danger:hover:not(:disabled) {
+    color: var(--adm-danger);
+}
+
+.adm-icon-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.adm-text-btn {
+    padding: 0 2px;
+    border: 0;
+    background: none;
+    color: var(--adm-accent);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.adm-text-btn:hover:not(:disabled) {
+    text-decoration: underline;
+}
+
+.adm-text-btn.is-danger {
+    color: var(--adm-danger);
+}
+
+.adm-text-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.adm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--adm-muted);
+}
+
+.adm-field > input,
+.adm-field > select,
+.adm-field > textarea {
+    width: 100%;
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-sm);
+    background: var(--adm-surface);
+    color: var(--adm-text);
+    font-size: 13px;
+}
+
+.adm-field > textarea {
+    height: auto;
+    padding: 6px 8px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.adm-field > input::placeholder,
+.adm-field > textarea::placeholder {
+    color: var(--adm-muted);
+}
+
+.adm-form {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.adm-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.adm-form .adm-field {
+    margin-bottom: 12px;
+}
+
+.adm-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: var(--adm-text);
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.adm-switch input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--adm-accent);
+}
+
+.adm-radio {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px;
+    margin-bottom: 8px;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-sm);
+    color: var(--adm-text);
+    font-size: 12.5px;
+    line-height: 1.45;
+    cursor: pointer;
+}
+
+.adm-radio input {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    margin: 1px 0 0;
+    accent-color: var(--adm-accent);
+}
+
+.adm-radio.is-danger {
+    border-color: color-mix(in srgb, var(--adm-danger) 42%, var(--adm-border));
+}
+
+.adm-radio.is-danger input {
+    accent-color: var(--adm-danger);
+}

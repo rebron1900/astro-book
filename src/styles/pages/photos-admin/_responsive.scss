@@ -1,0 +1,154 @@
+/* 窄屏规则：899 → 860 → 560，按宽度递减排列。 */
+/* ---------------- 窄屏 ---------------- */
+
+@media (max-width: 1100px) {
+    .adm-table-head,
+    .adm-row {
+        grid-template-columns: 28px minmax(160px, 2.2fr) 96px 120px 60px 88px;
+    }
+
+    .adm-col-size {
+        display: none;
+    }
+}
+
+@media (max-width: 899px) {
+    .adm-shell {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .adm-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 55;
+        width: 264px;
+        border-right: 1px solid var(--adm-border);
+        transform: translateX(-100%);
+        transition: transform 180ms ease;
+    }
+
+    .adm-sidebar.is-open {
+        transform: none;
+    }
+
+    .adm-sidebar-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 54;
+        display: block;
+        padding: 0;
+        border: 0;
+        background: rgba(9, 9, 11, 0.28);
+    }
+
+    .adm-menu-btn {
+        display: grid;
+    }
+}
+
+@media (max-width: 860px) {
+    .adm-table-head,
+    .adm-row {
+        grid-template-columns: 28px minmax(150px, 2.4fr) 88px 56px 76px;
+    }
+
+    .adm-col-albums,
+    .adm-col-size {
+        display: none;
+    }
+
+    .adm-tools {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .adm-search {
+        flex: 1;
+        width: auto;
+        min-width: 160px;
+    }
+}
+
+@media (max-width: 560px) {
+    /* 列表视图在手机上只保留：选择 / 照片 / 拍摄时间 / 操作，避免横向滚动 */
+    .adm-table-head,
+    .adm-row {
+        grid-template-columns: 24px minmax(0, 1fr) 78px 64px;
+        gap: 8px;
+        padding: 0 8px;
+    }
+
+    .adm-col-albums,
+    .adm-col-size,
+    .adm-col-vis {
+        display: none;
+    }
+
+    .adm-row-thumb {
+        width: 38px;
+        height: 30px;
+    }
+
+    .adm-col-actions {
+        gap: 6px;
+    }
+
+    .adm-form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .adm-content {
+        padding: 12px;
+    }
+
+    .adm-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 12px 8px;
+    }
+
+    .adm-inspector {
+        width: 100%;
+        border-left: 0;
+    }
+
+    .adm-uploader {
+        right: 8px;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        width: calc(100vw - 16px);
+        max-width: calc(100vw - 16px);
+    }
+
+    .adm-bulk {
+        right: 8px;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        left: 8px;
+        max-width: none;
+        transform: none;
+    }
+
+    .adm-title h1 {
+        font-size: 14px;
+    }
+
+    /* 窄屏空间紧张时，文字按钮收成 1.5px 线图标，无障碍名保留在 aria-label / title */
+    .adm-publish-btn .adm-btn-label {
+        display: none;
+    }
+
+    .adm-publish-btn {
+        width: 28px;
+        padding: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -1,0 +1,462 @@
+/* 管理台主区、工具栏与内容视图（列表/网格/检视器入口）。 */
+/* ---------------- 主区 / 工具栏 ---------------- */
+
+.adm-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--adm-surface);
+}
+
+.adm-toolbar {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--adm-border);
+}
+
+.adm-menu-btn {
+    display: none;
+}
+
+.adm-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.adm-title h1 {
+    margin: 0;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.adm-title-count {
+    color: var(--adm-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.adm-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.adm-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 200px;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-sm);
+    background: var(--adm-surface);
+    color: var(--adm-muted);
+}
+
+.adm-search:focus-within {
+    border-color: var(--adm-accent);
+    box-shadow: 0 0 0 3px var(--adm-accent-soft);
+}
+
+.adm-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--adm-text);
+    font-size: 12.5px;
+    outline: none;
+}
+
+.adm-search input::placeholder {
+    color: var(--adm-muted);
+}
+
+.adm-search input::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
+.adm-select {
+    height: 28px;
+    max-width: 148px;
+    padding: 0 8px;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-sm);
+    background: var(--adm-surface);
+    color: var(--adm-text);
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.adm-select.is-small {
+    height: 26px;
+    max-width: 132px;
+    font-size: 12px;
+}
+
+.adm-seg {
+    display: inline-flex;
+    overflow: hidden;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-sm);
+}
+
+.adm-seg button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    background: var(--adm-surface);
+    color: var(--adm-muted);
+    cursor: pointer;
+}
+
+.adm-seg button + button {
+    border-left: 1px solid var(--adm-border);
+}
+
+.adm-seg button:hover:not(:disabled) {
+    color: var(--adm-text);
+}
+
+.adm-seg button.is-active {
+    background: var(--adm-subtle);
+    color: var(--adm-text);
+}
+
+.adm-seg button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.adm-seg-wide {
+    display: flex;
+    margin-bottom: 12px;
+}
+
+.adm-seg-wide button {
+    flex: 1;
+    width: auto;
+    height: 28px;
+    font-size: 12.5px;
+}
+
+/* ---------------- 内容 ---------------- */
+
+.adm-content {
+    flex: 1;
+    min-height: 0;
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.adm-error-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border: 1px solid color-mix(in srgb, var(--adm-danger) 40%, var(--adm-border));
+    border-radius: var(--adm-radius-sm);
+    color: var(--adm-danger);
+    font-size: 12.5px;
+}
+
+.adm-error-bar .adm-text-btn {
+    margin-left: auto;
+}
+
+.adm-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 72px 16px;
+    color: var(--adm-muted);
+    text-align: center;
+}
+
+.adm-empty p {
+    margin: 0;
+    color: var(--adm-text);
+    font-size: 13.5px;
+}
+
+.adm-empty .adm-muted {
+    font-size: 12px;
+}
+
+.adm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 16px 12px;
+}
+
+.adm-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.adm-thumb {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border: 0;
+    border-radius: var(--adm-radius-md);
+    background: var(--adm-subtle);
+    cursor: zoom-in;
+}
+
+.adm-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.adm-thumb-empty {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--adm-subtle);
+}
+
+.adm-card.is-selected .adm-thumb {
+    box-shadow: 0 0 0 2px var(--adm-accent);
+}
+
+.adm-cover-tag {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(9, 9, 11, 0.62);
+    color: #ffffff;
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+}
+
+.adm-check {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 2;
+    padding: 2px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.88);
+    line-height: 0;
+    opacity: 0;
+    transition: opacity 120ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+    .adm-check {
+        background: rgba(12, 13, 15, 0.72);
+    }
+}
+
+.adm-card:hover .adm-check,
+.adm-card:focus-within .adm-check,
+.adm-card.is-selected .adm-check {
+    opacity: 1;
+}
+
+.adm-check input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--adm-accent);
+    cursor: pointer;
+}
+
+.adm-card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.adm-card-title {
+    overflow: hidden;
+    color: var(--adm-text);
+    font-size: 12.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.adm-card-sub {
+    overflow: hidden;
+    color: var(--adm-muted);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 列表视图 */
+
+.adm-table {
+    overflow: hidden;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-md);
+}
+
+.adm-table-head,
+.adm-row {
+    display: grid;
+    grid-template-columns: 28px minmax(180px, 2.2fr) minmax(90px, 1fr) 96px 132px 60px 88px;
+    gap: 12px;
+    align-items: center;
+    padding: 0 12px;
+}
+
+.adm-table-head {
+    height: 32px;
+    border-bottom: 1px solid var(--adm-border);
+    background: var(--adm-subtle);
+    color: var(--adm-muted);
+    font-size: 11px;
+}
+
+.adm-row {
+    min-height: 52px;
+    border-bottom: 1px solid var(--adm-border);
+}
+
+.adm-row:last-child {
+    border-bottom: 0;
+}
+
+.adm-row:hover {
+    background: var(--adm-subtle);
+}
+
+.adm-row.is-selected {
+    background: var(--adm-accent-soft);
+}
+
+.adm-col-check {
+    display: flex;
+    align-items: center;
+}
+
+.adm-col-check input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--adm-accent);
+    cursor: pointer;
+}
+
+.adm-row-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--adm-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.adm-row-thumb {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 34px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--adm-subtle);
+}
+
+.adm-row-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.adm-row-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.adm-row-text strong {
+    overflow: hidden;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.adm-row-text span {
+    overflow: hidden;
+    color: var(--adm-muted);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.adm-cell {
+    overflow: hidden;
+    color: var(--adm-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.adm-tag {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--adm-subtle);
+    color: var(--adm-muted);
+    font-size: 11px;
+}
+
+.adm-tag.is-public {
+    color: var(--adm-text);
+}
+
+.adm-col-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.adm-loadmore {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 0 8px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}

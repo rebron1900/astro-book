@@ -1,0 +1,166 @@
+/* 筛选 Popover 与芯片。 */
+/* ---------------- 筛选 Popover ---------------- */
+
+.photo-filter-popover {
+    position: absolute;
+    inset-block-start: 4.6rem;
+    inset-inline-end: 0.1rem;
+    z-index: 70;
+    display: grid;
+    gap: 0.7rem;
+    inline-size: min(30rem, calc(100vw - 2rem));
+    padding: 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 70%, transparent);
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--body-background) 94%, transparent);
+    backdrop-filter: blur(20px) saturate(1.5);
+    box-shadow: var(--map-stuck-shadow, 0 12px 34px rgb(0 0 0 / 0.16));
+    animation: pce-pop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.photo-filter-popover[hidden] {
+    display: none;
+}
+
+@keyframes pce-pop {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.99);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.pce-filter-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pce-search {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: 1;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 0.45rem;
+    color: var(--text-muted);
+    background: var(--body-background);
+}
+
+.pce-search:focus-within {
+    border-color: var(--color-link);
+}
+
+.pce-search input {
+    flex: 1;
+    min-inline-size: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--body-font-color);
+    font: inherit;
+    font-size: 0.78rem;
+}
+
+.pce-filter-close {
+    inline-size: 1.8rem;
+    block-size: 1.8rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.pce-filter-close:hover {
+    color: var(--body-font-color);
+    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
+}
+
+.pce-filter-group {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: start;
+}
+
+.pce-filter-label {
+    padding-block-start: 0.2rem;
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+}
+
+.pce-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+.pce-chip {
+    padding: 0.16rem 0.5rem;
+    border: 1px solid var(--gray-200);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--gray-700);
+    font: inherit;
+    font-size: 0.7rem;
+    line-height: 1.4;
+    cursor: pointer;
+    transition:
+        transform var(--motion-instant, 120ms) var(--ease-out, ease),
+        border-color 160ms ease,
+        background-color 160ms ease,
+        color 160ms ease;
+}
+
+.pce-chip:hover {
+    border-color: var(--gray-400);
+    color: var(--body-font-color);
+}
+
+.pce-chip:active {
+    transform: scale(0.96);
+}
+
+.pce-chip.is-active {
+    border-color: var(--body-font-color);
+    background: var(--body-font-color);
+    color: var(--body-background);
+}
+
+.pce-filter-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block-start: 0.2rem;
+    border-block-start: 1px solid color-mix(in srgb, var(--gray-300) 50%, transparent);
+}
+
+.pce-filter-hint {
+    color: var(--text-muted);
+    font-size: 0.66rem;
+}
+
+.pce-filter-reset {
+    padding: 0.24rem 0.6rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.7rem;
+    cursor: pointer;
+}
+
+.pce-filter-reset:hover {
+    color: var(--color-link);
+    border-color: var(--color-link);
+}

@@ -1,0 +1,149 @@
+/* 左侧悬浮动态图标竖条。 */
+/* 左侧悬浮动态图标竖条（漫游画布 / 照片地图常驻） */
+.canvas-rail {
+    position: fixed;
+    inset-inline-start: 1.05rem;
+    inset-block-start: 50vh;
+    inset-block-start: 50dvh;
+    z-index: 95;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.14rem;
+    max-block-size: calc(100dvh - 3rem);
+    padding: 0.45rem 0.34rem;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 55%, transparent);
+    border-radius: 1.15rem;
+    background: color-mix(in srgb, var(--body-background) 78%, transparent);
+    backdrop-filter: blur(22px) saturate(1.65);
+    box-shadow:
+        0 10px 32px rgb(0 0 0 / 0.09),
+        inset 0 1px 0 color-mix(in srgb, #fff 20%, transparent);
+    transform: translateY(-50%);
+}
+
+.canvas-rail-brand {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 2.15rem;
+    block-size: 2.15rem;
+    border-radius: 0.6rem;
+    color: var(--body-font-color);
+    text-decoration: none;
+    transition: background-color 160ms ease;
+}
+
+.canvas-rail-brand img {
+    inline-size: 1.55rem;
+    block-size: 1.55rem;
+    border-radius: 0.45rem;
+    object-fit: cover;
+    display: block;
+    transition: transform 180ms var(--ease-out, ease);
+}
+
+.canvas-rail-monogram {
+    display: grid;
+    place-items: center;
+    inline-size: 1.55rem;
+    block-size: 1.55rem;
+    border-radius: 0.45rem;
+    background: var(--body-font-color);
+    color: var(--body-background);
+    font-size: 0.65rem;
+    font-weight: 700;
+    transition: transform 180ms var(--ease-out, ease);
+}
+
+.canvas-rail-brand:hover,
+.canvas-rail-brand:focus-visible {
+    text-decoration: none;
+    background: color-mix(in srgb, var(--body-font-color) 7%, transparent);
+}
+
+.canvas-rail-brand:hover img,
+.canvas-rail-brand:focus-visible img,
+.canvas-rail-brand:hover .canvas-rail-monogram,
+.canvas-rail-brand:focus-visible .canvas-rail-monogram {
+    transform: scale(1.05);
+}
+
+.canvas-rail-brand:hover .canvas-rail-tip,
+.canvas-rail-brand:focus-visible .canvas-rail-tip {
+    opacity: 1;
+    transform: translate(0, -50%);
+}
+
+.canvas-rail-link {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 2.15rem;
+    block-size: 2.15rem;
+    border: 0;
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--text-muted);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        color 160ms ease,
+        background-color 160ms ease;
+}
+
+.canvas-rail-link:hover,
+.canvas-rail-link:focus-visible {
+    color: var(--body-font-color);
+    background: color-mix(in srgb, var(--body-font-color) 7%, transparent);
+}
+
+.canvas-rail-icon {
+    inline-size: 1.05rem;
+    block-size: 1.05rem;
+}
+
+.canvas-rail-dot {
+    inline-size: 0.4rem;
+    block-size: 0.4rem;
+    border-radius: 999px;
+    background: currentColor;
+}
+
+.canvas-rail-sep {
+    inline-size: 1.1rem;
+    block-size: 1px;
+    margin-block: 0.2rem;
+    background: color-mix(in srgb, var(--gray-300) 60%, transparent);
+}
+
+.canvas-rail-tip {
+    position: absolute;
+    inset-inline-start: calc(100% + 0.55rem);
+    inset-block-start: 50%;
+    padding: 0.22rem 0.5rem;
+    border-radius: 0.4rem;
+    background: var(--body-font-color);
+    color: var(--body-background);
+    font-size: 0.68rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-4px, -50%);
+    transition:
+        opacity 150ms ease,
+        transform 150ms ease;
+}
+
+.canvas-rail-link:hover .canvas-rail-tip,
+.canvas-rail-link:focus-visible .canvas-rail-tip {
+    opacity: 1;
+    transform: translate(0, -50%);
+}
+
+
+/* 当前相册在左侧竖条高亮（原错放在地图段，已归位） */
+.canvas-rail-link.is-current {
+    background: color-mix(in srgb, var(--body-font-color) 11%, transparent);
+    color: var(--body-font-color);
+}

@@ -1,0 +1,116 @@
+/* 发布与维护面板。 */
+/* ---------------- 发布与维护 ---------------- */
+
+.adm-maint {
+    padding: 16px;
+}
+
+.adm-block {
+    max-width: 820px;
+    margin: 0 auto 24px;
+    padding: 16px;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-md);
+}
+
+.adm-block:last-child {
+    margin-bottom: 8px;
+}
+
+.adm-block h2 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.adm-block > p {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+}
+
+.adm-kv {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0 24px;
+    margin: 8px 0 0;
+}
+
+.adm-kv > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--adm-border);
+    font-size: 12.5px;
+}
+
+.adm-kv dt {
+    flex: 0 0 auto;
+    color: var(--adm-muted);
+}
+
+.adm-kv dd {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.adm-kv.is-compact {
+    grid-template-columns: 1fr;
+    gap: 0;
+}
+
+.adm-inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 12px;
+}
+
+.adm-inline-error {
+    margin: 8px 0 0;
+    color: var(--adm-danger);
+    font-size: 12.5px;
+}
+
+.adm-result {
+    margin: 8px 0 0;
+    color: var(--adm-muted);
+    font-size: 12px;
+    word-break: break-all;
+}
+
+.adm-danger-zone {
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px solid var(--adm-border);
+}
+
+.adm-danger-zone summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--adm-danger);
+    font-size: 12.5px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.adm-danger-zone summary::-webkit-details-marker {
+    display: none;
+}
+
+.adm-danger-zone[open] summary {
+    margin-bottom: 8px;
+}
+
+.adm-danger-zone .adm-form-row {
+    margin-top: 4px;
+}

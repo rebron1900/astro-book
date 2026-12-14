@@ -1,0 +1,148 @@
+/* 管理台设计 token 与基础重置（已移除未用的 --adm-ok / --adm-warn）。 */
+/**
+ * /photos/admin/ 专用样式（静态壳页 + SolidJS 岛）。
+ *
+ * 设计约束：贴边全高 Studio 布局、90% 中性灰 + 单一强调色、4px 栅格、
+ * 6/8/10px 克制圆角、1.5px 线图标；不用渐变、霓虹色、厚重阴影和悬停跳动。
+ * 只服务 .adm-app，不加载全站 book.scss。
+ */
+
+:root {
+    color-scheme: light dark;
+    --adm-bg: #fafafa;
+    --adm-surface: #ffffff;
+    --adm-subtle: #f4f4f5;
+    --adm-border: #e4e4e7;
+    --adm-border-strong: #d4d4d8;
+    --adm-text: #18181b;
+    --adm-muted: #71717a;
+    --adm-accent: #2563eb;
+    --adm-accent-soft: rgba(37, 99, 235, 0.12);
+    --adm-danger: #dc2626;
+    --adm-invert-bg: #18181b;
+    --adm-invert-fg: #fafafa;
+    --adm-shadow: 0 12px 32px -20px rgba(9, 9, 11, 0.35);
+    --adm-radius-sm: 6px;
+    --adm-radius-md: 8px;
+    --adm-radius-lg: 10px;
+    --adm-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    --adm-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --adm-bg: #0c0d0f;
+        --adm-surface: #131518;
+        --adm-subtle: #1a1d22;
+        --adm-border: rgba(255, 255, 255, 0.09);
+        --adm-border-strong: rgba(255, 255, 255, 0.18);
+        --adm-text: #ededef;
+        --adm-muted: #8a8f98;
+        --adm-accent: #60a5fa;
+        --adm-accent-soft: rgba(96, 165, 250, 0.16);
+        --adm-danger: #f87171;
+        --adm-invert-bg: #f4f4f5;
+        --adm-invert-fg: #0c0d0f;
+        --adm-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.8);
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    background: var(--adm-bg);
+    color: var(--adm-text);
+    font-family: var(--adm-font);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+body {
+    overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--adm-accent);
+    outline-offset: 1px;
+}
+
+:where(input, select, textarea):focus {
+    border-color: var(--adm-accent);
+    box-shadow: 0 0 0 3px var(--adm-accent-soft);
+    outline: none;
+}
+
+::selection {
+    background: var(--adm-accent-soft);
+}
+
+.adm-app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--adm-bg);
+}
+
+.adm-muted {
+    color: var(--adm-muted);
+}
+
+.adm-mono {
+    font-family: var(--adm-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.adm-center {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 48px 16px;
+    color: var(--adm-muted);
+}
+
+.adm-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--adm-border-strong);
+    border-top-color: var(--adm-accent);
+    border-radius: 50%;
+    animation: adm-spin 720ms linear infinite;
+}
+
+@keyframes adm-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

@@ -1,0 +1,438 @@
+/* 沉浸灯箱：氛围背景、舞台、缩放、胶片条与加载指示器。 */
+/* ---------------- 沉浸灯箱 ---------------- */
+
+html.plb-open body {
+    overflow: hidden;
+}
+
+html.plb-open .canvas-rail {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) translateX(-10px);
+}
+
+
+.plb {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: grid;
+    /* 两列三行：顶栏横跨整行，图片列（舞台 + 胶片条）在左，信息栏独占右列到底边 */
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    color: #f5f6f8;
+    opacity: 0;
+    transition: opacity 220ms ease;
+    /* 移动端点按不出现灰色高亮，避免切图时按钮/舞台闪一下 */
+    -webkit-tap-highlight-color: transparent;
+}
+
+.plb * {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.plb.is-open {
+    opacity: 1;
+}
+
+.plb[hidden] {
+    display: none;
+}
+
+.plb-ambient {
+    position: absolute;
+    inset: -12%;
+    z-index: 0;
+    overflow: hidden;
+    background: #0a0b0d;
+    contain: paint;
+}
+
+/* 双层氛围背景：底图始终不透明，新图（.is-visible）压在更上层淡入，中途不会漏黑底 */
+.plb-ambient-layer {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    background-color: #101216;
+    opacity: 0;
+    z-index: 1;
+    filter: blur(64px) saturate(1.7) brightness(0.92);
+    transform: scale(1.2) translateZ(0);
+    transition: opacity 420ms ease;
+    will-change: opacity;
+    backface-visibility: hidden;
+    pointer-events: none;
+}
+
+.plb-ambient-layer.is-current {
+    opacity: 1;
+}
+
+.plb-ambient-layer.is-visible {
+    z-index: 2;
+    opacity: 1;
+}
+
+.plb-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(120% 90% at 50% 42%, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.16) 58%, rgb(0 0 0 / 0.46) 100%);
+}
+
+/* 照片展示区顶部：左侧页码、右侧分享/原图/关闭 */
+.plb-stage-top {
+    position: absolute;
+    inset-block-start: calc(0.9rem + env(safe-area-inset-top, 0px));
+    inset-inline: 1.1rem 0.9rem;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    pointer-events: none;
+}
+
+.plb-stage-top > * {
+    pointer-events: auto;
+}
+
+.plb-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.plb-actions .plb-glass {
+    inline-size: 2.2rem;
+    block-size: 2.2rem;
+}
+
+.plb-counter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 3rem;
+    block-size: 2.2rem;
+    padding: 0 0.6rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+    background: rgb(18 20 24 / 0.46);
+    color: rgb(255 255 255 / 0.82);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+}
+
+.plb-glass {
+    display: grid;
+    place-items: center;
+    inline-size: 2.2rem;
+    block-size: 2.2rem;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+    background: rgb(18 20 24 / 0.46);
+    color: rgb(255 255 255 / 0.82);
+    text-decoration: none;
+    cursor: pointer;
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        transform 180ms ease;
+}
+
+.plb-glass:hover {
+    background: rgb(255 255 255 / 0.2);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+
+.plb-glass.is-close:hover {
+    background: rgb(214 62 62 / 0.78);
+    border-color: rgb(214 62 62 / 0.9);
+}
+
+.plb-body {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.plb-stage {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: hidden;
+    touch-action: none;
+    cursor: default;
+}
+
+/* 只有放大态才可拖动；拖动中统一 grabbing */
+.plb.is-scaled .plb-stage {
+    cursor: grab;
+}
+
+.plb-stage.is-dragging {
+    cursor: grabbing;
+}
+
+.plb-frame {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+.plb-slide {
+    position: absolute;
+    inset: 0;
+    /* 默认比例四周统一留白 1.5rem，保证上下左右对称 */
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    z-index: 2;
+    transform: translateX(var(--in-x, 0)) scale(0.975);
+    transition:
+        opacity 200ms ease,
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+    pointer-events: none;
+}
+
+.plb-slide.is-current {
+    opacity: 1;
+    z-index: 2;
+    transform: none;
+}
+
+/* 上一张保持不透明垫底，新图在上层淡入，交叉过程中不会漏出氛围背景 */
+.plb-slide.is-base {
+    z-index: 1;
+    opacity: 1;
+    transform: none;
+    transition: none;
+}
+
+.plb-slide[hidden] {
+    display: none;
+}
+
+.plb-img {
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 20px 60px rgb(0 0 0 / 0.5));
+    transition: filter 220ms ease-out;
+}
+
+.plb-img.is-thumb {
+    filter: blur(4px) drop-shadow(0 20px 60px rgb(0 0 0 / 0.5));
+}
+
+/* 原图加载指示器：对齐原版 Afilmory LoadingIndicator（右下角黑透圆角卡片 + 旋转图标 + 百分比 + MB 进度） */
+.plb-progress {
+    position: absolute;
+    inset-inline-end: 1rem;
+    inset-block-end: 1rem;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 0.75rem;
+    background: rgb(0 0 0 / 0.8);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    pointer-events: none;
+}
+
+.plb-progress[hidden] {
+    display: none;
+}
+
+.plb-progress-spin {
+    flex: 0 0 auto;
+    color: #fff;
+    animation: plb-spin 0.9s linear infinite;
+}
+
+.plb-progress-body {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.plb-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.plb-progress-title {
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.plb-progress-pct {
+    color: rgb(255 255 255 / 0.6);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+}
+
+.plb-progress-bytes {
+    color: rgb(255 255 255 / 0.7);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+}
+
+.plb-progress-pct[hidden],
+.plb-progress-bytes[hidden] {
+    display: none;
+}
+
+@keyframes plb-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* 舞台左右 hover 浮现的圆形切图箭头 */
+.plb-nav {
+    position: absolute;
+    inset-block-start: 50%;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    inline-size: 2.6rem;
+    block-size: 2.6rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+    background: rgb(16 18 22 / 0.52);
+    color: #fff;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    backdrop-filter: blur(14px);
+    transform: translateY(-50%) scale(0.96);
+    transition:
+        opacity 240ms ease,
+        transform 240ms ease,
+        background-color 180ms ease;
+}
+
+/* 闲置自动淡出：指针移动 / 触控 / 方向键 / 悬停按钮时由 .is-nav-active 唤醒 */
+.plb.is-nav-active .plb-nav,
+.plb-nav:focus-visible {
+    opacity: 0.94;
+    pointer-events: auto;
+    transform: translateY(-50%) scale(1);
+}
+
+.plb-nav:hover {
+    background: rgb(255 255 255 / 0.18);
+}
+
+.plb-nav.is-prev {
+    inset-inline-start: 1rem;
+}
+
+.plb-nav.is-next {
+    inset-inline-end: 1rem;
+}
+
+.plb-nav[hidden] {
+    display: none;
+}
+
+/* 缩放胶囊：默认不挡图，缩放后或悬停舞台时浮现 */
+.plb-zoom-pill {
+    position: absolute;
+    inset-block-end: 1rem;
+    inset-inline-start: 50%;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+    padding: 0.2rem 0.28rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+    background: rgb(18 20 24 / 0.46);
+    color: rgb(255 255 255 / 0.82);
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 6px) scale(0.98);
+    transition:
+        opacity 180ms ease,
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plb.is-scaled .plb-zoom-pill,
+.plb-zoom-pill:has(:focus-visible) {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0) scale(1);
+}
+
+.plb-zoom-btn {
+    display: grid;
+    place-items: center;
+    min-inline-size: 1.6rem;
+    block-size: 1.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.7rem;
+    cursor: pointer;
+}
+
+.plb-zoom-btn:hover {
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
+}
+
+.plb-zoom-btn.is-text {
+    padding: 0 0.45rem;
+}
+
+.plb-zoom-label {
+    min-inline-size: 2.9rem;
+    text-align: center;
+    font-size: 0.68rem;
+    font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,86 @@
+/* 相册页骨架与外层排版（页脚计数 / 空状态也归这里）。 */
+/**
+ * /photos/ 的 Afilmory 风格版式：全屏漫游画布（默认）、照片地图与沉浸灯箱。
+ * 颜色 100% 走 _defaults.scss 语义变量；灯箱舞台使用照片自身的模糊氛围作为底色。
+ */
+
+
+/* ---------------- 页面骨架（全屏画廊 + 左侧悬浮动态图标竖条） ---------------- */
+
+body:has(.photos-page) .book-toc {
+    display: none !important;
+}
+
+/* 只要站点还处在「带侧栏的桌面版」，相册就接管全屏：隐去侧栏、常显悬浮竖条，避免 768–896 这一段只剩侧栏、没有竖条。 */
+@media (min-width: 47.85rem) {
+    body:has(.photos-page) .book-menu {
+        display: none !important;
+    }
+}
+
+body:has(.photos-page) .container.full-width {
+    max-inline-size: none;
+    inline-size: 100%;
+}
+
+body:has(.photos-page) .book-page,
+body:has(.photos-page) .book-page-sequence,
+body:has(.photos-page) .container {
+    padding: 0;
+    will-change: auto;
+    transform: none;
+}
+
+.photos-page {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto !important;
+    --photo-gap: 10px;
+    --photo-radius: 8px;
+    max-inline-size: none;
+    padding: 0 1.6rem 3.5rem 5.15rem;
+    margin: 0;
+}
+
+.photos-page .book-title,
+.photos-page > h1 {
+    display: none;
+}
+
+body:has(.photos-page) .book-comments {
+    max-inline-size: 56rem;
+    margin: 0 auto;
+    padding: 2.2rem 1.6rem 4rem 5.15rem;
+    border-block-start: 1px solid color-mix(in srgb, var(--gray-300) 48%, transparent);
+}
+
+.photo-explorer {
+    position: relative;
+}
+
+
+/* ---------------- 页脚浏览计数 / 空状态 ---------------- */
+
+.photo-views {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 1.6rem 0 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.photo-views-num {
+    color: var(--body-font-color);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.photo-empty {
+    padding: 2rem 0;
+    color: var(--text-muted);
+    text-align: center;
+}

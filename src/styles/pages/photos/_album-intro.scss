@@ -1,0 +1,118 @@
+/* 子相册画展导语条。 */
+/* ---------------- 子相册画展导语条 ---------------- */
+
+.pce-album-intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 2.5rem;
+    padding: 1.35rem 0.25rem 1.15rem;
+    border-block-end: 1px solid color-mix(in srgb, var(--gray-300) 45%, transparent);
+}
+
+html.photos-canvas-active .pce-album-intro {
+    display: none;
+}
+
+.pce-album-intro-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-inline-size: 0;
+    max-inline-size: 46rem;
+}
+
+.pce-album-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.pce-album-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    padding: 0.14rem 0.52rem 0.14rem 0.36rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition:
+        background-color 160ms ease,
+        color 160ms ease;
+}
+
+.pce-album-back:hover {
+    background: color-mix(in srgb, var(--body-font-color) 11%, transparent);
+    color: var(--body-font-color);
+}
+
+.pce-album-period {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+}
+
+.pce-album-title {
+    margin: 0.1rem 0 0;
+    font-size: clamp(1.38rem, 2.2vw, 1.82rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--body-font-color);
+}
+
+.pce-album-story {
+    margin: 0.15rem 0 0;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+}
+
+.pce-album-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0;
+    flex: 0 0 auto;
+}
+
+.pce-album-stats > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+}
+
+.pce-album-stats dt {
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.pce-album-stats dd {
+    margin: 0;
+    font-size: 0.84rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--body-font-color);
+}
+
+
+.pce-filter-count {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 1.05rem;
+    block-size: 1.05rem;
+    padding-inline: 0.18rem;
+    border-radius: 999px;
+    background: var(--body-font-color);
+    color: var(--body-background);
+    font-size: 0.6rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.pce-filter-count[hidden] {
+    display: none;
+}

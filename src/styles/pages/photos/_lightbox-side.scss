@@ -1,0 +1,534 @@
+/* 灯箱右侧信息栏与移动端抽屉。 */
+/* 右侧 320px 毛玻璃信息栏 */
+.plb-side {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    flex: 0 0 20rem;
+    flex-direction: column;
+    inline-size: 20rem;
+    /* 不悬浮：上下顶满，靠右边缘贴齐 */
+    block-size: 3.2rem;
+    max-block-size: 100%;
+    margin: 0;
+    overflow: hidden;
+    transition: block-size 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    border-inline-start: 1px solid rgb(255 255 255 / 0.12);
+    background: rgb(14 16 21 / 0.82);
+    backdrop-filter: blur(26px) saturate(1.5);
+}
+
+/* Bottom Sheet 抓取条：仅移动端显示 */
+.plb-sheet-grabber {
+    display: none;
+}
+
+/* 信息卡顶部的分享 / 打开原图 */
+
+.plb.is-card-open .plb-side {
+    block-size: 100%;
+}
+
+/* 悬浮 tab 条：信息 / 评论 + 分享 / 原图 / 关闭 */
+.plb-tabs {
+    display: flex;
+    flex: 1;
+    align-items: stretch;
+    gap: 0;
+}
+
+.plb-tab {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    block-size: 2.7rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: rgb(255 255 255 / 0.55);
+    font: inherit;
+    font-size: 0.74rem;
+    line-height: 1;
+    cursor: pointer;
+    text-align: center;
+    transition: color 180ms ease;
+    text-decoration: none;
+}
+
+.plb-tab::after {
+    content: '';
+    position: absolute;
+    inset-inline: 22%;
+    inset-block-end: 0;
+    block-size: 2px;
+    border-radius: 2px;
+    background: transparent;
+    transition: background 180ms ease;
+}
+
+/* 五个 tab 等宽平铺，操作类 tab 与信息/评论同一套外观 */
+.plb-tab:hover {
+    color: #fff;
+}
+
+/* 分享 / 原图 / 关闭沿用 .plb-glass，但在 tab 条里要去掉玻璃胶囊底色 */
+.plb-tabs .plb-glass.plb-tab {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    inline-size: auto;
+    block-size: 2.7rem;
+}
+
+.plb-tab:hover {
+    color: #fff;
+}
+
+.plb-tab.is-active {
+    color: #fff;
+}
+
+.plb-tab.is-active::after {
+    background: rgb(255 255 255 / 0.9);
+}
+
+.plb-side-head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+    /* 左右留白与卡片正文一致，tab 组和下面的内容同一条边 */
+    padding: 0 1rem;
+    border-block-end: 1px solid rgb(255 255 255 / 0.1);
+}
+
+
+.plb-side-collapse {
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: rgb(255 255 255 / 0.68);
+    cursor: pointer;
+}
+
+.plb-side-collapse:hover {
+    color: #fff;
+    background: rgb(255 255 255 / 0.1);
+}
+
+.plb-pane {
+    display: flex;
+    flex: 1;
+    min-block-size: 0;
+    overflow: hidden;
+}
+
+/* 信息卡收起时内容抽屉整体隐藏，侧栏只剩 3.2rem 的 tab 条。
+   窄屏下这条 tab 条始终可见，用来展开信息/评论或关闭灯箱。 */
+.plb:not(.is-card-open) .plb-pane {
+    display: none;
+}
+
+.plb-pane[hidden] {
+    display: none;
+}
+
+.plb-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.9rem 1rem 1.2rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+}
+
+.plb-headline {
+    padding: 0.15rem 0 0.75rem;
+    border-block-end: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.plb-title {
+    margin: 0;
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.plb-caption {
+    margin: 0.35rem 0 0;
+    color: rgb(255 255 255 / 0.6);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.plb-section {
+    padding: 0.85rem 0;
+    border-block-end: 1px solid rgb(255 255 255 / 0.07);
+}
+
+.plb-section:last-child {
+    border-block-end: 0;
+}
+
+.plb-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0 0 0.5rem;
+    color: rgb(255 255 255 / 0.42);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+}
+
+.plb-kv {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.8rem;
+    padding: 0.24rem 0;
+    font-size: 0.77rem;
+}
+
+.plb-kv-key {
+    flex: 0 0 auto;
+    color: rgb(255 255 255 / 0.45);
+}
+
+.plb-kv-value {
+    color: rgb(255 255 255 / 0.88);
+    text-align: end;
+    word-break: break-word;
+    font-variant-numeric: tabular-nums;
+}
+
+.plb-exif-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+}
+
+.plb-exif-card {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.55rem;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 0.5rem;
+    background: rgb(255 255 255 / 0.045);
+}
+
+.plb-exif-icon {
+    display: grid;
+    place-items: center;
+    color: rgb(255 255 255 / 0.5);
+}
+
+.plb-exif-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    min-inline-size: 0;
+}
+
+.plb-exif-label {
+    color: rgb(255 255 255 / 0.42);
+    font-size: 0.62rem;
+}
+
+.plb-exif-value {
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.plb-hist {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    margin-block: 0.35rem 0.25rem;
+    border-radius: 0.35rem;
+    opacity: 0;
+    transition: opacity 220ms ease;
+    background: #1c1c1e;
+}
+
+.plb-hist.is-ready {
+    opacity: 1;
+}
+
+
+.plb-swatch {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.plb-swatch-chip {
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
+    border-radius: 0.55rem;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+
+.plb-swatch-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    color: rgb(255 255 255 / 0.55);
+    font-size: 0.7rem;
+}
+
+.plb-swatch-hex {
+    color: #fff;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.plb-album-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.plb-album-chip {
+    padding: 0.24rem 0.6rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.05);
+    color: rgb(255 255 255 / 0.8);
+    font-size: 0.72rem;
+    text-decoration: none;
+}
+
+.plb-album-chip:hover {
+    border-color: rgb(255 255 255 / 0.4);
+    color: #fff;
+}
+
+/* 评论 Tab：Artalk 暗色磨砂适配 */
+.plb-pane-comments {
+    flex-direction: column;
+    overflow-y: auto;
+    padding-block-end: 0.8rem;
+}
+
+.plb-comments {
+    flex: 1;
+    min-block-size: 0;
+    padding: 0.8rem 0.9rem 0;
+    overflow-y: auto;
+}
+
+.plb-comments-hint {
+    margin: 0.4rem 1rem 0;
+    color: rgb(255 255 255 / 0.45);
+    font-size: 0.72rem;
+}
+
+.plb-comments-hint[hidden] {
+    display: none;
+}
+
+.plb .atk-main {
+    color: rgb(255 255 255 / 0.86);
+}
+
+.plb .atk-main-editor {
+    background: rgb(255 255 255 / 0.05) !important;
+    border: 1px solid rgb(255 255 255 / 0.12) !important;
+    border-radius: 0.55rem;
+}
+
+.plb .atk-main-editor .atk-header {
+    border-block-end: 1px solid rgb(255 255 255 / 0.08) !important;
+}
+
+.plb .atk-main-editor .atk-header input,
+.plb .atk-main-editor .atk-header .atk-name,
+.plb .atk-main-editor .atk-header .atk-email,
+.plb .atk-main-editor .atk-header .atk-link {
+    color: rgb(255 255 255 / 0.86) !important;
+}
+
+.plb .atk-error-layer {
+    display: none !important;
+}
+
+.plb .atk-list-header .atk-comment-count,
+.plb .atk-list-header .atk-text,
+.plb .atk-list-footer .atk-copyright {
+    color: rgb(255 255 255 / 0.45) !important;
+}
+
+.plb .atk-comment .atk-header,
+.plb .atk-comment .atk-content,
+.plb .atk-comment .atk-content p {
+    color: rgb(255 255 255 / 0.8) !important;
+}
+
+.plb .atk-main .atk-textarea,
+.plb .atk-main .atk-input,
+.plb .atk-main .atk-comment-wrap {
+    border-radius: 0.45rem;
+}
+
+.plb .atk-main .atk-textarea,
+.plb .atk-main .atk-input {
+    background: rgb(255 255 255 / 0.06) !important;
+    border: 1px solid rgb(255 255 255 / 0.12) !important;
+    color: #fff !important;
+}
+
+.plb .atk-main .atk-textarea::placeholder,
+.plb .atk-main .atk-input::placeholder {
+    color: rgb(255 255 255 / 0.38) !important;
+}
+
+.plb .atk-main .atk-btn {
+    border-radius: 999px;
+}
+
+.plb .atk-main .atk-comment {
+    border-block-end-color: rgb(255 255 255 / 0.08) !important;
+}
+
+.plb .atk-main .atk-comment .atk-content {
+    color: rgb(255 255 255 / 0.82);
+}
+
+.plb .atk-main .atk-comment .atk-header .atk-nick {
+    color: rgb(255 255 255 / 0.9);
+}
+
+.plb .atk-main .atk-footer .atk-copyright {
+    color: rgb(255 255 255 / 0.35);
+}
+
+/* 底部 Filmstrip：真实宽高比 + 选中居中高亮 */
+.plb-film {
+    position: relative;
+    z-index: 4;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex: 0 0 4rem;
+    block-size: 4rem;
+    margin-inline-end: 0;
+    transition: margin-inline-end 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    padding: 0 0.55rem;
+    background: rgb(14 16 21 / 0.82);
+    backdrop-filter: blur(26px) saturate(1.5);
+}
+
+.plb.is-card-open .plb-film {
+    /* 卡片弹开时底部预览自动让出右侧卡片宽度 */
+    margin-inline-end: 20rem;
+}
+
+.plb-film-track {
+    display: flex;
+    align-items: center;
+    justify-content: safe center;
+    touch-action: pan-x;
+    gap: 0.4rem;
+    block-size: 100%;
+    padding-block: 0.45rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    cursor: grab;
+    user-select: none;
+}
+
+.plb-film-track.is-dragging {
+    cursor: grabbing;
+}
+
+.plb-film-track.is-dragging .plb-thumb {
+    cursor: grabbing;
+}
+
+.plb-film-track::-webkit-scrollbar {
+    display: none;
+}
+
+.plb-thumb {
+    position: relative;
+    flex: 0 0 auto;
+    block-size: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 0.3rem;
+    background: rgb(255 255 255 / 0.06);
+    opacity: 0.52;
+    cursor: pointer;
+    transition:
+        opacity 180ms ease,
+        border-color 180ms ease,
+        transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 200ms ease;
+}
+
+.plb-thumb img {
+    position: relative;
+    z-index: 1;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.plb-thumb-ph {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-size: cover;
+    background-position: center;
+    filter: blur(6px);
+}
+
+.plb-thumb:hover {
+    opacity: 0.86;
+}
+
+.plb-thumb.is-active {
+    border-color: rgb(255 255 255 / 0.88);
+    opacity: 1;
+    transform: scale(1.06);
+    box-shadow:
+        0 0 0 1px rgb(255 255 255 / 0.18),
+        0 6px 18px rgb(0 0 0 / 0.4);
+}
+
+.plb-toast {
+    position: absolute;
+    inset-block-end: 5.2rem;
+    inset-inline-start: 50%;
+    z-index: 6;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    background: rgb(18 20 24 / 0.86);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    color: #fff;
+    font-size: 0.74rem;
+    transform: translateX(-50%);
+    backdrop-filter: blur(16px);
+}
+
+.plb-toast[hidden] {
+    display: none;
+}
