@@ -19,12 +19,13 @@ import {
     type Island
 } from '../../vendor/photo-canvas';
 import { ARRANGEMENT_LABELS, type CanvasArrangement } from '../../photos/arrangements';
-import { LABEL_BASE_FONT, LABEL_HIDE_RATIO, labelCamera } from '../../photos/label-scale';
+import { LABEL_BASE_FONT } from '../../photos/label-scale';
 import { cameraOf, dateLabel } from '../../photos/meta';
 import { decodeThumbHash } from '../../photos/thumbhash';
 import type { PhotoItem } from '../../photos/types';
 import { createFallbackGrid } from './fallback-grid';
 import { createIslandLabels } from './labels';
+import { labelStyleChanged, labelStyleFor, type LabelStyle } from './label-style';
 import { createMinimap } from './minimap';
 import { createZoomHud } from './zoom-hud';
 
@@ -114,7 +115,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     let resizeFrame = 0;
     let labelBaseFont = LABEL_BASE_FONT;
     let lastIslands: Island[] | null = null;
-    let lastLabelStyle = '';
+    let lastLabelStyle: LabelStyle | null = null;
+    let lastCaptionId: string | null | undefined;
     let lastStatusText = '';
 
     const destroyed = () => lifecycle.kind === 'destroyed';
@@ -192,7 +194,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     };
 
     const updateCaption = (photoId: string | null) => {
-        if (!caption) return;
+        if (!caption || photoId === lastCaptionId) return;
+        lastCaptionId = photoId;
         const photo = photoId ? photoById.get(photoId) : undefined;
         if (!photo) {
             caption.hidden = true;
@@ -234,7 +237,11 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         const max = String(Math.round(frame.limits.max * 100));
         if (zoomRange.min !== min) zoomRange.min = min;
         if (zoomRange.max !== max) zoomRange.max = max;
-        if (!zoomRangeActive) zoomRange.value = String(Math.round(frame.camera.scale * 100));
+        if (!zoomRangeActive) {
+            const next = String(Math.round(frame.camera.scale * 100));
+            // 值没变就不写：赋值同样会触发一次样式重算
+            if (zoomRange.value !== next) zoomRange.value = next;
+        }
     };
 
     const syncFrame = (frame: FrameState) => {
@@ -245,16 +252,16 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         zoomHud.setText(`${Math.round(scale * 100)}%`);
         syncZoomRange(frame);
 
-        const metrics = labelCamera(scale, LABEL_ROOM, labelBaseFont);
-        const detail = metrics.ratio < LABEL_HIDE_RATIO ? 'off' : metrics.compact ? 'compact' : 'full';
-        // --canvas-label-gap 也参与脏检查：缩放时每帧都在变，不能只比较字号
-        const gap = (metrics.gap * scale).toFixed(2);
-        const labelStyle = `${detail}:${metrics.ratio.toFixed(4)}:${labelBaseFont.toFixed(2)}:${gap}`;
-        if (labelStyle !== lastLabelStyle) {
-            canvas.dataset.labelDetail = detail;
-            canvas.style.setProperty('--canvas-label-size', `${(labelBaseFont * metrics.ratio).toFixed(2)}px`);
-            canvas.style.setProperty('--canvas-label-gap', `${gap}px`);
-            lastLabelStyle = labelStyle;
+        const nextStyle = labelStyleFor(scale, LABEL_ROOM, labelBaseFont);
+        // 档位写外层（很少变），字号 / 间距写成标题层上的自定义属性：
+        // 两层都按量化值做脏检查，避免平滑缩放时每帧整层重算样式
+        if (labelStyleChanged(lastLabelStyle, nextStyle)) {
+            if (nextStyle.detail !== lastLabelStyle?.detail) canvas.dataset.labelDetail = nextStyle.detail;
+            islandLayer?.style.setProperty('--canvas-label-size', `${nextStyle.fontSize}px`);
+            islandLayer?.style.setProperty('--canvas-label-gap', `${nextStyle.gap}px`);
+            // 从整体隐藏恢复时要重写全部坐标（隐藏期间相机可能已经动过）
+            if (lastLabelStyle?.detail === 'off' && nextStyle.detail !== 'off') labels.invalidate();
+            lastLabelStyle = nextStyle;
         }
 
         const islands = frame.islands;
@@ -262,7 +269,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             labels.render(islands);
             lastIslands = islands;
         }
-        labels.position(frame);
+        // detail=off 时标题层整层 display:none，不必再算 50+ 个标题的坐标
+        if (nextStyle.detail !== 'off') labels.position(frame, { gap: nextStyle.gap });
 
         if (arrangement !== 'wall') minimap?.draw(frame);
         syncStatus(arrangement === 'wall' ? 0 : islands.length);
@@ -527,6 +535,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const setPhotos = (next: PhotoItem[]) => {
         photos = next;
         photoById = new Map(photos.map((photo) => [photo.id, photo]));
+        // 照片数据换了，同一张照片的标题 / 日期可能已不同，下次 hover 必须重写
+        lastCaptionId = undefined;
         if (!available().includes(arrangement)) arrangement = 'wall';
         if (isFallback()) {
             fallbackGrid.render(photos);

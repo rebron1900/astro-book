@@ -386,7 +386,10 @@ export class PhotoCanvasEngine {
       return
     }
     this.hoveredKey = key
-    this.canvas.style.cursor = hit ? 'pointer' : ''
+    // 同一群岛内换照片时指针样式不变，跳过写入：
+    // 每次写 style.cursor 都会给画布补一次样式重算
+    const cursor = hit ? 'pointer' : ''
+    if (this.canvas.style.cursor !== cursor) this.canvas.style.cursor = cursor
     this.schedule()
     this.callbacks.onHover(hit?.id ?? null, key)
   }

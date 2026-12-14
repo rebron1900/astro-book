@@ -125,10 +125,16 @@
     inset: 0;
     z-index: 20;
     pointer-events: none;
+    /* 标题的字号 / 间距变量作用在这层，且布局与样式重算被隔离在这里：
+       每帧改标题不会波及 HUD、Dock、小地图与 WebGL canvas
+       （日期分组有 50+ 个群岛标题，这一层就是样式重算的全部热点） */
+    contain: layout style;
 }
 
 .canvas-island-label {
     position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -142,14 +148,17 @@
     font-size: var(--canvas-label-size, 0.74rem);
     white-space: nowrap;
     pointer-events: auto;
-    /* 底部与照片顶边的间距由 JS 按相机缩放写成屏幕 px，通常为 12px */
-    transform: translateY(calc(-100% - var(--canvas-label-gap, 12px)));
-    transform-origin: 0 100%;
+    /* 位置由 JS 每帧写成 translate3d(x, y, 0)（GPU 合成位移，不触发布局）；
+       这里只留一个合成层初始值，避免第一帧从非合成态升层 */
+    transform: translate3d(0, 0, 0);
+    /* 竖向抬升改用独立的 translate 属性：与 JS 写入的 transform 叠加，
+       动画结束后也不会持续占用 transform，更不会盖掉每帧的坐标 */
+    translate: 0 0;
     animation: canvas-label-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* 极小缩放时只保留分组名，避免副标题把标题盒撑高后压到上一行照片 */
-.photo-canvas[data-label-detail='off'] .canvas-island-label {
+/* 极小缩放时整层收起：一个 display 变更，而不是 50+ 个标题各算一遍 */
+.photo-canvas[data-label-detail='off'] .canvas-islands {
     display: none;
 }
 
@@ -289,13 +298,16 @@
 }
 
 @keyframes canvas-label-in {
+    /* 只动 opacity 与独立的 translate：
+       1) 不与 JS 每帧写入的 transform 抢同一个属性；
+       2) fill-mode: both 结束后停留在 translate: 0 0，不再逐帧重算 transform */
     from {
         opacity: 0;
-        transform: translateY(calc(-100% - var(--canvas-label-gap, 12px) + 6px));
+        translate: 0 6px;
     }
     to {
         opacity: 1;
-        transform: translateY(calc(-100% - var(--canvas-label-gap, 12px)));
+        translate: 0 0;
     }
 }
 
