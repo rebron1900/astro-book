@@ -206,36 +206,13 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
 
             <div class="canvas-bottombar">
                 <div class="canvas-dock" data-canvas-dock role="radiogroup" aria-label="画布排列方式">
-                <span class="canvas-dock-glide" data-dock-indicator aria-hidden="true"></span>
-                <button type="button" class="canvas-dock-btn is-active" role="radio" aria-checked="true" data-arrange="wall">照片墙</button>
-                <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="color">按颜色</button>
-                <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="date">按日期</button>
-                <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="camera">按相机</button>
-                <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="album">按相册</button>
-                <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="tag">按标签</button>
-                </div>
-            </div>
-
-            <div class="canvas-right-controls">
-                <div class="canvas-zoom-slider" data-canvas-zoom-slider hidden>
-                    <button type="button" class="canvas-zoom-step" data-canvas-zoom-in aria-label="放大">+</button>
-                    <div
-                        class="canvas-zoom-track"
-                        data-canvas-zoom-track
-                        role="slider"
-                        tabindex="0"
-                        aria-label="画布缩放比例"
-                        aria-orientation="vertical"
-                        aria-valuemin="100"
-                        aria-valuemax="500"
-                        aria-valuenow="100"
-                        aria-valuetext="100%"
-                    >
-                        <span class="canvas-zoom-rail" aria-hidden="true"></span>
-                        <span class="canvas-zoom-fill" aria-hidden="true"></span>
-                        <span class="canvas-zoom-thumb" aria-hidden="true"></span>
-                    </div>
-                    <button type="button" class="canvas-zoom-step" data-canvas-zoom-out aria-label="缩小">−</button>
+                    <span class="canvas-dock-glide" data-dock-indicator aria-hidden="true"></span>
+                    <button type="button" class="canvas-dock-btn is-active" role="radio" aria-checked="true" data-arrange="wall">照片墙</button>
+                    <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="color">按颜色</button>
+                    <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="date">按日期</button>
+                    <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="camera">按相机</button>
+                    <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="album">按相册</button>
+                    <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="tag">按标签</button>
                 </div>
                 <button
                     type="button"
@@ -250,6 +227,47 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
                     </svg>
                     <span class="pce-filter-count" data-filter-badge hidden>0</span>
                 </button>
+            </div>
+
+            <div class="canvas-right-controls">
+                <div class="canvas-zoom-slider" data-canvas-zoom-slider hidden>
+                    <button type="button" class="canvas-zoom-step" data-canvas-zoom-in aria-label="放大">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                            <path d="M8 3.2v9.6M3.2 8h9.6"></path>
+                        </svg>
+                    </button>
+                    <div
+                        class="canvas-zoom-track"
+                        data-canvas-zoom-track
+                        role="slider"
+                        tabindex="0"
+                        aria-label="画布缩放比例"
+                        aria-orientation="vertical"
+                        aria-valuemin="100"
+                        aria-valuemax="500"
+                        aria-valuenow="100"
+                        aria-valuetext="100%"
+                    >
+                        <span class="canvas-zoom-ticks" aria-hidden="true">
+                            <i class="is-major"></i>
+                            <i></i>
+                            <i></i>
+                            <i class="is-major"></i>
+                            <i></i>
+                            <i></i>
+                            <i class="is-major"></i>
+                        </span>
+                        <span class="canvas-zoom-rail" aria-hidden="true"></span>
+                        <span class="canvas-zoom-fill" aria-hidden="true"></span>
+                        <span class="canvas-zoom-thumb" aria-hidden="true"></span>
+                        <span class="canvas-zoom-readout" data-canvas-zoom-readout aria-hidden="true">100%</span>
+                    </div>
+                    <button type="button" class="canvas-zoom-step" data-canvas-zoom-out aria-label="缩小">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                            <path d="M3.4 8h9.2"></path>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <div class="canvas-topright">

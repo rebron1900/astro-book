@@ -87,9 +87,13 @@ export interface ZoomSliderController {
 
 export function createZoomSlider(options: ZoomSliderOptions): ZoomSliderController {
     const { root, track } = options;
+    const readout =
+        typeof root?.querySelector === 'function'
+            ? root.querySelector<HTMLElement>('[data-canvas-zoom-readout]')
+            : null;
     let active = false;
     let pointerId: number | null = null;
-    let thumbSize = 13;
+    let thumbSize = 10;
     let lastRatio = -1;
     let lastPercent = -1;
     let lastMin = '';
@@ -108,6 +112,7 @@ export function createZoomSlider(options: ZoomSliderOptions): ZoomSliderControll
         lastPercent = percent;
         track.setAttribute('aria-valuenow', String(percent));
         track.setAttribute('aria-valuetext', `${percent}%`);
+        if (readout) readout.textContent = `${percent}%`;
     };
 
     const writeLimits = (limits: ZoomLimits) => {
@@ -156,6 +161,7 @@ export function createZoomSlider(options: ZoomSliderOptions): ZoomSliderControll
 
     const release = () => {
         dragScale = null;
+        root?.classList?.remove('is-dragging');
         if (pointerId !== null) {
             try {
                 track?.releasePointerCapture(pointerId);
@@ -179,12 +185,13 @@ export function createZoomSlider(options: ZoomSliderOptions): ZoomSliderControll
                     if (event.pointerType === 'mouse' && event.button !== 0) return;
                     if (!options.zoomable() || !limitsNow()) return;
                     const thumb = Number.parseFloat(getComputedStyle(track).getPropertyValue('--zoom-thumb'));
-                    thumbSize = Number.isFinite(thumb) && thumb > 0 ? thumb : 13;
+                    thumbSize = Number.isFinite(thumb) && thumb > 0 ? thumb : 10;
                     event.preventDefault();
                     event.stopPropagation();
                     // pointerdown 被 preventDefault 后浏览器不会再给焦点，手动补上
                     track.focus({ preventScroll: true });
                     active = true;
+                    root?.classList?.add('is-dragging');
                     pointerId = event.pointerId;
                     try {
                         track.setPointerCapture(event.pointerId);

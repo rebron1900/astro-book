@@ -605,7 +605,8 @@
     display: none;
 }
 
-/* 底部排列 Dock：底栏只留给模式切换，纯居中 */
+/* 底部排列 Dock：PC 端严格居中，筛选按钮绝对定位紧贴右侧，不影响 Dock 居中；
+   降级（无 Dock）或地图视图下筛选按钮自动在底栏居中 */
 .canvas-bottombar {
     position: absolute;
     inset-inline-start: 50%;
@@ -618,7 +619,7 @@
     transform: translateX(-50%);
 }
 
-/* 进入底栏后 Dock 不再自己定位/居中，由 flex 行排布 */
+/* 进入底栏后 Dock 不再自己定位/居中，由底栏统一居中 */
 .canvas-bottombar .canvas-dock {
     position: relative;
     inset: auto;
@@ -631,12 +632,20 @@
     min-block-size: var(--canvas-control-h, 2.1rem);
 }
 
+/* PC 端有 Dock 时：筛选按钮紧挨 Dock 右侧，脱离文档流保持 Dock 几何绝对居中 */
+.canvas-bottombar:has(.canvas-dock:not([hidden])) .canvas-filter-btn {
+    position: absolute;
+    inset-inline-start: calc(100% + 0.55rem);
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+}
+
 /* 地图视图只有筛选按钮，同样贴底居中 */
 .canvas-bottombar-map {
     gap: 0;
 }
 
-/* ---------------- 右下角浮控列：竖向缩放条 + 圆形筛选按钮 ---------------- */
+/* ---------------- 右下角竖向缩放拨轮（精密光学刻度尺风格） ---------------- */
 .canvas-right-controls {
     position: absolute;
     inset-inline-end: 1.2rem;
@@ -645,27 +654,40 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 11px;
 }
 
-/* 竖向毛玻璃胶囊：与圆形筛选按钮同宽视觉，上 + 下 −，中段为细轨道 */
+/* 液态毛玻璃精密柱：内高光 + 微刻度标尺 + 横置拨片游标 + 侧浮百分比气泡 */
 .canvas-zoom-slider {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    inline-size: 2.2rem;
-    block-size: 120px;
-    padding: 6px 0;
-    border: 1px solid color-mix(in srgb, var(--gray-300) 50%, transparent);
+    gap: 6px;
+    inline-size: 2.45rem;
+    block-size: 158px;
+    padding: 7px 0;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 55%, transparent);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--body-background) 80%, transparent);
-    backdrop-filter: blur(20px) saturate(1.6);
-    box-shadow: 0 6px 20px rgb(0 0 0 / 0.1);
+    background: color-mix(in srgb, var(--body-background) 78%, transparent);
+    backdrop-filter: blur(22px) saturate(1.7);
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, #fff 24%, transparent),
+        0 10px 28px rgb(0 0 0 / 0.14);
     color: var(--text-muted);
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
+    transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.canvas-zoom-slider:hover,
+.canvas-zoom-slider.is-dragging {
+    border-color: color-mix(in srgb, var(--body-font-color) 24%, transparent);
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, #fff 28%, transparent),
+        0 14px 34px rgb(0 0 0 / 0.18);
 }
 
 /* display: flex 会覆盖 [hidden] 的 UA display:none，照片墙/降级态要显式收回 */
@@ -677,85 +699,170 @@
     display: grid;
     flex: 0 0 auto;
     place-items: center;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
     padding: 0;
     border: 0;
     border-radius: 999px;
     background: transparent;
     color: inherit;
-    font: inherit;
-    font-size: 0.85rem;
     line-height: 1;
     cursor: pointer;
     transition:
         color 140ms ease,
-        background-color 140ms ease;
+        background-color 140ms ease,
+        transform 120ms ease;
 }
 
 .canvas-zoom-step:hover,
 .canvas-zoom-step:focus-visible {
     color: var(--body-font-color);
-    background: color-mix(in srgb, var(--body-font-color) 7%, transparent);
+    background: color-mix(in srgb, var(--body-font-color) 8%, transparent);
     outline: none;
+}
+
+.canvas-zoom-step:active {
+    transform: scale(0.9);
 }
 
 /* 轨道：顶部最大、底部最小；--zoom-ratio 由 JS 写入（0~1） */
 .canvas-zoom-track {
-    --zoom-thumb: 13px;
+    --zoom-thumb: 10px;
     --zoom-ratio: 0;
     position: relative;
     flex: 1 1 auto;
     inline-size: 100%;
     min-block-size: 0;
     touch-action: none;
-    cursor: pointer;
+    cursor: ns-resize;
     user-select: none;
     -webkit-user-select: none;
 }
 
 .canvas-zoom-track:focus-visible {
     outline: 2px solid color-mix(in srgb, var(--color-link) 55%, transparent);
-    outline-offset: -1px;
+    outline-offset: -2px;
     border-radius: 999px;
 }
 
-/* 细轨道 + 已缩放进度：3px，底部为最小、顶部为最大 */
+/* 精密光学刻度标尺：7 道横向微刻度，首/中/尾主刻度略长 */
+.canvas-zoom-ticks {
+    position: absolute;
+    inset-block: calc(var(--zoom-thumb, 10px) / 2);
+    inset-inline: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.canvas-zoom-ticks i {
+    display: block;
+    inline-size: 7px;
+    block-size: 1px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--body-font-color) 22%, transparent);
+}
+
+.canvas-zoom-ticks i.is-major {
+    inline-size: 14px;
+    background: color-mix(in srgb, var(--body-font-color) 40%, transparent);
+}
+
+/* 2px 中轴微轨 + 底部向上生长的渐变光带 */
 .canvas-zoom-rail,
 .canvas-zoom-fill {
     position: absolute;
     inset-inline: 0;
     margin-inline: auto;
-    inline-size: 3px;
+    inline-size: 2px;
     border-radius: 999px;
     pointer-events: none;
 }
 
 .canvas-zoom-rail {
-    inset-block: calc(var(--zoom-thumb, 13px) / 2);
-    background: color-mix(in srgb, var(--body-font-color) 16%, transparent);
+    inset-block: calc(var(--zoom-thumb, 10px) / 2);
+    background: color-mix(in srgb, var(--body-font-color) 14%, transparent);
 }
 
 .canvas-zoom-fill {
-    inset-block-end: calc(var(--zoom-thumb, 13px) / 2);
-    block-size: calc(var(--zoom-ratio, 0) * (100% - var(--zoom-thumb, 13px)));
-    background: color-mix(in srgb, var(--body-font-color) 52%, transparent);
+    inset-block-end: calc(var(--zoom-thumb, 10px) / 2);
+    block-size: calc(var(--zoom-ratio, 0) * (100% - var(--zoom-thumb, 10px)));
+    background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--body-font-color) 28%, transparent),
+        color-mix(in srgb, var(--body-font-color) 78%, transparent)
+    );
 }
 
-/* 精致小圆点滑点，替代原生大黑圆 */
+/* 横置相机拨片游标：居中防滑刻痕，拖动时微放大带柔和光晕 */
 .canvas-zoom-thumb {
     position: absolute;
     inset-inline: 0;
-    inset-block-end: calc(var(--zoom-ratio, 0) * (100% - var(--zoom-thumb, 13px)));
+    inset-block-end: calc(var(--zoom-ratio, 0) * (100% - var(--zoom-thumb, 10px)));
     margin-inline: auto;
-    inline-size: var(--zoom-thumb, 13px);
-    block-size: var(--zoom-thumb, 13px);
+    display: grid;
+    place-items: center;
+    inline-size: 20px;
+    block-size: var(--zoom-thumb, 10px);
     border-radius: 999px;
-    background: var(--body-background);
+    background: var(--body-font-color);
     box-shadow:
-        0 0 0 1.5px color-mix(in srgb, var(--body-font-color) 55%, transparent),
-        0 2px 6px rgb(0 0 0 / 0.18);
+        0 0 0 1.5px color-mix(in srgb, var(--body-background) 85%, transparent),
+        0 2px 8px rgb(0 0 0 / 0.24);
     pointer-events: none;
+    transition:
+        transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 150ms ease;
+}
+
+.canvas-zoom-thumb::after {
+    content: '';
+    inline-size: 8px;
+    block-size: 1.5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--body-background) 88%, transparent);
+}
+
+.canvas-zoom-slider:hover .canvas-zoom-thumb,
+.canvas-zoom-slider.is-dragging .canvas-zoom-thumb {
+    transform: scale(1.08);
+    box-shadow:
+        0 0 0 2px color-mix(in srgb, var(--body-background) 92%, transparent),
+        0 4px 12px rgb(0 0 0 / 0.28);
+}
+
+/* 左侧浮现实时百分比气泡：随游标高度上下跟随，静默隐藏、悬停/拖动轻盈显现 */
+.canvas-zoom-readout {
+    position: absolute;
+    inset-inline-end: calc(100% + 10px);
+    inset-block-end: calc(var(--zoom-ratio, 0) * (100% - var(--zoom-thumb, 10px)) + var(--zoom-thumb, 10px) / 2);
+    padding: 0.16rem 0.45rem;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 55%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--body-background) 86%, transparent);
+    backdrop-filter: blur(18px) saturate(1.6);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.14);
+    color: var(--body-font-color);
+    font-size: 0.66rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(4px, 50%);
+    transition:
+        opacity 160ms ease,
+        transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.canvas-zoom-slider:hover .canvas-zoom-readout,
+.canvas-zoom-slider.is-dragging .canvas-zoom-readout,
+.canvas-zoom-slider:focus-within .canvas-zoom-readout {
+    opacity: 1;
+    transform: translate(0, 50%);
 }
 
 
@@ -888,8 +995,8 @@
 
 .canvas-minimap {
     position: absolute;
-    /* 位于右下角浮控列左侧，底边与底栏/筛选按钮齐平 */
-    inset-inline-end: calc(1.2rem + 2.2rem + 12px);
+    /* 位于右下角竖向缩放条左侧，底边与底栏/缩放条齐平 */
+    inset-inline-end: calc(1.2rem + 2.45rem + 12px);
     inset-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
     z-index: 92;
     inline-size: 180px;

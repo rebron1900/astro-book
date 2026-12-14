@@ -146,25 +146,31 @@
         inset-block-start: 0.8rem;
     }
 
-    /* 底栏只留 Dock：左起 0.75rem，右侧给右下角筛选按钮留出安全间距，Dock 横向可滚 */
+    /* 移动端底栏：有 Dock 时 Dock + 筛选并排居中（Dock 可横向滚），降级无 Dock 时筛选按钮居中 */
     .canvas-bottombar {
-        inset-inline-start: 0.75rem;
-        inset-inline-end: calc(0.75rem + var(--canvas-control-h, 2.1rem) + 0.45rem);
+        inset-inline: 0.75rem;
         inset-block-end: calc(0.8rem + env(safe-area-inset-bottom, 0px));
+        gap: 0.45rem;
         max-inline-size: none;
-        justify-content: flex-start;
+        justify-content: center;
         transform: none;
     }
 
-    /* 地图视图的筛选按钮仍靠右贴底，底栏不回收右侧间距 */
-    .canvas-bottombar-map {
-        inset-inline: auto;
-        inset-inline-end: 0.75rem;
+    /* 移动端筛选按钮回归普通流，紧跟 Dock 或独自居中 */
+    .canvas-bottombar:has(.canvas-dock:not([hidden])) .canvas-filter-btn {
+        position: relative;
+        inset: auto;
+        transform: none;
     }
 
-    /* Dock 可横向滚动 */
+    /* 地图视图的筛选按钮同样居中贴底 */
+    .canvas-bottombar-map {
+        inset-inline: 0.75rem;
+    }
+
+    /* Dock 内容短时自适应居中，超出时横向滚动 */
     .canvas-bottombar .canvas-dock {
-        flex: 1 1 auto;
+        flex: 0 1 auto;
         min-inline-size: 0;
         inline-size: auto;
         max-inline-size: none;
@@ -195,15 +201,15 @@
         display: none;
     }
 
-    /* 移动端与 PC 同一套竖向缩放条，只缩小左下角信息列与浮控列的间距 */
+    /* 移动端竖向缩放拨轮停在右下角、底栏正上方，不压住模式栏与筛选按钮 */
     .canvas-right-controls {
         inset-inline-end: 0.75rem;
-        inset-block-end: calc(0.8rem + env(safe-area-inset-bottom, 0px));
-        gap: 10px;
+        inset-block-end: calc(0.8rem + var(--canvas-control-h, 2.1rem) + 12px + env(safe-area-inset-bottom, 0px));
     }
 
     .canvas-zoom-slider {
-        block-size: 112px;
+        inline-size: 2.3rem;
+        block-size: 142px;
     }
 
     .canvas-fallback {
