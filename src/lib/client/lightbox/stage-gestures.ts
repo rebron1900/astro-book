@@ -46,7 +46,7 @@ export function attachStageGestures(options: StageGestureOptions): { state: () =
     let state: GestureState = { mode: 'idle' };
 
     const isControl = (target: EventTarget | null) =>
-        Boolean((target as HTMLElement | null)?.closest('button, a, .plb-nav, .plb-zoom-pill'));
+        Boolean((target as HTMLElement | null)?.closest('button, a, .plb-nav, .plb-zoom-dial'));
 
     stage.addEventListener(
         'wheel',
@@ -168,12 +168,11 @@ export function attachStageGestures(options: StageGestureOptions): { state: () =
             const wasSwiping = state.swiping;
             state = { mode: 'idle' };
             if (wasSwiping) {
-                frame.style.transition = '';
-                frame.style.transform = '';
                 if (Math.abs(dx) > SWIPE_THRESHOLD) {
                     options.onSwipe(dx < 0 ? 1 : -1);
                 } else {
                     frame.style.transition = 'transform 180ms ease';
+                    frame.style.transform = '';
                     window.setTimeout(() => {
                         frame.style.transition = '';
                     }, 200);

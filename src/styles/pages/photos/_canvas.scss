@@ -662,10 +662,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    inline-size: 2.45rem;
-    block-size: 158px;
-    padding: 7px 0;
+    gap: 4px;
+    inline-size: 1.85rem;
+    block-size: 152px;
+    padding: 5px 0;
     border: 1px solid color-mix(in srgb, var(--gray-300) 55%, transparent);
     border-radius: 999px;
     background: color-mix(in srgb, var(--body-background) 78%, transparent);
@@ -699,8 +699,8 @@
     display: grid;
     flex: 0 0 auto;
     place-items: center;
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
+    inline-size: 1.35rem;
+    block-size: 1.35rem;
     padding: 0;
     border: 0;
     border-radius: 999px;
@@ -727,7 +727,7 @@
 
 /* 轨道：顶部最大、底部最小；--zoom-ratio 由 JS 写入（0~1） */
 .canvas-zoom-track {
-    --zoom-thumb: 10px;
+    --zoom-thumb: 9px;
     --zoom-ratio: 0;
     position: relative;
     flex: 1 1 auto;
@@ -759,14 +759,14 @@
 
 .canvas-zoom-ticks i {
     display: block;
-    inline-size: 7px;
+    inline-size: 5px;
     block-size: 1px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--body-font-color) 22%, transparent);
 }
 
 .canvas-zoom-ticks i.is-major {
-    inline-size: 14px;
+    inline-size: 10px;
     background: color-mix(in srgb, var(--body-font-color) 40%, transparent);
 }
 
@@ -804,8 +804,8 @@
     margin-inline: auto;
     display: grid;
     place-items: center;
-    inline-size: 20px;
-    block-size: var(--zoom-thumb, 10px);
+    inline-size: 15px;
+    block-size: var(--zoom-thumb, 9px);
     border-radius: 999px;
     background: var(--body-font-color);
     box-shadow:
@@ -819,7 +819,7 @@
 
 .canvas-zoom-thumb::after {
     content: '';
-    inline-size: 8px;
+    inline-size: 6px;
     block-size: 1.5px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--body-background) 88%, transparent);
@@ -996,7 +996,7 @@
 .canvas-minimap {
     position: absolute;
     /* 位于右下角竖向缩放条左侧，底边与底栏/缩放条齐平 */
-    inset-inline-end: calc(1.2rem + 2.45rem + 12px);
+    inset-inline-end: calc(1.2rem + 1.85rem + 12px);
     inset-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
     z-index: 92;
     inline-size: 180px;

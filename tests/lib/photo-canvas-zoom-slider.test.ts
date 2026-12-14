@@ -5,6 +5,7 @@ import {
     clampScale,
     createZoomSlider,
     pointerRatio,
+    pointerRatioX,
     ratioToScale,
     scaleToPercent,
     scaleToRatio,
@@ -249,5 +250,76 @@ describe('竖向缩放条：指针/键盘控制器', () => {
         listeners.get('root:touchstart')?.(stop as unknown as Record<string, unknown>);
         listeners.get('root:wheel')?.(stop as unknown as Record<string, unknown>);
         expect(stopped).toBe(2);
+    });
+});
+
+describe('横向缩放拨轮（灯箱复用）：指针换算与联动', () => {
+    it('pointerRatioX：左端 = 0、右端 = 1、中点 = 0.5，inset 夹紧两端', () => {
+        const rect = { left: 200, width: 120 };
+        expect(pointerRatioX(200, rect)).toBe(0);
+        expect(pointerRatioX(320, rect)).toBe(1);
+        expect(pointerRatioX(260, rect)).toBeCloseTo(0.5, 10);
+        expect(pointerRatioX(204.5, rect, 4.5)).toBe(0);
+        expect(pointerRatioX(315.5, rect, 4.5)).toBe(1);
+        expect(pointerRatioX(999, rect, 4.5)).toBe(1);
+        expect(pointerRatioX(-50, rect, 4.5)).toBe(0);
+    });
+
+    it('horizontal 模式下拖动按 clientX 缩放，外部 sync 实时回写比率', () => {
+        const listeners = new Map<string, (event: Record<string, unknown>) => void>();
+        const props = new Map<string, string>();
+        const attrs = new Map<string, string>();
+        const readout = { textContent: '' };
+        let scale = 1;
+        const track = {
+            addEventListener: (type: string, fn: (event: Record<string, unknown>) => void) => listeners.set(type, fn),
+            getBoundingClientRect: () => ({ left: 100, width: 100, top: 0, height: 30, right: 200, bottom: 30 }),
+            style: { setProperty: (name: string, value: string) => props.set(name, value) },
+            setAttribute: (name: string, value: string) => attrs.set(name, value),
+            focus: () => {},
+            setPointerCapture: () => {},
+            releasePointerCapture: () => {}
+        };
+        const root = {
+            addEventListener: () => {},
+            querySelector: () => readout,
+            classList: { add: () => {}, remove: () => {} }
+        };
+        (globalThis as Record<string, unknown>).getComputedStyle = () => ({ getPropertyValue: () => '0px' });
+        const slider = createZoomSlider({
+            root: root as unknown as HTMLElement,
+            track: track as unknown as HTMLElement,
+            orientation: 'horizontal',
+            zoomable: () => true,
+            getLimits: () => ({ min: 1, max: 5 }),
+            getScale: () => scale,
+            zoomBy: (factor) => {
+                scale *= factor;
+            }
+        });
+        const ac = new AbortController();
+        slider.attach(ac.signal);
+
+        // 拖到横向中点（clientX = 150 -> ratio = 0.5 -> scale = 3）
+        listeners.get('pointerdown')?.({
+            preventDefault: () => {},
+            stopPropagation: () => {},
+            button: 0,
+            pointerType: 'mouse',
+            pointerId: 1,
+            clientX: 150,
+            clientY: 15
+        });
+        expect(scale).toBeCloseTo(3, 6);
+        expect(props.get('--zoom-ratio')).toBe('0.5000');
+        expect(readout.textContent).toBe('300%');
+        listeners.get('pointerup')?.({});
+
+        // 外部双指/滚轮缩放到 200%，sync 回写 0.25
+        slider.sync(2, { min: 1, max: 5 });
+        expect(props.get('--zoom-ratio')).toBe('0.2500');
+        expect(attrs.get('aria-valuenow')).toBe('200');
+        expect(readout.textContent).toBe('200%');
+        ac.abort();
     });
 });

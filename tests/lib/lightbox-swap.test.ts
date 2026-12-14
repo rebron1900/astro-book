@@ -3,25 +3,31 @@ import { canCollapseSheet, resolveTabClick } from '../../src/lib/client/lightbox
 import { canApplyLoadedImage, planSlideSwap } from '../../src/lib/client/lightbox/swap';
 
 describe('planSlideSwap', () => {
-    it('切图时老照片立即撤场并清空，新层用目标图占位、只做位移过渡', () => {
+    it('切图且开启动画时，旧层反方向滑出、新层同向滑入', () => {
         const plan = planSlideSwap({ changed: true, animate: true, direction: 1, placeholder: 'data:image/png;base64,abc' });
-        expect(plan.hidePrevious).toBe(true);
-        expect(plan.clearPrevious).toBe(true);
-        expect(plan.instant).toBe(true);
-        expect(plan.incomingX).toBe('32px');
+        expect(plan.animateSwap).toBe(true);
+        expect(plan.incomingX).toBe('48px');
+        expect(plan.outgoingX).toBe('-48px');
         expect(plan.placeholder).toBe('data:image/png;base64,abc');
     });
 
     it('向左切图时位移方向相反，非动画切换不位移', () => {
-        expect(planSlideSwap({ changed: true, animate: true, direction: -1 }).incomingX).toBe('-32px');
-        expect(planSlideSwap({ changed: true, animate: false, direction: 1 }).incomingX).toBe('0px');
+        const prev = planSlideSwap({ changed: true, animate: true, direction: -1 });
+        expect(prev.animateSwap).toBe(true);
+        expect(prev.incomingX).toBe('-48px');
+        expect(prev.outgoingX).toBe('48px');
+
+        const staticSwap = planSlideSwap({ changed: true, animate: false, direction: 1 });
+        expect(staticSwap.animateSwap).toBe(false);
+        expect(staticSwap.incomingX).toBe('0px');
+        expect(staticSwap.outgoingX).toBe('0px');
     });
 
-    it('同一张照片重开时不动旧层（没有切换）', () => {
+    it('同一张照片重开时不触发切图动画', () => {
         const plan = planSlideSwap({ changed: false, animate: true, direction: 1, placeholder: 'ph' });
-        expect(plan.hidePrevious).toBe(false);
-        expect(plan.clearPrevious).toBe(false);
-        expect(plan.instant).toBe(false);
+        expect(plan.animateSwap).toBe(false);
+        expect(plan.incomingX).toBe('0px');
+        expect(plan.outgoingX).toBe('0px');
         expect(plan.placeholder).toBe('ph');
     });
 });

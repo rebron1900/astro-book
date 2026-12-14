@@ -16,20 +16,23 @@
     }
 
     /* 居中放在底部 Tab 条上方的留白处，仅在缩放后浮现 */
-    .plb-zoom-pill {
+    .plb-zoom-dial {
         z-index: 7;
         inset-inline-start: 50%;
         inset-inline-end: auto;
         inset-block-end: 3.8rem;
+        inline-size: 10.6rem;
+        block-size: 1.85rem;
         transform: translate(-50%, 6px) scale(0.98);
     }
 
-    .plb.is-scaled .plb-zoom-pill {
+    .plb.is-scaled .plb-zoom-dial,
+    .plb-zoom-dial.is-dragging {
         transform: translate(-50%, 0) scale(1);
     }
 
-    /* 信息卡展开时底部被抽屉占满，缩放胶囊让位 */
-    .plb.is-card-open .plb-zoom-pill {
+    /* 信息卡展开时底部被抽屉占满，缩放拨轮让位 */
+    .plb.is-card-open .plb-zoom-dial {
         display: none;
     }
 
@@ -208,8 +211,8 @@
     }
 
     .canvas-zoom-slider {
-        inline-size: 2.3rem;
-        block-size: 142px;
+        inline-size: 1.8rem;
+        block-size: 140px;
     }
 
     .canvas-fallback {
@@ -343,7 +346,7 @@
         block-size: 2rem;
     }
 
-    .plb-zoom-pill {
+    .plb-zoom-dial {
         inset-block-end: 3.8rem;
         inset-inline-start: 50%;
     }

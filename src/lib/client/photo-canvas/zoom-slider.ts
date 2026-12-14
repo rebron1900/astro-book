@@ -51,6 +51,16 @@ export function pointerRatio(clientY: number, rect: { top: number; height: numbe
     return clamp01((rect.top + inset + usable - clientY) / usable);
 }
 
+/**
+ * 横向轨道：指针 clientX → 轨道占比（左端 = 0，右端 = 1）。
+ * inset 为滑块半径，保证游标圆心不越过轨道两端。
+ */
+export function pointerRatioX(clientX: number, rect: { left: number; width: number }, inset = 0): number {
+    const usable = rect.width - inset * 2;
+    if (!(usable > 0)) return 0;
+    return clamp01((clientX - (rect.left + inset)) / usable);
+}
+
 /** 步进后的比例：direction 1 放大、-1 缩小，结果按上下限夹紧。 */
 export function steppedScale(
     scale: number,
@@ -68,6 +78,8 @@ export interface ZoomSliderOptions {
     root: HTMLElement | null;
     /** 轨道：承载 role="slider"、--zoom-ratio 与指针事件。 */
     track: HTMLElement | null;
+    /** 轨道方向：默认 vertical（上大下小），horizontal 为左小右大。 */
+    orientation?: 'vertical' | 'horizontal';
     /** 当前排列是否可缩放（照片墙/降级态为 false）。 */
     zoomable: () => boolean;
     getLimits: () => ZoomLimits | null;
@@ -87,9 +99,10 @@ export interface ZoomSliderController {
 
 export function createZoomSlider(options: ZoomSliderOptions): ZoomSliderController {
     const { root, track } = options;
+    const horizontal = options.orientation === 'horizontal';
     const readout =
         typeof root?.querySelector === 'function'
-            ? root.querySelector<HTMLElement>('[data-canvas-zoom-readout]')
+            ? root.querySelector<HTMLElement>('[data-canvas-zoom-readout], [data-zoom-readout]')
             : null;
     let active = false;
     let pointerId: number | null = null;
@@ -140,10 +153,12 @@ export function createZoomSlider(options: ZoomSliderOptions): ZoomSliderControll
         writeValue(scaleToPercent(ratioToScale(next, limits), limits));
     };
 
-    const ratioFromClientY = (clientY: number) => {
+    const ratioFromPointer = (event: { clientX: number; clientY: number }) => {
         if (!track) return 0;
         const rect = track.getBoundingClientRect();
-        return pointerRatio(clientY, rect, thumbSize / 2);
+        return horizontal
+            ? pointerRatioX(event.clientX, rect, thumbSize / 2)
+            : pointerRatio(event.clientY, rect, thumbSize / 2);
     };
 
     /** 定位到某个占比：先画、再缩放（引擎会按上下限夹紧真实比例）。 */
@@ -198,7 +213,7 @@ export function createZoomSlider(options: ZoomSliderOptions): ZoomSliderControll
                     } catch {
                         // 捕获失败仍可继续，只是手指移出轨道后会断
                     }
-                    seek(ratioFromClientY(event.clientY));
+                    seek(ratioFromPointer(event));
                 },
                 { signal, passive: false }
             );
@@ -209,7 +224,7 @@ export function createZoomSlider(options: ZoomSliderOptions): ZoomSliderControll
                     if (!active || event.pointerId !== pointerId) return;
                     event.preventDefault();
                     event.stopPropagation();
-                    seek(ratioFromClientY(event.clientY));
+                    seek(ratioFromPointer(event));
                 },
                 { signal, passive: false }
             );

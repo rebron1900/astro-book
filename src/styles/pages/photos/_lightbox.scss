@@ -208,9 +208,10 @@ html.plb-open .canvas-rail {
     inset: 0;
     /* 默认比例四周统一留白 1.5rem，保证上下左右对称 */
     padding: 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
     /* 切图占位：ThumbHash 由 JS 内联到 background-image，尺寸按图片区域等比铺底。
        占位图必须与 .plb-img 同属 content-box：padding 是给图片的留白，
        若按默认 padding-box 绘制，占位图会比成图大出 1.5rem，在移动端顶部操作栏下/
@@ -236,12 +237,14 @@ html.plb-open .canvas-rail {
     transform: none;
 }
 
-/* 切图新层：一上来就不透明（底下是目标图的 ThumbHash），只做位移过渡，
-   不再让上一张淡出停留，也不会在两层都半透明时漏出氛围背景 */
-.plb-slide.is-instant {
-    opacity: 1;
-    z-index: 2;
-    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+/* 退场层：朝反方向滑出并同步淡出，不抢新层前景，也不在 0ms 内硬切消失 */
+.plb-slide.is-leaving {
+    opacity: 0;
+    z-index: 1;
+    transform: translateX(var(--out-x, 0)) scale(0.965);
+    transition:
+        opacity 170ms ease,
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .plb-slide[hidden] {
@@ -249,6 +252,9 @@ html.plb-open .canvas-rail {
 }
 
 .plb-img {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    min-block-size: 0;
     inline-size: 100%;
     block-size: 100%;
     max-inline-size: 100%;
@@ -257,11 +263,24 @@ html.plb-open .canvas-rail {
     user-select: none;
     -webkit-user-drag: none;
     filter: drop-shadow(0 20px 60px rgb(0 0 0 / 0.5));
-    transition: filter 220ms ease-out;
 }
 
 .plb-img.is-thumb {
     filter: blur(4px) drop-shadow(0 20px 60px rgb(0 0 0 / 0.5));
+}
+
+/* 原图渐进叠加层：在缩略图正上方等比对齐，解码就绪后再淡入，绝不覆盖缩略图 src 导致闪白 */
+.plb-img.is-hi {
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+}
+
+.plb-img.is-hi.is-ready {
+    opacity: 1;
+}
+
+.plb-img.is-hi[hidden] {
+    display: none;
 }
 
 /* 原图加载指示器：对齐原版 Afilmory LoadingIndicator（右下角黑透圆角卡片 + 旋转图标 + 百分比 + MB 进度） */
@@ -385,64 +404,226 @@ html.plb-open .canvas-rail {
     display: none;
 }
 
-/* 缩放胶囊：默认不挡图，缩放后或悬停舞台时浮现 */
-.plb-zoom-pill {
+/* 横向精密光学刻度拨轮：默认不挡图，缩放后、拖动或桌面悬停舞台时浮现 */
+.plb-zoom-dial {
     position: absolute;
     inset-block-end: 1rem;
     inset-inline-start: 50%;
-    z-index: 3;
+    z-index: 4;
     display: flex;
+    flex-direction: row;
     align-items: center;
-    gap: 0.1rem;
-    padding: 0.2rem 0.28rem;
-    border: 1px solid rgb(255 255 255 / 0.14);
+    gap: 4px;
+    inline-size: 11.4rem;
+    block-size: 1.9rem;
+    padding: 0 5px;
+    border: 1px solid rgb(255 255 255 / 0.16);
     border-radius: 999px;
-    background: rgb(18 20 24 / 0.46);
-    color: rgb(255 255 255 / 0.82);
-    backdrop-filter: blur(16px) saturate(1.4);
-    box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+    background: rgb(18 20 24 / 0.62);
+    color: rgb(255 255 255 / 0.78);
+    backdrop-filter: blur(22px) saturate(1.6);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.16),
+        0 10px 28px rgb(0 0 0 / 0.28);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
     opacity: 0;
     pointer-events: none;
     transform: translate(-50%, 6px) scale(0.98);
     transition:
         opacity 180ms ease,
-        transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 180ms ease;
 }
 
-.plb.is-scaled .plb-zoom-pill,
-.plb-zoom-pill:has(:focus-visible) {
+.plb.is-scaled .plb-zoom-dial,
+.plb-zoom-dial.is-dragging,
+.plb-zoom-dial:has(:focus-visible) {
     opacity: 1;
     pointer-events: auto;
     transform: translate(-50%, 0) scale(1);
 }
 
-.plb-zoom-btn {
+@media (hover: hover) {
+    .plb-stage:hover .plb-zoom-dial {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
+.plb-zoom-dial:hover,
+.plb-zoom-dial.is-dragging {
+    border-color: rgb(255 255 255 / 0.3);
+}
+
+.plb-zoom-step {
     display: grid;
+    flex: 0 0 auto;
     place-items: center;
-    min-inline-size: 1.6rem;
-    block-size: 1.6rem;
+    inline-size: 1.35rem;
+    block-size: 1.35rem;
     padding: 0;
     border: 0;
     border-radius: 999px;
     background: transparent;
     color: inherit;
-    font: inherit;
-    font-size: 0.7rem;
+    line-height: 1;
     cursor: pointer;
+    transition:
+        color 140ms ease,
+        background-color 140ms ease,
+        transform 120ms ease;
 }
 
-.plb-zoom-btn:hover {
-    background: rgb(255 255 255 / 0.14);
+.plb-zoom-step:hover,
+.plb-zoom-step:focus-visible {
     color: #fff;
+    background: rgb(255 255 255 / 0.14);
+    outline: none;
 }
 
-.plb-zoom-btn.is-text {
-    padding: 0 0.45rem;
+.plb-zoom-step:active {
+    transform: scale(0.9);
 }
 
-.plb-zoom-label {
-    min-inline-size: 2.9rem;
-    text-align: center;
-    font-size: 0.68rem;
+/* 横向轨道：左端最小、右端最大；--zoom-ratio 由 JS 写入（0~1） */
+.plb-zoom-track {
+    --zoom-thumb: 9px;
+    --zoom-ratio: 0;
+    position: relative;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    block-size: 100%;
+    touch-action: none;
+    cursor: ew-resize;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.plb-zoom-track:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-link) 65%, #fff);
+    outline-offset: -2px;
+    border-radius: 999px;
+}
+
+/* 7 道纵向微刻度标尺：首/中/尾主刻度加长 */
+.plb-zoom-ticks {
+    position: absolute;
+    inset-inline: calc(var(--zoom-thumb, 9px) / 2);
+    inset-block: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.plb-zoom-ticks i {
+    display: block;
+    inline-size: 1px;
+    block-size: 5px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.24);
+}
+
+.plb-zoom-ticks i.is-major {
+    block-size: 10px;
+    background: rgb(255 255 255 / 0.45);
+}
+
+/* 2px 横向中轴微轨 + 自左向右生长的渐变光带 */
+.plb-zoom-rail,
+.plb-zoom-fill {
+    position: absolute;
+    inset-block: 0;
+    margin-block: auto;
+    block-size: 2px;
+    border-radius: 999px;
+    pointer-events: none;
+}
+
+.plb-zoom-rail {
+    inset-inline: calc(var(--zoom-thumb, 9px) / 2);
+    background: rgb(255 255 255 / 0.16);
+}
+
+.plb-zoom-fill {
+    inset-inline-start: calc(var(--zoom-thumb, 9px) / 2);
+    inline-size: calc(var(--zoom-ratio, 0) * (100% - var(--zoom-thumb, 9px)));
+    background: linear-gradient(
+        to right,
+        rgb(255 255 255 / 0.34),
+        rgb(255 255 255 / 0.9)
+    );
+}
+
+/* 竖置相机拨片游标：居中防滑刻痕 */
+.plb-zoom-thumb {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--zoom-ratio, 0) * (100% - var(--zoom-thumb, 9px)));
+    margin-block: auto;
+    display: grid;
+    place-items: center;
+    inline-size: var(--zoom-thumb, 9px);
+    block-size: 15px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow:
+        0 0 0 1.5px rgb(18 20 24 / 0.72),
+        0 2px 8px rgb(0 0 0 / 0.34);
+    pointer-events: none;
+    transition:
+        transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 150ms ease;
+}
+
+.plb-zoom-thumb::after {
+    content: '';
+    inline-size: 1.5px;
+    block-size: 6px;
+    border-radius: 999px;
+    background: rgb(18 20 24 / 0.78);
+}
+
+.plb-zoom-dial:hover .plb-zoom-thumb,
+.plb-zoom-dial.is-dragging .plb-zoom-thumb {
+    transform: scale(1.08);
+    box-shadow:
+        0 0 0 2px rgb(18 20 24 / 0.85),
+        0 4px 12px rgb(0 0 0 / 0.42);
+}
+
+/* 上方浮现实时百分比气泡：随游标左右跟随 */
+.plb-zoom-readout {
+    position: absolute;
+    inset-block-end: calc(100% + 10px);
+    inset-inline-start: calc(var(--zoom-ratio, 0) * (100% - var(--zoom-thumb, 9px)) + var(--zoom-thumb, 9px) / 2);
+    padding: 0.16rem 0.45rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 999px;
+    background: rgb(18 20 24 / 0.86);
+    backdrop-filter: blur(18px) saturate(1.5);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.28);
+    color: #fff;
+    font-size: 0.66rem;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 4px);
+    transition:
+        opacity 160ms ease,
+        transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plb-zoom-dial:hover .plb-zoom-readout,
+.plb-zoom-dial.is-dragging .plb-zoom-readout,
+.plb-zoom-dial:focus-within .plb-zoom-readout {
+    opacity: 1;
+    transform: translate(-50%, 0);
 }

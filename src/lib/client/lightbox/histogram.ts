@@ -28,7 +28,6 @@ async function histogramSource(photo: PhotoItem, url: string): Promise<HTMLImage
 
 /** 复刻原项目 HistogramChart：RGB + 亮度四通道，screen 混合叠画。 */
 export async function drawHistogram(canvas: HTMLCanvasElement, photo: PhotoItem, section: HTMLElement): Promise<void> {
-    if (!section.isConnected) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const url = photo.thumbUrl || photo.originalUrl;
