@@ -681,14 +681,22 @@ html.plb-open .canvas-rail {
     pointer-events: none;
 }
 
-/* 底层：物理内凹星槽（深色凹底 + 顶部内阴影 + 底缘微反光） */
+/* 底层：通透内凹星槽（透出背景氛围色，不死黑；整星点亮时淡出避免透出暗边） */
+.plb-star-base {
+    transition: opacity 150ms ease;
+}
+
+.plb-star-btn.is-full .plb-star-base {
+    opacity: 0;
+}
+
 .plb-star-base svg {
-    fill: rgb(8 10 14 / 0.52);
-    stroke: rgb(0 0 0 / 0.65);
-    stroke-width: 1.6;
+    fill: rgb(255 255 255 / 0.08);
+    stroke: rgb(255 255 255 / 0.18);
+    stroke-width: 1.25;
     filter:
-        drop-shadow(0 -1px 0.5px rgb(0 0 0 / 0.85))
-        drop-shadow(0 1px 0 rgb(255 255 255 / 0.22));
+        drop-shadow(0 -1px 0.5px rgb(0 0 0 / 0.45))
+        drop-shadow(0 1px 0 rgb(255 255 255 / 0.16));
 }
 
 /* 上层：按 0 / 0.5 / 1 裁剪出的亮星（支持半星） */
@@ -700,10 +708,8 @@ html.plb-open .canvas-rail {
 .plb-star-fill svg {
     fill: #f5c451;
     stroke: #e3a92b;
-    stroke-width: 1.2;
-    filter:
-        drop-shadow(0 1px 1px rgb(0 0 0 / 0.45))
-        drop-shadow(0 0 6px rgb(245 196 81 / 0.42));
+    stroke-width: 1.1;
+    filter: drop-shadow(0 1px 4px rgb(245 196 81 / 0.36));
 }
 
 .plb-star-btn:hover {

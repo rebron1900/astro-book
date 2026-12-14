@@ -388,6 +388,7 @@ function build(): Parts {
             const ratio = Math.max(0, Math.min(1, displayScore - (rank - 1)));
             const lit = ratio > 0;
             btn.classList.toggle('is-lit', lit);
+            btn.classList.toggle('is-full', ratio >= 1);
             btn.classList.toggle('is-half', ratio > 0 && ratio < 1);
             fillEl.style.clipPath = `inset(0 ${Math.round((1 - ratio) * 100)}% 0 0)`;
             btn.setAttribute('aria-pressed', mine > 0 && Math.ceil(mine) === rank ? 'true' : 'false');
