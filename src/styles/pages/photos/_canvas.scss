@@ -68,7 +68,6 @@
 /* 画布上禁止选中文字：拖动时误选会打断手势，还会把整页选成一片高亮 */
 .photo-canvas {
     --canvas-label-size: 0.74rem;
-    --canvas-label-gap: 12px;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
@@ -154,7 +153,10 @@
     /* 竖向抬升改用独立的 translate 属性：与 JS 写入的 transform 叠加，
        动画结束后也不会持续占用 transform，更不会盖掉每帧的坐标 */
     translate: 0 0;
-    animation: canvas-label-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    /* 只用 backwards：终态就是默认值（opacity 1 / translate 0 0），
+       both/forwards 会让 55 个标题永久持有活跃动画，之后每帧改内联样式时
+       Blink 逐帧线性退化（实测 6.9ms → 26.9ms，峰值 248ms） */
+    animation: canvas-label-in 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* 极小缩放时整层收起：一个 display 变更，而不是 50+ 个标题各算一遍 */
@@ -244,6 +246,8 @@
 .canvas-island-sort svg {
     inline-size: 1em;
     block-size: 1em;
+    /* 图标不吃指针：否则 pointerover/out 在 button 与 svg 之间来回触发，tooltip 闪 */
+    pointer-events: none;
     transition: transform 180ms ease;
 }
 

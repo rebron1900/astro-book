@@ -25,7 +25,7 @@ import { decodeThumbHash } from '../../photos/thumbhash';
 import type { PhotoItem } from '../../photos/types';
 import { createFallbackGrid } from './fallback-grid';
 import { createIslandLabels } from './labels';
-import { labelStyleChanged, labelStyleFor, type LabelStyle } from './label-style';
+import { labelDomDiff, labelStyleFor, type LabelStyle } from './label-style';
 import { createMinimap } from './minimap';
 import { createZoomHud } from './zoom-hud';
 
@@ -253,16 +253,18 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         syncZoomRange(frame);
 
         const nextStyle = labelStyleFor(scale, LABEL_ROOM, labelBaseFont);
-        // 档位写外层（很少变），字号 / 间距写成标题层上的自定义属性：
-        // 两层都按量化值做脏检查，避免平滑缩放时每帧整层重算样式
-        if (labelStyleChanged(lastLabelStyle, nextStyle)) {
-            if (nextStyle.detail !== lastLabelStyle?.detail) canvas.dataset.labelDetail = nextStyle.detail;
-            islandLayer?.style.setProperty('--canvas-label-size', `${nextStyle.fontSize}px`);
-            islandLayer?.style.setProperty('--canvas-label-gap', `${nextStyle.gap}px`);
+        // 三个值各自独立脏检查：档位很少变，字号按 0.25px 步进，
+        // 间距只进每帧定位的 transform，不再写任何自定义属性
+        const diff = labelDomDiff(lastLabelStyle, nextStyle);
+        if (diff.detail) {
+            canvas.dataset.labelDetail = nextStyle.detail;
+            // compact/off 会把排序按钮 display:none，先收起共享 tooltip 免残留
+            labels.hideTooltip();
             // 从整体隐藏恢复时要重写全部坐标（隐藏期间相机可能已经动过）
             if (lastLabelStyle?.detail === 'off' && nextStyle.detail !== 'off') labels.invalidate();
-            lastLabelStyle = nextStyle;
         }
+        if (diff.fontSize) islandLayer?.style.setProperty('--canvas-label-size', `${nextStyle.fontSize}px`);
+        lastLabelStyle = nextStyle;
 
         const islands = frame.islands;
         if (islands !== lastIslands && (islands.length > 0 || labels.count() > 0)) {
@@ -378,8 +380,20 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         };
     }
 
-    const localPoint = (event: MouseEvent | WheelEvent) => {
+    /**
+     * 画布是 fixed inset:0 的全屏壳体，位置只在激活/尺寸变化时变。
+     * 每次滚轮都 getBoundingClientRect() 会强制同步一次样式+布局，
+     * 把这一帧刚写过的 50+ 个标题样式全部同步算完（实测单次 7~32ms），
+     * 所以缓存下来，只在 ResizeObserver / resize / 激活时刷新。
+     */
+    let canvasBox: { left: number; top: number } | null = null;
+    const refreshCanvasBox = () => {
         const box = canvas.getBoundingClientRect();
+        canvasBox = { left: box.left, top: box.top };
+    };
+    const localPoint = (event: MouseEvent | WheelEvent) => {
+        if (!canvasBox) refreshCanvasBox();
+        const box = canvasBox as { left: number; top: number };
         return { x: event.clientX - box.left, y: event.clientY - box.top };
     };
 
@@ -506,6 +520,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
                       resizeFrame = 0;
                       if (!visible()) return;
                       refreshLabelBase();
+                      refreshCanvasBox();
                       // 断点/横竖屏切换会改变 Dock 按钮宽度与位置，
                       // 必须重算滑块；否则 --dock-glide-left/width 停留在旧尺寸。
                       syncDock();
@@ -518,6 +533,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         () => {
             if (!visible()) return;
             refreshLabelBase();
+            refreshCanvasBox();
         },
         { passive: true, signal }
     );
@@ -562,6 +578,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
                 activateFrame = 0;
                 if (!visible()) return;
                 refreshLabelBase();
+                refreshCanvasBox();
                 if (!ensureEngine()) return;
                 // 灯箱可能在首帧 rAF 之前就已打开（?p= 自动打开），
                 // 此时不能无条件 resume，否则会在灯箱背后继续渲染。

@@ -37,7 +37,24 @@ export function labelStyleFor(scale: number, room: number, baseFont = LABEL_BASE
     };
 }
 
-/** 样式是否发生了变化（调用方据此决定要不要写 DOM）。 */
-export function labelStyleChanged(a: LabelStyle | null, b: LabelStyle): boolean {
-    return !a || a.detail !== b.detail || a.fontSize !== b.fontSize || a.gap !== b.gap;
+export interface LabelDomDiff {
+    /** 显示档位变了：要写 data-label-detail（会影响子元素 display） */
+    detail: boolean;
+    /** 字号变了：才写标题层的 --canvas-label-size */
+    fontSize: boolean;
+    /** 间距变了：只影响每帧定位时的 transform，不需要写任何自定义属性 */
+    gap: boolean;
+}
+
+/**
+ * 逐帧样式变化拆分：`detail` / `fontSize` 各自独立脏检查。
+ * 之前把三者混在一个「变了就全写」的判断里，缩放时只要 gap 动一下，
+ * 就会把 `--canvas-label-size` 也重写一遍，导致整层标题失效。
+ */
+export function labelDomDiff(prev: LabelStyle | null, next: LabelStyle): LabelDomDiff {
+    return {
+        detail: !prev || prev.detail !== next.detail,
+        fontSize: !prev || prev.fontSize !== next.fontSize,
+        gap: !prev || prev.gap !== next.gap
+    };
 }

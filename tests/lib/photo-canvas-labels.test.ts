@@ -100,6 +100,18 @@ describe('分组标题层：定位', () => {
         expect(css(near, 'transform')).not.toBe('');
     });
 
+    it('高缩放下窄群岛按标题宽度上限判定左边界，不提前裁掉', () => {
+        const { controller, labelOf } = setup();
+        // 屏幕 x = -300、群岛只有 10px 宽；标题宽度上限 = 10 + 260*0.8 = 218
+        controller.render([island('narrow', -800, 0, 10), island('gone', -900, 0, 10)]);
+        controller.position(frame());
+        // 左边界按 maxWidth 算：-300 + 218 > -160，还有一截标题能露出，要显示
+        expect(css(labelOf('narrow'), 'visibility')).toBe('');
+        expect(css(labelOf('narrow'), 'transform')).not.toBe('');
+        // -400 + 218 < -160，整块都在缓冲外，才隐藏
+        expect(css(labelOf('gone'), 'visibility')).toBe('hidden');
+    });
+
     it('缓冲带内的标题仍然参与定位，移出后只切一次 visibility', () => {
         const { controller, labelOf } = setup();
         // 屏幕 x = -100：在 160px 缓冲内，应定位
@@ -212,6 +224,48 @@ describe('分组标题层：结构、tooltip 与清理', () => {
 
         sort.dispatchEvent(new window.Event('pointerover', { bubbles: true }));
         expect(createTippyMock).toHaveBeenCalledTimes(1);
+        expect(tipMock.show).toHaveBeenCalledTimes(2);
+    });
+
+    it('同一按钮重复 pointerover 不会重复 show', () => {
+        const { controller, labelOf } = setup();
+        controller.render([island('a', 0, 0)]);
+        const sort = labelOf('a').querySelector<HTMLElement>('.canvas-island-sort') as HTMLElement;
+        sort.dispatchEvent(new window.Event('pointerover', { bubbles: true }));
+        sort.dispatchEvent(new window.Event('pointerover', { bubbles: true }));
+        expect(tipMock.show).toHaveBeenCalledTimes(1);
+    });
+
+    it('指针在按钮内部换到 svg 上不算离开，移到按钮外才收起', () => {
+        const { controller, labelOf } = setup();
+        controller.render([island('a', 0, 0)]);
+        const sort = labelOf('a').querySelector<HTMLElement>('.canvas-island-sort') as HTMLElement;
+        const svg = sort.querySelector('svg') as Node;
+        sort.dispatchEvent(new window.Event('pointerover', { bubbles: true }));
+        expect(tipMock.show).toHaveBeenCalledTimes(1);
+
+        const inside = new window.Event('pointerout', { bubbles: true });
+        Object.defineProperty(inside, 'relatedTarget', { value: svg });
+        sort.dispatchEvent(inside);
+        expect(tipMock.hide).not.toHaveBeenCalled();
+
+        const outside = new window.Event('pointerout', { bubbles: true });
+        Object.defineProperty(outside, 'relatedTarget', { value: document.body });
+        sort.dispatchEvent(outside);
+        expect(tipMock.hide).toHaveBeenCalledTimes(1);
+    });
+
+    it('hideTooltip() 供档位切换时主动收起浮层', () => {
+        const { controller, labelOf } = setup();
+        controller.render([island('a', 0, 0)]);
+        const sort = labelOf('a').querySelector<HTMLElement>('.canvas-island-sort') as HTMLElement;
+        sort.dispatchEvent(new window.Event('pointerover', { bubbles: true }));
+        expect(tipMock.show).toHaveBeenCalledTimes(1);
+
+        controller.hideTooltip();
+        expect(tipMock.hide).toHaveBeenCalledTimes(1);
+        // 收起后再悬停同一按钮要能重新弹出
+        sort.dispatchEvent(new window.Event('pointerover', { bubbles: true }));
         expect(tipMock.show).toHaveBeenCalledTimes(2);
     });
 

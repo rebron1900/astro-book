@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     LABEL_FONT_STEP,
     LABEL_GAP_STEP,
-    labelStyleChanged,
+    labelDomDiff,
     labelStyleFor
 } from '../../src/lib/client/photo-canvas/label-style';
 
@@ -42,7 +42,7 @@ describe('逐帧标题样式决策', () => {
         let prev = labelStyleFor(1, ROOM);
         for (let index = 1; index <= 60; index += 1) {
             const next = labelStyleFor(1 - (index * 0.2) / 60, ROOM);
-            if (labelStyleChanged(prev, next)) changes += 1;
+            if (labelDomDiff(prev, next).fontSize) changes += 1;
             prev = next;
         }
         expect(changes).toBeGreaterThan(0);
@@ -50,12 +50,26 @@ describe('逐帧标题样式决策', () => {
         expect(changes).toBeLessThan(30);
     });
 
-    it('labelStyleChanged 能识别首次、档位、字号与间距变化', () => {
+    it('labelDomDiff：档位 / 字号 / 间距各自独立判定', () => {
         const base = labelStyleFor(1, ROOM);
-        expect(labelStyleChanged(null, base)).toBe(true);
-        expect(labelStyleChanged(base, { ...base })).toBe(false);
-        expect(labelStyleChanged(base, { ...base, detail: 'compact' })).toBe(true);
-        expect(labelStyleChanged(base, { ...base, fontSize: base.fontSize + LABEL_FONT_STEP })).toBe(true);
-        expect(labelStyleChanged(base, { ...base, gap: base.gap + LABEL_GAP_STEP })).toBe(true);
+        expect(labelDomDiff(null, base)).toEqual({ detail: true, fontSize: true, gap: true });
+        expect(labelDomDiff(base, { ...base })).toEqual({ detail: false, fontSize: false, gap: false });
+        // 只改档位：不许连带重写字号
+        expect(labelDomDiff(base, { ...base, detail: 'compact' })).toEqual({
+            detail: true,
+            fontSize: false,
+            gap: false
+        });
+        // 只改间距：不许触发任何自定义属性 / data 属性写入
+        expect(labelDomDiff(base, { ...base, gap: base.gap + LABEL_GAP_STEP })).toEqual({
+            detail: false,
+            fontSize: false,
+            gap: true
+        });
+        expect(labelDomDiff(base, { ...base, fontSize: base.fontSize + LABEL_FONT_STEP })).toEqual({
+            detail: false,
+            fontSize: true,
+            gap: false
+        });
     });
 });

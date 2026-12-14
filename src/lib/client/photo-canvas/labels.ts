@@ -18,7 +18,7 @@ import { createTippy } from '../tippy';
 export const LABEL_VIEWPORT_BUFFER = 160;
 /** 坐标量化步长（屏幕 px）：亚像素平移不重复写 DOM，同时保证 0.5px 平滑 */
 export const LABEL_POSITION_STEP = 0.5;
-/** 未传字号时的默认间距（屏幕 px），与样式表里的 --canvas-label-gap 默认值一致 */
+/** 未传间距时的默认值（屏幕 px），与 label-style 在 1:1 缩放下的取值一致 */
 export const DEFAULT_LABEL_GAP = 12;
 
 export interface IslandLabelsOptions {
@@ -44,6 +44,8 @@ export interface IslandLabelsController {
     position: (frame: FrameState, layout?: LabelLayout) => void;
     /** 强制下一次 position 重写全部可见标题（隐藏后重新显示、视图尺寸变化时用）。 */
     invalidate: () => void;
+    /** 收起排序按钮的共享 tooltip（档位切换把按钮藏起来时用）。 */
+    hideTooltip: () => void;
     /** 清空标题与提示（降级、销毁时调用）。 */
     clear: () => void;
     destroy: () => void;
@@ -105,6 +107,8 @@ export function createIslandLabels(options: IslandLabelsOptions): IslandLabelsCo
     };
 
     const showSortTip = (button: HTMLElement) => {
+        // 同一按钮上重复 pointerover / 子元素冒泡时不要再 show 一遍
+        if (button === tipButton) return;
         const tip = ensureSortTip();
         if (!tip) return;
         const content = button.getAttribute('aria-label') || '';
@@ -235,7 +239,11 @@ export function createIslandLabels(options: IslandLabelsOptions): IslandLabelsCo
             'pointerout',
             (event) => {
                 const button = sortButtonOf(event.target);
-                if (button && button === tipButton) hideSortTip();
+                if (!button || button !== tipButton) return;
+                // 指针只是在按钮内部换到 svg/path 上时不算离开，否则悬停会来回闪
+                const next = (event as PointerEvent).relatedTarget as Node | null;
+                if (next && button.contains(next)) return;
+                hideSortTip();
             },
             { signal }
         );
@@ -275,8 +283,13 @@ export function createIslandLabels(options: IslandLabelsOptions): IslandLabelsCo
             for (const entry of labels) {
                 const screen = worldRectToScreen(camera, viewport, entry.island.rect);
                 const anchor = screen.y + band;
+                // 宽度上限 = 本格宽度 + 行间距的 80%，右侧至少留 20% 行距给相邻分组；
+                // 这里必须换算成屏幕 px，不能再套 world 坐标下的 40px 下限，否则缩小后会越界压到隔壁标题
+                const maxWidth = quantize(Math.max(1, (entry.island.rect.w + ISLAND_SPACING * 0.8) * scale));
+                // 左边界按标题自身的宽度上限判断：高倍缩放下群岛很窄，
+                // 用 rect.w 会让还有小半截标题能露出来的群岛被提前裁掉
                 const inView =
-                    screen.x + screen.w > -buffer &&
+                    screen.x + maxWidth > -buffer &&
                     screen.x < vw + buffer &&
                     anchor > -buffer &&
                     screen.y < vh + buffer;
@@ -304,9 +317,6 @@ export function createIslandLabels(options: IslandLabelsOptions): IslandLabelsCo
                     entry.el.style.transform = transform;
                     entry.transform = transform;
                 }
-                // 宽度上限 = 本格宽度 + 行间距的 80%，右侧至少留 20% 行距给相邻分组；
-                // 这里必须换算成屏幕 px，不能再套 world 坐标下的 40px 下限，否则缩小后会越界压到隔壁标题
-                const maxWidth = quantize(Math.max(1, (entry.island.rect.w + ISLAND_SPACING * 0.8) * scale));
                 // 纯平移时 max-width 不变，不重复写：只有缩放或重新进入视口才写
                 if (maxWidth !== entry.maxWidth) {
                     entry.el.style.maxWidth = `${maxWidth}px`;
@@ -320,6 +330,7 @@ export function createIslandLabels(options: IslandLabelsOptions): IslandLabelsCo
                 entry.maxWidth = -1;
             }
         },
+        hideTooltip: hideSortTip,
         clear,
         count: () => labels.length,
         destroy: () => {
