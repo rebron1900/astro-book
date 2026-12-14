@@ -20,6 +20,7 @@ import { icon } from './lightbox/icons';
 import { createImageLoader, type ImageLoaderController } from './lightbox/image-loader';
 import { attachSheetDrag, createComments, renderInfo, type CommentsController } from './lightbox/info-panel';
 import { attachStageGestures } from './lightbox/stage-gestures';
+import { planSlideSwap } from './lightbox/swap';
 
 type Layer = { el: HTMLDivElement; img: HTMLImageElement };
 
@@ -220,12 +221,7 @@ function build(): Parts {
     closeBtn.setAttribute('aria-label', '关闭');
     closeBtn.append(icon('close'));
 
-    // PC 端信息栏横向折叠开关（移动端由 CSS 隐藏，继续用底部抽屉）
-    const sideToggle = el('button', 'plb-glass is-side-toggle');
-    sideToggle.type = 'button';
-    sideToggle.setAttribute('aria-label', '收起信息栏');
-    sideToggle.setAttribute('aria-expanded', 'true');
-    sideToggle.append(icon('panel-right'));
+    // PC 端信息栏常驻展开，不再提供点击折叠（移动端仍用底部抽屉 tab）
 
     stageTop.append(count, topActions);
 
@@ -310,7 +306,6 @@ function build(): Parts {
     addLightboxTip(copyBtn, '分享链接');
     addLightboxTip(openLink, '查看原图');
     addLightboxTip(closeBtn, '关闭 (Esc)');
-    const sideTip = addLightboxTip(sideToggle, '收起信息栏');
     addLightboxTip(prev, '上一张 (←)', 'top');
     addLightboxTip(next, '下一张 (→)', 'top');
     addLightboxTip(zoomOut, '缩小', 'top');
@@ -322,8 +317,8 @@ function build(): Parts {
     const side = el('aside', 'plb-side');
     const sheetGrabber = el('button', 'plb-sheet-grabber');
     sheetGrabber.type = 'button';
-    sheetGrabber.setAttribute('aria-label', '收起照片信息');
-    sheetGrabber.title = '收起照片信息';
+    sheetGrabber.setAttribute('aria-label', '展开照片信息');
+    sheetGrabber.title = '展开照片信息';
     const sideHead = el('div', 'plb-side-head');
     const tabs = el('div', 'plb-tabs');
     tabs.setAttribute('role', 'tablist');
@@ -340,7 +335,7 @@ function build(): Parts {
     commentTab.append(document.createTextNode('评论'));
     // 全端统一：底栏只留「照片信息 / 评论」，分享 / 原图 / 关闭固定在照片区右上角
     tabs.append(infoTab, commentTab);
-    topActions.append(copyBtn, openLink, closeBtn, sideToggle);
+    topActions.append(copyBtn, openLink, closeBtn);
     sideHead.append(tabs);
 
     const paneInfo = el('div', 'plb-pane plb-pane-info');
@@ -509,7 +504,8 @@ function build(): Parts {
             parts.root.hidden = true;
             for (const layer of parts.layers) {
                 layer.el.hidden = true;
-                layer.el.classList.remove('is-current', 'is-base');
+                layer.el.classList.remove('is-current', 'is-base', 'is-instant');
+                layer.el.style.backgroundImage = '';
                 clearLayerImg(layer);
             }
             resetTransform(false);
@@ -637,10 +633,9 @@ function build(): Parts {
 
     const syncTabs = () => {
         const open = root.classList.contains('is-card-open');
-        const sideLabel = open ? '收起信息栏' : '展开信息栏';
-        sideToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        sideToggle.setAttribute('aria-label', sideLabel);
-        sideTip?.setContent(sideLabel);
+        const grabberLabel = open ? '收起照片信息' : '展开照片信息';
+        sheetGrabber.setAttribute('aria-label', grabberLabel);
+        sheetGrabber.title = grabberLabel;
         for (const [button, name] of [
             [infoTab, 'info'],
             [commentTab, 'comments']
@@ -658,6 +653,17 @@ function build(): Parts {
         syncTabs();
         if (tab === 'comments') comments?.ensure(photos[index] ? commentKey(photos[index]) : '');
     };
+
+    // PC 常驻展开：窗口从窄屏变宽时补上展开态，变窄时回到移动端默认收起。
+    const desktopQuery = window.matchMedia('(min-width: 58.0625rem)');
+    desktopQuery.addEventListener(
+        'change',
+        (event) => {
+            root.classList.toggle('is-card-open', event.matches);
+            syncTabs();
+        },
+        { signal }
+    );
 
     // 点 tab 弹出卡片；再点同一个 tab 收起
     const toggleTab = (tab: 'info' | 'comments') => {
@@ -679,9 +685,54 @@ function build(): Parts {
         root.classList.remove('is-card-open');
         syncTabs();
     };
+    const expandSheet = () => {
+        if (root.classList.contains('is-card-open')) return;
+        root.classList.add('is-card-open');
+        setTab(activeTab);
+    };
+    const toggleSheet = () => {
+        if (root.classList.contains('is-card-open')) collapseSheet();
+        else expandSheet();
+    };
+
+    // 移动端抽屉抓取条：单击切换展开/收起；拖拽超过阈值同样可收可放，拖拽后的 click 不再重复切换。
+    let grabberDragStartY = 0;
+    let grabberTracking = false;
+    let grabberDragged = false;
+    sheetGrabber.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        grabberTracking = true;
+        grabberDragged = false;
+        grabberDragStartY = event.clientY;
+    });
+    window.addEventListener(
+        'pointermove',
+        (event) => {
+            if (!grabberTracking) return;
+            const dy = event.clientY - grabberDragStartY;
+            if (Math.abs(dy) > 8) grabberDragged = true;
+            if (dy > 48) {
+                grabberTracking = false;
+                collapseSheet();
+            } else if (dy < -48) {
+                grabberTracking = false;
+                expandSheet();
+            }
+        },
+        { passive: true, signal }
+    );
+    const endGrabberDrag = () => {
+        grabberTracking = false;
+    };
+    window.addEventListener('pointerup', endGrabberDrag, { passive: true, signal });
+    window.addEventListener('pointercancel', endGrabberDrag, { passive: true, signal });
     sheetGrabber.addEventListener('click', (event) => {
         event.stopPropagation();
-        collapseSheet();
+        if (grabberDragged) {
+            grabberDragged = false;
+            return;
+        }
+        toggleSheet();
     });
 
     // 顶部区域下拉 > 48px 直接收起卡片（点按 Tab 仍按点击处理）
@@ -694,15 +745,6 @@ function build(): Parts {
 
     infoTab.addEventListener('click', () => toggleTab('info'));
     commentTab.addEventListener('click', () => toggleTab('comments'));
-    sideToggle.addEventListener('click', () => {
-        if (root.classList.contains('is-card-open')) {
-            root.classList.remove('is-card-open');
-            syncTabs();
-            return;
-        }
-        root.classList.add('is-card-open');
-        setTab(activeTab);
-    });
 
     ambient = createAmbient([ambientA, ambientB]);
     comments = createComments({
@@ -787,57 +829,44 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     const currentLayer = parts.layers[layerIndex];
     const otherLayer = parts.layers[layerIndex === 0 ? 1 : 0];
     const isThumbPreview = Boolean(photo.originalUrl && !cachedOriginal && photo.originalUrl !== photo.thumbUrl);
+    const plan = planSlideSwap({ changed, animate, direction, placeholder: thumbDataUrl(photo) });
     if (!changed) {
         currentLayer.el.hidden = false;
-        currentLayer.el.classList.remove('is-base');
+        currentLayer.el.classList.remove('is-base', 'is-instant');
+        currentLayer.el.style.backgroundImage = '';
         currentLayer.img.classList.toggle('is-thumb', isThumbPreview);
         currentLayer.img.src = initialSrc;
         currentLayer.el.classList.add('is-current');
         otherLayer.el.hidden = true;
-        otherLayer.el.classList.remove('is-current', 'is-base');
+        otherLayer.el.classList.remove('is-current', 'is-base', 'is-instant');
+        otherLayer.el.style.backgroundImage = '';
         clearLayerImg(otherLayer);
     } else {
         const nextLayer = otherLayer;
         controls?.resetTransform(false);
-        nextLayer.el.hidden = false;
-        if (animate) {
-            // 旧图保持不透明垫底，新图在上层滑入并淡入；两层同时半透明会漏出氛围背景
-            currentLayer.el.classList.remove('is-current');
-            currentLayer.el.classList.add('is-base');
-            nextLayer.el.style.transition = 'none';
-            nextLayer.el.classList.remove('is-current', 'is-base');
-            nextLayer.el.style.setProperty('--in-x', direction > 0 ? '32px' : '-32px');
-            void nextLayer.el.offsetWidth;
-            nextLayer.el.style.transition = '';
-        } else {
+        // 旧图立即撤场（plan.hidePrevious）：不保留上一层淡出，切图瞬间不会看到上一张照片。
+        if (plan.hidePrevious) {
             currentLayer.el.hidden = true;
-            currentLayer.el.classList.remove('is-current', 'is-base');
-            clearLayerImg(currentLayer);
-            nextLayer.el.classList.remove('is-base');
+            currentLayer.el.classList.remove('is-current', 'is-base', 'is-instant');
         }
+        if (plan.clearPrevious) {
+            currentLayer.el.style.backgroundImage = '';
+            clearLayerImg(currentLayer);
+        }
+
+        nextLayer.el.hidden = false;
+        nextLayer.el.classList.remove('is-current', 'is-base');
+        // 目标图 ThumbHash 立刻铺底：成图未到前显示的是目标图的模糊占位，而不是旧照片或黑底。
+        nextLayer.el.style.backgroundImage = plan.placeholder ? `url("${plan.placeholder}")` : '';
         nextLayer.img.classList.toggle('is-thumb', isThumbPreview);
         nextLayer.img.src = initialSrc;
+        if (plan.instant) nextLayer.el.classList.add('is-instant');
+        if (animate) {
+            nextLayer.el.style.setProperty('--in-x', plan.incomingX);
+            void nextLayer.el.offsetWidth;
+        }
         nextLayer.el.classList.add('is-current');
         layerIndex = layerIndex === 0 ? 1 : 0;
-        if (animate) {
-            const prevLayer = currentLayer;
-            leaveTimer = window.setTimeout(() => {
-                leaveTimer = 0;
-                if (!parts || prevLayer.el.classList.contains('is-current')) return;
-                // 收起旧图前先确保新图已经完全不透明，避免末帧透出氛围背景
-                const active = parts.layers[layerIndex]?.el;
-                if (active) {
-                    active.style.transition = 'none';
-                    active.style.opacity = '1';
-                    void active.offsetWidth;
-                    active.style.transition = '';
-                    active.style.opacity = '';
-                }
-                prevLayer.el.hidden = true;
-                prevLayer.el.classList.remove('is-base');
-                clearLayerImg(prevLayer);
-            }, 300);
-        }
     }
 
     const activeImg = parts.layers[layerIndex].img;
@@ -853,11 +882,14 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     if (activeTab === 'comments') comments?.ensure(commentKey(photo));
 
     if (cachedOriginal) {
+        // 已缓存原图时不会发起新的加载：先取消旧请求，避免迟到的回调盖到本层。
+        loader?.cancel();
         setProgress(false);
     } else if (photo.originalUrl && photo.originalUrl !== photo.thumbUrl) {
         // 灯箱先显示缩略图，原图由 image-loader 流式加载并按字节显示进度
         loader?.load(photo);
     } else {
+        loader?.cancel();
         setProgress(false);
     }
     prefetchNeighbors();

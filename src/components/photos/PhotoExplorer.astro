@@ -71,14 +71,14 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
 
     <div class="photo-filter-popover" id="photo-filter-panel" data-filter-panel hidden>
         <div class="pce-filter-head">
-            <label class="pce-search">
+            <div class="pce-search">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="6"></circle>
                     <path d="M16 16l4 4"></path>
                 </svg>
-                <input type="search" data-filter-search placeholder="搜索标题、城市、相机、镜头…" autocomplete="off" />
-            </label>
-            <button type="button" class="pce-filter-close" data-filter-close aria-label="关闭筛选">×</button>
+                <input type="search" data-filter-search aria-label="搜索照片" placeholder="搜索标题、城市、相机、镜头…" autocomplete="off" />
+                <button type="button" class="pce-filter-close" data-filter-close aria-label="关闭筛选">×</button>
+            </div>
         </div>
 
         {
@@ -99,17 +99,19 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
             tags.length > 0 && (
                 <div class="pce-filter-group" data-filter-group="tags">
                     <span class="pce-filter-label">标签</span>
-                    <div class="pce-tag-mode" role="group" aria-label="标签匹配方式">
-                        <button type="button" class="pce-chip is-active" data-tag-mode="or">任一（OR）</button>
-                        <button type="button" class="pce-chip" data-tag-mode="and">全部（AND）</button>
-                    </div>
-                    <div class="pce-filter-chips pce-tag-chips">
-                        {tags.map(({ tag, count }) => (
-                            <button type="button" class="pce-chip" data-tag-value={tag}>
-                                {tag}
-                                <span class="pce-chip-count">{count}</span>
-                            </button>
-                        ))}
+                    <div class="pce-tag-body">
+                        <div class="pce-tag-mode" role="group" aria-label="标签匹配方式">
+                            <button type="button" class="pce-chip is-active" data-tag-mode="or">任一（OR）</button>
+                            <button type="button" class="pce-chip" data-tag-mode="and">全部（AND）</button>
+                        </div>
+                        <div class="pce-filter-chips pce-tag-chips">
+                            {tags.map(({ tag, count }) => (
+                                <button type="button" class="pce-chip" data-tag-value={tag}>
+                                    {tag}
+                                    <span class="pce-chip-count">{count}</span>
+                                </button>
+                            ))}
+                        </div>
                     </div>
                 </div>
             )
@@ -124,7 +126,6 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
         </div>
 
         <div class="pce-filter-foot">
-            <span class="pce-filter-hint">Esc 或点空白处关闭</span>
             <button type="button" class="pce-filter-reset" data-filter-reset>重置全部</button>
         </div>
     </div>

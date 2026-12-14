@@ -87,6 +87,14 @@
     word-break: break-all;
 }
 
+.adm-result p {
+    margin: 0;
+}
+
+.adm-result p + p {
+    margin-top: 2px;
+}
+
 .adm-danger-zone {
     margin-top: 16px;
     padding-top: 8px;

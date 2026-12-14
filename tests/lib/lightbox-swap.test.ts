@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { canApplyLoadedImage, planSlideSwap } from '../../src/lib/client/lightbox/swap';
+
+describe('planSlideSwap', () => {
+    it('切图时老照片立即撤场并清空，新层用目标图占位、只做位移过渡', () => {
+        const plan = planSlideSwap({ changed: true, animate: true, direction: 1, placeholder: 'data:image/png;base64,abc' });
+        expect(plan.hidePrevious).toBe(true);
+        expect(plan.clearPrevious).toBe(true);
+        expect(plan.instant).toBe(true);
+        expect(plan.incomingX).toBe('32px');
+        expect(plan.placeholder).toBe('data:image/png;base64,abc');
+    });
+
+    it('向左切图时位移方向相反，非动画切换不位移', () => {
+        expect(planSlideSwap({ changed: true, animate: true, direction: -1 }).incomingX).toBe('-32px');
+        expect(planSlideSwap({ changed: true, animate: false, direction: 1 }).incomingX).toBe('0px');
+    });
+
+    it('同一张照片重开时不动旧层（没有切换）', () => {
+        const plan = planSlideSwap({ changed: false, animate: true, direction: 1, placeholder: 'ph' });
+        expect(plan.hidePrevious).toBe(false);
+        expect(plan.clearPrevious).toBe(false);
+        expect(plan.instant).toBe(false);
+        expect(plan.placeholder).toBe('ph');
+    });
+});
+
+describe('canApplyLoadedImage', () => {
+    const img = {} as HTMLImageElement;
+    const other = {} as HTMLImageElement;
+
+    it('token 有效且目标层仍是同一张图时写入', () => {
+        expect(canApplyLoadedImage({ token: 3, activeToken: 3, target: img, currentImg: img, isOpen: true })).toBe(true);
+    });
+
+    it('快速连切后旧请求目标层已不是当前层时拒绝写入', () => {
+        expect(canApplyLoadedImage({ token: 3, activeToken: 3, target: img, currentImg: other, isOpen: true })).toBe(false);
+    });
+
+    it('请求已被 cancel/新请求顶替（token 失效）时拒绝写入', () => {
+        expect(canApplyLoadedImage({ token: 2, activeToken: 3, target: img, currentImg: img, isOpen: true })).toBe(false);
+    });
+
+    it('灯箱已关闭或没有目标层时不写入', () => {
+        expect(canApplyLoadedImage({ token: 3, activeToken: 3, target: img, currentImg: img, isOpen: false })).toBe(false);
+        expect(canApplyLoadedImage({ token: 3, activeToken: 3, target: null, currentImg: null, isOpen: true })).toBe(false);
+    });
+});

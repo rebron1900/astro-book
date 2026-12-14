@@ -110,10 +110,7 @@ html.plb-open .canvas-rail {
     block-size: 2.2rem;
 }
 
-/* 信息栏横向折叠只在 PC 提供；移动端沿用底部抽屉 */
-.plb-actions .is-side-toggle {
-    display: none;
-}
+/* 信息栏在 PC 常驻展开；移动端用底部抽屉 */
 
 .plb-counter {
     display: inline-flex;
@@ -215,6 +212,10 @@ html.plb-open .canvas-rail {
     display: flex;
     align-items: center;
     justify-content: center;
+    /* 切图占位：ThumbHash 由 JS 内联到 background-image，尺寸按图片区域等比铺底 */
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
     opacity: 0;
     z-index: 2;
     transform: translateX(var(--in-x, 0)) scale(0.975);
@@ -231,12 +232,12 @@ html.plb-open .canvas-rail {
     transform: none;
 }
 
-/* 上一张保持不透明垫底，新图在上层淡入，交叉过程中不会漏出氛围背景 */
-.plb-slide.is-base {
-    z-index: 1;
+/* 切图新层：一上来就不透明（底下是目标图的 ThumbHash），只做位移过渡，
+   不再让上一张淡出停留，也不会在两层都半透明时漏出氛围背景 */
+.plb-slide.is-instant {
     opacity: 1;
-    transform: none;
-    transition: none;
+    z-index: 2;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .plb-slide[hidden] {

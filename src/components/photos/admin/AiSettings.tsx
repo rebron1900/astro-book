@@ -109,6 +109,14 @@ const clampMaxTags = (value: string | number): number => {
     return Math.min(10, Math.max(1, n));
 };
 
+type AiTestResult = {
+    ok: boolean;
+    head: string;
+    title: string;
+    tags: string[];
+    caption: string;
+};
+
 export default function AiSettings(props: Props) {
     const [form, setForm] = createSignal<AiForm>(emptyForm());
     const [runtime, setRuntime] = createSignal<AiRuntimeView | null>(null);
@@ -116,7 +124,7 @@ export default function AiSettings(props: Props) {
     const [defaultPrompt, setDefaultPrompt] = createSignal('');
     const [loading, setLoading] = createSignal(false);
     const [busy, setBusy] = createSignal<'' | 'save' | 'test' | 'process' | 'backfill'>('');
-    const [testResult, setTestResult] = createSignal('');
+    const [testResult, setTestResult] = createSignal<AiTestResult | null>(null);
     const [models, setModels] = createSignal<AiModelOption[]>([]);
     const [modelsBusy, setModelsBusy] = createSignal(false);
     const [modelsHint, setModelsHint] = createSignal('');
@@ -242,30 +250,48 @@ export default function AiSettings(props: Props) {
 
     async function testConnection() {
         setBusy('test');
-        setTestResult('');
+        setTestResult(null);
         try {
             const current = form();
-            const result = await props.request<{ ok: boolean; model: string; latencyMs: number; sample: string; error?: string }>(
-                '/admin/ai/test',
-                {
-                    method: 'POST',
-                    body: {
-                        apiBaseUrl: current.apiBaseUrl,
-                        primaryModel: current.primaryModel,
-                        model: current.primaryModel,
-                        maxTags: clampMaxTags(current.maxTags),
-                        timeoutMs: Number(current.timeoutMs) || 15000,
-                        ...(current.apiKey.trim() ? { apiKey: current.apiKey.trim() } : {})
-                    }
+            const result = await props.request<{
+                ok: boolean;
+                model: string;
+                latencyMs: number;
+                sample: string;
+                title?: string;
+                tags?: string[];
+                caption?: string;
+                error?: string;
+            }>('/admin/ai/test', {
+                method: 'POST',
+                body: {
+                    apiBaseUrl: current.apiBaseUrl,
+                    primaryModel: current.primaryModel,
+                    model: current.primaryModel,
+                    maxTags: clampMaxTags(current.maxTags),
+                    timeoutMs: Number(current.timeoutMs) || 15000,
+                    ...(current.apiKey.trim() ? { apiKey: current.apiKey.trim() } : {})
                 }
-            );
+            });
             setTestResult(
                 result.ok
-                    ? `连接成功：${result.model} · ${result.latencyMs}ms${result.sample ? ` · ${result.sample}` : ''}`
-                    : `连接失败：${result.error || '未知错误'}${result.sample ? `（模型原文：${result.sample}）` : ''}`
+                    ? {
+                          ok: true,
+                          head: `连接成功：${result.model} · ${result.latencyMs}ms`,
+                          title: result.title || '',
+                          tags: Array.isArray(result.tags) ? result.tags : [],
+                          caption: result.caption || ''
+                      }
+                    : {
+                          ok: false,
+                          head: `连接失败：${result.error || '未知错误'}${result.sample ? `（模型原文：${result.sample}）` : ''}`,
+                          title: '',
+                          tags: [],
+                          caption: ''
+                      }
             );
         } catch (error) {
-            setTestResult(`连接失败：${friendlyMessage(error)}`);
+            setTestResult({ ok: false, head: `连接失败：${friendlyMessage(error)}`, title: '', tags: [], caption: '' });
         } finally {
             setBusy('');
         }
@@ -322,7 +348,7 @@ export default function AiSettings(props: Props) {
                 上传带 XMP 标签的照片会直接完成；没有标签的进入队列，由 Callit Cron 或手动触发的视觉模型打标。
                 模型按权重返回最多{' '}
                 {clampMaxTags(form().maxTags)}
-                {' '}个核心标签，并同时补写一句简短描述（已有描述不会被覆盖）。密钥只写不回显。
+                {' '}个核心标签，同时给出简短中文标题与一句描述（已有标题/描述不会被覆盖；只有空标题或文件名、相机默认占位标题才用 AI 标题回填）。密钥只写不回显。
             </p>
 
             <div class="adm-form-row">
@@ -426,7 +452,7 @@ export default function AiSettings(props: Props) {
                 <span>标签 Prompt</span>
                 <textarea rows={4} value={form().prompt} onInput={(event) => patch({ prompt: event.currentTarget.value })} />
                 <em class="adm-muted">
-                    用 {'{maxTags}'} 占位标签数上限，会自动替换成当前值；需同时返回 tags 数组与 caption 描述。
+                    用 {'{maxTags}'} 占位标签数上限，会自动替换成当前值；需同时返回 title 标题、tags 数组与 caption 描述。
                 </em>
             </label>
 
@@ -529,7 +555,14 @@ export default function AiSettings(props: Props) {
                 </button>
             </div>
             <Show when={testResult()}>
-                <p class="adm-result">{testResult()}</p>
+                {(result) => (
+                    <div class="adm-result">
+                        <p>{result().head}</p>
+                        {result().title ? <p>标题：{result().title}</p> : null}
+                        {result().tags.length > 0 ? <p>标签：{result().tags.join('、')}</p> : null}
+                        {result().caption ? <p>描述：{result().caption}</p> : null}
+                    </div>
+                )}
             </Show>
 
             <Show when={runtime()}>

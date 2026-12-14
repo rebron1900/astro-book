@@ -40,10 +40,12 @@
 }
 
 .pce-search {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.4rem;
     flex: 1;
+    min-inline-size: 0;
     padding: 0.35rem 0.5rem;
     border: 1px solid var(--gray-300);
     border-radius: 0.45rem;
@@ -58,6 +60,8 @@
 .pce-search input {
     flex: 1;
     min-inline-size: 0;
+    /* 右侧给关闭按钮留位，避免文字被按钮盖住 */
+    padding-inline-end: 1.7rem;
     border: 0;
     outline: 0;
     background: transparent;
@@ -66,15 +70,29 @@
     font-size: 0.78rem;
 }
 
+/* 隐藏原生 search 取消按钮，统一用面板自己的关闭按钮 */
+.pce-search input[type='search']::-webkit-search-cancel-button,
+.pce-search input[type='search']::-webkit-search-decoration {
+    appearance: none;
+    -webkit-appearance: none;
+}
+
 .pce-filter-close {
-    inline-size: 1.8rem;
-    block-size: 1.8rem;
+    position: absolute;
+    inset-inline-end: 0.25rem;
+    inset-block-start: 50%;
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding: 0;
     border: 0;
     border-radius: 999px;
     background: transparent;
     color: var(--text-muted);
-    font-size: 1.05rem;
+    font-size: 1rem;
     line-height: 1;
+    transform: translateY(-50%);
     cursor: pointer;
 }
 
@@ -138,15 +156,10 @@
 .pce-filter-foot {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 0.5rem;
     padding-block-start: 0.2rem;
     border-block-start: 1px solid color-mix(in srgb, var(--gray-300) 50%, transparent);
-}
-
-.pce-filter-hint {
-    color: var(--text-muted);
-    font-size: 0.66rem;
 }
 
 .pce-filter-reset {
@@ -165,17 +178,33 @@
     border-color: var(--color-link);
 }
 
-/* 标签多选：胶囊数量 + 任一/全部切换 */
+/* 标签多选：胶囊数量 + 任一/全部切换。
+   标签行有三个部分（标签名 / 模式切换 / 标签列表），统一交给 .pce-tag-body
+   占住 grid 的第二列，避免模式切换与标签列表各占一格、把标签挤成极窄竖栏。 */
+.pce-tag-body {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
 .pce-tag-mode {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.3rem;
-    margin-block-end: 0.35rem;
 }
 
 .pce-tag-chips {
     max-block-size: 9rem;
     overflow-y: auto;
     padding-inline-end: 0.2rem;
+    scrollbar-width: thin;
+}
+
+/* 标签胶囊上的数量徽标：只在 .pce-chip-count 里出现，模式按钮不带任何小圆点 */
+.pce-tag-mode .pce-chip::after,
+.pce-tag-mode .pce-chip::before {
+    content: none;
 }
 
 .pce-chip-count {

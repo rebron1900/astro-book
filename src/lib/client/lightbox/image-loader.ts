@@ -6,6 +6,7 @@
  * 迟到的回调不会覆盖新照片。
  */
 import type { PhotoItem } from '../../photos/types';
+import { canApplyLoadedImage } from './swap';
 
 export type LoadState =
     | { phase: 'idle' }
@@ -50,18 +51,33 @@ export function createImageLoader(options: ImageLoaderOptions): ImageLoaderContr
     const valid = (current: number) => current === token && options.isOpen();
 
     let photoId = '';
+    // 本次加载绑定的目标层图片：切图后层被复用，旧请求的回调不得往新层写图。
+    let activeTarget: HTMLImageElement | null = null;
     const swap = (current: number, src: string) => {
         if (!valid(current)) return;
         const target = options.currentImg();
-        if (!target) return;
+        if (
+            !canApplyLoadedImage({
+                token: current,
+                activeToken: token,
+                target: activeTarget,
+                currentImg: target,
+                isOpen: options.isOpen()
+            })
+        ) {
+            return;
+        }
+        const resolved = activeTarget;
+        if (!resolved) return;
         options.cache(photoId, src);
-        target.src = src;
-        target.classList.remove('is-thumb');
+        resolved.src = src;
+        resolved.classList.remove('is-thumb');
         options.setProgress(false);
     };
 
     const start = (photo: PhotoItem, current: number) => {
         photoId = photo.id;
+        activeTarget = options.currentImg();
         const ac = new AbortController();
         abort = ac;
         state = { phase: 'streaming', token: current };
@@ -117,7 +133,9 @@ export function createImageLoader(options: ImageLoaderOptions): ImageLoaderContr
                 pre.onload = () => swap(current, photo.originalUrl);
                 pre.onerror = () => {
                     if (!valid(current)) return;
-                    options.currentImg()?.classList.remove('is-thumb');
+                    const target = options.currentImg();
+                    if (!target || target !== activeTarget) return;
+                    target.classList.remove('is-thumb');
                     options.setProgress(false);
                 };
                 pre.src = photo.originalUrl;
