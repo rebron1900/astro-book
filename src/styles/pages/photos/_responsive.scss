@@ -199,8 +199,13 @@
 
     .canvas-dock-btn {
         flex: 0 0 auto;
+        min-inline-size: 1.95rem;
         padding: 0.42rem 0.5rem;
         font-size: 0.7rem;
+    }
+
+    .canvas-dock-label {
+        display: none;
     }
 
     /* 滑块宽度/位置由 JS 按真实按钮 offsetLeft/offsetWidth 写入，避免等宽百分比错位 */
