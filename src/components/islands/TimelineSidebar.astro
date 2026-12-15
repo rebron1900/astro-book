@@ -460,14 +460,12 @@ const model = buildTimelineSidebarModel(kind, items, {
 
                             {prefTabs.map((tab, idx) => {
                                 if (tab.key === 'profile') {
-                                    const mixItem = tab.items.find((i) => i.label === '偏爱电影' || i.label === '偏爱剧集');
-                                    const statItems = tab.items.filter((i) => i !== mixItem);
-                                    const moviePct = mixItem ? (mixItem.label === '偏爱电影' ? mixItem.pct : 100 - mixItem.pct) : 0;
+                                    const mp = model.mediaProfile;
                                     return (
                                         <div class="tside-mpref-panel" data-pref-panel="profile" hidden={idx !== 0}>
-                                            {statItems.length > 0 && (
+                                            {mp.stats.length > 0 && (
                                                 <dl class="tside-inline-stats tside-inline-stats--quad">
-                                                    {statItems.map((item) => (
+                                                    {mp.stats.map((item) => (
                                                         <div class="is-tip-host" data-media-tip={item.tip}>
                                                             <dt>{item.label}</dt>
                                                             <dd>{item.valueLabel.replace(/^均分\s*/, '')}</dd>
@@ -475,15 +473,63 @@ const model = buildTimelineSidebarModel(kind, items, {
                                                     ))}
                                                 </dl>
                                             )}
-                                            {mixItem && (
-                                                <div class="tside-media-mix is-tip-host" data-media-tip={mixItem.tip}>
-                                                    <div class="tside-media-mixbar" role="img" aria-label={mixItem.tip}>
-                                                        <span class="is-movie" style={`flex: 0 0 ${moviePct}%`} />
+
+                                            {mp.ratingBins.length > 0 && (
+                                                <div class="tside-rating-hist">
+                                                    <div class="tside-rating-hist-head">
+                                                        <span>打分分布</span>
+                                                        <span>{mp.ratingPeakLabel}</span>
+                                                    </div>
+                                                    <div class="tside-rating-bars" role="img" aria-label={`1 到 10 分个人打分分布，${mp.ratingPeakLabel}`}>
+                                                        {mp.ratingBins.map((bin) => (
+                                                            <span
+                                                                class:list={['tside-rating-col', { 'is-peak': bin.isPeak, 'is-empty': bin.count === 0 }]}
+                                                                data-media-tip={bin.tip}
+                                                            >
+                                                                <span class="tside-rating-bar" style={`--h: ${bin.pct}%`} />
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                    <div class="tside-wave-axis" aria-hidden="true">
+                                                        <span>1</span>
+                                                        <span>4</span>
+                                                        <span>7</span>
+                                                        <span>10</span>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {(mp.movieCount > 0 || mp.tvCount > 0) && (
+                                                <div
+                                                    class="tside-media-mix is-tip-host"
+                                                    data-media-tip={`NeoDB 全量：电影 ${mp.movieCount} 部 · 剧集 ${mp.tvCount} 部`}
+                                                >
+                                                    <div class="tside-media-mixbar" role="img" aria-label={`电影 ${mp.moviePct}%，剧集 ${100 - mp.moviePct}%`}>
+                                                        <span class="is-movie" style={`flex: 0 0 ${mp.moviePct}%`} />
                                                         <span class="is-series" style="flex: 1" />
                                                     </div>
                                                     <div class="tside-media-mixlegend">
-                                                        <span>电影 {moviePct}%</span>
-                                                        <span>剧集 {100 - moviePct}%</span>
+                                                        <span>电影 {mp.moviePct}%</span>
+                                                        <span>剧集 {100 - mp.moviePct}%</span>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {mp.ratingTiers && (
+                                                <div class="tside-media-mix is-tip-host" data-media-tip={mp.ratingTiers.tip}>
+                                                    <div
+                                                        class="tside-media-mixbar"
+                                                        role="img"
+                                                        aria-label={`高分 ${mp.ratingTiers.highPct}%，中评 ${mp.ratingTiers.midPct}%，低分 ${mp.ratingTiers.lowPct}%`}
+                                                    >
+                                                        <span class="is-tier-high" style={`flex: 0 0 ${mp.ratingTiers.highPct}%`} />
+                                                        <span class="is-tier-mid" style={`flex: 0 0 ${mp.ratingTiers.midPct}%`} />
+                                                        <span class="is-tier-low" style="flex: 1" />
+                                                    </div>
+                                                    <div class="tside-media-mixlegend tside-media-mixlegend--tri">
+                                                        <span>8–10分 {mp.ratingTiers.highPct}%</span>
+                                                        <span>5–7分 {mp.ratingTiers.midPct}%</span>
+                                                        <span>1–4分 {mp.ratingTiers.lowPct}%</span>
                                                     </div>
                                                 </div>
                                             )}

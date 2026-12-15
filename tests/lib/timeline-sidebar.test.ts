@@ -219,6 +219,8 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
             expect.objectContaining({ label: '2026 年', valueLabel: '1 部', pct: 100 }),
             expect.objectContaining({ label: '2025 年', valueLabel: '1 部', pct: 100 })
         ]);
+        expect(model.mediaProfile.ratingBins).toHaveLength(10);
+        expect(model.mediaProfile.ratingTiers).toMatchObject({ highPct: 50, midPct: 50, lowPct: 0 });
     });
 
     it('health 输出 28 天节律、可切换体征示波器、体能平衡与身体极值，strava 输出里程碑与 12 月柱图', () => {

@@ -130,6 +130,21 @@ export interface MediaPreferenceItem {
     tip: string;
 }
 
+export interface MediaProfileSummary {
+    stats: MediaPreferenceItem[];
+    moviePct: number;
+    movieCount: number;
+    tvCount: number;
+    ratingBins: Array<{ score: number; count: number; pct: number; isPeak: boolean; tip: string }>;
+    ratingPeakLabel: string;
+    ratingTiers?: {
+        highPct: number;
+        midPct: number;
+        lowPct: number;
+        tip: string;
+    };
+}
+
 export interface MediaSidebarModel {
     kind: 'media';
     stats: {
@@ -149,6 +164,7 @@ export interface MediaSidebarModel {
     periodSummary: Array<{ label: string; pct: number; tone: 'day' | 'prime' | 'night' }>;
     genrePrefs: MediaPreferenceItem[];
     profilePrefs: MediaPreferenceItem[];
+    mediaProfile: MediaProfileSummary;
     yearPrefs: MediaPreferenceItem[];
 }
 
@@ -870,25 +886,50 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
 
         const profilePrefs: MediaPreferenceItem[] = [];
         const yearPrefs: MediaPreferenceItem[] = [];
+        const ratingCounts = Array.from({ length: 10 }, () => 0);
+        let neoMovieCount = 0;
+        let neoTvCount = 0;
+        let neoMoviePct = 0;
+        let peakYearLabel: { year: number; total: number; tip: string } | null = null;
+        let neoSpanLabel = '';
+        let ratingTiers: MediaProfileSummary['ratingTiers'];
 
         if (neodbAv.length > 0) {
-            const neoMovies = neodbAv.filter((m) => m.item.category === 'movie').length;
-            const neoTv = neodbAv.filter((m) => m.item.category === 'tv').length;
+            neoMovieCount = neodbAv.filter((m) => m.item.category === 'movie').length;
+            neoTvCount = neodbAv.filter((m) => m.item.category === 'tv').length;
             const neoTotal = neodbAv.length;
-            const moviePct = Math.round((neoMovies / neoTotal) * 100);
-            const preferMovie = neoMovies >= neoTv;
+            neoMoviePct = Math.round((neoMovieCount / neoTotal) * 100);
+            const preferMovie = neoMovieCount >= neoTvCount;
             profilePrefs.push({
                 label: preferMovie ? '偏爱电影' : '偏爱剧集',
-                valueLabel: `${preferMovie ? moviePct : 100 - moviePct}%`,
-                pct: Math.max(12, preferMovie ? moviePct : 100 - moviePct),
-                tip: `NeoDB 累计 ${neoTotal} 部 · 电影 ${neoMovies} 部 · 剧集 ${neoTv} 部`
+                valueLabel: `${preferMovie ? neoMoviePct : 100 - neoMoviePct}%`,
+                pct: Math.max(12, preferMovie ? neoMoviePct : 100 - neoMoviePct),
+                tip: `NeoDB 累计 ${neoTotal} 部 · 电影 ${neoMovieCount} 部 · 剧集 ${neoTvCount} 部`
             });
 
             const neoRated = neodbAv.filter((m) => typeof m.rating_grade === 'number' && m.rating_grade > 0);
             if (neoRated.length > 0) {
                 const ratedPct = Math.round((neoRated.length / neoTotal) * 100);
                 const avgPersonal = neoRated.reduce((s, m) => s + (m.rating_grade ?? 0), 0) / neoRated.length;
-                const highCount = neoRated.filter((m) => (m.rating_grade ?? 0) >= 8).length;
+                let highCount = 0;
+                let midCount = 0;
+                let lowCount = 0;
+                for (const m of neoRated) {
+                    const g = clampNum(Math.round(m.rating_grade ?? 0), 1, 10);
+                    ratingCounts[g - 1] += 1;
+                    if (g >= 8) highCount += 1;
+                    else if (g >= 5) midCount += 1;
+                    else lowCount += 1;
+                }
+                const highPct = Math.round((highCount / neoRated.length) * 100);
+                const lowPct = Math.round((lowCount / neoRated.length) * 100);
+                const midPct = Math.max(0, 100 - highPct - lowPct);
+                ratingTiers = {
+                    highPct,
+                    midPct,
+                    lowPct,
+                    tip: `8–10 分 ${highCount} 部 · 5–7 分 ${midCount} 部 · 1–4 分 ${lowCount} 部`
+                };
                 profilePrefs.push({
                     label: '个人打分',
                     valueLabel: `均分 ${avgPersonal.toFixed(1)}`,
@@ -921,6 +962,20 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
                     b.ratedCnt += 1;
                 }
                 yearBucket.set(y, b);
+            }
+            const allYearKeys = [...yearBucket.keys()].sort((a, b) => a - b);
+            if (allYearKeys.length >= 2) {
+                neoSpanLabel = `${allYearKeys[0]}–${allYearKeys[allYearKeys.length - 1]}`;
+            } else if (allYearKeys.length === 1) {
+                neoSpanLabel = `${allYearKeys[0]}`;
+            }
+            const topYearEntry = [...yearBucket.entries()].sort((a, b) => b[1].total - a[1].total || b[0] - a[0])[0];
+            if (topYearEntry) {
+                peakYearLabel = {
+                    year: topYearEntry[0],
+                    total: topYearEntry[1].total,
+                    tip: `${topYearEntry[0]} 年看过 ${topYearEntry[1].total} 部（电影 ${topYearEntry[1].movie} · 剧集 ${topYearEntry[1].tv}）`
+                };
             }
             const recentYears = [...yearBucket.entries()].sort((a, b) => b[0] - a[0]).slice(0, 6);
             const maxYearTotal = Math.max(...recentYears.map(([, b]) => b.total), 1);
@@ -963,6 +1018,55 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             });
         }
 
+        const maxRatingBin = Math.max(...ratingCounts, 0);
+        const totalRatedBins = ratingCounts.reduce((s, n) => s + n, 0);
+        let peakScore = 8;
+        ratingCounts.forEach((cnt, idx) => {
+            if (cnt === maxRatingBin && maxRatingBin > 0) peakScore = idx + 1;
+        });
+        const ratingBins: MediaProfileSummary['ratingBins'] = totalRatedBins > 0
+            ? ratingCounts.map((count, idx) => {
+                  const score = idx + 1;
+                  const share = Math.round((count / totalRatedBins) * 100);
+                  return {
+                      score,
+                      count,
+                      pct: count > 0 ? Math.max(10, Math.round((count / maxRatingBin) * 100)) : 0,
+                      isPeak: maxRatingBin > 0 && count === maxRatingBin,
+                      tip: `${score} 分 · ${count} 部（${share}%）`
+                  };
+              })
+            : [];
+
+        const profileStats: MediaPreferenceItem[] = [];
+        if (neodbAv.length > 0) {
+            profileStats.push({
+                label: '历史标记',
+                valueLabel: `${neodbAv.length} 部`,
+                pct: 100,
+                tip: neoSpanLabel ? `NeoDB 公开记录（${neoSpanLabel}）` : 'NeoDB 公开影视记录'
+            });
+        }
+        profileStats.push(...profilePrefs.filter((i) => i.label !== '偏爱电影' && i.label !== '偏爱剧集'));
+        if (peakYearLabel) {
+            profileStats.push({
+                label: '最高产年',
+                valueLabel: `${peakYearLabel.year}`,
+                pct: 100,
+                tip: peakYearLabel.tip
+            });
+        }
+
+        const mediaProfile: MediaProfileSummary = {
+            stats: profileStats,
+            moviePct: neoMoviePct,
+            movieCount: neoMovieCount,
+            tvCount: neoTvCount,
+            ratingBins,
+            ratingPeakLabel: totalRatedBins > 0 ? `最常给 ${peakScore} 分 (${maxRatingBin} 部)` : '',
+            ratingTiers
+        };
+
         return {
             kind: 'media',
             stats: {
@@ -982,6 +1086,7 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             periodSummary,
             genrePrefs,
             profilePrefs,
+            mediaProfile,
             yearPrefs
         };
     }
