@@ -595,6 +595,9 @@
 
 .canvas-dock-btn svg {
     flex: 0 0 auto;
+    inline-size: 0.9rem;
+    block-size: 0.9rem;
+    stroke-width: 1.75;
 }
 
 .canvas-dock-btn:hover {

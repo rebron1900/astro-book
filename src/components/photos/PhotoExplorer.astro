@@ -5,7 +5,7 @@
  * 服务端直接输出漫游画布壳体；筛选、画布排列、地图与灯箱都在
  * src/lib/client/photos-explorer.ts、photo-canvas.ts 与 photo-lightbox.ts 里完成。
  */
-import { Calendar, Camera, Images, LayoutGrid, Palette, Star, Tag } from '@lucide/astro';
+import AnimatedIcon from '../ui/AnimatedIcon.astro';
 import CanvasRail from './CanvasRail.astro';
 import { photoFilters, tagCounts } from '../../api/stores/photos';
 import { focalBucket as photoFocalBucket, lensOf as photoLens } from '../../lib/photos/meta';
@@ -221,31 +221,31 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
                 <div class="canvas-dock" data-canvas-dock role="radiogroup" aria-label="画布排列方式">
                     <span class="canvas-dock-glide" data-dock-indicator aria-hidden="true"></span>
                     <button type="button" class="canvas-dock-btn is-active" role="radio" aria-checked="true" data-arrange="wall" aria-label="照片墙" title="照片墙">
-                        <LayoutGrid size={14} stroke-width={1.75} aria-hidden="true" />
+                        <AnimatedIcon name="layout-grid" />
                         <span class="canvas-dock-label">照片墙</span>
                     </button>
                     <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="color" aria-label="按颜色" title="按颜色">
-                        <Palette size={14} stroke-width={1.75} aria-hidden="true" />
+                        <AnimatedIcon name="palette" />
                         <span class="canvas-dock-label">按颜色</span>
                     </button>
                     <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="date" aria-label="按日期" title="按日期">
-                        <Calendar size={14} stroke-width={1.75} aria-hidden="true" />
+                        <AnimatedIcon name="calendar" />
                         <span class="canvas-dock-label">按日期</span>
                     </button>
                     <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="camera" aria-label="按相机" title="按相机">
-                        <Camera size={14} stroke-width={1.75} aria-hidden="true" />
+                        <AnimatedIcon name="camera" />
                         <span class="canvas-dock-label">按相机</span>
                     </button>
                     <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="album" aria-label="按相册" title="按相册">
-                        <Images size={14} stroke-width={1.75} aria-hidden="true" />
+                        <AnimatedIcon name="images" />
                         <span class="canvas-dock-label">按相册</span>
                     </button>
                     <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="tag" aria-label="按标签" title="按标签">
-                        <Tag size={14} stroke-width={1.75} aria-hidden="true" />
+                        <AnimatedIcon name="tags" />
                         <span class="canvas-dock-label">按标签</span>
                     </button>
                     <button type="button" class="canvas-dock-btn" role="radio" aria-checked="false" data-arrange="rating" aria-label="按评分" title="按评分">
-                        <Star size={14} stroke-width={1.75} aria-hidden="true" />
+                        <AnimatedIcon name="star" />
                         <span class="canvas-dock-label">按评分</span>
                     </button>
                 </div>
