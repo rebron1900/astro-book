@@ -9,7 +9,7 @@ import { loadThumbnail } from './thumbnail-loader'
 import type { Arrangement, CanvasPhoto, Point, Rect } from './types'
 
 export interface PhotoCanvasCallbacks {
-  onPhotoClick: (photoId: string, screenRect: Rect) => void
+  onPhotoClick: (photoId: string, screenRect: Rect, instanceKey: string) => void
   onHover: (photoId: string | null, instanceKey: string | null) => void
   onFrame: (frame: FrameState) => void
   onUnavailable: () => void
@@ -340,10 +340,14 @@ export class PhotoCanvasEngine {
     this.scheduler?.update([...wanted.values()], frame.moving)
   }
 
+  groupScopeForInstance(instanceKey: string): number[] | null {
+    return this.core.groupScopeForInstance(instanceKey)
+  }
+
   private handleClick(point: Point) {
     const hit = this.core.hitTest(point)
     if (hit) {
-      this.callbacks.onPhotoClick(hit.id, this.core.screenRectOfInstance(hit))
+      this.callbacks.onPhotoClick(hit.id, this.core.screenRectOfInstance(hit), hit.key)
     }
     else if (this.core.attracted()) {
       this.dismissAttraction()

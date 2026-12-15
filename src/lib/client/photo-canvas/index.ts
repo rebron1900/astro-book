@@ -32,7 +32,8 @@ import { createZoomSlider } from './zoom-slider';
 import { getCachedRating, ratingBucketOf } from '../photo-ratings';
 
 export interface CanvasControllerOptions {
-    onOpen: (photoId: string) => void;
+    /** 分组视图点击时附带该分组内按画布顺序排列的照片 id；其余情况不传，回退全部筛选结果 */
+    onOpen: (photoId: string, scopePhotoIds?: string[]) => void;
     onExit: () => void;
     albumTitles: Record<string, string>;
     /** 分组标题第二行的排序切换：当前顺序与点击切换 */
@@ -141,7 +142,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         focusIsland: (key) => engine?.flyToIsland(key)
     });
     const minimap = minimapEl ? createMinimap({ canvas: minimapEl, flyToWorld: (point) => engine?.flyToWorld(point) }) : null;
-    const fallbackGrid = createFallbackGrid({ canvas, onOpen: options.onOpen });
+    const fallbackGrid = createFallbackGrid({ canvas, onOpen: (photoId) => options.onOpen(photoId) });
 
     const siteArrangement = (): CanvasArrangement => arrangement;
 
@@ -348,7 +349,19 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         try {
             engine = new PhotoCanvasEngine(glCanvas, {
                 reducedMotion: reducedMotion(),
-                onPhotoClick: (photoId) => options.onOpen(photoId),
+                onPhotoClick: (photoId, _screenRect, instanceKey) => {
+                    const scope = engine?.groupScopeForInstance(instanceKey) ?? null;
+                    if (scope && scope.length > 0) {
+                        const scopePhotoIds = scope
+                            .map((photoIndex) => photos[photoIndex]?.id)
+                            .filter((id): id is string => Boolean(id));
+                        if (scopePhotoIds.length > 0) {
+                            options.onOpen(photoId, scopePhotoIds);
+                            return;
+                        }
+                    }
+                    options.onOpen(photoId);
+                },
                 onHover: (photoId) => updateCaption(photoId),
                 onFrame: (frame) => syncFrame(frame),
                 onUnavailable: () => {

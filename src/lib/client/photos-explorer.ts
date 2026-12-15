@@ -15,6 +15,7 @@ import { createExplorerTooltips, type TipInstance } from './explorer/tooltips';
 import { createFilterPanel } from './explorer/filter-panel';
 import { albumFromSearch, photoIdFromSearch, photosUrlWithAlbum, photosUrlWithPhoto } from '../utils/photo-url';
 import { matchesPhotoFilters, sortPhotos, type PhotoFilterState } from '../photos/filter';
+import { resolveLightboxList } from '../photos/lightbox-scope';
 import type { PhotoItem, PhotoSortOrder } from '../photos/types';
 import { getCachedRatingsSnapshot, loadAllRatings, RATING_CHANGE_EVENT } from './photo-ratings';
 
@@ -96,7 +97,7 @@ function initRoot(root: HTMLElement): (() => void) | void {
     canvasController = canvas
         ? createCanvasController(canvas, {
               albumTitles,
-              onOpen: (photoId) => openById(photoId),
+              onOpen: (photoId, scopePhotoIds) => openById(photoId, true, scopePhotoIds),
               // 漫游画布里的 Esc 不再跳转视图：拉回居中鸟瞰即可
               onExit: () => canvasController?.resetCamera(),
               getSortOrder: () => sortOrder,
@@ -247,15 +248,15 @@ function initRoot(root: HTMLElement): (() => void) | void {
         }
     };
 
-    function openById(photoId: string, push = true) {
-        const idx = filtered.findIndex((photo) => photo.id === photoId);
-        if (idx < 0) {
+    function openById(photoId: string, push = true, scopePhotoIds?: string[]) {
+        const selection = resolveLightboxList(filtered, photoId, scopePhotoIds);
+        if (!selection) {
             closePhotoLightbox();
             return;
         }
         // 灯箱是独立的全屏层：先暂停 WebGL 渲染循环，关闭时再恢复
         canvasController?.pause();
-        openPhotoLightbox(filtered, idx, albumTitles, {
+        openPhotoLightbox(selection.list, selection.index, albumTitles, {
             onAlbumSelect: (slug) => {
                 closePhotoLightbox();
                 setAlbumFilter(slug, true);

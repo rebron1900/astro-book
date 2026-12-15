@@ -17,6 +17,7 @@ import {
 } from './camera'
 import type { PhotoColor } from './color'
 import { createColorCache } from './color'
+import { groupPhotoIndexesForInstance } from './group-scope'
 import type { FilmState } from './film-stage'
 import { FilmRoll } from './film-stage'
 import { sameLayoutInput } from './layout-input'
@@ -339,6 +340,13 @@ export class CanvasCore {
   islandAt(point: Point): Island | null {
     const world = screenToWorld(this.camera, this.viewport, point)
     return this.grouped?.islands.find(({ rect }) => containsPoint(rect, world)) ?? null
+  }
+
+  groupScopeForInstance(instanceKey: string): number[] | null {
+    if (this.arrangement === 'wall') {
+      return null
+    }
+    return groupPhotoIndexesForInstance(this.grouped, instanceKey)
   }
 
   arrangements(): Arrangement[] {
