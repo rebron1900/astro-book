@@ -1,5 +1,22 @@
 [
   {
+    "id": "9080",
+    "type": "episode",
+    "title": "一人之下",
+    "episodeCode": "S03E06",
+    "episodeTitle": "无赖",
+    "overview": "冯宝宝看到三人的炁到处乱窜开始给三人疏通经脉，三人因此得救。在法阵算出幕后主使是十佬中两位，张楚岚委托小桃园拍照威胁幕后主使。",
+    "minutes": 19,
+    "rating": 8,
+    "seriesRating": 7,
+    "seriesOverview": "主人公·张楚岚，某天在墓地遭遇僵尸的袭击。在万分危急的时刻，一个少女出现在了他的面前手里拿着的菜刀将敌人击倒对着放心了得楚岚说道“现在这里有些困境，你就自己面对吧”留下了有着深意的话，离开了。过了几天，在大学上学的张楚岚的面前，又出现了少女的身影。自从那个瞬间，张楚岚激荡的命运便开始向前推进了。",
+    "played": false,
+    "playedPercent": 21,
+    "lastPlayedAt": 1797333623000,
+    "imageTag": "baedde12ce645585890d82f82a811233_639322616677199483",
+    "cover": "/emby-cover/7779.jpg"
+  },
+  {
     "id": "9074",
     "type": "episode",
     "title": "一人之下",
@@ -10,8 +27,8 @@
     "rating": 8,
     "seriesRating": 7,
     "seriesOverview": "主人公·张楚岚，某天在墓地遭遇僵尸的袭击。在万分危急的时刻，一个少女出现在了他的面前手里拿着的菜刀将敌人击倒对着放心了得楚岚说道“现在这里有些困境，你就自己面对吧”留下了有着深意的话，离开了。过了几天，在大学上学的张楚岚的面前，又出现了少女的身影。自从那个瞬间，张楚岚激荡的命运便开始向前推进了。",
-    "played": false,
-    "playedPercent": 24,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797332401000,
     "imageTag": "e0842a83310c7d77d5318ce0f9cf092b_639322616504134231",
     "cover": "/emby-cover/7779.jpg"
