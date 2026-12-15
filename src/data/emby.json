@@ -1,5 +1,38 @@
 [
   {
+    "id": "39408",
+    "type": "movie",
+    "title": "老江湖",
+    "meta": "2026 · 动作",
+    "overview": "一起平平无奇的失窃案，却让即将退休的老警井有正（于谦 饰）发现了蹊跷。随着调查深入，所有线索都指向名典集团董事长边居寒（梁家辉 饰）。老井锲而不舍地追查，边居寒察觉危险靠近，亦发起反攻。当“老江湖”撞上“老江湖”，将牵扯出怎样惊人的真相？",
+    "minutes": 100,
+    "rating": 3,
+    "seriesRating": null,
+    "seriesOverview": null,
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1797341132000,
+    "imageTag": "809d05da482544da8561f3d88e59f303_639281681526335410",
+    "cover": "/emby-cover/39408.jpg"
+  },
+  {
+    "id": "41844",
+    "type": "episode",
+    "title": "银翼杀手2099",
+    "episodeCode": "S01E01",
+    "episodeTitle": "冥府",
+    "overview": "一次严酷的突击搜查让科拉不得不潜入洛杉矶警局，取回一件被查扣的物品，而这件物品将揭露一个被掩埋的真相。",
+    "minutes": 63,
+    "rating": 5.593,
+    "seriesRating": 6.2,
+    "seriesOverview": "科拉曾是一名逃亡者，后成为\"银翼杀手\"；她与命不久矣的复制人奥尔文联手，在重获新生的洛杉矶城中追捕一名逃亡者。在此过程中，她们揭开了一个足以摧毁这座脆弱城市的真相。",
+    "played": false,
+    "playedPercent": 32,
+    "lastPlayedAt": 1797339468000,
+    "imageTag": "0a1a4ff03ce9b423f4c9599664c7dce6_639322670542787406",
+    "cover": "/emby-cover/41842.jpg"
+  },
+  {
     "id": "9080",
     "type": "episode",
     "title": "一人之下",
