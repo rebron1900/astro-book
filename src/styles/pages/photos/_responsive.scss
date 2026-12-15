@@ -159,26 +159,20 @@
         inset-block-start: 0.8rem;
     }
 
-    /* 移动端底栏：有 Dock 时 Dock + 筛选并排居中（Dock 可横向滚），降级无 Dock 时筛选按钮居中 */
+    /* 移动端底栏：与 PC 一致，Dock 绝对居中，筛选按钮绝对定位紧跟右侧；无 Dock 时筛选按钮自身居中 */
     .canvas-bottombar {
-        inset-inline: 0.75rem;
         inset-block-end: calc(0.8rem + env(safe-area-inset-bottom, 0px));
-        gap: 0.45rem;
-        max-inline-size: none;
-        justify-content: center;
-        transform: none;
+        max-inline-size: calc(100% - 6rem);
     }
 
-    /* 移动端筛选按钮回归普通流，紧跟 Dock 或独自居中 */
     .canvas-bottombar:has(.canvas-dock:not([hidden])) .canvas-filter-btn {
-        position: relative;
-        inset: auto;
-        transform: none;
+        inset-inline-start: calc(100% + 0.45rem);
     }
 
     /* 地图视图的筛选按钮同样居中贴底 */
     .canvas-bottombar-map {
         inset-inline: 0.75rem;
+        transform: none;
     }
 
     /* Dock 内容短时自适应居中，超出时横向滚动 */
