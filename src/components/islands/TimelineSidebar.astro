@@ -1,5 +1,5 @@
 ---
-import { RefreshCw, Star } from '@lucide/astro';
+import { RefreshCw } from '@lucide/astro';
 import { tags } from '../../api/stores/ghost-store';
 import { reading } from '../../api/stores/reading-store';
 import { healthRatings } from '../../api/stores/health-store';
@@ -321,7 +321,7 @@ const model = buildTimelineSidebarModel(kind, items, {
         )
     }
 
-    {/* ===================== 4. 观影：放映总览 · 观影时段 · 片库榜单 ===================== */}
+    {/* ===================== 4. 观影：放映总览 · 观影时段 · 看片喜好 ===================== */}
     {
         model.kind === 'media' && (
             <>
@@ -349,15 +349,15 @@ const model = buildTimelineSidebarModel(kind, items, {
                             <dd>{model.stats.titles}</dd>
                         </div>
                         <div
-                            class:list={[{ 'is-tip-host': model.stats.ratedCount > 0 }]}
+                            class:list={[{ 'is-tip-host': model.stats.totalEntries > 0 }]}
                             data-media-tip={
-                                model.stats.ratedCount > 0
-                                    ? `已评分 ${model.stats.ratedCount} 部${model.stats.maxRating ? ` · 最高 ${model.stats.maxRating}` : ''}`
+                                model.stats.totalEntries > 0
+                                    ? `完整看完 ${model.stats.completedEntries} / ${model.stats.totalEntries} 次播放`
                                     : undefined
                             }
                         >
-                            <dt>平均评分</dt>
-                            <dd>{model.stats.avgRating ?? '—'}</dd>
+                            <dt>完播率</dt>
+                            <dd>{model.stats.totalEntries > 0 ? `${model.stats.completionRate}%` : '—'}</dd>
                         </div>
                     </dl>
                     {model.stats.titles > 0 && (
@@ -416,40 +416,40 @@ const model = buildTimelineSidebarModel(kind, items, {
                     )}
                 </section>
 
-                {(model.topByHours.length > 0 || model.topRated.length > 0) && (
+                {(model.genrePrefs.length > 0 || model.habitPrefs.length > 0) && (
                     <section
-                        class="tside-section tside-mranks"
-                        aria-label="片库榜单"
-                        data-media-ranks
-                        data-rank={model.topByHours.length > 0 ? 'hours' : 'rated'}
+                        class="tside-section tside-mprefs"
+                        aria-label="看片喜好"
+                        data-media-prefs
+                        data-pref={model.genrePrefs.length > 0 ? 'genres' : 'habits'}
                     >
                         <header class="tside-head">
-                            <h2 class="tside-title">片库榜单</h2>
+                            <h2 class="tside-title">看片喜好</h2>
                         </header>
-                        {model.topByHours.length > 0 && model.topRated.length > 0 && (
+                        {model.genrePrefs.length > 0 && model.habitPrefs.length > 0 && (
                             <div
                                 class="tside-vtabs"
                                 role="tablist"
-                                aria-label="切换片库榜单"
-                                data-media-rank-tabs
+                                aria-label="切换看片喜好"
+                                data-media-pref-tabs
                                 style="--tab-count: 2; --tab-idx: 0;"
                             >
                                 <span class="tside-vtabs-thumb" aria-hidden="true" />
-                                <button type="button" role="tab" aria-selected="true" class="tside-vtab is-active" data-rank-tab="hours">
-                                    久看
+                                <button type="button" role="tab" aria-selected="true" class="tside-vtab is-active" data-pref-tab="genres">
+                                    题材偏好
                                 </button>
-                                <button type="button" role="tab" aria-selected="false" class="tside-vtab" data-rank-tab="rated">
-                                    高分
+                                <button type="button" role="tab" aria-selected="false" class="tside-vtab" data-pref-tab="habits">
+                                    观影习惯
                                 </button>
                             </div>
                         )}
 
-                        {model.topByHours.length > 0 && (
-                            <ul class="tside-spine-bars" data-rank-panel="hours">
-                                {model.topByHours.map((item) => (
+                        {model.genrePrefs.length > 0 && (
+                            <ul class="tside-spine-bars" data-pref-panel="genres">
+                                {model.genrePrefs.map((item) => (
                                     <li class="is-tip-host" data-media-tip={item.tip}>
                                         <div class="tside-spine-top">
-                                            <span class="tside-spine-title">{item.title}</span>
+                                            <span class="tside-spine-title">{item.label}</span>
                                             <span class="tside-spine-val">{item.valueLabel}</span>
                                         </div>
                                         <span class="tside-hbar-track">
@@ -460,23 +460,20 @@ const model = buildTimelineSidebarModel(kind, items, {
                             </ul>
                         )}
 
-                        {model.topRated.length > 0 && (
+                        {model.habitPrefs.length > 0 && (
                             <ul
                                 class="tside-spine-bars"
-                                data-rank-panel="rated"
-                                hidden={model.topByHours.length > 0}
+                                data-pref-panel="habits"
+                                hidden={model.genrePrefs.length > 0}
                             >
-                                {model.topRated.map((item) => (
+                                {model.habitPrefs.map((item) => (
                                     <li class="is-tip-host" data-media-tip={item.tip}>
                                         <div class="tside-spine-top">
-                                            <span class="tside-spine-title">{item.title}</span>
-                                            <span class="tside-rated-score">
-                                                <Star size={10} aria-hidden="true" />
-                                                {item.valueLabel}
-                                            </span>
+                                            <span class="tside-spine-title">{item.label}</span>
+                                            <span class="tside-spine-val">{item.valueLabel}</span>
                                         </div>
                                         <span class="tside-hbar-track">
-                                            <span class="tside-hbar-fill is-rating" style={`--w: ${item.pct}%`} />
+                                            <span class="tside-hbar-fill" style={`--w: ${item.pct}%`} />
                                         </span>
                                     </li>
                                 ))}
@@ -1383,33 +1380,33 @@ const model = buildTimelineSidebarModel(kind, items, {
             barsWrap.addEventListener('pointerleave', clearActive);
         });
 
-        // 观影页：片库榜单双视角切换（久看 / 高分）
-        document.querySelectorAll<HTMLElement>('[data-media-ranks]').forEach((section) => {
+        // 观影页：看片喜好双视角切换（题材偏好 / 观影习惯）
+        document.querySelectorAll<HTMLElement>('[data-media-prefs]').forEach((section) => {
             if (section.dataset.bound) return;
             section.dataset.bound = '1';
 
-            const tabList = section.querySelector<HTMLElement>('[data-media-rank-tabs]');
-            const tabBtns = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-rank-tab]'));
-            const panels = Array.from(section.querySelectorAll<HTMLElement>('[data-rank-panel]'));
+            const tabList = section.querySelector<HTMLElement>('[data-media-pref-tabs]');
+            const tabBtns = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-pref-tab]'));
+            const panels = Array.from(section.querySelectorAll<HTMLElement>('[data-pref-panel]'));
             if (!tabBtns.length || !panels.length) return;
 
-            const selectRank = (key: string) => {
-                section.dataset.rank = key;
-                const idx = tabBtns.findIndex((b) => b.dataset.rankTab === key);
+            const selectPref = (key: string) => {
+                section.dataset.pref = key;
+                const idx = tabBtns.findIndex((b) => b.dataset.prefTab === key);
                 if (tabList && idx >= 0) tabList.style.setProperty('--tab-idx', String(idx));
                 tabBtns.forEach((b) => {
-                    const on = b.dataset.rankTab === key;
+                    const on = b.dataset.prefTab === key;
                     b.classList.toggle('is-active', on);
                     b.setAttribute('aria-selected', on ? 'true' : 'false');
                 });
                 panels.forEach((p) => {
-                    p.hidden = p.dataset.rankPanel !== key;
+                    p.hidden = p.dataset.prefPanel !== key;
                 });
             };
 
             tabBtns.forEach((btn) => {
                 btn.addEventListener('click', () => {
-                    if (btn.dataset.rankTab) selectRank(btn.dataset.rankTab);
+                    if (btn.dataset.prefTab) selectPref(btn.dataset.prefTab);
                 });
             });
         });

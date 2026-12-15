@@ -169,11 +169,25 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         const model = buildTimelineSidebarModel('media', entries, { now: NOW });
         expect(model.kind).toBe('media');
         if (model.kind !== 'media') return;
-        expect(model.stats).toMatchObject({ seriesCount: 1, movieCount: 1, seriesPct: 50, titles: 2, totalEntries: 3 });
+        expect(model.stats).toMatchObject({
+            seriesCount: 1,
+            movieCount: 1,
+            seriesPct: 50,
+            titles: 2,
+            totalEntries: 3,
+            completedEntries: 2,
+            completionRate: 67
+        });
         expect(model).not.toHaveProperty('reelPool');
+        expect(model).not.toHaveProperty('topByHours');
+        expect(model).not.toHaveProperty('topRated');
+        expect(model.stats).not.toHaveProperty('avgRating');
         expect(model.hours).toHaveLength(24);
-        expect(model.topByHours[0]).toMatchObject({ title: '剧甲', valueLabel: '1.5h', pct: 100 });
-        expect(model.topRated[0]).toMatchObject({ title: '剧甲', valueLabel: '8.6' });
+        expect(model.genrePrefs).toEqual([
+            expect.objectContaining({ label: '剧情', valueLabel: '1 部', pct: 100 })
+        ]);
+        expect(model.habitPrefs.some((h) => h.label === '追剧深度' && h.valueLabel === '2.0 集/部')).toBe(true);
+        expect(model.habitPrefs.some((h) => h.label === '年代偏好' && h.valueLabel === '2020s · 100%')).toBe(true);
     });
 
     it('health 输出 28 天节律、可切换体征示波器、体能平衡与身体极值，strava 输出里程碑与 12 月柱图', () => {

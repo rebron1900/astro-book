@@ -1160,15 +1160,11 @@
     background: color-mix(in srgb, var(--body-font-color) 34%, transparent);
 }
 
-.tside-mranks {
+.tside-mprefs {
     --vital-color: var(--tside-accent);
 }
 
-.tside-mranks[data-rank='rated'] {
-    --vital-color: #d97706;
-}
-
-.tside-mranks .tside-spine-bars {
+.tside-mprefs .tside-spine-bars {
     margin-block-start: 0.62rem;
 }
 
@@ -1179,25 +1175,6 @@
 
 .tside-spine-bars li.is-tip-host {
     cursor: help;
-}
-
-.tside-hbar-fill.is-rating {
-    background: color-mix(in srgb, #d97706 78%, transparent);
-}
-
-.tside-rated-score {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.16rem;
-    color: #d97706;
-    font-size: var(--tside-fs-meta);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
-
-.tside-rated-score svg {
-    fill: currentColor;
 }
 
 /* ---------- 5. 运动：Hero + PR 最佳 + 项目胶囊 + 最近动静 ---------- */

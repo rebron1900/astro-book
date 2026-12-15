@@ -122,12 +122,11 @@ export interface MediaHourSlot {
     isPeak: boolean;
 }
 
-export interface MediaRankItem {
-    title: string;
+export interface MediaPreferenceItem {
+    label: string;
     valueLabel: string;
     pct: number;
     tip: string;
-    rating?: string;
 }
 
 export interface MediaSidebarModel {
@@ -140,16 +139,15 @@ export interface MediaSidebarModel {
         movieCount: number;
         seriesPct: number;
         totalEntries: number;
-        avgRating?: string;
-        ratedCount: number;
-        maxRating?: string;
+        completedEntries: number;
+        completionRate: number;
         dateSpan: string;
     };
     hours: MediaHourSlot[];
     peakLabel: string;
     periodSummary: Array<{ label: string; pct: number; tone: 'day' | 'prime' | 'night' }>;
-    topByHours: MediaRankItem[];
-    topRated: MediaRankItem[];
+    genrePrefs: MediaPreferenceItem[];
+    habitPrefs: MediaPreferenceItem[];
 }
 
 export interface StravaMonthBar {
@@ -646,77 +644,70 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
         interface AggregatedTitle {
             title: string;
             kind: 'series' | 'movie';
-            rating: number | null;
             meta?: string;
             entries: number;
             effectiveMins: number;
             lastTime: number;
-            latestCode?: string;
-            latestPlayed: boolean;
-            latestPct: number;
         }
 
         const titleMap = new Map<string, AggregatedTitle>();
         const watchDays = new Set<string>();
+        const dayPlayCounts = new Map<string, number>();
         const hourCounts = Array.from({ length: 24 }, () => 0);
         let totalEffectiveMins = 0;
+        let completedEntries = 0;
+        let weekdayPlays = 0;
+        let weekendPlays = 0;
 
         for (const entry of mediaEntries) {
             const rawMins = typeof entry.data.minutes === 'number' && entry.data.minutes > 0 ? entry.data.minutes : 0;
             const pct = typeof entry.data.playedPercent === 'number' ? clampNum(Math.round(entry.data.playedPercent), 0, 100) : 0;
             const effMins = entry.data.played ? rawMins : Math.round((rawMins * pct) / 100);
             totalEffectiveMins += effMins;
+            if (entry.data.played) completedEntries += 1;
 
             if (Number.isFinite(entry.time)) {
-                watchDays.add(cnDateKey(entry.time));
-                const h = new Date(entry.time + CN_OFFSET_MS).getUTCHours();
+                const dayKey = cnDateKey(entry.time);
+                watchDays.add(dayKey);
+                dayPlayCounts.set(dayKey, (dayPlayCounts.get(dayKey) ?? 0) + 1);
+                const cnDate = new Date(entry.time + CN_OFFSET_MS);
+                const h = cnDate.getUTCHours();
                 if (h >= 0 && h < 24) hourCounts[h] += 1;
+                const dow = cnDate.getUTCDay();
+                if (dow === 0 || dow === 6) weekendPlays += 1;
+                else weekdayPlays += 1;
             }
 
             const itemKind: 'series' | 'movie' = entry.data.type === 'movie' ? 'movie' : 'series';
             const key = `${itemKind}:${entry.data.title}`;
-            const ratingVal = entry.data.seriesRating ?? entry.data.rating ?? null;
-            const validRating = typeof ratingVal === 'number' && ratingVal > 0 ? ratingVal : null;
 
             const prev = titleMap.get(key);
             if (!prev) {
                 titleMap.set(key, {
                     title: entry.data.title,
                     kind: itemKind,
-                    rating: validRating,
                     meta: entry.data.meta ?? undefined,
                     entries: 1,
                     effectiveMins: effMins,
-                    lastTime: entry.time,
-                    latestCode: entry.data.episodeCode ?? undefined,
-                    latestPlayed: Boolean(entry.data.played),
-                    latestPct: entry.data.played ? 100 : pct
+                    lastTime: entry.time
                 });
             } else {
                 prev.entries += 1;
                 prev.effectiveMins += effMins;
                 if (entry.time >= prev.lastTime) {
                     prev.lastTime = entry.time;
-                    prev.latestCode = entry.data.episodeCode ?? prev.latestCode;
-                    prev.latestPlayed = Boolean(entry.data.played);
-                    prev.latestPct = entry.data.played ? 100 : pct;
                 }
-                if (prev.rating === null && validRating !== null) prev.rating = validRating;
                 if (!prev.meta && entry.data.meta) prev.meta = entry.data.meta;
             }
         }
 
         const allTitles = [...titleMap.values()].sort((a, b) => b.lastTime - a.lastTime);
-        const seriesCount = allTitles.filter((t) => t.kind === 'series').length;
+        const seriesTitles = allTitles.filter((t) => t.kind === 'series');
+        const seriesCount = seriesTitles.length;
         const movieCount = allTitles.filter((t) => t.kind === 'movie').length;
         const totalTitles = allTitles.length;
         const seriesPct = totalTitles > 0 ? Math.round((seriesCount / totalTitles) * 100) : 0;
-
-        const ratedTitles = allTitles.filter((t): t is AggregatedTitle & { rating: number } => t.rating !== null);
-        const avgRatingNum = ratedTitles.length
-            ? ratedTitles.reduce((sum, t) => sum + t.rating, 0) / ratedTitles.length
-            : null;
-        const maxRatingNum = ratedTitles.length ? Math.max(...ratedTitles.map((t) => t.rating)) : null;
+        const completionRate = mediaEntries.length > 0 ? Math.round((completedEntries / mediaEntries.length) * 100) : 0;
 
         const sortedDays = [...watchDays].sort();
         const dateSpan =
@@ -725,7 +716,7 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
                 : (sortedDays[0] ?? '');
 
         const formatMinsLabel = (mins: number): string => {
-            if (mins <= 0) return '刚开场';
+            if (mins <= 0) return '0m';
             if (mins < 60) return `${mins}m`;
             const h = mins / 60;
             return `${h >= 100 ? Math.round(h) : h.toFixed(1)}h`;
@@ -772,51 +763,104 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
               ].filter((p) => p.pct > 0)
             : [];
 
-        // 片库榜单 A：久看排行（按累计实看分钟数，若无分钟则按条目数兜底）
-        const sortedByHours = [...allTitles]
-            .sort((a, b) => b.effectiveMins - a.effectiveMins || b.entries - a.entries || b.lastTime - a.lastTime)
-            .slice(0, 8);
-        const maxTitleMins = sortedByHours[0]?.effectiveMins || 0;
-        const maxTitleEntries = sortedByHours[0]?.entries || 1;
-        const topByHours: MediaRankItem[] = sortedByHours.map((t) => {
-            const pct =
-                maxTitleMins > 0
-                    ? Math.max(8, Math.round((t.effectiveMins / maxTitleMins) * 100))
-                    : Math.max(8, Math.round((t.entries / maxTitleEntries) * 100));
-            const valLabel = t.effectiveMins > 0 ? formatMinsLabel(t.effectiveMins) : `${t.entries} 集`;
-            const tipParts = [
-                t.kind === 'series' ? `剧集 · ${t.entries} 集` : '电影',
-                t.rating !== null ? `★ ${t.rating.toFixed(1)}` : '',
-                t.latestCode ? `最新 ${t.latestCode}` : t.latestPlayed ? '已看完' : `看到 ${t.latestPct}%`
-            ].filter(Boolean);
+        // 看片喜好 A：题材偏好（从作品 meta 中提取类型，按作品去重统计）
+        const genreMap = new Map<string, { count: number; mins: number }>();
+        const decadeMap = new Map<string, number>();
+        let genreTaggedTitles = 0;
+        let decadeTaggedTitles = 0;
+        for (const t of allTitles) {
+            if (!t.meta) continue;
+            const parts = t.meta.split('·').map((s) => s.trim()).filter(Boolean);
+            for (const part of parts) {
+                if (/^\d{4}$/.test(part)) {
+                    const decade = `${part.slice(0, 3)}0s`;
+                    decadeMap.set(decade, (decadeMap.get(decade) ?? 0) + 1);
+                    decadeTaggedTitles += 1;
+                } else {
+                    const prevG = genreMap.get(part) ?? { count: 0, mins: 0 };
+                    prevG.count += 1;
+                    prevG.mins += t.effectiveMins;
+                    genreMap.set(part, prevG);
+                    genreTaggedTitles += 1;
+                }
+            }
+        }
+
+        const sortedGenres = [...genreMap.entries()]
+            .sort((a, b) => b[1].count - a[1].count || b[1].mins - a[1].mins || a[0].localeCompare(b[0], 'zh-Hans-CN'))
+            .slice(0, 6);
+        const maxGenreCount = sortedGenres[0]?.[1].count || 1;
+        const genrePrefs: MediaPreferenceItem[] = sortedGenres.map(([genre, info]) => {
+            const share = genreTaggedTitles > 0 ? Math.round((info.count / genreTaggedTitles) * 100) : 0;
+            const tipParts = [`占比 ${share}%`, info.mins > 0 ? `实看 ${formatMinsLabel(info.mins)}` : ''].filter(Boolean);
             return {
-                title: t.title,
-                valueLabel: valLabel,
-                pct,
+                label: genre,
+                valueLabel: `${info.count} 部`,
+                pct: Math.max(10, Math.round((info.count / maxGenreCount) * 100)),
                 tip: tipParts.join(' · ')
             };
         });
 
-        // 片库榜单 B：口碑高分（优先过滤掉不足 15 分钟的浅尝试看，不足 8 部时回退全体）
-        const substantialRated = ratedTitles.filter((t) => t.effectiveMins >= 15 || t.latestPlayed);
-        const ratedPool = substantialRated.length >= 8 ? substantialRated : ratedTitles;
-        const topRated: MediaRankItem[] = [...ratedPool]
-            .sort((a, b) => b.rating - a.rating || b.effectiveMins - a.effectiveMins || b.lastTime - a.lastTime)
-            .slice(0, 8)
-            .map((t) => {
-                const dur = formatMinsLabel(t.effectiveMins);
-                const tipParts = [
-                    t.kind === 'series' ? `剧集 · ${t.entries} 集` : (t.meta ? `电影 · ${t.meta}` : '电影'),
-                    t.effectiveMins > 0 ? `实看 ${dur}` : ''
-                ].filter(Boolean);
-                return {
-                    title: t.title,
-                    valueLabel: t.rating.toFixed(1),
-                    rating: t.rating.toFixed(1),
-                    pct: Math.max(12, Math.round((t.rating / 10) * 100)),
-                    tip: tipParts.join(' · ')
-                };
+        // 看片喜好 B：观影习惯（工作日/周末、追剧深度、单日峰值、单次均长、年代偏好）
+        const habitPrefs: MediaPreferenceItem[] = [];
+        const datedPlays = weekdayPlays + weekendPlays;
+        if (datedPlays > 0) {
+            const weekdayPct = Math.round((weekdayPlays / datedPlays) * 100);
+            const weekendPct = 100 - weekdayPct;
+            const preferWeekday = weekdayPct >= weekendPct;
+            habitPrefs.push({
+                label: preferWeekday ? '工作日观影' : '周末观影',
+                valueLabel: `${preferWeekday ? weekdayPct : weekendPct}%`,
+                pct: Math.max(10, preferWeekday ? weekdayPct : weekendPct),
+                tip: `工作日 ${weekdayPlays} 次 · 周末 ${weekendPlays} 次`
             });
+        }
+
+        if (seriesCount > 0) {
+            const totalSeriesEntries = seriesTitles.reduce((s, t) => s + t.entries, 0);
+            const avgEps = totalSeriesEntries / seriesCount;
+            const longestSeries = [...seriesTitles].sort((a, b) => b.entries - a.entries || b.effectiveMins - a.effectiveMins)[0];
+            habitPrefs.push({
+                label: '追剧深度',
+                valueLabel: `${avgEps >= 10 ? Math.round(avgEps) : avgEps.toFixed(1)} 集/部`,
+                pct: clampNum(Math.round((avgEps / 24) * 100), 12, 100),
+                tip: longestSeries
+                    ? `共 ${seriesCount} 部剧集 · 最长连追《${longestSeries.title}》${longestSeries.entries} 集`
+                    : `共 ${seriesCount} 部剧集`
+            });
+        }
+
+        if (dayPlayCounts.size > 0) {
+            const [peakDay, peakDayCount] = [...dayPlayCounts.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0];
+            habitPrefs.push({
+                label: '单日峰值',
+                valueLabel: `${peakDayCount} 次`,
+                pct: clampNum(Math.round((peakDayCount / 12) * 100), 16, 100),
+                tip: `${peakDay} 单日播放 ${peakDayCount} 条`
+            });
+        }
+
+        if (mediaEntries.length > 0 && totalEffectiveMins > 0) {
+            const avgMins = Math.round(totalEffectiveMins / mediaEntries.length);
+            habitPrefs.push({
+                label: '单次均长',
+                valueLabel: formatMinsLabel(avgMins),
+                pct: clampNum(Math.round((avgMins / 120) * 100), 12, 100),
+                tip: `共 ${mediaEntries.length} 次播放 · 累计 ${formatMinsLabel(totalEffectiveMins)}`
+            });
+        }
+
+        if (decadeMap.size > 0 && decadeTaggedTitles > 0) {
+            const sortedDecades = [...decadeMap.entries()].sort((a, b) => b[1] - a[1]);
+            const [topDecade, topDecadeCount] = sortedDecades[0];
+            const topDecadePct = Math.round((topDecadeCount / decadeTaggedTitles) * 100);
+            habitPrefs.push({
+                label: '年代偏好',
+                valueLabel: `${topDecade} · ${topDecadePct}%`,
+                pct: Math.max(12, topDecadePct),
+                tip: sortedDecades.map(([dec, cnt]) => `${dec} ${cnt} 部`).join(' · ')
+            });
+        }
 
         return {
             kind: 'media',
@@ -828,16 +872,15 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
                 movieCount,
                 seriesPct,
                 totalEntries: mediaEntries.length,
-                avgRating: avgRatingNum !== null ? avgRatingNum.toFixed(1) : undefined,
-                ratedCount: ratedTitles.length,
-                maxRating: maxRatingNum !== null ? maxRatingNum.toFixed(1) : undefined,
+                completedEntries,
+                completionRate,
                 dateSpan
             },
             hours,
             peakLabel,
             periodSummary,
-            topByHours,
-            topRated
+            genrePrefs,
+            habitPrefs
         };
     }
 
