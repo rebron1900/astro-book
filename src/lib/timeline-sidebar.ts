@@ -1,5 +1,6 @@
 import type { Tag } from '@ts-ghost/content-api';
 import type { TimelineEntry } from '../api/stores/timeline-store';
+import type { NeoDBMark } from '../api/types';
 import type { HealthRating } from './health';
 import type { ReadingData } from './reading';
 import { buildRelituDays, localDateKey } from './relitu';
@@ -146,8 +147,8 @@ export interface MediaSidebarModel {
     hours: MediaHourSlot[];
     peakLabel: string;
     periodSummary: Array<{ label: string; pct: number; tone: 'day' | 'prime' | 'night' }>;
-    genrePrefs: MediaPreferenceItem[];
-    habitPrefs: MediaPreferenceItem[];
+    profilePrefs: MediaPreferenceItem[];
+    yearPrefs: MediaPreferenceItem[];
 }
 
 export interface StravaMonthBar {
@@ -204,6 +205,7 @@ export interface SidebarBuildOptions {
     reading?: ReadingData;
     tags?: (Tag & { posts?: unknown[] })[];
     healthRatings?: Record<string, HealthRating>;
+    neodbMarks?: NeoDBMark[];
     now?: Date;
 }
 
@@ -715,13 +717,6 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
                 ? `${sortedDays[0]} ～ ${sortedDays[sortedDays.length - 1]}`
                 : (sortedDays[0] ?? '');
 
-        const formatMinsLabel = (mins: number): string => {
-            if (mins <= 0) return '0m';
-            if (mins < 60) return `${mins}m`;
-            const h = mins / 60;
-            return `${h >= 100 ? Math.round(h) : h.toFixed(1)}h`;
-        };
-
         // 24 小时放映时段频谱
         const maxHourCount = Math.max(...hourCounts, 1);
         let peakHour = 20;
@@ -763,56 +758,88 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
               ].filter((p) => p.pct > 0)
             : [];
 
-        // 看片喜好 A：题材偏好（从作品 meta 中提取类型，按作品去重统计）
-        const genreMap = new Map<string, { count: number; mins: number }>();
-        const decadeMap = new Map<string, number>();
-        let genreTaggedTitles = 0;
-        let decadeTaggedTitles = 0;
-        for (const t of allTitles) {
-            if (!t.meta) continue;
-            const parts = t.meta.split('·').map((s) => s.trim()).filter(Boolean);
-            for (const part of parts) {
-                if (/^\d{4}$/.test(part)) {
-                    const decade = `${part.slice(0, 3)}0s`;
-                    decadeMap.set(decade, (decadeMap.get(decade) ?? 0) + 1);
-                    decadeTaggedTitles += 1;
-                } else {
-                    const prevG = genreMap.get(part) ?? { count: 0, mins: 0 };
-                    prevG.count += 1;
-                    prevG.mins += t.effectiveMins;
-                    genreMap.set(part, prevG);
-                    genreTaggedTitles += 1;
+        // 看片喜好：优先使用 NeoDB 公开观影标记（全量历史），辅以 Emby 近期实看习惯
+        const neodbAv = (options.neodbMarks ?? []).filter(
+            (m) => m.item && (m.item.category === 'movie' || m.item.category === 'tv')
+        );
+        const profilePrefs: MediaPreferenceItem[] = [];
+        const yearPrefs: MediaPreferenceItem[] = [];
+
+        if (neodbAv.length > 0) {
+            const neoMovies = neodbAv.filter((m) => m.item.category === 'movie').length;
+            const neoTv = neodbAv.filter((m) => m.item.category === 'tv').length;
+            const neoTotal = neodbAv.length;
+            const moviePct = Math.round((neoMovies / neoTotal) * 100);
+            const preferMovie = neoMovies >= neoTv;
+            profilePrefs.push({
+                label: preferMovie ? '偏爱电影' : '偏爱剧集',
+                valueLabel: `${preferMovie ? moviePct : 100 - moviePct}%`,
+                pct: Math.max(12, preferMovie ? moviePct : 100 - moviePct),
+                tip: `NeoDB 累计 ${neoTotal} 部 · 电影 ${neoMovies} 部 · 剧集 ${neoTv} 部`
+            });
+
+            const neoRated = neodbAv.filter((m) => typeof m.rating_grade === 'number' && m.rating_grade > 0);
+            if (neoRated.length > 0) {
+                const ratedPct = Math.round((neoRated.length / neoTotal) * 100);
+                const avgPersonal = neoRated.reduce((s, m) => s + (m.rating_grade ?? 0), 0) / neoRated.length;
+                const highCount = neoRated.filter((m) => (m.rating_grade ?? 0) >= 8).length;
+                profilePrefs.push({
+                    label: '个人打分',
+                    valueLabel: `均分 ${avgPersonal.toFixed(1)}`,
+                    pct: clampNum(Math.round((avgPersonal / 10) * 100), 12, 100),
+                    tip: `已打分 ${neoRated.length} 部（${ratedPct}%）· 8 分以上高分 ${highCount} 部`
+                });
+            }
+
+            const neoCommented = neodbAv.filter((m) => typeof m.comment_text === 'string' && m.comment_text.trim().length > 0).length;
+            const commentPct = Math.round((neoCommented / neoTotal) * 100);
+            profilePrefs.push({
+                label: '短评记录',
+                valueLabel: `${commentPct}%`,
+                pct: Math.max(10, commentPct),
+                tip: `写过短评 ${neoCommented} / ${neoTotal} 部`
+            });
+
+            // 年度足迹（近 6 个有记录的年份）
+            const yearBucket = new Map<number, { total: number; movie: number; tv: number; ratedSum: number; ratedCnt: number }>();
+            for (const m of neodbAv) {
+                const ms = m.created_time ? Date.parse(m.created_time) : NaN;
+                if (!Number.isFinite(ms)) continue;
+                const y = new Date(ms + CN_OFFSET_MS).getUTCFullYear();
+                const b = yearBucket.get(y) ?? { total: 0, movie: 0, tv: 0, ratedSum: 0, ratedCnt: 0 };
+                b.total += 1;
+                if (m.item.category === 'movie') b.movie += 1;
+                else b.tv += 1;
+                if (typeof m.rating_grade === 'number' && m.rating_grade > 0) {
+                    b.ratedSum += m.rating_grade;
+                    b.ratedCnt += 1;
                 }
+                yearBucket.set(y, b);
+            }
+            const recentYears = [...yearBucket.entries()].sort((a, b) => b[0] - a[0]).slice(0, 6);
+            const maxYearTotal = Math.max(...recentYears.map(([, b]) => b.total), 1);
+            for (const [year, b] of recentYears) {
+                const avgStr = b.ratedCnt > 0 ? ` · 均分 ${(b.ratedSum / b.ratedCnt).toFixed(1)}` : '';
+                yearPrefs.push({
+                    label: `${year} 年`,
+                    valueLabel: `${b.total} 部`,
+                    pct: Math.max(10, Math.round((b.total / maxYearTotal) * 100)),
+                    tip: `电影 ${b.movie} 部 · 剧集 ${b.tv} 部${avgStr}`
+                });
             }
         }
 
-        const sortedGenres = [...genreMap.entries()]
-            .sort((a, b) => b[1].count - a[1].count || b[1].mins - a[1].mins || a[0].localeCompare(b[0], 'zh-Hans-CN'))
-            .slice(0, 6);
-        const maxGenreCount = sortedGenres[0]?.[1].count || 1;
-        const genrePrefs: MediaPreferenceItem[] = sortedGenres.map(([genre, info]) => {
-            const share = genreTaggedTitles > 0 ? Math.round((info.count / genreTaggedTitles) * 100) : 0;
-            const tipParts = [`占比 ${share}%`, info.mins > 0 ? `实看 ${formatMinsLabel(info.mins)}` : ''].filter(Boolean);
-            return {
-                label: genre,
-                valueLabel: `${info.count} 部`,
-                pct: Math.max(10, Math.round((info.count / maxGenreCount) * 100)),
-                tip: tipParts.join(' · ')
-            };
-        });
-
-        // 看片喜好 B：观影习惯（工作日/周末、追剧深度、单日峰值、单次均长、年代偏好）
-        const habitPrefs: MediaPreferenceItem[] = [];
+        // 补充近期 Emby 实看习惯（工作日/周末、追剧深度）
         const datedPlays = weekdayPlays + weekendPlays;
         if (datedPlays > 0) {
             const weekdayPct = Math.round((weekdayPlays / datedPlays) * 100);
             const weekendPct = 100 - weekdayPct;
             const preferWeekday = weekdayPct >= weekendPct;
-            habitPrefs.push({
+            profilePrefs.push({
                 label: preferWeekday ? '工作日观影' : '周末观影',
                 valueLabel: `${preferWeekday ? weekdayPct : weekendPct}%`,
                 pct: Math.max(10, preferWeekday ? weekdayPct : weekendPct),
-                tip: `工作日 ${weekdayPlays} 次 · 周末 ${weekendPlays} 次`
+                tip: `近 90 天：工作日 ${weekdayPlays} 次 · 周末 ${weekendPlays} 次`
             });
         }
 
@@ -820,45 +847,13 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             const totalSeriesEntries = seriesTitles.reduce((s, t) => s + t.entries, 0);
             const avgEps = totalSeriesEntries / seriesCount;
             const longestSeries = [...seriesTitles].sort((a, b) => b.entries - a.entries || b.effectiveMins - a.effectiveMins)[0];
-            habitPrefs.push({
+            profilePrefs.push({
                 label: '追剧深度',
                 valueLabel: `${avgEps >= 10 ? Math.round(avgEps) : avgEps.toFixed(1)} 集/部`,
                 pct: clampNum(Math.round((avgEps / 24) * 100), 12, 100),
                 tip: longestSeries
-                    ? `共 ${seriesCount} 部剧集 · 最长连追《${longestSeries.title}》${longestSeries.entries} 集`
-                    : `共 ${seriesCount} 部剧集`
-            });
-        }
-
-        if (dayPlayCounts.size > 0) {
-            const [peakDay, peakDayCount] = [...dayPlayCounts.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0];
-            habitPrefs.push({
-                label: '单日峰值',
-                valueLabel: `${peakDayCount} 次`,
-                pct: clampNum(Math.round((peakDayCount / 12) * 100), 16, 100),
-                tip: `${peakDay} 单日播放 ${peakDayCount} 条`
-            });
-        }
-
-        if (mediaEntries.length > 0 && totalEffectiveMins > 0) {
-            const avgMins = Math.round(totalEffectiveMins / mediaEntries.length);
-            habitPrefs.push({
-                label: '单次均长',
-                valueLabel: formatMinsLabel(avgMins),
-                pct: clampNum(Math.round((avgMins / 120) * 100), 12, 100),
-                tip: `共 ${mediaEntries.length} 次播放 · 累计 ${formatMinsLabel(totalEffectiveMins)}`
-            });
-        }
-
-        if (decadeMap.size > 0 && decadeTaggedTitles > 0) {
-            const sortedDecades = [...decadeMap.entries()].sort((a, b) => b[1] - a[1]);
-            const [topDecade, topDecadeCount] = sortedDecades[0];
-            const topDecadePct = Math.round((topDecadeCount / decadeTaggedTitles) * 100);
-            habitPrefs.push({
-                label: '年代偏好',
-                valueLabel: `${topDecade} · ${topDecadePct}%`,
-                pct: Math.max(12, topDecadePct),
-                tip: sortedDecades.map(([dec, cnt]) => `${dec} ${cnt} 部`).join(' · ')
+                    ? `近 90 天共 ${seriesCount} 部剧集 · 最长连追《${longestSeries.title}》${longestSeries.entries} 集`
+                    : `近 90 天共 ${seriesCount} 部剧集`
             });
         }
 
@@ -879,8 +874,8 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             hours,
             peakLabel,
             periodSummary,
-            genrePrefs,
-            habitPrefs
+            profilePrefs,
+            yearPrefs
         };
     }
 

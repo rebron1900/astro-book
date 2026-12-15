@@ -3,6 +3,7 @@ import { RefreshCw } from '@lucide/astro';
 import { tags } from '../../api/stores/ghost-store';
 import { reading } from '../../api/stores/reading-store';
 import { healthRatings } from '../../api/stores/health-store';
+import { neodbMarks } from '../../api/stores/neodb-store';
 import { timelineVisible } from '../../api/stores/timeline-store';
 import { timelineForKind } from '../../lib/timeline';
 import { buildTimelineSidebarModel } from '../../lib/timeline-sidebar';
@@ -13,7 +14,8 @@ const items = timelineForKind(timelineVisible, kind);
 const model = buildTimelineSidebarModel(kind, items, {
     reading,
     tags,
-    healthRatings
+    healthRatings,
+    neodbMarks
 });
 
 ---
@@ -416,17 +418,17 @@ const model = buildTimelineSidebarModel(kind, items, {
                     )}
                 </section>
 
-                {(model.genrePrefs.length > 0 || model.habitPrefs.length > 0) && (
+                {(model.profilePrefs.length > 0 || model.yearPrefs.length > 0) && (
                     <section
                         class="tside-section tside-mprefs"
                         aria-label="看片喜好"
                         data-media-prefs
-                        data-pref={model.genrePrefs.length > 0 ? 'genres' : 'habits'}
+                        data-pref={model.profilePrefs.length > 0 ? 'profile' : 'years'}
                     >
                         <header class="tside-head">
                             <h2 class="tside-title">看片喜好</h2>
                         </header>
-                        {model.genrePrefs.length > 0 && model.habitPrefs.length > 0 && (
+                        {model.profilePrefs.length > 0 && model.yearPrefs.length > 0 && (
                             <div
                                 class="tside-vtabs"
                                 role="tablist"
@@ -435,18 +437,18 @@ const model = buildTimelineSidebarModel(kind, items, {
                                 style="--tab-count: 2; --tab-idx: 0;"
                             >
                                 <span class="tside-vtabs-thumb" aria-hidden="true" />
-                                <button type="button" role="tab" aria-selected="true" class="tside-vtab is-active" data-pref-tab="genres">
-                                    题材偏好
+                                <button type="button" role="tab" aria-selected="true" class="tside-vtab is-active" data-pref-tab="profile">
+                                    观影画像
                                 </button>
-                                <button type="button" role="tab" aria-selected="false" class="tside-vtab" data-pref-tab="habits">
-                                    观影习惯
+                                <button type="button" role="tab" aria-selected="false" class="tside-vtab" data-pref-tab="years">
+                                    年度足迹
                                 </button>
                             </div>
                         )}
 
-                        {model.genrePrefs.length > 0 && (
-                            <ul class="tside-spine-bars" data-pref-panel="genres">
-                                {model.genrePrefs.map((item) => (
+                        {model.profilePrefs.length > 0 && (
+                            <ul class="tside-spine-bars" data-pref-panel="profile">
+                                {model.profilePrefs.map((item) => (
                                     <li class="is-tip-host" data-media-tip={item.tip}>
                                         <div class="tside-spine-top">
                                             <span class="tside-spine-title">{item.label}</span>
@@ -460,13 +462,13 @@ const model = buildTimelineSidebarModel(kind, items, {
                             </ul>
                         )}
 
-                        {model.habitPrefs.length > 0 && (
+                        {model.yearPrefs.length > 0 && (
                             <ul
                                 class="tside-spine-bars"
-                                data-pref-panel="habits"
-                                hidden={model.genrePrefs.length > 0}
+                                data-pref-panel="years"
+                                hidden={model.profilePrefs.length > 0}
                             >
-                                {model.habitPrefs.map((item) => (
+                                {model.yearPrefs.map((item) => (
                                     <li class="is-tip-host" data-media-tip={item.tip}>
                                         <div class="tside-spine-top">
                                             <span class="tside-spine-title">{item.label}</span>

@@ -166,7 +166,27 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
                 } as never
             }
         ];
-        const model = buildTimelineSidebarModel('media', entries, { now: NOW });
+        const model = buildTimelineSidebarModel('media', entries, {
+            now: NOW,
+            neodbMarks: [
+                {
+                    post_id: 1,
+                    shelf: 'complete',
+                    comment_text: '不错',
+                    rating_grade: 8,
+                    created_time: '2026-06-01T10:00:00Z',
+                    item: { id: 'm1', title: 'Movie 1', category: 'movie', cover_image_url: '', url: '/movie/1', uuid: '1', localized_title: [] }
+                },
+                {
+                    post_id: 2,
+                    shelf: 'complete',
+                    comment_text: null,
+                    rating_grade: 6,
+                    created_time: '2025-05-01T10:00:00Z',
+                    item: { id: 't1', title: 'TV 1', category: 'tv', cover_image_url: '', url: '/tv/1', uuid: '2', localized_title: [] }
+                }
+            ] as never
+        });
         expect(model.kind).toBe('media');
         if (model.kind !== 'media') return;
         expect(model.stats).toMatchObject({
@@ -183,11 +203,18 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         expect(model).not.toHaveProperty('topRated');
         expect(model.stats).not.toHaveProperty('avgRating');
         expect(model.hours).toHaveLength(24);
-        expect(model.genrePrefs).toEqual([
-            expect.objectContaining({ label: '剧情', valueLabel: '1 部', pct: 100 })
+        expect(model.profilePrefs).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({ label: '偏爱电影', valueLabel: '50%' }),
+                expect.objectContaining({ label: '个人打分', valueLabel: '均分 7.0' }),
+                expect.objectContaining({ label: '短评记录', valueLabel: '50%' }),
+                expect.objectContaining({ label: '追剧深度', valueLabel: '2.0 集/部' })
+            ])
+        );
+        expect(model.yearPrefs).toEqual([
+            expect.objectContaining({ label: '2026 年', valueLabel: '1 部', pct: 100 }),
+            expect.objectContaining({ label: '2025 年', valueLabel: '1 部', pct: 100 })
         ]);
-        expect(model.habitPrefs.some((h) => h.label === '追剧深度' && h.valueLabel === '2.0 集/部')).toBe(true);
-        expect(model.habitPrefs.some((h) => h.label === '年代偏好' && h.valueLabel === '2020s · 100%')).toBe(true);
     });
 
     it('health 输出 28 天节律、可切换体征示波器、体能平衡与身体极值，strava 输出里程碑与 12 月柱图', () => {
