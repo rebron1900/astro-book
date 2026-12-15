@@ -783,7 +783,7 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
         }
         const sortedGenres = [...genreMap.entries()]
             .sort((a, b) => b[1].count - a[1].count || b[1].mins - a[1].mins || a[0].localeCompare(b[0], 'zh-Hans-CN'))
-            .slice(0, 6);
+            .slice(0, 10);
         const maxGenreCount = sortedGenres[0]?.[1].count || 1;
         const genrePrefs: MediaPreferenceItem[] = sortedGenres.map(([genre, info]) => {
             const share = genreTaggedTitles > 0 ? Math.round((info.count / genreTaggedTitles) * 100) : 0;
