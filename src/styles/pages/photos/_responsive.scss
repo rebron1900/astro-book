@@ -15,7 +15,7 @@
         transform: translate(-50%, -50%);
     }
 
-    /* 居中放在底部把手条上方（与星星同位置，缩放后星星隐藏、拨轮替补出现） */
+    /* 居中放在底部把手条上方 */
     .plb-zoom-dial {
         z-index: 7;
         inset-inline-start: 50%;
@@ -26,20 +26,14 @@
         transform: translate(-50%, 6px) scale(0.98);
     }
 
-    .plb-rating-bar {
-        z-index: 7;
-        inset-block-end: 2rem;
-    }
-
     .plb.is-scaled .plb-zoom-dial,
     .plb-zoom-dial.is-dragging {
         inset-block-end: 2rem;
         transform: translate(-50%, 0) scale(1);
     }
 
-    /* 信息卡展开时底部被抽屉占满，缩放拨轮与评分条让位 */
-    .plb.is-card-open .plb-zoom-dial,
-    .plb.is-card-open .plb-rating-bar {
+    /* 信息卡展开时底部被抽屉占满，缩放拨轮让位 */
+    .plb.is-card-open .plb-zoom-dial {
         display: none;
     }
 

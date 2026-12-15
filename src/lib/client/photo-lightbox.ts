@@ -24,13 +24,7 @@ import { bindSlidePlaceholder, syncSlidePlaceholder } from './lightbox/slide-pla
 import { planSlideSwap } from './lightbox/swap';
 import { canCollapseSheet, resolveTabClick } from './lightbox/sheet';
 import { createZoomSlider, steppedScale, type ZoomSliderController } from './photo-canvas/zoom-slider';
-import {
-    getCachedMyScore,
-    getCachedRating,
-    loadAllRatings,
-    RATING_CHANGE_EVENT,
-    submitPhotoRating
-} from './photo-ratings';
+import { loadAllRatings, RATING_CHANGE_EVENT } from './photo-ratings';
 
 type Layer = { el: HTMLDivElement; img: HTMLImageElement; hiImg: HTMLImageElement };
 
@@ -59,7 +53,6 @@ type Parts = {
     destroyTips: () => void;
     syncTabs: () => void;
     setTab: (tab: 'info' | 'comments') => void;
-    syncRating: (photoId: string, popUntil?: number) => void;
 };
 
 let parts: Parts | null = null;
@@ -369,112 +362,7 @@ function build(): Parts {
     addLightboxTip(zoomOut, '缩小', 'top');
     addLightboxTip(zoomIn, '放大', 'top');
 
-    // 灯箱底部内凹 5 星评分条：纯粹 5 颗内凹星星，支持 0.5 级半星悬停预览与点击评分
-    const ratingBar = el('div', 'plb-rating-bar');
-    ratingBar.setAttribute('role', 'group');
-    ratingBar.setAttribute('aria-label', '照片评分');
-    const starBtns: Array<{ btn: HTMLButtonElement; fillEl: HTMLElement }> = [];
-    let hoverScore = 0;
-    let ratingPhotoId = '';
-
-    const snapHalfStar = (num: number): number => Math.min(5, Math.max(0, Math.round(num * 2) / 2));
-
-    const applyStarVisual = (activeScore: number, mine: number, popUntil = 0) => {
-        const displayScore = hoverScore > 0 ? hoverScore : activeScore;
-        ratingBar.classList.toggle('is-rated', mine > 0);
-        ratingBar.classList.toggle('is-previewing', hoverScore > 0);
-        starBtns.forEach(({ btn, fillEl }, idx) => {
-            const rank = idx + 1;
-            const ratio = Math.max(0, Math.min(1, displayScore - (rank - 1)));
-            const lit = ratio > 0;
-            btn.classList.toggle('is-lit', lit);
-            btn.classList.toggle('is-full', ratio >= 1);
-            btn.classList.toggle('is-half', ratio > 0 && ratio < 1);
-            fillEl.style.clipPath = `inset(0 ${Math.round((1 - ratio) * 100)}% 0 0)`;
-            btn.setAttribute('aria-pressed', mine > 0 && Math.ceil(mine) === rank ? 'true' : 'false');
-            btn.classList.remove('is-pop');
-            if (popUntil > 0 && rank <= Math.ceil(popUntil)) {
-                btn.style.setProperty('--star-delay', `${idx * 36}ms`);
-                void btn.offsetWidth;
-                btn.classList.add('is-pop');
-            }
-        });
-    };
-
-    const syncRating = (photoId: string, popUntil = 0) => {
-        ratingPhotoId = photoId;
-        const summary = getCachedRating(photoId);
-        const mine = getCachedMyScore(photoId);
-        const snappedAvg = summary && summary.count > 0 ? snapHalfStar(summary.avg) : 0;
-        const activeScore = mine > 0 ? mine : snappedAvg;
-        ratingBar.classList.toggle('is-has-rating', activeScore > 0);
-        applyStarVisual(activeScore, mine, popUntil);
-        const tipText =
-            summary && summary.count > 0
-                ? `${summary.avg.toFixed(1)} 分 · ${summary.count} 人${mine > 0 ? `（你评 ${mine} 星）` : ''}`
-                : '点击星星评分（支持半星）';
-        ratingBar.setAttribute('aria-label', tipText);
-    };
-
-    const scoreAtPointer = (btn: HTMLButtonElement, rank: number, clientX: number): number => {
-        const rect = btn.getBoundingClientRect();
-        if (rect.width <= 0 || clientX <= 0) return rank;
-        return clientX - rect.left < rect.width / 2 ? rank - 0.5 : rank;
-    };
-
-    for (let s = 1; s <= 5; s += 1) {
-        const btn = el('button', 'plb-star-btn');
-        btn.type = 'button';
-        btn.setAttribute('aria-label', `评 ${s} 星`);
-        const baseStar = el('span', 'plb-star-base');
-        baseStar.append(icon('star', 18));
-        const fillStar = el('span', 'plb-star-fill');
-        fillStar.append(icon('star', 18));
-        btn.append(baseStar, fillStar);
-
-        const updateHover = (event: PointerEvent) => {
-            hoverScore = scoreAtPointer(btn, s, event.clientX);
-            const summary = getCachedRating(ratingPhotoId);
-            const mine = getCachedMyScore(ratingPhotoId);
-            const fallback = summary && summary.count > 0 ? snapHalfStar(summary.avg) : 0;
-            applyStarVisual(mine > 0 ? mine : fallback, mine);
-        };
-        btn.addEventListener('pointerenter', updateHover);
-        btn.addEventListener('pointermove', updateHover);
-        btn.addEventListener('click', (event) => {
-            event.stopPropagation();
-            const current = photos[index];
-            if (!current) return;
-            // detail === 0 表示键盘触发（Enter/Space），取整星
-            const chosen = event.detail === 0 ? s : scoreAtPointer(btn, s, event.clientX);
-            hoverScore = 0;
-            ratingBar.classList.add('is-has-rating');
-            applyStarVisual(chosen, chosen, chosen);
-            void submitPhotoRating(current.id, chosen).then((res) => {
-                if (photos[index]?.id !== current.id) return;
-                if (res.ok) {
-                    syncRating(current.id);
-                    renderInfo(current, {
-                        body: infoBody,
-                        albumTitles,
-                        onAlbumSelect: albumSelectHandler,
-                        onTagSelect: tagSelectHandler
-                    });
-                } else {
-                    syncRating(current.id);
-                }
-            });
-        });
-        starBtns.push({ btn, fillEl: fillStar });
-        ratingBar.append(btn);
-    }
-    ratingBar.addEventListener('pointerleave', () => {
-        if (!hoverScore) return;
-        hoverScore = 0;
-        if (ratingPhotoId) syncRating(ratingPhotoId);
-    });
-
-    stage.append(stageTop, frame, prev, next, zoomDial, ratingBar, progress);
+    stage.append(stageTop, frame, prev, next, zoomDial, progress);
 
     const side = el('aside', 'plb-side');
     const sheetGrabber = el('button', 'plb-sheet-grabber');
@@ -954,7 +842,6 @@ function build(): Parts {
         const detail = (event as CustomEvent<{ photoId?: string }>).detail;
         const current = photos[index];
         if (!isOpen || !current || detail?.photoId !== current.id) return;
-        syncRating(current.id);
         renderInfo(current, { body: infoBody, albumTitles, onAlbumSelect: albumSelectHandler, onTagSelect: tagSelectHandler });
     };
     window.addEventListener(RATING_CHANGE_EVENT, onRatingExternal, { signal });
@@ -977,7 +864,6 @@ function build(): Parts {
         stopNav,
         syncTabs,
         setTab,
-        syncRating,
         destroyTips: () => {
             lightboxTips.forEach((tip) => tip.destroy());
             lightboxTips.length = 0;
@@ -1100,11 +986,9 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     activeLayer.img.alt = photo.title || '相册照片';
     activeLayer.hiImg.alt = photo.title || '相册照片';
     ambient?.show(photo, !animate);
-    parts.syncRating(photo.id);
     renderInfo(photo, { body: parts.infoBody, albumTitles, onAlbumSelect: albumSelectHandler, onTagSelect: tagSelectHandler });
     void loadAllRatings().then(() => {
         if (!isOpen || !parts || photos[index]?.id !== photo.id) return;
-        parts.syncRating(photo.id);
         renderInfo(photo, { body: parts.infoBody, albumTitles, onAlbumSelect: albumSelectHandler, onTagSelect: tagSelectHandler });
     });
     syncFilmActive();

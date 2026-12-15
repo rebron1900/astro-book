@@ -575,6 +575,113 @@
     color: #fff;
 }
 
+/* 照片信息栏内访客 5 星评分（支持 0.5 半星、内凹星槽、微光与点击动效） */
+.plb-rate-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.plb-rate-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.16rem;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.plb-rate-summary {
+    color: rgb(255 255 255 / 0.68);
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.plb-star-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 1.45rem;
+    block-size: 1.45rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plb-star-base,
+.plb-star-fill {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+
+.plb-star-base {
+    transition: opacity 150ms ease;
+}
+
+.plb-star-btn.is-full .plb-star-base {
+    opacity: 0;
+}
+
+.plb-star-base svg {
+    fill: rgb(0 0 0 / 0.38);
+    stroke: rgb(255 255 255 / 0.14);
+    stroke-width: 0.8;
+    filter:
+        drop-shadow(0 -1px 0.5px rgb(0 0 0 / 0.6))
+        drop-shadow(0 1px 0 rgb(255 255 255 / 0.18));
+}
+
+.plb-star-fill {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plb-star-fill svg {
+    fill: #f5c451;
+    stroke: none;
+    filter: drop-shadow(0 0 3px rgb(245 196 81 / 0.26));
+    transition: filter 180ms ease;
+}
+
+.plb-rate-stars:hover .plb-star-fill svg,
+.plb-rate-stars.is-previewing .plb-star-fill svg {
+    filter: drop-shadow(0 0 5px rgb(245 196 81 / 0.36));
+}
+
+.plb-star-btn:hover {
+    transform: scale(1.16);
+}
+
+.plb-star-btn:active {
+    transform: scale(0.92);
+}
+
+.plb-star-btn.is-pop {
+    animation: plb-star-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--star-delay, 0ms) both;
+}
+
+@keyframes plb-star-pop {
+    0% {
+        transform: scale(0.86);
+    }
+    45% {
+        transform: scale(1.3) rotate(-8deg);
+    }
+    75% {
+        transform: scale(0.94) rotate(2deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
+}
+
 /* PC 端信息栏常驻展开：即使 is-card-open 意外缺失，内容区也不能被收起隐藏（防止侧栏整块空白） */
 @media (min-width: 58.0625rem) {
     .plb:not(.is-card-open) .plb-pane {
