@@ -14124,5 +14124,19 @@
     "ctl": 14.3,
     "atl": 10.6,
     "ctlLoad": 0
+  },
+  {
+    "id": "2026-12-16",
+    "updated": "2026-12-06T10:59:37.849+00:00",
+    "restingHR": null,
+    "hrv": null,
+    "sleepSecs": null,
+    "sleepScore": null,
+    "sleepQuality": null,
+    "steps": null,
+    "weight": null,
+    "ctl": 13.9,
+    "atl": 9.2,
+    "ctlLoad": 0
   }
 ]
