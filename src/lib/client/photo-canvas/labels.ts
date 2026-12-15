@@ -45,7 +45,7 @@ export interface IslandLabelsController {
      * 字号由标题层上的 --canvas-label-size 统一继承：实测逐帧写内联 font-size
      * 会让每个标题的字形/文本各自失效，比整层继承贵一个数量级，不要改回去。
      */
-    position: (frame: FrameState, layout?: LabelLayout) => void;
+    position: (frame: FrameState, layout?: LabelLayout) => boolean;
     /** 强制下一次 position 重写全部可见标题（隐藏后重新显示、视图尺寸变化时用）。 */
     invalidate: () => void;
     /** 收起排序按钮的共享 tooltip（档位切换把按钮藏起来时用）。 */
@@ -102,9 +102,9 @@ export function createIslandLabels(options: IslandLabelsOptions): IslandLabelsCo
     /** invalidate() 请求：下一帧重新建锚点（必要时把可见标题全部重写）。 */
     let forceRebase = false;
 
-    const setLayerTransform = (x: number, y: number) => {
+    const setLayerTransform = (x: number, y: number, k = 1) => {
         if (!layer) return;
-        const next = `translate3d(${x}px, ${y}px, 0)`;
+        const next = k === 1 ? `translate3d(${x}px, ${y}px, 0)` : `translate3d(${x}px, ${y}px, 0) scale(${k})`;
         if (next === layerTransform) return;
         layer.style.transform = next;
         layerTransform = next;
@@ -330,20 +330,24 @@ export function createIslandLabels(options: IslandLabelsOptions): IslandLabelsCo
             }
         },
         position: (frame, layout = {}) => {
-            if (!layer || labels.length === 0) return;
+            if (!layer || labels.length === 0) return false;
             const { camera, viewport } = frame;
             const scale = camera.scale;
             const gap = quantize(layout.gap ?? DEFAULT_LABEL_GAP);
             // worldRectToScreen 的常数项：世界原点映射到屏幕的平移分量
             const offsetX = viewport.width / 2 - camera.x * scale;
             const offsetY = viewport.height / 2 - camera.y * scale;
+            const k = anchorScale > 0 ? scale / anchorScale : 1;
+            const zoomChanged = scale !== anchorScale || gap !== anchorGap;
+            // 连续缩放中（frame.moving 且缩放比仍在 ±20% 内）只改容器 transform，不逐个重算 50+ 标题；
+            // 缩放停下或跨度较大时再重设锚点，保持文字锐利与字号精确。
+            const deferZoomRebase = Boolean(frame.moving) && layoutEpoch > 0 && !forceRebase && k >= 0.82 && k <= 1.22;
             const rebase =
                 forceRebase ||
                 layoutEpoch === 0 ||
-                scale !== anchorScale ||
-                gap !== anchorGap ||
                 viewport.width !== anchorViewportW ||
-                viewport.height !== anchorViewportH;
+                viewport.height !== anchorViewportH ||
+                (zoomChanged && !deferZoomRebase);
 
             if (rebase) {
                 // 缩放 / 间距 / 视口变了：换一代锚点，容器平移归零，可见标题重写静态坐标
@@ -355,10 +359,15 @@ export function createIslandLabels(options: IslandLabelsOptions): IslandLabelsCo
                 anchorOffsetY = offsetY;
                 anchorViewportW = viewport.width;
                 anchorViewportH = viewport.height;
-                setLayerTransform(0, 0);
+                setLayerTransform(0, 0, 1);
             } else {
-                // 纯平移：整层一次 translate3d，子标题一个都不碰
-                setLayerTransform(quantize(offsetX - anchorOffsetX), quantize(offsetY - anchorOffsetY));
+                // 纯平移或连续缩放中：整层一次 translate3d(+scale)，子标题一个都不碰
+                const tx = quantize(offsetX - anchorOffsetX * k);
+                const ty = quantize(offsetY - anchorOffsetY * k);
+                setLayerTransform(tx, ty, k);
+                if (frame.moving && scale !== anchorScale) {
+                    return false;
+                }
             }
 
             const buffer = LABEL_VIEWPORT_BUFFER;
@@ -395,6 +404,7 @@ export function createIslandLabels(options: IslandLabelsOptions): IslandLabelsCo
                 // 新进视口 / 刚换算过锚点的标题补写一次静态坐标，之后纯平移不再碰它
                 if (entry.epoch !== layoutEpoch) writeEntry(entry);
             }
+            return rebase;
         },
         invalidate: () => {
             // 下一帧重建锚点：容器平移归零，可见标题的静态坐标全部重写（不看缓存）

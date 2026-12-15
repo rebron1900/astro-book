@@ -128,8 +128,9 @@
        每帧改标题不会波及 HUD、Dock、小地图与 WebGL canvas
        （日期分组有 50+ 个群岛标题，这一层就是样式重算的全部热点） */
     contain: layout style;
-    /* 平移由这一层单次 transform 承接（JS 每帧最多写这一处）；
+    /* 平移与连续缩放过渡由这一层单次 transform 承接（JS 每帧最多写这一处）；
        子标题只用 left/bottom 写静态坐标，不各自挂 transform */
+    transform-origin: 0 0;
     transform: translate3d(0, 0, 0);
 }
 
@@ -139,6 +140,7 @@
     /* 用 bottom 贴住「标题带底线 - 间距」，等效原来的 translateY(-100%) 抬升，
        这样每个标题不需要 transform，也就不会各自变成合成层 */
     inset-block-end: 0;
+    contain: layout style;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -152,12 +154,6 @@
     font-size: var(--canvas-label-size, 0.74rem);
     white-space: nowrap;
     pointer-events: auto;
-    /* 不给标题挂 transform：55 个独立合成层逐帧更新会让 Blink 每帧重算
-       40~202ms（明鉴消融实测），平移已经上提到 .canvas-islands 单层 */
-    /* 只用 backwards：终态就是默认值（opacity 1 / translate 0 0），
-       both/forwards 会让 55 个标题永久持有活跃动画，之后每帧改内联样式时
-       Blink 逐帧线性退化（实测 6.9ms → 26.9ms，峰值 248ms） */
-    animation: canvas-label-in 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* 极小缩放时整层收起：一个 display 变更，而不是 50+ 个标题各算一遍 */

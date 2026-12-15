@@ -117,6 +117,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     let labelBaseFont = LABEL_BASE_FONT;
     let lastIslands: Island[] | null = null;
     let lastLabelStyle: LabelStyle | null = null;
+    let lastAppliedFontSize = 0;
+    let lastCameraVersion = -1;
     let lastCaptionId: string | null | undefined;
     let lastStatusText = '';
 
@@ -249,6 +251,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const syncFrame = (frame: FrameState) => {
         if (!visible()) return;
         latestFrame = frame;
+        if (frame.cameraVersion === lastCameraVersion && frame.islands === lastIslands) return;
+        lastCameraVersion = frame.cameraVersion;
         const scale = frame.camera.scale;
 
         zoomHud.setText(`${Math.round(scale * 100)}%`);
@@ -256,8 +260,6 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         zoomSlider.sync(scale, frame.limits);
 
         const nextStyle = labelStyleFor(scale, LABEL_ROOM, labelBaseFont);
-        // 三个值各自独立脏检查：档位很少变，字号按 0.25px 步进，
-        // 间距只进每帧定位的 transform，不再写任何自定义属性
         const diff = labelDomDiff(lastLabelStyle, nextStyle);
         if (diff.detail) {
             canvas.dataset.labelDetail = nextStyle.detail;
@@ -266,7 +268,6 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             // 从整体隐藏恢复时要重写全部坐标（隐藏期间相机可能已经动过）
             if (lastLabelStyle?.detail === 'off' && nextStyle.detail !== 'off') labels.invalidate();
         }
-        if (diff.fontSize) islandLayer?.style.setProperty('--canvas-label-size', `${nextStyle.fontSize}px`);
         lastLabelStyle = nextStyle;
 
         const islands = frame.islands;
@@ -275,7 +276,11 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             lastIslands = islands;
         }
         // detail=off 时标题层整层 display:none，不必再算 50+ 个标题的坐标
-        if (nextStyle.detail !== 'off') labels.position(frame, { gap: nextStyle.gap });
+        const rebased = nextStyle.detail !== 'off' ? labels.position(frame, { gap: nextStyle.gap }) : false;
+        if (nextStyle.detail !== 'off' && (rebased || lastAppliedFontSize === 0) && nextStyle.fontSize !== lastAppliedFontSize) {
+            islandLayer?.style.setProperty('--canvas-label-size', `${nextStyle.fontSize}px`);
+            lastAppliedFontSize = nextStyle.fontSize;
+        }
 
         if (arrangement !== 'wall') minimap?.draw(frame);
         syncStatus(arrangement === 'wall' ? 0 : islands.length);
@@ -323,6 +328,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         lifecycle = withRender('fallback');
         labels.clear();
         lastIslands = null;
+        lastCameraVersion = -1;
+        lastAppliedFontSize = 0;
         minimap?.reset();
         fallbackGrid.show();
         fallbackGrid.render(photos);

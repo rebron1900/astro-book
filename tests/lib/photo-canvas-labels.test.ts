@@ -132,6 +132,26 @@ describe('分组标题层：定位（容器单 transform + 锚点代次）', () 
         expect(css(el, 'bottom')).toBe('384px');
     });
 
+    it('连续缩放中（moving=true 且在 ±20% 内）仅改容器 scale，停下后重设锚点', () => {
+        const { controller, labelOf } = setup();
+        controller.render([island('a', 0, 0)]);
+        controller.position(frame());
+        const el = labelOf('a');
+        clearWrites(el);
+
+        const movingFrame = { camera: { x: 0, y: 0, scale: 1.1 }, viewport: { width: 1000, height: 800 }, islands: [], moving: true } as unknown as FrameState;
+        const rebasedMoving = controller.position(movingFrame);
+        expect(rebasedMoving).toBe(false);
+        expect(css(layer(), 'transform')).toContain('scale(1.1)');
+        expect(css(el, 'left')).toBe('');
+
+        const settledFrame = { camera: { x: 0, y: 0, scale: 1.1 }, viewport: { width: 1000, height: 800 }, islands: [], moving: false } as unknown as FrameState;
+        const rebasedSettled = controller.position(settledFrame);
+        expect(rebasedSettled).toBe(true);
+        expect(css(layer(), 'transform')).toBe('translate3d(0px, 0px, 0)');
+        expect(css(el, 'maxWidth')).toBe('449px');
+    });
+
     it('间距（gap）变化同样重设锚点，并按新间距重写 bottom', () => {
         const { controller, labelOf } = setup();
         controller.render([island('a', 0, 0)]);
