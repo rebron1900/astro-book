@@ -415,11 +415,6 @@ export class CanvasCore {
   }
 
   private computeLimits(): ScaleLimits {
-    // 本站在照片墙模式沿用「锁定 1:1」的既有交互：滚轮只平移，不进入原版的
-    // 胶片缩放段（scale < 0.2），因此把 wall 的缩放区间收成一个点。
-    if (this.arrangement === 'wall') {
-      return { min: 1, max: 1 }
-    }
     return sceneLimits(this.grouped, this.viewport, this.dpr)
   }
 

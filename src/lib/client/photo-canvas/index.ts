@@ -227,11 +227,10 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const zoomHud = createZoomHud({
         label: zoomLabel,
         input: zoomInput,
-        zoomable: () => arrangement !== 'wall' && !isFallback(),
+        zoomable: () => !isFallback(),
         getScale: () => latestFrame?.camera.scale ?? 1,
         getLimits: () => latestFrame?.limits ?? null,
         zoomBy: (factor) => {
-            if (arrangement === 'wall') return;
             engine?.zoomAt(viewportCenter(), factor);
         },
         reset: () => engine?.reset()
@@ -240,11 +239,10 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const zoomSlider = createZoomSlider({
         root: zoomSliderEl,
         track: zoomTrackEl,
-        zoomable: () => arrangement !== 'wall' && !isFallback(),
+        zoomable: () => !isFallback(),
         getLimits: () => latestFrame?.limits ?? null,
         getScale: () => latestFrame?.camera.scale ?? 1,
         zoomBy: (factor) => {
-            if (arrangement === 'wall') return;
             engine?.zoomAt(viewportCenter(), factor);
         }
     });
@@ -295,9 +293,9 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         canvas.dataset.arrangement = arrangement;
         canvas.dataset.canvasEngine = fallback ? 'fallback' : 'webgl';
         if (minimapEl) minimapEl.hidden = fallback || arrangement === 'wall';
-        if (hud) hud.hidden = fallback || arrangement === 'wall';
-        // 竖向缩放条与旧 HUD 同一可见性：照片墙锁定 1:1、降级态都收起
-        if (zoomSliderEl) zoomSliderEl.hidden = fallback || arrangement === 'wall';
+        // 照片墙与分组视图共用缩放 HUD / 竖向缩放条；降级态仍收起
+        if (hud) hud.hidden = fallback;
+        if (zoomSliderEl) zoomSliderEl.hidden = fallback;
         const tabs = Array.from(dock?.querySelectorAll<HTMLButtonElement>('[data-arrange]') || []);
         const visibleArrangements = available();
         tabs.forEach((tab) => {
@@ -420,7 +418,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         return { x: event.clientX - box.left, y: event.clientY - box.top };
     };
 
-    /** 滚轮沿用站点习惯：分组视图滚动即缩放；照片墙滚动即平移（锁定 1:1）。 */
+    /** 滚轮统一为缩放：照片墙与分组视图一致；拖拽平移仍由引擎指针手势负责。 */
     const onWheel = (event: WheelEvent) => {
         if (!visible() || isFallback()) return;
         const target = event.target as Element | null;
@@ -428,12 +426,6 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         if (target?.closest('[data-filter-panel], .canvas-topright, .canvas-right-controls')) return;
         event.preventDefault();
         event.stopPropagation();
-        if (arrangement === 'wall') {
-            const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? Math.max(1, canvas.clientHeight) : 1;
-            // 与引擎 wheelAction 一致：滚轮向下 -> 画布向上（内容上移）
-            engine?.panBy(-event.deltaX * unit, -event.deltaY * unit);
-            return;
-        }
         engine?.zoomAt(localPoint(event), Math.exp(-event.deltaY * 0.0015));
     };
 
@@ -454,10 +446,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         else if (event.key === 'ArrowUp') engine?.panBy(0, step);
         else if (event.key === 'ArrowDown') engine?.panBy(0, -step);
         else if (event.key === '+' || event.key === '=') {
-            if (arrangement === 'wall') return;
             engine?.zoomAt(viewportCenter(), 1.2);
         } else if (event.key === '-') {
-            if (arrangement === 'wall') return;
             engine?.zoomAt(viewportCenter(), 1 / 1.2);
         } else if (event.key === '0') {
             engine?.reset();
@@ -488,7 +478,6 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         node.addEventListener(
             'click',
             () => {
-                if (arrangement === 'wall') return;
                 engine?.zoomAt(viewportCenter(), 1.25);
             },
             { signal }
@@ -498,7 +487,6 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         node.addEventListener(
             'click',
             () => {
-                if (arrangement === 'wall') return;
                 engine?.zoomAt(viewportCenter(), 1 / 1.25);
             },
             { signal }

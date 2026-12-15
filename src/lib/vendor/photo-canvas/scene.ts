@@ -1,7 +1,7 @@
 import type { CameraState, ScaleLimits } from './camera'
 import { fitRect } from './camera'
 import type { PhotoColor } from './color'
-import { FILM_SCALE, FILM_START_SCALE } from './layouts/film'
+import { FILM_START_SCALE } from './layouts/film'
 import type { GroupedLayout } from './layouts/grouped'
 import { createGroupedLayout } from './layouts/grouped'
 import { groupPhotos } from './layouts/grouping'
@@ -21,6 +21,10 @@ export const FIT_PADDING = 96
 
 const GROUPED_ZOOM_OUT_ALLOWANCE = 0.85
 const WALL_TOP_INSET = 64
+/** 照片墙缩放下限：高于胶片折叠阈值 0.2，避免误入胶片段与实例平方级膨胀 */
+export const WALL_MIN_SCALE = 0.4
+/** 照片墙缩放上限保护：兼顾鸟瞰与缩略图清晰度 */
+export const WALL_MAX_SCALE = 2
 const REFERENCE_VIEWPORT: Size = { width: 1920, height: 1200 }
 
 export interface Scene {
@@ -66,9 +70,15 @@ export const buildScene = (
   }
 }
 
+/** 照片墙缩放区间：下限固定 0.4，上限按缩略图清晰度上限夹在 2x 内。 */
+export const wallScaleLimits = (dpr: number): ScaleLimits => {
+  const crispMax = maxScale(WALL_COLUMN_WIDTH, dpr)
+  return { min: WALL_MIN_SCALE, max: Math.max(WALL_MIN_SCALE, Math.min(WALL_MAX_SCALE, crispMax)) }
+}
+
 export const sceneLimits = (grouped: GroupedLayout | null, viewport: Size, dpr: number): ScaleLimits => {
   if (!grouped) {
-    return { min: FILM_SCALE, max: Math.max(FILM_START_SCALE, maxScale(WALL_COLUMN_WIDTH, dpr)) }
+    return wallScaleLimits(dpr)
   }
   const max = maxScale(ISLAND_COLUMN_WIDTH, dpr)
   const fitted = Math.min(fitRect(grouped.bounds, viewport, FIT_PADDING).scale, max)
