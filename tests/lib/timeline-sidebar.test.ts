@@ -203,6 +203,9 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         expect(model).not.toHaveProperty('topRated');
         expect(model.stats).not.toHaveProperty('avgRating');
         expect(model.hours).toHaveLength(24);
+        expect(model.genrePrefs).toEqual([
+            expect.objectContaining({ label: '剧情', valueLabel: '1 部', pct: 100 })
+        ]);
         expect(model.profilePrefs).toEqual(
             expect.arrayContaining([
                 expect.objectContaining({ label: '偏爱电影', valueLabel: '50%' }),

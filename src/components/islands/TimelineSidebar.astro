@@ -418,71 +418,64 @@ const model = buildTimelineSidebarModel(kind, items, {
                     )}
                 </section>
 
-                {(model.profilePrefs.length > 0 || model.yearPrefs.length > 0) && (
-                    <section
-                        class="tside-section tside-mprefs"
-                        aria-label="看片喜好"
-                        data-media-prefs
-                        data-pref={model.profilePrefs.length > 0 ? 'profile' : 'years'}
-                    >
-                        <header class="tside-head">
-                            <h2 class="tside-title">看片喜好</h2>
-                        </header>
-                        {model.profilePrefs.length > 0 && model.yearPrefs.length > 0 && (
-                            <div
-                                class="tside-vtabs"
-                                role="tablist"
-                                aria-label="切换看片喜好"
-                                data-media-pref-tabs
-                                style="--tab-count: 2; --tab-idx: 0;"
-                            >
-                                <span class="tside-vtabs-thumb" aria-hidden="true" />
-                                <button type="button" role="tab" aria-selected="true" class="tside-vtab is-active" data-pref-tab="profile">
-                                    观影画像
-                                </button>
-                                <button type="button" role="tab" aria-selected="false" class="tside-vtab" data-pref-tab="years">
-                                    年度足迹
-                                </button>
-                            </div>
-                        )}
+                {(model.genrePrefs.length > 0 || model.profilePrefs.length > 0 || model.yearPrefs.length > 0) && (() => {
+                    const prefTabs = [
+                        ...(model.genrePrefs.length > 0 ? [{ key: 'genres', label: '题材', items: model.genrePrefs }] : []),
+                        ...(model.profilePrefs.length > 0 ? [{ key: 'profile', label: '画像', items: model.profilePrefs }] : []),
+                        ...(model.yearPrefs.length > 0 ? [{ key: 'years', label: '年度', items: model.yearPrefs }] : [])
+                    ];
+                    const defaultPref = prefTabs[0]?.key ?? 'genres';
+                    return (
+                        <section
+                            class="tside-section tside-mprefs"
+                            aria-label="看片喜好"
+                            data-media-prefs
+                            data-pref={defaultPref}
+                        >
+                            <header class="tside-head">
+                                <h2 class="tside-title">看片喜好</h2>
+                            </header>
+                            {prefTabs.length > 1 && (
+                                <div
+                                    class="tside-vtabs"
+                                    role="tablist"
+                                    aria-label="切换看片喜好"
+                                    data-media-pref-tabs
+                                    style={`--tab-count: ${prefTabs.length}; --tab-idx: 0;`}
+                                >
+                                    <span class="tside-vtabs-thumb" aria-hidden="true" />
+                                    {prefTabs.map((tab, idx) => (
+                                        <button
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={idx === 0 ? 'true' : 'false'}
+                                            class:list={['tside-vtab', { 'is-active': idx === 0 }]}
+                                            data-pref-tab={tab.key}
+                                        >
+                                            {tab.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
 
-                        {model.profilePrefs.length > 0 && (
-                            <ul class="tside-spine-bars" data-pref-panel="profile">
-                                {model.profilePrefs.map((item) => (
-                                    <li class="is-tip-host" data-media-tip={item.tip}>
-                                        <div class="tside-spine-top">
-                                            <span class="tside-spine-title">{item.label}</span>
-                                            <span class="tside-spine-val">{item.valueLabel}</span>
-                                        </div>
-                                        <span class="tside-hbar-track">
-                                            <span class="tside-hbar-fill" style={`--w: ${item.pct}%`} />
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-
-                        {model.yearPrefs.length > 0 && (
-                            <ul
-                                class="tside-spine-bars"
-                                data-pref-panel="years"
-                                hidden={model.profilePrefs.length > 0}
-                            >
-                                {model.yearPrefs.map((item) => (
-                                    <li class="is-tip-host" data-media-tip={item.tip}>
-                                        <div class="tside-spine-top">
-                                            <span class="tside-spine-title">{item.label}</span>
-                                            <span class="tside-spine-val">{item.valueLabel}</span>
-                                        </div>
-                                        <span class="tside-hbar-track">
-                                            <span class="tside-hbar-fill" style={`--w: ${item.pct}%`} />
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </section>
-                )}
+                            {prefTabs.map((tab, idx) => (
+                                <ul class="tside-spine-bars" data-pref-panel={tab.key} hidden={idx !== 0}>
+                                    {tab.items.map((item) => (
+                                        <li class="is-tip-host" data-media-tip={item.tip}>
+                                            <div class="tside-spine-top">
+                                                <span class="tside-spine-title">{item.label}</span>
+                                                <span class="tside-spine-val">{item.valueLabel}</span>
+                                            </div>
+                                            <span class="tside-hbar-track">
+                                                <span class="tside-hbar-fill" style={`--w: ${item.pct}%`} />
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ))}
+                        </section>
+                    );
+                })()}
             </>
         )
     }

@@ -147,6 +147,7 @@ export interface MediaSidebarModel {
     hours: MediaHourSlot[];
     peakLabel: string;
     periodSummary: Array<{ label: string; pct: number; tone: 'day' | 'prime' | 'night' }>;
+    genrePrefs: MediaPreferenceItem[];
     profilePrefs: MediaPreferenceItem[];
     yearPrefs: MediaPreferenceItem[];
 }
@@ -758,7 +759,44 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
               ].filter((p) => p.pct > 0)
             : [];
 
-        // 看片喜好：优先使用 NeoDB 公开观影标记（全量历史），辅以 Emby 近期实看习惯
+        const formatMinsLabel = (mins: number): string => {
+            if (mins <= 0) return '0m';
+            if (mins < 60) return `${mins}m`;
+            const h = mins / 60;
+            return `${h >= 100 ? Math.round(h) : h.toFixed(1)}h`;
+        };
+
+        // 看片喜好 A：题材偏好（从作品 meta 中提取类型，按作品去重统计）
+        const genreMap = new Map<string, { count: number; mins: number }>();
+        let genreTaggedTitles = 0;
+        for (const t of allTitles) {
+            if (!t.meta) continue;
+            const parts = t.meta.split('·').map((s) => s.trim()).filter(Boolean);
+            for (const part of parts) {
+                if (/^\d{4}$/.test(part)) continue;
+                const prevG = genreMap.get(part) ?? { count: 0, mins: 0 };
+                prevG.count += 1;
+                prevG.mins += t.effectiveMins;
+                genreMap.set(part, prevG);
+                genreTaggedTitles += 1;
+            }
+        }
+        const sortedGenres = [...genreMap.entries()]
+            .sort((a, b) => b[1].count - a[1].count || b[1].mins - a[1].mins || a[0].localeCompare(b[0], 'zh-Hans-CN'))
+            .slice(0, 6);
+        const maxGenreCount = sortedGenres[0]?.[1].count || 1;
+        const genrePrefs: MediaPreferenceItem[] = sortedGenres.map(([genre, info]) => {
+            const share = genreTaggedTitles > 0 ? Math.round((info.count / genreTaggedTitles) * 100) : 0;
+            const tipParts = [`占比 ${share}%`, info.mins > 0 ? `实看 ${formatMinsLabel(info.mins)}` : ''].filter(Boolean);
+            return {
+                label: genre,
+                valueLabel: `${info.count} 部`,
+                pct: Math.max(10, Math.round((info.count / maxGenreCount) * 100)),
+                tip: tipParts.join(' · ')
+            };
+        });
+
+        // 看片喜好 B & C：优先使用 NeoDB 公开观影标记（全量历史），辅以 Emby 近期实看习惯
         const neodbAv = (options.neodbMarks ?? []).filter(
             (m) => m.item && (m.item.category === 'movie' || m.item.category === 'tv')
         );
@@ -874,6 +912,7 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             hours,
             peakLabel,
             periodSummary,
+            genrePrefs,
             profilePrefs,
             yearPrefs
         };
