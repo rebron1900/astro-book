@@ -231,7 +231,7 @@ export function renderInfo(photo: PhotoItem, { body, albumTitles, onAlbumSelect,
 
     const tags = Array.isArray(photo.tags) ? photo.tags.filter((tag) => typeof tag === 'string' && tag.trim() !== '') : [];
     if (tags.length > 0) {
-        const tagSection = sectionTitle('标签', 'info');
+        const tagSection = sectionTitle('标签', 'tags');
         const chips = el('div', 'plb-tag-chips');
         for (const tag of tags) {
             const chip = el('button', 'plb-tag-chip');
