@@ -13,6 +13,19 @@
     "update_timestamp": 1797299090000
   },
   {
+    "title": "致歉信（2026 年版）",
+    "url": "https://mobius.blog/26567.html",
+    "published_at": "2026-12-15T01:30:00Z",
+    "created_at": "2026-12-15T03:03:24.931147Z",
+    "feed": {
+      "id": 137,
+      "site_url": "https://onojyun.com",
+      "title": "莫比乌斯"
+    },
+    "feed_id": 137,
+    "update_timestamp": 1797298200000
+  },
+  {
     "title": "Python 本地 RSS 订阅阅读器 1.0.0",
     "url": "https://www.suiyan.cc/blog/20261214232415",
     "published_at": "2026-12-14T15:24:15Z",
@@ -102,19 +115,6 @@
     },
     "feed_id": 216,
     "update_timestamp": 1797214440000
-  },
-  {
-    "title": "莫比乌斯在 ChatGPT 算法里的 2026 年",
-    "url": "https://mobius.blog/26558.html",
-    "published_at": "2026-12-14T02:02:56Z",
-    "created_at": "2026-12-14T03:03:21.110429Z",
-    "feed": {
-      "id": 137,
-      "site_url": "https://onojyun.com",
-      "title": "莫比乌斯"
-    },
-    "feed_id": 137,
-    "update_timestamp": 1797213776000
   },
   {
     "title": "寻味儿",
@@ -1067,8 +1067,7 @@
   {
     "title": "博客十五年记",
     "url": "https://yefengs.com/3244.html",
-    "published_at": "2026-10-15T15:28:32Z",
-    "created_at": "2026-10-15T17:20:41.728751Z",
+    "published_at": "Thu, 15 Oct 2026 15:28:32 +0000",
     "feed": {
       "id": 206,
       "site_url": "https://yefengs.com",
@@ -1080,8 +1079,7 @@
   {
     "title": "Ubuntu 配置多宽带",
     "url": "https://www.eallion.com/ubuntu-dual-wan/",
-    "published_at": "2026-10-15T12:18:44Z",
-    "created_at": "2026-10-15T15:20:43.067958Z",
+    "published_at": "Thu, 15 Oct 2026 12:18:44 +0000",
     "feed": {
       "id": 108,
       "site_url": "https://www.eallion.com",
