@@ -458,21 +458,54 @@ const model = buildTimelineSidebarModel(kind, items, {
                                 </div>
                             )}
 
-                            {prefTabs.map((tab, idx) => (
-                                <ul class="tside-spine-bars" data-pref-panel={tab.key} hidden={idx !== 0}>
-                                    {tab.items.map((item) => (
-                                        <li class="is-tip-host" data-media-tip={item.tip}>
-                                            <div class="tside-spine-top">
-                                                <span class="tside-spine-title">{item.label}</span>
-                                                <span class="tside-spine-val">{item.valueLabel}</span>
-                                            </div>
-                                            <span class="tside-hbar-track">
-                                                <span class="tside-hbar-fill" style={`--w: ${item.pct}%`} />
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            ))}
+                            {prefTabs.map((tab, idx) => {
+                                if (tab.key === 'profile') {
+                                    const mixItem = tab.items.find((i) => i.label === '偏爱电影' || i.label === '偏爱剧集');
+                                    const statItems = tab.items.filter((i) => i !== mixItem);
+                                    const moviePct = mixItem ? (mixItem.label === '偏爱电影' ? mixItem.pct : 100 - mixItem.pct) : 0;
+                                    return (
+                                        <div class="tside-mpref-panel" data-pref-panel="profile" hidden={idx !== 0}>
+                                            {statItems.length > 0 && (
+                                                <dl class="tside-inline-stats tside-inline-stats--quad">
+                                                    {statItems.map((item) => (
+                                                        <div class="is-tip-host" data-media-tip={item.tip}>
+                                                            <dt>{item.label}</dt>
+                                                            <dd>{item.valueLabel.replace(/^均分\s*/, '')}</dd>
+                                                        </div>
+                                                    ))}
+                                                </dl>
+                                            )}
+                                            {mixItem && (
+                                                <div class="tside-media-mix is-tip-host" data-media-tip={mixItem.tip}>
+                                                    <div class="tside-media-mixbar" role="img" aria-label={mixItem.tip}>
+                                                        <span class="is-movie" style={`flex: 0 0 ${moviePct}%`} />
+                                                        <span class="is-series" style="flex: 1" />
+                                                    </div>
+                                                    <div class="tside-media-mixlegend">
+                                                        <span>电影 {moviePct}%</span>
+                                                        <span>剧集 {100 - moviePct}%</span>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                }
+                                return (
+                                    <ul class="tside-spine-bars" data-pref-panel={tab.key} hidden={idx !== 0}>
+                                        {tab.items.map((item) => (
+                                            <li class="is-tip-host" data-media-tip={item.tip}>
+                                                <div class="tside-spine-top">
+                                                    <span class="tside-spine-title">{item.label}</span>
+                                                    <span class="tside-spine-val">{item.valueLabel}</span>
+                                                </div>
+                                                <span class="tside-hbar-track">
+                                                    <span class="tside-hbar-fill" style={`--w: ${item.pct}%`} />
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                );
+                            })}
                         </section>
                     );
                 })()}

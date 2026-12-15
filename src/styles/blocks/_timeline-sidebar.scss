@@ -1169,8 +1169,17 @@
 }
 
 .tside-meta[hidden],
-.tside-spine-bars[hidden] {
+.tside-spine-bars[hidden],
+.tside-mpref-panel[hidden] {
     display: none;
+}
+
+.tside-mpref-panel .tside-inline-stats--quad {
+    margin-block-start: 0.62rem;
+}
+
+.tside-mpref-panel .tside-media-mix.is-tip-host {
+    cursor: help;
 }
 
 .tside-spine-bars li.is-tip-host {
