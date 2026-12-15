@@ -175,7 +175,7 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
                     comment_text: '不错',
                     rating_grade: 8,
                     created_time: '2026-06-01T10:00:00Z',
-                    item: { id: 'm1', title: 'Movie 1', category: 'movie', cover_image_url: '', url: '/movie/1', uuid: '1', localized_title: [] }
+                    item: { id: 'm1', title: 'Movie 1', category: 'movie', genre: ['Drama', 'Sci-Fi'], cover_image_url: '', url: '/movie/1', uuid: '1', localized_title: [] }
                 },
                 {
                     post_id: 2,
@@ -183,7 +183,7 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
                     comment_text: null,
                     rating_grade: 6,
                     created_time: '2025-05-01T10:00:00Z',
-                    item: { id: 't1', title: 'TV 1', category: 'tv', cover_image_url: '', url: '/tv/1', uuid: '2', localized_title: [] }
+                    item: { id: 't1', title: 'TV 1', category: 'tv', genre: ['Drama'], cover_image_url: '', url: '/tv/1', uuid: '2', localized_title: [] }
                 }
             ] as never
         });
@@ -204,7 +204,8 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         expect(model.stats).not.toHaveProperty('avgRating');
         expect(model.hours).toHaveLength(24);
         expect(model.genrePrefs).toEqual([
-            expect.objectContaining({ label: '剧情', valueLabel: '1 部', pct: 100 })
+            expect.objectContaining({ label: '剧情', valueLabel: '2 部', pct: 100 }),
+            expect.objectContaining({ label: '科幻', valueLabel: '1 部', pct: 50 })
         ]);
         expect(model.profilePrefs).toEqual(
             expect.arrayContaining([

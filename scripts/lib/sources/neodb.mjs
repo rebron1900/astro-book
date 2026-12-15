@@ -22,7 +22,7 @@ export const meta = {
 
 // NeoDB 条目消费字段（douban 页）
 // brief：没有短评的标记用它当卡片的回退文案（作品简介），同步时按需从条目接口补齐
-const NEODB_ITEM_FIELDS = ['id', 'title', 'category', 'cover_image_url', 'url', 'uuid', 'localized_title', 'type', 'brief', 'brief_zh'];
+const NEODB_ITEM_FIELDS = ['id', 'title', 'category', 'cover_image_url', 'url', 'uuid', 'localized_title', 'type', 'brief', 'brief_zh', 'genre'];
 const NEODB_MARK_FIELDS = ['post_id', 'shelf', 'type', 'title', 'comment_text', 'rating_grade', 'item', 'created_time', 'visibility'];
 
 function pick(obj, fields) {
@@ -177,6 +177,9 @@ export async function enrichBriefs(marks, { apiBase, fetchJson, log }, { gapMs =
                 checked = true;
                 brief = pickBriefText(detail?.brief, detail?.description, detail?.localized_description);
                 parentUuid = typeof detail?.parent_uuid === 'string' ? detail.parent_uuid : undefined;
+                if ((category === 'movie' || category === 'tv') && !Array.isArray(mark.item.genre)) {
+                    mark.item.genre = normalizeGenres(detail?.genre);
+                }
             } catch {
                 // 都重试一次：上游偶发超时/限流，单条失败不影响整体
                 if (attempt < attempts) await new Promise((resolve) => setTimeout(resolve, 500));
@@ -188,6 +191,10 @@ export async function enrichBriefs(marks, { apiBase, fetchJson, log }, { gapMs =
                 const parent = await fetchDetail(category, parentUuid);
                 checked = true;
                 brief = pickBriefText(parent?.brief, parent?.description, parent?.localized_description);
+                if ((category === 'movie' || category === 'tv') && (!Array.isArray(mark.item.genre) || mark.item.genre.length === 0)) {
+                    const g = normalizeGenres(parent?.genre);
+                    if (g.length > 0) mark.item.genre = g;
+                }
             } catch {
                 // 父级取不到就当没有简介
             }
@@ -207,6 +214,86 @@ export async function enrichBriefs(marks, { apiBase, fetchJson, log }, { gapMs =
     log?.(
         `[neodb] 简介补齐：需要 ${targets.length} 条，补上 ${filled} 条（中文 ${chinese} 条）${failed ? `，失败 ${failed} 条` : ''}`
     );
+    return filled;
+}
+
+/** 规范化 NeoDB 题材数组：去空白、去重 */
+export function normalizeGenres(raw) {
+    if (!Array.isArray(raw)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const g of raw) {
+        if (typeof g !== 'string') continue;
+        const clean = g.trim();
+        if (!clean) continue;
+        const key = clean.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(clean);
+    }
+    return out;
+}
+
+/** 是否需要去条目接口补齐题材（仅影视条目且尚未记录 genre 数组） */
+export function needsGenreEnrichment(mark) {
+    const item = mark?.item;
+    if (!item?.uuid) return false;
+    if (item.category !== 'movie' && item.category !== 'tv') return false;
+    return !Array.isArray(item.genre);
+}
+
+/**
+ * 为影视条目补齐 genre（题材）字段，用于侧边栏「看片喜好」统计。
+ * 已记录 genre 数组（包括空数组）的条目不会重复请求。
+ */
+export async function enrichGenres(marks, { apiBase, fetchJson, log }, { concurrency = 4, gapMs = 40, attempts = 2 } = {}) {
+    const targets = marks.filter(needsGenreEnrichment);
+    if (targets.length === 0) return 0;
+
+    const fetchDetail = async (category, uuid) =>
+        fetchJson(`${apiBase}/${encodeURIComponent(category)}/${encodeURIComponent(uuid)}`, { headers: { Accept: 'application/json', 'User-Agent': 'astro-book-sync' } }, 20000);
+
+    let filled = 0;
+    let failed = 0;
+    let cursor = 0;
+
+    const worker = async () => {
+        while (cursor < targets.length) {
+            const idx = cursor;
+            cursor += 1;
+            const mark = targets[idx];
+            const { category, uuid } = mark.item;
+            let detail = null;
+            for (let attempt = 1; attempt <= attempts && !detail; attempt += 1) {
+                try {
+                    detail = await fetchDetail(category, uuid);
+                } catch {
+                    if (attempt < attempts) await new Promise((resolve) => setTimeout(resolve, 600));
+                }
+            }
+            if (detail) {
+                let genres = normalizeGenres(detail.genre);
+                if (genres.length === 0 && typeof detail.parent_uuid === 'string' && detail.parent_uuid) {
+                    try {
+                        const parent = await fetchDetail(category, detail.parent_uuid);
+                        genres = normalizeGenres(parent?.genre);
+                    } catch {
+                        // ignore parent failure
+                    }
+                }
+                mark.item.genre = genres;
+                filled += 1;
+            } else {
+                failed += 1;
+            }
+            if (gapMs > 0) await new Promise((resolve) => setTimeout(resolve, gapMs));
+        }
+    };
+
+    const workers = Array.from({ length: Math.min(concurrency, targets.length) }, () => worker());
+    await Promise.all(workers);
+
+    log?.(`[neodb] 题材补齐：需要 ${targets.length} 条，成功 ${filled} 条${failed ? `，失败 ${failed} 条` : ''}`);
     return filled;
 }
 
@@ -291,6 +378,8 @@ export async function collect(ctx) {
 
     // 没有短评的条目补一段简介当卡片回退（已有 brief / 上一版已补过的不会重复请求）
     await enrichBriefs(deduped, { apiBase, fetchJson: ctx.fetchJson, log: ctx.log });
+    // 影视条目补齐 genre 题材（已有 genre 数组的不会重复请求）
+    await enrichGenres(deduped, { apiBase, fetchJson: ctx.fetchJson, log: ctx.log });
 
     return { outputs: [{ dataset: 'neodb.marks', data: { data: trimNeodb(deduped, previousItems) }, complete: true }] };
 }

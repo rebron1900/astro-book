@@ -70,6 +70,16 @@
       "tags": [
         "demo"
       ]
+    },
+    "GET https://neodb.test/movie/u-102": {
+      "id": "https://neodb.test/movie/u-102",
+      "uuid": "u-102",
+      "category": "movie",
+      "type": "Movie",
+      "title": "Item 102",
+      "genre": [
+        "Drama"
+      ]
     }
   }
 }

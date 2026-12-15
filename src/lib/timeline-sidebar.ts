@@ -400,6 +400,40 @@ const SPORT_LABELS: Record<string, string> = {
     HighIntensityIntervalTraining: 'HIIT'
 };
 
+const NEODB_GENRE_ZH: Record<string, string> = {
+    drama: '剧情',
+    action: '动作',
+    comedy: '喜剧',
+    adventure: '冒险',
+    crime: '犯罪',
+    fantasy: '奇幻',
+    'sci-fi': '科幻',
+    'science fiction': '科幻',
+    thriller: '惊悚',
+    animation: '动画',
+    romance: '爱情',
+    mystery: '悬疑',
+    family: '家庭',
+    horror: '恐怖',
+    war: '战争',
+    'ancient-costum': '古装',
+    'martial-arts': '武侠',
+    history: '历史',
+    'period-drama': '年代',
+    music: '音乐',
+    disaster: '灾难',
+    documentary: '纪录片',
+    biography: '传记',
+    western: '西部',
+    musical: '歌舞'
+};
+
+function formatNeodbGenre(raw: string): string {
+    const clean = raw.trim();
+    const mapped = NEODB_GENRE_ZH[clean.toLowerCase()];
+    return mapped ?? clean;
+}
+
 export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[], options: SidebarBuildOptions = {}): TimelineSidebarModel {
     const now = options.now ?? new Date();
 
@@ -766,40 +800,74 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             return `${h >= 100 ? Math.round(h) : h.toFixed(1)}h`;
         };
 
-        // 看片喜好 A：题材偏好（从作品 meta 中提取类型，按作品去重统计）
-        const genreMap = new Map<string, { count: number; mins: number }>();
-        let genreTaggedTitles = 0;
-        for (const t of allTitles) {
-            if (!t.meta) continue;
-            const parts = t.meta.split('·').map((s) => s.trim()).filter(Boolean);
-            for (const part of parts) {
-                if (/^\d{4}$/.test(part)) continue;
-                const prevG = genreMap.get(part) ?? { count: 0, mins: 0 };
-                prevG.count += 1;
-                prevG.mins += t.effectiveMins;
-                genreMap.set(part, prevG);
-                genreTaggedTitles += 1;
-            }
-        }
-        const sortedGenres = [...genreMap.entries()]
-            .sort((a, b) => b[1].count - a[1].count || b[1].mins - a[1].mins || a[0].localeCompare(b[0], 'zh-Hans-CN'))
-            .slice(0, 10);
-        const maxGenreCount = sortedGenres[0]?.[1].count || 1;
-        const genrePrefs: MediaPreferenceItem[] = sortedGenres.map(([genre, info]) => {
-            const share = genreTaggedTitles > 0 ? Math.round((info.count / genreTaggedTitles) * 100) : 0;
-            const tipParts = [`占比 ${share}%`, info.mins > 0 ? `实看 ${formatMinsLabel(info.mins)}` : ''].filter(Boolean);
-            return {
-                label: genre,
-                valueLabel: `${info.count} 部`,
-                pct: Math.max(10, Math.round((info.count / maxGenreCount) * 100)),
-                tip: tipParts.join(' · ')
-            };
-        });
-
-        // 看片喜好 B & C：优先使用 NeoDB 公开观影标记（全量历史），辅以 Emby 近期实看习惯
+        // 看片喜好：优先使用 NeoDB 公开观影标记（全量历史），辅以 Emby 近期实看习惯
         const neodbAv = (options.neodbMarks ?? []).filter(
             (m) => m.item && (m.item.category === 'movie' || m.item.category === 'tv')
         );
+        const neodbWithGenres = neodbAv.filter((m) => Array.isArray(m.item.genre) && m.item.genre.length > 0);
+
+        let genrePrefs: MediaPreferenceItem[] = [];
+        if (neodbWithGenres.length > 0) {
+            const neoGenreMap = new Map<string, { count: number; movie: number; tv: number }>();
+            for (const m of neodbWithGenres) {
+                const seenInItem = new Set<string>();
+                for (const rawG of m.item.genre as string[]) {
+                    if (typeof rawG !== 'string' || !rawG.trim()) continue;
+                    const label = formatNeodbGenre(rawG);
+                    if (seenInItem.has(label)) continue;
+                    seenInItem.add(label);
+                    const prev = neoGenreMap.get(label) ?? { count: 0, movie: 0, tv: 0 };
+                    prev.count += 1;
+                    if (m.item.category === 'movie') prev.movie += 1;
+                    else prev.tv += 1;
+                    neoGenreMap.set(label, prev);
+                }
+            }
+            const sortedNeoGenres = [...neoGenreMap.entries()]
+                .sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0], 'zh-Hans-CN'))
+                .slice(0, 10);
+            const maxNeoGenre = sortedNeoGenres[0]?.[1].count || 1;
+            genrePrefs = sortedNeoGenres.map(([label, info]) => {
+                const share = Math.round((info.count / neodbWithGenres.length) * 100);
+                return {
+                    label,
+                    valueLabel: `${info.count} 部`,
+                    pct: Math.max(10, Math.round((info.count / maxNeoGenre) * 100)),
+                    tip: `占 ${share}% · 电影 ${info.movie} 部 · 剧集 ${info.tv} 部`
+                };
+            });
+        } else {
+            // 兜底：从 Emby meta 提取近期题材
+            const genreMap = new Map<string, { count: number; mins: number }>();
+            let genreTaggedTitles = 0;
+            for (const t of allTitles) {
+                if (!t.meta) continue;
+                const parts = t.meta.split('·').map((s) => s.trim()).filter(Boolean);
+                for (const part of parts) {
+                    if (/^\d{4}$/.test(part)) continue;
+                    const prevG = genreMap.get(part) ?? { count: 0, mins: 0 };
+                    prevG.count += 1;
+                    prevG.mins += t.effectiveMins;
+                    genreMap.set(part, prevG);
+                    genreTaggedTitles += 1;
+                }
+            }
+            const sortedGenres = [...genreMap.entries()]
+                .sort((a, b) => b[1].count - a[1].count || b[1].mins - a[1].mins || a[0].localeCompare(b[0], 'zh-Hans-CN'))
+                .slice(0, 10);
+            const maxGenreCount = sortedGenres[0]?.[1].count || 1;
+            genrePrefs = sortedGenres.map(([genre, info]) => {
+                const share = genreTaggedTitles > 0 ? Math.round((info.count / genreTaggedTitles) * 100) : 0;
+                const tipParts = [`占比 ${share}%`, info.mins > 0 ? `实看 ${formatMinsLabel(info.mins)}` : ''].filter(Boolean);
+                return {
+                    label: genre,
+                    valueLabel: `${info.count} 部`,
+                    pct: Math.max(10, Math.round((info.count / maxGenreCount) * 100)),
+                    tip: tipParts.join(' · ')
+                };
+            });
+        }
+
         const profilePrefs: MediaPreferenceItem[] = [];
         const yearPrefs: MediaPreferenceItem[] = [];
 
