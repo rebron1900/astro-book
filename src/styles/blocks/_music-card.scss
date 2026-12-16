@@ -42,6 +42,11 @@
     transform: rotate(4deg);
 }
 
+/* 桌面端只露前 3 张；多出来的专辑封面留给小屏叠放 */
+.music-stack .mc-cover:nth-child(n + 4) {
+    display: none;
+}
+
 .music-feat-text {
     margin: 0;
     min-inline-size: 0;
@@ -147,6 +152,7 @@
 }
 
 .music-rest--narrow-only,
+.music-rest--all,
 .music-rest-count--narrow {
     display: none;
 }
@@ -244,7 +250,8 @@
     border-radius: 0.35rem;
 }
 
-.music-rest-item--wide-only {
+.music-rest-item--wide-only,
+.music-rest-item--mobile-only {
     display: none;
 }
 
@@ -393,15 +400,56 @@
     }
 }
 
-/* 小屏手机：卡片正文很窄，头部改为封面在上、文案在下占满整行，
-   歌曲列表改为单列，避免曲名 / 艺人被两列挤到只剩几个字 */
+/* 小屏手机：改为影视卡式布局——左侧单张封面，右侧汇总摘要；
+   底部曲目行全部收起，只留「共 N 首」入口，悬停 / 点按弹出完整清单 */
 @media (max-width: 30rem) {
-    /* 单列时 6 首会把卡片拉得很长：小屏直接展示 4 首，其余收进完整清单 */
-    .music-grid .music-row:nth-child(n + 5) {
+    .music-feat {
+        display: grid;
+        grid-template-columns: 3.8rem minmax(0, 1fr);
+        align-items: start;
+        gap: 0.85rem;
+        margin-block-end: 0.45rem;
+    }
+
+    .music-stack {
+        align-self: start;
+        justify-self: start;
+    }
+
+    .music-feat-text {
+        inline-size: auto;
+        font-size: 0.78rem;
+        line-height: 1.55;
+    }
+
+    .music-feat-text span:first-child {
+        color: var(--text-muted);
+        font-size: 0.72rem;
+    }
+
+    .music-feat-text span + span {
+        margin-block-start: 0.15rem;
+    }
+
+    .music-stack .mc-cover {
+        --mc-size: 3.8rem;
+        border-radius: 0.3rem;
+    }
+
+    .music-stack .mc-cover:first-child {
+        transform: none;
+    }
+
+    .music-stack .mc-cover:nth-child(n + 2) {
         display: none;
     }
 
-    .music-rest--narrow-only {
+    .music-grid {
+        display: none;
+    }
+
+    .music-rest--narrow-only,
+    .music-rest--all {
         display: inline-flex;
     }
 
@@ -413,39 +461,9 @@
         display: inline;
     }
 
-    .music-rest-item--wide-only {
+    .music-rest-item--wide-only,
+    .music-rest-item--mobile-only {
         display: flex;
-    }
-
-    .music-feat {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.45rem;
-    }
-
-    .music-feat-text {
-        inline-size: 100%;
-    }
-
-    .music-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .music-row {
-        min-block-size: 2.75rem;
-        padding-block: 0.4rem;
-    }
-
-    .music-row .mc-cover {
-        --mc-size: 2.4rem;
-    }
-
-    .music-row-text b {
-        font-size: 0.8125rem;
-    }
-
-    .music-row-text span {
-        font-size: 0.71875rem;
     }
 }
 
@@ -454,32 +472,12 @@
         padding-inline: 0.55rem;
     }
 
+    .music-feat {
+        grid-template-columns: 3.4rem minmax(0, 1fr);
+        gap: 0.65rem;
+    }
+
     .music-stack .mc-cover {
-        --mc-size: 2.5rem;
-    }
-
-    .music-stack .mc-cover + .mc-cover {
-        margin-inline-start: -0.8rem;
-    }
-
-    .music-grid {
-        gap: 2px 0.3rem;
-    }
-
-    .music-row {
-        gap: 0.3rem;
-    }
-
-    .music-row .mc-cover {
-        --mc-size: 2.1rem;
-    }
-
-    .music-row-text b {
-        font-size: 0.75rem;
-    }
-
-    /* 极窄屏把重复次数让给曲名宽度，完整信息仍可在点按浮层里看到 */
-    .music-row-plays {
-        display: none;
+        --mc-size: 3.4rem;
     }
 }
