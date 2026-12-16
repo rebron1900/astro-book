@@ -3,8 +3,8 @@
  * 在播时给 <html> 加 brand-listening（切换图标并触发音符上飘动画），悬停弹出 tippy mini 播放器。
  * 只读公开接口，不需要 API Key；页面切换时停止轮询并中止请求。
  */
+import tippy from 'tippy.js';
 import type { Instance } from 'tippy.js';
-import { createTippy } from './tippy';
 import { buildEmptyMiniPlayer, buildMiniPlayer, type MusicTipData } from './music-player';
 
 const POLL_MS = 30000;
@@ -193,7 +193,10 @@ export function initBrandListen(): (() => void) | void {
             const elapsed = Math.max(0, (Date.now() - state.startedAt) / 1000);
             return buildMiniPlayer({ ...state.track, elapsed });
         };
-        const created = createTippy(icon, {
+        // 直接创建，不走 createTippy 的共享上限池：长列表页面（如首页 4298 条）
+        // 会创建大量 tippy，共享池超 80 个时会回收最早的实例，把常驻的 brand 徽标销毁，
+        // 导致除音乐分类页外悬停都不弹 mini 播放器。生命周期由下方 cleanup 负责。
+        const created = tippy(icon, {
             theme: 'auto',
             placement: 'bottom-start',
             maxWidth: 'min(19rem, 92vw)',
@@ -204,7 +207,7 @@ export function initBrandListen(): (() => void) | void {
             content: contentFor,
             onShow: (inst) => inst.setContent(buildCurrent())
         });
-        if (created[0]) instances.push(created[0]);
+        if (created) instances.push(created);
 
     });
 
@@ -272,5 +275,12 @@ export function initBrandListen(): (() => void) | void {
         window.clearInterval(timer);
         window.clearInterval(progressTimer);
         document.removeEventListener('visibilitychange', tick);
+        instances.forEach((inst) => {
+            if (!inst.state.isDestroyed) inst.destroy();
+        });
+        instances.length = 0;
+        icons.forEach((icon) => {
+            delete icon.dataset.brandListenBound;
+        });
     };
 }
