@@ -3,8 +3,8 @@
  * 时间线「音乐」卡（今日歌单）：
  * 顶部专辑封面叠放 + 当日汇总；3 列紧凑曲目表，默认展示 6 首（2 行）。
  * 小屏（≤30rem）改为影视卡式布局：左侧单张封面，右侧汇总摘要，不展示曲目行，
- * 底部保留「共 N 首」入口，悬停 / 点按看完整清单。
- * 超出的部分收进「还有 N 首」，悬停 / 聚焦 / 点击由 tippy 弹出可滚动完整清单；
+ * 不显示卡片底部的入口，悬停 / 聚焦 / 点按封面看完整清单。
+ * 桌面端超出的部分收进「还有 N 首」，悬停 / 聚焦 / 点击由 tippy 弹出可滚动完整清单；
  * 悬停 / 聚焦任意曲目行或封面，由 tippy 弹出 mini 播放器（见 lib/client/music-card.ts）。
  */
 import type { MusicDay } from '../../lib/music';
@@ -12,7 +12,6 @@ import { formatClock, musicCoverColors, musicDaySummary } from '../../lib/music'
 
 const { day } = Astro.props as { day: MusicDay };
 const VISIBLE_LIMIT = 6;
-const NARROW_LIMIT = 4;
 const summary = musicDaySummary(day);
 const top = summary.top;
 // 曲名里的空格用不换行空格，窄屏换行时不会把《Not Friendly》从中间拆开
@@ -29,8 +28,6 @@ for (const track of day.tracks) {
 }
 const visibleTracks = day.tracks.slice(0, VISIBLE_LIMIT);
 const restTracks = day.tracks.slice(VISIBLE_LIMIT);
-// 4 首及以内的日子也在小屏保留完整清单入口（手机上收起全部曲目行）
-const allInPanel = day.tracks.length <= NARROW_LIMIT;
 // 小屏左侧只保留一张封面，其余封面仅用于桌面叠放
 const panelTracks = day.tracks;
 const restCountWide = restTracks.length;
@@ -57,7 +54,7 @@ function tipAttrs(track: MusicDay['tracks'][number]) {
 
 <div class={`music-card${day.tracks.length === 0 ? ' music-card--empty' : ''}`} data-music-card data-music-date={day.id}>
     <div class="music-feat">
-        <div class="music-stack" aria-hidden="true">
+        <div class="music-stack" data-music-stack>
             {feat.map((track) => (
                 <div class="mc-cover" style={fallbackStyle(track.hue)} data-letter={track.title.trim().slice(0, 1).toUpperCase()} {...tipAttrs(track)}>
                     {track.cover && <img src={track.cover} loading="lazy" decoding="async" alt="" onerror="this.remove()" />}
@@ -91,18 +88,19 @@ function tipAttrs(track: MusicDay['tracks'][number]) {
 
     {day.tracks.length > 0 && (
         <>
-            <span
-                class={`music-rest${restCountWide === 0 ? ' music-rest--narrow-only' : ''}${allInPanel ? ' music-rest--all' : ''}`}
-                role="button"
-                tabindex="0"
-                data-music-rest
-                aria-label="查看今日歌单完整清单"
-            >
-                <span class="music-rest-dots" aria-hidden="true"><i /><i /><i /></span>
-                <span class="music-rest-count music-rest-count--wide">还有 <b>{restCountWide}</b> 首</span>
-                <span class="music-rest-count music-rest-count--narrow">共 <b>{day.tracks.length}</b> 首</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-            </span>
+            {restCountWide > 0 && (
+                <span
+                    class="music-rest"
+                    role="button"
+                    tabindex="0"
+                    data-music-rest
+                    aria-label="查看今日歌单完整清单"
+                >
+                    <span class="music-rest-dots" aria-hidden="true"><i /><i /><i /></span>
+                    <span class="music-rest-count">还有 <b>{restCountWide}</b> 首</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                </span>
+            )}
             <template data-music-rest-template>
                 <div class="music-rest-panel">
                     <div class="music-rest-head">
@@ -110,9 +108,8 @@ function tipAttrs(track: MusicDay['tracks'][number]) {
                         <span>共 {day.tracks.length} 首</span>
                     </div>
                     <div class="music-rest-list">
-                        {panelTracks.map((track, index) => (
-                            <div class={`music-rest-item${index < NARROW_LIMIT ? ' music-rest-item--mobile-only' : ''}${index >= NARROW_LIMIT && index < VISIBLE_LIMIT ? ' music-rest-item--wide-only' : ''}`}>
-
+                        {panelTracks.map((track) => (
+                            <div class="music-rest-item">
                                 <div class="mc-cover" style={fallbackStyle(track.hue)} data-letter={track.title.trim().slice(0, 1).toUpperCase()}>
                                     {track.cover && <img src={track.cover} loading="lazy" decoding="async" alt="" onerror="this.remove()" />}
                                 </div>

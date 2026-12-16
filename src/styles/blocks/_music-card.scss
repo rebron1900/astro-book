@@ -151,12 +151,6 @@
     transition: background-color 120ms ease-out;
 }
 
-.music-rest--narrow-only,
-.music-rest--all,
-.music-rest-count--narrow {
-    display: none;
-}
-
 .music-rest:hover,
 .music-rest:focus-visible {
     background: color-mix(in srgb, var(--color-link) 10%, transparent);
@@ -248,11 +242,6 @@
     min-inline-size: 0;
     padding: 0.24rem 0.2rem;
     border-radius: 0.35rem;
-}
-
-.music-rest-item--wide-only,
-.music-rest-item--mobile-only {
-    display: none;
 }
 
 .music-rest-item:hover {
@@ -401,7 +390,7 @@
 }
 
 /* 小屏手机：改为影视卡式布局——左侧单张封面，右侧汇总摘要；
-   底部曲目行全部收起，只留「共 N 首」入口，悬停 / 点按弹出完整清单 */
+   底部曲目行与入口全部收起，悬停 / 聚焦 / 点按封面弹出完整清单 */
 @media (max-width: 30rem) {
     .music-feat {
         display: grid;
@@ -414,6 +403,13 @@
     .music-stack {
         align-self: start;
         justify-self: start;
+        border-radius: 0.35rem;
+        cursor: pointer;
+    }
+
+    .music-stack:focus-visible {
+        outline: 2px solid var(--color-link);
+        outline-offset: 2px;
     }
 
     .music-feat-text {
@@ -448,22 +444,9 @@
         display: none;
     }
 
-    .music-rest--narrow-only,
-    .music-rest--all {
-        display: inline-flex;
-    }
-
-    .music-rest-count--wide {
+    /* 卡片底部不再保留入口：改由封面触发完整清单 */
+    .music-rest {
         display: none;
-    }
-
-    .music-rest-count--narrow {
-        display: inline;
-    }
-
-    .music-rest-item--wide-only,
-    .music-rest-item--mobile-only {
-        display: flex;
     }
 }
 
