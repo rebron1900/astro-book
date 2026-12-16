@@ -8,7 +8,7 @@ on:
                 type: boolean
                 default: false
             sources:
-                description: '逗号分隔，空=全部；可用：ghost,emby,garden,memos,reading,neodb,intervals,flux,map,health,music,rank,imagemeta,photos'
+                description: '逗号分隔，空=全部；可用：ghost,emby,garden,memos,reading,neodb,intervals,flux,map,health,listenbrainz,rank,imagemeta,photos'
                 type: string
                 default: ''
     schedule:
@@ -89,7 +89,7 @@ jobs:
               run: |
                   set -euo pipefail
                   set -f
-                  known="ghost emby memos reading neodb intervals flux map health music rank imagemeta photos"
+                  known="ghost emby memos reading neodb intervals flux map health listenbrainz rank imagemeta photos"
                   norm="$(printf '%s' "$RAW_SOURCES" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
                   sources=""
                   unknown=""
@@ -97,6 +97,7 @@ jobs:
                   IFS=','
                   for item in $norm; do
                       if [ -z "$item" ]; then continue; fi
+                      if [ "$item" = "music" ]; then item="listenbrainz"; fi
                       if [ "$item" = "garden" ]; then
                           force_build=1
                           continue
