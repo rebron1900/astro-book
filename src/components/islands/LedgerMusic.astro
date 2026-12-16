@@ -1,8 +1,8 @@
 ---
 /**
  * 时间线「音乐」卡（今日歌单）：
- * 顶部 3 张小封面叠放 + 当日汇总；3 列紧凑曲目表，默认展示 6 首（2 行）。
- * 超出 6 首的部分收进「还有 N 首」，悬停 / 聚焦 / 点击由 tippy 弹出可滚动完整清单；
+ * 顶部 3 张小封面叠放 + 当日汇总；3 列紧凑曲目表，默认展示 6 首（2 行），小屏（≤30rem）只展示 4 首。
+ * 超出的部分收进「还有 N 首」，悬停 / 聚焦 / 点击由 tippy 弹出可滚动完整清单；
  * 悬停 / 聚焦任意曲目行或封面，由 tippy 弹出 mini 播放器（见 lib/client/music-card.ts）。
  */
 import type { MusicDay } from '../../lib/music';
@@ -10,6 +10,7 @@ import { formatClock, musicCoverColors, musicDaySummary } from '../../lib/music'
 
 const { day } = Astro.props as { day: MusicDay };
 const VISIBLE_LIMIT = 6;
+const NARROW_LIMIT = 4;
 const summary = musicDaySummary(day);
 const top = summary.top;
 // 曲名里的空格用不换行空格，窄屏换行时不会把《Not Friendly》从中间拆开
@@ -17,6 +18,11 @@ const topTitle = top?.title.replace(/\s+/g, '\u00a0');
 const feat = day.tracks.slice(0, 3);
 const visibleTracks = day.tracks.slice(0, VISIBLE_LIMIT);
 const restTracks = day.tracks.slice(VISIBLE_LIMIT);
+const restTracksNarrow = day.tracks.slice(NARROW_LIMIT);
+const panelTracks = restTracksNarrow;
+const wideOnlyPanelCount = VISIBLE_LIMIT - NARROW_LIMIT;
+const restCountWide = restTracks.length;
+const restCountNarrow = restTracksNarrow.length;
 
 function fallbackStyle(hue: number) {
     const { c1, c2 } = musicCoverColors(hue);
@@ -72,28 +78,30 @@ function tipAttrs(track: MusicDay['tracks'][number]) {
         ))}
     </div>
 
-    {restTracks.length > 0 && (
+    {panelTracks.length > 0 && (
         <>
             <span
-                class="music-rest"
+                class={`music-rest${restCountWide === 0 ? ' music-rest--narrow-only' : ''}`}
                 role="button"
                 tabindex="0"
                 data-music-rest
-                aria-label={`还有 ${restTracks.length} 首，悬停或点按查看完整清单`}
+                aria-label="查看今日歌单完整清单"
             >
                 <span class="music-rest-dots" aria-hidden="true"><i /><i /><i /></span>
-                <span>还有 <b>{restTracks.length}</b> 首</span>
+                <span class="music-rest-count music-rest-count--wide">还有 <b>{restCountWide}</b> 首</span>
+                <span class="music-rest-count music-rest-count--narrow">还有 <b>{restCountNarrow}</b> 首</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
             </span>
             <template data-music-rest-template>
                 <div class="music-rest-panel">
                     <div class="music-rest-head">
                         <b>今日歌单</b>
-                        <span>共 {day.tracks.length} 首 · 其余 {restTracks.length} 首</span>
+                        <span>共 {day.tracks.length} 首</span>
                     </div>
                     <div class="music-rest-list">
-                        {restTracks.map((track) => (
-                            <div class="music-rest-item">
+                        {panelTracks.map((track, index) => (
+                            <div class={`music-rest-item${index < wideOnlyPanelCount ? ' music-rest-item--wide-only' : ''}`}>
+
                                 <div class="mc-cover" style={fallbackStyle(track.hue)} data-letter={track.title.trim().slice(0, 1).toUpperCase()}>
                                     {track.cover && <img src={track.cover} loading="lazy" decoding="async" alt="" onerror="this.remove()" />}
                                 </div>

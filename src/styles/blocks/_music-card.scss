@@ -146,6 +146,11 @@
     transition: background-color 120ms ease-out;
 }
 
+.music-rest--narrow-only,
+.music-rest-count--narrow {
+    display: none;
+}
+
 .music-rest:hover,
 .music-rest:focus-visible {
     background: color-mix(in srgb, var(--color-link) 10%, transparent);
@@ -237,6 +242,10 @@
     min-inline-size: 0;
     padding: 0.24rem 0.2rem;
     border-radius: 0.35rem;
+}
+
+.music-rest-item--wide-only {
+    display: none;
 }
 
 .music-rest-item:hover {
@@ -387,6 +396,27 @@
 /* 小屏手机：卡片正文很窄，头部改为封面在上、文案在下占满整行，
    歌曲列表改为单列，避免曲名 / 艺人被两列挤到只剩几个字 */
 @media (max-width: 30rem) {
+    /* 单列时 6 首会把卡片拉得很长：小屏直接展示 4 首，其余收进完整清单 */
+    .music-grid .music-row:nth-child(n + 5) {
+        display: none;
+    }
+
+    .music-rest--narrow-only {
+        display: inline-flex;
+    }
+
+    .music-rest-count--wide {
+        display: none;
+    }
+
+    .music-rest-count--narrow {
+        display: inline;
+    }
+
+    .music-rest-item--wide-only {
+        display: flex;
+    }
+
     .music-feat {
         flex-direction: column;
         align-items: flex-start;
