@@ -6,6 +6,7 @@ import { For } from 'solid-js';
 export const ICON_PATHS: Record<string, string[]> = {
     menu: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
     search: ['M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z', 'm20 20-3.6-3.6'],
+    filter: ['M4 7h16', 'M7 12h10', 'M10 17h4'],
     close: ['M6 6l12 12', 'M18 6 6 18'],
     plus: ['M12 5v14', 'M5 12h14'],
     edit: ['M4 20h4l10-10a2.83 2.83 0 0 0-4-4L4 16v4Z', 'm14 6 4 4'],

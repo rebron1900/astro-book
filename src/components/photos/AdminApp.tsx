@@ -9,7 +9,26 @@
  */
 import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
 import { createApiClient, friendlyMessage, withErrorToast } from './admin/api';
-import { fallbackAlbumSlug, fileOf, formatBytes, fromLocalInput, shortDate, slugifyTitle, titleFromFilename, toLocalInput, visibilityLabel } from './admin/format';
+import {
+    batchEditFieldCount,
+    batchEditIssue,
+    buildBatchEditPayload,
+    cleanTagList,
+    clearsAllTags,
+    createBatchEditDraft,
+    parseTagInput,
+    type BatchEditDraft
+} from './admin/batch-edit';
+import {
+    UNASSIGNED_ALBUM,
+    activeAdminFilterCount,
+    adminFacetsOf,
+    createAdminFilters,
+    matchesAdminFilters,
+    pruneSelectedIds,
+    type AdminFilters
+} from './admin/filter';
+import { fallbackAlbumSlug, formatBytes, fromLocalInput, shortDate, slugifyTitle, titleFromFilename, toLocalInput, visibilityLabel } from './admin/format';
 import { Icon } from './admin/Icons';
 import AiSettings from './admin/AiSettings';
 import {
@@ -99,6 +118,37 @@ const emptyPhotoForm = (): PhotoForm => ({
     tags: []
 });
 
+type ModeOption = { value: string; label: string };
+
+/** 弹窗里的更新模式分段按钮（不更新 / 设为 / 清空 等）。 */
+function ModeSeg(props: {
+    label: string;
+    value: string;
+    options: ModeOption[];
+    disabled?: boolean;
+    onChange: (value: string) => void;
+}) {
+    return (
+        <div class="adm-seg adm-seg-wide" role="group" aria-label={props.label}>
+            <For each={props.options}>
+                {(option) => (
+                    <button
+                        type="button"
+                        classList={{ 'is-active': props.value === option.value }}
+                        aria-pressed={props.value === option.value}
+                        disabled={props.disabled}
+                        onClick={() => props.onChange(option.value)}
+                    >
+                        {option.label}
+                    </button>
+                )}
+            </For>
+        </div>
+    );
+}
+
+type RatingsMap = Record<string, { avg: number; count: number }>;
+
 export default function AdminApp() {
     const [apiBase, setApiBase] = createSignal(readStoredApiBase());
     const [endpointDraft, setEndpointDraft] = createSignal(apiBase());
@@ -130,8 +180,12 @@ export default function AdminApp() {
         return current.kind === 'album' ? current.albumId : '';
     };
 
-    const [search, setSearch] = createSignal('');
-    const [visibility, setVisibility] = createSignal<'all' | 'public' | 'private'>('all');
+    const [filters, setFilters] = createSignal<AdminFilters>(createAdminFilters());
+    const [filtersOpen, setFiltersOpen] = createSignal(false);
+    const [ratings, setRatings] = createSignal<RatingsMap>({});
+    const [ratingsState, setRatingsState] = createSignal<'idle' | 'loading' | 'ready' | 'error'>('idle');
+    const search = () => filters().search;
+    const visibility = () => filters().visibility;
     const [sortKey, setSortKey] = createSignal<SortKey>('createdAt');
     const [sortDir, setSortDir] = createSignal<'desc' | 'asc'>('desc');
     const [layout, setLayout] = createSignal<'grid' | 'list'>('grid');
@@ -145,6 +199,10 @@ export default function AdminApp() {
     const [inspectorId, setInspectorId] = createSignal('');
     const [photoForm, setPhotoForm] = createSignal<PhotoForm>(emptyPhotoForm());
     const [tagDraft, setTagDraft] = createSignal('');
+
+    const [batchEditOpen, setBatchEditOpen] = createSignal(false);
+    const [batchDraft, setBatchDraft] = createSignal<BatchEditDraft>(createBatchEditDraft());
+    const [batchTagInput, setBatchTagInput] = createSignal('');
 
     const [uploadOpen, setUploadOpen] = createSignal(false);
     const [uploads, setUploads] = createSignal<UploadItem[]>([]);
@@ -200,16 +258,22 @@ export default function AdminApp() {
         return photos();
     });
 
+    const albumTitleMap = createMemo<Record<string, string>>(() =>
+        Object.fromEntries(albums().map((album) => [album.id, album.title]))
+    );
+    const facets = createMemo(() => adminFacetsOf(scoped(), ratings()));
+    const activeFilterCount = createMemo(() => activeAdminFilterCount(filters()));
+
     const filtered = createMemo<Photo[]>(() => {
-        const query = search().trim().toLowerCase();
-        const vis = visibility();
-        let list = scoped();
-        if (vis !== 'all') list = list.filter((photo) => photo.visibility === vis);
-        if (!query) return list;
-        return list.filter((photo) => {
-            const haystack = [photo.title, photo.city, photo.caption, fileOf(photo)].join(' ').toLowerCase();
-            return haystack.includes(query);
-        });
+        const current = filters();
+        const context = { ratings: ratings(), albumTitles: albumTitleMap() };
+        return scoped().filter((photo) => matchesAdminFilters(photo, current, context));
+    });
+
+    // 筛选条件变化后，选中项里已不在结果中的 id 自动清理。
+    createEffect(() => {
+        const next = pruneSelectedIds(selected(), filtered());
+        if (next !== selected()) setSelected(next);
     });
 
     const sorted = createMemo<Photo[]>(() => {
@@ -324,6 +388,7 @@ export default function AdminApp() {
             if (me.authenticated) {
                 setAuth({ phase: 'authed' });
                 await loadLibrary();
+                void loadRatings();
                 return;
             }
             if (token()) saveToken('');
@@ -350,6 +415,7 @@ export default function AdminApp() {
             setPassphrase('');
             setAuth({ phase: 'authed' });
             await loadLibrary();
+            void loadRatings();
             toastMessage('已登录');
         } catch (error) {
             toastMessage(friendlyMessage(error), 'error');
@@ -428,6 +494,19 @@ export default function AdminApp() {
         if (result) setAlbums(result.albums || []);
     }
 
+    /** 公开评分汇总：只拉一次，失败不阻塞列表，评分筛选仍可筛「未评分」。 */
+    async function loadRatings() {
+        if (ratingsState() === 'loading') return;
+        setRatingsState('loading');
+        try {
+            const result = await request<{ ok?: boolean; ratings?: RatingsMap }>('/ratings', { auth: false });
+            setRatings(result.ratings || {});
+            setRatingsState('ready');
+        } catch {
+            setRatingsState('error');
+        }
+    }
+
     async function loadHealth() {
         if (busyOf('health')) return;
         begin('health');
@@ -446,6 +525,37 @@ export default function AdminApp() {
 
     function resetPaging() {
         setPageSize(PAGE_SIZE);
+    }
+
+    function updateFilters(patch: Partial<AdminFilters>) {
+        setFilters((prev) => ({ ...prev, ...patch }));
+        resetPaging();
+    }
+
+    function setSearch(value: string) {
+        updateFilters({ search: value });
+    }
+
+    function setVisibility(value: AdminFilters['visibility']) {
+        updateFilters({ visibility: value });
+    }
+
+    function resetFilters() {
+        setFilters(createAdminFilters());
+        setSelected([]);
+        resetPaging();
+    }
+
+    function toggleFilterTag(tag: string) {
+        const current = filters().tags;
+        const lower = tag.toLowerCase();
+        const exists = current.some((item) => item.toLowerCase() === lower);
+        updateFilters({ tags: exists ? current.filter((item) => item.toLowerCase() !== lower) : [...current, tag] });
+    }
+
+    function hasSelectedTag(tag: string): boolean {
+        const lower = tag.toLowerCase();
+        return filters().tags.some((item) => item.toLowerCase() === lower);
     }
 
     function showAll() {
@@ -519,7 +629,11 @@ export default function AdminApp() {
         setLastClicked(index);
     }
 
-    function selectAllVisible() {
+    function selectCurrentPage() {
+        setSelected(visible().map((photo) => photo.id));
+    }
+
+    function selectAllFiltered() {
         setSelected(sorted().map((photo) => photo.id));
     }
 
@@ -554,6 +668,113 @@ export default function AdminApp() {
             toastMessage(`${label}：成功 ${ids.length - failures.length} 张，失败 ${failures.length} 张（${failures[0]}）`, 'error');
         } else {
             toastMessage(`${label}：${ids.length} 张已完成`);
+        }
+    }
+
+    /* ---------------- 批量编辑 / AI 重新识别 ---------------- */
+
+    function openBatchEdit() {
+        if (!selectedCount()) return;
+        setBatchDraft(createBatchEditDraft());
+        setBatchTagInput('');
+        setBatchEditOpen(true);
+    }
+
+    function closeBatchEdit() {
+        if (batch() !== null) return;
+        setBatchEditOpen(false);
+    }
+
+    function patchBatchDraft<K extends keyof BatchEditDraft>(key: K, value: BatchEditDraft[K]) {
+        setBatchDraft((prev) => ({ ...prev, [key]: value }));
+    }
+
+    function addBatchDraftTag() {
+        const tags = parseTagInput(batchTagInput());
+        if (!tags.length) return;
+        const current = batchDraft().tags;
+        const nextValue = cleanTagList([...current.value, ...tags]);
+        patchBatchDraft('tags', {
+            mode: current.mode === 'keep' ? 'append' : current.mode,
+            value: nextValue
+        });
+        setBatchTagInput('');
+    }
+
+    function removeBatchDraftTag(tag: string) {
+        const current = batchDraft().tags;
+        const lower = tag.toLowerCase();
+        patchBatchDraft('tags', {
+            ...current,
+            value: current.value.filter((item) => item.toLowerCase() !== lower)
+        });
+    }
+
+    async function saveBatchEdit() {
+        const draft = batchDraft();
+        const issue = batchEditIssue(draft);
+        if (issue) {
+            toastMessage(issue, 'error');
+            return;
+        }
+        const ids = [...selected()];
+        if (!ids.length) return;
+        if (batchEditFieldCount(draft) === 0) return;
+        setBatchEditOpen(false);
+        await runBatch('批量编辑', ids, async (id) => {
+            const photo = photos().find((item) => item.id === id);
+            if (!photo) return;
+            const body = buildBatchEditPayload(draft, photo);
+            if (Object.keys(body).length === 0) return;
+            await request(`/admin/photos/${encodeURIComponent(id)}`, { method: 'PATCH', body });
+        });
+    }
+
+    type AiProcessSummary = {
+        ok?: boolean;
+        processed?: number;
+        tagged?: number;
+        failed?: number;
+        disabled?: boolean;
+        paused?: boolean;
+        skipped?: string;
+        errors?: string[];
+    };
+
+    async function processAiOnce(): Promise<AiProcessSummary | null> {
+        try {
+            return await request<AiProcessSummary>('/admin/ai/process', { method: 'POST' });
+        } catch {
+            return null;
+        }
+    }
+
+    async function retagSelected() {
+        const ids = [...selected()];
+        if (!ids.length || batch() !== null) return;
+        setBatch({ label: 'AI 重新识别', done: 0, total: ids.length });
+        try {
+            const result = await request<{ ok?: boolean; queued?: number; skipped?: number }>('/admin/photos/retag', {
+                method: 'POST',
+                body: { photoIds: ids, force: true }
+            });
+            setBatch({ label: 'AI 重新识别', done: ids.length, total: ids.length });
+            const summary = await processAiOnce();
+            await loadLibrary();
+            setSelected([]);
+            const parts = [`已加入打标队列 ${result.queued || 0} 张`];
+            if (result.skipped) parts.push(`跳过 ${result.skipped} 张`);
+            if (!summary) parts.push('本轮未取得处理结果');
+            else if (summary.disabled) parts.push('AI 打标尚未启用');
+            else if (summary.skipped === 'locked') parts.push('另一轮打标进行中，稍后自动处理');
+            else if (summary.paused) parts.push('AI 打标已暂停');
+            else if ((summary.tagged || 0) > 0) parts.push(`本轮已重新识别 ${summary.tagged} 张`);
+            else if ((summary.failed || 0) > 0) parts.push('本轮识别失败，可稍后重试');
+            toastMessage(parts.join('，'), summary && (summary.failed || 0) > 0 ? 'error' : 'info');
+        } catch (error) {
+            toastMessage(friendlyMessage(error), 'error');
+        } finally {
+            setBatch(null);
         }
     }
 
@@ -657,11 +878,24 @@ export default function AdminApp() {
         if (busyOf('photo')) return;
         begin('photo');
         try {
+            // 失败/待打标优先沿用轻量重试；若已有手工或残留标签则必须带 force 才能穿过护栏。
+            const retryOnly = photo.tagStatus === 'failed' || photo.tagStatus === 'pending';
+            const needsForce = photo.tagSource === 'manual' || tagsOfPhoto(photo).length > 0;
+            const force = retryOnly ? needsForce : true;
             const result = await request<{ photo: Photo }>(`/admin/photos/${encodeURIComponent(photo.id)}/retry-tag`, {
-                method: 'POST'
+                method: 'POST',
+                body: force ? { force: true } : {}
             });
             patchPhoto(result.photo);
-            toastMessage('已重新加入打标队列');
+            const summary = await processAiOnce();
+            await loadLibrary();
+            if (!summary) toastMessage('已重新加入打标队列');
+            else if (summary.disabled) toastMessage('已加入打标队列，AI 打标尚未启用');
+            else if (summary.skipped === 'locked') toastMessage('已加入队列，另一轮打标正在进行');
+            else if (summary.paused) toastMessage('已加入打标队列，AI 打标已暂停');
+            else if ((summary.tagged || 0) > 0) toastMessage(force ? 'AI 已重新识别并更新标签' : 'AI 打标已完成');
+            else if ((summary.failed || 0) > 0) toastMessage('已排队，但本轮打标失败，可稍后再试', 'error');
+            else toastMessage('已重新加入打标队列');
         } catch (error) {
             toastMessage(friendlyMessage(error), 'error');
         } finally {
@@ -1075,6 +1309,7 @@ export default function AdminApp() {
             if (event.key === 'Escape') {
                 if (confirmState()) setConfirmState(null);
                 else if (albumModalOpen()) setAlbumModal({ kind: 'closed' });
+                else if (batchEditOpen()) closeBatchEdit();
                 else if (uploadOpen()) setUploadOpen(false);
                 else if (inspectorOpen()) closeInspector();
                 return;
@@ -1334,6 +1569,9 @@ export default function AdminApp() {
                                 <div class="adm-title">
                                     <h1>{viewTitle()}</h1>
                                     <span class="adm-title-count">{scoped().length}</span>
+                                    <Show when={activeFilterCount() > 0}>
+                                        <span class="adm-title-hit">命中 {filtered().length}</span>
+                                    </Show>
                                     <Show when={targetAlbumOfView()}>
                                         {(album) => (
                                             <>
@@ -1369,27 +1607,44 @@ export default function AdminApp() {
                                         <input
                                             type="search"
                                             value={search()}
-                                            placeholder="搜索标题 / 城市 / 文件名"
+                                            placeholder="搜索标题 / 描述 / 城市 / 相机 / 标签 / 文件名"
                                             aria-label="搜索照片"
-                                            onInput={(event) => {
-                                                setSearch(event.currentTarget.value);
-                                                resetPaging();
-                                            }}
+                                            onInput={(event) => setSearch(event.currentTarget.value)}
                                         />
                                     </label>
                                     <select
                                         class="adm-select"
                                         aria-label="可见性筛选"
                                         value={visibility()}
-                                        onChange={(event) => {
-                                            setVisibility(event.currentTarget.value as 'all' | 'public' | 'private');
-                                            resetPaging();
-                                        }}
+                                        onChange={(event) => setVisibility(event.currentTarget.value as 'all' | 'public' | 'private')}
                                     >
                                         <option value="all">全部可见性</option>
                                         <option value="public">公开</option>
                                         <option value="private">私密</option>
                                     </select>
+                                    <button
+                                        type="button"
+                                        classList={{
+                                            'adm-btn': true,
+                                            'is-sm': true,
+                                            'adm-filter-toggle': true,
+                                            'is-active': filtersOpen() || activeFilterCount() > 0
+                                        }}
+                                        aria-expanded={filtersOpen()}
+                                        aria-controls="adm-filter-panel"
+                                        onClick={() => setFiltersOpen(!filtersOpen())}
+                                    >
+                                        <Icon name="filter" size={14} />
+                                        筛选
+                                        <Show when={activeFilterCount() > 0}>
+                                            <span class="adm-filter-badge">{activeFilterCount()}</span>
+                                        </Show>
+                                    </button>
+                                    <Show when={activeFilterCount() > 0}>
+                                        <button type="button" class="adm-text-btn adm-filter-reset" onClick={resetFilters}>
+                                            重置全部
+                                        </button>
+                                    </Show>
                                     <select
                                         class="adm-select"
                                         aria-label="排序方式"
@@ -1457,6 +1712,182 @@ export default function AdminApp() {
                                 </div>
                             </header>
 
+                            <Show when={filtersOpen()}>
+                                <section class="adm-filter-panel" id="adm-filter-panel" aria-label="筛选条件">
+                                    <div class="adm-filter-head">
+                                        <span class="adm-filter-summary">
+                                            筛选命中 <strong>{filtered().length}</strong> / {scoped().length} 张
+                                        </span>
+                                        <div class="adm-filter-head-actions">
+                                            <button
+                                                type="button"
+                                                class="adm-text-btn"
+                                                disabled={activeFilterCount() === 0}
+                                                onClick={resetFilters}
+                                            >
+                                                重置全部
+                                            </button>
+                                            <button type="button" class="adm-text-btn" onClick={() => setFiltersOpen(false)}>
+                                                收起
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="adm-filter-grid">
+                                        <label class="adm-field">
+                                            <span>相册</span>
+                                            <select
+                                                value={filters().albumId}
+                                                onChange={(event) => updateFilters({ albumId: event.currentTarget.value })}
+                                            >
+                                                <option value="">全部相册</option>
+                                                <option value={UNASSIGNED_ALBUM}>未归类</option>
+                                                <For each={albums()}>{(album) => <option value={album.id}>{album.title}</option>}</For>
+                                            </select>
+                                        </label>
+                                        <label class="adm-field">
+                                            <span>年份</span>
+                                            <select
+                                                value={filters().year}
+                                                onChange={(event) => updateFilters({ year: event.currentTarget.value })}
+                                            >
+                                                <option value="">全部年份</option>
+                                                <For each={facets().years}>{(year) => <option value={year}>{year}</option>}</For>
+                                            </select>
+                                        </label>
+                                        <label class="adm-field">
+                                            <span>相机</span>
+                                            <select
+                                                value={filters().camera}
+                                                onChange={(event) => updateFilters({ camera: event.currentTarget.value })}
+                                            >
+                                                <option value="">全部相机</option>
+                                                <For each={facets().cameras}>{(camera) => <option value={camera}>{camera}</option>}</For>
+                                            </select>
+                                        </label>
+                                        <label class="adm-field">
+                                            <span>镜头</span>
+                                            <select
+                                                value={filters().lens}
+                                                onChange={(event) => updateFilters({ lens: event.currentTarget.value })}
+                                            >
+                                                <option value="">全部镜头</option>
+                                                <For each={facets().lenses}>{(lens) => <option value={lens}>{lens}</option>}</For>
+                                            </select>
+                                        </label>
+                                        <label class="adm-field">
+                                            <span>焦段</span>
+                                            <select
+                                                value={filters().focal}
+                                                onChange={(event) => updateFilters({ focal: event.currentTarget.value })}
+                                            >
+                                                <option value="">全部焦段</option>
+                                                <For each={facets().focals}>{(focal) => <option value={focal}>{focal}</option>}</For>
+                                            </select>
+                                        </label>
+                                        <label class="adm-field">
+                                            <span>
+                                                评分
+                                                {ratingsState() === 'loading'
+                                                    ? '（读取中…）'
+                                                    : ratingsState() === 'ready' && facets().ratedCount === 0
+                                                      ? '（暂无评分）'
+                                                      : ''}
+                                            </span>
+                                            <select
+                                                value={filters().rating}
+                                                disabled={ratingsState() === 'error'}
+                                                onChange={(event) => updateFilters({ rating: event.currentTarget.value })}
+                                            >
+                                                <option value="">{ratingsState() === 'error' ? '评分数据暂不可用' : '全部评分'}</option>
+                                                <For each={['5', '4', '3', '2', '1']}>
+                                                    {(star) => <option value={star}>{star} 星</option>}
+                                                </For>
+                                                <option value="0">未评分</option>
+                                            </select>
+                                        </label>
+                                        <label class="adm-field">
+                                            <span>AI 打标状态</span>
+                                            <select
+                                                value={filters().tagStatus}
+                                                onChange={(event) =>
+                                                    updateFilters({ tagStatus: event.currentTarget.value as AdminFilters['tagStatus'] })
+                                                }
+                                            >
+                                                <option value="">全部状态</option>
+                                                <option value="done">已完成</option>
+                                                <option value="pending">待打标</option>
+                                                <option value="processing">处理中</option>
+                                                <option value="failed">失败</option>
+                                            </select>
+                                        </label>
+                                        <label class="adm-field">
+                                            <span>标签来源</span>
+                                            <select
+                                                value={filters().tagSource}
+                                                onChange={(event) =>
+                                                    updateFilters({ tagSource: event.currentTarget.value as AdminFilters['tagSource'] })
+                                                }
+                                            >
+                                                <option value="">全部来源</option>
+                                                <option value="ai">AI</option>
+                                                <option value="manual">手工</option>
+                                                <option value="xmp">XMP</option>
+                                                <option value="none">无来源</option>
+                                            </select>
+                                        </label>
+                                    </div>
+                                    <div class="adm-filter-tags">
+                                        <div class="adm-filter-tags-head">
+                                            <span class="adm-filter-label">标签</span>
+                                            <div class="adm-seg" role="group" aria-label="标签匹配方式">
+                                                <button
+                                                    type="button"
+                                                    classList={{ 'is-active': filters().tagMode === 'or' }}
+                                                    aria-pressed={filters().tagMode === 'or'}
+                                                    onClick={() => updateFilters({ tagMode: 'or' })}
+                                                >
+                                                    任一（OR）
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    classList={{ 'is-active': filters().tagMode === 'and' }}
+                                                    aria-pressed={filters().tagMode === 'and'}
+                                                    onClick={() => updateFilters({ tagMode: 'and' })}
+                                                >
+                                                    全部（AND）
+                                                </button>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                classList={{ 'adm-chip': true, 'is-active': filters().untagged }}
+                                                aria-pressed={filters().untagged}
+                                                onClick={() => updateFilters({ untagged: !filters().untagged })}
+                                            >
+                                                无标签
+                                            </button>
+                                        </div>
+                                        <div class="adm-filter-chips">
+                                            <Show when={facets().tags.length === 0}>
+                                                <span class="adm-muted">当前视图暂无标签</span>
+                                            </Show>
+                                            <For each={facets().tags}>
+                                                {(item) => (
+                                                    <button
+                                                        type="button"
+                                                        classList={{ 'adm-chip': true, 'is-active': hasSelectedTag(item.tag) }}
+                                                        aria-pressed={hasSelectedTag(item.tag)}
+                                                        onClick={() => toggleFilterTag(item.tag)}
+                                                    >
+                                                        {item.tag}
+                                                        <span class="adm-chip-count">{item.count}</span>
+                                                    </button>
+                                                )}
+                                            </For>
+                                        </div>
+                                    </div>
+                                </section>
+                            </Show>
+
                             <div class="adm-content">
                                 <Show when={loadError()}>
                                     <div class="adm-error-bar">
@@ -1479,7 +1910,7 @@ export default function AdminApp() {
                                     <Show when={filtered().length === 0}>
                                         <div class="adm-empty">
                                             <Icon name="image" size={22} />
-                                            <p>{search() || visibility() !== 'all' ? '没有符合条件的照片' : '这里还没有照片'}</p>
+                                            <p>{activeFilterCount() > 0 ? '没有符合筛选条件的照片' : '这里还没有照片'}</p>
                                             <span class="adm-muted">把图片拖到窗口里，或点右上角「上传照片」</span>
                                         </div>
                                     </Show>
@@ -1792,8 +2223,11 @@ export default function AdminApp() {
             <Show when={authed() && selectedCount() > 0 && viewKind() !== 'maintenance'}>
                 <div class="adm-bulk" role="toolbar" aria-label="批量操作">
                     <span class="adm-bulk-count">已选 {selectedCount()} 张</span>
-                    <button type="button" class="adm-text-btn" onClick={selectAllVisible}>
-                        全选
+                    <button type="button" class="adm-text-btn" onClick={selectCurrentPage}>
+                        全选当前页
+                    </button>
+                    <button type="button" class="adm-text-btn" onClick={selectAllFiltered}>
+                        全选筛选结果（{filtered().length} 张）
                     </button>
                     <button type="button" class="adm-text-btn" onClick={clearSelection}>
                         取消
@@ -1815,6 +2249,12 @@ export default function AdminApp() {
                     </select>
                     <button type="button" class="adm-btn is-sm" disabled={Boolean(batch())} onClick={() => void removeSelected()}>
                         移出相册
+                    </button>
+                    <button type="button" class="adm-btn is-sm" disabled={Boolean(batch())} onClick={openBatchEdit}>
+                        批量编辑
+                    </button>
+                    <button type="button" class="adm-btn is-sm" disabled={Boolean(batch())} onClick={() => void retagSelected()}>
+                        AI 重新识别
                     </button>
                     <button
                         type="button"
@@ -2121,11 +2561,23 @@ export default function AdminApp() {
                                         <button type="submit" class="adm-btn is-primary" disabled={busyOf('photo')}>
                                             {busyOf('photo') ? '保存中…' : '保存修改'}
                                         </button>
-                                        <Show when={photo().tagStatus === 'failed' || photo().tagStatus === 'pending'}>
-                                            <button type="button" class="adm-btn" disabled={busyOf('photo')} onClick={() => void retryTag(photo())}>
-                                                重试打标
-                                            </button>
-                                        </Show>
+                                        <button
+                                            type="button"
+                                            class="adm-btn"
+                                            disabled={busyOf('photo') || photo().tagStatus === 'processing'}
+                                            onClick={() => void retryTag(photo())}
+                                            title={
+                                                photo().tagStatus === 'failed' || photo().tagStatus === 'pending'
+                                                    ? '重新尝试 AI 打标'
+                                                    : '忽略现有标签与来源限制，重新调用 AI 识别标签'
+                                            }
+                                        >
+                                            {photo().tagStatus === 'processing'
+                                                ? '打标处理中…'
+                                                : photo().tagStatus === 'failed' || photo().tagStatus === 'pending'
+                                                  ? '重试打标'
+                                                  : 'AI 重新识别'}
+                                        </button>
                                         <Show when={currentAlbumId()}>
                                             {(albumId) => (
                                                 <button type="button" class="adm-btn" disabled={busyOf('photo')} onClick={() => void setCover(albumId())}>
@@ -2257,7 +2709,374 @@ export default function AdminApp() {
                 </div>
             </Show>
 
+            <Show when={batchEditOpen()}>
+                <div class="adm-backdrop" onClick={closeBatchEdit}>
+                    <div
+                        class="adm-dialog adm-batch-dialog"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="批量编辑照片"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <header class="adm-dialog-head">
+                            <h2>批量编辑 {selectedCount()} 张照片</h2>
+                            <button
+                                type="button"
+                                class="adm-icon-btn"
+                                aria-label="关闭"
+                                disabled={batch() !== null}
+                                onClick={closeBatchEdit}
+                            >
+                                <Icon name="close" size={16} />
+                            </button>
+                        </header>
+                        <div class="adm-form adm-batch-form">
+                            <p class="adm-muted adm-batch-tip">
+                                默认全部「不更新」；只有本次显式设置或清空的字段才会提交，其余保持原值。
+                            </p>
+
+                            <div class="adm-batch-field">
+                                <div class="adm-batch-label">
+                                    <span>标题</span>
+                                    <ModeSeg
+                                        label="标题更新方式"
+                                        value={batchDraft().title.mode}
+                                        options={[
+                                            { value: 'keep', label: '不更新' },
+                                            { value: 'set', label: '设为新值' },
+                                            { value: 'clear', label: '清空' }
+                                        ]}
+                                        disabled={batch() !== null}
+                                        onChange={(mode) =>
+                                            patchBatchDraft('title', { ...batchDraft().title, mode: mode as BatchEditDraft['title']['mode'] })
+                                        }
+                                    />
+                                </div>
+                                <input
+                                    value={batchDraft().title.value}
+                                    disabled={batchDraft().title.mode === 'clear' || batch() !== null}
+                                    placeholder="填写新标题（输入即切换为设为新值）"
+                                    onInput={(event) =>
+                                        patchBatchDraft('title', { mode: 'set', value: event.currentTarget.value })
+                                    }
+                                />
+                            </div>
+
+                            <div class="adm-batch-field">
+                                <div class="adm-batch-label">
+                                    <span>描述</span>
+                                    <ModeSeg
+                                        label="描述更新方式"
+                                        value={batchDraft().caption.mode}
+                                        options={[
+                                            { value: 'keep', label: '不更新' },
+                                            { value: 'set', label: '设为新值' },
+                                            { value: 'clear', label: '清空' }
+                                        ]}
+                                        disabled={batch() !== null}
+                                        onChange={(mode) =>
+                                            patchBatchDraft('caption', { ...batchDraft().caption, mode: mode as BatchEditDraft['caption']['mode'] })
+                                        }
+                                    />
+                                </div>
+                                <textarea
+                                    rows={2}
+                                    value={batchDraft().caption.value}
+                                    disabled={batchDraft().caption.mode === 'clear' || batch() !== null}
+                                    placeholder="填写新描述（输入即切换为设为新值）"
+                                    onInput={(event) =>
+                                        patchBatchDraft('caption', { mode: 'set', value: event.currentTarget.value })
+                                    }
+                                />
+                            </div>
+
+                            <div class="adm-form-row">
+                                <div class="adm-batch-field">
+                                    <div class="adm-batch-label">
+                                        <span>拍摄时间</span>
+                                        <ModeSeg
+                                            label="拍摄时间更新方式"
+                                            value={batchDraft().dateTaken.mode}
+                                            options={[
+                                                { value: 'keep', label: '不更新' },
+                                                { value: 'set', label: '设为新值' },
+                                                { value: 'clear', label: '清空' }
+                                            ]}
+                                            disabled={batch() !== null}
+                                            onChange={(mode) =>
+                                                patchBatchDraft('dateTaken', {
+                                                    ...batchDraft().dateTaken,
+                                                    mode: mode as BatchEditDraft['dateTaken']['mode']
+                                                })
+                                            }
+                                        />
+                                    </div>
+                                    <input
+                                        type="datetime-local"
+                                        value={batchDraft().dateTaken.value}
+                                        disabled={batchDraft().dateTaken.mode === 'clear' || batch() !== null}
+                                        onInput={(event) =>
+                                            patchBatchDraft('dateTaken', { mode: 'set', value: event.currentTarget.value })
+                                        }
+                                    />
+                                </div>
+                                <div class="adm-batch-field">
+                                    <div class="adm-batch-label">
+                                        <span>城市 / 地点</span>
+                                        <ModeSeg
+                                            label="城市更新方式"
+                                            value={batchDraft().city.mode}
+                                            options={[
+                                                { value: 'keep', label: '不更新' },
+                                                { value: 'set', label: '设为新值' },
+                                                { value: 'clear', label: '清空' }
+                                            ]}
+                                            disabled={batch() !== null}
+                                            onChange={(mode) =>
+                                                patchBatchDraft('city', { ...batchDraft().city, mode: mode as BatchEditDraft['city']['mode'] })
+                                            }
+                                        />
+                                    </div>
+                                    <input
+                                        value={batchDraft().city.value}
+                                        disabled={batchDraft().city.mode === 'clear' || batch() !== null}
+                                        placeholder="填写新城市（输入即切换为设为新值）"
+                                        onInput={(event) =>
+                                            patchBatchDraft('city', { mode: 'set', value: event.currentTarget.value })
+                                        }
+                                    />
+                                </div>
+                            </div>
+
+                            <div class="adm-batch-field">
+                                <div class="adm-batch-label">
+                                    <span>所属相册</span>
+                                    <ModeSeg
+                                        label="所属相册更新方式"
+                                        value={batchDraft().albumId.mode}
+                                        options={[
+                                            { value: 'keep', label: '不更新' },
+                                            { value: 'set', label: '移入指定相册' },
+                                            { value: 'none', label: '移出相册（未归类）' }
+                                        ]}
+                                        disabled={batch() !== null}
+                                        onChange={(mode) =>
+                                            patchBatchDraft('albumId', {
+                                                ...batchDraft().albumId,
+                                                mode: mode as BatchEditDraft['albumId']['mode']
+                                            })
+                                        }
+                                    />
+                                </div>
+                                <select
+                                    value={batchDraft().albumId.value}
+                                    disabled={batchDraft().albumId.mode === 'none' || batch() !== null}
+                                    onChange={(event) => {
+                                        const value = event.currentTarget.value;
+                                        patchBatchDraft('albumId', { mode: value ? 'set' : 'keep', value });
+                                    }}
+                                >
+                                    <option value="">选择要移入的相册…</option>
+                                    <For each={albums()}>
+                                        {(album) => <option value={album.id}>{album.title}</option>}
+                                    </For>
+                                </select>
+                            </div>
+
+                            <div class="adm-form-row">
+                                <div class="adm-batch-field">
+                                    <div class="adm-batch-label">
+                                        <span>排序权重</span>
+                                        <ModeSeg
+                                            label="排序权重更新方式"
+                                            value={batchDraft().sortOrder.mode}
+                                            options={[
+                                                { value: 'keep', label: '不更新' },
+                                                { value: 'set', label: '设为统一数值' }
+                                            ]}
+                                            disabled={batch() !== null}
+                                            onChange={(mode) =>
+                                                patchBatchDraft('sortOrder', {
+                                                    ...batchDraft().sortOrder,
+                                                    mode: mode as BatchEditDraft['sortOrder']['mode']
+                                                })
+                                            }
+                                        />
+                                    </div>
+                                    <input
+                                        type="number"
+                                        value={batchDraft().sortOrder.value}
+                                        disabled={batch() !== null}
+                                        placeholder="例如 0 或 10（输入即切换为设为统一数值）"
+                                        onInput={(event) =>
+                                            patchBatchDraft('sortOrder', { mode: 'set', value: event.currentTarget.value })
+                                        }
+                                    />
+                                </div>
+                                <div class="adm-batch-field">
+                                    <div class="adm-batch-label">
+                                        <span>公开 GPS</span>
+                                        <ModeSeg
+                                            label="公开 GPS 更新方式"
+                                            value={batchDraft().exposeGps.mode}
+                                            options={[
+                                                { value: 'keep', label: '不更新' },
+                                                { value: 'show', label: '公开' },
+                                                { value: 'hide', label: '隐藏' }
+                                            ]}
+                                            disabled={batch() !== null}
+                                            onChange={(mode) =>
+                                                patchBatchDraft('exposeGps', {
+                                                    mode: mode as BatchEditDraft['exposeGps']['mode']
+                                                })
+                                            }
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="adm-batch-field adm-batch-tags">
+                                <div class="adm-batch-label">
+                                    <span>标签</span>
+                                    <ModeSeg
+                                        label="标签更新方式"
+                                        value={batchDraft().tags.mode}
+                                        options={[
+                                            { value: 'keep', label: '不更新' },
+                                            { value: 'append', label: '追加标签' },
+                                            { value: 'remove', label: '移除指定标签' },
+                                            { value: 'replace', label: '覆盖为指定标签' }
+                                        ]}
+                                        disabled={batch() !== null}
+                                        onChange={(mode) =>
+                                            patchBatchDraft('tags', {
+                                                ...batchDraft().tags,
+                                                mode: mode as BatchEditDraft['tags']['mode']
+                                            })
+                                        }
+                                    />
+                                </div>
+                                <Show when={batchDraft().tags.mode !== 'keep'}>
+                                    <div class="adm-batch-tag-edit">
+                                        <div class="adm-tag-list">
+                                            <For each={batchDraft().tags.value}>
+                                                {(tag) => (
+                                                    <span class="adm-tag is-label">
+                                                        {tag}
+                                                        <button
+                                                            type="button"
+                                                            class="adm-tag-remove"
+                                                            aria-label={`移除标签 ${tag}`}
+                                                            disabled={batch() !== null}
+                                                            onClick={() => removeBatchDraftTag(tag)}
+                                                        >
+                                                            ×
+                                                        </button>
+                                                    </span>
+                                                )}
+                                            </For>
+                                            <Show when={batchDraft().tags.value.length === 0}>
+                                                <span class="adm-muted">还没有输入标签</span>
+                                            </Show>
+                                        </div>
+                                        <div class="adm-tag-add">
+                                            <input
+                                                value={batchTagInput()}
+                                                maxlength={64}
+                                                disabled={batch() !== null}
+                                                placeholder="输入标签后回车，可用逗号一次多个"
+                                                onInput={(event) => setBatchTagInput(event.currentTarget.value)}
+                                                onKeyDown={(event) => {
+                                                    if (event.key !== 'Enter' || event.isComposing) return;
+                                                    event.preventDefault();
+                                                    addBatchDraftTag();
+                                                }}
+                                            />
+                                            <button
+                                                type="button"
+                                                class="adm-btn is-sm"
+                                                disabled={batch() !== null}
+                                                onClick={addBatchDraftTag}
+                                            >
+                                                添加
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <Show when={facets().tags.length > 0}>
+                                        <div class="adm-filter-chips adm-batch-tag-suggest">
+                                            <For each={facets().tags.slice(0, 12)}>
+                                                {(item) => (
+                                                    <button
+                                                        type="button"
+                                                        class="adm-chip"
+                                                        disabled={batch() !== null}
+                                                        onClick={() => {
+                                                            const current = batchDraft().tags;
+                                                            patchBatchDraft('tags', {
+                                                                mode: current.mode === 'keep' ? 'append' : current.mode,
+                                                                value: cleanTagList([...current.value, item.tag])
+                                                            });
+                                                        }}
+                                                    >
+                                                        + {item.tag}
+                                                    </button>
+                                                )}
+                                            </For>
+                                        </div>
+                                    </Show>
+                                    <p class="adm-muted adm-batch-hint">
+                                        {batchDraft().tags.mode === 'append'
+                                            ? '在每张照片原有标签基础上并集去重追加，最多保留 10 个。'
+                                            : batchDraft().tags.mode === 'remove'
+                                              ? '从每张照片原有标签中移除指定标签，忽略大小写。'
+                                              : '用这里的标签替换每张照片原有的全部标签。'}
+                                    </p>
+                                </Show>
+                                <Show when={batchDraft().tags.mode === 'replace'}>
+                                    <p classList={{ 'adm-batch-hint': true, 'is-danger': clearsAllTags(batchDraft()) }}>
+                                        {clearsAllTags(batchDraft())
+                                            ? '注意：未填写任何标签，将清空这些照片的全部标签。'
+                                            : '覆盖会替换每张照片现有的全部标签，原有标签不会保留。'}
+                                    </p>
+                                </Show>
+                            </div>
+                        </div>
+                        <footer class="adm-dialog-foot adm-batch-foot">
+                            <div class="adm-batch-foot-info">
+                                <span>本次将更新 {batchEditFieldCount(batchDraft())} 个字段，其余字段保持原值</span>
+                                <Show when={batchEditIssue(batchDraft())}>
+                                    <span class="adm-inline-error">{batchEditIssue(batchDraft())}</span>
+                                </Show>
+                            </div>
+                            <div class="adm-batch-foot-actions">
+                                <button
+                                    type="button"
+                                    class="adm-btn"
+                                    disabled={batch() !== null}
+                                    onClick={closeBatchEdit}
+                                >
+                                    取消
+                                </button>
+                                <button
+                                    type="button"
+                                    class="adm-btn is-primary"
+                                    disabled={
+                                        batchEditFieldCount(batchDraft()) === 0 ||
+                                        Boolean(batchEditIssue(batchDraft())) ||
+                                        batch() !== null
+                                    }
+                                    onClick={() => void saveBatchEdit()}
+                                >
+                                    {batch() ? '处理中…' : '保存修改'}
+                                </button>
+                            </div>
+                        </footer>
+                    </div>
+                </div>
+            </Show>
+
             <Show when={confirmState()}>
+
                 <div class="adm-backdrop" onClick={closeConfirm}>
                     <div class="adm-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
                         <header class="adm-dialog-head">

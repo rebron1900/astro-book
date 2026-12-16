@@ -31,6 +31,7 @@ export interface Photo {
     originalUrl?: string | null;
     originalKey?: string;
     thumbKey?: string;
+    originalFilename?: string;
     dateTaken?: string | null;
     city?: string;
     width?: number;
