@@ -15,6 +15,7 @@ on:
         # 常规同步由 Callit 的 astro-sync-hub 轻探针 + Webhook 触发（命中变化才 workflow_dispatch）。
         # 这里只保留每周日的全量校正；过渡期的每日 05:17 兜底盲轮询已删除。
         - cron: '47 4 * * 0' # 每周日 04:47：全量校正（SYNC_FULL=1，含轨迹重新拉取、历史数据修正）
+        - cron: '17 20 * * *' # 每天 04:17（北京时间）：仅同步 ListenBrainz 歌单，有变化才构建部署
     push:
         branches:
             - main
@@ -76,6 +77,9 @@ jobs:
                       echo "SYNC_FULL=1" >> "$GITHUB_ENV"
                   elif [ "${{ github.event.schedule }}" = "47 4 * * 0" ]; then
                       echo "SYNC_FULL=1" >> "$GITHUB_ENV"
+                  elif [ "${{ github.event.schedule }}" = "17 20 * * *" ]; then
+                      echo "SYNC_FULL=0" >> "$GITHUB_ENV"
+                      echo "SYNC_SOURCES=listenbrainz" >> "$GITHUB_ENV"
                   else
                       echo "SYNC_FULL=0" >> "$GITHUB_ENV"
                   fi
