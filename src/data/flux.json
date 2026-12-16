@@ -1,5 +1,18 @@
 [
   {
+    "title": "[译] Zig、C、Rust 和 Go：各自适合什么工作",
+    "url": "https://blog.viki.moe/translation-zig-c-rust-go",
+    "published_at": "2026-12-16T00:00:00Z",
+    "created_at": "2026-12-16T03:03:19.553133Z",
+    "feed": {
+      "id": 205,
+      "site_url": "https://blog.viki.moe",
+      "title": "Viki 写东西的地方"
+    },
+    "feed_id": 205,
+    "update_timestamp": 1797379200000
+  },
+  {
     "title": "说说：曾经喝奶粉的儿子如今已经可以帮妈妈分担家务了！",
     "url": "https://www.rpzm.com/status.html#status-10855",
     "published_at": "2026-12-15T16:53:09Z",
@@ -466,19 +479,6 @@
     },
     "feed_id": 13,
     "update_timestamp": 1796980929000
-  },
-  {
-    "title": "[译] AI 让我放弃了我的开发者职业生涯",
-    "url": "https://blog.viki.moe/translation-ai-quit-developer-career",
-    "published_at": "2026-12-11T00:00:00Z",
-    "created_at": "2026-12-11T01:03:20.741814Z",
-    "feed": {
-      "id": 205,
-      "site_url": "https://blog.viki.moe",
-      "title": "Viki 写东西的地方"
-    },
-    "feed_id": 205,
-    "update_timestamp": 1796947200000
   },
   {
     "title": "每夫吐槽（123）",
@@ -1165,8 +1165,7 @@
   {
     "title": "我把视频字幕工具做进了浏览器里",
     "url": "https://zishu.me/blog/video-transcript/",
-    "published_at": "2026-09-23T00:00:00Z",
-    "created_at": "2026-10-16T07:20:53.5764Z",
+    "published_at": "Wed, 23 Sep 2026 00:00:00 GMT",
     "feed": {
       "id": 43,
       "site_url": "https://zishu.me",
