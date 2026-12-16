@@ -10,7 +10,7 @@
  * 导致音乐卡片的多余曲目清单只在 tippy 较少的音乐页能弹出。
  */
 import tippy from 'tippy.js';
-import type { Instance, Props } from 'tippy.js';
+import type { Instance, Placement, Props } from 'tippy.js';
 import { buildMiniPlayer, tipDataFromElement } from './music-player';
 
 export function initMusicCards(): (() => void) | void {
@@ -106,7 +106,7 @@ export function initMusicCards(): (() => void) | void {
     document.addEventListener('click', onClick);
 
     // 完整清单：tippy 里放「今日歌单」，可滚动、可移入浮层，点击外部关闭
-    const bindRest = (trigger: HTMLElement, template: HTMLTemplateElement, placement: string) =>
+    const bindRest = (trigger: HTMLElement, template: HTMLTemplateElement, placement: Placement) =>
         createCardTippy(trigger, {
             theme: 'auto',
             placement,
