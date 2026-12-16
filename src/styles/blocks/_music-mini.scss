@@ -1,0 +1,201 @@
+/* ==========================================================================
+   音乐 mini 播放器（tippy 浮层）与兜底封面：时间线卡片 + brand 听歌图标共用。
+   被 book.scss 全局引入（brand tooltip 出现在任意页面）；浮层外观沿用全局 .tippy-box。
+   ========================================================================== */
+
+.mc-cover {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    justify-content: flex-start;
+    inline-size: var(--mc-size, 2rem);
+    block-size: var(--mc-size, 2rem);
+    overflow: hidden;
+    border-radius: 0.35rem;
+    background: linear-gradient(140deg, var(--c1), var(--c2));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
+.mc-cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 72% 22%, rgb(255 255 255 / 0.34), transparent 42%),
+        repeating-linear-gradient(115deg, rgb(255 255 255 / 0.07) 0 2px, transparent 2px 7px);
+}
+
+.mc-cover::after {
+    content: attr(data-letter);
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: 14%;
+    inset-block-end: 8%;
+    color: rgb(255 255 255 / 0.92);
+    font-size: calc(var(--mc-size, 2rem) * 0.42);
+    font-weight: 800;
+    line-height: 1;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+
+.mc-cover img {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    background: var(--gray-200);
+}
+
+.music-mini {
+    display: flex;
+    gap: 0.65rem;
+    inline-size: 17rem;
+    max-inline-size: 100%;
+    color: var(--body-font-color);
+}
+
+.music-mini--empty {
+    inline-size: auto;
+}
+
+.music-mini-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.12rem;
+    min-inline-size: 0;
+}
+
+.music-mini-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-inline-size: 0;
+}
+
+.music-mini-head b {
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--body-font-color);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.music-mini-artist,
+.music-mini-album,
+.music-mini-body > span {
+    display: block;
+    overflow: hidden;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.music-mini-artist {
+    color: var(--gray-700);
+}
+
+.music-mini-album {
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+}
+
+.music-mini-eq {
+    display: inline-flex;
+    flex: none;
+    align-items: flex-end;
+    gap: 2px;
+    block-size: 0.625rem;
+    margin-inline-start: auto;
+}
+
+.music-mini-eq i {
+    inline-size: 2px;
+    background: #14b8a6;
+    border-radius: 1px;
+    animation: music-eq 0.9s ease-in-out infinite alternate;
+}
+
+.music-mini-eq i:nth-child(1) {
+    block-size: 0.3rem;
+}
+.music-mini-eq i:nth-child(2) {
+    block-size: 0.625rem;
+    animation-delay: 0.15s;
+}
+.music-mini-eq i:nth-child(3) {
+    block-size: 0.38rem;
+    animation-delay: 0.3s;
+}
+
+@keyframes music-eq {
+    from {
+        transform: scaleY(0.4);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+
+.music-mini-bar {
+    block-size: 3px;
+    margin-block-start: 0.35rem;
+    overflow: hidden;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--body-font-color) 14%, transparent);
+}
+
+.music-mini-bar i {
+    display: block;
+    block-size: 100%;
+    border-radius: 2px;
+    background: #14b8a6;
+}
+
+.music-mini-times {
+    display: flex;
+    justify-content: space-between;
+    margin-block-start: 0.15rem;
+    color: var(--text-muted);
+    font-size: 0.625rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.music-mini-src {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-block-start: 0.2rem;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 0.625rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.music-mini-src i {
+    display: inline-block;
+    flex: none;
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: 50%;
+    background: #14b8a6;
+}
+
+.music-mini--empty .music-mini-src i {
+    background: var(--gray-400);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .music-mini-eq i {
+        animation: none;
+        transform: scaleY(0.8);
+    }
+}

@@ -23,7 +23,8 @@ export const KIND_ORDER: Record<TimelineEntry['kind'], number> = {
     strava: 3,
     reading: 4,
     media: 5,
-    health: 6
+    health: 6,
+    music: 7
 };
 
 /** kind → 数据来源；去重键用「来源 + 稳定 id」，不用 kind 单独当来源。 */
@@ -34,7 +35,8 @@ export const KIND_SOURCE: Record<TimelineEntry['kind'], string> = {
     strava: 'intervals.activities',
     reading: 'reading',
     media: 'emby.viewing',
-    health: 'intervals.health'
+    health: 'intervals.health',
+    music: 'listenbrainz.music'
 };
 
 /** 稳定的条目 id：缺 id 时退到该来源天然唯一的字段，绝不用下标/时间戳。
@@ -91,7 +93,8 @@ function rawEntryId(entry: TimelineEntry): string {
         case 'media':
             return String(entry.data.id ?? '');
         case 'health':
-            // 健康一天一条，日期就是天然主键
+        case 'music':
+            // 健康 / 音乐一天一条，日期就是天然主键
             return String(entry.data.id ?? '');
     }
 }
@@ -103,7 +106,7 @@ export function timelineKey(entry: TimelineEntry): string {
 
 /** 只有日期、没有具体时刻的条目（当日健康，以及旧版纯日期的阅读记录）：同一天内排在最前面。 */
 export function isDateOnlyEntry(entry: TimelineEntry): boolean {
-    if (entry.kind === 'health') return true;
+    if (entry.kind === 'health' || entry.kind === 'music') return true;
     if (entry.kind === 'reading') {
         return typeof entry.data.lastReadAt !== 'number' || !Number.isFinite(entry.data.lastReadAt);
     }
@@ -207,13 +210,14 @@ export interface TimelineCounts {
     reading: number;
     media: number;
     health: number;
+    music: number;
     /** 阅读 + 观影（两个栏目合计，仅用于「全部」页头这类总览文案） */
     readingAndMedia: number;
 }
 
 /** 计数口径：事件数（不是原始记录数、不是卡片数）。页头与分页 total 都读这里。 */
 export function countTimeline(entries: TimelineEntry[]): TimelineCounts {
-    const counts: TimelineCounts = { all: 0, post: 0, memo: 0, neodb: 0, strava: 0, reading: 0, media: 0, health: 0, readingAndMedia: 0 };
+    const counts: TimelineCounts = { all: 0, post: 0, memo: 0, neodb: 0, strava: 0, reading: 0, media: 0, health: 0, music: 0, readingAndMedia: 0 };
     for (const entry of entries) {
         counts.all += 1;
         if (entry.kind in counts) counts[entry.kind] += 1;

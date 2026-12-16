@@ -1,0 +1,86 @@
+---
+/**
+ * 时间线「音乐」卡（方案 E 今日歌单）：
+ * 顶部 3 张小封面叠放 + 当日汇总；双列紧凑曲目表，默认只露 2 首，
+ * 点「展开其余」按真实高度过渡展开（上限 292px，超高在卡片内部滚动）。
+ * 悬停 / 聚焦任意曲目行或封面，由 tippy 弹出 mini 播放器（见 lib/client/music-card.ts）。
+ */
+import type { MusicDay } from '../../lib/music';
+import { formatClock, musicCoverColors, musicDaySummary } from '../../lib/music';
+
+const { day } = Astro.props as { day: MusicDay };
+const summary = musicDaySummary(day);
+const top = summary.top;
+const feat = day.tracks.slice(0, 3);
+const moreCount = Math.max(0, day.tracks.length - 2);
+
+function fallbackStyle(hue: number, size: string) {
+    const { c1, c2 } = musicCoverColors(hue);
+    return `--c1:${c1};--c2:${c2};--mc-size:${size}`;
+}
+function tipAttrs(track: MusicDay['tracks'][number]) {
+    return {
+        'data-music-tip': '',
+        'data-music-title': track.title,
+        'data-music-artist': track.artist,
+        'data-music-album': track.album,
+        'data-music-duration': String(track.duration),
+        'data-music-plays': String(track.plays),
+        'data-music-time': track.time,
+        'data-music-src': track.src,
+        'data-music-cover': track.cover ?? '',
+        'data-music-hue': String(track.hue)
+    };
+}
+---
+
+<div class="music-card" data-music-card data-music-date={day.id}>
+    <div class="music-feat">
+        <div class="music-stack" aria-hidden="true">
+            {feat.map((track) => (
+                <div class="mc-cover" style={fallbackStyle(track.hue, '2.85rem')} data-letter={track.title.trim().slice(0, 1).toUpperCase()} {...tipAttrs(track)}>
+                    {track.cover && <img src={track.cover} loading="lazy" decoding="async" alt="" onerror="this.remove()" />}
+                </div>
+            ))}
+        </div>
+        {top ? (
+            <p class="music-feat-text">
+                今天听了 <b>{day.trackCount} 首</b>，共 <b>{summary.durationLabel}</b>；<br />
+                最常回放的是 <b>{top.artist}</b> 的《{top.title}》 ×{top.plays}。
+            </p>
+        ) : (
+            <p class="music-feat-text">今天没有收听记录。</p>
+        )}
+    </div>
+
+    <div class="music-collapse" data-music-collapse style="max-height: 3rem">
+        <div class="music-grid" data-music-grid>
+            {day.tracks.map((track) => (
+                <div class="music-row" {...tipAttrs(track)} tabindex="0">
+                    <div class="mc-cover" style={fallbackStyle(track.hue, '2rem')} data-letter={track.title.trim().slice(0, 1).toUpperCase()}>
+                        {track.cover && <img src={track.cover} loading="lazy" decoding="async" alt="" onerror="this.remove()" />}
+                    </div>
+                    <div class="music-row-text">
+                        <b>{track.title}</b>
+                        <span>{track.artist} · {track.time}</span>
+                    </div>
+                    {track.plays > 1 && <span class="music-row-plays" aria-label={`今天播放 ${track.plays} 次`}>×{track.plays}</span>}
+                </div>
+            ))}
+        </div>
+    </div>
+
+    {moreCount > 0 && (
+        <button
+            type="button"
+            class="music-more"
+            data-music-more
+            data-total={day.tracks.length}
+            aria-expanded="false"
+            aria-label={`展开其余 ${moreCount} 首`}
+        >
+            <span data-music-more-text>展开其余 {moreCount} 首（共 {day.tracks.length} 首）</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+    )}
+</div>

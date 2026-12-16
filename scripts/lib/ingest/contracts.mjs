@@ -328,6 +328,39 @@ export const contracts = {
             ctlLoad: 'number|null'
         }
     },
+    // ListenBrainz 收听记录 → src/data/music.json（时间线「音乐」每日歌单），日期降序
+    'listenbrainz.music': {
+        version: 1,
+        file: 'music.json',
+        writeMode: 'replace',
+        key: 'id',
+        allowEmpty: false,
+        description: 'ListenBrainz 公开收听记录（按北京时间自然日聚合的每日歌单），日期降序',
+        orderBy: 'id',
+        orderDir: 'desc',
+        item: {
+            id: 'string',
+            plays: 'number',
+            trackCount: 'number',
+            artists: 'number',
+            durationSecs: 'number',
+            tracks: {
+                type: 'array',
+                item: {
+                    title: 'string',
+                    artist: 'string',
+                    album: 'string',
+                    plays: 'number',
+                    duration: 'number',
+                    lastPlayedAt: 'number',
+                    time: 'string',
+                    src: 'string',
+                    cover: 'string|null',
+                    hue: 'number'
+                }
+            }
+        }
+    },
     // RSS 订阅最新文章 → src/data/flux.json（友链页），按 update_timestamp 降序（由 flux-snapshot 保证）
     'flux.feed': {
         version: 1,

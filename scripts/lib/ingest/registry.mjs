@@ -17,7 +17,8 @@ export const sources = {
     reading: { module: '../sources/reading.mjs', optional: true },
     rank: { module: '../sources/rank.mjs', optional: true },
     photos: { module: '../sources/photos.mjs', optional: true },
-    imagemeta: { module: '../sources/imagemeta.mjs', optional: false }
+    imagemeta: { module: '../sources/imagemeta.mjs', optional: false },
+    listenbrainz: { module: '../sources/listenbrainz.mjs', optional: true }
 };
 
 export function isIngestSource(name) {

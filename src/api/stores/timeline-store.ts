@@ -11,6 +11,7 @@ import type { Activity } from '../../lib/activity-types';
 import type { ReadingDay } from '../../lib/reading';
 import type { EmbyEntry } from '../../lib/emby';
 import type { HealthDay } from '../../lib/health';
+import type { MusicDay } from '../../lib/music';
 import { hasDailyHealth, healthDayTime } from '../../lib/health';
 import { readingEntryTime } from '../../lib/timeline';
 import { buildTimeline } from '../../lib/timeline';
@@ -22,6 +23,8 @@ import { stravaActivities, stravaStartTime } from './activities-store';
 import { reading as readingData } from './reading-store';
 import { embyEntries } from './emby-store';
 import { healthDays } from './health-store';
+import { musicDays } from './music-store';
+import { musicDayTime } from '../../lib/music';
 
 // 整合内容源（文章 + 微博客），供时间线页使用
 export const allContent = [...postsAll, ...publicMemos].sort((a, b) => {
@@ -48,7 +51,9 @@ export type TimelineEntry =
     // 影视：Emby 观看记录（一部电影 / 一集剧），时间线栏目是「观影」
     | { kind: 'media'; time: number; data: EmbyEntry }
     // 健康：intervals.icu 一天一条 wellness，只有日期没有时刻（与阅读一样按当天 00:00 入时间线）
-    | { kind: 'health'; time: number; data: HealthDay };
+    | { kind: 'health'; time: number; data: HealthDay }
+    // 音乐：ListenBrainz 一天一条（kind: 'music'），data 是当天聚合后的歌单
+    | { kind: 'music'; time: number; data: MusicDay };
 
 export const timeline: TimelineEntry[] = buildTimeline([
     ...postsAll.map((p) => ({ kind: 'post' as const, time: new Date(p.published_at ?? p.created_at).getTime(), data: p })),
@@ -66,7 +71,9 @@ export const timeline: TimelineEntry[] = buildTimeline([
         .filter((entry) => typeof entry.lastPlayedAt === 'number')
         .map((entry) => ({ kind: 'media' as const, time: entry.lastPlayedAt as number, data: entry })),
     // 健康：只收有身体数据（静息心率 / 睡眠 / 步数 / 体重）的日子，按北京时间当天 00:00 入时间线
-    ...healthDays.filter(hasDailyHealth).map((day) => ({ kind: 'health' as const, time: healthDayTime(day.id), data: day }))
+    ...healthDays.filter(hasDailyHealth).map((day) => ({ kind: 'health' as const, time: healthDayTime(day.id), data: day })),
+    // 音乐：ListenBrainz 一天一条，按北京时间当天 00:00 入时间线（与健康一样是日期型条目）
+    ...musicDays.map((day) => ({ kind: 'music' as const, time: musicDayTime(day.id), data: day }))
 ]);
 
 /**

@@ -1,4 +1,5 @@
 export const siteConfig = {
+    listenbrainz: { username: 'rebron1900' },
     blogURL: 'https://1900.live',
     apiUrl: 'https://hapi.190102.xyz:4433/blog',
     memos: {

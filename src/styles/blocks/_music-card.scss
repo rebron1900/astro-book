@@ -1,0 +1,188 @@
+/* ==========================================================================
+   时间线「音乐」卡片（方案 E · 今日歌单）
+   默认只露 2 首，点「展开其余」带高度动画展开，上限 292px（18.25rem）超高内部滚动。
+   ========================================================================== */
+
+.music-card {
+    min-inline-size: 0;
+    padding: 0.8rem 0.9rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--gray-100);
+    box-shadow: inset 0 0 0 1px var(--gray-200);
+}
+
+.music-feat {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-block-end: 0.65rem;
+}
+
+.music-stack {
+    display: flex;
+    flex: none;
+}
+
+.music-stack .mc-cover {
+    border-radius: 0.4rem;
+    box-shadow:
+        0 2px 6px rgb(0 0 0 / 0.18),
+        0 0 0 2px var(--gray-100);
+}
+
+.music-stack .mc-cover + .mc-cover {
+    margin-inline-start: -0.9rem;
+}
+
+.music-stack .mc-cover:nth-child(1) {
+    transform: rotate(-4deg);
+}
+.music-stack .mc-cover:nth-child(3) {
+    transform: rotate(4deg);
+}
+
+.music-feat-text {
+    margin: 0;
+    color: var(--gray-700);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+}
+
+.music-feat-text b {
+    color: var(--body-font-color);
+    font-weight: 600;
+}
+
+.music-collapse {
+    max-block-size: 3rem;
+    overflow: hidden;
+    transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.music-collapse.can-scroll {
+    overflow-y: auto;
+    padding-inline-end: 5px;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--gray-300) transparent;
+    scrollbar-width: thin;
+}
+
+.music-collapse.can-scroll::-webkit-scrollbar {
+    inline-size: 5px;
+}
+
+.music-collapse.can-scroll::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--gray-300);
+}
+
+.music-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 1.25rem;
+}
+
+.music-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-inline-size: 0;
+    margin: 0 -0.4rem;
+    padding: 0.28rem 0.4rem;
+    border-radius: 0.45rem;
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+}
+
+.music-row:hover,
+.music-row:focus-visible {
+    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
+}
+
+.music-row:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: -2px;
+}
+
+.music-row .mc-cover {
+    border-radius: 0.35rem;
+}
+
+.music-row-text {
+    flex: 1;
+    min-inline-size: 0;
+}
+
+.music-row-text b {
+    display: block;
+    overflow: hidden;
+    color: var(--body-font-color);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.music-row-text span {
+    display: block;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.music-row-plays {
+    flex: none;
+    color: var(--gray-700);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.music-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-block-start: 0.55rem;
+    padding: 0.15rem 0;
+    border: 0;
+    background: none;
+    color: var(--color-link);
+    font: inherit;
+    font-size: var(--fs-xs);
+    cursor: pointer;
+}
+
+.music-more:hover {
+    text-decoration: underline;
+}
+
+.music-more svg {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.music-more.open svg {
+    transform: rotate(180deg);
+}
+
+@media (max-width: 40rem) {
+    .music-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .music-collapse,
+    .music-more svg {
+        transition: none;
+    }
+}

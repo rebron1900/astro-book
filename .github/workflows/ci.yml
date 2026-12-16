@@ -8,7 +8,7 @@ on:
                 type: boolean
                 default: false
             sources:
-                description: '逗号分隔，空=全部；可用：ghost,emby,garden,memos,reading,neodb,intervals,flux,map,health,rank,imagemeta,photos'
+                description: '逗号分隔，空=全部；可用：ghost,emby,garden,memos,reading,neodb,intervals,flux,map,health,music,rank,imagemeta,photos'
                 type: string
                 default: ''
     schedule:
@@ -89,7 +89,7 @@ jobs:
               run: |
                   set -euo pipefail
                   set -f
-                  known="ghost emby memos reading neodb intervals flux map health rank imagemeta photos"
+                  known="ghost emby memos reading neodb intervals flux map health music rank imagemeta photos"
                   norm="$(printf '%s' "$RAW_SOURCES" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
                   sources=""
                   unknown=""
@@ -139,6 +139,8 @@ jobs:
                   EMBY_BASE_URL: ${{ secrets.EMBY_BASE_URL }}
                   EMBY_USER_ID: ${{ secrets.EMBY_USER_ID }}
                   EMBY_API_KEY: ${{ secrets.EMBY_API_KEY }}
+                  # ListenBrainz 公开收听记录（只读公开接口，不需要 API Key；用户名不是密钥）
+                  LISTENBRAINZ_USER: ${{ secrets.LISTENBRAINZ_USER || 'rebron1900' }}
                   # 相册公开清单（photo-api；NAS 离线时 sources/photos.mjs 保留旧快照）
                   PHOTOS_API_BASE: ${{ secrets.PHOTOS_API_BASE || 'https://less.190102.xyz:4433/api/photos' }}
                   PHOTOS_SYNC_TOKEN: ${{ secrets.PHOTOS_SYNC_TOKEN }}

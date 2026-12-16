@@ -15,6 +15,7 @@ import LedgerStrava from './LedgerStrava.astro';
 import LedgerReading from './LedgerReading.astro';
 import LedgerEmby from './LedgerEmby.astro';
 import LedgerEmbyGroup from './LedgerEmbyGroup.astro';
+import LedgerMusic from './LedgerMusic.astro';
 import HealthCard from './HealthCard.astro';
 import ReactionCard from './ReactionCard.astro';
 import { postRid, stravaRid } from '../../lib/reactions';
@@ -41,7 +42,7 @@ const isTimelinePage = page.data.some((item) => 'kind' in item);
 
 function isTimelineEntry(raw: RawItem): raw is TimelineEntry {
     const kind = (raw as { kind?: unknown }).kind;
-    return kind === 'post' || kind === 'memo' || kind === 'neodb' || kind === 'strava' || kind === 'reading' || kind === 'media' || kind === 'health';
+    return kind === 'post' || kind === 'memo' || kind === 'neodb' || kind === 'strava' || kind === 'reading' || kind === 'media' || kind === 'health' || kind === 'music';
 }
 
 function isMemo(raw: RawItem): raw is Memo {
@@ -79,7 +80,7 @@ const mediaCoverById = new Map<string, string | null>(
             entry.data.cover ?? (mediaCovers.length ? mediaCovers[index % mediaCovers.length] : null)
         ])
 );
-const activeKind = ['post', 'memo', ...(TIMELINE_INCLUDE_NEODB ? ['neodb'] : []), 'strava', 'health', 'reading', 'media'].includes(filterKind) ? filterKind : 'all';
+const activeKind = ['post', 'memo', ...(TIMELINE_INCLUDE_NEODB ? ['neodb'] : []), 'strava', 'health', 'reading', 'media', 'music'].includes(filterKind) ? filterKind : 'all';
 const filterHref = (kind: string) => (kind === 'all' ? '/' : `/timeline/${kind}/`);
 // 计数只算时间线可见数据（TIMELINE_INCLUDE_NEODB=false 时 neodb 已剔除）；
 // 「阅读」与「观影」各自一个栏目，各有各的条数。
@@ -106,6 +107,10 @@ const timelineIntros = {
     reading: {
         title: '书页翻到哪了',
         copy: `同步过来的 ${timelineTotals.reading} 条每日阅读记录，记着那天翻了哪本书、读了多久、进度推到哪一页，顺带收着划过的句子。有看书的日子才会冒出来，偷懒没翻页的天数就不装样子了。`
+    },
+    music: {
+        title: '今天听了哪些歌',
+        copy: `从 ListenBrainz 同步过来的 ${timelineTotals.music} 天收听记录，按自然日聚合成每日歌单：听了几首、多久、最常回放哪首都在卡片里，默认只露 2 首，点开能看全。`
     },
     media: {
         title: '最近看了哪些片',
@@ -257,6 +262,7 @@ function excerptText(value: string | null | undefined, max = 150) {
                     <a class:list={['filter-chip', { 'is-active': activeKind === 'health' }]} href={filterHref('health')} aria-current={activeKind === 'health' ? 'page' : undefined}>健康 <span data-count="health" data-total={timelineTotals.health}>{timelineTotals.health}</span></a>
                     <a class:list={['filter-chip', { 'is-active': activeKind === 'reading' }]} href={filterHref('reading')} aria-current={activeKind === 'reading' ? 'page' : undefined}>阅读 <span data-count="reading" data-total={timelineTotals.reading}>{timelineTotals.reading}</span></a>
                     <a class:list={['filter-chip', { 'is-active': activeKind === 'media' }]} href={filterHref('media')} aria-current={activeKind === 'media' ? 'page' : undefined}>观影 <span data-count="media" data-total={timelineTotals.media}>{timelineTotals.media}</span></a>
+                    <a class:list={['filter-chip', { 'is-active': activeKind === 'music' }]} href={filterHref('music')} aria-current={activeKind === 'music' ? 'page' : undefined}>音乐 <span data-count="music" data-total={timelineTotals.music}>{timelineTotals.music}</span></a>
                 </div>
             )}
             <p class="timeline-count" data-timeline-count data-active-kind={activeKind} aria-live="polite">
@@ -294,6 +300,13 @@ function excerptText(value: string | null | undefined, max = 150) {
                             {/* 阅读用书+心形，和文章的 BookOpenText 区分开 */}
                             {entry.kind === 'reading' && <BookHeart />}
                             {entry.kind === 'media' && <Clapperboard />}
+                            {entry.kind === 'music' && (
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 18V5l12-2v13" />
+                                    <circle cx="6" cy="18" r="3" />
+                                    <circle cx="18" cy="16" r="3" />
+                                </svg>
+                            )}
                             {/* 健康：睡了就看月亮，只有步数就看脚印，否则心跳 */}
                             {entry.kind === 'health' && (
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -352,6 +365,7 @@ function excerptText(value: string | null | undefined, max = 150) {
                                     <HealthCard day={entry.data} rating={healthRatings[entry.data.id]} />
                                 </div>
                             )}
+                            {entry.kind === 'music' && <LedgerMusic day={entry.data} />}
                             {entry.kind === 'media' && mediaCards && (
                                 <div class="neodb-cards reading-cards emby-cards">
                                     {mediaCards.map((card) =>
@@ -389,6 +403,10 @@ function excerptText(value: string | null | undefined, max = 150) {
                             ) : entry.kind === 'health' ? (
                                 /* 健康是整天汇总（睡眠、步数没有具体时刻），同样不伪造 00:00 */
                                 <time class="card-time" datetime={entry.data.id} title={`${entry.data.id} 当天的健康汇总（intervals.icu wellness）`}>
+                                    {entry.data.id} 全天
+                                </time>
+                            ) : entry.kind === 'music' ? (
+                                <time class="card-time" datetime={entry.data.id} title={`${entry.data.id} 当天的 ListenBrainz 收听歌单`}>
                                     {entry.data.id} 全天
                                 </time>
                             ) : (
@@ -431,6 +449,7 @@ function excerptText(value: string | null | undefined, max = 150) {
     import { initReadingTruncation } from '../../lib/client/reading-truncation';
     import { initEmbyGroups } from '../../lib/client/emby-group';
     import { initHealthTips } from '../../lib/client/health-tips';
+    import { initMusicCards } from '../../lib/client/music-card';
     import { initReactions } from '../../lib/client/reactions';
 
     onPageLoad(initTimeline);
@@ -438,6 +457,7 @@ function excerptText(value: string | null | undefined, max = 150) {
     onPageLoad(initReadingTruncation);
     onPageLoad(initEmbyGroups);
     onPageLoad(initHealthTips);
+    onPageLoad(initMusicCards);
     onPageLoad(initReactions);
 </script>
 
