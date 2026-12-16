@@ -1,11 +1,95 @@
 [
   {
     "id": "2026-12-16",
-    "plays": 30,
-    "trackCount": 30,
-    "artists": 14,
-    "durationSecs": 6856,
+    "plays": 37,
+    "trackCount": 36,
+    "artists": 17,
+    "durationSecs": 8582,
     "tracks": [
+      {
+        "title": "Not Friendly",
+        "artist": "GAI周延",
+        "album": "杜康",
+        "plays": 2,
+        "duration": 198,
+        "lastPlayedAt": 1797405573,
+        "time": "15:19",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/hHP5K6ZpjT4xqUE696QVzQ==/109951167516129418.jpg?param=240y240",
+        "hue": 291
+      },
+      {
+        "title": "一夜",
+        "artist": "KEY.L刘聪 / GAI周延",
+        "album": "G-BLOCK Mixtape",
+        "plays": 1,
+        "duration": 204,
+        "lastPlayedAt": 1797406562,
+        "time": "15:36",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
+        "hue": 87
+      },
+      {
+        "title": "圆周率",
+        "artist": "GAI周延",
+        "album": "光宗耀祖",
+        "plays": 1,
+        "duration": 153,
+        "lastPlayedAt": 1797406068,
+        "time": "15:27",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/stDNY_-LsCMG9fKaCt8rdw==/109951163595950737.jpg?param=240y240",
+        "hue": 302
+      },
+      {
+        "title": "愚人码头",
+        "artist": "KEY.L刘聪 / 功夫胖KUNGFU-PEN / GAI周延 / 盛宇D-SHINE",
+        "album": "G-BLOCK Mixtape",
+        "plays": 1,
+        "duration": 296,
+        "lastPlayedAt": 1797405771,
+        "time": "15:22",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
+        "hue": 340
+      },
+      {
+        "title": "长路漫漫任我闯 (live │ 典藏)",
+        "artist": "GAI周延",
+        "album": "歌手2025 第8期",
+        "plays": 1,
+        "duration": 379,
+        "lastPlayedAt": 1797405193,
+        "time": "15:13",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/ScQ-e8zO4vU4TKSnsZ0mmA==/109951171401645322.jpg?param=240y240",
+        "hue": 218
+      },
+      {
+        "title": "钟楼",
+        "artist": "谢帝 / GAI周延",
+        "album": "Couple Hunnid All Star Mixtape Vol.1",
+        "plays": 1,
+        "duration": 239,
+        "lastPlayedAt": 1797404953,
+        "time": "15:09",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/aZ2PZfKhELIHTVynAvDFVA==/109951171818265854.jpg?param=240y240",
+        "hue": 130
+      },
+      {
+        "title": "没对 (Live)",
+        "artist": "GAI周延",
+        "album": "没对 (Live)",
+        "plays": 1,
+        "duration": 257,
+        "lastPlayedAt": 1797404496,
+        "time": "15:01",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/hJjeihXKB_Bl9U_gf-U0pQ==/109951165031356304.jpg?param=240y240",
+        "hue": 38
+      },
       {
         "title": "烈火战马 (Live)",
         "artist": "GAI周延",
@@ -15,7 +99,7 @@
         "lastPlayedAt": 1797404304,
         "time": "14:58",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/H5zSCd7No52fSTjt15vZww==/109951164925532790.jpg?param=240y240",
         "hue": 277
       },
       {
@@ -27,7 +111,7 @@
         "lastPlayedAt": 1797404220,
         "time": "14:57",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/a_k9dIRkOTpw-lKi4R3tqg==/109951163167371186.jpg?param=240y240",
         "hue": 295
       },
       {
@@ -39,7 +123,7 @@
         "lastPlayedAt": 1797398474,
         "time": "13:21",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/IvN5RstqwRINaqTBtHUD6A==/109951168208178145.jpg?param=240y240",
         "hue": 167
       },
       {
@@ -51,7 +135,7 @@
         "lastPlayedAt": 1797398247,
         "time": "13:17",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/hz-fErHMHMNOdoj29xml8A==/109951168594565790.jpg?param=240y240",
         "hue": 205
       },
       {
@@ -63,7 +147,7 @@
         "lastPlayedAt": 1797398000,
         "time": "13:13",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/RRBpQQzFim3JAnA_M1i_-w==/109951167713469210.jpg?param=240y240",
         "hue": 276
       },
       {
@@ -75,7 +159,7 @@
         "lastPlayedAt": 1797397746,
         "time": "13:09",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/EW1mBqZgqmK29Gwdnp-I8w==/109951170676688154.jpg?param=240y240",
         "hue": 133
       },
       {
@@ -87,7 +171,7 @@
         "lastPlayedAt": 1797397622,
         "time": "13:07",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/hHP5K6ZpjT4xqUE696QVzQ==/109951167516129418.jpg?param=240y240",
         "hue": 195
       },
       {
@@ -99,7 +183,7 @@
         "lastPlayedAt": 1797397385,
         "time": "13:03",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/Xf7g6Q9FUJ0IowHLduGWvg==/109951169721286296.jpg?param=240y240",
         "hue": 240
       },
       {
@@ -111,7 +195,7 @@
         "lastPlayedAt": 1797395308,
         "time": "12:28",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/3-MykNgGoVGwUyX7jgwbSg==/109951172596671183.jpg?param=240y240",
         "hue": 73
       },
       {
@@ -123,7 +207,7 @@
         "lastPlayedAt": 1797395090,
         "time": "12:24",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/yYpbmV08Fk9PhTyWLk-cBA==/109951163607992920.jpg?param=240y240",
         "hue": 83
       },
       {
@@ -135,7 +219,7 @@
         "lastPlayedAt": 1797394775,
         "time": "12:19",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/PG4kgTtiYG64vQ9SG_SJQA==/109951168721332038.jpg?param=240y240",
         "hue": 315
       },
       {
@@ -147,7 +231,7 @@
         "lastPlayedAt": 1797394631,
         "time": "12:17",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/Z8utglb5H1oyyR0M4-3vIA==/109951168208173747.jpg?param=240y240",
         "hue": 295
       },
       {
@@ -159,7 +243,7 @@
         "lastPlayedAt": 1797394422,
         "time": "12:13",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
         "hue": 4
       },
       {
@@ -171,7 +255,7 @@
         "lastPlayedAt": 1797394170,
         "time": "12:09",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/EW1mBqZgqmK29Gwdnp-I8w==/109951170676688154.jpg?param=240y240",
         "hue": 162
       },
       {
@@ -183,20 +267,8 @@
         "lastPlayedAt": 1797393937,
         "time": "12:05",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
         "hue": 313
-      },
-      {
-        "title": "Not Friendly",
-        "artist": "GAI周延",
-        "album": "杜康",
-        "plays": 1,
-        "duration": 198,
-        "lastPlayedAt": 1797393726,
-        "time": "12:02",
-        "src": "BitChord",
-        "cover": null,
-        "hue": 291
       },
       {
         "title": "温酒斩华雄",
@@ -207,7 +279,7 @@
         "lastPlayedAt": 1797392463,
         "time": "11:41",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
         "hue": 354
       },
       {
@@ -219,7 +291,7 @@
         "lastPlayedAt": 1797392184,
         "time": "11:36",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
         "hue": 310
       },
       {
@@ -231,7 +303,7 @@
         "lastPlayedAt": 1797392166,
         "time": "11:36",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/zkfKGi2qr-75lPy48dlYLg==/109951171300378953.jpg?param=240y240",
         "hue": 173
       },
       {
@@ -243,7 +315,7 @@
         "lastPlayedAt": 1797391590,
         "time": "11:26",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/q1u0ciwzsBCkPgNHiymh_Q==/109951163415945993.jpg?param=240y240",
         "hue": 121
       },
       {
@@ -255,7 +327,7 @@
         "lastPlayedAt": 1797391338,
         "time": "11:22",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/HSngyd8I35RMNs3_FaS2-Q==/109951172746863944.jpg?param=240y240",
         "hue": 43
       },
       {
@@ -267,7 +339,7 @@
         "lastPlayedAt": 1797391153,
         "time": "11:19",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/5_3jpy3HgiY04JjWiek_og==/109951166903367064.jpg?param=240y240",
         "hue": 136
       },
       {
@@ -279,7 +351,7 @@
         "lastPlayedAt": 1797390918,
         "time": "11:15",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/EW1mBqZgqmK29Gwdnp-I8w==/109951170676688154.jpg?param=240y240",
         "hue": 232
       },
       {
@@ -291,7 +363,7 @@
         "lastPlayedAt": 1797390609,
         "time": "11:10",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/KK4KNA8egvmXJYd85ckGpw==/109951165416303138.jpg?param=240y240",
         "hue": 73
       },
       {
@@ -303,7 +375,7 @@
         "lastPlayedAt": 1797390403,
         "time": "11:06",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
         "hue": 288
       },
       {
@@ -315,7 +387,7 @@
         "lastPlayedAt": 1797390165,
         "time": "11:02",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/4CH5UGoUznqVVMM3k69-QA==/109951168622343007.jpg?param=240y240",
         "hue": 287
       },
       {
@@ -327,7 +399,7 @@
         "lastPlayedAt": 1797389866,
         "time": "10:57",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/crKNUUNZOpqOQWzeGn94EA==/109951167797488296.jpg?param=240y240",
         "hue": 26
       },
       {
@@ -339,7 +411,7 @@
         "lastPlayedAt": 1797389569,
         "time": "10:52",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/3WAbIv9_Eibo6Y0vJMKVOg==/109951169703000693.jpg?param=240y240",
         "hue": 249
       },
       {
@@ -351,7 +423,7 @@
         "lastPlayedAt": 1797389220,
         "time": "10:47",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/zkfKGi2qr-75lPy48dlYLg==/109951171300378953.jpg?param=240y240",
         "hue": 346
       },
       {
@@ -363,7 +435,7 @@
         "lastPlayedAt": 1797387776,
         "time": "10:22",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/rdT_f0d-d18hfkl2VptGjg==/109951168956484157.jpg?param=240y240",
         "hue": 164
       }
     ]

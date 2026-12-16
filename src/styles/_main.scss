@@ -124,6 +124,8 @@ ul.pagination {
 }
 
 .book-brand {
+    display: flex;
+    align-items: center;
     margin-top: 0;
     margin-bottom: $padding-16;
 
@@ -138,7 +140,15 @@ ul.pagination {
         color: var(--gray-700);
         line-height: var(--lh-normal);
     }
+    .brand-info {
+        min-inline-size: 0;
+    }
+    .brand-title-row {
+        min-inline-size: 0;
+    }
     .site-title {
+        min-inline-size: 0;
+        text-decoration: none;
         font-weight: var(--fw-bold);
         color: var(--color-link);
 
@@ -958,6 +968,14 @@ html {
                 block-size: 0.95rem;
                 margin-inline-start: 0.25rem;
             }
+
+            min-inline-size: 0;
+        }
+
+        .book-brand .brand-badge {
+            inline-size: 0.95rem;
+            block-size: 0.95rem;
+            margin-inline-start: 0.25rem;
         }
 
         .book-brand .site-description {
@@ -1185,105 +1203,146 @@ html {
     }
 }
 
-/* ---------- brand 听歌图标：在播时音符向上摇晃飘散 ---------- */
-.book-brand .site-title .brand-listen {
+/* ---------- brand 听歌徽标：状态统一挂在 <html> 的 brand-listening 类上，
+   这样整页加载和 ClientRouter 换页都能在首次绘制前确定显示哪个图标，不会闪回 check。 ---------- */
+.book-brand .brand-badge {
     position: relative;
     display: inline-flex;
     flex: none;
     align-items: center;
     justify-content: center;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    margin-inline-start: 4px;
-    color: var(--text-muted);
+    inline-size: 20px;
+    block-size: 20px;
+    margin-inline-start: 5px;
     vertical-align: middle;
-    transition: color 0.2s ease;
 }
 
-.book-brand .site-title .brand-listen:hover,
-.book-brand .site-title .brand-listen.is-playing {
-    color: var(--color-link);
-}
-
-.book-brand .site-title .brand-listen .brand-music-icon {
+.book-brand .brand-badge .brand-check,
+.book-brand .brand-badge .brand-music-icon {
     display: block;
-    inline-size: 1.05rem;
-    block-size: 1.05rem;
+    inline-size: 100%;
+    block-size: 100%;
     margin: 0;
+}
+
+.book-brand .brand-badge .brand-check {
+    fill: var(--color-hover-link);
+    stroke: var(--body-background);
+}
+
+.book-brand .brand-badge .brand-listen {
+    position: relative;
+    display: none;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 100%;
+    color: var(--color-link);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+html.brand-listening .book-brand .brand-badge .brand-check {
+    display: none;
+}
+
+html.brand-listening .book-brand .brand-badge .brand-listen {
+    display: inline-flex;
+}
+
+.book-brand .brand-badge .brand-listen .brand-music-icon {
     fill: none;
     stroke: currentColor;
     stroke-width: 2.1;
 }
 
+html.brand-listening .brand-badge .brand-listen .brand-music-icon {
+    animation: brand-icon-wobble 1.8s ease-in-out infinite;
+}
+
 .brand-listen .brand-notes {
     position: absolute;
-    inset-inline-start: 0;
-    inset-block-end: 0.35rem;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
+    inset: 0;
     pointer-events: none;
+    overflow: visible;
 }
 
 .brand-listen .brand-note {
     position: absolute;
+    z-index: 2;
     inset-inline-start: 50%;
-    inset-block-end: 0;
-    color: currentColor;
+    inset-block-start: 50%;
+    color: var(--color-link);
     font-size: 0.6875rem;
     font-weight: 700;
     line-height: 1;
     opacity: 0;
-    transform: translateX(-50%);
+    transform: translate(-50%, -50%);
     will-change: transform, opacity;
 }
 
-.brand-listen.is-playing .brand-note {
+html.brand-listening .brand-listen .brand-note {
     animation: brand-note-rise 2.4s cubic-bezier(0.3, 0.6, 0.4, 1) infinite;
 }
 
-.brand-listen.is-playing .brand-note:nth-child(1) {
-    --note-sw: 5px;
-    --note-sw2: -4px;
+html.brand-listening .brand-listen .brand-note:nth-child(1) {
+    --note-sw: 7px;
+    --note-sw2: -5px;
     animation-delay: 0s;
 }
-.brand-listen.is-playing .brand-note:nth-child(2) {
-    --note-sw: -6px;
-    --note-sw2: 3px;
+html.brand-listening .brand-listen .brand-note:nth-child(2) {
+    --note-sw: -7px;
+    --note-sw2: 4px;
     animation-delay: 0.8s;
 }
-.brand-listen.is-playing .brand-note:nth-child(3) {
-    --note-sw: 4px;
-    --note-sw2: -2px;
+html.brand-listening .brand-listen .brand-note:nth-child(3) {
+    --note-sw: 5px;
+    --note-sw2: -3px;
     animation-delay: 1.6s;
 }
 
 @keyframes brand-note-rise {
     0% {
         opacity: 0;
-        transform: translate(-50%, 2px) rotate(0deg) scale(0.8);
+        transform: translate(-50%, -40%) rotate(0deg) scale(0.7);
     }
     14% {
         opacity: 1;
-        transform: translate(calc(-50% + var(--note-sw) * 0.4), -4px) rotate(-8deg) scale(1);
+        transform: translate(calc(-50% + var(--note-sw) * 0.4), -100%) rotate(-8deg) scale(1);
     }
     45% {
         opacity: 1;
-        transform: translate(calc(-50% + var(--note-sw)), -12px) rotate(8deg) scale(1);
+        transform: translate(calc(-50% + var(--note-sw)), -190%) rotate(8deg) scale(1);
     }
     80% {
         opacity: 0.65;
-        transform: translate(calc(-50% + var(--note-sw2)), -19px) rotate(-6deg) scale(0.95);
+        transform: translate(calc(-50% + var(--note-sw2)), -280%) rotate(-6deg) scale(0.95);
     }
     100% {
         opacity: 0;
-        transform: translate(calc(-50% + var(--note-sw2)), -24px) rotate(4deg) scale(0.85);
+        transform: translate(calc(-50% + var(--note-sw2)), -350%) rotate(4deg) scale(0.85);
+    }
+}
+
+@keyframes brand-icon-wobble {
+    0%,
+    100% {
+        transform: rotate(-4deg);
+    }
+    50% {
+        transform: rotate(4deg);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .brand-listen.is-playing .brand-note {
+    html.brand-listening .brand-listen .brand-note {
         animation: none;
         opacity: 0.85;
-        transform: translate(-50%, -6px);
+        transform: translate(-50%, -120%);
+    }
+
+    .brand-listen .brand-music-icon {
+        animation: none;
     }
 }

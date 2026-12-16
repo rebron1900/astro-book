@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { validateDataset } from '../../scripts/lib/ingest/validate.mjs';
-import { aggregateDays, collect, mapListen, meta, sourceName } from '../../scripts/lib/sources/listenbrainz.mjs';
+import { aggregateDays, collect, mapListen, meta, pickITunesCover, pickNeteaseCover, sourceName } from '../../scripts/lib/sources/listenbrainz.mjs';
 import { formatClock, formatTotalDuration, musicCoverColors, musicDaySummary } from '../../src/lib/music';
 
 const quiet = Object.assign(() => {}, { warn() {}, error() {} });
@@ -102,6 +102,33 @@ describe('ListenBrainz 产物过契约校验', () => {
     it('meta 声明与契约版本一致', () => {
         expect(meta.datasets).toEqual(['listenbrainz.music']);
         expect(meta.datasetVersions['listenbrainz.music']).toBe(1);
+    });
+});
+
+describe('ListenBrainz 来源：网易云封面匹配', () => {
+    it('优先选专辑与艺人一致的版本，避免同名录音室版串到现场版', () => {
+        const track = { title: '烈火战马 (Live)', artist: 'GAI周延', album: '我是唱作人2第1期' };
+        const songs = [
+            { name: '烈火战马', al: { name: '烻', picUrl: 'http://p1.music.126.net/studio.jpg' }, ar: [{ name: 'GAI周延' }] },
+            { name: '烈火战马 (Live)', al: { name: '我是唱作人2第1期', picUrl: 'http://p2.music.126.net/live.jpg' }, ar: [{ name: 'GAI周延' }] }
+        ];
+        expect(pickNeteaseCover(track, songs)).toBe('https://p2.music.126.net/live.jpg?param=240y240');
+    });
+
+    it('匹配度过低返回 null，宁可用渐变兜底', () => {
+        expect(pickNeteaseCover({ title: 'A', artist: 'B', album: 'C' }, [{ name: '完全无关', al: { name: '另一张', picUrl: 'https://x/y.jpg' }, ar: [{ name: 'Z' }] }])).toBeNull();
+        expect(pickNeteaseCover({ title: 'A', artist: 'B', album: 'C' }, [])).toBeNull();
+    });
+
+    it('iTunes 兜底要求曲名与艺人同时对得上，并换成 400px 封面', () => {
+        const track = { title: '传奇', artist: 'GAI周延', album: '杜康' };
+        expect(
+            pickITunesCover(track, [
+                { trackName: '传奇', artistName: '别人', artworkUrl100: 'https://x/wrong/100x100bb.jpg' },
+                { trackName: '传奇', artistName: 'GAI', artworkUrl100: 'https://x/right/100x100bb.jpg' }
+            ])
+        ).toBe('https://x/right/400x400bb.jpg');
+        expect(pickITunesCover(track, [{ trackName: '别的歌', artistName: 'GAI', artworkUrl100: 'https://x/a/100x100bb.jpg' }])).toBeNull();
     });
 });
 

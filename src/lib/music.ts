@@ -2,7 +2,7 @@
  * 时间线「音乐」卡的数据整形与文案。
  *
  * 数据源：ListenBrainz 公开收听记录（scripts/lib/sources/listenbrainz.mjs → src/data/music.json）。
- * 时间线里一天一条（kind: 'music'），卡片默认只露 2 首，展开后带高度动画、超高内部滚动。
+ * 时间线里一天一条（kind: 'music'），卡片 3 列展示前 6 首，其余收进「还有 N 首」悬停 tippy 清单。
  */
 export interface MusicTrack {
     title: string;

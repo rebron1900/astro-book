@@ -51,10 +51,15 @@
 
 .music-mini {
     display: flex;
+    align-items: stretch;
     gap: 0.65rem;
     inline-size: 17rem;
     max-inline-size: 100%;
     color: var(--body-font-color);
+}
+
+.music-mini .mc-cover {
+    align-self: center;
 }
 
 .music-mini--empty {
@@ -65,8 +70,17 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 0.12rem;
+    justify-content: space-between;
+    gap: 0.06rem;
     min-inline-size: 0;
+    /* 右侧信息整体高度与封面（4.75rem）齐平 */
+    block-size: 4.75rem;
+    overflow: hidden;
+}
+
+.music-mini--compact .music-mini-body {
+    justify-content: center;
+    gap: 0.18rem;
 }
 
 .music-mini-head {
@@ -82,7 +96,7 @@
     color: var(--body-font-color);
     font-size: 0.8125rem;
     font-weight: 650;
-    line-height: 1.35;
+    line-height: 1.3;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -93,7 +107,7 @@
     display: block;
     overflow: hidden;
     font-size: 0.75rem;
-    line-height: 1.4;
+    line-height: 1.3;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -144,9 +158,16 @@
     }
 }
 
+.music-mini-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-inline-size: 0;
+}
+
 .music-mini-bar {
+    flex: 1;
     block-size: 3px;
-    margin-block-start: 0.35rem;
     overflow: hidden;
     border-radius: 2px;
     background: color-mix(in srgb, var(--body-font-color) 14%, transparent);
@@ -159,20 +180,18 @@
     background: #14b8a6;
 }
 
-.music-mini-times {
-    display: flex;
-    justify-content: space-between;
-    margin-block-start: 0.15rem;
+.music-mini-time {
+    flex: none;
     color: var(--text-muted);
     font-size: 0.625rem;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .music-mini-src {
     display: flex;
     align-items: center;
     gap: 0.3rem;
-    margin-block-start: 0.2rem;
     overflow: hidden;
     color: var(--text-muted);
     font-size: 0.625rem;

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   时间线「音乐」卡片（方案 E · 今日歌单）
-   默认只露 2 首，点「展开其余」带高度动画展开，上限 292px（18.25rem）超高内部滚动。
+   时间线「音乐」卡片（今日歌单）
+   3 列紧凑曲目表，默认展示 6 首；超出部分收进「还有 N 首」，悬停 tippy 看完整清单。
    ========================================================================== */
 
 .music-card {
@@ -24,6 +24,7 @@
 }
 
 .music-stack .mc-cover {
+    --mc-size: 2.85rem;
     border-radius: 0.4rem;
     box-shadow:
         0 2px 6px rgb(0 0 0 / 0.18),
@@ -53,42 +54,19 @@
     font-weight: 600;
 }
 
-.music-collapse {
-    max-block-size: 3rem;
-    overflow: hidden;
-    transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.music-collapse.can-scroll {
-    overflow-y: auto;
-    padding-inline-end: 5px;
-    overscroll-behavior: contain;
-    scrollbar-color: var(--gray-300) transparent;
-    scrollbar-width: thin;
-}
-
-.music-collapse.can-scroll::-webkit-scrollbar {
-    inline-size: 5px;
-}
-
-.music-collapse.can-scroll::-webkit-scrollbar-thumb {
-    border-radius: 3px;
-    background: var(--gray-300);
-}
-
 .music-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px 1.25rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 0.65rem;
 }
 
 .music-row {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.45rem;
     min-inline-size: 0;
-    margin: 0 -0.4rem;
-    padding: 0.28rem 0.4rem;
+    margin: 0 -0.3rem;
+    padding: 0.26rem 0.3rem;
     border-radius: 0.45rem;
     cursor: pointer;
     transition: background-color 120ms ease-out;
@@ -105,6 +83,7 @@
 }
 
 .music-row .mc-cover {
+    --mc-size: 1.75rem;
     border-radius: 0.35rem;
 }
 
@@ -141,48 +120,291 @@
     font-variant-numeric: tabular-nums;
 }
 
-.music-more {
+/* 「还有 N 首」触发器 */
+.music-rest {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    margin-block-start: 0.55rem;
-    padding: 0.15rem 0;
-    border: 0;
-    background: none;
+    gap: 0.35rem;
+    margin-block-start: 0.5rem;
+    margin-inline-start: -0.3rem;
+    padding: 0.22rem 0.45rem;
+    border-radius: 0.45rem;
     color: var(--color-link);
-    font: inherit;
     font-size: var(--fs-xs);
+    line-height: 1.4;
     cursor: pointer;
+    transition: background-color 120ms ease-out;
 }
 
-.music-more:hover {
-    text-decoration: underline;
+.music-rest:hover,
+.music-rest:focus-visible {
+    background: color-mix(in srgb, var(--color-link) 10%, transparent);
 }
 
-.music-more svg {
-    inline-size: 0.875rem;
-    block-size: 0.875rem;
+.music-rest:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: -2px;
+}
+
+.music-rest b {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.music-rest-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.music-rest-dots i {
+    inline-size: 3px;
+    block-size: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.7;
+}
+
+.music-rest svg {
+    inline-size: 0.8rem;
+    block-size: 0.8rem;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity: 0.75;
 }
 
-.music-more.open svg {
-    transform: rotate(180deg);
+/* tippy 里的完整清单（append 到 body，样式随页面加载） */
+.music-rest-panel {
+    inline-size: 100%;
+    color: var(--body-font-color);
 }
 
+.music-rest-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-block-end: 0.35rem;
+    padding-block-end: 0.35rem;
+    border-block-end: 1px solid color-mix(in srgb, var(--body-font-color) 10%, transparent);
+}
+
+.music-rest-head b {
+    font-size: 0.8125rem;
+    font-weight: 650;
+}
+
+.music-rest-head span {
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+}
+
+.music-rest-list {
+    max-block-size: min(17rem, 55vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: 4px;
+    scrollbar-color: var(--gray-300) transparent;
+    scrollbar-width: thin;
+}
+
+.music-rest-list::-webkit-scrollbar {
+    inline-size: 5px;
+}
+
+.music-rest-list::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--gray-300);
+}
+
+.music-rest-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    padding: 0.24rem 0.2rem;
+    border-radius: 0.35rem;
+}
+
+.music-rest-item:hover {
+    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
+}
+
+.music-rest-item .mc-cover {
+    --mc-size: 1.75rem;
+    border-radius: 0.3rem;
+}
+
+.music-rest-text {
+    flex: 1;
+    min-inline-size: 0;
+}
+
+.music-rest-text b {
+    display: block;
+    overflow: hidden;
+    color: var(--body-font-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.music-rest-text span {
+    display: block;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.music-rest-meta {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    color: var(--text-muted);
+    font-size: 0.625rem;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+}
+
+.music-rest-meta small {
+    font-size: 0.6rem;
+}
+
+/* 移动端：窄屏下 3 列会把曲名截成两三个字，改为 2 列并加大点按区域 */
 @media (max-width: 40rem) {
+    .music-card {
+        padding: 0.65rem 0.7rem 0.6rem;
+    }
+
+    .music-feat {
+        gap: 0.55rem;
+        margin-block-end: 0.5rem;
+    }
+
+    .music-stack .mc-cover {
+        --mc-size: 2.2rem;
+    }
+
+    .music-stack .mc-cover + .mc-cover {
+        margin-inline-start: -0.72rem;
+    }
+
+    .music-stack .mc-cover:nth-child(1) {
+        transform: rotate(-7deg);
+    }
+
+    .music-stack .mc-cover:nth-child(3) {
+        transform: rotate(7deg);
+    }
+
+    .music-feat-text {
+        font-size: 0.75rem;
+        line-height: 1.55;
+    }
+
     .music-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2px 0.4rem;
+    }
+
+    .music-row {
+        gap: 0.4rem;
+        min-block-size: 2.5rem;
+        margin: 0 -0.25rem;
+        padding: 0.34rem 0.25rem;
+    }
+
+    .music-row .mc-cover {
+        --mc-size: 1.65rem;
+    }
+
+    .music-row-text b {
+        font-size: 0.78125rem;
+    }
+
+    .music-row-text span,
+    .music-row-plays {
+        font-size: 0.6875rem;
+    }
+
+    .music-rest {
+        min-block-size: 2.25rem;
+        margin-block-start: 0.3rem;
+        padding: 0.4rem 0.45rem;
+        font-size: 0.75rem;
+    }
+
+    .music-rest-list {
+        max-block-size: min(15rem, 48vh);
+    }
+
+    .music-rest-item {
+        gap: 0.45rem;
+        min-block-size: 2.5rem;
+        padding: 0.34rem 0.15rem;
+    }
+
+    .music-rest-item .mc-cover {
+        --mc-size: 1.65rem;
+    }
+
+    .music-rest-text b {
+        font-size: 0.78125rem;
+    }
+
+    .music-rest-text span {
+        font-size: 0.6875rem;
+    }
+
+    .music-rest-meta {
+        font-size: 0.6875rem;
+    }
+
+    .music-rest-meta small {
+        font-size: 0.65625rem;
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .music-collapse,
-    .music-more svg {
-        transition: none;
+@media (max-width: 22rem) {
+    .music-card {
+        padding-inline: 0.55rem;
+    }
+
+    .music-stack .mc-cover {
+        --mc-size: 1.95rem;
+    }
+
+    .music-stack .mc-cover + .mc-cover {
+        margin-inline-start: -0.62rem;
+    }
+
+    .music-grid {
+        gap: 2px 0.3rem;
+    }
+
+    .music-row {
+        gap: 0.3rem;
+    }
+
+    .music-row .mc-cover {
+        --mc-size: 1.5rem;
+    }
+
+    .music-row-text b {
+        font-size: 0.75rem;
+    }
+
+    /* 极窄屏把重复次数让给曲名宽度，完整信息仍可在点按浮层里看到 */
+    .music-row-plays {
+        display: none;
     }
 }

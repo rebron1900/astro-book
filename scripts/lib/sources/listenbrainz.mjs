@@ -5,13 +5,22 @@
  * - 只读公开接口 /1/user/{username}/listens，不需要 API Key；用户名可用 LISTENBRAINZ_USER 覆盖，默认 rebron1900；
  * - 按北京时间自然日聚合，每天一条；同一天按「曲名 + 艺人」合并播次，按播次降序、最近播放降序排列；
  * - 只保留页面用得到的字段（歌名/艺人/专辑/时长/播次/最近播放时刻/来源/封面），原始 listens 不进仓库；
- * - 封面来自 Cover Art Archive（经 wsrv.nl 代理），没有 release MBID 时留空，页面按首字母渐变兜底；
+ * - 封面优先用 listen 自带的 release MBID（Cover Art Archive）；BitChord 等来源没有 MBID，
+ *   再按「艺人 + 曲名 + 专辑」查网易云音乐公开搜索补专辑封面（只读公开接口，不需凭据），失败则留空走渐变兜底；
+ * - 已有 music.json 里的封面会直接复用，只对缺封面的新曲目发查询；
  * - 拉取失败或 0 条时抛错，执行器按可选源告警并保留旧文件，不覆盖已有数据。
  */
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
 const PAGE_SIZE = 1000;
 const MAX_PAGES = 10;
 const MBID_RE = /^[0-9a-fA-F-]{36}$/;
 const DEFAULT_USER = 'rebron1900';
+const COVER_LOOKUP_LIMIT = 150;
+const COVER_LOOKUP_CONCURRENCY = 3;
+const NETEASE_UA = 'Mozilla/5.0 (compatible; astro-book/1.0; +https://1900.live)';
+const NETEASE_REFERER = 'https://music.163.com/';
 
 const CLIENT_NAMES = {
     spotify: 'Spotify',
@@ -96,6 +105,161 @@ export function mapListen(listen) {
         cover,
         hue: hashHue(`${artist}\u0000${title}`)
     };
+}
+
+function normalizeMatch(value) {
+    return String(value || '')
+        .toLowerCase()
+        .normalize('NFKC')
+        .replace(/[\s\-_/·.,!?'"()（）\[\]【】「」《》:：;；|│]/g, '')
+        .replace(/live|典藏|正式版|完整版/g, '');
+}
+
+function textSimilarity(a, b) {
+    const left = normalizeMatch(a);
+    const right = normalizeMatch(b);
+    if (!left || !right) return 0;
+    if (left === right) return 1;
+    if (left.includes(right) || right.includes(left)) return 0.8;
+    const setA = new Set(left);
+    const setB = new Set(right);
+    let shared = 0;
+    for (const ch of setA) if (setB.has(ch)) shared += 1;
+    return (2 * shared) / (setA.size + setB.size);
+}
+
+/** 在网易云搜索结果里挑与「曲名 + 专辑 + 艺人」最贴近的一条，避免同名现场版/录音室版串封面。 */
+export function pickNeteaseCover(track, songs) {
+    if (!Array.isArray(songs) || !songs.length) return null;
+    const artistParts = String(track.artist || '').split(/\s*\/\s*/).map(normalizeMatch).filter(Boolean);
+    let best = null;
+    let bestScore = 0;
+    for (const song of songs) {
+        const titleScore = textSimilarity(track.title, song?.name);
+        const albumScore = textSimilarity(track.album, song?.al?.name);
+        const artists = (song?.ar || []).map((item) => normalizeMatch(item?.name)).filter(Boolean);
+        const artistScore = artistParts.length
+            ? artistParts.filter((part) => artists.some((name) => name.includes(part) || part.includes(name))).length / artistParts.length
+            : 0;
+        const score = titleScore * 3 + albumScore * 2 + artistScore * 2;
+        if (score > bestScore) {
+            bestScore = score;
+            best = song;
+        }
+    }
+    // 曲名接近且专辑/艺人至少对上一项，才采用；宁可留空渐变也不放错封面。
+    if (!best || bestScore < 5) return null;
+    let url = String(best?.al?.picUrl || '').trim();
+    if (!url) return null;
+    url = url.replace(/^http:\/\//, 'https://');
+    if (!/^https:\/\//.test(url)) return null;
+    return url.includes('?') ? `${url}&param=240y240` : `${url}?param=240y240`;
+}
+
+/** 网易云不可用 / 没有结果时的兜底：iTunes 公开搜索（全球可用，不需要凭据）。 */
+export function pickITunesCover(track, results) {
+    if (!Array.isArray(results) || !results.length) return null;
+    const wantedTitle = normalizeMatch(track.title);
+    const wantedArtist = normalizeMatch(String(track.artist || '').split(/\s*\/\s*/)[0]);
+    for (const item of results) {
+        const name = normalizeMatch(item?.trackName);
+        if (!name || !wantedTitle) continue;
+        if (name !== wantedTitle && !name.includes(wantedTitle) && !wantedTitle.includes(name)) continue;
+        const artist = normalizeMatch(item?.artistName);
+        if (wantedArtist && artist && !artist.includes(wantedArtist) && !wantedArtist.includes(artist)) continue;
+        const artwork = String(item?.artworkUrl100 || '');
+        if (!artwork) continue;
+        return artwork.replace(/\/\d+x\d+bb\.(jpg|png|webp)$/i, '/400x400bb.$1');
+    }
+    return null;
+}
+
+async function lookupITunesCover(track, ctx) {
+    const artist = String(track.artist || '').split(/\s*\/\s*/)[0].trim();
+    const term = encodeURIComponent(`${artist} ${track.title}`.trim());
+    const url = `https://itunes.apple.com/search?term=${term}&entity=song&limit=8&country=US`;
+    const json = await ctx.fetchJson(url, { headers: { Accept: 'application/json' } }, 12000);
+    return pickITunesCover(track, json?.results);
+}
+
+/** 读取上一次 music.json 里已经解析好的封面，按「曲名|艺人|专辑」复用。 */
+function loadKnownCovers() {
+    const known = new Map();
+    try {
+        const file = path.join(process.cwd(), 'src', 'data', 'music.json');
+        if (!existsSync(file)) return known;
+        const days = JSON.parse(readFileSync(file, 'utf8'));
+        if (!Array.isArray(days)) return known;
+        for (const day of days) {
+            for (const track of day?.tracks || []) {
+                if (track?.cover) known.set(`${track.title}\u0000${track.artist}\u0000${track.album}`, track.cover);
+            }
+        }
+    } catch {
+        // 旧数据读不到就当空缓存，不影响同步
+    }
+    return known;
+}
+
+/** 给缺封面的曲目补专辑封面：并发受限、单条失败静默跳过，缓存命中不发请求。 */
+export async function enrichCovers(days, ctx) {
+    const known = loadKnownCovers();
+    const pending = new Map();
+    let reused = 0;
+    for (const day of days) {
+        for (const track of day.tracks || []) {
+            const key = `${track.title}\u0000${track.artist}\u0000${track.album}`;
+            if (track.cover) continue;
+            if (known.has(key)) {
+                track.cover = known.get(key);
+                reused += 1;
+                continue;
+            }
+            if (!pending.has(key)) pending.set(key, { key, track, targets: [] });
+            pending.get(key).targets.push(track);
+        }
+    }
+    const jobs = Array.from(pending.values()).sort((a, b) => (b.track.lastPlayedAt || 0) - (a.track.lastPlayedAt || 0));
+    const limited = jobs.slice(0, COVER_LOOKUP_LIMIT);
+    let resolved = 0;
+    let failed = 0;
+    let cursor = 0;
+    const worker = async () => {
+        while (cursor < limited.length) {
+            const job = limited[cursor];
+            cursor += 1;
+            const query = encodeURIComponent(`${job.track.artist} ${job.track.title} ${job.track.album}`.trim());
+            const url = `https://music.163.com/api/cloudsearch/pc?s=${query}&type=1&limit=5`;
+            let cover = null;
+            try {
+                const json = await ctx.fetchJson(
+                    url,
+                    { headers: { Accept: 'application/json', 'User-Agent': NETEASE_UA, Referer: NETEASE_REFERER } },
+                    15000
+                );
+                cover = pickNeteaseCover(job.track, json?.result?.songs);
+            } catch {
+                // 网易云在部分机房 IP 会限流/验手机，继续走 iTunes 兜底
+            }
+            if (!cover) {
+                try {
+                    cover = await lookupITunesCover(job.track, ctx);
+                } catch {
+                    cover = null;
+                }
+            }
+            if (cover) {
+                for (const target of job.targets) target.cover = cover;
+                known.set(job.key, cover);
+                resolved += 1;
+            } else {
+                failed += 1;
+            }
+        }
+    };
+    await Promise.all(Array.from({ length: Math.min(COVER_LOOKUP_CONCURRENCY, limited.length) }, () => worker()));
+    ctx.log(`[listenbrainz] 封面：复用 ${reused}，新查 ${limited.length} 首，命中 ${resolved}，未命中/失败 ${failed}${jobs.length > limited.length ? `，剩余 ${jobs.length - limited.length} 首下次补` : ''}`);
+    return { resolved, failed, total: jobs.length };
 }
 
 /** 把 listens 按北京时间自然日聚合成时间线可直接消费的每日歌单（日期降序）。 */
@@ -188,5 +352,8 @@ export async function collect(ctx) {
     if (!listens.length) throw new Error(`[listenbrainz] @${user} 返回 0 条收听记录，拒绝覆盖已有数据`);
     const days = aggregateDays(listens);
     ctx.log(`[listenbrainz] @${user} ${listens.length} 条收听 → ${days.length} 天（${days[days.length - 1].id} → ${days[0].id}）`);
+    if (ctx.env.LISTENBRAINZ_RESOLVE_COVERS !== '0' && process.env.NODE_ENV !== 'test') {
+        await enrichCovers(days, ctx);
+    }
     return { outputs: [{ dataset: 'listenbrainz.music', data: days, complete: true }] };
 }

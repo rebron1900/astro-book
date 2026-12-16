@@ -43,7 +43,7 @@ const site = settings!;
             }
         });
     </script>
-    <a class="flex align-center" href="/" title="">
+    <a class="brand-logo flex align-center" href="/" title="">
         {
             site.icon && (
                 <div class="flex site-logo">
@@ -60,14 +60,18 @@ const site = settings!;
                 </div>
             )
         }
-        <div class="flex flex-direction" aria-label=`${site.title} | ${site.description }`>
-            <span class="site-title flex align-center ellipsis">{site.title}<BadgeCheck class="book-icon" />
+    </a>
+    <div class="brand-info flex flex-direction">
+        <span class="brand-title-row flex align-center">
+            <a class="site-title ellipsis" href="/" aria-label={`${site.title} | ${site.description}`}>{site.title}</a>
+            <span class="brand-badge" data-brand-badge>
+                <BadgeCheck class="book-icon brand-check" />
                 <a
                     class="brand-listen"
                     href="/timeline/music/"
                     data-brand-listen
                     data-lb-user={siteConfig.listenbrainz?.username ?? 'rebron1900'}
-                    aria-label="听歌状态"
+                    aria-label="正在听歌，查看音乐时间线"
                 >
                     <svg class="brand-music-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M9 18V5l12-2v13" />
@@ -79,7 +83,7 @@ const site = settings!;
                     </span>
                 </a>
             </span>
-            <span class="site-description ellipsis">{site.description}</span>
-        </div>
-    </a>
+        </span>
+        <span class="site-description ellipsis">{site.description}</span>
+    </div>
 </h2>

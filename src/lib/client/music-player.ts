@@ -68,11 +68,13 @@ export function buildEmptyMiniPlayer(): HTMLElement {
     return root;
 }
 
-export function buildMiniPlayer(track: MusicTipData): HTMLElement {
+export function buildMiniPlayer(track: MusicTipData, options: { progress?: boolean } = {}): HTMLElement {
+    const showProgress = options.progress !== false;
     const root = document.createElement('div');
     root.className = 'music-mini';
+    if (!showProgress) root.classList.add('music-mini--compact');
 
-    root.appendChild(buildMusicCover(track, '4.25rem'));
+    root.appendChild(buildMusicCover(track, '4.75rem'));
 
     const body = document.createElement('div');
     body.className = 'music-mini-body';
@@ -103,25 +105,25 @@ export function buildMiniPlayer(track: MusicTipData): HTMLElement {
         body.appendChild(album);
     }
 
-    const duration = Math.max(1, track.duration || 0);
-    const elapsed = track.now ? Math.max(0, Math.min(duration, track.elapsed ?? 0)) : duration;
-    const pct = track.now ? Math.max(4, Math.min(100, Math.round((elapsed / duration) * 100))) : 100;
+    if (showProgress) {
+        const duration = Math.max(1, track.duration || 0);
+        const elapsed = track.now ? Math.max(0, Math.min(duration, track.elapsed ?? 0)) : duration;
+        const pct = track.now ? Math.max(4, Math.min(100, Math.round((elapsed / duration) * 100))) : 100;
 
-    const bar = document.createElement('div');
-    bar.className = 'music-mini-bar';
-    const fill = document.createElement('i');
-    fill.style.width = `${pct}%`;
-    bar.appendChild(fill);
-    body.appendChild(bar);
-
-    const times = document.createElement('div');
-    times.className = 'music-mini-times';
-    const left = document.createElement('span');
-    left.textContent = formatClock(track.now ? elapsed : duration);
-    const right = document.createElement('span');
-    right.textContent = formatClock(duration);
-    times.append(left, right);
-    body.appendChild(times);
+        // 进度条与时间合并成一行，右侧信息整体高度与封面齐平
+        const progress = document.createElement('div');
+        progress.className = 'music-mini-progress';
+        const bar = document.createElement('div');
+        bar.className = 'music-mini-bar';
+        const fill = document.createElement('i');
+        fill.style.width = `${pct}%`;
+        bar.appendChild(fill);
+        const times = document.createElement('span');
+        times.className = 'music-mini-time';
+        times.textContent = `${formatClock(track.now ? elapsed : duration)} / ${formatClock(duration)}`;
+        progress.append(bar, times);
+        body.appendChild(progress);
+    }
 
     const src = document.createElement('div');
     src.className = 'music-mini-src';
@@ -129,7 +131,11 @@ export function buildMiniPlayer(track: MusicTipData): HTMLElement {
     src.appendChild(dot);
     let meta = track.src || 'ListenBrainz';
     if (track.now) meta += ' · 正在播放';
-    else if (track.time) meta += ` · 今天 ${track.time}${track.plays > 1 ? ` · 今日第 ${track.plays} 次` : ''}`;
+    else if (track.time) {
+        meta += ` · 今天 ${track.time}`;
+        if (track.duration) meta += ` · ${formatClock(Math.max(1, track.duration))}`;
+        if (track.plays > 1) meta += ` · ×${track.plays}`;
+    }
     src.appendChild(document.createTextNode(meta));
     body.appendChild(src);
 

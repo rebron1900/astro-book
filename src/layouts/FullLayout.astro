@@ -11,6 +11,16 @@ const isFullWidth = post && post.tags.some((tag: Tag) => tag.slug === 'hash-page
 
 <html lang={settings?.lang ?? 'en'} dir="ltr">
     <head>
+        <script is:inline>
+            // 听歌状态在 <head> 同步读取，确保 body 解析到 brand 徽标前已经挂好根节点类，
+            // 不会先画出 check 再切换成音乐图标。
+            try {
+                var cached = JSON.parse(sessionStorage.getItem('brand-listen:last-play') || 'null');
+                if (cached && cached.track && Date.now() - cached.savedAt < 120000) {
+                    document.documentElement.classList.add('brand-listening');
+                }
+            } catch (e) {}
+        </script>
         <slot name="head" />
         <Fragment set:html={settings?.codeinjection_head} />
 

@@ -1,6 +1,6 @@
 /**
  * 站点 brand 的听歌图标：轮询 ListenBrainz playing-now，
- * 在播时给图标加 is-playing（触发音符上飘动画），悬停弹出 tippy mini 播放器。
+ * 在播时给 <html> 加 brand-listening（切换图标并触发音符上飘动画），悬停弹出 tippy mini 播放器。
  * 只读公开接口，不需要 API Key；页面切换时停止轮询并中止请求。
  */
 import type { Instance } from 'tippy.js';
@@ -72,12 +72,118 @@ function mapPlaying(payload: any): MusicTipData | null {
     };
 }
 
+const coverCache = new Map<string, string>();
+const coverPending = new Set<string>();
+
+function normalizeTitle(text: string): string {
+    return text
+        .toLowerCase()
+        .normalize('NFKC')
+        .replace(/[\s\-_/·.,!?'"()（）\[\]【】「」《》:：;；|│]/g, '')
+        .replace(/live|典藏|正式版|完整版/g, '');
+}
+
+/** 没有 MBID 时用 iTunes 公开搜索补在播封面（支持跨域；查不到就沿用渐变兜底）。 */
+async function lookupClientCover(title: string, artist: string, signal: AbortSignal): Promise<string> {
+    const key = `${artist}\u0000${title}`;
+    const cached = coverCache.get(key);
+    if (cached) return cached;
+    if (coverPending.has(key)) return '';
+    coverPending.add(key);
+    try {
+        const term = encodeURIComponent(`${artist.split(/\s*\/\s*/)[0] || artist} ${title}`);
+        const res = await fetch(`https://itunes.apple.com/search?term=${term}&entity=song&limit=5&country=US`, {
+            headers: { Accept: 'application/json' },
+            signal
+        });
+        if (!res.ok) return '';
+        const json = await res.json();
+        const wanted = normalizeTitle(title);
+        const match = (json?.results || []).find((item: any) => {
+            const name = normalizeTitle(String(item?.trackName || ''));
+            return name && wanted && (name === wanted || name.includes(wanted) || wanted.includes(name));
+        });
+        const artwork = String(match?.artworkUrl100 || '');
+        if (!artwork) return '';
+        const url = artwork.replace(/\/100x100bb\.(jpg|png|webp)$/i, '/300x300bb.$1');
+        coverCache.set(key, url);
+        return url;
+    } catch {
+        return '';
+    } finally {
+        coverPending.delete(key);
+    }
+}
+
+const CACHE_KEY = 'brand-listen:last-play';
+const CACHE_TTL_MS = 2 * 60 * 1000;
+const ROOT_CLASS = 'brand-listening';
+
+interface CachedListen {
+    track: MusicTipData;
+    startedAt: number;
+    savedAt: number;
+}
+
+function readCache(): CachedListen | null {
+    try {
+        const raw = sessionStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw) as CachedListen;
+        if (!parsed?.track?.title || typeof parsed.savedAt !== 'number') return null;
+        if (Date.now() - parsed.savedAt > CACHE_TTL_MS) return null;
+        return parsed;
+    } catch {
+        return null;
+    }
+}
+
+function writeCache(track: MusicTipData | null, startedAt: number): void {
+    try {
+        if (!track) {
+            sessionStorage.removeItem(CACHE_KEY);
+            return;
+        }
+        const payload: CachedListen = { track, startedAt, savedAt: Date.now() };
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+    } catch {
+        // 隐私模式等不可写场景忽略，退回每次轮询
+    }
+}
+
+// ClientRouter 换页时，新文档的 <html> 在解析阶段还没有类：在交换前把缓存状态带过去，
+// 避免新页面的 brand 先画成 check 再被脚本切回音乐图标。
+if (typeof document !== 'undefined') {
+    document.addEventListener('astro:before-swap', (event: Event) => {
+        const next = (event as Event & { newDocument?: Document }).newDocument;
+        next?.documentElement.classList.toggle(ROOT_CLASS, readCache() !== null);
+    });
+}
+
 export function initBrandListen(): (() => void) | void {
     const icons = Array.from(document.querySelectorAll<HTMLElement>('[data-brand-listen]'));
     if (!icons.length) return;
 
-    const state: { track: MusicTipData | null; startedAt: number } = { track: null, startedAt: 0 };
+    const cached = readCache();
+    const state: { track: MusicTipData | null; startedAt: number } = cached
+        ? { track: cached.track, startedAt: cached.startedAt }
+        : { track: null, startedAt: 0 };
     const instances: Instance[] = [];
+    let currentKey = '';
+
+    const buildCurrent = () => {
+        if (!state.track) return buildEmptyMiniPlayer();
+        const elapsed = Math.max(0, (Date.now() - state.startedAt) / 1000);
+        return buildMiniPlayer({ ...state.track, elapsed });
+    };
+
+    const sync = () => {
+        const playing = Boolean(state.track);
+        document.documentElement.classList.toggle(ROOT_CLASS, playing);
+        icons.forEach((icon) => {
+            icon.setAttribute('aria-label', playing ? `正在听 ${state.track!.artist} - ${state.track!.title}，查看音乐时间线` : '查看音乐时间线');
+        });
+    };
 
     icons.forEach((icon) => {
         if (icon.dataset.brandListenBound === '1') return;
@@ -99,22 +205,15 @@ export function initBrandListen(): (() => void) | void {
             onShow: (inst) => inst.setContent(buildCurrent())
         });
         if (created[0]) instances.push(created[0]);
+
     });
 
-    const buildCurrent = () => {
-        if (!state.track) return buildEmptyMiniPlayer();
-        const elapsed = Math.max(0, (Date.now() - state.startedAt) / 1000);
-        return buildMiniPlayer({ ...state.track, elapsed });
-    };
+    // 先用上一次在播状态立即渲染，页面跳转后不会先闪回 check 图标
+    if (state.track) {
+        currentKey = `${state.track.title}\u0000${state.track.artist}`;
+    }
+    sync();
 
-    const sync = () => {
-        icons.forEach((icon) => {
-            icon.classList.toggle('is-playing', Boolean(state.track));
-            icon.setAttribute('aria-label', state.track ? `正在听 ${state.track.artist} - ${state.track.title}` : '听歌状态');
-        });
-    };
-
-    let currentKey = '';
     const refresh = async (controller: AbortController) => {
         const icon = icons[0];
         const user = icon.dataset.lbUser || 'rebron1900';
@@ -129,13 +228,25 @@ export function initBrandListen(): (() => void) | void {
             const key = track ? `${track.title}\u0000${track.artist}` : '';
             if (key !== currentKey) {
                 currentKey = key;
-                state.startedAt = Date.now();
+                state.startedAt = state.track && state.track.title + '\u0000' + state.track.artist === key ? state.startedAt : Date.now();
             }
             state.track = track;
+            writeCache(track, state.startedAt);
             sync();
             instances.forEach((inst) => {
                 if (inst.state.isVisible) inst.setContent(buildCurrent());
             });
+            if (track && !track.cover && key) {
+                const pendingKey = key;
+                void lookupClientCover(track.title, track.artist, controller.signal).then((cover) => {
+                    if (!cover || currentKey !== pendingKey || !state.track) return;
+                    state.track = { ...state.track, cover };
+                    writeCache(state.track, state.startedAt);
+                    instances.forEach((inst) => {
+                        if (inst.state.isVisible) inst.setContent(buildCurrent());
+                    });
+                });
+            }
         } catch {
             // 网络失败保持上一次状态，不打断页面
         }
