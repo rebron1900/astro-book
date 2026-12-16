@@ -44,15 +44,25 @@
 
 .music-feat-text {
     margin: 0;
+    min-inline-size: 0;
     color: var(--gray-700);
     font-size: var(--fs-sm);
     line-height: 1.6;
+}
+
+.music-feat-text span {
+    display: block;
 }
 
 .music-feat-text b {
     color: var(--body-font-color);
     font-weight: 600;
 }
+
+.music-feat-duration {
+    white-space: nowrap;
+}
+
 
 .music-grid {
     display: grid;
@@ -371,6 +381,41 @@
 
     .music-rest-meta small {
         font-size: 0.65625rem;
+    }
+}
+
+/* 小屏手机：卡片正文很窄，头部改为封面在上、文案在下占满整行，
+   歌曲列表改为单列，避免曲名 / 艺人被两列挤到只剩几个字 */
+@media (max-width: 30rem) {
+    .music-feat {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.45rem;
+    }
+
+    .music-feat-text {
+        inline-size: 100%;
+    }
+
+    .music-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .music-row {
+        min-block-size: 2.75rem;
+        padding-block: 0.4rem;
+    }
+
+    .music-row .mc-cover {
+        --mc-size: 1.8rem;
+    }
+
+    .music-row-text b {
+        font-size: 0.8125rem;
+    }
+
+    .music-row-text span {
+        font-size: 0.71875rem;
     }
 }
 

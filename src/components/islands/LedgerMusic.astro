@@ -12,6 +12,8 @@ const { day } = Astro.props as { day: MusicDay };
 const VISIBLE_LIMIT = 6;
 const summary = musicDaySummary(day);
 const top = summary.top;
+// 曲名里的空格用不换行空格，窄屏换行时不会把《Not Friendly》从中间拆开
+const topTitle = top?.title.replace(/\s+/g, '\u00a0');
 const feat = day.tracks.slice(0, 3);
 const visibleTracks = day.tracks.slice(0, VISIBLE_LIMIT);
 const restTracks = day.tracks.slice(VISIBLE_LIMIT);
@@ -47,8 +49,8 @@ function tipAttrs(track: MusicDay['tracks'][number]) {
         </div>
         {top ? (
             <p class="music-feat-text">
-                今天听了 <b>{day.trackCount} 首</b>，共 <b>{summary.durationLabel}</b>；<br />
-                最常回放的是 <b>{top.artist}</b> 的《{top.title}》 ×{top.plays}。
+                <span>今天听了 <b>{day.trackCount} 首</b>，共 <b class="music-feat-duration">{summary.durationLabel}</b>；</span>
+                <span>最常回放的是 <b>{top.artist}</b> 的《{topTitle}》 ×{top.plays}。</span>
             </p>
         ) : (
             <p class="music-feat-text">今天没有收听记录。</p>
