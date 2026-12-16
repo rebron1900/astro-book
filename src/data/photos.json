@@ -1,6 +1,6 @@
 {
-  "rev": 655,
-  "generatedAt": "2026-12-14T14:29:34.698Z",
+  "rev": 675,
+  "generatedAt": "2026-12-16T03:59:42.609Z",
   "albums": [
     {
       "id": "alb_b8fd56ca50bab9a6",
@@ -65,12 +65,12 @@
       "width": 3000,
       "height": 4000,
       "thumbHash": "XwgGDQINhz1qq4fmZVqndO7g8b09",
-      "dateTaken": "2025-05-03T10:35:54.000Z",
+      "dateTaken": "2025-05-03T10:35:00.000Z",
       "city": "",
       "tags": [
-        "水域",
-        "建筑",
-        "城市"
+        "街景",
+        "城市",
+        "自然风光"
       ],
       "exif": {
         "make": "Xiaomi",
@@ -97,17 +97,17 @@
       "albumSlugs": [
         "leiduomanying"
       ],
-      "title": "IMG 20250503 193941",
+      "title": "暮色中的山城街道",
       "caption": "灰白的天空下，两侧高楼夹着一条热闹的街道，行人牵着孩子走向远处的山影。",
       "width": 3072,
       "height": 4096,
       "thumbHash": "EggKFQQHyIx0mnh3eIiIiLaQVwyI",
-      "dateTaken": "2025-05-03T11:39:41.000Z",
+      "dateTaken": "2025-05-03T11:39:00.000Z",
       "city": "",
       "tags": [
-        "街巷行人",
-        "高楼夹道",
-        "阴天暮色"
+        "街景",
+        "城市",
+        "冷暖对比"
       ],
       "exif": {
         "make": "Xiaomi",
@@ -134,17 +134,17 @@
       "albumSlugs": [
         "leiduomanying"
       ],
-      "title": "IMG 20250503 195619",
+      "title": "山城夜色灯火璀璨",
       "caption": "夜晚的山城，灯光映照的桥梁横跨湍急河流，远处云雾缭绕。",
       "width": 3072,
       "height": 4096,
       "thumbHash": "nOcFNQi8ioZm9menllh4R5eQdQpI",
-      "dateTaken": "2025-05-03T11:56:20.000Z",
+      "dateTaken": "2025-05-03T11:56:00.000Z",
       "city": "",
       "tags": [
-        "湍急河流",
-        "城市夜景",
-        "云雾山峦"
+        "街景",
+        "夜景",
+        "建筑"
       ],
       "exif": {
         "make": "Xiaomi",
@@ -171,17 +171,17 @@
       "albumSlugs": [
         "leiduomanying"
       ],
-      "title": "IMG 20250504 071531",
+      "title": "驴群近景",
       "caption": "广角镜头下，棕色马匹凑近镜头，背景是雪山与蓝天，泥地上还有同伴。",
       "width": 3000,
       "height": 4000,
       "thumbHash": "nPcNHQKHiH94aJhHiaaHmWiAlQQ3",
-      "dateTaken": "2025-05-03T23:15:31.000Z",
+      "dateTaken": "2025-05-03T23:15:00.000Z",
       "city": "",
       "tags": [
-        "棕马特写",
-        "雪山",
-        "泥地"
+        "宠物",
+        "户外",
+        "自然风光"
       ],
       "exif": {
         "make": "Xiaomi",
@@ -208,17 +208,17 @@
       "albumSlugs": [
         "leiduomanying"
       ],
-      "title": "IMG 20250504 094022 1",
+      "title": "雪山下的溪谷徒步",
       "caption": "清澈溪流穿过乱石河谷，远处雪山映着蓝天白云，徒步的人群点缀其间。",
       "width": 4096,
       "height": 3072,
       "thumbHash": "nvcJNYZ2l4hPhni+Z5hboneAdAdI",
-      "dateTaken": "2025-05-04T01:40:22.000Z",
+      "dateTaken": "2025-05-04T01:40:00.000Z",
       "city": "",
       "tags": [
-        "高原溪流",
-        "雪山",
-        "晴朗蓝天"
+        "自然风光",
+        "旅行",
+        "晴天"
       ],
       "exif": {
         "make": "Xiaomi",
@@ -245,17 +245,17 @@
       "albumSlugs": [
         "leiduomanying"
       ],
-      "title": "IMG 20250504 093837",
+      "title": "山坡上与白马合影",
       "caption": "两人与白马在山地草坡前自拍，阳光明亮，氛围轻松愉快。",
       "width": 4896,
       "height": 6528,
       "thumbHash": "HwgOHQSIeI+HeHmXd4l4iICLBud5",
-      "dateTaken": "2025-05-04T01:38:37.000Z",
+      "dateTaken": "2025-05-04T01:38:00.000Z",
       "city": "",
       "tags": [
-        "自拍合影",
-        "白马",
-        "山地户外"
+        "人像",
+        "户外",
+        "旅行"
       ],
       "exif": {
         "make": "Xiaomi",
@@ -282,17 +282,17 @@
       "albumSlugs": [
         "leiduomanying"
       ],
-      "title": "IMG 20250504 102156",
+      "title": "山间溪滩石砾水洼",
       "caption": "浅水泥石滩上散落着大小石块，水洼映着天光，远处灌木与山影安静相伴。",
       "width": 3000,
       "height": 4000,
       "thumbHash": "IAgGBQCZh1d3B4Y4h4JYd19j+AVX",
-      "dateTaken": "2025-05-04T02:21:56.000Z",
+      "dateTaken": "2025-05-04T02:21:00.000Z",
       "city": "",
       "tags": [
-        "碎石浅滩",
-        "水洼",
-        "户外自然"
+        "自然风光",
+        "户外",
+        "水域"
       ],
       "exif": {
         "make": "Xiaomi",
@@ -319,17 +319,17 @@
       "albumSlugs": [
         "leiduomanying"
       ],
-      "title": "IMG 20250504 105025",
+      "title": "山谷徒步歇脚",
       "caption": "两位徒步者坐在碎石坡上歇息，远处是连绵的雪山与灰云笼罩的山谷。",
       "width": 4096,
       "height": 3072,
       "thumbHash": "GwgKHYJEaYhfdoh+eJeIiJqQhgh5",
-      "dateTaken": "2025-05-04T02:50:25.000Z",
+      "dateTaken": "2025-05-04T02:50:00.000Z",
       "city": "",
       "tags": [
-        "徒步者",
-        "山谷",
-        "阴天"
+        "自然风光",
+        "户外",
+        "旅行"
       ],
       "exif": {
         "make": "Xiaomi",
@@ -361,7 +361,7 @@
       "width": 3072,
       "height": 4096,
       "thumbHash": "ofcZFQJ4iH+Id4dYiIeHd4dwewin",
-      "dateTaken": "2025-05-04T03:30:21.000Z",
+      "dateTaken": "2025-05-04T03:30:00.000Z",
       "city": "",
       "tags": [
         "自然风光",
@@ -393,17 +393,17 @@
       "albumSlugs": [
         "leiduomanying"
       ],
-      "title": "IMG 20250504 173942",
+      "title": "山地白驴近景",
       "caption": "一头灰白毛驴凑近镜头，身后是白色帐篷与覆雪山坡，天色阴沉清冷。",
       "width": 3000,
       "height": 4000,
       "thumbHash": "4PcVFQJ3eH94h4iHiIh3d4iAlwho",
-      "dateTaken": "2025-05-04T09:39:42.000Z",
+      "dateTaken": "2025-05-04T09:39:00.000Z",
       "city": "",
       "tags": [
-        "毛驴特写",
-        "帐篷营地",
-        "阴天山地"
+        "宠物",
+        "户外",
+        "山川"
       ],
       "exif": {
         "make": "Xiaomi",
@@ -430,17 +430,17 @@
       "albumSlugs": [
         "leiduomanying"
       ],
-      "title": "IMG 20250505 071858",
+      "title": "雪地仰卧的登山者",
       "caption": "蓝衣人躺在雪坡上，远山隐入阴云，画面清冷静谧。",
       "width": 3000,
       "height": 4000,
       "thumbHash": "6NYFBQDxVjt3mGiHqoxENZBEBSky",
-      "dateTaken": "2025-05-04T23:18:58.000Z",
+      "dateTaken": "2025-05-04T23:18:00.000Z",
       "city": "",
       "tags": [
-        "雪地仰卧",
-        "雪山雪坡",
-        "阴云冷光"
+        "人像",
+        "户外",
+        "自然风光"
       ],
       "exif": {
         "make": "Xiaomi",
@@ -472,10 +472,9 @@
       "width": 3000,
       "height": 4000,
       "thumbHash": "ovcRDQJ4h3+IR4d3eIiHZ5lwhwiH",
-      "dateTaken": "2025-05-04T08:57:51.000Z",
+      "dateTaken": "2025-05-04T08:57:00.000Z",
       "city": "",
       "tags": [
-        "自然风光",
         "雪山",
         "户外"
       ],
@@ -509,11 +508,10 @@
       "width": 4080,
       "height": 3072,
       "thumbHash": "FggGBYA4hImQmmZwiViWWPNKfL/k",
-      "dateTaken": "2025-05-05T22:36:08.000Z",
+      "dateTaken": "2025-05-05T22:36:00.000Z",
       "city": "",
       "tags": [
         "溪流",
-        "山涧乱石",
         "清冷"
       ],
       "exif": {
@@ -948,11 +946,7 @@
       "thumbHash": "EFkGDQYkJIC5Onp2tnslSU5P0fZF",
       "dateTaken": null,
       "city": "",
-      "tags": [
-        "室内",
-        "居家",
-        "暖调"
-      ],
+      "tags": [],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_465a58a0efbbf6a91d76/orig.webp",
@@ -3945,13 +3939,9 @@
       "width": 2000,
       "height": 2669,
       "thumbHash": "X/gNHQBqeL92eIl3iYZomIeAe/1J",
-      "dateTaken": "2024-12-06T01:00:38.000+08:00",
+      "dateTaken": "2024-12-05T17:00:00.000Z",
       "city": "",
-      "tags": [
-        "公园",
-        "黑白",
-        "自然风光"
-      ],
+      "tags": [],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_bb4e25e6ac0313013d73/orig.jpg",
