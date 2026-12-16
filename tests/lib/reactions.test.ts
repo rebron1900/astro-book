@@ -11,6 +11,7 @@ import {
     mediaRid,
     memoRid,
     mergeServerCounts,
+    musicRid,
     neodbRid,
     parseMineStore,
     postRid,
@@ -37,6 +38,7 @@ describe('rid 生成', () => {
             postRid('295-xiao-xue'),
             stravaRid('i207689801'),
             healthRid('2026-11-30'),
+            musicRid('2026-12-16'),
             neodbRid({ item: { id: 'https://neodb.social/book/66LZtgsltgHL4KYcuZephb', uuid: '66LZtgsltgHL4KYcuZephb' } })
         ];
         for (const rid of rids) expect(rid).toMatch(REACTION_RID_RE);

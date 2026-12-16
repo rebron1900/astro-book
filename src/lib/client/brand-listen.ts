@@ -7,7 +7,7 @@ import tippy from 'tippy.js';
 import type { Instance } from 'tippy.js';
 import { buildEmptyMiniPlayer, buildMiniPlayer, type MusicTipData } from './music-player';
 
-const POLL_MS = 30000;
+const POLL_MS = 15000;
 const MBID_RE = /^[0-9a-fA-F-]{36}$/;
 
 const CLIENT_NAMES: Record<string, string> = {
@@ -221,10 +221,16 @@ export function initBrandListen(): (() => void) | void {
         const icon = icons[0];
         const user = icon.dataset.lbUser || 'rebron1900';
         try {
-            const res = await fetch(`https://api.listenbrainz.org/1/user/${encodeURIComponent(user)}/playing-now`, {
-                headers: { Accept: 'application/json' },
-                signal: controller.signal
-            });
+            // playing-now 是实时状态：禁用 HTTP 缓存并加时间戳，避免浏览器 / 代理返回旧曲目，
+            // 否则只有刷新页面才会看到新的在播歌曲或停止状态。
+            const res = await fetch(
+                `https://api.listenbrainz.org/1/user/${encodeURIComponent(user)}/playing-now?_=${Date.now()}`,
+                {
+                    headers: { Accept: 'application/json' },
+                    cache: 'no-store',
+                    signal: controller.signal
+                }
+            );
             if (!res.ok) return;
             const json = await res.json();
             const track = mapPlaying(json);
@@ -269,12 +275,18 @@ export function initBrandListen(): (() => void) | void {
         });
     }, 1000);
     document.addEventListener('visibilitychange', tick);
+    window.addEventListener('focus', tick);
+    window.addEventListener('online', tick);
+    window.addEventListener('pageshow', tick);
 
     return () => {
         controller.abort();
         window.clearInterval(timer);
         window.clearInterval(progressTimer);
         document.removeEventListener('visibilitychange', tick);
+        window.removeEventListener('focus', tick);
+        window.removeEventListener('online', tick);
+        window.removeEventListener('pageshow', tick);
         instances.forEach((inst) => {
             if (!inst.state.isDestroyed) inst.destroy();
         });

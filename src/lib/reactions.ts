@@ -144,6 +144,11 @@ export function healthRid(dayId: string): string {
     return ridFor('health', dayId);
 }
 
+/** 音乐：music:<day.id>（北京日期）。 */
+export function musicRid(dayId: string): string {
+    return ridFor('music', dayId);
+}
+
 export interface NeodbRidSource {
     id?: unknown;
     item?: { id?: unknown; uuid?: unknown };

@@ -18,7 +18,7 @@ import LedgerEmbyGroup from './LedgerEmbyGroup.astro';
 import LedgerMusic from './LedgerMusic.astro';
 import HealthCard from './HealthCard.astro';
 import ReactionCard from './ReactionCard.astro';
-import { postRid, stravaRid } from '../../lib/reactions';
+import { musicRid, postRid, stravaRid } from '../../lib/reactions';
 import NeodbCategoryIcon from '../ui/NeodbCategoryIcon.astro';
 import TimelineMonthList from './TimelineMonthList.astro';
 import '../../styles/pages/timeline.scss';
@@ -365,7 +365,11 @@ function excerptText(value: string | null | undefined, max = 150) {
                                     <HealthCard day={entry.data} rating={healthRatings[entry.data.id]} />
                                 </div>
                             )}
-                            {entry.kind === 'music' && <LedgerMusic day={entry.data} />}
+                            {entry.kind === 'music' && (
+                                <ReactionCard rid={musicRid(entry.data.id)}>
+                                    <LedgerMusic day={entry.data} />
+                                </ReactionCard>
+                            )}
                             {entry.kind === 'media' && mediaCards && (
                                 <div class="neodb-cards reading-cards emby-cards">
                                     {mediaCards.map((card) =>

@@ -943,6 +943,180 @@ const model = buildTimelineSidebarModel(kind, items, {
         )
     }
 
+    {/* ===================== 7. 音乐：收听总览 · 24h 节律 · 常听排行（切页） ===================== */}
+    {
+        model.kind === 'music' && (
+            <>
+                <section class="tside-section" aria-label="收听总览">
+                    <header class="tside-head">
+                        <h2 class="tside-title">收听总览</h2>
+                        <span class="tside-meta">{model.listens} 次播放</span>
+                    </header>
+                    <dl class="tside-inline-stats tside-inline-stats--quad">
+                        <div>
+                            <dt>累计时长</dt>
+                            <dd>{model.durationLabel}</dd>
+                        </div>
+                        <div>
+                            <dt>收听天数</dt>
+                            <dd>{model.days}</dd>
+                        </div>
+                        <div>
+                            <dt>听过曲目</dt>
+                            <dd>{model.tracks}</dd>
+                        </div>
+                        <div>
+                            <dt>常听艺人</dt>
+                            <dd>{model.artists}</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                {model.periods.some((p) => p.count > 0) && (
+                    <section class="tside-section" aria-label="收听节律">
+                        <header class="tside-head">
+                            <h2 class="tside-title">收听节律</h2>
+                            {model.peakPeriod && (
+                                <span class="tside-meta">
+                                    最常 {model.peakPeriod} {model.peakRange}
+                                </span>
+                            )}
+                        </header>
+                        <div class="tside-mstrip" role="list" aria-label="24 小时收听分布">
+                            {model.hourBars.map((bar) => (
+                                <span
+                                    class:list={['tside-mstrip-cell', { 'is-empty': bar.count === 0, 'is-peak': bar.count > 0 && bar.pct === 100 }]}
+                                    role="listitem"
+                                    tabindex={bar.count > 0 ? '0' : undefined}
+                                    style={`--h: ${bar.count > 0 ? bar.pct : 4}%`}
+                                    data-music-side-tip={`${bar.label} · ${bar.count} 次`}
+                                    aria-label={`${bar.label} · ${bar.count} 次`}
+                                />
+                            ))}
+                        </div>
+                        <div class="tside-mstrip-axis" aria-hidden="true">
+                            <span>00</span>
+                            <span>06</span>
+                            <span>12</span>
+                            <span>18</span>
+                            <span>24</span>
+                        </div>
+                        <div class="tside-mshare-bar" aria-label="各时段占比">
+                            {model.periods
+                                .filter((p) => p.count > 0)
+                                .map((period) => (
+                                    <span
+                                        class="tside-mshare-seg"
+                                        style={`--w: ${Math.max(1, period.sharePct)}`}
+                                        data-music-side-tip={`${period.label} ${period.range} · ${period.count} 次（${period.sharePct}%）`}
+                                    />
+                                ))}
+                        </div>
+                        <div class="tside-mshare-meta">
+                            {model.periods.map((period) => (
+                                <span title={`${period.label} ${period.range} · ${period.count} 次（${period.sharePct}%）`}>
+                                    <i />
+                                    {period.label} {period.sharePct}%
+                                </span>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {(model.topArtists.length > 0 || model.topTracks.length > 0 || model.sources.length > 0) && (
+                    <section class="tside-section tside-mprefs" aria-label="常听排行" data-music-prefs data-pref="artists">
+                        <header class="tside-head">
+                            <h2 class="tside-title">常听排行</h2>
+                            <span class="tside-meta">按播放次数</span>
+                        </header>
+                        {(() => {
+                            const tabs = [
+                                ...(model.topArtists.length > 0 ? [{ key: 'artists', label: '艺人' }] : []),
+                                ...(model.topTracks.length > 0 ? [{ key: 'tracks', label: '单曲' }] : []),
+                                ...(model.sources.length > 0 ? [{ key: 'sources', label: '来源' }] : [])
+                            ];
+                            const firstKey = tabs[0]?.key ?? 'artists';
+                            return (
+                                <>
+                                    <div
+                                        class="tside-vtabs"
+                                        role="tablist"
+                                        aria-label="切换常听排行"
+                                        data-music-tabs
+                                        style={`--tab-count: ${tabs.length}; --tab-idx: 0;`}
+                                    >
+                                        <span class="tside-vtabs-thumb" aria-hidden="true" />
+                                        {tabs.map((tab, idx) => (
+                                            <button
+                                                type="button"
+                                                role="tab"
+                                                class:list={['tside-vtab', { 'is-active': idx === 0 }]}
+                                                aria-selected={idx === 0 ? 'true' : 'false'}
+                                                data-music-tab={tab.key}
+                                            >
+                                                {tab.label}
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    <div class="tside-mpref-panel" data-pref-panel="artists" hidden={firstKey !== 'artists'}>
+                                        <ul class="tside-hbars tside-hbars--artists">
+                                            {model.topArtists.map((artist) => (
+                                                <li title={`${artist.label} · ${artist.count} 次`}>
+                                                    <span class="tside-hbar-label" title={artist.label}>
+                                                        {artist.label}
+                                                    </span>
+                                                    <span class="tside-hbar-track">
+                                                        <span class="tside-hbar-fill" style={`--w: ${artist.pct}%`} />
+                                                    </span>
+                                                    <span class="tside-hbar-val">{artist.count} 次</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+
+                                    <div class="tside-mpref-panel" data-pref-panel="tracks" hidden={firstKey !== 'tracks'}>
+                                        <ul class="tside-mtracks">
+                                            {model.topTracks.map((track) => (
+                                                <li title={`${track.title} — ${track.artist} · ${track.plays} 次 · ${track.durationLabel}`}>
+                                                    <div class="tside-mtracks-top">
+                                                        <span class="tside-mtracks-name">
+                                                            {track.title}
+                                                            <span class="tside-mtracks-artist"> · {track.artist}</span>
+                                                        </span>
+                                                        <span class="tside-spine-val">×{track.plays}</span>
+                                                    </div>
+                                                    <span class="tside-hbar-track">
+                                                        <span class="tside-hbar-fill" style={`--w: ${track.pct}%`} />
+                                                    </span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+
+                                    <div class="tside-mpref-panel" data-pref-panel="sources" hidden={firstKey !== 'sources'}>
+                                        <ul class="tside-hbars tside-hbars--sources">
+                                            {model.sources.map((source) => (
+                                                <li title={`${source.name} · ${source.count} 次（${source.pct}%）`}>
+                                                    <span class="tside-hbar-label">{source.name}</span>
+                                                    <span class="tside-hbar-track">
+                                                        <span class="tside-hbar-fill" style={`--w: ${Math.max(8, source.pct)}%`} />
+                                                    </span>
+                                                    <span class="tside-hbar-val">{source.pct}%</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </>
+                            );
+                        })()}
+                    </section>
+                )}
+
+            </>
+        )
+    }
+
     {/* ===================== 兜底 ===================== */}
     {
         model.kind === 'fallback' && (
@@ -1481,6 +1655,48 @@ const model = buildTimelineSidebarModel(kind, items, {
             tabBtns.forEach((btn) => {
                 btn.addEventListener('click', () => {
                     if (btn.dataset.prefTab) selectPref(btn.dataset.prefTab);
+                });
+            });
+        });
+
+        // 音乐页：24h 节律 / 时段占比 Tippy 提示
+        if (document.querySelector('[data-music-side-tip]')) {
+            createTippy('[data-music-side-tip]', {
+                theme: 'auto',
+                placement: 'top',
+                delay: [0, 0],
+                appendTo: () => document.body,
+                content: (ref: Element) => (ref as HTMLElement).dataset.musicSideTip ?? ''
+            });
+        }
+
+        // 音乐页：常听排行切换（艺人 / 单曲 / 来源）
+        document.querySelectorAll<HTMLElement>('[data-music-prefs]').forEach((section) => {
+            if (section.dataset.bound) return;
+            section.dataset.bound = '1';
+
+            const tabList = section.querySelector<HTMLElement>('[data-music-tabs]');
+            const tabBtns = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-music-tab]'));
+            const panels = Array.from(section.querySelectorAll<HTMLElement>('[data-pref-panel]'));
+            if (!tabBtns.length || !panels.length) return;
+
+            const selectPref = (key: string) => {
+                section.dataset.pref = key;
+                const idx = tabBtns.findIndex((b) => b.dataset.musicTab === key);
+                if (tabList && idx >= 0) tabList.style.setProperty('--tab-idx', String(idx));
+                tabBtns.forEach((b) => {
+                    const on = b.dataset.musicTab === key;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+                panels.forEach((p) => {
+                    p.hidden = p.dataset.prefPanel !== key;
+                });
+            };
+
+            tabBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (btn.dataset.musicTab) selectPref(btn.dataset.musicTab);
                 });
             });
         });

@@ -278,4 +278,37 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
             expect(sModel.sports[0]?.pct).toBe(100);
         }
     });
+
+    it('music 输出收听总览、24h 节律、常听排行与最近收听', () => {
+        const entries: TimelineEntry[] = [
+            {
+                kind: 'music',
+                time: NOW.getTime() - DAY,
+                data: {
+                    id: '2026-12-07',
+                    tracks: [
+                        { title: '歌甲', artist: '艺人甲 / 艺人乙', album: '专辑甲', plays: 2, duration: 200, lastPlayedAt: 1796556000, time: '15:20', src: 'BitChord' },
+                        { title: '歌乙', artist: '艺人甲', album: '专辑乙', plays: 1, duration: 180, lastPlayedAt: 1796552400, time: '14:20', src: 'BitChord' }
+                    ]
+                } as never
+            }
+        ];
+        const model = buildTimelineSidebarModel('music', entries, { now: NOW });
+        expect(model.kind).toBe('music');
+        if (model.kind !== 'music') return;
+        expect(model.listens).toBe(3);
+        expect(model.days).toBe(1);
+        expect(model.tracks).toBe(2);
+        expect(model.artists).toBe(2);
+        expect(model.periods.reduce((sum, p) => sum + p.sharePct, 0)).toBe(100);
+        expect(model.peakPeriod).toBeTruthy();
+        expect(model.peakSharePct).toBeGreaterThanOrEqual(1);
+        expect(model.hourBars).toHaveLength(24);
+        expect(model.hourBars.some((h) => h.count > 0)).toBe(true);
+        expect(model.topArtists[0]).toMatchObject({ label: '艺人甲', count: 3 });
+        expect(model.topTracks[0]).toMatchObject({ title: '歌甲', plays: 2 });
+        expect(model.topTracks).toHaveLength(2);
+        expect(model.sources[0]).toMatchObject({ name: 'BitChord', count: 3, pct: 100 });
+        expect(model.recent).toHaveLength(2);
+    });
 });

@@ -2,13 +2,27 @@
  * 时间线「音乐」卡片交互：
  * - 3 列展示前 6 首；超出部分收进「还有 N 首」，悬停 / 聚焦 / 点击弹出可滚动完整清单；
  * - 所有带 data-music-tip 的曲目行 / 封面悬停或聚焦时弹出 tippy mini 播放器（懒建实例）。
+ *
+ * 这里的 tippy 直接走 tippy.js 并自行按次销毁，不登记到 createTippy 的全局池：
+ * 首页 / 归档等长列表页会在初始化时创建大量 tippy（阅读截断、Emby 等），
+ * 全局池超过 80 个会回收最早的实例，曾把「还有 N 首」的常驻浮层提前销毁，
+ * 导致音乐卡片的多余曲目清单只在 tippy 较少的音乐页能弹出。
  */
-import type { Instance } from 'tippy.js';
-import { createTippy } from './tippy';
+import tippy from 'tippy.js';
+import type { Instance, Props } from 'tippy.js';
 import { buildMiniPlayer, tipDataFromElement } from './music-player';
 
 export function initMusicCards(): (() => void) | void {
     if (!document.querySelector('[data-music-card]')) return;
+
+    const instances = new Set<Instance>();
+
+    const createCardTippy = (target: Element, options: Partial<Props>): Instance | null => {
+        const result = tippy(target as unknown as Parameters<typeof tippy>[0], options as Parameters<typeof tippy>[1]);
+        const created: Instance[] = Array.isArray(result) ? result : [result];
+        created.forEach((instance) => instances.add(instance));
+        return created[0] ?? null;
+    };
 
     // mini 播放器：按需为当前悬停 / 聚焦的条目建 tippy 实例，内容从该元素的 data-* 读取
     const owned = new WeakMap<HTMLElement, Instance>();
@@ -17,18 +31,19 @@ export function initMusicCards(): (() => void) | void {
     const ensure = (el: HTMLElement): Instance | null => {
         const existing = owned.get(el);
         if (existing && !existing.state.isDestroyed) return existing;
-        const [instance] = createTippy(el, {
+        const instance = createCardTippy(el, {
             theme: 'auto',
             placement: 'top',
             maxWidth: 'min(19rem, 92vw)',
             interactive: false,
             appendTo: () => document.body,
             offset: [0, 8],
+            delay: [260, 0],
             trigger: 'manual',
             content: () => buildMiniPlayer(tipDataFromElement(el), { progress: false })
         });
         if (instance) owned.set(el, instance);
-        return instance ?? null;
+        return instance;
     };
 
     const hide = () => {
@@ -91,7 +106,7 @@ export function initMusicCards(): (() => void) | void {
         const trigger = card.querySelector<HTMLElement>('[data-music-rest]');
         const template = card.querySelector<HTMLTemplateElement>('[data-music-rest-template]');
         if (!trigger || !template) return;
-        createTippy(trigger, {
+        createCardTippy(trigger, {
             theme: 'auto',
             placement: 'top-start',
             maxWidth: 'min(21rem, 92vw)',
@@ -115,5 +130,9 @@ export function initMusicCards(): (() => void) | void {
         document.removeEventListener('focusout', onFocusOut);
         document.removeEventListener('click', onClick);
         hide();
+        instances.forEach((instance) => {
+            if (!instance.state.isDestroyed) instance.destroy();
+        });
+        instances.clear();
     };
 }

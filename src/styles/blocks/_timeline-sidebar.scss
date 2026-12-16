@@ -2074,3 +2074,199 @@
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
+/* ---------- 7. 音乐：收听总览（书房汇总风）· 24h 节律 + 时段占比 · 常听排行切页 ---------- */
+
+.tside[data-kind='music'] {
+    gap: 1.15rem;
+    --tside-accent: #e11d48;
+}
+
+/* 24 小时收听节律细柱 */
+.tside-mstrip {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    block-size: 1.9rem;
+    margin-block-start: 0.52rem;
+}
+
+.tside-mstrip-cell {
+    display: block;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    block-size: var(--h, 4%);
+    border-radius: 2px 2px 1px 1px;
+    background: color-mix(in srgb, var(--tside-accent) 62%, transparent);
+    outline: none;
+    transition:
+        opacity 120ms ease,
+        background-color 120ms ease;
+}
+
+.tside-mstrip-cell.is-empty {
+    block-size: 3px;
+    border-radius: 1.5px;
+    background: color-mix(in srgb, var(--body-font-color) 9%, transparent);
+    opacity: 0.75;
+}
+
+.tside-mstrip-cell.is-peak {
+    background: var(--tside-accent);
+}
+
+.tside-mstrip:hover .tside-mstrip-cell,
+.tside-mstrip:focus-within .tside-mstrip-cell {
+    opacity: 0.42;
+}
+
+.tside-mstrip .tside-mstrip-cell:hover,
+.tside-mstrip .tside-mstrip-cell:focus-visible {
+    opacity: 1;
+    background: var(--tside-accent);
+}
+
+.tside-mstrip-cell:focus-visible {
+    box-shadow:
+        0 0 0 1.5px var(--body-background),
+        0 0 0 3px color-mix(in srgb, var(--tside-accent) 55%, transparent);
+}
+
+.tside-mstrip-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-block-start: 0.22rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+/* 时段占比堆叠细条 */
+.tside-mshare-bar {
+    display: flex;
+    gap: 2px;
+    block-size: 5px;
+    margin-block-start: 0.55rem;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.tside-mshare-seg {
+    display: block;
+    flex: var(--w, 1) 1 0;
+    min-inline-size: 2px;
+    block-size: 100%;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--tside-accent) 46%, transparent);
+    opacity: 0.9;
+    transition: opacity 120ms ease;
+}
+
+.tside-mshare-seg:nth-child(2) {
+    background: color-mix(in srgb, var(--tside-accent) 62%, transparent);
+}
+
+.tside-mshare-seg:nth-child(3) {
+    background: color-mix(in srgb, var(--tside-accent) 78%, transparent);
+}
+
+.tside-mshare-seg:nth-child(4) {
+    background: color-mix(in srgb, var(--tside-accent) 92%, transparent);
+}
+
+.tside-mshare-seg:hover {
+    opacity: 1;
+}
+
+.tside-mshare-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.55rem;
+    margin-block-start: 0.34rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.tside-mshare-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    white-space: nowrap;
+}
+
+.tside-mshare-meta i {
+    display: inline-block;
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--tside-accent) 68%, transparent);
+}
+
+/* 常听排行：沿用健康页胶囊切页，面板紧凑 */
+.tside-mprefs .tside-vtabs {
+    margin-block-start: 0.45rem;
+}
+
+.tside-mprefs .tside-mpref-panel {
+    margin-block-start: 0.5rem;
+}
+
+.tside-mprefs .tside-mpref-panel[hidden] {
+    display: none;
+}
+
+.tside-hbars.tside-hbars--artists,
+.tside-hbars.tside-hbars--sources {
+    gap: 0.3rem;
+    margin-block-start: 0;
+}
+
+.tside-hbars--artists li,
+.tside-hbars--sources li {
+    grid-template-columns: minmax(0, 4.6rem) minmax(0, 1fr) auto;
+    gap: 0.4rem;
+}
+
+.tside-hbars--artists .tside-hbar-label {
+    color: var(--gray-700);
+}
+
+.tside-mtracks {
+    display: grid;
+    gap: 0.32rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tside-mtracks li {
+    min-inline-size: 0;
+}
+
+.tside-mtracks-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem;
+    min-inline-size: 0;
+}
+
+.tside-mtracks-name {
+    min-inline-size: 0;
+    color: var(--gray-700);
+    font-size: var(--tside-fs-body);
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tside-mtracks-artist {
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+}
+
+.tside-mtracks .tside-hbar-track {
+    margin-block-start: 0.16rem;
+}
