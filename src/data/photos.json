@@ -1,6 +1,6 @@
 {
-  "rev": 675,
-  "generatedAt": "2026-12-16T04:10:09.787Z",
+  "rev": 683,
+  "generatedAt": "2026-12-16T04:24:33.902Z",
   "albums": [
     {
       "id": "alb_b8fd56ca50bab9a6",
@@ -107,7 +107,7 @@
       "tags": [
         "街景",
         "城市",
-        "冷暖对比"
+        "冷调"
       ],
       "exif": {
         "make": "Xiaomi",
@@ -327,7 +327,6 @@
       "dateTaken": "2025-05-04T02:50:00.000Z",
       "city": "",
       "tags": [
-        "自然风光",
         "户外",
         "旅行"
       ],
@@ -503,7 +502,7 @@
       "albumSlugs": [
         "leiduomanying"
       ],
-      "title": "mmexport1746484568668",
+      "title": "山涧乱石清溪",
       "caption": "溪水在灰黑乱石间奔流，白色水花映出清冷山野气息。",
       "width": 4080,
       "height": 3072,
@@ -511,8 +510,9 @@
       "dateTaken": "2025-05-05T22:36:00.000Z",
       "city": "",
       "tags": [
-        "溪流",
-        "清冷"
+        "自然风光",
+        "山川",
+        "水域"
       ],
       "exif": {
         "exposureTime": "1/113s",
@@ -572,7 +572,7 @@
       "albumSlugs": [
         "leiduomanying"
       ],
-      "title": "mmexport1746484631937",
+      "title": "山坡上的石头小屋",
       "caption": "荒凉山坡上，蓝门石屋静立，冷光中显得格外孤寂。",
       "width": 4080,
       "height": 3072,
@@ -580,9 +580,9 @@
       "dateTaken": "2025-05-05T22:37:11.000Z",
       "city": "",
       "tags": [
-        "蓝门石屋",
-        "荒坡",
-        "冷光"
+        "建筑",
+        "自然风光",
+        "户外"
       ],
       "exif": {
         "exposureTime": "1/1092s",
@@ -716,7 +716,7 @@
       "tags": [
         "运动",
         "户外",
-        "山川"
+        "自然风光"
       ],
       "exif": {},
       "gps": null,
@@ -939,14 +939,18 @@
       "albumSlugs": [
         "neijiang-travel"
       ],
-      "title": "1712382781581",
+      "title": "红墙走廊旧时光",
       "caption": "红色墙面长廊里堆放着拖把、花盆等杂物，透出日常居家的暖色气息。",
       "width": 2659,
       "height": 3548,
       "thumbHash": "EFkGDQYkJIC5Onp2tnslSU5P0fZF",
       "dateTaken": null,
       "city": "",
-      "tags": [],
+      "tags": [
+        "建筑",
+        "室内",
+        "暖调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_465a58a0efbbf6a91d76/orig.webp",
@@ -2804,7 +2808,7 @@
       "tags": [
         "植物",
         "户外",
-        "居家"
+        "冷调"
       ],
       "exif": {},
       "gps": null,
@@ -3941,7 +3945,11 @@
       "thumbHash": "X/gNHQBqeL92eIl3iYZomIeAe/1J",
       "dateTaken": "2024-12-05T17:00:00.000Z",
       "city": "",
-      "tags": [],
+      "tags": [
+        "自然风光",
+        "公园",
+        "冷调"
+      ],
       "exif": {},
       "gps": null,
       "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_bb4e25e6ac0313013d73/orig.jpg",
@@ -5773,9 +5781,9 @@
       "dateTaken": "2024-08-10T11:26:53.000Z",
       "city": "",
       "tags": [
-        "运动",
-        "夜景",
-        "冷调"
+        "建筑",
+        "室内",
+        "夜景"
       ],
       "exif": {
         "make": "Xiaomi",
@@ -6698,9 +6706,9 @@
       "dateTaken": "2024-08-10T10:21:06.000Z",
       "city": "",
       "tags": [
-        "植物",
-        "街景",
-        "公园"
+        "自然风光",
+        "公园",
+        "户外"
       ],
       "exif": {
         "make": "Xiaomi",
