@@ -1,11 +1,71 @@
 [
   {
     "id": "2026-12-17",
-    "plays": 26,
-    "trackCount": 26,
-    "artists": 22,
-    "durationSecs": 5844,
+    "plays": 31,
+    "trackCount": 31,
+    "artists": 26,
+    "durationSecs": 6896,
     "tracks": [
+      {
+        "title": "垃圾话",
+        "artist": "GAI周延",
+        "album": "见字如面",
+        "plays": 1,
+        "duration": 225,
+        "lastPlayedAt": 1797489919,
+        "time": "14:45",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/q1u0ciwzsBCkPgNHiymh_Q==/109951163415945993.jpg?param=240y240",
+        "hue": 121
+      },
+      {
+        "title": "仁义茶楼",
+        "artist": "GAI周延 / 功夫胖KUNGFU-PEN / 盛宇D-SHINE / KEY.L刘聪",
+        "album": "G-BLOCK Mixtape",
+        "plays": 1,
+        "duration": 229,
+        "lastPlayedAt": 1797489690,
+        "time": "14:41",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
+        "hue": 201
+      },
+      {
+        "title": "重庆魂 (Live)",
+        "artist": "GAI周延",
+        "album": "中国有嘻哈 第12期",
+        "plays": 1,
+        "duration": 174,
+        "lastPlayedAt": 1797489515,
+        "time": "14:38",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/IvN5RstqwRINaqTBtHUD6A==/109951168208178145.jpg?param=240y240",
+        "hue": 247
+      },
+      {
+        "title": "G-BLOCK CYPHER",
+        "artist": "GAI周延 / 功夫胖KUNGFU-PEN / KEY.L刘聪 / 盛宇D-SHINE",
+        "album": "G-BLOCK Mixtape",
+        "plays": 1,
+        "duration": 236,
+        "lastPlayedAt": 1797489278,
+        "time": "14:34",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
+        "hue": 221
+      },
+      {
+        "title": "温酒斩华雄",
+        "artist": "GAI周延 / 功夫胖KUNGFU-PEN",
+        "album": "底层逻辑",
+        "plays": 1,
+        "duration": 188,
+        "lastPlayedAt": 1797489090,
+        "time": "14:31",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
+        "hue": 354
+      },
       {
         "title": "南",
         "artist": "Jam",
