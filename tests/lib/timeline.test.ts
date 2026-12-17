@@ -26,6 +26,12 @@ const post = (id: string, time: number): TimelineEntry => ({ kind: 'post', time,
 const media = (id: string, time: number, playedPercent = 50): TimelineEntry =>
     ({ kind: 'media', time, data: { id, type: 'episode', title: 't', played: false, playedPercent, lastPlayedAt: time } }) as TimelineEntry;
 const reading = (date: string): TimelineEntry => ({ kind: 'reading', time: readingDayTime(date), data: { date } }) as TimelineEntry;
+const music = (date: string, plays = 3): TimelineEntry =>
+    ({
+        kind: 'music',
+        time: new Date(`${date}T00:00:00+08:00`).getTime(),
+        data: { id: date, plays, trackCount: 1, artists: 1, durationSecs: 180, tracks: [{ title: 't', artist: 'a', album: '', plays, duration: 180, lastPlayedAt: 0, time: '09:00', src: 'ListenBrainz', cover: '', hue: 210 }] }
+    }) as TimelineEntry;
 const health = (date: string): TimelineEntry =>
     ({ kind: 'health', time: readingDayTime(date), data: { id: date, restingHR: 55, hrv: 30, sleepSecs: 25200, sleepScore: 80, sleepQuality: 3, steps: 8000, weight: null, ctl: 10, atl: 3, ctlLoad: 0 } }) as TimelineEntry;
 
@@ -165,6 +171,54 @@ describe('同日不跨页 + 北京时区分日', () => {
         const nightMemo = memo('m-pm', Date.parse('2026-11-26T22:30:00+08:00'));
         const built = buildTimeline([morningMemo, timedReading, nightMemo], { now: Date.parse('2026-11-27T00:00:00+08:00') });
         expect(built.map((e) => e.kind)).toEqual(['memo', 'reading', 'memo']);
+    });
+});
+
+describe('音乐（listenbrainz.music）时间线口径', () => {
+    it('日期型：按北京时间天键排序，同日置顶；跨天按日期倒序', () => {
+        const t16 = Date.parse('2026-12-16T20:30:00+08:00');
+        const entries = [music('2026-12-15'), music('2026-12-16'), memo('晚间的动态', t16)];
+        const built = buildTimeline(entries, { now: Date.parse('2026-12-17T12:00:00+08:00') });
+        // music 是日期型条目，即使 memo 在当天晚上，也要排在 memo 前面；跨天按日期降序
+        expect(built.map((e) => `${e.kind}:${timelineEntryId(e)}`)).toEqual([
+            'music:2026-12-16',
+            'memo:晚间的动态',
+            'music:2026-12-15'
+        ]);
+        // 日期型 epoch 固定为北京时间当天 00:00，天键一致
+        expect(cnDateKey(built[0].time)).toBe('2026-12-16');
+        expect(built[0].time).toBe(Date.UTC(2026, 11, 15, 16, 0, 0));
+        expect(isDateOnlyEntry(built[0])).toBe(true);
+    });
+
+    it('同日多条音乐与其他日期型按 kind 固定序稳定排列，不依赖输入顺序', () => {
+        const entries = [music('2026-12-16'), health('2026-12-16'), reading('2026-12-16')];
+        const sorted = buildTimeline(entries, { now: Date.parse('2026-12-17T12:00:00+08:00') });
+        expect(sorted.map((e) => e.kind)).toEqual(['reading', 'health', 'music']);
+        const shuffled = buildTimeline([...entries].reverse(), { now: Date.parse('2026-12-17T12:00:00+08:00') });
+        expect(shuffled.map(timelineKey)).toEqual(sorted.map(timelineKey));
+    });
+
+    it('去重键为 source + id：同一天两条合并为一条，不同天各留一条', () => {
+        const entries = [music('2026-12-16'), music('2026-12-16', 9), music('2026-12-15')];
+        const deduped = dedupeTimeline(entries);
+        expect(deduped).toHaveLength(2);
+        expect(deduped.map(timelineKey).sort()).toEqual(['listenbrainz.music:2026-12-15', 'listenbrainz.music:2026-12-16']);
+    });
+
+    it('分页同日不拆：跨天前把同一天的条目留在同一页', () => {
+        const day1 = Array.from({ length: 3 }, (_, i) => music('2026-12-16', i + 1));
+        const day2 = [music('2026-12-15')];
+        const pages = paginateTimeline([...day1, ...day2], 3);
+        expect(pages).toHaveLength(2);
+        expect(pages[0].every((e) => cnDateKey(e.time) === '2026-12-16')).toBe(true);
+        expect(pages[1].every((e) => cnDateKey(e.time) === '2026-12-15')).toBe(true);
+    });
+
+    it('计数与筛选：music 单独计数并进入 /timeline/music/ 栏目', () => {
+        const entries = [post('p', 3), music('2026-12-15'), music('2026-12-16')];
+        expect(countTimeline(entries)).toMatchObject({ all: 3, post: 1, music: 2 });
+        expect(timelineForKind(entries, 'music').map((e) => timelineEntryId(e))).toEqual(['2026-12-15', '2026-12-16']);
     });
 });
 
