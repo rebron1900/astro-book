@@ -1,11 +1,35 @@
 [
   {
     "id": "2026-12-17",
-    "plays": 67,
-    "trackCount": 67,
-    "artists": 44,
-    "durationSecs": 15489,
+    "plays": 69,
+    "trackCount": 69,
+    "artists": 45,
+    "durationSecs": 16116,
     "tracks": [
+      {
+        "title": "Broken heart",
+        "artist": "黄义达",
+        "album": "微光 EP",
+        "plays": 1,
+        "duration": 283,
+        "lastPlayedAt": 1797506531,
+        "time": "19:22",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/91x8fsHx6_9wzrlqtcK6qA==/2485995790424429.jpg?param=240y240",
+        "hue": 198
+      },
+      {
+        "title": "有没有人告诉你",
+        "artist": "陈楚生",
+        "album": "快乐男声陈楚生歌曲",
+        "plays": 1,
+        "duration": 344,
+        "lastPlayedAt": 1797502329,
+        "time": "18:12",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/7PtKBsXVEiASww1F8DTVkw==/2263894441606697.jpg?param=240y240",
+        "hue": 211
+      },
       {
         "title": "那女孩对我说",
         "artist": "黄义达",
