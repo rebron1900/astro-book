@@ -1,11 +1,47 @@
 [
   {
     "id": "2026-12-17",
-    "plays": 21,
-    "trackCount": 21,
-    "artists": 18,
-    "durationSecs": 4472,
+    "plays": 24,
+    "trackCount": 24,
+    "artists": 20,
+    "durationSecs": 5365,
     "tracks": [
+      {
+        "title": "路过南京，路过你",
+        "artist": "江皓南",
+        "album": "路过南京，路过你",
+        "plays": 1,
+        "duration": 281,
+        "lastPlayedAt": 1797479191,
+        "time": "11:46",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/GJe0qYiULfPzaretj9HcEA==/109951163020774531.jpg?param=240y240",
+        "hue": 294
+      },
+      {
+        "title": "我的姑娘 她在远方",
+        "artist": "隔壁老樊",
+        "album": "我的姑娘 她在远方",
+        "plays": 1,
+        "duration": 265,
+        "lastPlayedAt": 1797478434,
+        "time": "11:33",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/qGvTuJQFYQ0XU6idZ9viJg==/109951164503444510.jpg?param=240y240",
+        "hue": 136
+      },
+      {
+        "title": "我还年轻 我还年轻",
+        "artist": "老王乐队",
+        "album": "吾十有五而志于学",
+        "plays": 1,
+        "duration": 347,
+        "lastPlayedAt": 1797478087,
+        "time": "11:28",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/Hv7hvn2lx1wt7Zp0R1y5wg==/109951163032704992.jpg?param=240y240",
+        "hue": 167
+      },
       {
         "title": "多想在平庸的生活拥抱你",
         "artist": "隔壁老樊",
