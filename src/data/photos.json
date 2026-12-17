@@ -1,6 +1,6 @@
 {
-  "rev": 685,
-  "generatedAt": "2026-12-16T05:29:44.135Z",
+  "rev": 734,
+  "generatedAt": "2026-12-17T08:44:40.598Z",
   "albums": [
     {
       "id": "alb_b8fd56ca50bab9a6",
@@ -49,6 +49,18 @@
       "sortOrder": 1797246809461,
       "createdAt": "2026-12-14T11:13:29.461Z",
       "updatedAt": "2026-12-14T11:14:44.720Z"
+    },
+    {
+      "id": "alb_1fc3d65661b44a09",
+      "slug": "2026-5-1-4",
+      "title": "2026年5月1-4日康定行",
+      "description": "",
+      "coverPhotoId": "ph_46b4af85cb5929553f1c",
+      "coverUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_46b4af85cb5929553f1c/thumb.webp",
+      "photoCount": 35,
+      "sortOrder": 1797491592711,
+      "createdAt": "2026-12-17T07:13:12.711Z",
+      "updatedAt": "2026-12-17T07:23:45.787Z"
     }
   ],
   "photos": [
@@ -6986,6 +6998,1299 @@
       "hue": 43,
       "sat": 0.09,
       "light": 0.3,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_46b4af85cb5929553f1c",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "木地板上的旧登山鞋",
+      "caption": "俯视木地板上穿着旧登山鞋和牛仔裤的双脚，红色鞋带鲜明，木质暖调沉静。",
+      "width": 2304,
+      "height": 4096,
+      "thumbHash": "UxgODARo+XhoiZiIiXghLzbzcw==",
+      "dateTaken": "2026-05-04T07:10:38.000Z",
+      "city": "",
+      "tags": [
+        "静物",
+        "室内",
+        "暖调"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/50s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 339
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_46b4af85cb5929553f1c/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_46b4af85cb5929553f1c/thumb.webp",
+      "dominantColor": "#574b45",
+      "hue": 20,
+      "sat": 0.12,
+      "light": 0.31,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_ffc129e2efc475024ee6",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雪峰云端",
+      "caption": "蓝天白云下，陡峭雪峰巍峨耸立，枝影在画面下方静默守望。",
+      "width": 2250,
+      "height": 4000,
+      "thumbHash": "o9YRLAZYh4kIh2eHd4iJkJUIWQ==",
+      "dateTaken": "2026-05-04T00:50:19.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "山川",
+        "晴天"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/528s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ffc129e2efc475024ee6/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ffc129e2efc475024ee6/thumb.webp",
+      "dominantColor": "#7589ab",
+      "hue": 218,
+      "sat": 0.25,
+      "light": 0.56,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_ae64bde576a286e6c333",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "云雾山巅孤树",
+      "caption": "绿色山坡上立着一棵孤树，远处云雾缭绕山谷，天空晴朗开阔。",
+      "width": 2304,
+      "height": 4096,
+      "thumbHash": "p/cVHAJ5+Hg4eIeIeHdtoPomqw==",
+      "dateTaken": "2026-05-04T00:40:54.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "山川",
+        "户外"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/1800s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ae64bde576a286e6c333/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ae64bde576a286e6c333/thumb.webp",
+      "dominantColor": "#989ca6",
+      "hue": 223,
+      "sat": 0.07,
+      "light": 0.62,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_80755e145ea8a80bb461",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "云绕雪山俯瞰山谷",
+      "caption": "前景草坡俯瞰云雾缭绕的山谷城镇，远处雪峰耸立，天空晴朗。",
+      "width": 4096,
+      "height": 2304,
+      "thumbHash": "4/cVHIJpiIePeHhneHd4gKsIyA==",
+      "dateTaken": "2026-05-04T01:00:34.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "山川",
+        "晴天"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/1156s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_80755e145ea8a80bb461/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_80755e145ea8a80bb461/thumb.webp",
+      "dominantColor": "#8a8e90",
+      "hue": 200,
+      "sat": 0.03,
+      "light": 0.55,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_6d7057e091af7e7ccf58",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "云海雪山观景",
+      "caption": "厚重的白云缠绕山间，远处雪山巍峨，近处树林与观景游人相映。",
+      "width": 2250,
+      "height": 4000,
+      "thumbHash": "qucRDABo+IcXd3l3iJh5cIcGdw==",
+      "dateTaken": "2026-05-04T00:36:39.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "山川",
+        "旅行"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/214s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6d7057e091af7e7ccf58/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_6d7057e091af7e7ccf58/thumb.webp",
+      "dominantColor": "#a0acb2",
+      "hue": 200,
+      "sat": 0.11,
+      "light": 0.66,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_24f664eaf94abe815a0c",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雪山下的两位旅人",
+      "caption": "两人站在草地上，身后雪山起伏、云雾缭绕，蓝天晴朗而开阔。",
+      "width": 4096,
+      "height": 2304,
+      "thumbHash": "5sYRPIZpeHd6iIiAiHmZgJYJaA==",
+      "dateTaken": "2026-05-04T00:24:42.000Z",
+      "city": "",
+      "tags": [
+        "人像",
+        "自然风光",
+        "户外"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/2118s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_24f664eaf94abe815a0c/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_24f664eaf94abe815a0c/thumb.webp",
+      "dominantColor": "#7f9cb2",
+      "hue": 206,
+      "sat": 0.25,
+      "light": 0.6,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_5662cd4d8000e1a2a22d",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雪峰云绕晴空",
+      "caption": "巍峨雪山在晴朗蓝天下耸立，山顶云雾缭绕，气势壮阔。",
+      "width": 4000,
+      "height": 2250,
+      "thumbHash": "J+cJHIIqeWi3ZoigeGldsNYFew==",
+      "dateTaken": "2026-05-04T00:25:58.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "山川",
+        "晴天"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/630s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_5662cd4d8000e1a2a22d/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_5662cd4d8000e1a2a22d/thumb.webp",
+      "dominantColor": "#8e9ab1",
+      "hue": 219,
+      "sat": 0.18,
+      "light": 0.63,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_54868f764ad6ec51ee67",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雪山云海前登山者",
+      "caption": "登山者立在草坡上，望向云雾缭绕的巍峨雪山，画面壮阔而宁静。",
+      "width": 2250,
+      "height": 4000,
+      "thumbHash": "Z/cRDAJ4+Hc3eZpYZ5hnoIwGiQ==",
+      "dateTaken": "2026-05-04T00:39:14.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "户外",
+        "山川"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/417s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_54868f764ad6ec51ee67/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_54868f764ad6ec51ee67/thumb.webp",
+      "dominantColor": "#9599ab",
+      "hue": 229,
+      "sat": 0.12,
+      "light": 0.63,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_4d932b8fa9eb78ea52eb",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "樱花夹道小城街景",
+      "caption": "粉色花树沿街道两侧盛开，行人走过，车辆停放，街景安静。",
+      "width": 4000,
+      "height": 2250,
+      "thumbHash": "GBgGDIJfpXhfdWZddHNQXyX0Rg==",
+      "dateTaken": "2026-05-01T08:58:58.000Z",
+      "city": "",
+      "tags": [
+        "街景",
+        "植物",
+        "户外"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/252s",
+        "focalLength": "2mm",
+        "fNumber": 2.2,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_4d932b8fa9eb78ea52eb/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_4d932b8fa9eb78ea52eb/thumb.webp",
+      "dominantColor": "#695c5e",
+      "hue": 350,
+      "sat": 0.06,
+      "light": 0.39,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_d29c6dc7d5a3bf9ab721",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雪峰下的徒步者",
+      "caption": "徒步者站在青草坡上，远望云雾缭绕的雪山，气氛宁静壮阔。",
+      "width": 4096,
+      "height": 3072,
+      "thumbHash": "XfgRLYJ3h3d/d3h3d1d4h3aAWgZ6",
+      "dateTaken": null,
+      "city": "",
+      "tags": [
+        "自然风光",
+        "山川",
+        "户外"
+      ],
+      "exif": {
+        "exposureTime": "1/631s",
+        "focalLength": "6mm",
+        "fNumber": 1.88,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_d29c6dc7d5a3bf9ab721/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_d29c6dc7d5a3bf9ab721/thumb.webp",
+      "dominantColor": "#777b6d",
+      "hue": 77,
+      "sat": 0.06,
+      "light": 0.46,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_7fccf3faa72654c7fa09",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "木屋酒吧与国旗",
+      "caption": "木屋风格的小酒馆内，红旗与彩旗装点，木吧台陈设热闹。",
+      "width": 4000,
+      "height": 2250,
+      "thumbHash": "nCgKFIT0l6aBZYdTpngCfVvzmQ==",
+      "dateTaken": "2026-05-02T03:19:09.000Z",
+      "city": "",
+      "tags": [
+        "室内",
+        "餐饮",
+        "旅行"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/25s",
+        "focalLength": "2mm",
+        "fNumber": 2.2,
+        "iso": 260
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7fccf3faa72654c7fa09/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7fccf3faa72654c7fa09/thumb.webp",
+      "dominantColor": "#826e64",
+      "hue": 20,
+      "sat": 0.13,
+      "light": 0.45,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_4f9ae9330e1eba7cef2b",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "街边摊贩与老巷",
+      "caption": "老街边摊贩坐在小凳上整理物件，远处车辆与行人静静停驻。",
+      "width": 2304,
+      "height": 4096,
+      "thumbHash": "EwgKDABvZWjWmXOoV3h3cAk7Vw==",
+      "dateTaken": "2026-05-01T09:40:26.000Z",
+      "city": "",
+      "tags": [
+        "街景",
+        "城市",
+        "人像"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/1156s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_4f9ae9330e1eba7cef2b/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_4f9ae9330e1eba7cef2b/thumb.webp",
+      "dominantColor": "#504c4a",
+      "hue": 20,
+      "sat": 0.04,
+      "light": 0.3,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_356db6b7ca1bfb61155f",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雪山峡谷公路行",
+      "caption": "群山积雪覆盖，蜿蜒公路穿过峡谷，云层之下透出蓝天。",
+      "width": 4096,
+      "height": 2304,
+      "thumbHash": "X/cNFIJpd4efd4d7l2d2gGQHRw==",
+      "dateTaken": "2026-05-02T01:23:13.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "山川",
+        "冷调"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/2847s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_356db6b7ca1bfb61155f/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_356db6b7ca1bfb61155f/thumb.webp",
+      "dominantColor": "#75798b",
+      "hue": 229,
+      "sat": 0.09,
+      "light": 0.5,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_f2868f23c38e9ffab2e7",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "木屋里的悠闲午后",
+      "caption": "木屋里墙面贴满照片与纸条，桌上放着一杯饮品，透着安静的休闲气息。",
+      "width": 4000,
+      "height": 2250,
+      "thumbHash": "lhgOFIJYc3WAiHdnmYj5fJn8dQ==",
+      "dateTaken": "2026-05-02T03:43:01.000Z",
+      "city": "",
+      "tags": [
+        "室内",
+        "建筑",
+        "暖调"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/33s",
+        "focalLength": "2mm",
+        "fNumber": 2.2,
+        "iso": 204
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_f2868f23c38e9ffab2e7/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_f2868f23c38e9ffab2e7/thumb.webp",
+      "dominantColor": "#665a4c",
+      "hue": 32,
+      "sat": 0.15,
+      "light": 0.35,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_530eb618835239c3fca2",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "椅下的虎斑猫",
+      "caption": "一只虎斑猫蹲在木椅下方，警觉地抬头望向前方，粉红椅垫略显陈旧。",
+      "width": 2250,
+      "height": 4000,
+      "thumbHash": "oGgKFAKZiZmYiJYIeXjfp/q9uA==",
+      "dateTaken": "2026-05-02T04:25:24.000Z",
+      "city": "",
+      "tags": [
+        "宠物",
+        "室内",
+        "冷调"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/100s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 423
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_530eb618835239c3fca2/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_530eb618835239c3fca2/thumb.webp",
+      "dominantColor": "#a36e74",
+      "hue": 353,
+      "sat": 0.22,
+      "light": 0.53,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_c5b7e21ddeaf6b3acd01",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "云雾峡谷中的山城",
+      "caption": "云雾笼罩着高耸山谷，谷底小城沿河延伸，街道楼房被群山环抱。",
+      "width": 2250,
+      "height": 4000,
+      "thumbHash": "4fcNDAJ494jIh3eHd2eHgI449w==",
+      "dateTaken": "2026-05-03T00:33:35.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "城市",
+        "阴雨"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/100s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 104
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c5b7e21ddeaf6b3acd01/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c5b7e21ddeaf6b3acd01/thumb.webp",
+      "dominantColor": "#828688",
+      "hue": 200,
+      "sat": 0.02,
+      "light": 0.52,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_e40925d4a0a5815c1015",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "灯笼门楼下的人间烟火",
+      "caption": "古式石砌门楼挂满红灯笼，门前行人走过，雨天街巷透着生活气息。",
+      "width": 2304,
+      "height": 4096,
+      "thumbHash": "XCgGDAR3l5jYh3z3t4e2i2D5Fw==",
+      "dateTaken": "2026-05-03T00:10:02.000Z",
+      "city": "",
+      "tags": [
+        "建筑",
+        "街景",
+        "阴雨"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/172s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e40925d4a0a5815c1015/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e40925d4a0a5815c1015/thumb.webp",
+      "dominantColor": "#806b69",
+      "hue": 5,
+      "sat": 0.1,
+      "light": 0.46,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_16de9bca141f4988f164",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雾隐山林小径",
+      "caption": "林间小径穿过密林，远处的山峦隐没在薄雾之中。",
+      "width": 4096,
+      "height": 2304,
+      "thumbHash": "nAgKJIIpiHaPhXeMhYuKgMYL2w==",
+      "dateTaken": "2026-05-03T00:44:56.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "户外",
+        "阴雨"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/224s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_16de9bca141f4988f164/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_16de9bca141f4988f164/thumb.webp",
+      "dominantColor": "#7a7664",
+      "hue": 49,
+      "sat": 0.1,
+      "light": 0.44,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_e8f32337fc6a84e5e1ff",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雾中登山者",
+      "caption": "一名背着红色背包的登山者站在山间小径上，举着登山杖望向雾气缭绕的山谷。",
+      "width": 2304,
+      "height": 4096,
+      "thumbHash": "WQgKFAJg6WY3i3fYtqfPsbsHtw==",
+      "dateTaken": "2026-05-03T01:40:02.000Z",
+      "city": "",
+      "tags": [
+        "人像",
+        "户外",
+        "自然风光"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/753s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e8f32337fc6a84e5e1ff/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e8f32337fc6a84e5e1ff/thumb.webp",
+      "dominantColor": "#6b675d",
+      "hue": 43,
+      "sat": 0.07,
+      "light": 0.39,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_c586c5777ca5ad98eead",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雾中登山者",
+      "caption": "一名背着红色背包的登山者拄杖行走在草坡上，身后云雾缭绕的雪山若隐若现。",
+      "width": 2304,
+      "height": 4096,
+      "thumbHash": "HQgWJAJ493ioh3ZoiIiIcHgIiA==",
+      "dateTaken": "2026-05-03T02:01:54.000Z",
+      "city": "",
+      "tags": [
+        "人像",
+        "户外",
+        "山川"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/1697s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c586c5777ca5ad98eead/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c586c5777ca5ad98eead/thumb.webp",
+      "dominantColor": "#797573",
+      "hue": 20,
+      "sat": 0.03,
+      "light": 0.46,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_76e347ce0b5859aa1078",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雾中草坡上的马",
+      "caption": "一匹马低头在雾蒙蒙的山坡草地上吃草，四周绿树环绕气氛安静。",
+      "width": 2250,
+      "height": 4000,
+      "thumbHash": "J/gZBAB4+IeXd3V4mHhXgKr6hw==",
+      "dateTaken": "2026-05-03T02:12:57.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "户外",
+        "阴雨"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/100s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 63
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_76e347ce0b5859aa1078/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_76e347ce0b5859aa1078/thumb.webp",
+      "dominantColor": "#9da19b",
+      "hue": 100,
+      "sat": 0.03,
+      "light": 0.62,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_08be1962094e79904e84",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雾凇山坡牛群",
+      "caption": "薄雾笼罩的山坡上，牛群散落在草甸间，覆霜的树木环绕四周，气氛清冷宁静。",
+      "width": 4000,
+      "height": 2250,
+      "thumbHash": "GQgKFICId3ddhoh4hn+KcDL4Mg==",
+      "dateTaken": "2026-05-03T02:03:43.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "户外",
+        "冷调"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/100s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 64
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_08be1962094e79904e84/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_08be1962094e79904e84/thumb.webp",
+      "dominantColor": "#696562",
+      "hue": 20,
+      "sat": 0.03,
+      "light": 0.4,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_3df00c20b0d3cd588a1d",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "林间小路肩扛行李",
+      "caption": "一人背负浅色背包，肩扛长杆沿林荫水泥路前行，两旁绿树成荫，氛围宁静。",
+      "width": 2304,
+      "height": 4096,
+      "thumbHash": "UvgJDAJPo3q1mrtpiIiQjoMJhw==",
+      "dateTaken": "2026-05-03T03:50:25.000Z",
+      "city": "",
+      "tags": [
+        "人像",
+        "户外",
+        "自然风光"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/2000s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 71
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_3df00c20b0d3cd588a1d/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_3df00c20b0d3cd588a1d/thumb.webp",
+      "dominantColor": "#4b4f41",
+      "hue": 77,
+      "sat": 0.1,
+      "light": 0.28,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_1bca206a9ed91532798d",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "室内木屋的灰猫",
+      "caption": "一只灰色猫咪站在木制桌面旁，背景透入强烈逆光，旁边坐着穿蓝衣的人。",
+      "width": 2304,
+      "height": 4096,
+      "thumbHash": "GAgWFAKE+IZ4eZVneIea+NpJrw==",
+      "dateTaken": "2026-05-03T06:08:23.000Z",
+      "city": "",
+      "tags": [
+        "宠物",
+        "室内",
+        "冷调"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/40s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 159
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1bca206a9ed91532798d/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1bca206a9ed91532798d/thumb.webp",
+      "dominantColor": "#65605e",
+      "hue": 20,
+      "sat": 0.03,
+      "light": 0.38,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_b4072d357fe9f2038e6e",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雾山草甸上的长毛牛",
+      "caption": "薄雾笼罩的雪山前，一头黑白长毛牛站在湿润的草甸上，远处还有牛群。",
+      "width": 2250,
+      "height": 4000,
+      "thumbHash": "H/gRHABn+HioeIdXh5d4gGlnCA==",
+      "dateTaken": "2026-05-03T02:13:06.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "山川",
+        "阴雨"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/100s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 61
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b4072d357fe9f2038e6e/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_b4072d357fe9f2038e6e/thumb.webp",
+      "dominantColor": "#7d817b",
+      "hue": 100,
+      "sat": 0.02,
+      "light": 0.49,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_30e487a346612014ffb6",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "石墙垂落的蔷薇",
+      "caption": "粉白与紫红的蔷薇从青灰石墙上方垂落，枝叶繁茂，画面静谧清新。",
+      "width": 2304,
+      "height": 4096,
+      "thumbHash": "2vcFBAAXaGf7V36513qHZvAImw==",
+      "dateTaken": "2026-05-03T09:30:27.000Z",
+      "city": "",
+      "tags": [
+        "植物",
+        "户外",
+        "街景"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/100s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 78
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_30e487a346612014ffb6/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_30e487a346612014ffb6/thumb.webp",
+      "dominantColor": "#666a6c",
+      "hue": 200,
+      "sat": 0.03,
+      "light": 0.41,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_a21ef58f18051a9089e7",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "夜晚林间强光灯",
+      "caption": "夜晚树林里一盏强光灯发出耀眼白光，四周树影沉入黑暗。",
+      "width": 4096,
+      "height": 2304,
+      "thumbHash": "y/cNDIIFnHWGeIeSW4j7hr1v6A==",
+      "dateTaken": "2026-05-03T18:54:06.000Z",
+      "city": "",
+      "tags": [
+        "夜景",
+        "户外",
+        "冷调"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/20s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 2468
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_a21ef58f18051a9089e7/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_a21ef58f18051a9089e7/thumb.webp",
+      "dominantColor": "#292d2f",
+      "hue": 200,
+      "sat": 0.07,
+      "light": 0.17,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_1b09f0ee2d5e3d5693f2",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "蓝灰雪峰",
+      "caption": "蓝灰色天空下，积雪覆盖的山峰耸立，前景山林幽暗。",
+      "width": 4096,
+      "height": 2304,
+      "thumbHash": "2NYVHIRneHePh3eHd3VpkJoHmA==",
+      "dateTaken": "2026-05-03T22:37:56.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "山川",
+        "冷调"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/100s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1b09f0ee2d5e3d5693f2/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_1b09f0ee2d5e3d5693f2/thumb.webp",
+      "dominantColor": "#4b5f79",
+      "hue": 214,
+      "sat": 0.24,
+      "light": 0.38,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_48bb84ccba9f1cc21d6d",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "草丛中的小白花",
+      "caption": "昏暗光线下，一朵白色小花在杂草与泥土间静静绽放，清新素雅。",
+      "width": 2304,
+      "height": 4096,
+      "thumbHash": "CPgBBAIpmYgIyXaph2dlkPX6iA==",
+      "dateTaken": "2026-05-03T22:43:27.000Z",
+      "city": "",
+      "tags": [
+        "植物",
+        "户外",
+        "自然风光"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/100s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 179
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_48bb84ccba9f1cc21d6d/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_48bb84ccba9f1cc21d6d/thumb.webp",
+      "dominantColor": "#20241e",
+      "hue": 100,
+      "sat": 0.09,
+      "light": 0.13,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_4eb7cf5cfe13534436e5",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雪峰金顶晨光",
+      "caption": "日出金光映照雪山峰顶，薄雾与暗色森林衬托出冷暖对比。",
+      "width": 4000,
+      "height": 2250,
+      "thumbHash": "XCgOFIRXd3dtd3eAeIpDWEClBQ==",
+      "dateTaken": "2026-05-03T22:30:23.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "山川",
+        "日出日落"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/100s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 497
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_4eb7cf5cfe13534436e5/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_4eb7cf5cfe13534436e5/thumb.webp",
+      "dominantColor": "#806b69",
+      "hue": 5,
+      "sat": 0.1,
+      "light": 0.46,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_67218ef3903fa2c96db8",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "云雾山谷小镇",
+      "caption": "高山环抱的深谷中坐落着一座小镇，薄雾缭绕，远处山峰隐现。",
+      "width": 4096,
+      "height": 2304,
+      "thumbHash": "WecVHIJpd3efd3d5iGibhq9p+Q==",
+      "dateTaken": "2026-05-03T22:50:22.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "山川",
+        "城市"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/256s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_67218ef3903fa2c96db8/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_67218ef3903fa2c96db8/thumb.webp",
+      "dominantColor": "#586573",
+      "hue": 212,
+      "sat": 0.13,
+      "light": 0.4,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_c109cb950cb21ea5eace",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "山脊上的徒步者",
+      "caption": "一名背包客站在草坡山脊上，远望云雾缭绕的雪山。",
+      "width": 4000,
+      "height": 2250,
+      "thumbHash": "1/cVFIJqh3ePd3hniGaFgIQHOA==",
+      "dateTaken": "2026-05-03T22:56:51.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "户外",
+        "山川"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/354s",
+        "focalLength": "2mm",
+        "fNumber": 2.2,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c109cb950cb21ea5eace/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_c109cb950cb21ea5eace/thumb.webp",
+      "dominantColor": "#5a5e60",
+      "hue": 200,
+      "sat": 0.03,
+      "light": 0.36,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_201cfd6b50812a537378",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雪山下的山坡",
+      "caption": "前景草坡上伫立着一棵孤树，远处雪山巍峨，云雾缭绕，画面开阔宁静。",
+      "width": 4096,
+      "height": 2304,
+      "thumbHash": "5PcZFIJ4h3d/d3d2h4ZisC0Guw==",
+      "dateTaken": "2026-05-03T23:20:02.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "山川",
+        "户外"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/847s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_201cfd6b50812a537378/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_201cfd6b50812a537378/thumb.webp",
+      "dominantColor": "#8e9294",
+      "hue": 200,
+      "sat": 0.03,
+      "light": 0.57,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_f22fb2caae577be7adad",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "门框里的雪原旅人",
+      "caption": "昏暗门框内，橙衣旅人站在高处低头看手机，远山雪峰映着天光。",
+      "width": 2304,
+      "height": 4096,
+      "thumbHash": "yvcNDABXpXcHqIOZl4epk68q+Q==",
+      "dateTaken": "2026-05-03T23:55:13.000Z",
+      "city": "",
+      "tags": [
+        "人像",
+        "逆光",
+        "户外"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/1576s",
+        "focalLength": "9mm",
+        "fNumber": 1.9,
+        "iso": 50
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_f22fb2caae577be7adad/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_f22fb2caae577be7adad/thumb.webp",
+      "dominantColor": "#25292b",
+      "hue": 200,
+      "sat": 0.08,
+      "light": 0.16,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_412967d00eaadffa6865",
+      "albumIds": [
+        "alb_1fc3d65661b44a09"
+      ],
+      "albumSlugs": [
+        "2026-5-1-4"
+      ],
+      "title": "雾山草坡上的牦牛",
+      "caption": "浓雾笼罩山坡，草地上一头牦牛静立，旁侧卧着另一头，气氛清冷静谧。",
+      "width": 4000,
+      "height": 2250,
+      "thumbHash": "IfgJJIBcdneeeXh/d3p4cHoJTg==",
+      "dateTaken": "2026-05-03T02:16:25.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "山川",
+        "冷调"
+      ],
+      "exif": {
+        "make": "Xiaomi",
+        "model": "Xiaomi 12S Ultra",
+        "exposureTime": "1/100s",
+        "focalLength": "22mm",
+        "fNumber": 4.1,
+        "iso": 105
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_412967d00eaadffa6865/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_412967d00eaadffa6865/thumb.webp",
+      "dominantColor": "#858983",
+      "hue": 100,
+      "sat": 0.03,
+      "light": 0.53,
       "visibility": "public"
     }
   ]
