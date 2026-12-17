@@ -1,5 +1,20 @@
 [
   {
+    "id": "42107",
+    "type": "episode",
+    "title": "多喜一家人",
+    "episodeCode": "S01E33",
+    "episodeTitle": "第 33 集",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.5,
+    "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1797486359000,
+    "cover": "/emby-cover/41692.jpg"
+  },
+  {
     "id": "42106",
     "type": "episode",
     "title": "多喜一家人",
@@ -42,21 +57,6 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797467557000,
-    "cover": "/emby-cover/41692.jpg"
-  },
-  {
-    "id": "42107",
-    "type": "episode",
-    "title": "多喜一家人",
-    "episodeCode": "S01E33",
-    "episodeTitle": "第 33 集",
-    "minutes": 46,
-    "rating": null,
-    "seriesRating": 8.5,
-    "seriesOverview": "2008年中国经济腾飞的时代，生活在胶东半岛的赛多喜一家迎来了生活剧变，一笔不菲的拆迁款将赛家原本的沉疴旧疾放到了台面上：跋扈专制的父亲赛多喜为维护自己的家庭统治地位搅得儿女鸡飞狗跳，赛家的五对儿女又是五幅众生相，而突如其来的变故让赛多喜“一家之主”的统治地位被动摇，同时五对子女也开始审视赛家的代际关系，各自直面自己的人生困境。最终，赛家人逐渐懂得，有平等尊严的地方才是家，家人之间的相聚团圆才叫爱。",
-    "played": true,
-    "playedPercent": 100,
-    "lastPlayedAt": 1797403961000,
     "cover": "/emby-cover/41692.jpg"
   },
   {
