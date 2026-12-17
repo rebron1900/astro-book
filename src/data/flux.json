@@ -286,6 +286,19 @@
     "update_timestamp": 1797299090000
   },
   {
+    "title": "我的 2026 年度自托管服务报告",
+    "url": "https://blog.dejavu.moe/posts/my-2026-selfhosted-services-report/",
+    "published_at": "2026-12-14T05:57:56Z",
+    "created_at": "2026-12-17T02:03:19.809309Z",
+    "feed": {
+      "id": 184,
+      "site_url": "https://blog.dejavu.moe",
+      "title": "归室 on Dejavu's Blog"
+    },
+    "feed_id": 184,
+    "update_timestamp": 1797227876000
+  },
+  {
     "title": "寻宝计划",
     "url": "https://airy.ink/daily/491",
     "published_at": "2026-12-14T03:24:00Z",
@@ -453,6 +466,19 @@
     },
     "feed_id": 175,
     "update_timestamp": 1797091200000
+  },
+  {
+    "title": "普通父母",
+    "url": "https://mulk.cn/71.html",
+    "published_at": "2026-12-12T13:44:00Z",
+    "created_at": "2026-12-17T01:58:16.96854Z",
+    "feed": {
+      "id": 187,
+      "site_url": "https://mulk.cn",
+      "title": "Junyao"
+    },
+    "feed_id": 187,
+    "update_timestamp": 1797083040000
   },
   {
     "title": "最好，或者最后",
@@ -765,19 +791,6 @@
     },
     "feed_id": 79,
     "update_timestamp": 1796133842000
-  },
-  {
-    "title": "轻量 Claude Code 多账号切换方案",
-    "url": "https://blog.dejavu.moe/posts/claude-multi-account-switching-solution/",
-    "published_at": "2026-12-01T10:43:10Z",
-    "created_at": "2026-12-02T02:03:19.593677Z",
-    "feed": {
-      "id": 184,
-      "site_url": "https://blog.dejavu.moe",
-      "title": "归室 on Dejavu's Blog"
-    },
-    "feed_id": 184,
-    "update_timestamp": 1796121790000
   },
   {
     "title": "自建 Artalk 评论系统的全过程",
