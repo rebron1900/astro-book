@@ -1,11 +1,35 @@
 [
   {
     "id": "2026-12-17",
-    "plays": 19,
-    "trackCount": 19,
-    "artists": 16,
-    "durationSecs": 4074,
+    "plays": 21,
+    "trackCount": 21,
+    "artists": 18,
+    "durationSecs": 4472,
     "tracks": [
+      {
+        "title": "多想在平庸的生活拥抱你",
+        "artist": "隔壁老樊",
+        "album": "我曾",
+        "plays": 1,
+        "duration": 269,
+        "lastPlayedAt": 1797476299,
+        "time": "10:58",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/gNbAlXamNjhR2j3aOukNhg==/109951164232796511.jpg?param=240y240",
+        "hue": 98
+      },
+      {
+        "title": "红色高跟鞋(吉他版)",
+        "artist": "李瑨瑶",
+        "album": "你瑶的吉他弹唱（抖音）",
+        "plays": 1,
+        "duration": 129,
+        "lastPlayedAt": 1797476144,
+        "time": "10:55",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/TnKpmcPwKVjzzEiFX6f58A==/109951163277582604.jpg?param=240y240",
+        "hue": 50
+      },
       {
         "title": "关于南方破碎的理想",
         "artist": "老四叔",
