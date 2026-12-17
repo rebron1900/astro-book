@@ -1,11 +1,23 @@
 [
   {
     "id": "2026-12-17",
-    "plays": 69,
-    "trackCount": 69,
-    "artists": 45,
-    "durationSecs": 16116,
+    "plays": 70,
+    "trackCount": 70,
+    "artists": 46,
+    "durationSecs": 16460,
     "tracks": [
+      {
+        "title": "黄昏",
+        "artist": "周传雄",
+        "album": "我们的主打歌",
+        "plays": 1,
+        "duration": 344,
+        "lastPlayedAt": 1797507070,
+        "time": "19:31",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/QoYAmdyE7FL_vc9rwNeS9w==/64871186055842.jpg?param=240y240",
+        "hue": 233
+      },
       {
         "title": "Broken heart",
         "artist": "黄义达",
