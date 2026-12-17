@@ -1,11 +1,35 @@
 [
   {
     "id": "2026-12-17",
-    "plays": 24,
-    "trackCount": 24,
-    "artists": 20,
-    "durationSecs": 5365,
+    "plays": 26,
+    "trackCount": 26,
+    "artists": 22,
+    "durationSecs": 5844,
     "tracks": [
+      {
+        "title": "南",
+        "artist": "Jam",
+        "album": "阿敬的单曲集",
+        "plays": 1,
+        "duration": 183,
+        "lastPlayedAt": 1797479769,
+        "time": "11:56",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/uxyYBS5jhmi_DN4xDYy3eg==/7872503255697381.jpg?param=240y240",
+        "hue": 45
+      },
+      {
+        "title": "给你的歌",
+        "artist": "破碎乐队",
+        "album": "给你的歌",
+        "plays": 1,
+        "duration": 296,
+        "lastPlayedAt": 1797479472,
+        "time": "11:51",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/D15VUJhSf_0Z6NqFY62IPQ==/109951166788652850.jpg?param=240y240",
+        "hue": 262
+      },
       {
         "title": "路过南京，路过你",
         "artist": "江皓南",
