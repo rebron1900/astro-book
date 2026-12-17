@@ -10,7 +10,7 @@ type TippyTarget = string | Element | Element[];
 const instances: Instance[] = [];
 const MAX_INSTANCES = 80;
 
-const DEFAULT_DELAY: [number, number] = [260, 0];
+export const DEFAULT_DELAY: [number, number] = [260, 0];
 
 export interface TrackedTippyLike {
     state: { isDestroyed: boolean };

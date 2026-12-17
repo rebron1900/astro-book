@@ -8,10 +8,14 @@
  * 首页 / 归档等长列表页会在初始化时创建大量 tippy（阅读截断、Emby 等），
  * 全局池超过 80 个会回收最早的实例，曾把「还有 N 首」的常驻浮层提前销毁，
  * 导致音乐卡片的多余曲目清单只在 tippy 较少的音乐页能弹出。
+ *
+ * 悬停延迟沿用 createTippy 的全站默认值（DEFAULT_DELAY），不再自定更短的数值，
+ * 保证和其它卡片（影视、阅读等）的浮层出现节奏一致。
  */
 import tippy from 'tippy.js';
 import type { Instance, Placement, Props } from 'tippy.js';
 import { buildMiniPlayer, tipDataFromElement } from './music-player';
+import { DEFAULT_DELAY } from './tippy';
 
 export function initMusicCards(): (() => void) | void {
     if (!document.querySelector('[data-music-card]')) return;
@@ -42,7 +46,7 @@ export function initMusicCards(): (() => void) | void {
             interactive: false,
             appendTo: () => document.body,
             offset: [0, 8],
-            delay: [260, 0],
+            delay: DEFAULT_DELAY,
             trigger: 'manual',
             content: () => buildMiniPlayer(tipDataFromElement(el), { progress: false })
         });
@@ -56,6 +60,16 @@ export function initMusicCards(): (() => void) | void {
         active = null;
     };
 
+    // tippy 的 delay 只作用于它自己的 trigger，这里是 manual + 手动 show()，
+    // 必须自己按全站默认延迟（260ms）再弹，否则鼠标一碰就出现，比其它卡片更跳。
+    let showTimer: number | null = null;
+    const cancelPendingShow = () => {
+        if (showTimer !== null) {
+            window.clearTimeout(showTimer);
+            showTimer = null;
+        }
+    };
+
     const showFromEvent = (event: Event) => {
         const node = event.target;
         if (!(node instanceof Element)) return;
@@ -64,20 +78,34 @@ export function initMusicCards(): (() => void) | void {
         // 小屏封面只负责弹出完整清单，不再弹 mini 播放器
         if (isNarrow() && el.closest('[data-music-stack]')) return;
         if (active === el) return;
+        cancelPendingShow();
         hide();
-        const inst = ensure(el);
-        if (!inst) return;
-        active = el;
-        inst.show();
+        // 键盘聚焦不等悬停延迟，直接弹；鼠标悬停按全站默认延迟
+        if (event.type === 'focusin') {
+            const focusInst = ensure(el);
+            if (!focusInst) return;
+            active = el;
+            focusInst.show();
+            return;
+        }
+        showTimer = window.setTimeout(() => {
+            showTimer = null;
+            const inst = ensure(el);
+            if (!inst) return;
+            active = el;
+            inst.show();
+        }, DEFAULT_DELAY[0]);
     };
 
     const onOut = (event: Event) => {
+        cancelPendingShow();
         if (!active) return;
         const related = (event as MouseEvent).relatedTarget;
         if (related instanceof Node && active.contains(related)) return;
         hide();
     };
     const onFocusOut = (event: FocusEvent) => {
+        cancelPendingShow();
         if (!active) return;
         const related = event.relatedTarget;
         if (related instanceof Node && active.contains(related)) return;
@@ -89,6 +117,7 @@ export function initMusicCards(): (() => void) | void {
         const node = event.target;
         const candidate = node instanceof Element ? node.closest<HTMLElement>('[data-music-tip]') : null;
         const el = isNarrow() && candidate?.closest('[data-music-stack]') ? null : candidate;
+        cancelPendingShow();
         if (!el) {
             hide();
             return;
@@ -114,7 +143,8 @@ export function initMusicCards(): (() => void) | void {
             interactive: true,
             appendTo: () => document.body,
             offset: [0, 8],
-            delay: [150, 60],
+            // 出现延迟与全站默认一致；保留 60ms 隐藏延迟，便于鼠标从触发区移入浮层继续滚动
+            delay: [DEFAULT_DELAY[0], 60],
             trigger: 'mouseenter focus click',
             content: () => {
                 const panel = document.createElement('div');
@@ -167,6 +197,7 @@ export function initMusicCards(): (() => void) | void {
         document.removeEventListener('focusin', showFromEvent);
         document.removeEventListener('focusout', onFocusOut);
         document.removeEventListener('click', onClick);
+        cancelPendingShow();
         hide();
         instances.forEach((instance) => {
             if (!instance.state.isDestroyed) instance.destroy();
