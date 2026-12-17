@@ -1,11 +1,83 @@
 [
   {
     "id": "2026-12-17",
-    "plays": 61,
-    "trackCount": 61,
-    "artists": 38,
-    "durationSecs": 14179,
+    "plays": 67,
+    "trackCount": 67,
+    "artists": 44,
+    "durationSecs": 15489,
     "tracks": [
+      {
+        "title": "那女孩对我说",
+        "artist": "黄义达",
+        "album": "专属密码",
+        "plays": 1,
+        "duration": 271,
+        "lastPlayedAt": 1797502057,
+        "time": "18:07",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/vFqis4SADFAtatOQoXjc0Q==/109951167283458273.jpg?param=240y240",
+        "hue": 282
+      },
+      {
+        "title": "疑心病",
+        "artist": "任然",
+        "album": "",
+        "plays": 1,
+        "duration": 292,
+        "lastPlayedAt": 1797501627,
+        "time": "18:00",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/L8SZ53Nf5le4JDvG6qVB6g==/1424967072083597.jpg?param=240y240",
+        "hue": 246
+      },
+      {
+        "title": "洒",
+        "artist": "布瑞吉Bridge",
+        "album": "77%",
+        "plays": 1,
+        "duration": 201,
+        "lastPlayedAt": 1797501260,
+        "time": "17:54",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/pTvvZU0m6YeUyMyiR1nkYA==/109951173013221241.jpg?param=240y240",
+        "hue": 33
+      },
+      {
+        "title": "顺游",
+        "artist": "NaCho / 梨冻紧",
+        "album": "路放",
+        "plays": 1,
+        "duration": 170,
+        "lastPlayedAt": 1797501090,
+        "time": "17:51",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/m8JnG8oFW3LNcYejVJ4-4Q==/109951173017386758.jpg?param=240y240",
+        "hue": 220
+      },
+      {
+        "title": "河流",
+        "artist": "终极暴龙兽",
+        "album": "幸福永不落幕",
+        "plays": 1,
+        "duration": 179,
+        "lastPlayedAt": 1797500910,
+        "time": "17:48",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/7pnbJvFcGjKLRHtHL3XiHw==/109951171174945088.jpg?param=240y240",
+        "hue": 39
+      },
+      {
+        "title": "夏妆（feat.michiyo & nineninevlone)",
+        "artist": "Doomhalo / michiyo / nineninevlone",
+        "album": "备忘阴暗面",
+        "plays": 1,
+        "duration": 197,
+        "lastPlayedAt": 1797500712,
+        "time": "17:45",
+        "src": "BitChord",
+        "cover": null,
+        "hue": 279
+      },
       {
         "title": "小人物的梦",
         "artist": "持心",
