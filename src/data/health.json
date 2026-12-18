@@ -14155,7 +14155,7 @@
   },
   {
     "id": "2026-12-18",
-    "updated": "2026-12-06T10:59:37.849+00:00",
+    "updated": "2026-12-17T23:33:56.833+00:00",
     "restingHR": null,
     "hrv": null,
     "sleepSecs": null,
@@ -14163,8 +14163,8 @@
     "sleepQuality": null,
     "steps": null,
     "weight": null,
-    "ctl": 13.3,
-    "atl": 6.9,
-    "ctlLoad": 0
+    "ctl": 14,
+    "atl": 10.9,
+    "ctlLoad": 30
   }
 ]
