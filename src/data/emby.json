@@ -1,5 +1,22 @@
 [
   {
+    "id": "42458",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E19",
+    "episodeTitle": "杨贵兰手术开始",
+    "overview": "杨贵兰接受心内心外联合手术，周筱风和林逸配合完成关键治疗，复杂病情让所有医护人员高度紧张。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 8,
+    "lastPlayedAt": 1797631137000,
+    "imageTag": "f46d8f5c62c5e1bfc5b921ad797f2230_639331203178202384",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42457",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 9,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797628452000,
     "imageTag": "5377a752359036699fc328c0cb517555_639331203152361234",
     "cover": "/emby-cover/42391.jpg"
