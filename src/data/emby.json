@@ -1,5 +1,22 @@
 [
   {
+    "id": "42453",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E14",
+    "episodeTitle": "林逸完成高难度手术",
+    "overview": "林逸与团队成功完成宋星岩的复杂手术，并在医学论坛分享经验，周筱风也逐渐认可他的专业能力。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 9,
+    "lastPlayedAt": 1797617776000,
+    "imageTag": "e86d184ed1cdf197d40cd2d928393b4a_639331203080172281",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42452",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 8,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797615110000,
     "imageTag": "8780c61af8be0cce533184b675641d8e_639331203042676353",
     "cover": "/emby-cover/42391.jpg"
