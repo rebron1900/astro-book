@@ -1,5 +1,22 @@
 [
   {
+    "id": "42456",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E17",
+    "episodeTitle": "蔷薇因建波去世轻生",
+    "overview": "建波病重离世，蔷薇悲痛欲绝并试图轻生。方筱然及时救下她，杨贵兰也用自己的经历劝她重新面对生活。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 8,
+    "lastPlayedAt": 1797625787000,
+    "imageTag": "75fb419ed377245e180e8c3b364f97ca_639331203136880545",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42455",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 10,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797623107000,
     "imageTag": "0b81dd1cda3dc034754bb925a398d656_639331203120929878",
     "cover": "/emby-cover/42391.jpg"
