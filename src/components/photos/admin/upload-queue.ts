@@ -15,6 +15,7 @@ export const UPLOAD_STAGES: readonly UploadStage[] = [
     '准备上传',
     '上传原图',
     '上传缩略图',
+    '上传视频',
     '保存信息'
 ] as const;
 
@@ -34,6 +35,8 @@ export interface UploadStageCacheLike {
     hasSlot?: boolean;
     originalDone?: boolean;
     thumbDone?: boolean;
+    hasVideo?: boolean;
+    videoDone?: boolean;
 }
 
 export interface UploadStageCache {
@@ -48,18 +51,21 @@ export interface UploadStageCache {
     slotExpiresAt?: number;
     originalDone?: boolean;
     thumbDone?: boolean;
+    videoDone?: boolean;
 }
 
 /** presign slot 是否已过期；无过期时间按未过期处理（旧响应无此字段时不误杀）。 */
 export const presignSlotExpired = (expiresAt: number | undefined, now: number = Date.now()): boolean =>
     expiresAt !== undefined && Number.isFinite(expiresAt) && expiresAt <= now;
 
-export const cacheLikeOf = (cache: UploadStageCache | undefined): UploadStageCacheLike => ({
+export const cacheLikeOf = (item: { video?: File } | undefined, cache: UploadStageCache | undefined): UploadStageCacheLike => ({
     hasThumb: Boolean(cache?.thumb),
     hasHashMeta: Boolean(cache?.hash !== undefined && cache?.meta),
     hasSlot: Boolean(cache?.slot),
     originalDone: Boolean(cache?.originalDone),
-    thumbDone: Boolean(cache?.thumbDone)
+    thumbDone: Boolean(cache?.thumbDone),
+    hasVideo: Boolean(item?.video),
+    videoDone: Boolean(cache?.videoDone)
 });
 
 /**
@@ -75,12 +81,21 @@ export function resumeStageFor(
     failedStage: UploadStage | undefined,
     cache: UploadStageCacheLike
 ): UploadStage {
-    if (failedStage === '保存信息' && cache.hasSlot && cache.originalDone && cache.thumbDone) return '保存信息';
-    if ((failedStage === '上传缩略图' || failedStage === '保存信息') && cache.hasSlot && cache.originalDone) {
+    const videoReady = !cache.hasVideo || Boolean(cache.videoDone);
+    if (failedStage === '保存信息' && cache.hasSlot && cache.originalDone && cache.thumbDone && videoReady) return '保存信息';
+    if (
+        (failedStage === '上传视频' || (failedStage === '保存信息' && !videoReady)) &&
+        cache.hasSlot &&
+        cache.originalDone &&
+        cache.thumbDone
+    ) {
+        return '上传视频';
+    }
+    if ((failedStage === '上传缩略图' || failedStage === '上传视频' || failedStage === '保存信息') && cache.hasSlot && cache.originalDone) {
         return '上传缩略图';
     }
     if (
-        (failedStage === '上传原图' || failedStage === '上传缩略图' || failedStage === '保存信息') &&
+        (failedStage === '上传原图' || failedStage === '上传缩略图' || failedStage === '上传视频' || failedStage === '保存信息') &&
         cache.hasSlot
     ) {
         return '上传原图';
@@ -89,6 +104,7 @@ export function resumeStageFor(
         (failedStage === '准备上传' ||
             failedStage === '上传原图' ||
             failedStage === '上传缩略图' ||
+            failedStage === '上传视频' ||
             failedStage === '保存信息') &&
         cache.hasThumb &&
         cache.hasHashMeta
@@ -124,6 +140,12 @@ export interface StoredUploadRecord {
     size: number;
     lastModified: number;
     blob: Blob;
+    /** Live Photo 视频 Blob 与元信息（可选） */
+    videoBlob?: Blob;
+    videoName?: string;
+    videoType?: string;
+    videoSize?: number;
+    videoLastModified?: number;
     albumId: string;
     visibility: 'public' | 'private';
     attempts: number;
@@ -154,6 +176,10 @@ export function normalizeStoredUploadRecord(raw: unknown, now: number = Date.now
     if (!status) return null;
     const failedStage = isUploadStage(record.failedStage) ? record.failedStage : undefined;
     const error = strSlice(record.error, 500) || undefined;
+    const rawVideoBlob = record.videoBlob as Blob | undefined;
+    const videoBlob =
+        rawVideoBlob && typeof Blob !== 'undefined' && rawVideoBlob instanceof Blob ? rawVideoBlob : undefined;
+    const videoName = videoBlob ? strSlice(record.videoName, 512) : '';
     return {
         id,
         name,
@@ -161,6 +187,15 @@ export function normalizeStoredUploadRecord(raw: unknown, now: number = Date.now
         size: positiveIntCapped(record.size, blob.size, Number.MAX_SAFE_INTEGER),
         lastModified: finiteNumber(record.lastModified, now),
         blob,
+        ...(videoBlob && videoName
+            ? {
+                  videoBlob,
+                  videoName,
+                  videoType: strSlice(record.videoType, 128) || videoBlob.type || '',
+                  videoSize: positiveIntCapped(record.videoSize, videoBlob.size, Number.MAX_SAFE_INTEGER),
+                  videoLastModified: finiteNumber(record.videoLastModified, now)
+              }
+            : {}),
         albumId: strSlice(record.albumId, 128),
         visibility: record.visibility === 'private' ? 'private' : 'public',
         attempts: positiveIntCapped(record.attempts, 0, 999),
@@ -180,6 +215,15 @@ export function toStoredUploadRecord(item: UploadItem, blob: Blob): StoredUpload
             size: blob.size,
             lastModified: item.file?.lastModified || item.queuedAt,
             blob,
+            ...(item.video
+                ? {
+                      videoBlob: item.video,
+                      videoName: item.video.name,
+                      videoType: item.video.type || '',
+                      videoSize: item.video.size,
+                      videoLastModified: item.video.lastModified || item.queuedAt
+                  }
+                : {}),
             albumId: item.albumId,
             visibility: item.visibility,
             attempts: item.attempts,
@@ -201,10 +245,18 @@ export function recordToUploadItem(record: StoredUploadRecord): UploadItem {
         type: record.type || record.blob.type || 'image/jpeg',
         lastModified: record.lastModified
     });
+    const video =
+        record.videoBlob && record.videoName
+            ? new File([record.videoBlob], record.videoName, {
+                  type: record.videoType || record.videoBlob.type || 'video/quicktime',
+                  lastModified: record.videoLastModified || record.lastModified
+              })
+            : undefined;
     return {
         id: record.id,
         file,
         name: record.name,
+        ...(video ? { video, videoName: video.name } : {}),
         status: record.status,
         progress: 0,
         ...(record.error ? { error: record.error } : {}),

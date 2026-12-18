@@ -25,6 +25,18 @@ const HTTP_MESSAGES: Record<number, string> = {
 };
 
 /** 把任意异常翻成一句中文；已知的服务端原因（多为中文）原样透出。 */
+/** 把 photo-api 的英文错误码翻成用户能看懂的中文（带限额透传）。 */
+export function errorCodeMessage(code: string, limit: number): string {
+    if (code === 'invalid_video_size') {
+        const mb = limit > 0 ? `（最多 ${Math.round(limit / 1024 / 1024)}MB）` : '';
+        return `视频大小超出上限${mb}`;
+    }
+    if (code === 'invalid_size') return '图片大小超出服务器允许的上限';
+    if (code === 'unsupported_video_type') return '视频格式不支持（仅 MOV / MP4）';
+    if (code === 'video_conflict') return '同一张照片不能同时作为 Motion Photo 与 Live Photo 上传';
+    return '';
+}
+
 export function friendlyMessage(error: unknown): string {
     if (error instanceof ApiError) return error.message;
     if (error instanceof DOMException && error.name === 'AbortError') return '请求已取消';
@@ -80,14 +92,16 @@ export function createApiClient({ base, token, onUnauthorized }: ApiClientOption
                     data && typeof data === 'object' && 'error' in data
                         ? String((data as { error: unknown }).error)
                         : '';
+                const limit = data && typeof data === 'object' && 'limit' in data ? Number((data as { limit: unknown }).limit) : 0;
                 // 只透出中文原因；英文内部错误码换成友好中文
                 const serverText = /[\u4e00-\u9fff]/.test(reason) ? reason : '';
+                const codeText = errorCodeMessage(reason, limit);
                 const fallback =
                     HTTP_MESSAGES[response.status] ||
                     (response.status >= 500
                         ? '服务器出错了，请稍后再试'
                         : `请求失败（${response.status}）`);
-                throw new ApiError(serverText || fallback, response.status);
+                throw new ApiError(serverText || codeText || fallback, response.status);
             }
             return data as T;
         }

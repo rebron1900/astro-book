@@ -89,15 +89,18 @@ export type PhotoForm = {
     tags: string[];
 };
 
-export type UploadStatus = '排队' | '读取图片' | '生成缩略图' | '准备上传' | '上传原图' | '上传缩略图' | '保存信息' | '完成' | '失败';
+export type UploadStatus = '排队' | '读取图片' | '生成缩略图' | '准备上传' | '上传原图' | '上传缩略图' | '上传视频' | '保存信息' | '完成' | '失败';
 
 /** 可记录 failedStage 的处理阶段（不含排队/完成/失败本身）。 */
-export type UploadStage = '读取图片' | '生成缩略图' | '准备上传' | '上传原图' | '上传缩略图' | '保存信息';
+export type UploadStage = '读取图片' | '生成缩略图' | '准备上传' | '上传原图' | '上传缩略图' | '上传视频' | '保存信息';
 
 export type UploadItem = {
     id: string;
     file: File;
     name: string;
+    /** Live Photo 配对的视频（与图片同名）；普通照片没有 */
+    video?: File;
+    videoName?: string;
     status: UploadStatus;
     progress: number;
     error?: string;
@@ -119,6 +122,10 @@ export interface PresignSlot {
     thumbPutUrl: string;
     headers: Record<string, string>;
     thumbHeaders: Record<string, string>;
+    /** Live Photo 第三槽（同目录 video.mov/mp4）；普通照片缺省 */
+    videoKey?: string;
+    videoPutUrl?: string;
+    videoHeaders?: Record<string, string>;
 }
 
 export type SortKey = 'dateTaken' | 'createdAt' | 'sortOrder';

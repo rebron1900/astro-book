@@ -2,7 +2,10 @@
  * 上传图片处理：解码 → 缩略图 / ThumbHash / 哈希 / EXIF。
  *
  * 约束：
- * - 只接受 jpeg/png/webp/avif，单文件 ≤ 50MB（拖拽与 `<input accept>` 共用）；
+ * - 图片接受 jpeg/png/webp/avif/heic/heif，单文件 ≤ 50MB（拖拽与 `<input accept>` 共用）；
+ *   HEIC 用 heic-to 在浏览器内解码出缩略图，原图仍原样上传；
+ * - 视频仅 MOV/MP4，与同名图片配对成 Live Photo；单独视频整组拒收；
+ *   视频大小不在此处硬拦截，统一由 photo-api presign（MAX_VIDEO_BYTES）权威校验并返回中文限额提示；
  * - 顺带从 XMP 检测 Motion Photo 视频段（验不过按普通静态图处理，不拦截）；
  * - ImageBitmap 由调用方在 finally 里 close()，避免解码位图长期占内存；
  * - 上传走 XHR 以拿进度。未设置 `xhr.timeout`，故不再挂无意义的 ontimeout。
@@ -12,41 +15,126 @@ import { rgbaToThumbHash } from 'thumbhash';
 import { formatExposure } from './format';
 import { extractXmpTags } from '../../../lib/photos/xmp';
 import { MOTION_FTYP_SCAN_BYTES, MOTION_MIN_BYTES, hasFtyp, motionCandidatesFromRaw } from '../../../lib/photos/motion-photo';
+import { convertHeicBlob, isHeicFileLike } from '../../../lib/client/heic';
 import type { PhotoVideo } from '../../../lib/photos/types';
 
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
-export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'] as const;
-export const ACCEPT_ATTR = `${ALLOWED_IMAGE_TYPES.join(',')},.jpg,.jpeg,.png,.webp,.avif`;
-const ALLOWED_EXT = /\.(jpe?g|png|webp|avif)$/i;
+export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'image/heif'] as const;
+export const ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/quicktime'] as const;
+export const ACCEPT_ATTR = `${ALLOWED_IMAGE_TYPES.join(',')},${ALLOWED_VIDEO_TYPES.join(',')},.jpg,.jpeg,.png,.webp,.avif,.heic,.heif,.mov,.mp4`;
+const ALLOWED_EXT = /\.(jpe?g|png|webp|avif|heic|heif)$/i;
+const ALLOWED_VIDEO_EXT = /\.(mov|mp4)$/i;
 
-export const isAllowedImage = (file: File): boolean =>
+export const isAllowedImage = (file: Pick<File, 'name' | 'type'>): boolean =>
     (ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type) || ALLOWED_EXT.test(file.name);
+
+export const isAllowedVideo = (file: Pick<File, 'name' | 'type'>): boolean =>
+    (ALLOWED_VIDEO_TYPES as readonly string[]).includes(file.type) || ALLOWED_VIDEO_EXT.test(file.name);
+
+/** 归一化视频 MIME：部分系统给不出 video/quicktime 时按扩展名兜底，保证 presign 签名与 PUT 一致。 */
+export function videoContentTypeOf(file: Pick<File, 'name' | 'type'>): string {
+    const type = String(file.type || '').toLowerCase();
+    if ((ALLOWED_VIDEO_TYPES as readonly string[]).includes(type)) return type;
+    return /\.mp4$/i.test(file.name) ? 'video/mp4' : 'video/quicktime';
+}
 
 export interface FileRejection {
     name: string;
     reason: string;
 }
 
-/** 拆出可上传与不可上传的文件，并给出中文原因（供合并成一条提示）。 */
-export function classifyFiles(files: File[]): { accepted: File[]; rejected: FileRejection[] } {
-    const accepted: File[] = [];
+export interface UploadGroup<T> {
+    image: T;
+    video?: T;
+    basename: string;
+}
+
+export interface ClassifiableFile {
+    name: string;
+    type: string;
+    size: number;
+}
+
+function basenameOf(name: string): string {
+    const clean = String(name || '').replace(/^.*[\\/]/, '');
+    const dot = clean.lastIndexOf('.');
+    return (dot > 0 ? clean.slice(0, dot) : clean).toLowerCase();
+}
+
+/**
+ * 按 basename 分组：同名一图 + 一视频合成一个 UploadItem（Live Photo）。
+ * - 视频没有同名图片 → 整组拒收；
+ * - 同名多图 / 多视频 → 冲突、整组停下拒收（提示用户只保留一张）；
+ * - 纯图片照旧单个上传。
+ */
+export function classifyFiles<T extends ClassifiableFile>(files: T[]): { groups: UploadGroup<T>[]; rejected: FileRejection[] } {
     const rejected: FileRejection[] = [];
+    const imagesByBase = new Map<string, T[]>();
+    const videosByBase = new Map<string, T[]>();
+    const order: Array<{ kind: 'image' | 'video'; basename: string }> = [];
+
     for (const file of files) {
-        if (!isAllowedImage(file)) {
-            rejected.push({ name: file.name, reason: '格式不支持（仅 JPG / PNG / WebP / AVIF）' });
-        } else if (file.size > MAX_UPLOAD_BYTES) {
-            rejected.push({ name: file.name, reason: '超过 50MB' });
+        if (isAllowedImage(file)) {
+            if (file.size > MAX_UPLOAD_BYTES) {
+                rejected.push({ name: file.name, reason: '超过 50MB' });
+                continue;
+            }
+            const base = basenameOf(file.name);
+            if (!imagesByBase.has(base)) {
+                imagesByBase.set(base, []);
+                order.push({ kind: 'image', basename: base });
+            }
+            imagesByBase.get(base)!.push(file);
+        } else if (isAllowedVideo(file)) {
+            const base = basenameOf(file.name);
+            if (!videosByBase.has(base)) {
+                videosByBase.set(base, []);
+                order.push({ kind: 'video', basename: base });
+            }
+            videosByBase.get(base)!.push(file);
         } else {
-            accepted.push(file);
+            rejected.push({ name: file.name, reason: '格式不支持（图片仅 JPG/PNG/WebP/AVIF/HEIC，视频仅 MOV/MP4）' });
         }
     }
-    return { accepted, rejected };
+
+    const groups: UploadGroup<T>[] = [];
+    const seenBases = new Set<string>();
+    for (const entry of order) {
+        const base = entry.basename;
+        if (seenBases.has(base)) continue;
+        seenBases.add(base);
+        const images = imagesByBase.get(base) || [];
+        const videos = videosByBase.get(base) || [];
+        if (images.length === 0) {
+            for (const video of videos) {
+                rejected.push({ name: video.name, reason: '视频缺少同名照片（Live Photo 需要同名图片 + MOV/MP4）' });
+            }
+            continue;
+        }
+        if (images.length > 1 || videos.length > 1) {
+            for (const file of [...images, ...videos]) {
+                rejected.push({ name: file.name, reason: '同名图片或视频有多个，请只保留一张/一个后重试' });
+            }
+            continue;
+        }
+        groups.push({ image: images[0], ...(videos[0] ? { video: videos[0] } : {}), basename: base });
+    }
+    return { groups, rejected };
 }
 
 export async function bitmapOf(file: File): Promise<ImageBitmap> {
     try {
         return await createImageBitmap(file);
     } catch {
+        // Safari 原生支持 HEIC 时上面已成功；其余浏览器用 heic-to 在本地解码
+        if (isHeicFileLike(file)) {
+            try {
+                const jpeg = await convertHeicBlob(file);
+                return await createImageBitmap(jpeg);
+            } catch {
+                throw new Error('HEIC 解码失败，请换一张或先导出 JPG 后上传');
+            }
+        }
         throw new Error('浏览器无法解码这张图；HEIC 请先转成 JPG/PNG/WebP 再上传');
     }
 }

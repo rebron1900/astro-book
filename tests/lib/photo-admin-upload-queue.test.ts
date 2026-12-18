@@ -29,7 +29,9 @@ const noCache: UploadStageCacheLike = {
     hasHashMeta: false,
     hasSlot: false,
     originalDone: false,
-    thumbDone: false
+    thumbDone: false,
+    hasVideo: false,
+    videoDone: false
 };
 
 describe('上传队列：阶段续跑起点', () => {
@@ -62,6 +64,15 @@ describe('上传队列：阶段续跑起点', () => {
         expect(resumeStageFor('保存信息', noCache)).toBe('读取图片');
     });
 
+    it('Live Photo：视频没传完时保存信息失败回到上传视频，视频传完才只重 commit', () => {
+        const withVideo = { ...fullCache, hasVideo: true, videoDone: false };
+        expect(resumeStageFor('保存信息', withVideo)).toBe('上传视频');
+        expect(resumeStageFor('保存信息', { ...withVideo, videoDone: true })).toBe('保存信息');
+        expect(resumeStageFor('上传视频', withVideo)).toBe('上传视频');
+        expect(resumeStageFor('上传视频', { ...withVideo, originalDone: false })).toBe('上传原图');
+        expect(resumeStageFor('上传视频', { ...withVideo, hasSlot: false })).toBe('准备上传');
+    });
+
     it('生成缩略图/读取失败与无记录 → 从解码起', () => {
         expect(resumeStageFor('生成缩略图', fullCache)).toBe('生成缩略图');
         expect(resumeStageFor('读取图片', fullCache)).toBe('读取图片');
@@ -70,7 +81,8 @@ describe('上传队列：阶段续跑起点', () => {
 
     it('阶段序号单调递增，未知阶段为 -1', () => {
         expect(uploadStageIndex('读取图片')).toBe(0);
-        expect(uploadStageIndex('保存信息')).toBe(5);
+        expect(uploadStageIndex('上传视频')).toBe(5);
+        expect(uploadStageIndex('保存信息')).toBe(6);
         expect(uploadStageIndex('不存在')).toBe(-1);
         expect(uploadStageIndex(undefined)).toBe(-1);
         expect(isUploadStage('保存信息')).toBe(true);
@@ -85,26 +97,30 @@ describe('上传队列：阶段续跑起点', () => {
     });
 
     it('cacheLikeOf 按缓存对象实际内容判定', () => {
-        expect(cacheLikeOf(undefined)).toEqual(noCache);
-        expect(cacheLikeOf({})).toEqual(noCache);
+        expect(cacheLikeOf(undefined, undefined)).toEqual(noCache);
+        expect(cacheLikeOf(undefined, {})).toEqual(noCache);
         const blob = new Blob(['x'], { type: 'image/webp' });
+        const video = new File(['v'], 'IMG_1.MOV', { type: 'video/quicktime' });
         expect(
-            cacheLikeOf({
-                thumb: { blob, contentType: 'image/webp' },
-                hash: 'abc',
-                meta: { exif: {}, gps: null, dateTaken: null, tags: [] },
-                slot: {
-                    photoId: 'ph_x',
-                    originalKey: 'o',
-                    thumbKey: 't',
-                    originalPutUrl: 'u',
-                    thumbPutUrl: 'u2',
-                    headers: {},
-                    thumbHeaders: {}
-                },
-                originalDone: true
-            })
-        ).toEqual({ hasThumb: true, hasHashMeta: true, hasSlot: true, originalDone: true, thumbDone: false });
+            cacheLikeOf(
+                { video },
+                {
+                    thumb: { blob, contentType: 'image/webp' },
+                    hash: 'abc',
+                    meta: { exif: {}, gps: null, dateTaken: null, tags: [] },
+                    slot: {
+                        photoId: 'ph_x',
+                        originalKey: 'o',
+                        thumbKey: 't',
+                        originalPutUrl: 'u',
+                        thumbPutUrl: 'u2',
+                        headers: {},
+                        thumbHeaders: {}
+                    },
+                    originalDone: true
+                }
+            )
+        ).toEqual({ hasThumb: true, hasHashMeta: true, hasSlot: true, originalDone: true, thumbDone: false, hasVideo: true, videoDone: false });
     });
 });
 
@@ -125,7 +141,7 @@ describe('上传队列：可重试集合', () => {
 
 describe('上传队列：恢复归一化', () => {
     it('进行中状态一律归一为排队，失败保留，完成/未知丢弃', () => {
-        for (const stage of ['读取图片', '生成缩略图', '准备上传', '上传原图', '上传缩略图', '保存信息'] as const) {
+        for (const stage of ['读取图片', '生成缩略图', '准备上传', '上传原图', '上传缩略图', '上传视频', '保存信息'] as const) {
             expect(normalizeRestoredStatus(stage), stage).toBe('排队');
         }
         expect(normalizeRestoredStatus('排队')).toBe('排队');
@@ -235,5 +251,31 @@ describe('上传队列：记录防御解析与恢复映射', () => {
             queuedAt: 1
         };
         expect(() => toStoredUploadRecord(item, file)).toThrow('状态不可恢复');
+    });
+
+    it('Live Photo 视频 Blob 随队列记录落盘并在恢复时重建 File', () => {
+        const image = new File(['jpg'], 'IMG_0001.HEIC', { type: 'image/heic' });
+        const video = new File(['mov'], 'IMG_0001.MOV', { type: 'video/quicktime' });
+        const item: UploadItem = {
+            id: 'live-1',
+            file: image,
+            name: image.name,
+            video,
+            videoName: video.name,
+            status: '失败',
+            progress: 0,
+            albumId: '',
+            visibility: 'public',
+            attempts: 1,
+            queuedAt: 100
+        };
+        const record = toStoredUploadRecord(item, image);
+        expect(record.videoBlob).toBeInstanceOf(Blob);
+        expect(record.videoName).toBe('IMG_0001.MOV');
+        const restored = recordToUploadItem(normalizeStoredUploadRecord(record)!);
+        expect(restored.video).toBeInstanceOf(File);
+        expect(restored.video?.name).toBe('IMG_0001.MOV');
+        expect(restored.video?.type).toBe('video/quicktime');
+        expect(restored.videoName).toBe('IMG_0001.MOV');
     });
 });

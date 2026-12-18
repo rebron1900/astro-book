@@ -6,6 +6,7 @@
  * 迟到的回调不会覆盖新照片。
  */
 import type { PhotoItem } from '../../photos/types';
+import { convertHeicBlob, isHeicUrl } from '../heic';
 import { canApplyLoadedImage } from './swap';
 
 export type LoadState =
@@ -90,6 +91,49 @@ export function createImageLoader(options: ImageLoaderOptions): ImageLoaderContr
         abort = ac;
         state = { phase: 'streaming', token: current };
         options.setProgress(true, 0);
+
+        // HEIC 原图：浏览器不能直接显示，先按需转成 JPEG（结果进原图 LRU 缓存）
+        if (isHeicUrl(photo.originalUrl)) {
+            state = { phase: 'preload', token: current };
+            options.setProgress(true, null);
+            fetch(photo.originalUrl, { signal: ac.signal, mode: 'cors' })
+                .then(async (res) => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return await res.blob();
+                })
+                .then((blob) => convertHeicBlob(blob))
+                .then(async (jpeg) => {
+                    if (!valid(current)) return;
+                    const objectUrl = URL.createObjectURL(jpeg);
+                    const pre = new Image();
+                    pre.decoding = 'async';
+                    pre.src = objectUrl;
+                    try {
+                        await pre.decode();
+                    } catch {
+                        // 解码失败仍尝试切换
+                    }
+                    if (!valid(current)) {
+                        URL.revokeObjectURL(objectUrl);
+                        return;
+                    }
+                    await swap(current, objectUrl);
+                })
+                .catch((err) => {
+                    if (ac.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) return;
+                    if (!valid(current)) return;
+                    // 转换失败时退回直连原图（Safari 原生可解 HEIC 时可用），仍失败就保留缩略图
+                    const pre = new Image();
+                    pre.decoding = 'async';
+                    pre.onload = () => void swap(current, photo.originalUrl);
+                    pre.onerror = () => {
+                        if (!valid(current)) return;
+                        options.setProgress(false);
+                    };
+                    pre.src = photo.originalUrl;
+                });
+            return;
+        }
 
         fetch(photo.originalUrl, { signal: ac.signal, mode: 'cors' })
             .then(async (res) => {

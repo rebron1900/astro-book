@@ -39,7 +39,8 @@ import {
     putWithProgress,
     readExif,
     sha256Hex,
-    thumbHashOf
+    thumbHashOf,
+    videoContentTypeOf
 } from './admin/image-pipeline';
 import {
     ADMIN_UI_PAGE_SIZE_STEP,
@@ -1176,7 +1177,7 @@ export default function AdminApp() {
     }
 
     function queueFiles(files: File[]) {
-        const { accepted, rejected } = classifyFiles(files);
+        const { groups, rejected } = classifyFiles(files);
         if (rejected.length) {
             // 只列前两个，避免一次拖一堆把提示撑爆
             const detail = rejected
@@ -1186,7 +1187,7 @@ export default function AdminApp() {
             const more = rejected.length > 2 ? ` 等 ${rejected.length} 个文件` : '';
             toastMessage(`已跳过 ${detail}${more}`, 'error');
         }
-        if (!accepted.length) {
+        if (!groups.length) {
             if (!rejected.length) toastMessage('没有可上传的图片文件', 'error');
             return;
         }
@@ -1196,10 +1197,11 @@ export default function AdminApp() {
         if (snapshotAlbumId && !albumById().has(snapshotAlbumId)) snapshotAlbumId = '';
         const snapshotVisibility = uploadVisibility();
         const queuedAt = Date.now();
-        const items: UploadItem[] = accepted.map((file, index) => ({
+        const items: UploadItem[] = groups.map((group, index) => ({
             id: `${queuedAt}-${index}-${Math.random().toString(16).slice(2)}`,
-            file,
-            name: file.name,
+            file: group.image,
+            name: group.image.name,
+            ...(group.video ? { video: group.video, videoName: group.video.name } : {}),
             status: '排队',
             progress: 0,
             albumId: snapshotAlbumId,
@@ -1240,13 +1242,18 @@ export default function AdminApp() {
         uploadStageCaches.set(item.id, cache);
         // presign 已过期且还有 PUT 没做完就整槽作废（新 slot 是新 key，两张都得按新 key 重传）；
         // 若两张都已传完只差 commit，commit 只用 slot 里的 photoId/key、不碰 PUT URL，过期不影响，原样复用。
-        if (cache.slot && presignSlotExpired(cache.slotExpiresAt) && !(cache.originalDone && cache.thumbDone)) {
+        if (
+            cache.slot &&
+            presignSlotExpired(cache.slotExpiresAt) &&
+            !(cache.originalDone && cache.thumbDone && (!item.video || cache.videoDone))
+        ) {
             delete cache.slot;
             delete cache.slotExpiresAt;
             cache.originalDone = false;
             cache.thumbDone = false;
+            cache.videoDone = false;
         }
-        const startStage = resumeStageFor(item.failedStage, cacheLikeOf(cache));
+        const startStage = resumeStageFor(item.failedStage, cacheLikeOf(item, cache));
         const startIndex = uploadStageIndex(startStage);
         const atOrAfter = (stage: UploadStage) => startIndex <= uploadStageIndex(stage);
         let stage: UploadStage = startStage;
@@ -1275,6 +1282,9 @@ export default function AdminApp() {
                 updateUpload(item.id, { status: '准备上传', progress: 22 });
                 if (!cache.slot) {
                     if (!cache.thumb) throw new Error('缩略图尚未生成，请重试');
+                    if (cache.meta?.video && item.video) {
+                        throw new Error('同一张照片不能同时作为 Motion Photo 与 Live Photo 上传');
+                    }
                     const presign = await request<{
                         expiresAt?: string;
                         files?: Array<{
@@ -1285,6 +1295,9 @@ export default function AdminApp() {
                             thumbPutUrl: string;
                             headers: Record<string, string>;
                             thumbHeaders: Record<string, string>;
+                            videoKey?: string;
+                            videoPutUrl?: string;
+                            videoHeaders?: Record<string, string>;
                         }>;
                     }>('/admin/uploads/presign', {
                         method: 'POST',
@@ -1297,17 +1310,28 @@ export default function AdminApp() {
                                     contentType: file.type || 'image/jpeg',
                                     size: file.size,
                                     thumbContentType: cache.thumb.contentType,
-                                    thumbSize: cache.thumb.blob.size
+                                    thumbSize: cache.thumb.blob.size,
+                                    ...(item.video
+                                        ? {
+                                              video: {
+                                                  filename: item.video.name,
+                                                  contentType: videoContentTypeOf(item.video),
+                                                  size: item.video.size
+                                              }
+                                          }
+                                        : {})
                                 }
                             ]
                         }
                     });
                     const slot = presign.files?.[0];
                     if (!slot) throw new Error('无法开始上传，请重试');
+                    if (item.video && !slot.videoPutUrl) throw new Error('服务端未返回视频上传槽，请确认后端已升级');
                     cache.slot = slot;
                     cache.slotExpiresAt = presign.expiresAt ? Date.parse(presign.expiresAt) : undefined;
                     cache.originalDone = false;
                     cache.thumbDone = false;
+                    cache.videoDone = false;
                 }
             }
             const slot = cache.slot;
@@ -1327,12 +1351,27 @@ export default function AdminApp() {
                 updateUpload(item.id, { status: '上传缩略图', progress: 62 });
                 if (!cache.thumb) throw new Error('缩略图尚未生成，请重试');
                 await putWithProgress(slot.thumbPutUrl, slot.thumbHeaders, cache.thumb.blob, (ratio) => {
-                    updateUpload(item.id, { progress: 62 + Math.round(ratio * 22) });
+                    updateUpload(item.id, { progress: 62 + Math.round(ratio * 12) });
                 });
                 cache.thumbDone = true;
             }
 
+            if (atOrAfter('上传视频') && item.video && !cache.videoDone) {
+                stage = '上传视频';
+                updateUpload(item.id, { status: '上传视频', progress: 76 });
+                // 视频阶段接在缩略图（62→74）之后
+                if (!slot.videoPutUrl) throw new Error('服务端未返回视频上传槽，请确认后端已升级');
+                if (!item.video) throw new Error('视频尚未准备好，请重试');
+                await putWithProgress(slot.videoPutUrl, slot.videoHeaders || {}, item.video, (ratio) => {
+                    updateUpload(item.id, { progress: 76 + Math.round(ratio * 10) });
+                });
+                cache.videoDone = true;
+            }
+
             if (!cache.meta || !cache.hash || !cache.thumbHash) throw new Error('上传准备不完整，请重试');
+            if (cache.meta.video && slot.videoKey) {
+                throw new Error('同一张照片不能同时作为 Motion Photo 与 Live Photo 上传');
+            }
             stage = '保存信息';
             updateUpload(item.id, { status: '保存信息', progress: 88 });
             await request('/admin/photos/commit', {
@@ -1357,7 +1396,8 @@ export default function AdminApp() {
                     gps: cache.meta.gps,
                     city: '',
                     tags: cache.meta.tags,
-                    ...(cache.meta.video ? { video: cache.meta.video } : {})
+                    ...(cache.meta.video ? { video: cache.meta.video } : {}),
+                    ...(slot.videoKey ? { videoKey: slot.videoKey } : {})
                 }
             });
             updateUpload(item.id, { status: '完成', progress: 100 });
@@ -2632,8 +2672,8 @@ export default function AdminApp() {
                                     {(item) => (
                                         <li classList={{ 'adm-up-item': true, 'is-failed': item.status === '失败' }}>
                                             <div class="adm-up-row">
-                                                <span class="adm-up-name" title={item.name}>
-                                                    {item.name}
+                                                <span class="adm-up-name" title={item.video ? `${item.name} + ${item.videoName || '视频'}` : item.name}>
+                                                    {item.video ? `${item.name} + ${item.videoName || '视频'}` : item.name}
                                                 </span>
                                                 <span class="adm-up-status">{item.status}</span>
                                             </div>
