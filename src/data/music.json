@@ -1,11 +1,47 @@
 [
   {
     "id": "2026-12-18",
-    "plays": 3,
-    "trackCount": 3,
-    "artists": 3,
-    "durationSecs": 918,
+    "plays": 6,
+    "trackCount": 6,
+    "artists": 6,
+    "durationSecs": 1431,
     "tracks": [
+      {
+        "title": "花圈",
+        "artist": "永力兄弟 / Toryondacloud / 九龙皇帝 / Dezzy / 楊賓Young B",
+        "album": "RTVG TAPE VOL.1:FOON YING GWONG LAM",
+        "plays": 1,
+        "duration": 176,
+        "lastPlayedAt": 1797555933,
+        "time": "09:05",
+        "src": "BitChord",
+        "cover": null,
+        "hue": 15
+      },
+      {
+        "title": "感谢",
+        "artist": "永力兄弟 / Toryondacloud / Lil Chucky / 九龙皇帝",
+        "album": "RTVG TAPE VOL.1:FOON YING GWONG LAM",
+        "plays": 1,
+        "duration": 185,
+        "lastPlayedAt": 1797555748,
+        "time": "09:02",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/d_iOuewR2EL8zrzVwWGghQ==/109951166788958302.jpg?param=240y240",
+        "hue": 89
+      },
+      {
+        "title": "Retro on my way",
+        "artist": "永力兄弟 / TivAaa",
+        "album": "RTVG TAPE VOL.1:FOON YING GWONG LAM",
+        "plays": 1,
+        "duration": 152,
+        "lastPlayedAt": 1797555595,
+        "time": "08:59",
+        "src": "BitChord",
+        "cover": null,
+        "hue": 309
+      },
       {
         "title": "挪威的森林",
         "artist": "伍佰",
