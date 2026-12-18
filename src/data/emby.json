@@ -1,5 +1,22 @@
 [
   {
+    "id": "42445",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E06",
+    "episodeTitle": "张雨熙父母赶来救女",
+    "overview": "张雨熙丈夫因费用拒绝继续治疗，林逸坚持使用ECMO。她的父母赶到医院后同意救治，林逸也收到处分通知。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 14,
+    "lastPlayedAt": 1797596714000,
+    "imageTag": "5091afb69cb977c252eddafcb6cb7459_639331202789574754",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42444",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 41,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797594996000,
     "imageTag": "a16d4ceb1c3be7503bbb68b8a41d09f8_639331202763837263",
     "cover": "/emby-cover/42391.jpg"
@@ -348,14 +365,16 @@
     "type": "episode",
     "title": "火旺",
     "episodeCode": "S01E04",
-    "episodeTitle": "第 4 集",
+    "episodeTitle": "鬼戏",
+    "overview": "离开清风观的李火旺，收下酬劳随同吕状元的戏班赶赴胡家祠堂，为胡家先祖唱鬼戏。夜路途中邪崇尾随纠缠，等到三更开戏，祠堂红灯森森，讨封的喜神登场，向李火旺讨封。危机交织之下，耳边还响起丹阳子的低语，虚实难分的诡异感笼罩着李火旺。",
     "minutes": 26,
-    "rating": null,
+    "rating": 6,
     "seriesRating": 8.7,
     "seriesOverview": "改编自另类修仙小说《道诡异仙》。诡异的天道，异常的仙佛，是真？是假？ 陷入迷惘的李火旺无法分辨。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797175383000,
+    "imageTag": "46ed9aa133aaf88ced66c919251862a1_639331930876190667",
     "cover": "/emby-cover/42068.jpg"
   },
   {
@@ -784,7 +803,7 @@
     "title": "火旺",
     "episodeCode": "S01E03",
     "episodeTitle": "向死而生",
-    "overview": "确认幻觉之物能带入现实后，李火旺不再想\"报告医生\"，反而盘算起靠这门\"特异功能\"发财，回清风观的第一件事就是盯上玄阳师兄腰间的玉佩并趁夜偷走。就在他得手欲逃时，撞见玄阳带着一群人乌泱泱走来，要把他拽走——由此被卷入丹阳子的炼丹局深处。",
+    "overview": "清风观之内异变爆发，丹阳子肉身崩散，幻境彻底失控，道观濒临崩塌。深陷虚无、一心求死的李火旺，被一同受困的众人拉住，在生死危机里结伴逃出清风观，正式离开这座恐怖的新手村。",
     "minutes": 1,
     "rating": 6,
     "seriesRating": 8.7,
@@ -792,7 +811,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796533441000,
-    "imageTag": "309663e1b9270416daca891713db9239_639325870228012472",
+    "imageTag": "309663e1b9270416daca891713db9239_639331930746356548",
     "cover": "/emby-cover/42068.jpg"
   },
   {
@@ -801,7 +820,7 @@
     "title": "火旺",
     "episodeCode": "S01E02",
     "episodeTitle": "丹阳子",
-    "overview": "李火旺在清风观杂役群里目睹丹阳子起炉炼丹、把人当药引，他靠不断默念\"医生说都是幻觉\"强行稳住自己。回到现实病房后，他却发现异世界用过的捣药罐和那颗糖真的出现在手边——虚幻之物被带回了现实，他的病似乎正在失控。",
+    "overview": "丹阳子开炉炼丹，将旁人当作药引，残酷的景象令李火旺惊惧不已。他不断自我催眠这一切只是幻觉，可两件世界开始出现交叉，诡界的物品竟然带到了现实病房。走投无路之下，李火旺只能被迫拜入丹阳子门下。",
     "minutes": 1,
     "rating": 7,
     "seriesRating": 8.7,
@@ -809,7 +828,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796471873000,
-    "imageTag": "64ad20b65374332d2c41988f20fb9ba5_639325870404540595",
+    "imageTag": "64ad20b65374332d2c41988f20fb9ba5_639331930829120231",
     "cover": "/emby-cover/42068.jpg"
   },
   {
@@ -818,7 +837,7 @@
     "title": "火旺",
     "episodeCode": "S01E01",
     "episodeTitle": "李火旺",
-    "overview": "精神病院里的李火旺一闭眼便坠入诡异道观“清风观”，被丹阳子抓来当炼丹药引，靠现编功法苟活并反让师父爆体、残魂入体。现实与道诡世界伤痛互通，他睁眼闭眼皆分不清自己究竟是疯子还是心素修士，开篇即甩出“我分不清，我真的分不清”的迷惘底色。",
+    "overview": "李火旺不断在精神病院与诡异的清风观之间来回穿梭，分不清哪边才是现实。丹阳子凭空出现，黑太岁侵入他的身体，恐怖的异象接连浮现，虚实的界限开始一点点破碎，他被迫坠入这片怪诞的道诡世界。",
     "minutes": 1,
     "rating": 6,
     "seriesRating": 8.7,
@@ -826,7 +845,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796471798000,
-    "imageTag": "898a7e11866ee42ddf434951d2c54177_639325870320256717",
+    "imageTag": "898a7e11866ee42ddf434951d2c54177_639331930775979894",
     "cover": "/emby-cover/42068.jpg"
   },
   {
