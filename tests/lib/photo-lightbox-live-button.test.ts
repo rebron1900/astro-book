@@ -99,6 +99,9 @@ const assertLiveButtonInTopActionGroup = () => {
     // 底部旧位置已移除
     expect(root!.querySelector('.plb-stage > .plb-live-btn')).toBeNull();
     expect(liveBadge.title).toBe('播放实况');
+    // 只保留实况图标，不带文字
+    expect(liveBadge.textContent?.trim()).toBe('');
+    expect(liveBadge.querySelector('svg.plb-live-icon')).toBeTruthy();
 };
 
 describe('灯箱实况按钮位置：DOM 与断点', () => {
@@ -153,5 +156,14 @@ describe('灯箱实况按钮位置：样式约束', () => {
         const glass = ruleBodies(css, (selector) => selector === '.plb-glass')[0];
         expect(glass).toBeTruthy();
         expect(glass.body).toContain('block-size: 2.2rem');
+    });
+
+    it('纯图标样式：与同组按钮同宽高，不含文字字号样式', () => {
+        const base = liveRules.find((rule) => rule.selector === '.plb-live-btn');
+        expect(base).toBeTruthy();
+        expect(base!.body).toContain('inline-size: 2.2rem');
+        expect(base!.body).not.toMatch(/font-size\s*:/);
+        const iconRule = ruleBodies(css, (selector) => selector === '.plb-live-icon')[0];
+        expect(iconRule).toBeTruthy();
     });
 });

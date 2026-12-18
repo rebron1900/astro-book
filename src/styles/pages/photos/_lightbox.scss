@@ -322,21 +322,18 @@ html.plb-open .canvas-rail {
 /* 实况标识入口：位于右上角功能按钮组最左侧（PC 与移动端一致），
    与同组 .plb-glass 同高、同一行；点击切换播放，长按按住播、松手停 */
 .plb-live-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
+    display: grid;
+    place-items: center;
+    inline-size: 2.2rem;
     block-size: 2.2rem;
-    padding: 0 0.72rem;
+    padding: 0;
     border: 1px solid rgb(255 255 255 / 0.14);
     border-radius: 999px;
     background: rgb(18 20 24 / 0.46);
     backdrop-filter: blur(16px) saturate(1.4);
     box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
     color: rgb(255 255 255 / 0.82);
-    font-size: 0.72rem;
-    font-weight: 600;
-    line-height: 1.2;
+    line-height: 1;
     cursor: pointer;
     touch-action: none;
     -webkit-touch-callout: none;
@@ -361,20 +358,17 @@ html.plb-open .canvas-rail {
     display: none;
 }
 
-.plb-live-dot {
-    inline-size: 7px;
-    block-size: 7px;
-    border-radius: 999px;
-    background: #fff;
-    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.22);
+.plb-live-icon {
+    display: block;
+    inline-size: 1.05rem;
+    block-size: 1.05rem;
 }
 
-.plb-live-btn.is-playing .plb-live-dot {
-    background: #ffd166;
-    box-shadow: 0 0 0 2px rgb(255 209 102 / 0.3);
+.plb-live-btn.is-playing {
+    color: #ffd166;
 }
 
-.plb-live-btn.is-loading .plb-live-dot {
+.plb-live-btn.is-loading .plb-live-icon {
     animation: plb-live-pulse 900ms ease-in-out infinite;
 }
 

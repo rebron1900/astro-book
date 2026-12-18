@@ -86,6 +86,10 @@ const ICONS: Record<string, IconNode[]> = {
         ['path', { d: 'M13 17V5' }],
         ['path', { d: 'M8 17v-3' }]
     ],
+    live: [
+        ['circle', { cx: '12', cy: '12', r: '9', 'stroke-dasharray': '3.2 3.4' }],
+        ['circle', { cx: '12', cy: '12', r: '3.4', fill: 'currentColor', stroke: 'none' }]
+    ],
     'panel-right': [
         ['rect', { width: '18', height: '18', x: '3', y: '3', rx: '2' }],
         ['path', { d: 'M15 3v18' }]

@@ -383,11 +383,9 @@ function build(): Parts {
     liveBadge.title = '播放实况';
     liveBadge.setAttribute('aria-label', '播放实况');
     liveBadge.setAttribute('aria-pressed', 'false');
-    const liveDot = el('span', 'plb-live-dot');
-    liveDot.setAttribute('aria-hidden', 'true');
-    const liveText = el('span');
-    liveText.textContent = '实况';
-    liveBadge.append(liveDot, liveText);
+    const liveIcon = icon('live', 17);
+    liveIcon.classList.add('plb-live-icon');
+    liveBadge.append(liveIcon);
 
     stageTop.append(count, topActions);
 
