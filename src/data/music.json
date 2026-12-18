@@ -1,10 +1,10 @@
 [
   {
     "id": "2026-12-18",
-    "plays": 40,
-    "trackCount": 39,
-    "artists": 33,
-    "durationSecs": 9831,
+    "plays": 42,
+    "trackCount": 41,
+    "artists": 35,
+    "durationSecs": 10296,
     "tracks": [
       {
         "title": "挪威的森林",
@@ -17,6 +17,30 @@
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ZVuQ4Cd0hQm07wj79zIaRg==/109951170270558113.jpg?param=240y240",
         "hue": 151
+      },
+      {
+        "title": "暖",
+        "artist": "丛帅",
+        "album": "温暖的盼望",
+        "plays": 1,
+        "duration": 253,
+        "lastPlayedAt": 1797585566,
+        "time": "17:19",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/lFahKeHWrBinuX1yQ8D-mQ==/109951163054488830.jpg?param=240y240",
+        "hue": 216
+      },
+      {
+        "title": "声声慢",
+        "artist": "崔开潮",
+        "album": "急驶的马车",
+        "plays": 1,
+        "duration": 212,
+        "lastPlayedAt": 1797585354,
+        "time": "17:15",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/qMiFV8V6zlOSS9D4FLwFMw==/109951162807427178.jpg?param=240y240",
+        "hue": 268
       },
       {
         "title": "王招君",
