@@ -1,5 +1,22 @@
 [
   {
+    "id": "42459",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E20",
+    "episodeTitle": "杨贵兰病情再现危机",
+    "overview": "杨贵兰术后检查发现新的严重问题，医生进一步查明病因，复杂病情再次考验周筱风与林逸。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 9,
+    "lastPlayedAt": 1797633802000,
+    "imageTag": "736ea6ddb1f94188951c026ebd060227_639331203200065800",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42458",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 8,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797631137000,
     "imageTag": "f46d8f5c62c5e1bfc5b921ad797f2230_639331203178202384",
     "cover": "/emby-cover/42391.jpg"
