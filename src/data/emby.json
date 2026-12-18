@@ -1,5 +1,22 @@
 [
   {
+    "id": "42455",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E16",
+    "episodeTitle": "杨贵兰拒绝治疗",
+    "overview": "方筱然发现杨贵兰偷偷喝酒吃东西，得知她长期住院并对手术心存恐惧，开始耐心了解她的真实想法。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 10,
+    "lastPlayedAt": 1797623107000,
+    "imageTag": "0b81dd1cda3dc034754bb925a398d656_639331203120929878",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42454",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 8,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797620441000,
     "imageTag": "176dbe1b7cea8cbd0ea4d7267e9d61cb_639331203109501134",
     "cover": "/emby-cover/42391.jpg"
