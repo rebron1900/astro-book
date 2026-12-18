@@ -101,7 +101,12 @@ const assertLiveButtonInTopActionGroup = () => {
     expect(liveBadge.title).toBe('播放实况');
     // 只保留实况图标，不带文字
     expect(liveBadge.textContent?.trim()).toBe('');
-    expect(liveBadge.querySelector('svg.plb-live-icon')).toBeTruthy();
+    const iconSvg = liveBadge.querySelector('svg.plb-live-icon');
+    expect(iconSvg).toBeTruthy();
+    // 使用原项目（Afilmory）同款实况图标 MingCute live-photo-line
+    const iconPath = iconSvg!.querySelector('path');
+    expect(iconPath?.getAttribute('d')?.startsWith('M12.421 20.019')).toBe(true);
+    expect(iconPath?.getAttribute('fill')).toBe('currentColor');
 };
 
 describe('灯箱实况按钮位置：DOM 与断点', () => {
