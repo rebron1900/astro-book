@@ -1,5 +1,22 @@
 [
   {
+    "id": "42448",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E09",
+    "episodeTitle": "晏辉手术顺利完成",
+    "overview": "晏辉面对严重病情仍拒绝手术，林逸耐心劝说。周筱风也参与治疗方案讨论，最终促使晏辉决定接受手术。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 11,
+    "lastPlayedAt": 1797604420000,
+    "imageTag": "24030b66f9aac8a873ed54f670b43f3d_639331202901269090",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42447",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 11,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797601753000,
     "imageTag": "cc53eccb747372dd21d82ce41db3f434_639331202847547669",
     "cover": "/emby-cover/42391.jpg"
