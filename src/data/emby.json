@@ -11,10 +11,26 @@
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
     "played": false,
-    "playedPercent": 33,
-    "lastPlayedAt": 1797573092000,
+    "playedPercent": 41,
+    "lastPlayedAt": 1797594996000,
     "imageTag": "a16d4ceb1c3be7503bbb68b8a41d09f8_639331202763837263",
     "cover": "/emby-cover/42391.jpg"
+  },
+  {
+    "id": "42366",
+    "type": "movie",
+    "title": "功夫",
+    "meta": "2026 · 动作",
+    "overview": "讲述两个鲁蛇高中生渊仔、阿义遇上了身怀盖世武功的流浪汉黄骏，他们不只要重建这个城市的正义，也要解开黄骏的身世之谜，还有功夫背后的颠覆性大秘密。",
+    "minutes": 115,
+    "rating": 5.5,
+    "seriesRating": null,
+    "seriesOverview": null,
+    "played": false,
+    "playedPercent": 34,
+    "lastPlayedAt": 1797592642000,
+    "imageTag": "9527341e9c208a4dfc827d348ef72a5a_639330838401186758",
+    "cover": "/emby-cover/42366.jpg"
   },
   {
     "id": "42443",
