@@ -1,5 +1,50 @@
 [
   {
+    "id": "2026-12-18",
+    "plays": 3,
+    "trackCount": 3,
+    "artists": 3,
+    "durationSecs": 918,
+    "tracks": [
+      {
+        "title": "挪威的森林",
+        "artist": "伍佰",
+        "album": "我们的主打歌",
+        "plays": 1,
+        "duration": 391,
+        "lastPlayedAt": 1797553709,
+        "time": "08:28",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/QoYAmdyE7FL_vc9rwNeS9w==/64871186055842.jpg?param=240y240",
+        "hue": 151
+      },
+      {
+        "title": "爱如潮水",
+        "artist": "张信哲",
+        "album": "张信哲精选",
+        "plays": 1,
+        "duration": 272,
+        "lastPlayedAt": 1797552932,
+        "time": "08:15",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/3KEnCtf_DNhprllGVGRelg==/109951167784456616.jpg?param=240y240",
+        "hue": 126
+      },
+      {
+        "title": "当你孤单你会想起谁",
+        "artist": "张栋梁",
+        "album": "张栋梁 首张同名专辑",
+        "plays": 1,
+        "duration": 255,
+        "lastPlayedAt": 1797552677,
+        "time": "08:11",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/MVnSaRgBJ6Xga_t_mjwGlw==/19047939439853444.jpg?param=240y240",
+        "hue": 3
+      }
+    ]
+  },
+  {
     "id": "2026-12-17",
     "plays": 70,
     "trackCount": 70,
