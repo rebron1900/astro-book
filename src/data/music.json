@@ -1,10 +1,10 @@
 [
   {
     "id": "2026-12-18",
-    "plays": 46,
-    "trackCount": 45,
-    "artists": 39,
-    "durationSecs": 11175,
+    "plays": 48,
+    "trackCount": 47,
+    "artists": 41,
+    "durationSecs": 11633,
     "tracks": [
       {
         "title": "挪威的森林",
@@ -17,6 +17,30 @@
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ZVuQ4Cd0hQm07wj79zIaRg==/109951170270558113.jpg?param=240y240",
         "hue": 151
+      },
+      {
+        "title": "碎银几两",
+        "artist": "轩东",
+        "album": "碎银几两",
+        "plays": 1,
+        "duration": 242,
+        "lastPlayedAt": 1797589190,
+        "time": "18:19",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/5lXXNTr5dsPdTC7yb6k2sg==/109951172556748444.jpg?param=240y240",
+        "hue": 111
+      },
+      {
+        "title": "花雨赋诗来(七夕节特别企划)",
+        "artist": "绅士张儿 / AubadeVale",
+        "album": "花雨赋诗来（七夕节特别企划）",
+        "plays": 1,
+        "duration": 216,
+        "lastPlayedAt": 1797588973,
+        "time": "18:16",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/6KPUXEuS6naEUep-A5ijTw==/109951166277893280.jpg?param=240y240",
+        "hue": 208
       },
       {
         "title": "我要你",
