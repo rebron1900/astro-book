@@ -1,5 +1,22 @@
 [
   {
+    "id": "42444",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E05",
+    "episodeTitle": "张雨熙病情恶化",
+    "overview": "周筱风成为冠脉组组长，林逸接受停职处分。张雨熙因感染病情恶化，林逸和方筱然开始全力抢救她。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 12,
+    "lastPlayedAt": 1797573092000,
+    "imageTag": "a16d4ceb1c3be7503bbb68b8a41d09f8_639331202763837263",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42443",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": 9,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 9,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797570502000,
     "imageTag": "5391388fc81ae2d9624b04a2ae2b1d41_639331202738542818",
     "cover": "/emby-cover/42391.jpg"
