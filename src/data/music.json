@@ -1,11 +1,107 @@
 [
   {
     "id": "2026-12-18",
-    "plays": 18,
-    "trackCount": 18,
-    "artists": 17,
-    "durationSecs": 4721,
+    "plays": 26,
+    "trackCount": 25,
+    "artists": 23,
+    "durationSecs": 6742,
     "tracks": [
+      {
+        "title": "挪威的森林",
+        "artist": "伍佰",
+        "album": "滚石香港黄金十年 伍佰精选",
+        "plays": 2,
+        "duration": 392,
+        "lastPlayedAt": 1797566400,
+        "time": "12:00",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/ZVuQ4Cd0hQm07wj79zIaRg==/109951170270558113.jpg?param=240y240",
+        "hue": 151
+      },
+      {
+        "title": "遗憾总是贯穿人生始终",
+        "artist": "供销社乐队 / 边缘",
+        "album": "遗憾总是贯穿人生始终",
+        "plays": 1,
+        "duration": 211,
+        "lastPlayedAt": 1797567371,
+        "time": "12:16",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/ERu6tiyFQ-rpGSsFMkrCIQ==/109951174155476123.jpg?param=240y240",
+        "hue": 243
+      },
+      {
+        "title": "男孩别哭",
+        "artist": "海龟先生",
+        "album": "海龟先生",
+        "plays": 1,
+        "duration": 306,
+        "lastPlayedAt": 1797567064,
+        "time": "12:11",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/2RK3M4OqTibOaqk1Ux6k6Q==/109951172945801102.jpg?param=240y240",
+        "hue": 53
+      },
+      {
+        "title": "Last Dance",
+        "artist": "伍佰 & China Blue",
+        "album": "爱情的尽头",
+        "plays": 1,
+        "duration": 271,
+        "lastPlayedAt": 1797566792,
+        "time": "12:06",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/2oI02UZgag5rYV1z76OFTQ==/109951170729177304.jpg?param=240y240",
+        "hue": 95
+      },
+      {
+        "title": "夜的钢琴曲五",
+        "artist": "石进",
+        "album": "夜的钢琴曲 Demo集",
+        "plays": 1,
+        "duration": 130,
+        "lastPlayedAt": 1797566269,
+        "time": "11:57",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/BUGjlj2O8qY0mmHmVuer6Q==/109951168892676402.jpg?param=240y240",
+        "hue": 164
+      },
+      {
+        "title": "泸沽湖",
+        "artist": "麻园诗人",
+        "album": "不爱说话的人",
+        "plays": 1,
+        "duration": 246,
+        "lastPlayedAt": 1797566022,
+        "time": "11:53",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/g-DSeCj_1yXEsgvUy3rSdA==/109951171928923180.jpg?param=240y240",
+        "hue": 350
+      },
+      {
+        "title": "我要你",
+        "artist": "潘法海",
+        "album": "我要你",
+        "plays": 1,
+        "duration": 244,
+        "lastPlayedAt": 1797565778,
+        "time": "11:49",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/wPAduRVlyAgMok4kHJlt4A==/109951164929442337.jpg?param=240y240",
+        "hue": 278
+      },
+      {
+        "title": "慢慢喜欢你",
+        "artist": "莫文蔚",
+        "album": "我们在中场相遇",
+        "plays": 1,
+        "duration": 221,
+        "lastPlayedAt": 1797565556,
+        "time": "11:45",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/VYZejIv5M-K4RsHKkyXQFQ==/109951165958895028.jpg?param=240y240",
+        "hue": 352
+      },
       {
         "title": "灰色轨迹",
         "artist": "Beyond",
@@ -185,18 +281,6 @@
         "src": "BitChord",
         "cover": "https://p2.music.126.net/d_iOuewR2EL8zrzVwWGghQ==/109951166788958302.jpg?param=240y240",
         "hue": 309
-      },
-      {
-        "title": "挪威的森林",
-        "artist": "伍佰",
-        "album": "我们的主打歌",
-        "plays": 1,
-        "duration": 391,
-        "lastPlayedAt": 1797553709,
-        "time": "08:28",
-        "src": "BitChord",
-        "cover": "https://p1.music.126.net/QoYAmdyE7FL_vc9rwNeS9w==/64871186055842.jpg?param=240y240",
-        "hue": 151
       },
       {
         "title": "爱如潮水",
