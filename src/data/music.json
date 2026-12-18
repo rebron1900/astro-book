@@ -1,11 +1,71 @@
 [
   {
     "id": "2026-12-18",
-    "plays": 6,
-    "trackCount": 6,
-    "artists": 6,
-    "durationSecs": 1431,
+    "plays": 11,
+    "trackCount": 11,
+    "artists": 11,
+    "durationSecs": 2777,
     "tracks": [
+      {
+        "title": "这世界那么多人",
+        "artist": "莫文蔚",
+        "album": "这世界那么多人",
+        "plays": 1,
+        "duration": 285,
+        "lastPlayedAt": 1797563323,
+        "time": "11:08",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/LOTxqRjFm03VJEOHJbUqMw==/109951165944804127.jpg?param=240y240",
+        "hue": 226
+      },
+      {
+        "title": "如愿",
+        "artist": "王菲",
+        "album": "如愿",
+        "plays": 1,
+        "duration": 265,
+        "lastPlayedAt": 1797563036,
+        "time": "11:03",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/SvTfw8UsSPbt6bk-i0n3IQ==/109951166537609949.jpg?param=240y240",
+        "hue": 186
+      },
+      {
+        "title": "给自己的歌",
+        "artist": "李宗盛",
+        "album": "南下专线",
+        "plays": 1,
+        "duration": 278,
+        "lastPlayedAt": 1797562749,
+        "time": "10:59",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/CZQlP4Qgy2jbk22BKyDkUA==/120946279068589.jpg?param=240y240",
+        "hue": 318
+      },
+      {
+        "title": "搬家",
+        "artist": "张震岳",
+        "album": "跟着感觉走",
+        "plays": 1,
+        "duration": 241,
+        "lastPlayedAt": 1797562508,
+        "time": "10:55",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/105P5IVZPNxI7pVGCeWPSA==/109951171491749256.jpg?param=240y240",
+        "hue": 218
+      },
+      {
+        "title": "知我",
+        "artist": "国风堂 / 哦漏",
+        "album": "知我",
+        "plays": 1,
+        "duration": 277,
+        "lastPlayedAt": 1797556562,
+        "time": "09:16",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/_etyUh1ofScyTMFArsJXWg==/109951164415301539.jpg?param=240y240",
+        "hue": 349
+      },
       {
         "title": "花圈",
         "artist": "永力兄弟 / Toryondacloud / 九龙皇帝 / Dezzy / 楊賓Young B",
@@ -39,7 +99,7 @@
         "lastPlayedAt": 1797555595,
         "time": "08:59",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/d_iOuewR2EL8zrzVwWGghQ==/109951166788958302.jpg?param=240y240",
         "hue": 309
       },
       {
