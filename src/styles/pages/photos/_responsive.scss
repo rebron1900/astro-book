@@ -127,10 +127,6 @@
             calc(1.5rem + env(safe-area-inset-left, 0px));
     }
 
-    .plb-img {
-        max-block-size: 100%;
-    }
-
     .plb-film {
         block-size: calc(3rem + env(safe-area-inset-bottom, 0px));
         flex-basis: calc(3rem + env(safe-area-inset-bottom, 0px));

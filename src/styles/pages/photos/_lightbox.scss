@@ -1,6 +1,15 @@
 /* 沉浸灯箱：氛围背景、舞台、缩放、胶片条与加载指示器。 */
 /* ---------------- 沉浸灯箱 ---------------- */
 
+/* 缩放走布局尺寸而不是 transform scale：整层 transform 放大时浏览器会先按 1× 栅格化
+   再拉伸纹理，2.5× 下看起来像放大的缩略图。注册百分比变量后既能按目标尺寸重绘清晰原图，
+   又能保留双击还原时的平滑过渡。 */
+@property --plb-zoom {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 100%;
+}
+
 html.plb-open body {
     overflow: hidden;
 }
@@ -204,6 +213,7 @@ html.plb-open .canvas-rail {
     justify-content: center;
     transform-origin: center center;
     will-change: transform;
+    --plb-zoom: 100%;
 }
 
 .plb-slide {
@@ -258,10 +268,10 @@ html.plb-open .canvas-rail {
     grid-area: 1 / 1;
     min-inline-size: 0;
     min-block-size: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    max-inline-size: 100%;
-    max-block-size: 100%;
+    inline-size: var(--plb-zoom, 100%);
+    block-size: var(--plb-zoom, 100%);
+    max-inline-size: none;
+    max-block-size: none;
     object-fit: contain;
     user-select: none;
     -webkit-user-drag: none;

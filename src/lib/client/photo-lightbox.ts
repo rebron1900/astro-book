@@ -475,17 +475,23 @@ function build(): Parts {
     document.body.appendChild(root);
 
     const applyTransform = () => {
-        frame.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
+        // 缩放交给布局尺寸（--plb-zoom 作用在图片宽高上），transform 只做平移：
+        // 否则 2.5× 时浏览器会按 1× 栅格化再拉伸，清晰度只剩缩略图水平。
+        frame.style.setProperty('--plb-zoom', `${(scale * 100).toFixed(2)}%`);
+        frame.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
         zoomSlider?.sync(scale, LIGHTBOX_ZOOM_LIMITS);
         root.classList.toggle('is-scaled', Math.abs(scale - 1) > 0.01);
     };
 
     /** 放大态平移边界：只允许在照片自身范围内移动，缩回 100% 时自动归零 */
     const clampPan = () => {
-        const img = frame.querySelector<HTMLImageElement>('.plb-slide.is-current .plb-img');
-        if (!img || !img.naturalWidth || !img.naturalHeight) return;
-        const boxW = img.clientWidth;
-        const boxH = img.clientHeight;
+        const slide = frame.querySelector<HTMLElement>('.plb-slide.is-current');
+        const img = slide?.querySelector<HTMLImageElement>('.plb-img');
+        if (!slide || !img || !img.naturalWidth || !img.naturalHeight) return;
+        // 图片实际宽高会随 --plb-zoom 放大，边界要按“未缩放时的可用格”与 natural 尺寸重算。
+        const cs = window.getComputedStyle(slide);
+        const boxW = slide.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+        const boxH = slide.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
         if (!boxW || !boxH) return;
         const fit = Math.min(boxW / img.naturalWidth, boxH / img.naturalHeight);
         const scaledW = img.naturalWidth * fit * scale;
@@ -520,7 +526,9 @@ function build(): Parts {
         tx = 0;
         ty = 0;
         clampPan();
-        frame.style.transition = animate ? 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+        frame.style.transition = animate
+            ? 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1), --plb-zoom 240ms cubic-bezier(0.22, 1, 0.36, 1)'
+            : 'none';
         applyTransform();
         if (animate) {
             window.setTimeout(() => {
