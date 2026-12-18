@@ -1,5 +1,22 @@
 [
   {
+    "id": "42454",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E15",
+    "episodeTitle": "蔷薇拒绝接受手术",
+    "overview": "患者蔷薇因担心手术风险拒绝治疗，林逸多次劝说无果，只能寻求周筱风和方筱然帮助。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 8,
+    "lastPlayedAt": 1797620441000,
+    "imageTag": "176dbe1b7cea8cbd0ea4d7267e9d61cb_639331203109501134",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42453",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 9,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797617776000,
     "imageTag": "e86d184ed1cdf197d40cd2d928393b4a_639331203080172281",
     "cover": "/emby-cover/42391.jpg"
