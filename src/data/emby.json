@@ -1,5 +1,22 @@
 [
   {
+    "id": "42450",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E11",
+    "episodeTitle": "晏辉术后出现险情",
+    "overview": "晏辉术后出现心包积液，白及怀疑与林逸手术有关。方筱然坚持观察，最终避免了不必要的再次手术。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 9,
+    "lastPlayedAt": 1797609752000,
+    "imageTag": "108b69ffdc830bf58934bae3fb15272e_639331202988559492",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42449",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 10,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797607086000,
     "imageTag": "51e92de1452a4cd4003d06426526893c_639331202924918252",
     "cover": "/emby-cover/42391.jpg"
