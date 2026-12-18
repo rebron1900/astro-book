@@ -91,6 +91,9 @@ export type PhotoForm = {
 
 export type UploadStatus = '排队' | '读取图片' | '生成缩略图' | '准备上传' | '上传原图' | '上传缩略图' | '保存信息' | '完成' | '失败';
 
+/** 可记录 failedStage 的处理阶段（不含排队/完成/失败本身）。 */
+export type UploadStage = '读取图片' | '生成缩略图' | '准备上传' | '上传原图' | '上传缩略图' | '保存信息';
+
 export type UploadItem = {
     id: string;
     file: File;
@@ -98,7 +101,25 @@ export type UploadItem = {
     status: UploadStatus;
     progress: number;
     error?: string;
+    /** 入队快照：入队即定格，之后改下拉不影响已入队项。'' = 不归入相册。 */
+    albumId: string;
+    visibility: 'public' | 'private';
+    /** 已失败次数（每次失败 +1）。 */
+    attempts: number;
+    failedStage?: UploadStage;
+    queuedAt: number;
 };
+
+/** presign 返回的单文件槽位；同页会话内缓存，失败重试优先复用以免重复 presign 产生孤儿对象。 */
+export interface PresignSlot {
+    photoId: string;
+    originalKey: string;
+    thumbKey: string;
+    originalPutUrl: string;
+    thumbPutUrl: string;
+    headers: Record<string, string>;
+    thumbHeaders: Record<string, string>;
+}
 
 export type SortKey = 'dateTaken' | 'createdAt' | 'sortOrder';
 

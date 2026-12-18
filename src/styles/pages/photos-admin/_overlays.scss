@@ -233,6 +233,20 @@
     background: var(--adm-danger);
 }
 
+.adm-up-error {
+    margin-top: 4px;
+    color: var(--adm-danger);
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.adm-up-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: 2px;
+}
+
 /* ---------------- 检视器 ---------------- */
 
 .adm-inspector-scrim {

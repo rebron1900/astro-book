@@ -8,7 +8,7 @@
  * 后端也接受 HttpOnly Cookie，这里继续用 Bearer 即可零返工。
  */
 import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
-import { createApiClient, friendlyMessage, withErrorToast } from './admin/api';
+import { ApiError, createApiClient, friendlyMessage, withErrorToast } from './admin/api';
 import {
     batchEditFieldCount,
     batchEditIssue,
@@ -42,17 +42,38 @@ import {
     thumbHashOf
 } from './admin/image-pipeline';
 import {
+    ADMIN_UI_PAGE_SIZE_STEP,
+    ADMIN_UI_STORAGE_KEY,
     INITIAL_ALBUM_MODAL,
     INITIAL_AUTH,
-    INITIAL_VIEW,
     albumCountMapOf,
+    parseAdminUiState,
+    reconcileAdminUiState,
     selectedSetOf,
+    serializeAdminUiState,
+    type AdminUiState,
     type AdminView,
     type AlbumModalState,
     type AuthState,
     type ConfirmState
 } from './admin/state';
-import type { Album, AlbumForm, AlbumVisibility, BatchState, Health, Photo, PhotoForm, SortKey, UploadItem } from './admin/types';
+import type { Album, AlbumForm, AlbumVisibility, BatchState, Health, Photo, PhotoForm, SortKey, UploadItem, UploadStage } from './admin/types';
+import {
+    cacheLikeOf,
+    clearUploadRecords,
+    deleteUploadRecord,
+    failedUploadsOf,
+    isUploadStage,
+    listUploadRecords,
+    presignSlotExpired,
+    putUploadRecord,
+    restoredItemsFromRecords,
+    resumeStageFor,
+    toStoredUploadRecord,
+    uploadQueueIdbAvailable,
+    uploadStageIndex,
+    type UploadStageCache
+} from './admin/upload-queue';
 
 const DEFAULT_API_BASE =
     ((import.meta.env.PUBLIC_PHOTOS_API_BASE as string | undefined) ?? '').replace(/\/+$/, '') ||
@@ -61,7 +82,7 @@ const TOKEN_KEY = 'photo_admin_token';
 const API_BASE_KEY = 'photo_admin_api_base';
 // 拆开写，避免源码里出现容易被误认成占位符的连续花括号。
 const PASSWORD_FIELD = 'pass' + 'word';
-const PAGE_SIZE = 60;
+const PAGE_SIZE = ADMIN_UI_PAGE_SIZE_STEP;
 const LOCAL_ENDPOINT_HOSTS = new Set(['127.0.0.1', 'localhost']);
 /** 生产构建不暴露端点编辑；开发构建默认展开。 */
 const ENDPOINT_EDITABLE = import.meta.env.DEV;
@@ -83,6 +104,14 @@ function normalizeEndpoint(next: string): string | null {
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
     if (!import.meta.env.DEV || !LOCAL_ENDPOINT_HOSTS.has(url.hostname)) return null;
     return clean;
+}
+
+function readStoredAdminUiState(): AdminUiState {
+    try {
+        return parseAdminUiState(sessionStorage.getItem(ADMIN_UI_STORAGE_KEY));
+    } catch {
+        return parseAdminUiState(null);
+    }
 }
 
 /** 启动时读取上次端点；不合法就丢掉并回到默认值。 */
@@ -150,6 +179,9 @@ function ModeSeg(props: {
 type RatingsMap = Record<string, { avg: number; count: number }>;
 
 export default function AdminApp() {
+    // UI 状态记忆：初值同步读 sessionStorage（防御解析，坏数据回默认）；
+    // token 仍只走 TOKEN_KEY，不进这份状态、绝不进 localStorage。
+    const persistedUi = readStoredAdminUiState();
     const [apiBase, setApiBase] = createSignal(readStoredApiBase());
     const [endpointDraft, setEndpointDraft] = createSignal(apiBase());
     const [endpointOpen, setEndpointOpen] = createSignal(ENDPOINT_EDITABLE);
@@ -173,24 +205,24 @@ export default function AdminApp() {
     const [photos, setPhotos] = createSignal<Photo[]>([]);
     const [loading, setLoading] = createSignal(false);
     const [loadError, setLoadError] = createSignal('');
-    const [view, setView] = createSignal<AdminView>(INITIAL_VIEW);
+    const [view, setView] = createSignal<AdminView>(persistedUi.view);
     const viewKind = () => view().kind;
     const selectedAlbumId = () => {
         const current = view();
         return current.kind === 'album' ? current.albumId : '';
     };
 
-    const [filters, setFilters] = createSignal<AdminFilters>(createAdminFilters());
+    const [filters, setFilters] = createSignal<AdminFilters>(persistedUi.filters);
     const [filtersOpen, setFiltersOpen] = createSignal(false);
     const [ratings, setRatings] = createSignal<RatingsMap>({});
     const [ratingsState, setRatingsState] = createSignal<'idle' | 'loading' | 'ready' | 'error'>('idle');
     const search = () => filters().search;
     const visibility = () => filters().visibility;
-    const [sortKey, setSortKey] = createSignal<SortKey>('createdAt');
-    const [sortDir, setSortDir] = createSignal<'desc' | 'asc'>('desc');
-    const [layout, setLayout] = createSignal<'grid' | 'list'>('grid');
-    const [pageSize, setPageSize] = createSignal(PAGE_SIZE);
-    const [sidebarOpen, setSidebarOpen] = createSignal(false);
+    const [sortKey, setSortKey] = createSignal<SortKey>(persistedUi.sortKey);
+    const [sortDir, setSortDir] = createSignal<'desc' | 'asc'>(persistedUi.sortDir);
+    const [layout, setLayout] = createSignal<'grid' | 'list'>(persistedUi.layout);
+    const [pageSize, setPageSize] = createSignal(persistedUi.pageSize);
+    const [sidebarOpen, setSidebarOpen] = createSignal(persistedUi.sidebarOpen);
 
     const [selected, setSelected] = createSignal<string[]>([]);
     const [lastClicked, setLastClicked] = createSignal(-1);
@@ -206,10 +238,47 @@ export default function AdminApp() {
 
     const [uploadOpen, setUploadOpen] = createSignal(false);
     const [uploads, setUploads] = createSignal<UploadItem[]>([]);
-    const [uploadAlbumId, setUploadAlbumId] = createSignal('');
-    const [uploadVisibility, setUploadVisibility] = createSignal<'public' | 'private'>('public');
+    const [uploadAlbumId, setUploadAlbumId] = createSignal(persistedUi.uploadAlbumId);
+    const [uploadVisibility, setUploadVisibility] = createSignal<'public' | 'private'>(persistedUi.uploadVisibility);
     const [uploadRunning, setUploadRunning] = createSignal(false);
+    const [restoredUploadCount, setRestoredUploadCount] = createSignal(0);
     const [dragOver, setDragOver] = createSignal(false);
+    // 同页会话内的阶段缓存（缩略图/hash/meta/presign/原图缩略图完成标记），不进信号、不落盘。
+    const uploadStageCaches = new Map<string, UploadStageCache>();
+    let uploadQueueRestored = false;
+    let uploadPersistWarned = false;
+
+    // UI 状态记忆写回：任一视图信号变化即整份序列化（纯函数防御清洗后落盘），
+    // 会话存储写失败（隐私模式等）只吞掉，不阻塞界面。
+    const currentUiState = (): AdminUiState => ({
+        view: view(),
+        filters: filters(),
+        sortKey: sortKey(),
+        sortDir: sortDir(),
+        layout: layout(),
+        pageSize: pageSize(),
+        sidebarOpen: sidebarOpen(),
+        uploadAlbumId: uploadAlbumId(),
+        uploadVisibility: uploadVisibility()
+    });
+    createEffect(() => {
+        const text = serializeAdminUiState(currentUiState());
+        try {
+            sessionStorage.setItem(ADMIN_UI_STORAGE_KEY, text);
+        } catch {
+            // 存储不可用时静默降级为内存状态
+        }
+    });
+
+    /** 相册列表到手后把已删相册的恢复状态兜底掉（纯函数对齐，逐字段回写）。 */
+    function reconcilePersistedUi(albumIds: string[]) {
+        const current = currentUiState();
+        const next = reconcileAdminUiState(current, albumIds);
+        if (next === current) return;
+        if (next.view !== current.view) setView(next.view);
+        if (next.filters !== current.filters) setFilters(next.filters);
+        if (next.uploadAlbumId !== current.uploadAlbumId) setUploadAlbumId(next.uploadAlbumId);
+    }
 
     const [albumModal, setAlbumModal] = createSignal<AlbumModalState>(INITIAL_ALBUM_MODAL);
     const albumModalOpen = () => albumModal().kind !== 'closed';
@@ -439,6 +508,8 @@ export default function AdminApp() {
         setSelected([]);
         setView({ kind: 'all' });
         setUploads([]);
+        uploadStageCaches.clear();
+        void clearUploadRecords();
         setInspectorId('');
         setConfirmState(null);
         setAlbumModal({ kind: 'closed' });
@@ -461,6 +532,7 @@ export default function AdminApp() {
             const albumResult = await request<{ albums: Album[] }>('/admin/albums', { signal: controller.signal });
             if (seq !== loadSeq) return;
             setAlbums(albumResult.albums || []);
+            reconcilePersistedUi((albumResult.albums || []).map((album) => album.id));
 
             const list: Photo[] = [];
             let cursor: number | null = 0;
@@ -475,6 +547,7 @@ export default function AdminApp() {
                 pages += 1;
             }
             setPhotos(list);
+            if (viewKind() === 'maintenance') void loadHealth();
             setSelected((ids) => ids.filter((id) => list.some((photo) => photo.id === id)));
             if (cursor !== null) toastMessage('照片数量超过 12000 张，列表只加载了前 12000 张', 'error');
         } catch (error) {
@@ -1084,6 +1157,24 @@ export default function AdminApp() {
 
     /* ---------------- 上传 ---------------- */
 
+    function warnUploadPersistOnce() {
+        if (uploadPersistWarned) return;
+        uploadPersistWarned = true;
+        toastMessage('浏览器无法保存上传队列，刷新后待传图片将丢失', 'error');
+    }
+
+    /** 落盘一条队列项（原图 Blob + 快照）；完成删记录；失败只提示一次、不阻塞。 */
+    function persistUploadItem(item: UploadItem) {
+        if (item.status === '完成') {
+            uploadStageCaches.delete(item.id);
+            void deleteUploadRecord(item.id);
+            return;
+        }
+        void putUploadRecord(toStoredUploadRecord(item, item.file)).then((ok) => {
+            if (!ok) warnUploadPersistOnce();
+        });
+    }
+
     function queueFiles(files: File[]) {
         const { accepted, rejected } = classifyFiles(files);
         if (rejected.length) {
@@ -1099,74 +1190,150 @@ export default function AdminApp() {
             if (!rejected.length) toastMessage('没有可上传的图片文件', 'error');
             return;
         }
-        const items: UploadItem[] = accepted.map((file) => ({
-            id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        // 入队快照：此刻就定格相册归属与可见性，之后改下拉不影响已入队项。
+        // 当前视图是某相册时沿用旧行为归入该相册（并把下拉同步过去让用户看见）。
+        let snapshotAlbumId = viewKind() === 'album' ? selectedAlbumId() : uploadAlbumId();
+        if (snapshotAlbumId && !albumById().has(snapshotAlbumId)) snapshotAlbumId = '';
+        const snapshotVisibility = uploadVisibility();
+        const queuedAt = Date.now();
+        const items: UploadItem[] = accepted.map((file, index) => ({
+            id: `${queuedAt}-${index}-${Math.random().toString(16).slice(2)}`,
             file,
             name: file.name,
             status: '排队',
-            progress: 0
+            progress: 0,
+            albumId: snapshotAlbumId,
+            visibility: snapshotVisibility,
+            attempts: 0,
+            queuedAt
         }));
         setUploads((current) => [...items, ...current]);
-        if (viewKind() === 'album') setUploadAlbumId(selectedAlbumId());
-        else if (uploadAlbumId() && !albumById().has(uploadAlbumId())) setUploadAlbumId('');
+        if (snapshotAlbumId !== uploadAlbumId()) setUploadAlbumId(snapshotAlbumId);
+        for (const item of items) persistUploadItem(item);
         setUploadOpen(true);
     }
 
     function updateUpload(id: string, patch: Partial<UploadItem>) {
         setUploads((items) => items.map((item) => (item.id === id ? { ...item, ...patch } : item)));
+        // 只在关键状态变化时落盘（排队/失败/完成）；进行中阶段刷新后统一归一为排队，
+        // 逐阶段重写大 Blob 没有必要。
+        if (patch.status === '排队' || patch.status === '失败' || patch.status === '完成') {
+            const fresh = uploads().find((item) => item.id === id);
+            if (fresh) persistUploadItem(fresh);
+            else {
+                uploadStageCaches.delete(id);
+                void deleteUploadRecord(id);
+            }
+        }
     }
 
-    async function uploadOne(item: UploadItem, albumId: string, visibility: 'public' | 'private') {
-        const file = item.file;
-        updateUpload(item.id, { status: '读取图片', progress: 4, error: undefined });
-        const bitmap = await bitmapOf(file);
-        try {
-            updateUpload(item.id, { status: '生成缩略图', progress: 12 });
-            const thumb = await makeThumb(bitmap);
-            const thumbHash = await thumbHashOf(bitmap);
-            const hash = await sha256Hex(file);
-            const meta = await readExif(file);
+    function stageOfError(error: unknown, fallback?: UploadStage): UploadStage | undefined {
+        const stage = (error as { uploadStage?: unknown } | null)?.uploadStage;
+        return isUploadStage(stage) ? stage : fallback;
+    }
 
-            updateUpload(item.id, { status: '准备上传', progress: 22 });
-            const presign = await request<{
-                files?: Array<{
-                    photoId: string;
-                    originalKey: string;
-                    thumbKey: string;
-                    originalPutUrl: string;
-                    thumbPutUrl: string;
-                    headers: Record<string, string>;
-                    thumbHeaders: Record<string, string>;
-                }>;
-            }>('/admin/uploads/presign', {
-                method: 'POST',
-                body: {
-                    albumId: albumId || undefined,
-                    visibility,
-                    files: [
-                        {
-                            filename: file.name,
-                            contentType: file.type || 'image/jpeg',
-                            size: file.size,
-                            thumbContentType: thumb.contentType,
-                            thumbSize: thumb.blob.size
+    async function uploadOne(item: UploadItem) {
+        const file = item.file;
+        const albumId = item.albumId;
+        const visibility = item.visibility;
+        const cache = uploadStageCaches.get(item.id) ?? {};
+        uploadStageCaches.set(item.id, cache);
+        // presign 已过期且还有 PUT 没做完就整槽作废（新 slot 是新 key，两张都得按新 key 重传）；
+        // 若两张都已传完只差 commit，commit 只用 slot 里的 photoId/key、不碰 PUT URL，过期不影响，原样复用。
+        if (cache.slot && presignSlotExpired(cache.slotExpiresAt) && !(cache.originalDone && cache.thumbDone)) {
+            delete cache.slot;
+            delete cache.slotExpiresAt;
+            cache.originalDone = false;
+            cache.thumbDone = false;
+        }
+        const startStage = resumeStageFor(item.failedStage, cacheLikeOf(cache));
+        const startIndex = uploadStageIndex(startStage);
+        const atOrAfter = (stage: UploadStage) => startIndex <= uploadStageIndex(stage);
+        let stage: UploadStage = startStage;
+        let bitmap: ImageBitmap | undefined;
+        try {
+            if (startIndex <= uploadStageIndex('生成缩略图')) {
+                stage = '读取图片';
+                updateUpload(item.id, { status: '读取图片', progress: 4, error: undefined });
+                bitmap = await bitmapOf(file);
+                cache.width = bitmap.width;
+                cache.height = bitmap.height;
+            }
+
+            if (atOrAfter('生成缩略图')) {
+                stage = '生成缩略图';
+                updateUpload(item.id, { status: '生成缩略图', progress: 12 });
+                if (!bitmap) throw new Error('浏览器无法解码这张图；HEIC 请先转成 JPG/PNG/WebP 再上传');
+                if (!cache.thumb) cache.thumb = await makeThumb(bitmap);
+                if (!cache.thumbHash) cache.thumbHash = await thumbHashOf(bitmap);
+                if (!cache.hash) cache.hash = await sha256Hex(file);
+                if (!cache.meta) cache.meta = await readExif(file);
+            }
+
+            if (atOrAfter('准备上传')) {
+                stage = '准备上传';
+                updateUpload(item.id, { status: '准备上传', progress: 22 });
+                if (!cache.slot) {
+                    if (!cache.thumb) throw new Error('缩略图尚未生成，请重试');
+                    const presign = await request<{
+                        expiresAt?: string;
+                        files?: Array<{
+                            photoId: string;
+                            originalKey: string;
+                            thumbKey: string;
+                            originalPutUrl: string;
+                            thumbPutUrl: string;
+                            headers: Record<string, string>;
+                            thumbHeaders: Record<string, string>;
+                        }>;
+                    }>('/admin/uploads/presign', {
+                        method: 'POST',
+                        body: {
+                            albumId: albumId || undefined,
+                            visibility,
+                            files: [
+                                {
+                                    filename: file.name,
+                                    contentType: file.type || 'image/jpeg',
+                                    size: file.size,
+                                    thumbContentType: cache.thumb.contentType,
+                                    thumbSize: cache.thumb.blob.size
+                                }
+                            ]
                         }
-                    ]
+                    });
+                    const slot = presign.files?.[0];
+                    if (!slot) throw new Error('无法开始上传，请重试');
+                    cache.slot = slot;
+                    cache.slotExpiresAt = presign.expiresAt ? Date.parse(presign.expiresAt) : undefined;
+                    cache.originalDone = false;
+                    cache.thumbDone = false;
                 }
-            });
-            const slot = presign.files?.[0];
+            }
+            const slot = cache.slot;
             if (!slot) throw new Error('无法开始上传，请重试');
 
-            updateUpload(item.id, { status: '上传原图', progress: 30 });
-            await putWithProgress(slot.originalPutUrl, slot.headers, file, (ratio) => {
-                updateUpload(item.id, { progress: 30 + Math.round(ratio * 30) });
-            });
+            if (atOrAfter('上传原图') && !cache.originalDone) {
+                stage = '上传原图';
+                updateUpload(item.id, { status: '上传原图', progress: 30 });
+                await putWithProgress(slot.originalPutUrl, slot.headers, file, (ratio) => {
+                    updateUpload(item.id, { progress: 30 + Math.round(ratio * 30) });
+                });
+                cache.originalDone = true;
+            }
 
-            updateUpload(item.id, { status: '上传缩略图', progress: 62 });
-            await putWithProgress(slot.thumbPutUrl, slot.thumbHeaders, thumb.blob, (ratio) => {
-                updateUpload(item.id, { progress: 62 + Math.round(ratio * 22) });
-            });
+            if (atOrAfter('上传缩略图') && !cache.thumbDone) {
+                stage = '上传缩略图';
+                updateUpload(item.id, { status: '上传缩略图', progress: 62 });
+                if (!cache.thumb) throw new Error('缩略图尚未生成，请重试');
+                await putWithProgress(slot.thumbPutUrl, slot.thumbHeaders, cache.thumb.blob, (ratio) => {
+                    updateUpload(item.id, { progress: 62 + Math.round(ratio * 22) });
+                });
+                cache.thumbDone = true;
+            }
 
+            if (!cache.meta || !cache.hash || !cache.thumbHash) throw new Error('上传准备不完整，请重试');
+            stage = '保存信息';
             updateUpload(item.id, { status: '保存信息', progress: 88 });
             await request('/admin/photos/commit', {
                 method: 'POST',
@@ -1178,61 +1345,151 @@ export default function AdminApp() {
                     thumbKey: slot.thumbKey,
                     // 真实 R2 key 是 orig.<ext>，AI 标题占位判断需要原始文件名
                     originalFilename: file.name,
-                    width: bitmap.width,
-                    height: bitmap.height,
+                    width: cache.width ?? bitmap?.width ?? 0,
+                    height: cache.height ?? bitmap?.height ?? 0,
                     size: file.size,
-                    hash,
-                    thumbHash,
-                    dateTaken: meta.dateTaken,
+                    hash: cache.hash,
+                    thumbHash: cache.thumbHash,
+                    dateTaken: cache.meta.dateTaken,
                     title: titleFromFilename(file.name),
                     caption: '',
-                    exif: meta.exif,
-                    gps: meta.gps,
+                    exif: cache.meta.exif,
+                    gps: cache.meta.gps,
                     city: '',
-                    tags: meta.tags
+                    tags: cache.meta.tags
                 }
             });
             updateUpload(item.id, { status: '完成', progress: 100 });
+        } catch (error) {
+            if (error && typeof error === 'object') {
+                try {
+                    Object.assign(error, { uploadStage: stage });
+                } catch {
+                    // 错误对象不可写时由 worker 侧兜底到项上原 failedStage
+                }
+            }
+            // 401：登录态已由 api 客户端清掉并走重新登录流；清掉阶段缓存，
+            // 重新登录后重试从头来，绝不拿过期 presign slot 硬传。
+            if (error instanceof ApiError && error.status === 401) uploadStageCaches.delete(item.id);
+            throw error;
         } finally {
-            bitmap.close();
+            bitmap?.close();
         }
+    }
+
+    /** 共享并发池：首跑与重试都走这里，区别只在结束后是否跳视图。 */
+    async function runUploadItems(items: UploadItem[], options: { jumpView: boolean }) {
+        if (uploadRunning() || !items.length) return;
+        setUploadRunning(true);
+        const queue = [...items];
+        const worker = async () => {
+            for (;;) {
+                const queued = queue.shift();
+                if (!queued) return;
+                const fresh = uploads().find((item) => item.id === queued.id) ?? queued;
+                try {
+                    await uploadOne(fresh);
+                } catch (error) {
+                    const failedStage = stageOfError(error, fresh.failedStage);
+                    const current = uploads().find((item) => item.id === queued.id);
+                    updateUpload(queued.id, {
+                        status: '失败',
+                        error: friendlyMessage(error),
+                        attempts: (current?.attempts ?? fresh.attempts ?? 0) + 1,
+                        ...(failedStage ? { failedStage } : {})
+                    });
+                }
+            }
+        };
+        try {
+            await Promise.all(Array.from({ length: Math.min(3, items.length) }, worker));
+        } finally {
+            setUploadRunning(false);
+        }
+        await loadLibrary();
+        // 只有整批首跑按旧逻辑跳视图（且整批同一归属时才跳）；单张/全部重试不乱跳。
+        if (options.jumpView) {
+            const albumIds = new Set(items.map((item) => item.albumId));
+            if (albumIds.size === 1) {
+                const [albumId] = albumIds;
+                setView(albumId ? { kind: 'album', albumId } : { kind: 'unassigned' });
+                resetPaging();
+            }
+        }
+        const failed = failedUploadsOf(uploads()).length;
+        toastMessage(failed ? `上传结束，${failed} 张失败，可在队列里重试` : '上传完成', failed ? 'error' : 'info');
     }
 
     async function startUploads() {
         if (uploadRunning()) return;
         const items = uploads().filter((item) => item.status === '排队');
         if (!items.length) return;
-        const albumId = uploadAlbumId();
-        const visibility = uploadVisibility();
-        setUploadRunning(true);
-        const queue = [...items];
-        const worker = async () => {
-            for (;;) {
-                const item = queue.shift();
-                if (!item) return;
-                try {
-                    await uploadOne(item, albumId, visibility);
-                } catch (error) {
-                    updateUpload(item.id, { status: '失败', error: friendlyMessage(error) });
-                }
-            }
-        };
-        await Promise.all(Array.from({ length: Math.min(3, items.length) }, worker));
-        setUploadRunning(false);
-        await loadLibrary();
-        setView(albumId ? { kind: 'album', albumId } : { kind: 'unassigned' });
-        resetPaging();
-        const failed = uploads().filter((item) => item.status === '失败').length;
-        toastMessage(failed ? `上传结束，${failed} 张失败，可在队列里重试` : '上传完成', failed ? 'error' : 'info');
+        await runUploadItems(items, { jumpView: true });
     }
 
     function retryUpload(item: UploadItem) {
+        if (uploadRunning()) return;
         updateUpload(item.id, { status: '排队', progress: 0, error: undefined });
-        void startUploads();
+        const fresh = uploads().find((entry) => entry.id === item.id) ?? item;
+        void runUploadItems([fresh], { jumpView: false });
+    }
+
+    function retryAllFailedUploads() {
+        if (uploadRunning()) return;
+        const failed = failedUploadsOf(uploads());
+        if (!failed.length) return;
+        for (const item of failed) updateUpload(item.id, { status: '排队', progress: 0, error: undefined });
+        const fresh = failed
+            .map((item) => uploads().find((entry) => entry.id === item.id))
+            .filter((item): item is UploadItem => Boolean(item));
+        void runUploadItems(fresh, { jumpView: false });
+    }
+
+    function removeUpload(item: UploadItem) {
+        if (uploadRunning()) return;
+        setUploads((items) => items.filter((entry) => entry.id !== item.id));
+        uploadStageCaches.delete(item.id);
+        void deleteUploadRecord(item.id);
     }
 
     function clearCompletedUploads() {
+        if (uploadRunning()) return;
+        const removed = uploads().filter((item) => item.status === '完成');
         setUploads((items) => items.filter((item) => item.status !== '完成'));
+        for (const item of removed) {
+            uploadStageCaches.delete(item.id);
+            void deleteUploadRecord(item.id);
+        }
+    }
+
+    function clearFailedUploads() {
+        if (uploadRunning()) return;
+        const removed = failedUploadsOf(uploads());
+        setUploads((items) => items.filter((item) => item.status !== '失败'));
+        for (const item of removed) {
+            uploadStageCaches.delete(item.id);
+            void deleteUploadRecord(item.id);
+        }
+    }
+
+    /** 启动时从 IndexedDB 恢复队列：只恢复不自动上传，等用户点开始/重试。 */
+    async function restoreUploadQueue() {
+        if (uploadQueueRestored) return;
+        uploadQueueRestored = true;
+        if (!uploadQueueIdbAvailable()) {
+            warnUploadPersistOnce();
+            return;
+        }
+        const records = await listUploadRecords();
+        if (!records.length) return;
+        const restored = restoredItemsFromRecords(records);
+        if (!restored.length) return;
+        setUploads((current) => [
+            ...restored,
+            ...current.filter((item) => !restored.some((entry) => entry.id === item.id))
+        ]);
+        setRestoredUploadCount(restored.length);
+        toastMessage(`已恢复 ${restored.length} 张待上传图片，在上传队列里处理`);
     }
 
     /* ---------------- 发布 / 备份 / 恢复 ---------------- */
@@ -1367,6 +1624,7 @@ export default function AdminApp() {
 
     onMount(() => {
         void checkAuth();
+        void restoreUploadQueue();
     });
 
     const exifRows = createMemo<Array<[string, string]>>(() => {
@@ -2345,12 +2603,28 @@ export default function AdminApp() {
                             </button>
                         </Show>
 
+                        <Show when={restoredUploadCount() > 0}>
+                            <p class="adm-muted">已恢复 {restoredUploadCount()} 张待处理图片，点「开始上传」或单张重试即可。</p>
+                        </Show>
+
                         <Show when={uploads().length > 0}>
                             <div class="adm-up-list-head">
-                                <span class="adm-muted">待传 {uploads().filter((item) => item.status === '排队').length} 张</span>
-                                <button type="button" class="adm-text-btn" disabled={uploadRunning()} onClick={() => fileInput?.click()}>
-                                    添加图片
-                                </button>
+                                <span class="adm-muted">
+                                    待传 {uploads().filter((item) => item.status === '排队').length} 张
+                                    <Show when={failedUploadsOf(uploads()).length > 0}>
+                                        {' · '}失败 {failedUploadsOf(uploads()).length} 张
+                                    </Show>
+                                </span>
+                                <span>
+                                    <Show when={failedUploadsOf(uploads()).length > 0}>
+                                        <button type="button" class="adm-text-btn" disabled={uploadRunning()} onClick={() => retryAllFailedUploads()}>
+                                            重试全部失败（{failedUploadsOf(uploads()).length}）
+                                        </button>
+                                    </Show>
+                                    <button type="button" class="adm-text-btn" disabled={uploadRunning()} onClick={() => fileInput?.click()}>
+                                        添加图片
+                                    </button>
+                                </span>
                             </div>
                             <ul class="adm-up-list">
                                 <For each={uploads()}>
@@ -2360,18 +2634,26 @@ export default function AdminApp() {
                                                 <span class="adm-up-name" title={item.name}>
                                                     {item.name}
                                                 </span>
-                                                <span class="adm-up-status">
-                                                    {item.status}
-                                                    {item.status === '失败' && item.error ? `：${item.error}` : ''}
-                                                </span>
+                                                <span class="adm-up-status">{item.status}</span>
                                             </div>
                                             <div class="adm-progress">
                                                 <span style={{ width: `${Math.max(0, Math.min(100, item.progress))}%` }} />
                                             </div>
+                                            <Show when={item.status === '失败'}>
+                                                <div class="adm-up-error">
+                                                    第 {Math.max(1, item.attempts)} 次失败 · 停在：{item.failedStage || '未知阶段'}
+                                                    {item.error ? ` · ${item.error}` : ''}
+                                                </div>
+                                            </Show>
                                             <Show when={item.status === '失败' && !uploadRunning()}>
-                                                <button type="button" class="adm-text-btn" onClick={() => retryUpload(item)}>
-                                                    重试
-                                                </button>
+                                                <div class="adm-up-actions">
+                                                    <button type="button" class="adm-text-btn" onClick={() => retryUpload(item)}>
+                                                        重试
+                                                    </button>
+                                                    <button type="button" class="adm-text-btn" onClick={() => removeUpload(item)}>
+                                                        移除
+                                                    </button>
+                                                </div>
                                             </Show>
                                         </li>
                                     )}
@@ -2380,9 +2662,24 @@ export default function AdminApp() {
                         </Show>
                     </div>
                     <footer class="adm-uploader-foot">
-                        <button type="button" class="adm-text-btn" disabled={uploadRunning()} onClick={clearCompletedUploads}>
-                            清除已完成
-                        </button>
+                        <span>
+                            <button
+                                type="button"
+                                class="adm-text-btn"
+                                disabled={uploadRunning() || !uploads().some((item) => item.status === '完成')}
+                                onClick={clearCompletedUploads}
+                            >
+                                清除已完成
+                            </button>
+                            <button
+                                type="button"
+                                class="adm-text-btn"
+                                disabled={uploadRunning() || failedUploadsOf(uploads()).length === 0}
+                                onClick={clearFailedUploads}
+                            >
+                                清除失败
+                            </button>
+                        </span>
                         <button
                             type="button"
                             class="adm-btn is-primary"
