@@ -75,6 +75,7 @@ import { createCanvasController, type CanvasController } from '../../src/lib/cli
 const CANVAS_HTML = `
 <div data-canvas>
     <canvas data-canvas-gl></canvas>
+    <div data-canvas-badges></div>
     <div data-canvas-islands></div>
     <span data-canvas-zoom>100%</span>
     <input data-canvas-zoom-input hidden />
@@ -219,5 +220,54 @@ describe('照片墙（wall）交互与控件', () => {
         fireWheel(canvas, { deltaY: -100 });
         fireKey(window as unknown as Window, '+');
         expect(engineState.instances.length).toBe(0);
+    });
+});
+
+describe('漫游画布实况角标（控制器集成）', () => {
+    const videoPhoto = (id: string, video: boolean) =>
+        ({
+            id,
+            albumIds: [],
+            albumSlugs: [],
+            width: 1200,
+            height: 1600,
+            originalUrl: `https://cdn.test/${id}/orig.jpg`,
+            thumbUrl: `https://cdn.test/${id}/thumb.jpg`,
+            ...(video ? { video: { type: 'motion-photo', offset: 100, size: 200 } } : {})
+        }) as never;
+
+    it('WebGL 画布收到帧后在角标层渲染实况标记', () => {
+        const { canvas, controller: c } = setup();
+        controller = c;
+        c.setPhotos([videoPhoto('motion', true), videoPhoto('plain', false)]);
+        const engine = engineState.instances[0];
+        engine.callbacks?.onFrame?.({
+            camera: { x: 0, y: 0, scale: 1 },
+            viewport: { width: 1000, height: 800 },
+            instances: [
+                { key: 'w:0:0:0', id: 'motion', photoIndex: 0, x: 0, y: 0, w: 200, h: 260, alpha: 1 },
+                { key: 'w:1:0:0', id: 'plain', photoIndex: 1, x: 300, y: 0, w: 200, h: 260, alpha: 1 }
+            ],
+            cameraVersion: 1,
+            islands: [],
+            limits: { min: 0.1, max: 2 },
+            moving: false,
+            transitioning: false
+        });
+        const badges = canvas.querySelectorAll('[data-canvas-badges] [data-live-badge]');
+        expect(badges.length).toBe(1);
+        expect((badges[0] as HTMLElement).dataset.photoId).toBe('motion');
+        expect((badges[0] as HTMLElement).textContent).toContain('实况');
+    });
+
+    it('WebGL 不可用时降级网格卡片带实况角标，覆盖层角标清空', () => {
+        const { canvas, controller: c } = setup(false);
+        controller = c;
+        c.setPhotos([videoPhoto('motion', true), videoPhoto('plain', false)]);
+        expect(canvas.querySelectorAll('[data-canvas-badges] [data-live-badge]').length).toBe(0);
+        const items = canvas.querySelectorAll('.canvas-fallback-item');
+        expect(items.length).toBe(2);
+        expect(items[0].querySelector('.canvas-fallback-live')?.textContent).toContain('实况');
+        expect(items[1].querySelector('.canvas-fallback-live')).toBeNull();
     });
 });

@@ -1,0 +1,144 @@
+/**
+ * 漫游画布的「实况」角标层（DOM 覆盖层，随相机同步位置）。
+ *
+ * 引擎负责把缩略图纹理画进 WebGL 画布，DOM 层按每帧的实例矩形给带
+ * `video` 的照片（Live Photo 与 Motion Photo）在左上角贴一枚轻量角标。
+ * 约定：
+ * - 角标永远 `pointer-events: none` 且 `aria-hidden`，不拦截点击进灯箱；
+ * - 只遍历「有视频」的照片实例（通常个位数），纯平移也只写角标自身
+ *   `transform`，不触发整层布局；
+ * - 屏幕尺寸过小时收缩为圆点，再小则隐藏，避免小缩略图上角标盖住画面；
+ * - 降级网格使用同一套角标 DOM 结构与样式，位置由 CSS 固定在卡片左上角。
+ */
+import type { FrameState } from '../../vendor/photo-canvas';
+import type { PhotoItem } from '../../photos/types';
+
+/** 角标与缩略图左上角的内边距（屏幕 px） */
+export const LIVE_BADGE_INSET = 4;
+/** 缩略图窄于该宽度（屏幕 px）时只留圆点 */
+export const LIVE_BADGE_DOT_ONLY_WIDTH = 52;
+/** 缩略图窄/矮于该尺寸（屏幕 px）时隐藏角标 */
+export const LIVE_BADGE_MIN_SIZE = 16;
+/** 坐标量化步长（屏幕 px），与分组标题层一致，避免亚像素抖动 */
+export const LIVE_BADGE_POSITION_STEP = 0.5;
+
+const quantize = (value: number, step = LIVE_BADGE_POSITION_STEP) => Math.round(value / step) * step;
+
+export const photoHasVideo = (photo: Pick<PhotoItem, 'video'> | null | undefined): boolean => Boolean(photo?.video);
+
+/** 创建一枚角标节点（漫游覆盖层与降级网格共用视觉结构）。 */
+export function createLiveBadgeElement(className = 'canvas-live-badge'): HTMLSpanElement {
+    const badge = document.createElement('span');
+    badge.className = className;
+    badge.setAttribute('aria-hidden', 'true');
+    const dot = document.createElement('span');
+    dot.className = 'canvas-live-dot';
+    const text = document.createElement('span');
+    text.className = 'canvas-live-badge-text';
+    text.textContent = '实况';
+    badge.append(dot, text);
+    return badge;
+}
+
+export interface LiveBadgesOptions {
+    layer: HTMLElement | null;
+}
+
+export interface LiveBadgesController {
+    /** 清单变化时更新带视频照片集合（清掉旧节点，下一帧重建）。 */
+    setPhotos: (photos: PhotoItem[]) => void;
+    /** 每帧按相机更新可见角标位置与显示档位。 */
+    position: (frame: FrameState) => void;
+    /** 移除全部角标（降级、销毁时调用）。 */
+    clear: () => void;
+    count: () => number;
+    destroy: () => void;
+}
+
+type BadgeEntry = {
+    el: HTMLSpanElement;
+    photoId: string;
+    x: number;
+    y: number;
+    mode: 'full' | 'dot';
+};
+
+export function createLiveBadges(options: LiveBadgesOptions): LiveBadgesController {
+    const { layer } = options;
+    let videoIds = new Set<string>();
+    const entries = new Map<string, BadgeEntry>();
+
+    const clear = () => {
+        for (const entry of entries.values()) entry.el.remove();
+        entries.clear();
+    };
+
+    return {
+        setPhotos: (photos) => {
+            videoIds = new Set(photos.filter((photo) => photoHasVideo(photo)).map((photo) => photo.id));
+            clear();
+        },
+        position: (frame) => {
+            if (!layer) return;
+            if (videoIds.size === 0) {
+                if (entries.size > 0) clear();
+                return;
+            }
+            const { camera, viewport } = frame;
+            const scale = camera.scale;
+            const offsetX = viewport.width / 2 - camera.x * scale;
+            const offsetY = viewport.height / 2 - camera.y * scale;
+            const seen = new Set<string>();
+            for (const instance of frame.instances) {
+                if (!videoIds.has(instance.id)) continue;
+                // 排列过渡 / 胶片过渡中的淡出副本不挂角标
+                if (instance.alpha < 0.2) continue;
+                const width = instance.w * scale;
+                const height = instance.h * scale;
+                if (width < LIVE_BADGE_MIN_SIZE || height < LIVE_BADGE_MIN_SIZE) continue;
+                const sx = instance.x * scale + offsetX;
+                const sy = instance.y * scale + offsetY;
+                if (sx + width < 0 || sx > viewport.width || sy + height < 0 || sy > viewport.height) continue;
+
+                seen.add(instance.key);
+                let entry = entries.get(instance.key);
+                if (!entry) {
+                    const el = createLiveBadgeElement();
+                    el.dataset.liveBadge = '';
+                    el.dataset.photoId = instance.id;
+                    el.dataset.mode = 'full';
+                    layer.appendChild(el);
+                    entry = { el, photoId: instance.id, x: NaN, y: NaN, mode: 'full' };
+                    entries.set(instance.key, entry);
+                }
+                if (entry.photoId !== instance.id) {
+                    entry.photoId = instance.id;
+                    entry.el.dataset.photoId = instance.id;
+                }
+
+                const mode = width < LIVE_BADGE_DOT_ONLY_WIDTH ? 'dot' : 'full';
+                if (mode !== entry.mode) {
+                    entry.mode = mode;
+                    entry.el.dataset.mode = mode;
+                }
+                const tx = quantize(sx + LIVE_BADGE_INSET);
+                const ty = quantize(sy + LIVE_BADGE_INSET);
+                if (tx !== entry.x || ty !== entry.y) {
+                    entry.x = tx;
+                    entry.y = ty;
+                    entry.el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+                }
+            }
+            for (const [key, entry] of entries) {
+                if (seen.has(key)) continue;
+                entry.el.remove();
+                entries.delete(key);
+            }
+        },
+        clear,
+        count: () => entries.size,
+        destroy: () => {
+            clear();
+        }
+    };
+}

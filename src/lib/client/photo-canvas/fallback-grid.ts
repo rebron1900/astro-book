@@ -2,6 +2,7 @@
  * 无 WebGL2 / 上下文丢失时的静态照片网格（纯 DOM，无引擎）。
  */
 import type { PhotoItem } from '../../photos/types';
+import { createLiveBadgeElement, photoHasVideo } from './live-badges';
 
 export interface FallbackGridOptions {
     canvas: HTMLElement;
@@ -55,6 +56,11 @@ export function createFallbackGrid({ canvas, onOpen }: FallbackGridOptions): Fal
                 img.decoding = 'async';
                 img.draggable = false;
                 button.appendChild(img);
+                if (photoHasVideo(photo)) {
+                    const badge = createLiveBadgeElement('canvas-fallback-live');
+                    badge.dataset.liveBadge = '';
+                    button.appendChild(badge);
+                }
                 button.addEventListener('click', () => onOpen(photo.id), { signal });
                 fragment.appendChild(button);
             }

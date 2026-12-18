@@ -26,6 +26,7 @@ import type { PhotoItem } from '../../photos/types';
 import { createFallbackGrid } from './fallback-grid';
 import { createIslandLabels } from './labels';
 import { labelDomDiff, labelStyleFor, type LabelStyle } from './label-style';
+import { createLiveBadges } from './live-badges';
 import { createMinimap } from './minimap';
 import { createZoomHud } from './zoom-hud';
 import { createZoomSlider } from './zoom-slider';
@@ -88,6 +89,7 @@ const reducedMotion = () =>
 export function createCanvasController(canvas: HTMLElement, options: CanvasControllerOptions): CanvasController {
     const glCanvas = canvas.querySelector<HTMLCanvasElement>('[data-canvas-gl]');
     const islandLayer = canvas.querySelector<HTMLElement>('[data-canvas-islands]');
+    const badgeLayer = canvas.querySelector<HTMLElement>('[data-canvas-badges]');
     const zoomLabel = canvas.querySelector<HTMLElement>('[data-canvas-zoom]');
     const zoomInput = canvas.querySelector<HTMLInputElement>('[data-canvas-zoom-input]');
     const minimapEl = canvas.querySelector<HTMLCanvasElement>('[data-canvas-minimap]');
@@ -142,6 +144,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         focusIsland: (key) => engine?.flyToIsland(key)
     });
     const minimap = minimapEl ? createMinimap({ canvas: minimapEl, flyToWorld: (point) => engine?.flyToWorld(point) }) : null;
+    const liveBadges = createLiveBadges({ layer: badgeLayer });
     const fallbackGrid = createFallbackGrid({ canvas, onOpen: (photoId) => options.onOpen(photoId) });
 
     const siteArrangement = (): CanvasArrangement => arrangement;
@@ -250,6 +253,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const syncFrame = (frame: FrameState) => {
         if (!visible()) return;
         latestFrame = frame;
+        // 角标只遍历有视频的实例；放在早退之前，清单/实例变化但相机未动时也能刷新
+        liveBadges.position(frame);
         if (frame.cameraVersion === lastCameraVersion && frame.islands === lastIslands) return;
         lastCameraVersion = frame.cameraVersion;
         const scale = frame.camera.scale;
@@ -326,6 +331,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         if (destroyed() || isFallback()) return;
         lifecycle = withRender('fallback');
         labels.clear();
+        liveBadges.clear();
         lastIslands = null;
         lastCameraVersion = -1;
         lastAppliedFontSize = 0;
@@ -540,6 +546,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         photoById = new Map(photos.map((photo) => [photo.id, photo]));
         // 照片数据换了，同一张照片的标题 / 日期可能已不同，下次 hover 必须重写
         lastCaptionId = undefined;
+        liveBadges.setPhotos(photos);
+        if (latestFrame) liveBadges.position(latestFrame);
         if (!available().includes(arrangement)) arrangement = 'wall';
         if (isFallback()) {
             fallbackGrid.render(photos);
@@ -614,6 +622,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             zoomHud.destroy();
             zoomSlider.destroy();
             labels.destroy();
+            liveBadges.destroy();
             minimap?.destroy();
             fallbackGrid.destroy();
             resizeObserver?.disconnect();
