@@ -1,5 +1,22 @@
 [
   {
+    "id": "42460",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E21",
+    "episodeTitle": "杨贵兰突发危重",
+    "overview": "杨贵兰病情突然恶化，相关科室联合抢救。蔷薇焦急等待结果，心脏中心全力与死神争夺时间。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 8,
+    "lastPlayedAt": 1797636468000,
+    "imageTag": "9e6b30062eeb0de6f2eb75d22458185e_639331203219116897",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42459",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 9,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797633802000,
     "imageTag": "736ea6ddb1f94188951c026ebd060227_639331203200065800",
     "cover": "/emby-cover/42391.jpg"
