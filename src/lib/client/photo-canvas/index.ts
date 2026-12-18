@@ -27,6 +27,7 @@ import { createFallbackGrid } from './fallback-grid';
 import { createIslandLabels } from './labels';
 import { labelDomDiff, labelStyleFor, type LabelStyle } from './label-style';
 import { createLiveBadges } from './live-badges';
+import { createLiveVideo } from './live-video';
 import { createMinimap } from './minimap';
 import { createZoomHud } from './zoom-hud';
 import { createZoomSlider } from './zoom-slider';
@@ -90,6 +91,14 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const glCanvas = canvas.querySelector<HTMLCanvasElement>('[data-canvas-gl]');
     const islandLayer = canvas.querySelector<HTMLElement>('[data-canvas-islands]');
     const badgeLayer = canvas.querySelector<HTMLElement>('[data-canvas-badges]');
+    let videoLayer = canvas.querySelector<HTMLElement>('[data-canvas-videos]');
+    if (!videoLayer) {
+        videoLayer = document.createElement('div');
+        videoLayer.className = 'canvas-live-videos';
+        videoLayer.dataset.canvasVideos = '';
+        videoLayer.setAttribute('aria-hidden', 'true');
+        canvas.appendChild(videoLayer);
+    }
     const zoomLabel = canvas.querySelector<HTMLElement>('[data-canvas-zoom]');
     const zoomInput = canvas.querySelector<HTMLInputElement>('[data-canvas-zoom-input]');
     const minimapEl = canvas.querySelector<HTMLCanvasElement>('[data-canvas-minimap]');
@@ -145,6 +154,10 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     });
     const minimap = minimapEl ? createMinimap({ canvas: minimapEl, flyToWorld: (point) => engine?.flyToWorld(point) }) : null;
     const liveBadges = createLiveBadges({ layer: badgeLayer });
+    const liveVideo = createLiveVideo({
+        layer: videoLayer,
+        getPhoto: (photoId) => photoById.get(photoId)
+    });
     const fallbackGrid = createFallbackGrid({ canvas, onOpen: (photoId) => options.onOpen(photoId) });
 
     const siteArrangement = (): CanvasArrangement => arrangement;
@@ -255,6 +268,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         latestFrame = frame;
         // 角标只遍历有视频的实例；放在早退之前，清单/实例变化但相机未动时也能刷新
         liveBadges.position(frame);
+        // 播放中的 hover 视频跟随同一套投影矩形；无播放时只记录帧引用
+        liveVideo.position(frame);
         if (frame.cameraVersion === lastCameraVersion && frame.islands === lastIslands) return;
         lastCameraVersion = frame.cameraVersion;
         const scale = frame.camera.scale;
@@ -332,6 +347,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         lifecycle = withRender('fallback');
         labels.clear();
         liveBadges.clear();
+        liveVideo.pause();
         lastIslands = null;
         lastCameraVersion = -1;
         lastAppliedFontSize = 0;
@@ -366,7 +382,10 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
                     }
                     options.onOpen(photoId);
                 },
-                onHover: (photoId) => updateCaption(photoId),
+                onHover: (photoId, instanceKey) => {
+                    updateCaption(photoId);
+                    liveVideo.hover(photoId, instanceKey);
+                },
                 onFrame: (frame) => syncFrame(frame),
                 onUnavailable: () => {
                     // 上下文恢复失败：等引擎当前调用栈结束后再销毁并切静态降级
@@ -537,6 +556,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         if (next === arrangement) return;
         if (!available().includes(next)) return;
         arrangement = next;
+        liveVideo.pause();
         if (engine) engine.setArrangement(ENGINE_ARRANGEMENT[next]);
         syncDock();
     };
@@ -547,6 +567,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
         // 照片数据换了，同一张照片的标题 / 日期可能已不同，下次 hover 必须重写
         lastCaptionId = undefined;
         liveBadges.setPhotos(photos);
+        liveVideo.setPhotos();
         if (latestFrame) liveBadges.position(latestFrame);
         if (!available().includes(arrangement)) arrangement = 'wall';
         if (isFallback()) {
@@ -596,6 +617,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             cancelAnimationFrame(activateFrame);
             activateFrame = 0;
             engine?.pause();
+            liveVideo.pause();
             updateCaption(null);
         },
         setPhotos,
@@ -605,6 +627,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             if (lifecycle.kind !== 'active') return;
             lifecycle = { kind: 'paused', render: currentRender() };
             engine?.pause();
+            liveVideo.pause();
             updateCaption(null);
         },
         resume: () => {
@@ -623,6 +646,7 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
             zoomSlider.destroy();
             labels.destroy();
             liveBadges.destroy();
+            liveVideo.destroy();
             minimap?.destroy();
             fallbackGrid.destroy();
             resizeObserver?.disconnect();

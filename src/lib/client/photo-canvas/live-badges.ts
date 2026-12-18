@@ -61,34 +61,65 @@ type BadgeEntry = {
     x: number;
     y: number;
     mode: 'full' | 'dot';
+    /** 本轮 position 的序号，用来替代每帧新建的 seen Set */
+    pass: number;
 };
 
 export function createLiveBadges(options: LiveBadgesOptions): LiveBadgesController {
     const { layer } = options;
     let videoIds = new Set<string>();
     const entries = new Map<string, BadgeEntry>();
+    let pass = 0;
+    let lastCameraVersion: number | null = null;
+    let lastFrameVersion: number | null = null;
 
     const clear = () => {
         for (const entry of entries.values()) entry.el.remove();
         entries.clear();
     };
+    const invalidate = () => {
+        lastCameraVersion = null;
+        lastFrameVersion = null;
+    };
 
     return {
         setPhotos: (photos) => {
-            videoIds = new Set(photos.filter((photo) => photoHasVideo(photo)).map((photo) => photo.id));
+            const next = new Set<string>();
+            for (const photo of photos) {
+                if (photoHasVideo(photo)) next.add(photo.id);
+            }
+            videoIds = next;
             clear();
+            invalidate();
         },
         position: (frame) => {
             if (!layer) return;
             if (videoIds.size === 0) {
                 if (entries.size > 0) clear();
+                invalidate();
                 return;
             }
+            // 相机与实例都没变化时直接跳过（版本号缺省时按每次都算脏，兼容测试/旧帧）
+            const cameraVersion = frame.cameraVersion;
+            const version = frame.version;
+            const tracked =
+                typeof cameraVersion === 'number' && typeof version === 'number';
+            if (
+                tracked &&
+                cameraVersion === lastCameraVersion &&
+                version === lastFrameVersion
+            ) {
+                return;
+            }
+            if (tracked) {
+                lastCameraVersion = cameraVersion;
+                lastFrameVersion = version;
+            }
+            pass += 1;
             const { camera, viewport } = frame;
             const scale = camera.scale;
             const offsetX = viewport.width / 2 - camera.x * scale;
             const offsetY = viewport.height / 2 - camera.y * scale;
-            const seen = new Set<string>();
             for (const instance of frame.instances) {
                 if (!videoIds.has(instance.id)) continue;
                 // 排列过渡 / 胶片过渡中的淡出副本不挂角标
@@ -100,7 +131,6 @@ export function createLiveBadges(options: LiveBadgesOptions): LiveBadgesControll
                 const sy = instance.y * scale + offsetY;
                 if (sx + width < 0 || sx > viewport.width || sy + height < 0 || sy > viewport.height) continue;
 
-                seen.add(instance.key);
                 let entry = entries.get(instance.key);
                 if (!entry) {
                     const el = createLiveBadgeElement();
@@ -108,8 +138,10 @@ export function createLiveBadges(options: LiveBadgesOptions): LiveBadgesControll
                     el.dataset.photoId = instance.id;
                     el.dataset.mode = 'full';
                     layer.appendChild(el);
-                    entry = { el, photoId: instance.id, x: NaN, y: NaN, mode: 'full' };
+                    entry = { el, photoId: instance.id, x: NaN, y: NaN, mode: 'full', pass };
                     entries.set(instance.key, entry);
+                } else {
+                    entry.pass = pass;
                 }
                 if (entry.photoId !== instance.id) {
                     entry.photoId = instance.id;
@@ -130,7 +162,7 @@ export function createLiveBadges(options: LiveBadgesOptions): LiveBadgesControll
                 }
             }
             for (const [key, entry] of entries) {
-                if (seen.has(key)) continue;
+                if (entry.pass === pass) continue;
                 entry.el.remove();
                 entries.delete(key);
             }
@@ -139,6 +171,7 @@ export function createLiveBadges(options: LiveBadgesOptions): LiveBadgesControll
         count: () => entries.size,
         destroy: () => {
             clear();
+            invalidate();
         }
     };
 }

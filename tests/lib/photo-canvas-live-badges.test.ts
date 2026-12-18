@@ -209,3 +209,46 @@ describe('降级网格实况角标', () => {
         grid.destroy();
     });
 });
+
+describe('漫游画布实况角标：性能约束', () => {
+    it('相机与实例版本号都没变化时跳过重算（相机对象变了也不重写）', () => {
+        const { controller, badgeOf } = setup();
+        controller.setPhotos([photo('live', liveVideo)]);
+        const versioned = (cameraVersion: number, version: number, camera = { x: 100, y: 200, scale: 1 }) =>
+            ({
+                ...frame([{ key: 'k', id: 'live', x: 100, y: 200, w: 120, h: 160 }], camera),
+                cameraVersion,
+                version
+            }) as unknown as FrameState;
+
+        controller.position(versioned(1, 1));
+        const badge = badgeOf('live') as HTMLElement;
+        const first = css(badge, 'transform');
+        expect(first).toContain('translate3d');
+
+        // 版本号没变：即使帧里相机变了也直接跳过
+        controller.position(versioned(1, 1, { x: 0, y: 0, scale: 1 }));
+        expect(css(badge, 'transform')).toBe(first);
+
+        controller.position(versioned(2, 1, { x: 0, y: 0, scale: 1 }));
+        expect(css(badge, 'transform')).not.toBe(first);
+    });
+
+    it('清单更新后重置版本跳过状态，下一帧仍会重建角标', () => {
+        const { controller } = setup();
+        const versioned = (id: string) =>
+            ({
+                ...frame([{ key: 'k', id, x: 100, y: 200, w: 120, h: 160 }]),
+                cameraVersion: 1,
+                version: 1
+            }) as unknown as FrameState;
+        controller.setPhotos([photo('live', liveVideo)]);
+        controller.position(versioned('live'));
+        expect(controller.count()).toBe(1);
+
+        controller.setPhotos([photo('live2', liveVideo)]);
+        controller.position(versioned('live2'));
+        expect(controller.count()).toBe(1);
+        expect(layer.querySelectorAll('[data-live-badge][data-photo-id="live2"]').length).toBe(1);
+    });
+});
