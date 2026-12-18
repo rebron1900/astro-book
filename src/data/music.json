@@ -1,10 +1,10 @@
 [
   {
     "id": "2026-12-18",
-    "plays": 26,
-    "trackCount": 25,
-    "artists": 23,
-    "durationSecs": 6742,
+    "plays": 32,
+    "trackCount": 31,
+    "artists": 28,
+    "durationSecs": 8027,
     "tracks": [
       {
         "title": "挪威的森林",
@@ -17,6 +17,78 @@
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ZVuQ4Cd0hQm07wj79zIaRg==/109951170270558113.jpg?param=240y240",
         "hue": 151
+      },
+      {
+        "title": "走马",
+        "artist": "陈粒",
+        "album": "如也",
+        "plays": 1,
+        "duration": 235,
+        "lastPlayedAt": 1797568635,
+        "time": "12:37",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/VuJFMbXzpAProbJPoXLv7g==/7721870161993398.jpg?param=240y240",
+        "hue": 354
+      },
+      {
+        "title": "爱江山更爱美人",
+        "artist": "阿虾",
+        "album": "爱江山更爱美人 (翻自 李丽芬)",
+        "plays": 1,
+        "duration": 158,
+        "lastPlayedAt": 1797568477,
+        "time": "12:34",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/xyt6V2Jfg4lHhDhdpkLQqw==/109951164428903785.jpg?param=240y240",
+        "hue": 189
+      },
+      {
+        "title": "离别开出花",
+        "artist": "就是南方凯",
+        "album": "离别开出花",
+        "plays": 1,
+        "duration": 230,
+        "lastPlayedAt": 1797568246,
+        "time": "12:30",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/MgrERz_auwIi5Km64TxwjQ==/109951169154658797.jpg?param=240y240",
+        "hue": 94
+      },
+      {
+        "title": "浪人的…",
+        "artist": "张震岳",
+        "album": "跟着感觉走",
+        "plays": 1,
+        "duration": 245,
+        "lastPlayedAt": 1797568000,
+        "time": "12:26",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/105P5IVZPNxI7pVGCeWPSA==/109951171491749256.jpg?param=240y240",
+        "hue": 174
+      },
+      {
+        "title": "去大理",
+        "artist": "郝云",
+        "album": "去大理",
+        "plays": 1,
+        "duration": 233,
+        "lastPlayedAt": 1797567767,
+        "time": "12:22",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/TIB1eeavn5tmI4aAwfp6xw==/109951165159904823.jpg?param=240y240",
+        "hue": 194
+      },
+      {
+        "title": "生活麻辣烫",
+        "artist": "王齐铭WatchMe",
+        "album": "生活麻辣烫",
+        "plays": 1,
+        "duration": 184,
+        "lastPlayedAt": 1797567583,
+        "time": "12:19",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/JZQhKhRMxBM1BG1G18rAUA==/109951172178072640.jpg?param=240y240",
+        "hue": 210
       },
       {
         "title": "遗憾总是贯穿人生始终",
