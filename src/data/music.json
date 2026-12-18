@@ -1,10 +1,10 @@
 [
   {
     "id": "2026-12-18",
-    "plays": 42,
-    "trackCount": 41,
-    "artists": 35,
-    "durationSecs": 10296,
+    "plays": 46,
+    "trackCount": 45,
+    "artists": 39,
+    "durationSecs": 11175,
     "tracks": [
       {
         "title": "挪威的森林",
@@ -17,6 +17,54 @@
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ZVuQ4Cd0hQm07wj79zIaRg==/109951170270558113.jpg?param=240y240",
         "hue": 151
+      },
+      {
+        "title": "我要你",
+        "artist": "墨墨 / 任素汐",
+        "album": "我要你",
+        "plays": 1,
+        "duration": 154,
+        "lastPlayedAt": 1797588818,
+        "time": "18:13",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/WVgQbuftg-lCzwYxXHZQzg==/109951166125928223.jpg?param=240y240",
+        "hue": 22
+      },
+      {
+        "title": "等",
+        "artist": "范寒昀",
+        "album": "大饭店传奇 网络剧原声大碟",
+        "plays": 1,
+        "duration": 167,
+        "lastPlayedAt": 1797588651,
+        "time": "18:10",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/KVE1Pw1BL--C0SRi7PS3sg==/109951165847541983.jpg?param=240y240",
+        "hue": 306
+      },
+      {
+        "title": "一荤一素",
+        "artist": "毛不易",
+        "album": "平凡的一天",
+        "plays": 1,
+        "duration": 281,
+        "lastPlayedAt": 1797588370,
+        "time": "18:06",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/vmCcDvD1H04e9gm97xsCqg==/109951163350929740.jpg?param=240y240",
+        "hue": 299
+      },
+      {
+        "title": "丢了你",
+        "artist": "妖蝠",
+        "album": "丢了你",
+        "plays": 1,
+        "duration": 277,
+        "lastPlayedAt": 1797585820,
+        "time": "17:23",
+        "src": "BitChord",
+        "cover": null,
+        "hue": 254
       },
       {
         "title": "暖",
