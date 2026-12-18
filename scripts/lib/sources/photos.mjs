@@ -114,7 +114,33 @@ function sanitizeTags(tags) {
   return out;
 }
 
+/**
+ * 动态照片视频字段白名单：与 PhotoItem.video 契约一致，二选一。
+ * 非法/越界一律丢弃（不让脏数据进公开清单）。
+ */
+function sanitizeVideo(video) {
+  if (!video || typeof video !== "object") return null;
+  if (video.type === "motion-photo") {
+    const offset = video.offset;
+    const size = video.size;
+    if (typeof offset !== "number" || !Number.isInteger(offset) || offset < 0) return null;
+    if (typeof size !== "number" || !Number.isInteger(size) || size <= 0) return null;
+    const out = { type: "motion-photo", offset, size };
+    if (typeof video.presentationTimestamp === "number" && Number.isFinite(video.presentationTimestamp) && video.presentationTimestamp >= 0) {
+      out.presentationTimestamp = video.presentationTimestamp;
+    }
+    return out;
+  }
+  if (video.type === "live-photo") {
+    const rawUrl = asString(video.videoUrl, 1000);
+    if (!/^https?:\/\//i.test(rawUrl)) return null;
+    return { type: "live-photo", videoUrl: rawUrl };
+  }
+  return null;
+}
+
 function sanitizePhoto(photo, publicAlbumIds, publicAlbumSlugs) {
+  const video = sanitizeVideo(photo?.video);
   const rawIds = Array.isArray(photo?.albumIds) ? photo.albumIds.filter((id) => typeof id === 'string' && id) : [];
   const albumIds = rawIds.filter((id) => publicAlbumIds.has(id));
   // 原本就未归类（rawIds 为空）的公开照片保留；只属于非公开相册的照片必须丢弃，
@@ -137,6 +163,7 @@ function sanitizePhoto(photo, publicAlbumIds, publicAlbumSlugs) {
     gps: sanitizeGps(photo.gps),
     originalUrl: asString(photo.originalUrl, 1000),
     thumbUrl: asString(photo.thumbUrl, 1000),
+    ...(video ? { video } : {}),
     ...(color || {}),
     visibility: "public"
   };

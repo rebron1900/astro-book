@@ -25,8 +25,9 @@ import { planSlideSwap } from './lightbox/swap';
 import { canCollapseSheet, resolveTabClick } from './lightbox/sheet';
 import { createZoomSlider, steppedScale, type ZoomSliderController } from './photo-canvas/zoom-slider';
 import { loadAllRatings, RATING_CHANGE_EVENT } from './photo-ratings';
+import { clearVideoCache, preparePhotoVideo } from './lightbox/video-source';
 
-type Layer = { el: HTMLDivElement; img: HTMLImageElement; hiImg: HTMLImageElement };
+type Layer = { el: HTMLDivElement; img: HTMLImageElement; hiImg: HTMLImageElement; video: HTMLVideoElement };
 
 type Controls = {
     close: () => void;
@@ -48,6 +49,7 @@ type Parts = {
     progressPct: HTMLSpanElement;
     progressBytes: HTMLSpanElement;
     progressTitle: HTMLSpanElement;
+    liveBadge: HTMLButtonElement;
     wakeNav: () => void;
     stopNav: () => void;
     destroyTips: () => void;
@@ -87,6 +89,13 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const originalBlobCache = new Map<string, string>();
 
+// 动态照片播放状态（视频层挂在当前 slide 层里，切图/关闭立即复位）
+let videoToken = 0;
+let videoPlaying = false;
+let videoLoading = false;
+let activeVideoId = '';
+const videoUnavailable = new Set<string>();
+
 function cacheOriginalUrl(id: string, url: string): void {
     if (originalBlobCache.has(id)) {
         originalBlobCache.delete(id);
@@ -110,6 +119,130 @@ function clearLayerImg(layer: Layer): void {
     layer.hiImg.hidden = true;
     layer.hiImg.classList.remove('is-ready');
     layer.hiImg.removeAttribute('src');
+    const video = layer.video;
+    try {
+        video.pause();
+    } catch {
+        // ignore
+    }
+    video.classList.remove('is-playing');
+    video.hidden = true;
+    video.removeAttribute('src');
+    delete video.dataset.photoId;
+}
+
+function clearVideoLayers(): void {
+    videoToken += 1;
+    videoLoading = false;
+    videoPlaying = false;
+    activeVideoId = '';
+    for (const layer of parts?.layers ?? []) {
+        const video = layer.video;
+        try {
+            video.pause();
+        } catch {
+            // ignore
+        }
+        try {
+            video.currentTime = 0;
+        } catch {
+            // ignore
+        }
+        video.classList.remove('is-playing');
+        video.hidden = true;
+        video.removeAttribute('src');
+        delete video.dataset.photoId;
+    }
+    parts?.liveBadge?.classList.remove('is-loading', 'is-playing');
+    parts?.root?.classList.remove('is-live-playing');
+}
+
+function stopVideo(): void {
+    videoToken += 1;
+    videoLoading = false;
+    videoPlaying = false;
+    for (const layer of parts?.layers ?? []) {
+        const video = layer.video;
+        try {
+            video.pause();
+        } catch {
+            // ignore
+        }
+        try {
+            video.currentTime = 0;
+        } catch {
+            // ignore
+        }
+        video.classList.remove('is-playing');
+    }
+    parts?.liveBadge?.classList.remove('is-loading', 'is-playing');
+    parts?.liveBadge?.setAttribute('aria-pressed', 'false');
+    parts?.root?.classList.remove('is-live-playing');
+}
+
+function syncLiveBadge(): void {
+    const badge = parts?.liveBadge;
+    if (!badge) return;
+    const photo = photos[index];
+    const available = Boolean(photo?.video) && !videoUnavailable.has(photo.id);
+    badge.hidden = !available;
+    badge.classList.remove('is-loading', 'is-playing');
+    badge.setAttribute('aria-pressed', 'false');
+}
+
+async function playVideo(): Promise<void> {
+    if (!parts) return;
+    const photo = photos[index];
+    if (!photo?.video || videoUnavailable.has(photo.id)) return;
+    const layer = parts.layers[layerIndex];
+    const video = layer?.video;
+    if (!video) return;
+    if (videoPlaying && activeVideoId === photo.id) return;
+    const token = ++videoToken;
+    videoLoading = true;
+    parts.liveBadge?.classList.add('is-loading');
+    try {
+        const prepared = await preparePhotoVideo(photo);
+        if (token !== videoToken || photos[index]?.id !== photo.id || !parts) return;
+        if (video.dataset.photoId !== photo.id || video.src !== prepared.url) {
+            video.dataset.photoId = photo.id;
+            video.hidden = false;
+            video.src = prepared.url;
+        }
+        try {
+            video.currentTime = 0;
+        } catch {
+            // ignore
+        }
+        await video.play();
+        if (token !== videoToken) {
+            video.pause();
+            return;
+        }
+        // 浏览器能读出时长但没有可解码的视频轨（如 Chrome 遇到 HEVC）时 videoWidth=0：
+        // 按「播不了」处理，保持静图、隐藏实况入口，不让空视频层盖住照片。
+        if (!video.videoWidth || !video.videoHeight) {
+            throw new Error('video_no_decodable_track');
+        }
+        videoPlaying = true;
+        activeVideoId = photo.id;
+        video.classList.add('is-playing');
+        parts.root.classList.add('is-live-playing');
+        parts.liveBadge?.classList.add('is-playing');
+        parts.liveBadge?.setAttribute('aria-pressed', 'true');
+    } catch {
+        // 视频解不了（如 HEVC）或提取失败：静图照常，不报错，隐藏实况入口
+        if (token === videoToken) {
+            videoUnavailable.add(photo.id);
+            stopVideo();
+            syncLiveBadge();
+        }
+    } finally {
+        if (token === videoToken) {
+            videoLoading = false;
+            parts?.liveBadge?.classList.remove('is-loading');
+        }
+    }
 }
 
 function setProgress(
@@ -260,8 +393,37 @@ function build(): Parts {
         hiImg.decoding = 'async';
         hiImg.draggable = false;
         hiImg.hidden = true;
-        layer.append(img, hiImg);
-        const created: Layer = { el: layer, img, hiImg };
+        const video = el('video', 'plb-video');
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = 'none';
+        video.setAttribute('muted', '');
+        video.setAttribute('playsinline', '');
+        video.setAttribute('aria-hidden', 'true');
+        video.hidden = true;
+        video.addEventListener('ended', () => {
+            if (video !== parts?.layers?.[layerIndex]?.video) return;
+            video.classList.remove('is-playing');
+            videoPlaying = false;
+            parts?.liveBadge?.classList.remove('is-playing');
+            parts?.root.classList.remove('is-live-playing');
+            parts?.liveBadge?.setAttribute('aria-pressed', 'false');
+            try {
+                video.currentTime = 0;
+            } catch {
+                // ignore
+            }
+        });
+        video.addEventListener('error', () => {
+            const current = photos[index];
+            if (!current || video.dataset.photoId !== current.id) return;
+            videoUnavailable.add(current.id);
+            stopVideo();
+            if (parts) parts.liveBadge.hidden = true;
+            video.hidden = true;
+        });
+        layer.append(img, hiImg, video);
+        const created: Layer = { el: layer, img, hiImg, video };
         // 成图到位即撤掉 ThumbHash 占位，避免占位图一直盖在背景上形成硬边
         bindSlidePlaceholder(created);
         return created;
@@ -362,7 +524,19 @@ function build(): Parts {
     addLightboxTip(zoomOut, '缩小', 'top');
     addLightboxTip(zoomIn, '放大', 'top');
 
-    stage.append(stageTop, frame, prev, next, zoomDial, progress);
+    const liveBadge = el('button', 'plb-live-btn');
+    liveBadge.type = 'button';
+    liveBadge.hidden = true;
+    liveBadge.title = '播放实况';
+    liveBadge.setAttribute('aria-label', '播放实况');
+    liveBadge.setAttribute('aria-pressed', 'false');
+    const liveDot = el('span', 'plb-live-dot');
+    liveDot.setAttribute('aria-hidden', 'true');
+    const liveText = el('span');
+    liveText.textContent = '实况';
+    liveBadge.append(liveDot, liveText);
+
+    stage.append(stageTop, frame, prev, next, zoomDial, progress, liveBadge);
 
     const side = el('aside', 'plb-side');
     const sheetGrabber = el('button', 'plb-sheet-grabber');
@@ -554,6 +728,7 @@ function build(): Parts {
         swapTimer = 0;
         loader?.cancel();
         setProgress(false);
+        stopVideo();
         comments?.destroy();
         root.classList.remove('is-open');
         document.documentElement.classList.remove('plb-open');
@@ -591,6 +766,48 @@ function build(): Parts {
         }
     });
     closeBtn.addEventListener('click', close);
+
+    // 实况入口：点击切换播放；长按（按住播、松手停）
+    let liveHoldTimer = 0;
+    let liveLongHold = false;
+    let suppressLiveClick = false;
+    const endLiveHold = () => {
+        window.clearTimeout(liveHoldTimer);
+        liveHoldTimer = 0;
+        if (liveLongHold) {
+            liveLongHold = false;
+            stopVideo();
+        }
+    };
+    liveBadge.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        event.stopPropagation();
+        suppressLiveClick = false;
+        liveLongHold = false;
+        liveHoldTimer = window.setTimeout(() => {
+            liveHoldTimer = 0;
+            liveLongHold = true;
+            suppressLiveClick = true;
+            void playVideo();
+        }, 260);
+    });
+    liveBadge.addEventListener('pointerup', endLiveHold);
+    liveBadge.addEventListener('pointercancel', endLiveHold);
+    liveBadge.addEventListener('pointerleave', endLiveHold);
+    liveBadge.addEventListener('contextmenu', (event) => event.preventDefault());
+    liveBadge.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (suppressLiveClick) {
+            suppressLiveClick = false;
+            return;
+        }
+        if (videoPlaying && activeVideoId === photos[index]?.id) {
+            stopVideo();
+            syncLiveBadge();
+        } else {
+            void playVideo();
+        }
+    });
     veil.addEventListener('click', close);
     prev.addEventListener('click', () => setPhoto(index - 1, -1, true));
     next.addEventListener('click', () => setPhoto(index + 1, 1, true));
@@ -868,6 +1085,7 @@ function build(): Parts {
         progressPct,
         progressBytes,
         progressTitle,
+        liveBadge,
         wakeNav,
         stopNav,
         syncTabs,
@@ -911,6 +1129,7 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     const changed = clamped !== index;
     index = clamped;
     const photo = photos[index];
+    clearVideoLayers();
 
     const cachedOriginal = originalBlobCache.get(photo.id) || '';
     const initialSrc = cachedOriginal || photo.thumbUrl || photo.originalUrl;
@@ -999,6 +1218,7 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
         if (!isOpen || !parts || photos[index]?.id !== photo.id) return;
         renderInfo(photo, { body: parts.infoBody, albumTitles, onAlbumSelect: albumSelectHandler, onTagSelect: tagSelectHandler });
     });
+    syncLiveBadge();
     syncFilmActive();
     centerFilm();
     if (activeTab === 'comments') comments?.ensure(commentKey(photo));
@@ -1064,6 +1284,8 @@ export function resetPhotoLightbox(): void {
     parts?.stopNav();
     loader?.cancel();
     loader = null;
+    clearVideoLayers();
+    clearVideoCache();
     comments?.destroy();
     comments = null;
     ambient = null;

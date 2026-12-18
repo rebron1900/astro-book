@@ -59,6 +59,12 @@ describe('check-public-data：相册隐私闸门', () => {
         withKey.photos[0].originalKey = 'photos/priv/x/orig.jpg';
         expect(checkPhotosManifest(withKey).ok).toBe(false);
 
+        const withVideoKey = structuredClone(PUBLIC_MANIFEST) as Record<string, any>;
+        withVideoKey.photos[0].videoKey = 'photos/pub/2026/12/ph_1/video.mov';
+        const videoKeyResult = checkPhotosManifest(withVideoKey);
+        expect(videoKeyResult.ok).toBe(false);
+        expect(videoKeyResult.errors.join('\n')).toMatch(/videoKey/);
+
         const withSignature = structuredClone(PUBLIC_MANIFEST);
         withSignature.photos[0].thumbUrl = 'https://r2.cloudflarestorage.com/bucket/key?X-Amz-Signature=abc';
         const result = checkPhotosManifest(withSignature);

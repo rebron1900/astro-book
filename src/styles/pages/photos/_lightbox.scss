@@ -296,6 +296,95 @@ html.plb-open .canvas-rail {
     display: none;
 }
 
+/* 动态照片视频层：与静帧同格等比叠加，播放时淡入覆盖静帧 */
+.plb-video {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    min-block-size: 0;
+    inline-size: var(--plb-zoom, 100%);
+    block-size: var(--plb-zoom, 100%);
+    object-fit: contain;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 180ms ease;
+    user-select: none;
+}
+
+.plb-video.is-playing {
+    opacity: 1;
+}
+
+.plb-video[hidden] {
+    display: none;
+}
+
+/* 实况标识入口：点击切换播放，长按按住播、松手停 */
+.plb-live-btn {
+    position: absolute;
+    inset-inline-start: 1rem;
+    inset-block-end: 1rem;
+    z-index: 11;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.55);
+    backdrop-filter: blur(12px) saturate(1.4);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    user-select: none;
+    transition:
+        background 160ms ease,
+        transform 160ms ease;
+}
+
+.plb-live-btn:hover {
+    background: rgb(0 0 0 / 0.72);
+}
+
+.plb-live-btn:active {
+    transform: scale(0.96);
+}
+
+.plb-live-btn[hidden] {
+    display: none;
+}
+
+.plb-live-dot {
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.22);
+}
+
+.plb-live-btn.is-playing .plb-live-dot {
+    background: #ffd166;
+    box-shadow: 0 0 0 2px rgb(255 209 102 / 0.3);
+}
+
+.plb-live-btn.is-loading .plb-live-dot {
+    animation: plb-live-pulse 900ms ease-in-out infinite;
+}
+
+@keyframes plb-live-pulse {
+    0%,
+    100% {
+        opacity: 0.35;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
 /* 原图加载指示器：对齐原版 Afilmory LoadingIndicator（右下角黑透圆角卡片 + 旋转图标 + 百分比 + MB 进度） */
 .plb-progress {
     position: absolute;

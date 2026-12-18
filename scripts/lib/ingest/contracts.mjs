@@ -475,6 +475,7 @@ export const contracts = {
                     gps: 'object|null?',
                     originalUrl: 'string',
                     thumbUrl: 'string',
+                    video: 'object?',
                     visibility: 'string'
                 }
             }

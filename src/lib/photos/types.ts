@@ -46,6 +46,21 @@ export interface PhotoColor {
     light?: number;
 }
 
+/** 动态照片的视频来源，与 Afilmory 清单契约一致：二选一。 */
+export type PhotoVideo =
+    | {
+          type: 'motion-photo';
+          /** 视频段在原图内的起始字节偏移（从文件头算起） */
+          offset: number;
+          /** 视频段字节长度（必填，与后端/同步脚本校验一致） */
+          size: number;
+          presentationTimestamp?: number;
+      }
+    | {
+          type: 'live-photo';
+          videoUrl: string;
+      };
+
 export interface PhotoItem extends PhotoColor {
     id: string;
     albumIds: string[];
@@ -63,6 +78,8 @@ export interface PhotoItem extends PhotoColor {
     tags?: string[];
     originalUrl: string;
     thumbUrl: string;
+    /** 动态照片视频信息；老前端会忽略该可选字段 */
+    video?: PhotoVideo;
     visibility?: string;
 }
 

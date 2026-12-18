@@ -1356,7 +1356,8 @@ export default function AdminApp() {
                     exif: cache.meta.exif,
                     gps: cache.meta.gps,
                     city: '',
-                    tags: cache.meta.tags
+                    tags: cache.meta.tags,
+                    ...(cache.meta.video ? { video: cache.meta.video } : {})
                 }
             });
             updateUpload(item.id, { status: '完成', progress: 100 });
