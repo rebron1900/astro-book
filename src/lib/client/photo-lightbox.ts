@@ -376,6 +376,19 @@ function build(): Parts {
     sideToggle.setAttribute('aria-expanded', 'true');
     sideToggle.append(icon('panel-right'));
 
+    // 实况入口：放在右上角功能按钮组最左侧（PC 与移动端一致，不再固定在底部）
+    const liveBadge = el('button', 'plb-live-btn');
+    liveBadge.type = 'button';
+    liveBadge.hidden = true;
+    liveBadge.title = '播放实况';
+    liveBadge.setAttribute('aria-label', '播放实况');
+    liveBadge.setAttribute('aria-pressed', 'false');
+    const liveDot = el('span', 'plb-live-dot');
+    liveDot.setAttribute('aria-hidden', 'true');
+    const liveText = el('span');
+    liveText.textContent = '实况';
+    liveBadge.append(liveDot, liveText);
+
     stageTop.append(count, topActions);
 
     const body = el('div', 'plb-body');
@@ -524,19 +537,7 @@ function build(): Parts {
     addLightboxTip(zoomOut, '缩小', 'top');
     addLightboxTip(zoomIn, '放大', 'top');
 
-    const liveBadge = el('button', 'plb-live-btn');
-    liveBadge.type = 'button';
-    liveBadge.hidden = true;
-    liveBadge.title = '播放实况';
-    liveBadge.setAttribute('aria-label', '播放实况');
-    liveBadge.setAttribute('aria-pressed', 'false');
-    const liveDot = el('span', 'plb-live-dot');
-    liveDot.setAttribute('aria-hidden', 'true');
-    const liveText = el('span');
-    liveText.textContent = '实况';
-    liveBadge.append(liveDot, liveText);
-
-    stage.append(stageTop, frame, prev, next, zoomDial, progress, liveBadge);
+    stage.append(stageTop, frame, prev, next, zoomDial, progress);
 
     const side = el('aside', 'plb-side');
     const sheetGrabber = el('button', 'plb-sheet-grabber');
@@ -559,7 +560,7 @@ function build(): Parts {
     commentTab.append(document.createTextNode('评论'));
     // 全端统一：底栏只留「照片信息 / 评论」，分享 / 原图 / 关闭固定在照片区右上角
     tabs.append(infoTab, commentTab);
-    topActions.append(copyBtn, openLink, closeBtn, sideToggle);
+    topActions.append(liveBadge, copyBtn, openLink, closeBtn, sideToggle);
     sideHead.append(tabs);
 
     const paneInfo = el('div', 'plb-pane plb-pane-info');

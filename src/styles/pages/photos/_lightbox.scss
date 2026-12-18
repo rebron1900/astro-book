@@ -319,21 +319,21 @@ html.plb-open .canvas-rail {
     display: none;
 }
 
-/* 实况标识入口：点击切换播放，长按按住播、松手停 */
+/* 实况标识入口：位于右上角功能按钮组最左侧（PC 与移动端一致），
+   与同组 .plb-glass 同高、同一行；点击切换播放，长按按住播、松手停 */
 .plb-live-btn {
-    position: absolute;
-    inset-inline-start: 1rem;
-    inset-block-end: 1rem;
-    z-index: 11;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.4rem 0.7rem;
-    border: 1px solid rgb(255 255 255 / 0.18);
+    justify-content: center;
+    gap: 0.35rem;
+    block-size: 2.2rem;
+    padding: 0 0.72rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
     border-radius: 999px;
-    background: rgb(0 0 0 / 0.55);
-    backdrop-filter: blur(12px) saturate(1.4);
-    color: #fff;
+    background: rgb(18 20 24 / 0.46);
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+    color: rgb(255 255 255 / 0.82);
     font-size: 0.72rem;
     font-weight: 600;
     line-height: 1.2;
@@ -342,12 +342,15 @@ html.plb-open .canvas-rail {
     -webkit-touch-callout: none;
     user-select: none;
     transition:
-        background 160ms ease,
-        transform 160ms ease;
+        background-color 180ms ease,
+        color 180ms ease,
+        transform 180ms ease;
 }
 
 .plb-live-btn:hover {
-    background: rgb(0 0 0 / 0.72);
+    background: rgb(255 255 255 / 0.2);
+    color: #fff;
+    transform: translateY(-1px);
 }
 
 .plb-live-btn:active {

@@ -1,0 +1,157 @@
+import { compile } from 'sass';
+import { parseHTML } from 'linkedom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../src/lib/client/tippy', () => ({
+    createTippy: () => []
+}));
+
+vi.mock('../../src/lib/client/photo-ratings', () => ({
+    loadAllRatings: async () => ({}),
+    getCachedRating: () => null,
+    getCachedMyScore: () => null,
+    submitPhotoRating: async () => ({}),
+    RATING_CHANGE_EVENT: 'photo-rating-change'
+}));
+
+vi.mock('../../src/lib/client/lightbox/image-loader', () => ({
+    createImageLoader: () => ({
+        load: () => {},
+        cancel: () => {}
+    })
+}));
+
+import { openPhotoLightbox, resetPhotoLightbox } from '../../src/lib/client/photo-lightbox';
+import type { PhotoItem } from '../../src/lib/photos/types';
+
+type Dom = ReturnType<typeof parseHTML>;
+
+const photo = (id: string, video?: PhotoItem['video']): PhotoItem =>
+    ({
+        id,
+        albumIds: [],
+        albumSlugs: [],
+        width: 1200,
+        height: 1600,
+        title: '测试照片',
+        originalUrl: `https://cdn.test/${id}/orig.jpg`,
+        thumbUrl: `https://cdn.test/${id}/thumb.jpg`,
+        ...(video ? { video } : {})
+    }) as PhotoItem;
+
+let dom: Dom;
+let desktop = true;
+
+const setup = () => {
+    dom = parseHTML('<!doctype html><html><body></body></html>');
+    const { document, window } = dom;
+    vi.stubGlobal('document', document);
+    vi.stubGlobal('window', window);
+    vi.stubGlobal('HTMLElement', window.HTMLElement);
+    (window.HTMLElement.prototype as unknown as { scrollTo: () => void }).scrollTo = () => {};
+    vi.stubGlobal('navigator', { clipboard: undefined });
+    (window as unknown as { matchMedia: (query: string) => Record<string, unknown> }).matchMedia = (
+        query: string
+    ) => ({
+        matches: query.includes('58.0625') ? desktop : false,
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {}
+    });
+};
+
+beforeEach(() => {
+    desktop = true;
+    setup();
+});
+
+afterEach(() => {
+    resetPhotoLightbox();
+    vi.unstubAllGlobals();
+});
+
+const ruleBodies = (css: string, selectorTest: (selector: string) => boolean) => {
+    const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const bodies: Array<{ selector: string; body: string }> = [];
+    for (const match of stripped.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const selector = match[1].trim();
+        if (selectorTest(selector)) bodies.push({ selector, body: match[2] });
+    }
+    return bodies;
+};
+
+const assertLiveButtonInTopActionGroup = () => {
+    const root = document.querySelector('.plb');
+    expect(root).toBeTruthy();
+    const actions = root!.querySelector('.plb-actions');
+    expect(actions).toBeTruthy();
+    const liveButtons = root!.querySelectorAll('.plb-live-btn');
+    expect(liveButtons.length).toBe(1);
+    const liveBadge = liveButtons[0] as HTMLElement;
+    // 与复制链接 / 打开原图 / 关闭 / 侧栏折叠同一行，且在最左侧
+    expect(liveBadge.parentElement).toBe(actions);
+    expect(actions!.firstElementChild).toBe(liveBadge);
+    const order = Array.from(actions!.children).map((node) => (node as HTMLElement).className);
+    expect(order[0]).toBe('plb-live-btn');
+    expect(order.slice(1)).toEqual(['plb-glass', 'plb-glass', 'plb-glass is-close', 'plb-glass is-side-toggle']);
+    // 底部旧位置已移除
+    expect(root!.querySelector('.plb-stage > .plb-live-btn')).toBeNull();
+    expect(liveBadge.title).toBe('播放实况');
+};
+
+describe('灯箱实况按钮位置：DOM 与断点', () => {
+    it('桌面端（PC）把实况按钮放在右上角功能按钮组最左侧', () => {
+        desktop = true;
+        openPhotoLightbox([photo('live', { type: 'live-photo', videoUrl: 'https://cdn.test/a.mov' })], 0);
+        expect(document.querySelector('.plb')!.classList.contains('is-card-open')).toBe(true);
+        assertLiveButtonInTopActionGroup();
+    });
+
+    it('移动端把实况按钮放在同一组最左侧，DOM 位置与桌面端一致', () => {
+        desktop = false;
+        openPhotoLightbox([photo('live', { type: 'live-photo', videoUrl: 'https://cdn.test/a.mov' })], 0);
+        expect(document.querySelector('.plb')!.classList.contains('is-card-open')).toBe(false);
+        assertLiveButtonInTopActionGroup();
+    });
+
+    it('带视频照片就绪时按钮在按钮组内显示，普通照片保持隐藏', () => {
+        desktop = true;
+        openPhotoLightbox([photo('live', { type: 'live-photo', videoUrl: 'https://cdn.test/a.mov' })], 0);
+        let liveBadge = document.querySelector('.plb-live-btn') as HTMLElement;
+        expect(liveBadge.hidden).toBe(false);
+        expect(liveBadge.parentElement).toBe(document.querySelector('.plb-actions'));
+
+        resetPhotoLightbox();
+        openPhotoLightbox([photo('plain')], 0);
+        liveBadge = document.querySelector('.plb-live-btn') as HTMLElement;
+        expect(liveBadge.hidden).toBe(true);
+        expect(liveBadge.parentElement).toBe(document.querySelector('.plb-actions'));
+    });
+});
+
+describe('灯箱实况按钮位置：样式约束', () => {
+    const css = compile('src/styles/pages/photos.scss', { style: 'expanded', quietDeps: true }).css;
+    const liveRules = ruleBodies(css, (selector) => selector.includes('.plb-live-btn'));
+
+    it('不再使用底部绝对定位，也不在任何断点里单独定位覆盖', () => {
+        expect(liveRules.length).toBeGreaterThan(0);
+        for (const rule of liveRules) {
+            expect(rule.body).not.toMatch(/(^|[;\s])position\s*:/);
+            expect(rule.body).not.toMatch(/inset-(inline-start|inline-end|block-start|block-end)\s*:/);
+            expect(rule.body).not.toContain('inset:');
+            expect(rule.body).not.toMatch(/(^|[;\s])z-index\s*:/);
+        }
+    });
+
+    it('与功能按钮组其他按钮同高（2.2rem），保持胶囊外观', () => {
+        const base = liveRules.find((rule) => rule.selector === '.plb-live-btn');
+        expect(base).toBeTruthy();
+        expect(base!.body).toContain('block-size: 2.2rem');
+        expect(base!.body).toContain('border-radius: 999px');
+        const glass = ruleBodies(css, (selector) => selector === '.plb-glass')[0];
+        expect(glass).toBeTruthy();
+        expect(glass.body).toContain('block-size: 2.2rem');
+    });
+});
