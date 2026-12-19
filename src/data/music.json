@@ -1,11 +1,59 @@
 [
   {
     "id": "2026-12-19",
-    "plays": 22,
-    "trackCount": 22,
-    "artists": 21,
-    "durationSecs": 4536,
+    "plays": 26,
+    "trackCount": 26,
+    "artists": 25,
+    "durationSecs": 5567,
     "tracks": [
+      {
+        "title": "当爱在靠近",
+        "artist": "刘若英",
+        "album": "Love and the City",
+        "plays": 1,
+        "duration": 250,
+        "lastPlayedAt": 1797679414,
+        "time": "19:23",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/ZaPCRIUN5tnUoBzO8xlTvw==/109951169530667832.jpg?param=240y240",
+        "hue": 15
+      },
+      {
+        "title": "还是分开",
+        "artist": "张叶蕾",
+        "album": "还是分开",
+        "plays": 1,
+        "duration": 226,
+        "lastPlayedAt": 1797679187,
+        "time": "19:19",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/tH5FdakJX47uy8mlM0GMWQ==/19218363741925314.jpg?param=240y240",
+        "hue": 193
+      },
+      {
+        "title": "如果当时",
+        "artist": "许嵩",
+        "album": "自定义",
+        "plays": 1,
+        "duration": 314,
+        "lastPlayedAt": 1797677604,
+        "time": "18:53",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/Zg4XDfsiRi5vawjSWPP8Ng==/109951172899966259.jpg?param=240y240",
+        "hue": 252
+      },
+      {
+        "title": "回到夏天",
+        "artist": "江偌绮（傲七爷） / 小田音乐社",
+        "album": "回到夏天",
+        "plays": 1,
+        "duration": 241,
+        "lastPlayedAt": 1797677363,
+        "time": "18:49",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/6DtmsO-P4jyJPLjnGa8Ytg==/109951165004114065.jpg?param=240y240",
+        "hue": 293
+      },
       {
         "title": "下山",
         "artist": "徐泽（要不要买菜）",
