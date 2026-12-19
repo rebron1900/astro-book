@@ -42,11 +42,11 @@ describe('部署后发嘟（scripts/publish-fedi.mjs）', () => {
         expect(selectPostsToPublish([olderPost], DEFAULT_CUTOFF_ISO)).toHaveLength(0);
     });
 
-    it('当前 ghost.json 实测：cutoff 之后 0 篇命中', async () => {
+    it('ghost.json 含旧文；未来 cutoff 下 0 篇命中（不依赖线上持续变化的数据）', async () => {
         const posts = await loadGhostPosts();
         const slugs = posts.map((post: { slug?: string }) => post.slug);
         expect(slugs).toContain('296-da-xue');
-        expect(selectPostsToPublish(posts, DEFAULT_CUTOFF_ISO)).toHaveLength(0);
+        expect(selectPostsToPublish(posts, '9999-01-01T00:00:00.000Z')).toHaveLength(0);
     });
 
     it('多篇新文按 published_at 升序组装请求', async () => {
