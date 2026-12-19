@@ -1,11 +1,47 @@
 [
   {
     "id": "2026-12-19",
-    "plays": 13,
-    "trackCount": 13,
-    "artists": 12,
-    "durationSecs": 2463,
+    "plays": 16,
+    "trackCount": 16,
+    "artists": 15,
+    "durationSecs": 3183,
     "tracks": [
+      {
+        "title": "小美满",
+        "artist": "周深",
+        "album": "小美满",
+        "plays": 1,
+        "duration": 214,
+        "lastPlayedAt": 1797662289,
+        "time": "14:38",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/ve0l1aPRUBPP7e4x2Oz5DA==/109951169318479430.jpg?param=240y240",
+        "hue": 19
+      },
+      {
+        "title": "烟火里的尘埃",
+        "artist": "华晨宇",
+        "album": "烟火里的尘埃",
+        "plays": 1,
+        "duration": 321,
+        "lastPlayedAt": 1797661968,
+        "time": "14:32",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/_49Xz_x9kTTdEgmYYk6w2w==/6672936069046297.jpg?param=240y240",
+        "hue": 126
+      },
+      {
+        "title": "玻璃",
+        "artist": "Gareth.T",
+        "album": "",
+        "plays": 1,
+        "duration": 185,
+        "lastPlayedAt": 1797657760,
+        "time": "13:22",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/e9Yh_SIgH8FkmgIVsCXfCA==/109951173428498606.jpg?param=240y240",
+        "hue": 191
+      },
       {
         "title": "ドラスティックジェネレイト (feat. mami)",
         "artist": "lapix / mami",
