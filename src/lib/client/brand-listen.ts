@@ -8,6 +8,8 @@ import type { Instance } from 'tippy.js';
 import { buildEmptyMiniPlayer, buildMiniPlayer, type MusicTipData } from './music-player';
 
 const POLL_MS = 15000;
+// 上游偶发长时间无响应：单次请求最多等 8s，超时即中止并沿用上一首状态。
+const REQUEST_TIMEOUT_MS = 8000;
 const MBID_RE = /^[0-9a-fA-F-]{36}$/;
 
 const CLIENT_NAMES: Record<string, string> = {
@@ -217,9 +219,17 @@ export function initBrandListen(): (() => void) | void {
     }
     sync();
 
+    let refreshing = false;
     const refresh = async (controller: AbortController) => {
+        // 上一轮未结束时跳过本轮，避免请求在弱网下叠加。
+        if (refreshing || controller.signal.aborted) return;
+        refreshing = true;
         const icon = icons[0];
         const user = icon.dataset.lbUser || 'rebron1900';
+        const requestController = new AbortController();
+        const abortRequest = () => requestController.abort();
+        controller.signal.addEventListener('abort', abortRequest, { once: true });
+        const timeoutId = window.setTimeout(abortRequest, REQUEST_TIMEOUT_MS);
         try {
             // playing-now 是实时状态：禁用 HTTP 缓存并加时间戳，避免浏览器 / 代理返回旧曲目，
             // 否则只有刷新页面才会看到新的在播歌曲或停止状态。
@@ -228,7 +238,7 @@ export function initBrandListen(): (() => void) | void {
                 {
                     headers: { Accept: 'application/json' },
                     cache: 'no-store',
-                    signal: controller.signal
+                    signal: requestController.signal
                 }
             );
             if (!res.ok) return;
@@ -257,7 +267,11 @@ export function initBrandListen(): (() => void) | void {
                 });
             }
         } catch {
-            // 网络失败保持上一次状态，不打断页面
+            // 网络失败 / 超时保持上一次状态，不打断页面
+        } finally {
+            window.clearTimeout(timeoutId);
+            controller.signal.removeEventListener('abort', abortRequest);
+            refreshing = false;
         }
     };
 
