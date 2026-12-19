@@ -76,15 +76,32 @@ describe('漫游画布实况角标的合成开销', () => {
             expect(body).not.toMatch(/(^|[;\s])transform\s*:/);
         }
         expect(stripped).toContain('@media (hover: hover) and (pointer: fine)');
-        const hoverRule = liveRules.find((match) => match[1].includes('.plb-live-btn:hover'));
-        expect(hoverRule?.[2]).toContain('background');
-        const activeRule = liveRules.find((match) => match[1].trim() === '.plb-live-btn:active');
+        const hoverRule = liveRules.find((match) => match[1].trim() === '.plb-live-btn:hover');
+        expect(hoverRule?.[2]).toContain('color');
+        const hoverGlass = liveRules.find((match) => match[1].trim() === '.plb-live-btn:hover::before');
+        expect(hoverGlass?.[2]).toContain('background');
+        const activeRule = liveRules.find((match) => match[1].trim() === '.plb-live-btn:active::before');
         expect(activeRule?.[2]).toContain('background');
+    });
+
+    it('实况按钮的玻璃底（backdrop-filter）独立到伪元素，图标旋转不嵌套在模糊合成层里', () => {
+        const base = ruleBody(css, '.plb-live-btn');
+        expect(base).not.toBeNull();
+        expect(base).not.toContain('backdrop-filter');
+        expect(base).toContain('isolation: isolate');
+        const glass = ruleBody(css, '.plb-live-btn::before');
+        expect(glass).not.toBeNull();
+        expect(glass).toContain('backdrop-filter');
+        expect(glass).toContain('border-radius: inherit');
+        expect(glass).toContain('pointer-events: none');
     });
 
     it('播放入口把旋转放在普通 HTML 包裹层上，原点始终是盒中心且不接管指针事件', () => {
         const wrap = ruleBody(css, '.plb-live-icon-wrap');
         expect(wrap).not.toBeNull();
+        expect(wrap).toContain('position: absolute');
+        expect(wrap).toContain('inset: 0');
+        expect(wrap).toContain('margin: auto');
         expect(wrap).toContain('display: grid');
         expect(wrap).toContain('place-items: center');
         expect(wrap).toContain('transform-origin: 50% 50%');

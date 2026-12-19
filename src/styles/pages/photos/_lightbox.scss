@@ -323,40 +323,60 @@ html.plb-open .canvas-rail {
 /* 实况标识入口：位于右上角功能按钮组最左侧（PC 与移动端一致），
    与同组 .plb-glass 同高、同一行；点击切换播放，长按按住播、松手停 */
 .plb-live-btn {
+    position: relative;
+    isolation: isolate;
     display: grid;
     place-items: center;
     inline-size: 2.2rem;
     block-size: 2.2rem;
     padding: 0;
-    border: 1px solid rgb(255 255 255 / 0.14);
+    border: 0;
     border-radius: 999px;
-    background: rgb(18 20 24 / 0.46);
-    backdrop-filter: blur(16px) saturate(1.4);
-    box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+    background: transparent;
     color: rgb(255 255 255 / 0.82);
     line-height: 1;
     cursor: pointer;
     touch-action: none;
     -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
     user-select: none;
     /* 按压/悬浮只改颜色，不做位移或缩放：按钮一旦缩放在按钮边缘按压时命中区域
        会随 :active/:hover 反复进出，按钮和图标看起来就会抖动、轻微错位。 */
+    transition: color 180ms ease;
+}
+
+/* 玻璃底单独放在伪元素里，不包含旋转中的图标。原来 backdrop-filter 直接挂在
+   按钮上、带动画的图标是它的后代合成层，部分移动端 Chromium 在按钮 :active
+   重绘时会把子层画偏 1~2px；把模糊底拆成兄弟层后旋转只发生在独立的 20px 盒里。 */
+.plb-live-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: inherit;
+    background: rgb(18 20 24 / 0.46);
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+    pointer-events: none;
     transition:
         background-color 180ms ease,
-        border-color 180ms ease,
-        color 180ms ease;
+        border-color 180ms ease;
 }
 
 /* 悬浮反馈只在真正支持 hover 的指针设备启用：移动端 tap 后 :hover 会粘住。 */
 @media (hover: hover) and (pointer: fine) {
     .plb-live-btn:hover {
+        color: #fff;
+    }
+
+    .plb-live-btn:hover::before {
         background: rgb(255 255 255 / 0.2);
         border-color: rgb(255 255 255 / 0.22);
-        color: #fff;
     }
 }
 
-.plb-live-btn:active {
+.plb-live-btn:active::before {
     background: rgb(255 255 255 / 0.26);
     border-color: rgb(255 255 255 / 0.24);
 }
@@ -367,11 +387,14 @@ html.plb-open .canvas-rail {
 
 /* 旋转放在普通 HTML 包裹层上：SVG 元素上的 transform-origin 百分比在部分
    Chromium 版本会按 viewBox(24) 而不是渲染尺寸(20px)解析，导致旋转轴偏离
-   中心、图标看起来在绕圈偏移。包裹层是标准盒模型，50% 50% 始终是正中心。 */
+   中心、图标看起来在绕圈偏移。包裹层是标准盒模型，绝对定位在按钮正中心，
+   transform-origin 50% 50% 不依赖按钮内部网格/行盒的居中取整。 */
 .plb-live-icon-wrap {
+    position: absolute;
+    inset: 0;
+    margin: auto;
     display: grid;
     place-items: center;
-    flex: none;
     inline-size: 1.25rem;
     block-size: 1.25rem;
     transform-origin: 50% 50%;

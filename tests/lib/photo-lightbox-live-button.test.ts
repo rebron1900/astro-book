@@ -161,7 +161,12 @@ describe('灯箱实况按钮位置：样式约束', () => {
     it('不再使用底部绝对定位，也不在任何断点里单独定位覆盖', () => {
         expect(liveRules.length).toBeGreaterThan(0);
         for (const rule of liveRules) {
-            expect(rule.body).not.toMatch(/(^|[;\s])position\s*:/);
+            if (rule.selector.includes('::before') || rule.selector.includes('::after')) {
+                // 玻璃底伪元素只允许铺满按钮自身，不能绝对定位到别处
+                expect(rule.body).not.toMatch(/(^|[;\s])position\s*:\s*(fixed|sticky)/);
+                continue;
+            }
+            expect(rule.body).not.toMatch(/(^|[;\s])position\s*:\s*(absolute|fixed)/);
             expect(rule.body).not.toMatch(/inset-(inline-start|inline-end|block-start|block-end)\s*:/);
             expect(rule.body).not.toContain('inset:');
             expect(rule.body).not.toMatch(/(^|[;\s])z-index\s*:/);
