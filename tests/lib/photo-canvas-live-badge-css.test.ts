@@ -49,12 +49,13 @@ describe('漫游画布实况角标的合成开销', () => {
         expect(spinFrames[0]).toContain('rotate(0deg)');
         expect(spinFrames[0]).toContain('rotate(360deg)');
 
-        const canvasPlaying = ruleBody(css, '.canvas-live-badge.is-playing .canvas-live-icon');
+        const canvasPlaying = ruleBody(css, '.canvas-live-badge.is-playing .canvas-live-icon-wrap');
         expect(canvasPlaying).not.toBeNull();
         expect(canvasPlaying).toContain('animation: plb-live-spin 2s linear infinite');
-        expect(canvasPlaying).toContain('transform-origin: 50% 50%');
+        const canvasWrap = ruleBody(css, '.canvas-live-icon-wrap');
+        expect(canvasWrap).toContain('transform-origin: 50% 50%');
 
-        const lightboxPlaying = ruleBody(css, '.plb-live-btn.is-playing .plb-live-icon');
+        const lightboxPlaying = ruleBody(css, '.plb-live-btn.is-playing .plb-live-icon-wrap');
         expect(lightboxPlaying).not.toBeNull();
         expect(lightboxPlaying).toContain('animation: plb-live-spin 2s linear infinite');
     });
@@ -81,12 +82,19 @@ describe('漫游画布实况角标的合成开销', () => {
         expect(activeRule?.[2]).toContain('background');
     });
 
-    it('播放入口图标按 viewBox 中心旋转且不接管指针事件', () => {
-        const body = ruleBody(css, '.plb-live-icon');
-        expect(body).not.toBeNull();
-        expect(body).toContain('transform-box: view-box');
-        expect(body).toContain('transform-origin: 50% 50%');
-        expect(body).toContain('pointer-events: none');
+    it('播放入口把旋转放在普通 HTML 包裹层上，原点始终是盒中心且不接管指针事件', () => {
+        const wrap = ruleBody(css, '.plb-live-icon-wrap');
+        expect(wrap).not.toBeNull();
+        expect(wrap).toContain('display: grid');
+        expect(wrap).toContain('place-items: center');
+        expect(wrap).toContain('transform-origin: 50% 50%');
+        expect(wrap).toContain('pointer-events: none');
+        const icon = ruleBody(css, '.plb-live-icon');
+        expect(icon).not.toBeNull();
+        expect(icon).toContain('pointer-events: none');
+        // SVG 自身不再承担旋转原点，避免不同 Chromium 对 view-box 的解析差异
+        expect(icon).not.toContain('transform-box');
+        expect(icon).not.toContain('transform-origin');
     });
 
     it('静态降级角标与 hover 视频层按约定保持轻量', () => {

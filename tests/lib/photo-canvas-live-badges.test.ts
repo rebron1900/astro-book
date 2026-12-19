@@ -108,7 +108,7 @@ describe('漫游画布实况角标：定位与显示', () => {
         const live = badgeOf('live') as HTMLElement;
         expect(live).toBeTruthy();
         expect(live.textContent).toContain('实况');
-        const iconSvg = live.querySelector('svg.canvas-live-icon');
+        const iconSvg = live.querySelector('.canvas-live-icon-wrap > svg.canvas-live-icon');
         expect(iconSvg).toBeTruthy();
         expect(iconSvg!.querySelector('path')?.getAttribute('d')?.startsWith('M12.421 20.019')).toBe(true);
         expect(live.getAttribute('aria-hidden')).toBe('true');

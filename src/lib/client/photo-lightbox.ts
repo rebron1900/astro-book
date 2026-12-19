@@ -435,9 +435,11 @@ function build(): Parts {
     liveBadge.hidden = true;
     liveBadge.setAttribute('aria-label', '播放实况');
     liveBadge.setAttribute('aria-pressed', 'false');
+    const liveIconWrap = el('span', 'plb-live-icon-wrap');
     const liveIcon = icon('live', 20);
     liveIcon.classList.add('plb-live-icon');
-    liveBadge.append(liveIcon);
+    liveIconWrap.append(liveIcon);
+    liveBadge.append(liveIconWrap);
 
     stageTop.append(count, topActions);
 
@@ -836,6 +838,12 @@ function build(): Parts {
         event.stopPropagation();
         suppressLiveClick = false;
         liveLongHold = false;
+        // 捕获指针：手指按在按钮边缘轻微滑动越界时也不会触发 pointerleave 提前停播
+        try {
+            liveBadge.setPointerCapture(event.pointerId);
+        } catch {
+            // 合成事件或不支持指针捕获的环境忽略
+        }
         liveHoldTimer = window.setTimeout(() => {
             liveHoldTimer = 0;
             liveLongHold = true;

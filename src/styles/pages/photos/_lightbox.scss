@@ -365,13 +365,23 @@ html.plb-open .canvas-rail {
     display: none;
 }
 
+/* 旋转放在普通 HTML 包裹层上：SVG 元素上的 transform-origin 百分比在部分
+   Chromium 版本会按 viewBox(24) 而不是渲染尺寸(20px)解析，导致旋转轴偏离
+   中心、图标看起来在绕圈偏移。包裹层是标准盒模型，50% 50% 始终是正中心。 */
+.plb-live-icon-wrap {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    transform-origin: 50% 50%;
+    pointer-events: none;
+}
+
 .plb-live-icon {
     display: block;
     inline-size: 1.25rem;
     block-size: 1.25rem;
-    /* 图标按 viewBox 中心旋转，且不接管指针：点击命中始终落在圆形按钮上 */
-    transform-box: view-box;
-    transform-origin: 50% 50%;
     pointer-events: none;
 }
 
@@ -383,7 +393,7 @@ html.plb-open .canvas-rail {
     animation: plb-live-pulse 900ms ease-in-out infinite;
 }
 
-.plb-live-btn.is-playing .plb-live-icon {
+.plb-live-btn.is-playing .plb-live-icon-wrap {
     animation: plb-live-spin 2s linear infinite;
 }
 

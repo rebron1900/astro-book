@@ -61,7 +61,10 @@ export function createLiveBadgeElement(className = 'canvas-live-badge'): HTMLSpa
     const text = document.createElement('span');
     text.className = 'canvas-live-badge-text';
     text.textContent = '实况';
-    badge.append(createLiveIcon(), text);
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'canvas-live-icon-wrap';
+    iconWrap.append(createLiveIcon());
+    badge.append(iconWrap, text);
     return badge;
 }
 

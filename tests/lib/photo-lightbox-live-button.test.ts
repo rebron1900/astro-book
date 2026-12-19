@@ -114,7 +114,7 @@ const assertLiveButtonInTopActionGroup = () => {
     ).toBe(true);
     // 只保留实况图标，不带文字
     expect(liveBadge.textContent?.trim()).toBe('');
-    const iconSvg = liveBadge.querySelector('svg.plb-live-icon');
+    const iconSvg = liveBadge.querySelector('.plb-live-icon-wrap > svg.plb-live-icon');
     expect(iconSvg).toBeTruthy();
     expect(iconSvg!.getAttribute('width')).toBe('20');
     expect(iconSvg!.getAttribute('height')).toBe('20');

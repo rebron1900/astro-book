@@ -195,9 +195,19 @@
     display: none;
 }
 
+/* 与灯箱一致：旋转挂在 HTML 包裹层上，避免 SVG transform-origin 按 viewBox 解析偏移 */
+.canvas-live-icon-wrap {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 0.72rem;
+    block-size: 0.72rem;
+    transform-origin: 50% 50%;
+    pointer-events: none;
+}
+
 .canvas-live-icon {
     display: block;
-    flex: none;
     inline-size: 0.72rem;
     block-size: 0.72rem;
     color: currentColor;
@@ -213,8 +223,7 @@
     color: #ffd166;
 }
 
-.canvas-live-badge.is-playing .canvas-live-icon {
-    transform-origin: 50% 50%;
+.canvas-live-badge.is-playing .canvas-live-icon-wrap {
     animation: plb-live-spin 2s linear infinite;
 }
 
