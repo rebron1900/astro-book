@@ -1,5 +1,22 @@
 [
   {
+    "id": "42449",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E10",
+    "episodeTitle": "晏辉手术顺利完成",
+    "overview": "晏辉克服恐惧接受手术，林逸成功完成救治。术后患者出现异常，医生们再次面临新的治疗考验。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1797682871000,
+    "imageTag": "51e92de1452a4cd4003d06426526893c_639331202924918252",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42448",
     "type": "episode",
     "title": "问心",
@@ -354,23 +371,6 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797609752000,
     "imageTag": "108b69ffdc830bf58934bae3fb15272e_639331202988559492",
-    "cover": "/emby-cover/42391.jpg"
-  },
-  {
-    "id": "42449",
-    "type": "episode",
-    "title": "问心",
-    "episodeCode": "S01E10",
-    "episodeTitle": "晏辉手术顺利完成",
-    "overview": "晏辉克服恐惧接受手术，林逸成功完成救治。术后患者出现异常，医生们再次面临新的治疗考验。",
-    "minutes": 46,
-    "rating": null,
-    "seriesRating": 8.4,
-    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": true,
-    "playedPercent": 100,
-    "lastPlayedAt": 1797607086000,
-    "imageTag": "51e92de1452a4cd4003d06426526893c_639331202924918252",
     "cover": "/emby-cover/42391.jpg"
   },
   {
