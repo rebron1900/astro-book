@@ -89,6 +89,12 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const originalBlobCache = new Map<string, string>();
 
+type ProgressState = { visible: boolean; percent: number | null; loaded: number; total: number };
+const HIDDEN_PROGRESS: ProgressState = { visible: false, percent: null, loaded: 0, total: 0 };
+// 两层进度合成：视频下载进度优先；视频结束后若原图仍在加载则恢复原图进度。
+let imageProgress: ProgressState = HIDDEN_PROGRESS;
+let videoProgress: ProgressState = HIDDEN_PROGRESS;
+
 // 动态照片播放状态（视频层挂在当前 slide 层里，切图/关闭立即复位）
 let videoToken = 0;
 let videoPlaying = false;
@@ -155,6 +161,7 @@ function clearVideoLayers(): void {
     }
     parts?.liveBadge?.classList.remove('is-loading', 'is-playing');
     parts?.root?.classList.remove('is-live-playing');
+    setVideoProgress(false);
 }
 
 function stopVideo(): void {
@@ -178,6 +185,7 @@ function stopVideo(): void {
     parts?.liveBadge?.classList.remove('is-loading', 'is-playing');
     parts?.liveBadge?.setAttribute('aria-pressed', 'false');
     parts?.root?.classList.remove('is-live-playing');
+    setVideoProgress(false);
 }
 
 function syncLiveBadge(): void {
@@ -201,9 +209,19 @@ async function playVideo(): Promise<void> {
     const token = ++videoToken;
     videoLoading = true;
     parts.liveBadge?.classList.add('is-loading');
+    // 视频加载期间复用右下角进度卡；下载字节由 preparePhotoVideo 流式上报
+    setVideoProgress(true, null);
     try {
-        const prepared = await preparePhotoVideo(photo);
+        const prepared = await preparePhotoVideo(photo, {
+            onProgress: (loaded, total) => {
+                if (token !== videoToken || photos[index]?.id !== photo.id) return;
+                const percent = total && total > 0 ? (loaded / total) * 100 : null;
+                setVideoProgress(true, percent, loaded, total ?? 0);
+            }
+        });
         if (token !== videoToken || photos[index]?.id !== photo.id || !parts) return;
+        // 字节就绪后进入 play() 等待缓冲期：保持不确定态直到出画或失败
+        setVideoProgress(true, null);
         if (video.dataset.photoId !== photo.id || video.src !== prepared.url) {
             video.dataset.photoId = photo.id;
             video.hidden = false;
@@ -241,36 +259,69 @@ async function playVideo(): Promise<void> {
         if (token === videoToken) {
             videoLoading = false;
             parts?.liveBadge?.classList.remove('is-loading');
+            setVideoProgress(false);
         }
     }
 }
 
-function setProgress(
-    visible: boolean,
-    percent: number | null = null,
-    loadedBytes = 0,
-    totalBytes = 0
-): void {
+function renderProgress(): void {
     if (!parts) return;
-    parts.progress.hidden = !visible;
-    if (!visible) {
+    const state = videoProgress.visible ? videoProgress : imageProgress;
+    parts.progress.hidden = !state.visible;
+    if (!state.visible) {
         parts.progressPct.hidden = true;
         parts.progressBytes.hidden = true;
         return;
     }
     parts.progressTitle.textContent = '加载中';
-    if (percent === null) {
+    if (state.percent === null) {
         parts.progressPct.hidden = true;
     } else {
         parts.progressPct.hidden = false;
-        parts.progressPct.textContent = `${Math.max(0, Math.min(100, Math.round(percent)))}%`;
+        parts.progressPct.textContent = `${Math.max(0, Math.min(100, Math.round(state.percent)))}%`;
     }
-    if (totalBytes > 0) {
+    if (state.total > 0) {
         parts.progressBytes.hidden = false;
-        parts.progressBytes.textContent = `${(loadedBytes / 1024 / 1024).toFixed(1)}MB / ${(totalBytes / 1024 / 1024).toFixed(1)}MB`;
+        parts.progressBytes.textContent = `${(state.loaded / 1024 / 1024).toFixed(1)}MB / ${(state.total / 1024 / 1024).toFixed(1)}MB`;
     } else {
         parts.progressBytes.hidden = true;
     }
+}
+
+function setImageProgress(
+    visible: boolean,
+    percent: number | null = null,
+    loadedBytes = 0,
+    totalBytes = 0
+): void {
+    imageProgress = visible ? { visible: true, percent, loaded: loadedBytes, total: totalBytes } : { ...HIDDEN_PROGRESS };
+    renderProgress();
+}
+
+function setVideoProgress(
+    visible: boolean,
+    percent: number | null = null,
+    loadedBytes = 0,
+    totalBytes = 0
+): void {
+    videoProgress = visible ? { visible: true, percent, loaded: loadedBytes, total: totalBytes } : { ...HIDDEN_PROGRESS };
+    renderProgress();
+}
+
+function prefersReducedMotion(): boolean {
+    try {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+        return false;
+    }
+}
+
+/** 打开或切到动态照片时，视频准备好后自动播放一次；reduce-motion、失败项与手动重播不触发。 */
+function maybeAutoPlayVideo(photo: PhotoItem, changed: boolean): void {
+    if (!changed) return;
+    if (!photo.video || videoUnavailable.has(photo.id)) return;
+    if (prefersReducedMotion()) return;
+    void playVideo();
 }
 
 function renderFilm(): void {
@@ -726,7 +777,7 @@ function build(): Parts {
         window.clearTimeout(swapTimer);
         swapTimer = 0;
         loader?.cancel();
-        setProgress(false);
+        setImageProgress(false);
         stopVideo();
         comments?.destroy();
         root.classList.remove('is-open');
@@ -1056,7 +1107,7 @@ function build(): Parts {
     loader = createImageLoader({
         isOpen: () => isOpen,
         currentImg: () => parts?.layers[layerIndex]?.hiImg ?? null,
-        setProgress,
+        setProgress: setImageProgress,
         cache: cacheOriginalUrl
     });
 
@@ -1129,6 +1180,7 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     index = clamped;
     const photo = photos[index];
     clearVideoLayers();
+    setImageProgress(false);
 
     const cachedOriginal = originalBlobCache.get(photo.id) || '';
     const initialSrc = cachedOriginal || photo.thumbUrl || photo.originalUrl;
@@ -1225,15 +1277,16 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     if (cachedOriginal) {
         // 已缓存原图时不会发起新的加载：先取消旧请求，避免迟到的回调盖到本层。
         loader?.cancel();
-        setProgress(false);
+        setImageProgress(false);
     } else if (photo.originalUrl && photo.originalUrl !== photo.thumbUrl) {
         // 灯箱先显示缩略图，原图由 image-loader 流式加载并按字节显示进度
         loader?.load(photo);
     } else {
         loader?.cancel();
-        setProgress(false);
+        setImageProgress(false);
     }
     prefetchNeighbors();
+    maybeAutoPlayVideo(photo, changed);
 }
 
 // ---------------- 对外接口 ----------------
@@ -1301,6 +1354,8 @@ export function resetPhotoLightbox(): void {
     tagSelectHandler = null;
     index = -1;
     layerIndex = 0;
+    imageProgress = { ...HIDDEN_PROGRESS };
+    videoProgress = { ...HIDDEN_PROGRESS };
     scale = 1;
     tx = 0;
     ty = 0;

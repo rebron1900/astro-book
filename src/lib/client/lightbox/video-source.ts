@@ -18,6 +18,11 @@ export interface PreparedVideo {
     direct: boolean;
 }
 
+export interface PrepareVideoOptions {
+    /** 流式读取进度：loaded 为已读字节，total 在响应未给出长度时为 null。 */
+    onProgress?: (loaded: number, total: number | null) => void;
+}
+
 const CACHE_LIMIT = 10;
 const cache = new Map<string, PreparedVideo>();
 
@@ -74,22 +79,76 @@ export function clearVideoCache(): void {
     cache.clear();
 }
 
-async function fetchMotionRange(url: string, offset: number, size: number): Promise<Uint8Array> {
+function headerTotal(response: Response): number | null {
+    const raw = Number(response.headers?.get?.('content-length') || 0);
+    return Number.isFinite(raw) && raw > 0 ? raw : null;
+}
+
+async function readStreamBytes(
+    response: Response,
+    onProgress: ((loaded: number, total: number | null) => void) | undefined,
+    totalOverride?: number
+): Promise<Uint8Array> {
+    const total = totalOverride ?? headerTotal(response);
+    const report = (loaded: number) => {
+        try {
+            onProgress?.(loaded, total);
+        } catch {
+            // 进度回调异常不影响视频读取
+        }
+    };
+    if (!response.body) {
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        report(bytes.length);
+        return bytes;
+    }
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let loaded = 0;
+    report(0);
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value?.byteLength) continue;
+        chunks.push(value);
+        loaded += value.byteLength;
+        report(loaded);
+    }
+    const out = new Uint8Array(loaded);
+    let offset = 0;
+    for (const chunk of chunks) {
+        out.set(chunk, offset);
+        offset += chunk.byteLength;
+    }
+    return out;
+}
+
+async function fetchMotionRange(
+    url: string,
+    offset: number,
+    size: number,
+    onProgress?: (loaded: number, total: number | null) => void
+): Promise<Uint8Array> {
     const response = await fetch(url, {
         headers: { Range: `bytes=${offset}-${offset + size - 1}` },
         mode: 'cors'
     });
     // 必须 206：200 返回的是整图，拿它当片段会错位
     if (response.status !== 206) throw new Error(`range_status_${response.status}`);
-    const bytes = new Uint8Array(await response.arrayBuffer());
+    const bytes = await readStreamBytes(response, onProgress, size);
     if (bytes.length !== size || !hasFtyp(bytes.slice(0, 32))) throw new Error('range_invalid');
     return bytes;
 }
 
-async function fetchWholeSegment(url: string, offset: number, size?: number): Promise<Uint8Array> {
+async function fetchWholeSegment(
+    url: string,
+    offset: number,
+    size?: number,
+    onProgress?: (loaded: number, total: number | null) => void
+): Promise<Uint8Array> {
     const response = await fetch(url, { mode: 'cors' });
     if (!response.ok) throw new Error(`http_${response.status}`);
-    const whole = new Uint8Array(await response.arrayBuffer());
+    const whole = await readStreamBytes(response, onProgress);
     const end = size ? Math.min(whole.length, offset + size) : whole.length;
     if (offset < 0 || end <= offset) throw new Error('segment_out_of_range');
     const segment = whole.slice(offset, end);
@@ -97,7 +156,7 @@ async function fetchWholeSegment(url: string, offset: number, size?: number): Pr
     return segment;
 }
 
-async function prepareMotion(photo: PhotoItem): Promise<PreparedVideo> {
+async function prepareMotion(photo: PhotoItem, options: PrepareVideoOptions): Promise<PreparedVideo> {
     const video = photo.video;
     if (!video || !isMotionPhotoVideo(video)) throw new Error('not_motion_photo');
     const key = `motion:${photo.id}:${video.offset}:${video.size ?? 'eof'}`;
@@ -110,12 +169,12 @@ async function prepareMotion(photo: PhotoItem): Promise<PreparedVideo> {
     let segment: Uint8Array | null = null;
     if (typeof video.size === 'number' && video.size > 0) {
         try {
-            segment = await fetchMotionRange(photo.originalUrl, video.offset, video.size);
+            segment = await fetchMotionRange(photo.originalUrl, video.offset, video.size, options.onProgress);
         } catch {
             segment = null;
         }
     }
-    if (!segment) segment = await fetchWholeSegment(photo.originalUrl, video.offset, video.size);
+    if (!segment) segment = await fetchWholeSegment(photo.originalUrl, video.offset, video.size, options.onProgress);
     // 三星样本尾部带 SEFT 垃圾：按顶层盒裁掉尾随字节
     const boxEnd = mp4BoxEnd(segment);
     const clean = boxEnd > 0 && boxEnd < segment.length ? segment.slice(0, boxEnd) : segment;
@@ -133,7 +192,7 @@ function browserSupportsMov(): boolean {
     }
 }
 
-async function prepareLive(url: string): Promise<PreparedVideo> {
+async function prepareLive(url: string, options: PrepareVideoOptions): Promise<PreparedVideo> {
     if (!looksLikeMovUrl(url) || browserSupportsMov()) return cachedDirect(`live:${url}`, url);
     const key = `live-mov:${url}`;
     const cached = cache.get(key);
@@ -144,15 +203,15 @@ async function prepareLive(url: string): Promise<PreparedVideo> {
     }
     const response = await fetch(url, { mode: 'cors' });
     if (!response.ok) throw new Error(`http_${response.status}`);
-    const bytes = new Uint8Array(await response.arrayBuffer());
+    const bytes = await readStreamBytes(response, options.onProgress);
     const mp4 = retagMovToMp4(bytes);
     return cachedBlobUrl(key, new Blob([mp4], { type: 'video/mp4' }));
 }
 
-export async function preparePhotoVideo(photo: PhotoItem): Promise<PreparedVideo> {
+export async function preparePhotoVideo(photo: PhotoItem, options: PrepareVideoOptions = {}): Promise<PreparedVideo> {
     const video = photo.video;
     if (!video) throw new Error('no_video');
-    if (video.type === 'motion-photo') return prepareMotion(photo);
-    if (video.type === 'live-photo') return prepareLive(video.videoUrl);
+    if (video.type === 'motion-photo') return prepareMotion(photo, options);
+    if (video.type === 'live-photo') return prepareLive(video.videoUrl, options);
     throw new Error('unknown_video_type');
 }

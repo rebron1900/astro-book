@@ -97,7 +97,8 @@ const assertLiveButtonInTopActionGroup = () => {
     expect(liveBadge.parentElement).toBe(actions);
     expect(actions!.firstElementChild).toBe(liveBadge);
     const order = Array.from(actions!.children).map((node) => (node as HTMLElement).className);
-    expect(order[0]).toBe('plb-live-btn');
+    // 打开动态照片会立即进入自动播放加载态，首个按钮可能带 is-loading
+    expect(order[0].split(/\s+/)).toContain('plb-live-btn');
     expect(order.slice(1)).toEqual(['plb-glass', 'plb-glass', 'plb-glass is-close', 'plb-glass is-side-toggle']);
     // 底部旧位置已移除
     expect(root!.querySelector('.plb-stage > .plb-live-btn')).toBeNull();
