@@ -14,7 +14,7 @@
 import type { FrameState } from '../../vendor/photo-canvas';
 import type { PhotoItem } from '../../photos/types';
 import { preparePhotoVideo } from '../lightbox/video-source';
-import { LIVE_PREVIEW_MIN_SCALE } from './live-badges';
+import { LIVE_PREVIEW_MIN_SCALE, type LiveBadgePlaybackState } from './live-badges';
 
 /** hover intent 延迟（毫秒），在需求约定的 300–500ms 之间 */
 export const HOVER_VIDEO_DELAY_MS = 350;
@@ -45,6 +45,8 @@ export interface LiveVideoOptions {
     layer: HTMLElement;
     /** 按 id 取当前清单里的照片（清单变化后拿到的是新对象） */
     getPhoto: (photoId: string) => PhotoItem | undefined;
+    /** 通知角标层当前照片的 hover 预览状态；state 为 null 表示清除。 */
+    onPlaybackState?: (photoId: string | null, state: LiveBadgePlaybackState | null) => void;
 }
 
 export interface LiveVideoController {
@@ -65,7 +67,7 @@ type Target = { photoId: string; key: string };
 type Active = Target & { token: number };
 
 export function createLiveVideo(options: LiveVideoOptions): LiveVideoController {
-    const { layer, getPhoto } = options;
+    const { layer, getPhoto, onPlaybackState } = options;
     const failedIds = new Set<string>();
     let video: HTMLVideoElement | null = null;
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -78,6 +80,26 @@ export function createLiveVideo(options: LiveVideoOptions): LiveVideoController 
     let rectY = NaN;
     let rectW = NaN;
     let rectH = NaN;
+    let badgePhotoId: string | null = null;
+    let badgeState: LiveBadgePlaybackState | null = null;
+
+    /** 只在状态切换时通知角标层，修改对应节点的 class（不逐帧调用）。 */
+    const setBadgeState = (photoId: string, state: LiveBadgePlaybackState) => {
+        if (badgePhotoId === photoId && badgeState === state) return;
+        if (badgePhotoId && badgePhotoId !== photoId) {
+            onPlaybackState?.(badgePhotoId, null);
+        }
+        badgePhotoId = photoId;
+        badgeState = state;
+        onPlaybackState?.(photoId, state);
+    };
+
+    const clearBadgeState = () => {
+        if (!badgePhotoId) return;
+        onPlaybackState?.(badgePhotoId, null);
+        badgePhotoId = null;
+        badgeState = null;
+    };
 
     const cancelTimer = () => {
         if (timer !== null) {
@@ -117,6 +139,7 @@ export function createLiveVideo(options: LiveVideoOptions): LiveVideoController 
     const release = () => {
         token += 1;
         active = null;
+        clearBadgeState();
         rectX = NaN;
         rectY = NaN;
         rectW = NaN;
@@ -182,6 +205,7 @@ export function createLiveVideo(options: LiveVideoOptions): LiveVideoController 
         if (destroyed || hoverTarget !== target) return;
         const myToken = ++token;
         active = { photoId: target.photoId, key: target.key, token: myToken };
+        setBadgeState(target.photoId, 'loading');
         try {
             const prepared = await preparePhotoVideo(photo);
             if (destroyed || !active || active.token !== myToken || hoverTarget !== target) return;
@@ -202,6 +226,7 @@ export function createLiveVideo(options: LiveVideoOptions): LiveVideoController 
             const playing = typeof el.play === 'function' ? el.play() : undefined;
             if (playing && typeof playing.then === 'function') await playing;
             if (destroyed || !active || active.token !== myToken || hoverTarget !== target) return;
+            setBadgeState(target.photoId, 'playing');
         } catch {
             // 解析或解码失败：静默回退封面，记住失败避免同类反复重试
             if (!destroyed && active && active.token === myToken) {

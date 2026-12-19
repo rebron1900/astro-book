@@ -1,4 +1,5 @@
 /* 沉浸灯箱：氛围背景、舞台、缩放、胶片条与加载指示器。 */
+@use './live-pulse';
 /* ---------------- 沉浸灯箱 ---------------- */
 
 /* 缩放走布局尺寸而不是 transform scale：整层 transform 放大时浏览器会先按 1× 栅格化
@@ -370,16 +371,6 @@ html.plb-open .canvas-rail {
 
 .plb-live-btn.is-loading .plb-live-icon {
     animation: plb-live-pulse 900ms ease-in-out infinite;
-}
-
-@keyframes plb-live-pulse {
-    0%,
-    100% {
-        opacity: 0.35;
-    }
-    50% {
-        opacity: 1;
-    }
 }
 
 /* 原图加载指示器：对齐原版 Afilmory LoadingIndicator（右下角黑透圆角卡片 + 旋转图标 + 百分比 + MB 进度） */

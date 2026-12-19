@@ -1,0 +1,11 @@
+/* 实况图标脉冲动画：灯箱实况按钮与漫游画布 hover 角标共用同一组参数，
+   只动画 SVG 的 opacity，避免两处节奏漂移。 */
+@keyframes plb-live-pulse {
+    0%,
+    100% {
+        opacity: 0.35;
+    }
+    50% {
+        opacity: 1;
+    }
+}

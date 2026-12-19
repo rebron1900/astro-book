@@ -1,4 +1,5 @@
 /* 漫游画布：全屏壳、分组标题、Dock、HUD 与降级网格。 */
+@use './live-pulse';
 /* ---------------- 漫游画布（全屏） ---------------- */
 
 .photo-view-canvas[hidden],
@@ -200,6 +201,16 @@
     inline-size: 0.72rem;
     block-size: 0.72rem;
     color: currentColor;
+}
+
+/* hover 预览状态：与灯箱实况按钮一致——加载中图标脉冲，播放中金色高亮。
+   仅切换 class，动画只作用于 SVG 的 opacity，不新增合成层。 */
+.canvas-live-badge.is-loading .canvas-live-icon {
+    animation: plb-live-pulse 900ms ease-in-out infinite;
+}
+
+.canvas-live-badge.is-playing {
+    color: #ffd166;
 }
 
 /* 分组标题覆盖层：屏幕坐标，不随世界变换缩放，只有标题文字本身可点击 */

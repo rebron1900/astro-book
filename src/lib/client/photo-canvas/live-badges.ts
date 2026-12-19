@@ -29,6 +29,9 @@ export const LIVE_BADGE_POSITION_STEP = 0.5;
  */
 export const LIVE_PREVIEW_MIN_SCALE = 0.5;
 
+/** hover 预览状态：与灯箱实况按钮的 class 同名，样式复用同一套脉冲/高亮。 */
+export type LiveBadgePlaybackState = 'loading' | 'playing';
+
 const quantize = (value: number, step = LIVE_BADGE_POSITION_STEP) => Math.round(value / step) * step;
 
 export const photoHasVideo = (photo: Pick<PhotoItem, 'video'> | null | undefined): boolean => Boolean(photo?.video);
@@ -71,6 +74,11 @@ export interface LiveBadgesController {
     setPhotos: (photos: PhotoItem[]) => void;
     /** 每帧按相机更新可见角标位置与显示档位。 */
     position: (frame: FrameState) => void;
+    /**
+     * 更新某张照片全部同名角标的 hover 预览状态；state 为 null 时清除。
+     * 只改对应节点的 class，O(角标数)，不在逐帧路径上调用。
+     */
+    setPlaybackState: (photoId: string | null, state: LiveBadgePlaybackState | null) => void;
     /** 移除全部角标（降级、销毁时调用）。 */
     clear: () => void;
     count: () => number;
@@ -96,10 +104,19 @@ export function createLiveBadges(options: LiveBadgesOptions): LiveBadgesControll
     let pass = 0;
     let lastCameraVersion: number | null = null;
     let lastFrameVersion: number | null = null;
+    const playbackById = new Map<string, LiveBadgePlaybackState>();
+
+    const applyPlaybackState = (el: HTMLElement, state: LiveBadgePlaybackState | null) => {
+        const loading = state === 'loading';
+        const playing = state === 'playing';
+        if (el.classList.contains('is-loading') !== loading) el.classList.toggle('is-loading', loading);
+        if (el.classList.contains('is-playing') !== playing) el.classList.toggle('is-playing', playing);
+    };
 
     const clear = () => {
         for (const entry of entries.values()) entry.el.remove();
         entries.clear();
+        playbackById.clear();
     };
     const invalidate = () => {
         lastCameraVersion = null;
@@ -167,6 +184,8 @@ export function createLiveBadges(options: LiveBadgesOptions): LiveBadgesControll
                     el.dataset.liveBadge = '';
                     el.dataset.photoId = instance.id;
                     el.dataset.mode = 'full';
+                    const playbackState = playbackById.get(instance.id) ?? null;
+                    if (playbackState) applyPlaybackState(el, playbackState);
                     layer.appendChild(el);
                     entry = { el, photoId: instance.id, x: NaN, y: NaN, mode: 'full', pass, scale: NaN };
                     entries.set(instance.key, entry);
@@ -176,6 +195,7 @@ export function createLiveBadges(options: LiveBadgesOptions): LiveBadgesControll
                 if (entry.photoId !== instance.id) {
                     entry.photoId = instance.id;
                     entry.el.dataset.photoId = instance.id;
+                    applyPlaybackState(entry.el, playbackById.get(instance.id) ?? null);
                 }
 
                 const mode = width < LIVE_BADGE_DOT_ONLY_WIDTH ? 'dot' : 'full';
@@ -198,6 +218,20 @@ export function createLiveBadges(options: LiveBadgesOptions): LiveBadgesControll
                 if (entry.pass === pass) continue;
                 entry.el.remove();
                 entries.delete(key);
+            }
+        },
+        setPlaybackState: (photoId, state) => {
+            if (!photoId || !state) {
+                if (photoId) playbackById.delete(photoId);
+                else playbackById.clear();
+                for (const entry of entries.values()) {
+                    if (!photoId || entry.photoId === photoId) applyPlaybackState(entry.el, null);
+                }
+                return;
+            }
+            playbackById.set(photoId, state);
+            for (const entry of entries.values()) {
+                if (entry.photoId === photoId) applyPlaybackState(entry.el, state);
             }
         },
         clear,

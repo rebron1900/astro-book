@@ -156,7 +156,8 @@ export function createCanvasController(canvas: HTMLElement, options: CanvasContr
     const liveBadges = createLiveBadges({ layer: badgeLayer });
     const liveVideo = createLiveVideo({
         layer: videoLayer,
-        getPhoto: (photoId) => photoById.get(photoId)
+        getPhoto: (photoId) => photoById.get(photoId),
+        onPlaybackState: (photoId, state) => liveBadges.setPlaybackState(photoId, state)
     });
     const fallbackGrid = createFallbackGrid({ canvas, onOpen: (photoId) => options.onOpen(photoId) });
 

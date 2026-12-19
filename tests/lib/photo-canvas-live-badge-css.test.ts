@@ -25,6 +25,24 @@ describe('漫游画布实况角标的合成开销', () => {
         expect(body).not.toContain('will-change');
     });
 
+    it('hover 预览状态复用灯箱实况的脉冲动画与金色高亮，且只动画 SVG opacity', () => {
+        const loading = ruleBody(css, '.canvas-live-badge.is-loading .canvas-live-icon');
+        expect(loading).not.toBeNull();
+        expect(loading).toContain('animation: plb-live-pulse 900ms ease-in-out infinite');
+        const playing = ruleBody(css, '.canvas-live-badge.is-playing');
+        expect(playing).not.toBeNull();
+        expect(playing).toContain('#ffd166');
+        // 脉冲 keyframes 与灯箱共用同一份定义（只出现一次），且只改 opacity
+        const keyframes = css.match(/@keyframes plb-live-pulse\s*\{[\s\S]*?\n\}/g) ?? [];
+        expect(keyframes.length).toBe(1);
+        expect(keyframes[0]).toContain('opacity: 0.35');
+        expect(keyframes[0]).toContain('opacity: 1');
+        expect(keyframes[0]).not.toContain('transform');
+        // 灯箱按钮仍使用同一 keyframes，不出现数值漂移
+        const lightboxLoading = ruleBody(css, '.plb-live-btn.is-loading .plb-live-icon');
+        expect(lightboxLoading).toContain('animation: plb-live-pulse 900ms ease-in-out infinite');
+    });
+
     it('静态降级角标与 hover 视频层按约定保持轻量', () => {
         const video = ruleBody(css, '.canvas-live-video');
         expect(video).not.toBeNull();
