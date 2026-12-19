@@ -1,5 +1,22 @@
 [
   {
+    "id": "42451",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E12",
+    "episodeTitle": "林逸与患者产生冲突",
+    "overview": "林逸发现患者晏辉对自己心存怨气，同时医院出现挂号插队问题。周筱风提醒林逸必须公平对待每位患者。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1797687919000,
+    "imageTag": "485fddefddb47f0e5b0c95954819dd3d_639331203010443608",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42450",
     "type": "episode",
     "title": "问心",
@@ -354,23 +371,6 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797615110000,
     "imageTag": "8780c61af8be0cce533184b675641d8e_639331203042676353",
-    "cover": "/emby-cover/42391.jpg"
-  },
-  {
-    "id": "42451",
-    "type": "episode",
-    "title": "问心",
-    "episodeCode": "S01E12",
-    "episodeTitle": "林逸与患者产生冲突",
-    "overview": "林逸发现患者晏辉对自己心存怨气，同时医院出现挂号插队问题。周筱风提醒林逸必须公平对待每位患者。",
-    "minutes": 46,
-    "rating": null,
-    "seriesRating": 8.4,
-    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": true,
-    "playedPercent": 100,
-    "lastPlayedAt": 1797612419000,
-    "imageTag": "485fddefddb47f0e5b0c95954819dd3d_639331203010443608",
     "cover": "/emby-cover/42391.jpg"
   },
   {
