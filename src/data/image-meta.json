@@ -12746,5 +12746,13 @@
   "error_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01MA6CA76VJGJPDAXCWZBVP5ZD.jpeg": {
     "timestamp": 1797659385311,
     "error": "图片头字节里没有可识别的尺寸"
+  },
+  "size_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01MA6T56F4D8YMVQNY9EX2XM9M.png": {
+    "width": 1284,
+    "height": 546
+  },
+  "size_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01MA6T56EMEJNZDMB00AYARYRD.png": {
+    "width": 1290,
+    "height": 582
   }
 }
