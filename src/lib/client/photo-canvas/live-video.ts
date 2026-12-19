@@ -6,7 +6,7 @@
  *   未 hover 到动态照片时不联网、不建定时器、不预加载清单；
  * - 指针在带视频的缩略图上停留 `HOVER_VIDEO_DELAY_MS` 后才调用
  *   `preparePhotoVideo`（复用灯箱的解析与 LRU 缓存），提前移走直接取消；
- * - 视频静音、循环、无控件、`pointer-events: none`，按相机投影覆盖在
+ * - 视频静音、不循环（每次 hover 只播一次）、无控件、`pointer-events: none`，按相机投影覆盖在
  *   对应实例矩形上，不拦截点击；
  * - 同一时刻最多一个视频，离开 / 切换 / 暂停 / 降级 / 销毁时统一
  *   `pause()` + 清 `src` + `load()`；解码或解析失败记住该照片，静默回退封面。
@@ -114,12 +114,11 @@ export function createLiveVideo(options: LiveVideoOptions): LiveVideoController 
         el.className = 'canvas-live-video';
         el.muted = true;
         el.defaultMuted = true;
-        el.loop = true;
+        el.loop = false;
         el.playsInline = true;
         el.controls = false;
         el.preload = 'none';
         el.setAttribute('muted', '');
-        el.setAttribute('loop', '');
         el.setAttribute('playsinline', '');
         el.setAttribute('preload', 'none');
         el.setAttribute('aria-hidden', 'true');
@@ -129,6 +128,10 @@ export function createLiveVideo(options: LiveVideoOptions): LiveVideoController 
         el.addEventListener('error', () => {
             if (destroyed || !active) return;
             failedIds.add(active.photoId);
+            release();
+        });
+        el.addEventListener('ended', () => {
+            if (destroyed || !active) return;
             release();
         });
         layer.appendChild(el);

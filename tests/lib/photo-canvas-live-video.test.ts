@@ -160,7 +160,7 @@ describe('漫游画布 hover 延迟自动播放：时机与属性', () => {
         expect(preparePhotoVideo).not.toHaveBeenCalled();
     });
 
-    it('停留满延迟后才准备并播放，视频静音/循环/内联/无控件且不拦截点击', async () => {
+    it('停留满延迟后才准备并播放，视频静音/不循环/内联/无控件且不拦截点击', async () => {
         controller.position(frame([{ key: 'k-live', id: 'live', x: 100, y: 200, w: 120, h: 160 }]));
         controller.hover('live', 'k-live');
         await vi.advanceTimersByTimeAsync(HOVER_VIDEO_DELAY_MS - 1);
@@ -176,8 +176,8 @@ describe('漫游画布 hover 延迟自动播放：时机与属性', () => {
         expect(controller.activePhotoId()).toBe('live');
         expect(video.muted).toBe(true);
         expect(video.hasAttribute('muted')).toBe(true);
-        expect(video.loop).toBe(true);
-        expect(video.hasAttribute('loop')).toBe(true);
+        expect(video.loop).toBe(false);
+        expect(video.hasAttribute('loop')).toBe(false);
         expect(video.playsInline).toBe(true);
         expect(video.hasAttribute('playsinline')).toBe(true);
         expect(video.controls).toBe(false);
@@ -372,6 +372,22 @@ describe('漫游画布 hover 延迟自动播放：失败回退与设备能力', 
         expect(controller.activePhotoId()).toBeNull();
         expect(videos()[0].hidden).toBe(true);
         expect(videos()[0].hasAttribute('src')).toBe(false);
+    });
+
+    it('播放结束后释放视频并回退封面，不循环重播', async () => {
+        controller.position(frame([{ key: 'k-live', id: 'live', x: 0, y: 0, w: 100, h: 100 }]));
+        await hoverAndPlay('live', 'k-live');
+        const video = videos()[0];
+        expect(controller.activePhotoId()).toBe('live');
+
+        video.dispatchEvent(new (window as unknown as { Event: typeof Event }).Event('ended'));
+        expect(controller.activePhotoId()).toBeNull();
+        expect(video.hidden).toBe(true);
+        expect(video.hasAttribute('src')).toBe(false);
+        // 指针仍停在原照片上：不会再次自动播放
+        await vi.advanceTimersByTimeAsync(HOVER_VIDEO_DELAY_MS * 2);
+        expect(preparePhotoVideo).toHaveBeenCalledTimes(1);
+        expect(play).toHaveBeenCalledTimes(1);
     });
 
     it('hover 媒体查询不拦截鼠标悬停，只有 prefers-reduced-motion 才禁用自动播放', async () => {
