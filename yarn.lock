@@ -3705,6 +3705,11 @@ package-manager-detector@^1.9.0:
   resolved "https://registry.yarnpkg.com/package-manager-detector/-/package-manager-detector-1.9.0.tgz#217ed03645bfeb563e9efce4c5bbbfbb652754ab"
   integrity sha512-zAMfbta9nPA8AKkA4WdmNAT8R8s6Dk0/xwPsqNnRidMFcLo1YkLuPDTgs2f64XdzS8vbLNnoJ+uUIkgbz7oRHA==
 
+pangu@11.0.0:
+  version "11.0.0"
+  resolved "https://registry.yarnpkg.com/pangu/-/pangu-11.0.0.tgz#8115699c271359f7f490589c65eddf8452efc856"
+  integrity sha512-l8Cn2UL9Zvz+WBVM0Dm8RHL54QcEgjMWuDhZOXEdxA0ofchjw2dWad7sQuWkRFl9ryECcj5KE0gQ0xnxdQggdw==
+
 param-case@^3.0.4:
   version "3.0.4"
   resolved "https://registry.npmmirror.com/param-case/-/param-case-3.0.4.tgz"

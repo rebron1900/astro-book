@@ -2,6 +2,7 @@
 import { pages, postsAll, settings } from '../api/stores/ghost-store';
 
 import tocGen from '../lib/toc';
+import { spaceHtml, spaceText } from '../lib/pangu';
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostMeta from '../components/ui/PostMeta.astro';
@@ -86,6 +87,7 @@ const { post, prevPost, nextPost } = Astro.props;
 // const html = HTML.stringify(ast);
 
 const tocHtml = tocGen(post.html);
+const articleHtml = post.html ? spaceHtml(post.html) : post.html;
 ---
 
 <BaseLayout post={post}>
@@ -96,13 +98,13 @@ const tocHtml = tocGen(post.html);
     <Menu slot="menu" title=`${post.title}` />
     <article slot="content" class="markdown book-article">
         <h1 class:list={['book-title', 'page-title', post.type === 'post' && 'page-title--article']}>
-            {post.title}
+            {post.title ? spaceText(post.title) : post.title}
         </h1>
         <PostMeta post={post} isFeature={true} />
         {
             post.html && (
                 <Markup
-                    content={post?.html}
+                    content={articleHtml}
                     sanitize={{ allowComponents: true, allowCustomElements: true }}
                     components={{ pre: CodeSlot, img: RemotePicture, iframe: IFrameSlot, details: Details, columns: Columns, a: Link, ogcard: OGCard }}
                 />

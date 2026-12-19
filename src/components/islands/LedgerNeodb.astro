@@ -3,6 +3,7 @@ import { normalizeData } from '../../lib/utils/help';
 import NeodbCategoryIcon from '../ui/NeodbCategoryIcon.astro';
 import ReactionCard from './ReactionCard.astro';
 import { neodbRid } from '../../lib/reactions';
+import { spaceText } from '../../lib/pangu';
 
 const { mark } = Astro.props;
 const rid = neodbRid(mark);
@@ -34,6 +35,9 @@ const thumbUrl = (raw: string): string => {
     const suffixExt = ext === 'png' ? 'png' : 'jpg';
     return `${base}.200x200_q85_autocrop_crop-scale.${suffixExt}${query ? `?${query}` : ''}`;
 };
+const spacedTitle = spaceText(String(title));
+const spacedComment = spaceText(comment);
+const spacedBrief = spaceText(brief);
 const coverSrc = mark.item.cover_image_url ? thumbUrl(String(mark.item.cover_image_url)) : '';
 ---
 
@@ -60,14 +64,14 @@ const coverSrc = mark.item.cover_image_url ? thumbUrl(String(mark.item.cover_ima
             {hasRating && <p class="rating"><span aria-hidden="true">★</span> {rating}<small>/10</small></p>}
         </div>
         <h2 class="entry-title">
-            <a href={href}>{title}<span class="ext">↗</span></a>
+            <a href={href}>{spacedTitle}<span class="ext">↗</span></a>
         </h2>
         {comment ? (
-            <p class="excerpt">“{comment}”</p>
+            <p class="excerpt">“{spacedComment}”</p>
         ) : (
             brief && (
                 /* 回退：没有短评时展示作品简介，不加引号，和「我说的」区分开 */
-                <p class="excerpt is-brief">{brief}</p>
+                <p class="excerpt is-brief">{spacedBrief}</p>
             )
         )}
     </div>

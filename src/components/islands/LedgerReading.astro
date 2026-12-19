@@ -19,6 +19,7 @@ import { TextQuote } from '@lucide/astro';
 import type { ReadingDayBook } from '../../lib/reading';
 import { readingRid } from '../../lib/reactions';
 import { clampRingPercent } from '../../lib/cover-ring';
+import { spaceText } from '../../lib/pangu';
 import CoverRing from './CoverRing.astro';
 import ReactionDock from './ReactionDock.astro';
 
@@ -55,6 +56,9 @@ const intervals = book.intervals ?? [];
 const statTitle = intervals.length > 0 ? `${shortDuration(book.seconds)} · ${intervals.join('、')}` : shortDuration(book.seconds);
 // 划线入口的可访问名写全，视觉上只留图标 + 数字
 const highlightsLabel = `${highlights.length} 条划线`;
+const spacedTitle = spaceText(book.title);
+const spacedAuthor = book.author ? spaceText(book.author) : book.author;
+const spacedDescription = book.description ? spaceText(book.description) : book.description;
 ---
 
 <div class="reading-card-shell rx-card rd-cover-mode" data-rid={rid}>
@@ -98,10 +102,10 @@ const highlightsLabel = `${highlights.length} 条划线`;
             )}
         </div>
         <h2 class="reading-titleline">
-            <span class="entry-title" title={book.title}>{book.title}</span>
-            {book.author && <span class="reading-author" title={book.author}>{book.author}</span>}
+            <span class="entry-title" title={book.title}>{spacedTitle}</span>
+            {spacedAuthor && <span class="reading-author" title={book.author}>{spacedAuthor}</span>}
         </h2>
-        {book.description && <p class="reading-desc">{book.description}</p>}
+        {spacedDescription && <p class="reading-desc">{spacedDescription}</p>}
     </div>
 </div>
 <ReactionDock rid={rid} />

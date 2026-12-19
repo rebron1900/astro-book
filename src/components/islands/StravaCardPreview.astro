@@ -1,6 +1,7 @@
 ---
 import type { StravaStat } from '../../lib/strava-preview';
 import MetricIcon from '../ui/MetricIcon.astro';
+import { spaceText } from '../../lib/pangu';
 
 type SportKey = 'run' | 'ride' | 'walk' | 'hike' | 'climb' | 'swim' | 'stair' | 'other';
 
@@ -52,14 +53,14 @@ const sportIconId = SPORT_ICON_IDS[meta.key] ?? '#ci-footprints';
             <div class="strava-title-row">
                 <svg class="strava-sport-icon" viewBox="0 0 24 24" aria-hidden="true"><use href={sportIconId} /></svg>
                 <span class="strava-sport-name">{meta.label}</span>
-                <h2 class="entry-title">{activity.name}</h2>
+                <h2 class="entry-title">{spaceText(activity.name)}</h2>
             </div>
         </div>
         <dl class="stats strava-stats">
             {meta.stats.map((stat) => (
                 <div class:list={{ 'is-primary': stat.primary }}>
-                    <dt>{metricIcons && <MetricIcon kind={stat.kind} />}{stat.label}</dt>
-                    <dd>{stat.value}</dd>
+                    <dt>{metricIcons && <MetricIcon kind={stat.kind} />}{spaceText(stat.label)}</dt>
+                    <dd>{spaceText(stat.value)}</dd>
                 </div>
             ))}
         </dl>

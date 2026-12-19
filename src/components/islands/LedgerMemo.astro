@@ -7,6 +7,7 @@ import RemotePicture from '../ui/RemotePicture.astro';
 import Columns from '../shortcode/Columns.astro';
 import Link from '../shortcode/Link.astro';
 import imageMeta from '../../data/image-meta.json';
+import { spaceHtml } from '../../lib/pangu';
 import ReactionCard from './ReactionCard.astro';
 import { memoRid } from '../../lib/reactions';
 
@@ -15,6 +16,7 @@ const rid = memoRid(memo.id);
 const resources = memo.resourceList ?? [];
 /** @type {Array<any>} */
 const visibleResources = resources.slice(0, 9);
+const spacedContent = memo.content ? spaceHtml(memo.content) : memo.content;
 
 // 图片尺寸在同步期已落地（image-meta.json），这里在构建时就把宽高比例写进卡片：
 // 图片还没加载完，占位就已经是竖的，不会先横后竖地跳。
@@ -63,9 +65,9 @@ function photoTilt(id, index) {
     <div class="memo-text-wrap">
         <div class="memo-text" data-memo-text>
             <div class="memo-content markdown">
-                {memo.content && (
+                {spacedContent && (
                     <Markdown
-                        content={memo.content}
+                        content={spacedContent}
                         sanitize={{ allowComponents: true, allowCustomElements: true }}
                         components={{
                             pre: CodeSlot,

@@ -42,6 +42,7 @@
         "masto": "^7.1.0",
         "medium-zoom": "^1.1.0",
         "node-html-parser": "^7.0.1",
+        "pangu": "11.0.0",
         "solid-js": "^1.9.13",
         "supercluster": "^8.0.1",
         "thumbhash": "^0.1.1",

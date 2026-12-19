@@ -3,6 +3,7 @@ import MetricIcon from '../ui/MetricIcon.astro';
 import { dayStats, dayTitle, type HealthDay, type HealthRating } from '../../lib/health';
 import ReactionCard from './ReactionCard.astro';
 import { healthRid } from '../../lib/reactions';
+import { spaceText } from '../../lib/pangu';
 
 /**
  * 时间线「健康」卡：视觉完全沿用运动卡（.strava-card / .strava-stats），只把颜色换成健康页的玫瑰色，
@@ -19,6 +20,7 @@ const { day, rating } = Astro.props as Props;
 const rid = healthRid(day.id);
 const stats = dayStats(day);
 const title = rating?.title ?? dayTitle(day);
+const displayTitle = spaceText(title);
 ---
 
 <ReactionCard rid={rid}>
@@ -35,7 +37,7 @@ const title = rating?.title ?? dayTitle(day);
             <div class="strava-title-row">
                 <svg class="strava-sport-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#mi-heartrate"></use></svg>
                 <span class="strava-sport-name">健康</span>
-                <h2 class="entry-title health-card-title">{title}</h2>
+                <h2 class="entry-title health-card-title">{displayTitle}</h2>
             </div>
         </div>
         <dl class="stats strava-stats">
@@ -44,9 +46,9 @@ const title = rating?.title ?? dayTitle(day);
                     <div class:list={{ 'is-primary': stat.primary }}>
                         <dt>
                             <MetricIcon kind={stat.kind} />
-                            {stat.label}
+                            {spaceText(stat.label)}
                         </dt>
-                        <dd>{stat.value}</dd>
+                        <dd>{spaceText(stat.value)}</dd>
                     </div>
                 ))
             }

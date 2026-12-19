@@ -7,6 +7,7 @@ import { normalizeSlug, cnDateKey, cnDayLabel, cnDateParts } from '../../lib/uti
 import { healthRatings } from '../../api/stores/health-store';
 import { timelineVisible, TIMELINE_INCLUDE_NEODB } from '../../api/stores/timeline-store';
 import { countTimeline } from '../../lib/timeline';
+import { spaceText } from '../../lib/pangu';
 import { BookHeart, BookOpenText, Clapperboard, Footprints, LibraryBig, MessageCircle } from '@lucide/astro';
 import PostMeta from '../ui/PostMeta.astro';
 import LedgerMemo from './LedgerMemo.astro';
@@ -226,8 +227,8 @@ function fullDate(time: number) {
 
 function excerptText(value: string | null | undefined, max = 150) {
     const text = (value ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-    if (text.length <= max) return text;
-    return `${text.slice(0, max)}…`;
+    const shown = text.length <= max ? text : `${text.slice(0, max)}…`;
+    return spaceText(shown);
 }
 ---
 
@@ -325,7 +326,7 @@ function excerptText(value: string | null | undefined, max = 150) {
                                 <article class="ledger-post timeline-post-card">
                                     <div class="timeline-post-content">
                                         <h2 class="book-title">
-                                            <a href={normalizeSlug(entry.data.slug)}>{entry.data.title}</a>
+                                            <a href={normalizeSlug(entry.data.slug)}>{spaceText(entry.data.title)}</a>
                                         </h2>
                                         <PostMeta post={entry.data} />
                                         {excerptText(entry.data.excerpt) && (
@@ -435,10 +436,10 @@ function excerptText(value: string | null | undefined, max = 150) {
             return (
                 <article class="markdown book-post">
                     <h2 class="book-title">
-                        <a href={normalizeSlug(post.slug)}>{post.title}</a>
+                        <a href={normalizeSlug(post.slug)}>{spaceText(post.title)}</a>
                     </h2>
                     <PostMeta post={post} />
-                    {excerpt && <p>{excerpt.substring(0, 150)}{excerpt.length > 150 ? '…' : ''}</p>}
+                    {excerpt && <p>{spaceText(excerpt.substring(0, 150))}{excerpt.length > 150 ? '…' : ''}</p>}
                 </article>
             );
         })}
