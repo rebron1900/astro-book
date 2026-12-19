@@ -139,11 +139,13 @@ export function createShareSheet(options: ShareSheetOptions): ShareSheetControll
         button.setAttribute('role', 'radio');
         button.setAttribute('aria-checked', 'false');
         button.dataset.style = style.id;
+        const thumbBox = el('span', 'plb-share-style-thumb');
         const thumb = el('canvas', 'plb-share-style-canvas');
         thumb.setAttribute('aria-hidden', 'true');
+        thumbBox.append(thumb);
         const name = el('span', 'plb-share-style-name');
-        name.textContent = style.label;
-        button.append(thumb, name);
+        name.textContent = style.name;
+        button.append(thumbBox, name);
         button.addEventListener('click', () => selectStyle(style.id, true), { signal });
         styleList.append(button);
         styleButtons.set(style.id, { button, canvas: thumb });

@@ -108,7 +108,7 @@ describe('灯箱分享面板', () => {
         const styles = sheet.querySelectorAll('.plb-share-style');
         expect(styles.length).toBe(4);
         expect(Array.from(styles).map((node) => node.getAttribute('data-style'))).toEqual(['v1', 'v2', 'v3', 'v4']);
-        expect(Array.from(styles).map((node) => node.textContent?.trim())).toEqual(['V1 · 极简白底', 'V2 · 暗调毛玻璃', 'V3 · 杂志画报', 'V4 · 全幅沉浸']);
+        expect(Array.from(styles).map((node) => node.textContent?.trim())).toEqual(['极简白底', '暗调毛玻璃', '杂志画报', '全幅沉浸']);
         const channelTexts = Array.from(sheet.querySelectorAll('.plb-share-channel')).map((node) => node.textContent?.trim());
         expect(channelTexts).toEqual(['系统分享', 'Twitter', 'Telegram', '微博', '保存图片']);
         expect(

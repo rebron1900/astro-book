@@ -15,15 +15,14 @@ export type ShareCardStyleId = 'v1' | 'v2' | 'v3' | 'v4';
 
 export interface ShareCardStyleMeta {
     id: ShareCardStyleId;
-    label: string;
     name: string;
 }
 
 export const SHARE_CARD_STYLES: ShareCardStyleMeta[] = [
-    { id: 'v1', label: 'V1 · 极简白底', name: '极简白底' },
-    { id: 'v2', label: 'V2 · 暗调毛玻璃', name: '暗调毛玻璃' },
-    { id: 'v3', label: 'V3 · 杂志画报', name: '杂志画报' },
-    { id: 'v4', label: 'V4 · 全幅沉浸', name: '全幅沉浸' }
+    { id: 'v1', name: '极简白底' },
+    { id: 'v2', name: '暗调毛玻璃' },
+    { id: 'v3', name: '杂志画报' },
+    { id: 'v4', name: '全幅沉浸' }
 ];
 
 const SANS = "'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif";
