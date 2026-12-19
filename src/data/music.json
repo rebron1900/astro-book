@@ -1,11 +1,59 @@
 [
   {
     "id": "2026-12-19",
-    "plays": 18,
-    "trackCount": 18,
-    "artists": 17,
-    "durationSecs": 3619,
+    "plays": 22,
+    "trackCount": 22,
+    "artists": 21,
+    "durationSecs": 4536,
     "tracks": [
+      {
+        "title": "下山",
+        "artist": "徐泽（要不要买菜）",
+        "album": "下山",
+        "plays": 1,
+        "duration": 173,
+        "lastPlayedAt": 1797677189,
+        "time": "18:46",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/Aj4X1kpV-C2LLi-e_Xhgvg==/109951164499744148.jpg?param=240y240",
+        "hue": 315
+      },
+      {
+        "title": "匆匆那年",
+        "artist": "王菲",
+        "album": "匆匆那年",
+        "plays": 1,
+        "duration": 240,
+        "lastPlayedAt": 1797676948,
+        "time": "18:42",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/yXyeAl-7m0tqfx4AX7BDSQ==/2542070884980240.jpg?param=240y240",
+        "hue": 130
+      },
+      {
+        "title": "南一道街",
+        "artist": "毛不易",
+        "album": "平凡的一天",
+        "plays": 1,
+        "duration": 241,
+        "lastPlayedAt": 1797676706,
+        "time": "18:38",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/vmCcDvD1H04e9gm97xsCqg==/109951163350929740.jpg?param=240y240",
+        "hue": 348
+      },
+      {
+        "title": "Letting Go",
+        "artist": "蔡健雅",
+        "album": "说到爱",
+        "plays": 1,
+        "duration": 263,
+        "lastPlayedAt": 1797662947,
+        "time": "14:49",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/5TTqb3sID_G-u2YOS2P0aA==/109951171536245206.jpg?param=240y240",
+        "hue": 278
+      },
       {
         "title": "悬溺",
         "artist": "葛东琪",
