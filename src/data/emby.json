@@ -1,5 +1,22 @@
 [
   {
+    "id": "42467",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E28",
+    "episodeTitle": "于凌云面临生育抉择",
+    "overview": "于凌云和赵喻亮多年求子后终于怀孕，却发现胎儿患有先天性心脏病，两人面临艰难选择。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 8,
+    "lastPlayedAt": 1797655132000,
+    "imageTag": "4d7b562019f8db57e34a3bb701152bce_639331203374211106",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42466",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 9,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797652465000,
     "imageTag": "cc75adc4a2188519f049d2eefa6cd994_639331203359730880",
     "cover": "/emby-cover/42391.jpg"
