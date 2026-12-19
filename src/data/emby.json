@@ -1,5 +1,22 @@
 [
   {
+    "id": "42464",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E25",
+    "episodeTitle": "周筱风决定离开",
+    "overview": "白及不断拉拢周筱风并贬低林逸，周筱风逐渐看清医院内部的问题，开始考虑离开东立医院。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 9,
+    "lastPlayedAt": 1797647132000,
+    "imageTag": "773511325e63163806f86cafd7de50d9_639331203316287532",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42463",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 3,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797644466000,
     "imageTag": "0db0a2ec1f62b4cf32d95495b336d725_639331203282536001",
     "cover": "/emby-cover/42391.jpg"
@@ -639,6 +656,7 @@
     "title": "光阴之外",
     "episodeCode": "S01E52",
     "episodeTitle": "三年和明天",
+    "overview": "许青在清剿“夜鸠”组织时，发现七血瞳内部早已腐败。下属老石因女儿重病受江副司胁迫，被迫隐瞒线索。周启凡交出勾结名单，点明若公开彻查引发内乱，七宗联盟便会趁机接管七血瞳。面对两难，许青坚守本心，将计就计伪装成望古大陆的神秘大主顾设局诱敌，不仅一举诛灭夜鸠首领及四千余孽，更借“夜鸠反扑”之名暗中清除了江副司等内部蛀虫。事后，许青宽恕了迫于生计的老石并托付善后。",
     "minutes": 30,
     "rating": null,
     "seriesRating": 9.3,
@@ -646,7 +664,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1797242165000,
-    "imageTag": "228a12108bfa2b1eff06b7ce23ff5f11_639326388675323473",
+    "imageTag": "228a12108bfa2b1eff06b7ce23ff5f11_639332438594658193",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -1168,7 +1186,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1796470644000,
-    "imageTag": "92dbbe44b273d622442122d17d4cdadd_639326388520506061",
+    "imageTag": "92dbbe44b273d622442122d17d4cdadd_639332438565056816",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -1353,7 +1371,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1795953692000,
-    "imageTag": "db53b4591f04e5ced675cab1f50168ec_639326388509225520",
+    "imageTag": "db53b4591f04e5ced675cab1f50168ec_639332438524214915",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -1948,7 +1966,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1795240354000,
-    "imageTag": "2ccfa8c61fcacaf2ede408faf62f2486_639326388498384999",
+    "imageTag": "2ccfa8c61fcacaf2ede408faf62f2486_639332438499093746",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -1965,7 +1983,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795239212000,
-    "imageTag": "4f0b15ae4cf8175ab14ad8055e502da5_639326388486744440",
+    "imageTag": "4f0b15ae4cf8175ab14ad8055e502da5_639332438454821716",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -2516,7 +2534,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1794633824000,
-    "imageTag": "12ca1333e5112787771372d4220f9e28_639326388475503900",
+    "imageTag": "12ca1333e5112787771372d4220f9e28_639332438427577103",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -2902,7 +2920,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1793598026000,
-    "imageTag": "af454c74e6698461fdb3da2d2338ccca_639326388463943345",
+    "imageTag": "af454c74e6698461fdb3da2d2338ccca_639332438401939109",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -3458,7 +3476,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1792938361000,
-    "imageTag": "bdd9c1fc5e3673ca32cd14c39de44427_639326388453102825",
+    "imageTag": "bdd9c1fc5e3673ca32cd14c39de44427_639332438373796473",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -3475,7 +3493,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1792937287000,
-    "imageTag": "17eab6fb117c3f8dafab6bbdf8f3168d_639326388139287736",
+    "imageTag": "17eab6fb117c3f8dafab6bbdf8f3168d_639332437633693617",
     "cover": "/emby-cover/7782.jpg"
   },
   {
