@@ -1,5 +1,110 @@
 [
   {
+    "id": "2026-12-19",
+    "plays": 8,
+    "trackCount": 8,
+    "artists": 7,
+    "durationSecs": 1515,
+    "tracks": [
+      {
+        "title": "Joe",
+        "artist": "PJ Harvey",
+        "album": "",
+        "plays": 1,
+        "duration": 155,
+        "lastPlayedAt": 1797644220,
+        "time": "09:37",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/q3X2djJx7qqeaNCGHfAY5Q==/2543170396538614.jpg?param=240y240",
+        "hue": 73
+      },
+      {
+        "title": "Absynthe",
+        "artist": "The Gits",
+        "album": "",
+        "plays": 1,
+        "duration": 193,
+        "lastPlayedAt": 1797644027,
+        "time": "09:33",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/3f5TpVR3h0AVW2IrUN2aaw==/1663561092831189.jpg?param=240y240",
+        "hue": 270
+      },
+      {
+        "title": "Stephanie (HNTR Remix)",
+        "artist": "Cloonee / Young M.A / InntRaw",
+        "album": "",
+        "plays": 1,
+        "duration": 145,
+        "lastPlayedAt": 1797643881,
+        "time": "09:31",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/AwTJ9_xMfL1lWrjJ9F08ZQ==/109951170416940191.jpg?param=240y240",
+        "hue": 345
+      },
+      {
+        "title": "Fountain",
+        "artist": "PJ Harvey",
+        "album": "",
+        "plays": 1,
+        "duration": 232,
+        "lastPlayedAt": 1797643615,
+        "time": "09:26",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/q3X2djJx7qqeaNCGHfAY5Q==/2543170396538614.jpg?param=240y240",
+        "hue": 107
+      },
+      {
+        "title": "The End",
+        "artist": "Best Coast",
+        "album": "",
+        "plays": 1,
+        "duration": 162,
+        "lastPlayedAt": 1797643453,
+        "time": "09:24",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/18vSjL9erN4-almFwx9xjg==/109951163409523524.jpg?param=240y240",
+        "hue": 210
+      },
+      {
+        "title": "Calling It",
+        "artist": "Automatic",
+        "album": "",
+        "plays": 1,
+        "duration": 149,
+        "lastPlayedAt": 1797643299,
+        "time": "09:21",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/kCCurFMcRciq3PBKyhbXtg==/109951167082810084.jpg?param=240y240",
+        "hue": 4
+      },
+      {
+        "title": "长安月",
+        "artist": "周以晴",
+        "album": "长安月",
+        "plays": 1,
+        "duration": 216,
+        "lastPlayedAt": 1797643046,
+        "time": "09:17",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/mxpOEfNSxR78n0Bj0ArMPw==/109951166307630189.jpg?param=240y240",
+        "hue": 293
+      },
+      {
+        "title": "须尽欢",
+        "artist": "郑浩Z-Hao",
+        "album": "须尽欢",
+        "plays": 1,
+        "duration": 263,
+        "lastPlayedAt": 1797642999,
+        "time": "09:16",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/1-T8jjsd7Tydboxl-OAdrA==/109951164512233658.jpg?param=240y240",
+        "hue": 197
+      }
+    ]
+  },
+  {
     "id": "2026-12-18",
     "plays": 48,
     "trackCount": 47,

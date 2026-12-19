@@ -1,5 +1,22 @@
 [
   {
+    "id": "42463",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E24",
+    "episodeTitle": "白及与周筱风产生矛盾",
+    "overview": "医院内部矛盾逐渐升级，白及与周筱风在医疗理念和管理问题上出现分歧，方筱然也为哥哥感到不平。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 3,
+    "lastPlayedAt": 1797644466000,
+    "imageTag": "0db0a2ec1f62b4cf32d95495b336d725_639331203282536001",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42462",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 8,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797641801000,
     "imageTag": "d78f996a8f41c333cb64080f8e8b8106_639331203264766236",
     "cover": "/emby-cover/42391.jpg"
