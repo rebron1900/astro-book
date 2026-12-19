@@ -1,5 +1,22 @@
 [
   {
+    "id": "42466",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E27",
+    "episodeTitle": "三人关系出现裂痕",
+    "overview": "方筱然因替林逸出头受伤，周筱风严厉责备妹妹。林逸夹在两人之间，三人的关系出现短暂裂痕。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 9,
+    "lastPlayedAt": 1797652465000,
+    "imageTag": "cc75adc4a2188519f049d2eefa6cd994_639331203359730880",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42465",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 8,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797649798000,
     "imageTag": "04a3b1391323f5d459da6edce5dfbf06_639331203331553030",
     "cover": "/emby-cover/42391.jpg"
@@ -558,12 +575,13 @@
     "episodeTitle": "慕兰之战28",
     "overview": "慕兰再添神秘强者？战局陡生变数！",
     "minutes": 20,
-    "rating": null,
-    "seriesRating": 8.5,
+    "rating": 7,
+    "seriesRating": 8.6,
     "seriesOverview": "看机智的凡人小子韩立如何稳健发展、步步为营，战魔道、夺至宝、驰骋星海、快意恩仇，成为纵横三界的强者。他日仙界重相逢，一声道友尽沧桑。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797331425000,
+    "imageTag": "4e7692f89801f56cf07607e1a9bd96c4_639332480498252984",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1215,12 +1233,12 @@
     "overview": "慕兰赌斗战书已至，边界之战一触即发！",
     "minutes": 21,
     "rating": 8.5,
-    "seriesRating": 8.5,
+    "seriesRating": 8.6,
     "seriesOverview": "看机智的凡人小子韩立如何稳健发展、步步为营，战魔道、夺至宝、驰骋星海、快意恩仇，成为纵横三界的强者。他日仙界重相逢，一声道友尽沧桑。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796469456000,
-    "imageTag": "30a9bf4e9f158edec2b8d622095c7e1b_639326426536551064",
+    "imageTag": "30a9bf4e9f158edec2b8d622095c7e1b_639332480464860695",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1366,12 +1384,12 @@
     "overview": "韩立遇云露董萱儿！",
     "minutes": 20,
     "rating": 8,
-    "seriesRating": 8.5,
+    "seriesRating": 8.6,
     "seriesOverview": "看机智的凡人小子韩立如何稳健发展、步步为营，战魔道、夺至宝、驰骋星海、快意恩仇，成为纵横三界的强者。他日仙界重相逢，一声道友尽沧桑。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795954878000,
-    "imageTag": "7f250a7942220814a8886fc451c3ba13_639326426521350377",
+    "imageTag": "7f250a7942220814a8886fc451c3ba13_639332480430409741",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1961,12 +1979,12 @@
     "overview": "韩立以紫罗极火压制慕兰神秘灯焰，钟吾拜见毕神师，鬼灵门所谋为何？",
     "minutes": 21,
     "rating": 6.5,
-    "seriesRating": 8.5,
+    "seriesRating": 8.6,
     "seriesOverview": "看机智的凡人小子韩立如何稳健发展、步步为营，战魔道、夺至宝、驰骋星海、快意恩仇，成为纵横三界的强者。他日仙界重相逢，一声道友尽沧桑。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795240976000,
-    "imageTag": "e7f300a466485ffc482fca8e050e0d8c_639326426507229739",
+    "imageTag": "e7f300a466485ffc482fca8e050e0d8c_639332480396248107",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -2359,12 +2377,12 @@
     "overview": "紫灵一番叙话牵出别处之局，机缘藏于禁地深处，坠魔谷内危机丛生。前路未卜，韩立当如何取舍…",
     "minutes": 19,
     "rating": 6.5,
-    "seriesRating": 8.5,
+    "seriesRating": 8.6,
     "seriesOverview": "看机智的凡人小子韩立如何稳健发展、步步为营，战魔道、夺至宝、驰骋星海、快意恩仇，成为纵横三界的强者。他日仙界重相逢，一声道友尽沧桑。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794843147000,
-    "imageTag": "d8792ac2676bea4024ce2dc46b749a42_639326426491909047",
+    "imageTag": "d8792ac2676bea4024ce2dc46b749a42_639332480364268354",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -2376,12 +2394,12 @@
     "overview": "魔殿威压席卷，魔道六宗修士齐聚一堂；韩立再会旧友，故人前来所为何事…",
     "minutes": 21,
     "rating": null,
-    "seriesRating": 8.5,
+    "seriesRating": 8.6,
     "seriesOverview": "看机智的凡人小子韩立如何稳健发展、步步为营，战魔道、夺至宝、驰骋星海、快意恩仇，成为纵横三界的强者。他日仙界重相逢，一声道友尽沧桑。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794841385000,
-    "imageTag": "2f9909f921bbb187f27474794b8ea8a7_639326426476388345",
+    "imageTag": "2f9909f921bbb187f27474794b8ea8a7_639332480335692224",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -2966,12 +2984,12 @@
     "overview": "敌营商谈暗起波澜，鸾鸣宗宗主凤冰传讯相邀韩立一会。局中人心难测，这场晤面所为何事…",
     "minutes": 20,
     "rating": 8,
-    "seriesRating": 8.5,
+    "seriesRating": 8.6,
     "seriesOverview": "看机智的凡人小子韩立如何稳健发展、步步为营，战魔道、夺至宝、驰骋星海、快意恩仇，成为纵横三界的强者。他日仙界重相逢，一声道友尽沧桑。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793542411000,
-    "imageTag": "b5094dffe6deebe8d942fa6f7c784f16_639326426461347666",
+    "imageTag": "b5094dffe6deebe8d942fa6f7c784f16_639332480295674455",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -3570,12 +3588,12 @@
     "overview": "魏无涯孤城镇守，力扛天南防线！韩立闭关疗伤，神秘身影悄然现世。",
     "minutes": 21,
     "rating": 7,
-    "seriesRating": 8.5,
+    "seriesRating": 8.6,
     "seriesOverview": "看机智的凡人小子韩立如何稳健发展、步步为营，战魔道、夺至宝、驰骋星海、快意恩仇，成为纵横三界的强者。他日仙界重相逢，一声道友尽沧桑。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792853036000,
-    "imageTag": "fab8d5a785aa84eefa8e18dd8dd75ecf_639326426446827009",
+    "imageTag": "fab8d5a785aa84eefa8e18dd8dd75ecf_639332480260801622",
     "cover": "/emby-cover/7795.jpg"
   },
   {
