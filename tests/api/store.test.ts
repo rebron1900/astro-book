@@ -73,7 +73,7 @@ describe('timeline (store.ts)', () => {
         expect(count('strava')).toBe(activitiesData.length);
     });
 
-    it('is sorted by day descending (date-only entries first within a day)', () => {
+    it('is sorted by day descending (date-only entries last within a day)', () => {
         for (let i = 1; i < timeline.length; i++) {
             const prev = timeline[i - 1];
             const cur = timeline[i];
@@ -82,10 +82,10 @@ describe('timeline (store.ts)', () => {
             // 跨天：严格不升（新的一天在前面）
             expect(prevDay >= curDay).toBe(true);
             if (prevDay !== curDay) continue;
-            // 同一天：只有日期的条目（当日阅读 / 当日健康）置顶，其余按时间降序
+            // 同一天：只有日期的条目（当日阅读 / 当日健康 / 当日音乐）垫底，其余按时间降序
             const prevDateOnly = isDateOnlyEntry(prev);
             const curDateOnly = isDateOnlyEntry(cur);
-            if (prevDateOnly !== curDateOnly) expect(prevDateOnly).toBe(true);
+            if (prevDateOnly !== curDateOnly) expect(prevDateOnly).toBe(false);
             else expect(prev.time).toBeGreaterThanOrEqual(cur.time);
         }
     });

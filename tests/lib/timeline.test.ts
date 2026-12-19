@@ -47,7 +47,7 @@ describe('稳定全序排序', () => {
         expect(shuffled.map(timelineKey)).toEqual(sorted.map(timelineKey));
     });
 
-    it('时间线：只有日期的条目（当日阅读）排在同一天最前，跨天顺序不变', () => {
+    it('时间线：只有日期的条目（当日阅读）排在同一天最后，跨天顺序不变', () => {
         const at = (date: string, time: string) => new Date(`${date}T${time}:00+08:00`).getTime();
         const entries = [
             memo('m', at('2026-11-20', '09:30')),
@@ -56,8 +56,8 @@ describe('稳定全序排序', () => {
         ];
         const sorted = buildTimeline(entries, { now: at('2026-11-22', '00:00') });
         expect(sorted.map((entry) => `${entry.kind}:${timelineEntryId(entry)}`)).toEqual([
-            'reading:2026-11-20',
             'memo:m',
+            'reading:2026-11-20',
             'memo:n'
         ]);
     });
@@ -175,20 +175,20 @@ describe('同日不跨页 + 北京时区分日', () => {
 });
 
 describe('音乐（listenbrainz.music）时间线口径', () => {
-    it('日期型：按北京时间天键排序，同日置顶；跨天按日期倒序', () => {
+    it('日期型：按北京时间天键排序，同日垫底；跨天按日期倒序', () => {
         const t16 = Date.parse('2026-12-16T20:30:00+08:00');
         const entries = [music('2026-12-15'), music('2026-12-16'), memo('晚间的动态', t16)];
         const built = buildTimeline(entries, { now: Date.parse('2026-12-17T12:00:00+08:00') });
-        // music 是日期型条目，即使 memo 在当天晚上，也要排在 memo 前面；跨天按日期降序
+        // music 是日期型条目，即使当天 00:00，也要排在当天有具体时刻的 memo 后面；跨天按日期降序
         expect(built.map((e) => `${e.kind}:${timelineEntryId(e)}`)).toEqual([
-            'music:2026-12-16',
             'memo:晚间的动态',
+            'music:2026-12-16',
             'music:2026-12-15'
         ]);
         // 日期型 epoch 固定为北京时间当天 00:00，天键一致
-        expect(cnDateKey(built[0].time)).toBe('2026-12-16');
-        expect(built[0].time).toBe(Date.UTC(2026, 11, 15, 16, 0, 0));
-        expect(isDateOnlyEntry(built[0])).toBe(true);
+        expect(cnDateKey(built[1].time)).toBe('2026-12-16');
+        expect(built[1].time).toBe(Date.UTC(2026, 11, 15, 16, 0, 0));
+        expect(isDateOnlyEntry(built[1])).toBe(true);
     });
 
     it('同日多条音乐与其他日期型按 kind 固定序稳定排列，不依赖输入顺序', () => {
