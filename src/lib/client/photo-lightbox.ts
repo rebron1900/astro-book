@@ -26,6 +26,7 @@ import { canCollapseSheet, resolveTabClick } from './lightbox/sheet';
 import { createZoomSlider, steppedScale, type ZoomSliderController } from './photo-canvas/zoom-slider';
 import { loadAllRatings, RATING_CHANGE_EVENT } from './photo-ratings';
 import { clearVideoCache, preparePhotoVideo } from './lightbox/video-source';
+import { createShareSheet, type ShareSheetController } from './lightbox/share-sheet';
 
 type Layer = { el: HTMLDivElement; img: HTMLImageElement; hiImg: HTMLImageElement; video: HTMLVideoElement };
 
@@ -65,6 +66,7 @@ let comments: CommentsController | null = null;
 let loader: ImageLoaderController | null = null;
 let zoomSlider: ZoomSliderController | null = null;
 let swapTimer = 0;
+let shareSheet: ShareSheetController | null = null;
 let lightboxAbort = new AbortController();
 let photos: PhotoItem[] = [];
 let index = -1;
@@ -405,9 +407,9 @@ function build(): Parts {
 
     const copyBtn = el('button', 'plb-glass');
     copyBtn.type = 'button';
-    copyBtn.title = '复制链接';
-    copyBtn.setAttribute('aria-label', '复制链接');
-    copyBtn.append(icon('link'));
+    copyBtn.title = '分享';
+    copyBtn.setAttribute('aria-label', '分享');
+    copyBtn.append(icon('share'));
 
     const openLink = el('a', 'plb-glass');
     openLink.target = '_blank';
@@ -581,7 +583,7 @@ function build(): Parts {
         return created[0] ?? null;
     };
     addLightboxTip(liveBadge, '播放实况');
-    addLightboxTip(copyBtn, '分享链接');
+    addLightboxTip(copyBtn, '分享');
     addLightboxTip(openLink, '查看原图');
     addLightboxTip(closeBtn, '关闭 (Esc)');
     const sideTip = addLightboxTip(sideToggle, '收起信息栏');
@@ -778,6 +780,7 @@ function build(): Parts {
     const close = () => {
         if (!isOpen) return;
         isOpen = false;
+        shareSheet?.close();
         window.clearTimeout(swapTimer);
         swapTimer = 0;
         loader?.cancel();
@@ -807,17 +810,22 @@ function build(): Parts {
     copyBtn.addEventListener('click', () => {
         const photo = photos[index];
         if (!photo) return;
-        const url = new URL(`${window.location.origin}/photos/`);
-        const slug = albumSlugOf(photo);
-        if (slug) url.searchParams.set('album', slug);
-        url.searchParams.set('p', photo.id);
-        const text = url.toString();
-        const fallback = () => showToast('复制失败，可手动复制地址栏链接');
-        if (navigator.clipboard?.writeText) {
-            navigator.clipboard.writeText(text).then(() => showToast('链接已复制'), fallback);
-        } else {
-            fallback();
+        if (!shareSheet) {
+            shareSheet = createShareSheet({
+                mount: root,
+                getAlbumTitle: (target) => albumTitles[albumSlugOf(target)] || '1900.live',
+                getLink: (target) => {
+                    const url = new URL(`${window.location.origin}/photos/`);
+                    const slug = albumSlugOf(target);
+                    if (slug) url.searchParams.set('album', slug);
+                    url.searchParams.set('p', target.id);
+                    return url.toString();
+                },
+                notify: showToast,
+                signal
+            });
         }
+        shareSheet.open(photo);
     });
     closeBtn.addEventListener('click', close);
 
@@ -952,6 +960,13 @@ function build(): Parts {
         if (!isOpen) return;
         const target = event.target as HTMLElement | null;
         if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+        if (shareSheet?.isOpen()) {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                shareSheet.close();
+            }
+            return;
+        }
         if (event.key === 'Escape') {
             event.preventDefault();
             close();
@@ -1187,6 +1202,7 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     if (!parts || photos.length === 0) return;
     const clamped = Math.max(0, Math.min(photos.length - 1, nextIndex));
     const changed = clamped !== index;
+    if (changed) shareSheet?.close();
     index = clamped;
     const photo = photos[index];
     clearVideoLayers();
@@ -1340,6 +1356,8 @@ export function closePhotoLightbox(): void {
 export function resetPhotoLightbox(): void {
     window.clearTimeout(swapTimer);
     swapTimer = 0;
+    shareSheet?.destroy();
+    shareSheet = null;
     zoomSlider?.destroy();
     zoomSlider = null;
     parts?.destroyTips();

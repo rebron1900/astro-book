@@ -1,0 +1,318 @@
+/* 灯箱分享面板：样式选择、预览与导出动作。 */
+.plb-share {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.2rem;
+}
+
+.plb-share[hidden] {
+    display: none;
+}
+
+.plb-share-veil {
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 0.62);
+    backdrop-filter: blur(10px) saturate(1.08);
+}
+
+.plb-share-sheet {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    inline-size: min(46rem, 100%);
+    max-block-size: min(90dvh, 54rem);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 1.25rem;
+    background: rgb(18 20 24 / 0.94);
+    color: #f5f6f8;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.55);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+    transition:
+        opacity 200ms ease,
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    outline: none;
+}
+
+.plb-share.is-open .plb-share-sheet {
+    opacity: 1;
+    transform: none;
+}
+
+.plb-share-head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.8rem;
+    padding: 0.95rem 1rem 0.65rem;
+}
+
+.plb-share-titles {
+    min-inline-size: 0;
+}
+
+.plb-share-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.plb-share-subtitle {
+    margin-block-start: 0.18rem;
+    color: rgb(255 255 255 / 0.55);
+    font-size: 0.7rem;
+    line-height: 1.4;
+}
+
+.plb-share-close {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+    color: rgb(255 255 255 / 0.8);
+    cursor: pointer;
+    transition:
+        background-color 180ms ease,
+        color 180ms ease;
+}
+
+.plb-share-close:hover {
+    background: rgb(255 255 255 / 0.18);
+    color: #fff;
+}
+
+.plb-share-preview {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 10rem;
+    min-inline-size: 0;
+    margin-inline: 1rem;
+    padding: 0.9rem;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 0.85rem;
+    background: radial-gradient(120% 120% at 50% 0%, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 55%), rgb(8 9 11 / 0.72);
+    overflow: hidden;
+}
+
+.plb-share-canvas {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: min(42dvh, 22rem);
+    inline-size: auto;
+    block-size: auto;
+    border-radius: 0.4rem;
+    box-shadow: 0 18px 44px rgb(0 0 0 / 0.5);
+    opacity: 0;
+    transition: opacity 200ms ease;
+}
+
+.plb-share-preview.is-ready .plb-share-canvas {
+    opacity: 1;
+}
+
+.plb-share-state {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0.8rem;
+    color: rgb(255 255 255 / 0.62);
+    font-size: 0.74rem;
+    text-align: center;
+    pointer-events: none;
+}
+
+.plb-share-state[hidden] {
+    display: none;
+}
+
+.plb-share-styles {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0.7rem 1rem 0.2rem;
+}
+
+.plb-share-style {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.35rem;
+    min-inline-size: 0;
+    padding: 0.45rem 0.35rem 0.5rem;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 0.7rem;
+    background: rgb(255 255 255 / 0.05);
+    color: rgb(255 255 255 / 0.7);
+    font: inherit;
+    font-size: 0.66rem;
+    line-height: 1.3;
+    text-align: center;
+    cursor: pointer;
+    transition:
+        border-color 180ms ease,
+        background-color 180ms ease,
+        color 180ms ease;
+}
+
+.plb-share-style:hover {
+    border-color: rgb(255 255 255 / 0.24);
+    color: #fff;
+}
+
+.plb-share-style.is-active {
+    border-color: rgb(245 134 52 / 0.9);
+    background: rgb(245 134 52 / 0.14);
+    color: #fff;
+    box-shadow: 0 0 0 1px rgb(245 134 52 / 0.3);
+}
+
+.plb-share-style-canvas {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 3.6rem;
+    inline-size: auto;
+    block-size: auto;
+    border-radius: 0.22rem;
+    background: rgb(255 255 255 / 0.06);
+    opacity: 0;
+    transition: opacity 240ms ease;
+}
+
+.plb-share-style-canvas.is-ready {
+    opacity: 1;
+}
+
+.plb-share-style-name {
+    overflow: hidden;
+    max-inline-size: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.plb-share-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+    border-block-start: 1px solid rgb(255 255 255 / 0.08);
+    margin-block-start: 0.5rem;
+}
+
+.plb-share-action {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding: 0.6rem 0.4rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 0.65rem;
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+    font: inherit;
+    font-size: 0.76rem;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        opacity 180ms ease;
+}
+
+.plb-share-action:hover {
+    background: rgb(255 255 255 / 0.16);
+}
+
+.plb-share-action.is-primary {
+    border-color: transparent;
+    background: #f58634;
+    color: #fff;
+    font-weight: 600;
+}
+
+.plb-share-action.is-primary:hover {
+    background: #ff9550;
+}
+
+.plb-share-action:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+/* 分享面板打开时提示条要压在面板之上 */
+.plb-toast {
+    z-index: 45;
+}
+
+@media (max-width: 58.0625rem) {
+    .plb-share {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .plb-share-sheet {
+        inline-size: 100%;
+        max-inline-size: 100%;
+        max-block-size: 90dvh;
+        border-radius: 1.15rem 1.15rem 0 0;
+        border-block-end: 0;
+        transform: translateY(28px);
+    }
+
+    .plb-share.is-open .plb-share-sheet {
+        transform: none;
+    }
+
+    .plb-share-preview {
+        max-block-size: 36dvh;
+        min-block-size: 8.5rem;
+    }
+
+    .plb-share-canvas {
+        max-block-size: 34dvh;
+    }
+
+    .plb-share-styles {
+        display: flex;
+        gap: 0.35rem;
+        overflow-x: auto;
+        padding-inline: 0.9rem;
+        padding-block-end: 0.3rem;
+        scrollbar-width: thin;
+        scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+    }
+
+    .plb-share-style {
+        flex: 1 1 0;
+        min-inline-size: 0;
+        padding-inline: 0.15rem;
+        font-size: 0.62rem;
+    }
+
+    .plb-share-actions {
+        padding-block-end: calc(0.8rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plb-share-sheet,
+    .plb-share-canvas,
+    .plb-share-style-canvas {
+        transition: none !important;
+    }
+}
