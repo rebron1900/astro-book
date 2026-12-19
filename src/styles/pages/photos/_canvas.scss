@@ -151,7 +151,7 @@
     display: none;
 }
 
-/* 角标视觉：与灯箱 .plb-live-btn 同款「圆点 + 实况」，缩到小图时只留圆点 */
+/* 角标视觉：与灯箱 .plb-live-btn 同款原项目实况图标 + 「实况」，缩到小图时只留图标 */
 .canvas-live-badge,
 .canvas-fallback-live {
     display: inline-flex;
@@ -187,20 +187,19 @@
 }
 
 .canvas-live-badge[data-mode='dot'] {
-    padding: 0.22rem;
+    padding: 0.2rem;
 }
 
 .canvas-live-badge[data-mode='dot'] .canvas-live-badge-text {
     display: none;
 }
 
-.canvas-live-dot {
+.canvas-live-icon {
+    display: block;
     flex: none;
-    inline-size: 5px;
-    block-size: 5px;
-    border-radius: 999px;
-    background: #fff;
-    box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.22);
+    inline-size: 0.72rem;
+    block-size: 0.72rem;
+    color: currentColor;
 }
 
 /* 分组标题覆盖层：屏幕坐标，不随世界变换缩放，只有标题文字本身可点击 */

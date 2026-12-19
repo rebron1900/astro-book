@@ -12,6 +12,7 @@
  */
 import type { FrameState } from '../../vendor/photo-canvas';
 import type { PhotoItem } from '../../photos/types';
+import { LIVE_PHOTO_ICON_PATH, LIVE_PHOTO_ICON_VIEWBOX } from '../../photos/live-icon';
 
 /** 角标与缩略图左上角的内边距（屏幕 px） */
 export const LIVE_BADGE_INSET = 4;
@@ -26,17 +27,32 @@ const quantize = (value: number, step = LIVE_BADGE_POSITION_STEP) => Math.round(
 
 export const photoHasVideo = (photo: Pick<PhotoItem, 'video'> | null | undefined): boolean => Boolean(photo?.video);
 
-/** 创建一枚角标节点（漫游覆盖层与降级网格共用视觉结构）。 */
+/** 与灯箱同款的 MingCute live-photo 图标（24×24，纯色填充）。 */
+function createLiveIcon(): SVGSVGElement {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'canvas-live-icon');
+    svg.setAttribute('viewBox', LIVE_PHOTO_ICON_VIEWBOX);
+    svg.setAttribute('width', '12');
+    svg.setAttribute('height', '12');
+    svg.setAttribute('fill', 'currentColor');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', LIVE_PHOTO_ICON_PATH);
+    path.setAttribute('fill', 'currentColor');
+    path.setAttribute('stroke', 'none');
+    svg.append(path);
+    return svg;
+}
+
+/** 创建一枚角标节点（漫游覆盖层与降级网格共用视觉结构：原项目实况图标 + 「实况」文字）。 */
 export function createLiveBadgeElement(className = 'canvas-live-badge'): HTMLSpanElement {
     const badge = document.createElement('span');
     badge.className = className;
     badge.setAttribute('aria-hidden', 'true');
-    const dot = document.createElement('span');
-    dot.className = 'canvas-live-dot';
     const text = document.createElement('span');
     text.className = 'canvas-live-badge-text';
     text.textContent = '实况';
-    badge.append(dot, text);
+    badge.append(createLiveIcon(), text);
     return badge;
 }
 
@@ -63,6 +79,8 @@ type BadgeEntry = {
     mode: 'full' | 'dot';
     /** 本轮 position 的序号，用来替代每帧新建的 seen Set */
     pass: number;
+    /** 上次写入的缩放（为 NaN 时强制重写） */
+    scale: number;
 };
 
 export function createLiveBadges(options: LiveBadgesOptions): LiveBadgesController {
@@ -138,7 +156,7 @@ export function createLiveBadges(options: LiveBadgesOptions): LiveBadgesControll
                     el.dataset.photoId = instance.id;
                     el.dataset.mode = 'full';
                     layer.appendChild(el);
-                    entry = { el, photoId: instance.id, x: NaN, y: NaN, mode: 'full', pass };
+                    entry = { el, photoId: instance.id, x: NaN, y: NaN, mode: 'full', pass, scale: NaN };
                     entries.set(instance.key, entry);
                 } else {
                     entry.pass = pass;
@@ -155,10 +173,13 @@ export function createLiveBadges(options: LiveBadgesOptions): LiveBadgesControll
                 }
                 const tx = quantize(sx + LIVE_BADGE_INSET);
                 const ty = quantize(sy + LIVE_BADGE_INSET);
-                if (tx !== entry.x || ty !== entry.y) {
+                // 角标随相机缩放：与缩略图同倍率变化，只改同一个 transform，不触发布局
+                const badgeScale = Math.round(scale * 1000) / 1000;
+                if (tx !== entry.x || ty !== entry.y || badgeScale !== entry.scale) {
                     entry.x = tx;
                     entry.y = ty;
-                    entry.el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+                    entry.scale = badgeScale;
+                    entry.el.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${badgeScale})`;
                 }
             }
             for (const [key, entry] of entries) {

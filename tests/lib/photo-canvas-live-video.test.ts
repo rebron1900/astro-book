@@ -349,18 +349,22 @@ describe('漫游画布 hover 延迟自动播放：失败回退与设备能力', 
         expect(videos()[0].hasAttribute('src')).toBe(false);
     });
 
-    it('无 hover 设备与 prefers-reduced-motion 时不自动播放', async () => {
+    it('hover 媒体查询不拦截鼠标悬停，只有 prefers-reduced-motion 才禁用自动播放', async () => {
         controller.position(frame([{ key: 'k-live', id: 'live', x: 0, y: 0, w: 100, h: 100 }]));
 
+        // 带触摸屏的笔记本 / 部分浏览器会把主指针报成 hover:none、pointer:coarse；
+        // 输入层只在 pointerType === 'mouse' 时才回调 hover，因此这里仍应允许播放。
         matchMediaImpl = (query) => (query.includes('hover') ? false : false);
-        expect(videoCanAutoPlay()).toBe(false);
+        expect(videoCanAutoPlay()).toBe(true);
         await hoverAndPlay('live', 'k-live');
-        expect(preparePhotoVideo).not.toHaveBeenCalled();
+        expect(preparePhotoVideo).toHaveBeenCalledTimes(1);
+        expect(controller.activePhotoId()).toBe('live');
 
+        controller.hover(null, null);
         matchMediaImpl = (query) => (query.includes('prefers-reduced-motion') ? true : true);
         expect(videoCanAutoPlay()).toBe(false);
         await hoverAndPlay('live', 'k-live');
-        expect(preparePhotoVideo).not.toHaveBeenCalled();
-        expect(videos().length).toBe(0);
+        expect(preparePhotoVideo).toHaveBeenCalledTimes(1);
+        expect(controller.activePhotoId()).toBeNull();
     });
 });

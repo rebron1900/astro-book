@@ -2,8 +2,10 @@ import { compile } from 'sass';
 import { parseHTML } from 'linkedom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const createTippyMock = vi.hoisted(() => vi.fn((_target: Element, _opts?: Record<string, unknown>) => []));
+
 vi.mock('../../src/lib/client/tippy', () => ({
-    createTippy: () => []
+    createTippy: createTippyMock
 }));
 
 vi.mock('../../src/lib/client/photo-ratings', () => ({
@@ -64,6 +66,7 @@ const setup = () => {
 
 beforeEach(() => {
     desktop = true;
+    createTippyMock.mockClear();
     setup();
 });
 
@@ -98,11 +101,22 @@ const assertLiveButtonInTopActionGroup = () => {
     expect(order.slice(1)).toEqual(['plb-glass', 'plb-glass', 'plb-glass is-close', 'plb-glass is-side-toggle']);
     // 底部旧位置已移除
     expect(root!.querySelector('.plb-stage > .plb-live-btn')).toBeNull();
-    expect(liveBadge.title).toBe('播放实况');
+    expect(liveBadge.getAttribute('aria-label')).toBe('播放实况');
+    // tooltip 走 tippyjs，不再用原生 title
+    expect(liveBadge.hasAttribute('title')).toBe(false);
+    expect(
+        createTippyMock.mock.calls.some(
+            ([target, opts]) =>
+                target === liveBadge &&
+                (opts as { content?: string } | undefined)?.content === '播放实况'
+        )
+    ).toBe(true);
     // 只保留实况图标，不带文字
     expect(liveBadge.textContent?.trim()).toBe('');
     const iconSvg = liveBadge.querySelector('svg.plb-live-icon');
     expect(iconSvg).toBeTruthy();
+    expect(iconSvg!.getAttribute('width')).toBe('20');
+    expect(iconSvg!.getAttribute('height')).toBe('20');
     // 使用原项目（Afilmory）同款实况图标 MingCute live-photo-line
     const iconPath = iconSvg!.querySelector('path');
     expect(iconPath?.getAttribute('d')?.startsWith('M12.421 20.019')).toBe(true);
@@ -170,5 +184,7 @@ describe('灯箱实况按钮位置：样式约束', () => {
         expect(base!.body).not.toMatch(/font-size\s*:/);
         const iconRule = ruleBodies(css, (selector) => selector === '.plb-live-icon')[0];
         expect(iconRule).toBeTruthy();
+        expect(iconRule!.body).toContain('inline-size: 1.25rem');
+        expect(iconRule!.body).toContain('block-size: 1.25rem');
     });
 });

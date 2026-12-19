@@ -107,14 +107,17 @@ describe('漫游画布实况角标：定位与显示', () => {
         const live = badgeOf('live') as HTMLElement;
         expect(live).toBeTruthy();
         expect(live.textContent).toContain('实况');
+        const iconSvg = live.querySelector('svg.canvas-live-icon');
+        expect(iconSvg).toBeTruthy();
+        expect(iconSvg!.querySelector('path')?.getAttribute('d')?.startsWith('M12.421 20.019')).toBe(true);
         expect(live.getAttribute('aria-hidden')).toBe('true');
         // 相机 (100,200)、视口 1000x800、scale=1：屏幕左上角 (500,400) + 内边距
         expect(css(live, 'transform')).toBe(
-            `translate3d(${500 + LIVE_BADGE_INSET}px, ${400 + LIVE_BADGE_INSET}px, 0)`
+            `translate3d(${500 + LIVE_BADGE_INSET}px, ${400 + LIVE_BADGE_INSET}px, 0) scale(1)`
         );
         const motion = badgeOf('motion') as HTMLElement;
         expect(css(motion, 'transform')).toBe(
-            `translate3d(${700 + LIVE_BADGE_INSET}px, ${300 + LIVE_BADGE_INSET}px, 0)`
+            `translate3d(${700 + LIVE_BADGE_INSET}px, ${300 + LIVE_BADGE_INSET}px, 0) scale(1)`
         );
         expect(badgeOf('plain')).toBeNull();
     });
@@ -129,7 +132,7 @@ describe('漫游画布实况角标：定位与显示', () => {
             frame([{ key: 'k', id: 'live', x: 100, y: 200, w: 120, h: 160 }], { x: 0, y: 0, scale: 1 })
         );
         expect(css(badge, 'transform')).toBe(
-            `translate3d(${600 + LIVE_BADGE_INSET}px, ${600 + LIVE_BADGE_INSET}px, 0)`
+            `translate3d(${600 + LIVE_BADGE_INSET}px, ${600 + LIVE_BADGE_INSET}px, 0) scale(1)`
         );
 
         controller.position(frame([]));
@@ -154,6 +157,21 @@ describe('漫游画布实况角标：定位与显示', () => {
         const transforms = Array.from(badges).map((node) => css(node as HTMLElement, 'transform'));
         expect(new Set(transforms).size).toBe(2);
         expect(badgeOf('live')).toBeTruthy();
+    });
+
+    it('角标随相机缩放等比缩放，只更新同一个 transform', () => {
+        const { controller, badgeOf } = setup();
+        controller.setPhotos([photo('live', liveVideo)]);
+        controller.position(frame([{ key: 'k', id: 'live', x: 100, y: 200, w: 120, h: 160 }]));
+        const badge = badgeOf('live') as HTMLElement;
+        expect(css(badge, 'transform')).toContain('scale(1)');
+
+        controller.position(
+            frame([{ key: 'k', id: 'live', x: 100, y: 200, w: 120, h: 160 }], { x: 100, y: 200, scale: 2 })
+        );
+        expect(css(badge, 'transform')).toBe(
+            `translate3d(${500 + LIVE_BADGE_INSET}px, ${400 + LIVE_BADGE_INSET}px, 0) scale(2)`
+        );
     });
 
     it('缩略图过小时只留圆点，再小则隐藏', () => {
@@ -201,6 +219,7 @@ describe('降级网格实况角标', () => {
         const liveBadge = buttons[0].querySelector<HTMLElement>('.canvas-fallback-live');
         expect(liveBadge).toBeTruthy();
         expect(liveBadge!.textContent).toContain('实况');
+        expect(liveBadge!.querySelector('svg.canvas-live-icon')).toBeTruthy();
         expect(liveBadge!.getAttribute('aria-hidden')).toBe('true');
         expect(buttons[1].querySelector('.canvas-fallback-live')).toBeNull();
 

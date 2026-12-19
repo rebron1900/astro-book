@@ -21,13 +21,18 @@ const POSITION_STEP = 0.5;
 
 const quantize = (value: number): number => Math.round(value / POSITION_STEP) * POSITION_STEP;
 
-/** 触屏 / 无精细指针 / 用户偏好减少动态效果时不自动播放。 */
+/**
+ * 是否允许自动播放：只尊重 prefers-reduced-motion。
+ *
+ * 是否真的发生了鼠标 hover 由输入层保证（只有 pointerType === 'mouse' 才回调
+ * hover），因此不再用 `(hover: hover) and (pointer: fine)` 媒体查询拦截：
+ * 带触摸屏的笔记本 / 某些浏览器会把主指针报成 coarse 或 hover:none，导致
+ * 鼠标悬停被误判为不支持而完全不播放。
+ */
 export function videoCanAutoPlay(): boolean {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
     try {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-        const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
-        if (hover && typeof hover.matches === 'boolean' && !hover.matches) return false;
     } catch {
         // matchMedia 在旧环境里可能抛错，按可用处理
     }

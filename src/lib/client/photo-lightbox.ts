@@ -380,10 +380,9 @@ function build(): Parts {
     const liveBadge = el('button', 'plb-live-btn');
     liveBadge.type = 'button';
     liveBadge.hidden = true;
-    liveBadge.title = '播放实况';
     liveBadge.setAttribute('aria-label', '播放实况');
     liveBadge.setAttribute('aria-pressed', 'false');
-    const liveIcon = icon('live', 17);
+    const liveIcon = icon('live', 20);
     liveIcon.classList.add('plb-live-icon');
     liveBadge.append(liveIcon);
 
@@ -526,6 +525,7 @@ function build(): Parts {
         lightboxTips.push(...created);
         return created[0] ?? null;
     };
+    addLightboxTip(liveBadge, '播放实况');
     addLightboxTip(copyBtn, '分享链接');
     addLightboxTip(openLink, '查看原图');
     addLightboxTip(closeBtn, '关闭 (Esc)');
