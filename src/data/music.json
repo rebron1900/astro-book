@@ -1,11 +1,71 @@
 [
   {
     "id": "2026-12-19",
-    "plays": 26,
-    "trackCount": 26,
-    "artists": 25,
-    "durationSecs": 5567,
+    "plays": 31,
+    "trackCount": 31,
+    "artists": 29,
+    "durationSecs": 7067,
     "tracks": [
+      {
+        "title": "水星记",
+        "artist": "郭顶",
+        "album": "飞行器的执行周期",
+        "plays": 1,
+        "duration": 325,
+        "lastPlayedAt": 1797680842,
+        "time": "19:47",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/wSMfGvFzOAYRU_yVIfquAA==/2946691248081599.jpg?param=240y240",
+        "hue": 242
+      },
+      {
+        "title": "把回忆拼好给你",
+        "artist": "王贰浪",
+        "album": "把回忆拼好给你",
+        "plays": 1,
+        "duration": 381,
+        "lastPlayedAt": 1797680459,
+        "time": "19:40",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/CBx2K_jEN3SNWwYztagPPw==/109951164485969446.jpg?param=240y240",
+        "hue": 217
+      },
+      {
+        "title": "你走以后1.0",
+        "artist": "王恩信Est / 二胖u（王訫）",
+        "album": "你走以后1.0",
+        "plays": 1,
+        "duration": 234,
+        "lastPlayedAt": 1797680225,
+        "time": "19:37",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/n6_HOUCgBfk46D-9OCwyeQ==/109951164049623941.jpg?param=240y240",
+        "hue": 200
+      },
+      {
+        "title": "后来",
+        "artist": "刘若英",
+        "album": "我等你",
+        "plays": 1,
+        "duration": 341,
+        "lastPlayedAt": 1797679883,
+        "time": "19:31",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/eBF7bHnJYBUfOFrJ_7SUfw==/109951163351825356.jpg?param=240y240",
+        "hue": 45
+      },
+      {
+        "title": "天下",
+        "artist": "张杰",
+        "album": "明天过后",
+        "plays": 1,
+        "duration": 219,
+        "lastPlayedAt": 1797679664,
+        "time": "19:27",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/2sgebzI7I7UW7GATOOOfgw==/109951173981889406.jpg?param=240y240",
+        "hue": 346
+      },
       {
         "title": "当爱在靠近",
         "artist": "刘若英",
