@@ -9,3 +9,14 @@
         opacity: 1;
     }
 }
+
+/* 实况播放中图标：以 steps(4) 做 90° 突变的整圈自转（不匀速平滑旋转），
+   灯箱实况按钮与漫游画布 hover 角标共用。 */
+@keyframes plb-live-step-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}

@@ -345,14 +345,25 @@ html.plb-open .canvas-rail {
         transform 180ms ease;
 }
 
-.plb-live-btn:hover {
-    background: rgb(255 255 255 / 0.2);
-    color: #fff;
-    transform: translateY(-1px);
+/* 悬浮位移只在真正支持 hover 的指针设备启用：移动端 tap 后 :hover 会粘住，
+   导致按钮停在 translateY(-1px) 显得图标不居中，并在点击时来回抖动。 */
+@media (hover: hover) and (pointer: fine) {
+    .plb-live-btn:hover {
+        background: rgb(255 255 255 / 0.2);
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .plb-live-btn:active {
+        transform: scale(0.96);
+    }
 }
 
-.plb-live-btn:active {
-    transform: scale(0.96);
+@media (hover: none), (pointer: coarse) {
+    .plb-live-btn:hover,
+    .plb-live-btn:active {
+        transform: none;
+    }
 }
 
 .plb-live-btn[hidden] {
@@ -363,6 +374,7 @@ html.plb-open .canvas-rail {
     display: block;
     inline-size: 1.25rem;
     block-size: 1.25rem;
+    transform-origin: 50% 50%;
 }
 
 .plb-live-btn.is-playing {
@@ -371,6 +383,10 @@ html.plb-open .canvas-rail {
 
 .plb-live-btn.is-loading .plb-live-icon {
     animation: plb-live-pulse 900ms ease-in-out infinite;
+}
+
+.plb-live-btn.is-playing .plb-live-icon {
+    animation: plb-live-step-spin 1.2s steps(4) infinite;
 }
 
 /* 原图加载指示器：对齐原版 Afilmory LoadingIndicator（右下角黑透圆角卡片 + 旋转图标 + 百分比 + MB 进度） */

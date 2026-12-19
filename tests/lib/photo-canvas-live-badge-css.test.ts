@@ -25,7 +25,7 @@ describe('漫游画布实况角标的合成开销', () => {
         expect(body).not.toContain('will-change');
     });
 
-    it('hover 预览状态复用灯箱实况的脉冲动画与金色高亮，且只动画 SVG opacity', () => {
+    it('hover 预览状态复用灯箱实况的脉冲动画与金色高亮，加载只动画 SVG opacity', () => {
         const loading = ruleBody(css, '.canvas-live-badge.is-loading .canvas-live-icon');
         expect(loading).not.toBeNull();
         expect(loading).toContain('animation: plb-live-pulse 900ms ease-in-out infinite');
@@ -41,6 +41,44 @@ describe('漫游画布实况角标的合成开销', () => {
         // 灯箱按钮仍使用同一 keyframes，不出现数值漂移
         const lightboxLoading = ruleBody(css, '.plb-live-btn.is-loading .plb-live-icon');
         expect(lightboxLoading).toContain('animation: plb-live-pulse 900ms ease-in-out infinite');
+    });
+
+    it('播放中图标为 steps 突变自旋转：灯箱按钮与漫游角标共用同一 keyframes', () => {
+        const spinFrames = css.match(/@keyframes plb-live-step-spin\s*\{[\s\S]*?\n\}/g) ?? [];
+        expect(spinFrames.length).toBe(1);
+        expect(spinFrames[0]).toContain('rotate(0deg)');
+        expect(spinFrames[0]).toContain('rotate(360deg)');
+
+        const canvasPlaying = ruleBody(css, '.canvas-live-badge.is-playing .canvas-live-icon');
+        expect(canvasPlaying).not.toBeNull();
+        expect(canvasPlaying).toContain('animation: plb-live-step-spin 1.2s steps(4) infinite');
+        expect(canvasPlaying).toContain('transform-origin: 50% 50%');
+
+        const lightboxPlaying = ruleBody(css, '.plb-live-btn.is-playing .plb-live-icon');
+        expect(lightboxPlaying).not.toBeNull();
+        expect(lightboxPlaying).toContain('animation: plb-live-step-spin 1.2s steps(4) infinite');
+    });
+
+    it('移动端实况按钮与其他顶栏按钮同尺寸，且触屏不保留 hover/active 位移', () => {
+        const rules = Array.from(css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g));
+        const mobileSized = rules.some((match) => {
+            const selector = match[1].trim();
+            const body = match[2];
+            return (
+                selector.includes('.plb-live-btn') &&
+                body.includes('inline-size: 2rem') &&
+                body.includes('block-size: 2rem')
+            );
+        });
+        expect(mobileSized).toBe(true);
+        expect(css).toContain('@media (hover: hover) and (pointer: fine)');
+        expect(css).toContain('@media (hover: none), (pointer: coarse)');
+        const touchReset = rules.find(
+            (match) =>
+                match[1].includes('.plb-live-btn:hover') &&
+                match[1].includes('.plb-live-btn:active')
+        );
+        expect(touchReset?.[2]).toContain('transform: none');
     });
 
     it('静态降级角标与 hover 视频层按约定保持轻量', () => {
