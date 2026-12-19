@@ -1,5 +1,22 @@
 [
   {
+    "id": "42461",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E22",
+    "episodeTitle": "蔷薇康复出院",
+    "overview": "杨贵兰病情逐渐稳定，蔷薇也终于康复出院。林逸和方筱然的关系进一步拉近，三人的合作更加默契。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 9,
+    "lastPlayedAt": 1797639134000,
+    "imageTag": "6706dbe0512843cdc541c1d039fd4f2a_639331203246862243",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42460",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 8,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1797636468000,
     "imageTag": "9e6b30062eeb0de6f2eb75d22458185e_639331203219116897",
     "cover": "/emby-cover/42391.jpg"
