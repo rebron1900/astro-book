@@ -22,6 +22,12 @@ export const LIVE_BADGE_DOT_ONLY_WIDTH = 52;
 export const LIVE_BADGE_MIN_SIZE = 16;
 /** 坐标量化步长（屏幕 px），与分组标题层一致，避免亚像素抖动 */
 export const LIVE_BADGE_POSITION_STEP = 0.5;
+/**
+ * 漫游模式启用实况预览的最小相机缩放比例（与缩放 HUD 的百分比同口径）。
+ * 低于该比例时隐藏左上角实况角标，也不触发 hover 自动播放，避免小缩略图上
+ * 角标盖住画面、视频解码与合成浪费。
+ */
+export const LIVE_PREVIEW_MIN_SCALE = 0.5;
 
 const quantize = (value: number, step = LIVE_BADGE_POSITION_STEP) => Math.round(value / step) * step;
 
@@ -113,6 +119,12 @@ export function createLiveBadges(options: LiveBadgesOptions): LiveBadgesControll
         position: (frame) => {
             if (!layer) return;
             if (videoIds.size === 0) {
+                if (entries.size > 0) clear();
+                invalidate();
+                return;
+            }
+            // 缩放比例过小：实况预览关闭，不挂角标
+            if (frame.camera.scale < LIVE_PREVIEW_MIN_SCALE) {
                 if (entries.size > 0) clear();
                 invalidate();
                 return;

@@ -14,6 +14,7 @@
 import type { FrameState } from '../../vendor/photo-canvas';
 import type { PhotoItem } from '../../photos/types';
 import { preparePhotoVideo } from '../lightbox/video-source';
+import { LIVE_PREVIEW_MIN_SCALE } from './live-badges';
 
 /** hover intent 延迟（毫秒），在需求约定的 300–500ms 之间 */
 export const HOVER_VIDEO_DELAY_MS = 350;
@@ -213,6 +214,11 @@ export function createLiveVideo(options: LiveVideoOptions): LiveVideoController 
     const hover = (photoId: string | null, instanceKey: string | null) => {
         if (destroyed) return;
         const next = photoId && instanceKey ? { photoId, key: instanceKey } : null;
+        // 缩放比例过小：实况预览关闭，不排队也不播放
+        if (next && lastFrame && lastFrame.camera.scale < LIVE_PREVIEW_MIN_SCALE) {
+            if (hoverTarget || timer !== null || active) stop();
+            return;
+        }
         if (
             next &&
             hoverTarget &&
@@ -237,6 +243,11 @@ export function createLiveVideo(options: LiveVideoOptions): LiveVideoController 
 
     const position = (frame: FrameState) => {
         lastFrame = frame;
+        // 缩放到阈值以下：停止待播定时器并释放正在播放的视频
+        if (frame.camera.scale < LIVE_PREVIEW_MIN_SCALE) {
+            if (active || timer !== null || hoverTarget) stop();
+            return;
+        }
         if (!active || !video || video.hidden) return;
         if (!place(frame, active, video)) release();
     };

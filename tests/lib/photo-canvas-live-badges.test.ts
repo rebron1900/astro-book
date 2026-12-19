@@ -4,6 +4,7 @@ import {
     LIVE_BADGE_DOT_ONLY_WIDTH,
     LIVE_BADGE_INSET,
     LIVE_BADGE_MIN_SIZE,
+    LIVE_PREVIEW_MIN_SCALE,
     createLiveBadges,
     photoHasVideo
 } from '../../src/lib/client/photo-canvas/live-badges';
@@ -190,6 +191,26 @@ describe('漫游画布实况角标：定位与显示', () => {
             frame([{ key: 'n', id: 'narrow', x: 100, y: 200, w: LIVE_BADGE_DOT_ONLY_WIDTH + 20, h: 80 }])
         );
         expect((badgeOf('narrow') as HTMLElement).dataset.mode).toBe('full');
+    });
+
+    it('缩放比例低于阈值时隐藏全部角标，放大回去后恢复', () => {
+        const { controller, badgeOf } = setup();
+        controller.setPhotos([photo('live', liveVideo)]);
+        const instance = { key: 'k', id: 'live', x: 100, y: 200, w: 300, h: 400 };
+
+        controller.position(frame([instance], { x: 0, y: 0, scale: LIVE_PREVIEW_MIN_SCALE }));
+        expect(controller.count()).toBe(1);
+        expect(badgeOf('live')).toBeTruthy();
+
+        controller.position(
+            frame([instance], { x: 0, y: 0, scale: LIVE_PREVIEW_MIN_SCALE - 0.01 })
+        );
+        expect(controller.count()).toBe(0);
+        expect(layer.querySelectorAll('[data-live-badge]').length).toBe(0);
+
+        controller.position(frame([instance], { x: 0, y: 0, scale: LIVE_PREVIEW_MIN_SCALE }));
+        expect(controller.count()).toBe(1);
+        expect(badgeOf('live')).toBeTruthy();
     });
 
     it('清单切换后旧角标立即清理，非动态照片不残留', () => {

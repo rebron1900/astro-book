@@ -8,6 +8,7 @@ vi.mock('../../src/lib/client/lightbox/video-source', () => ({
     clearVideoCache: vi.fn()
 }));
 
+import { LIVE_PREVIEW_MIN_SCALE } from '../../src/lib/client/photo-canvas/live-badges';
 import {
     HOVER_VIDEO_DELAY_MS,
     createLiveVideo,
@@ -286,6 +287,30 @@ describe('漫游画布 hover 延迟自动播放：单实例与清理', () => {
         controller.hover('live', 'k-live');
         await vi.advanceTimersByTimeAsync(HOVER_VIDEO_DELAY_MS * 2);
         expect(videos().length).toBe(0);
+    });
+
+    it('缩放比例低于阈值时不触发 hover 播放，播放中缩放到阈值以下会暂停释放', async () => {
+        const instance = { key: 'k-live', id: 'live', x: 0, y: 0, w: 300, h: 400 };
+        const small = frame([instance], { x: 0, y: 0, scale: LIVE_PREVIEW_MIN_SCALE - 0.05 });
+        const normal = frame([instance], { x: 0, y: 0, scale: LIVE_PREVIEW_MIN_SCALE });
+
+        controller.position(small);
+        await hoverAndPlay('live', 'k-live');
+        expect(preparePhotoVideo).not.toHaveBeenCalled();
+        expect(videos().length).toBe(0);
+        expect(controller.activePhotoId()).toBeNull();
+
+        // 放大到阈值后可以正常播放
+        controller.position(normal);
+        await hoverAndPlay('live', 'k-live');
+        expect(preparePhotoVideo).toHaveBeenCalledTimes(1);
+        expect(controller.activePhotoId()).toBe('live');
+
+        // 缩放到阈值以下：立即释放视频
+        controller.position(small);
+        expect(pause).toHaveBeenCalled();
+        expect(videos()[0].hidden).toBe(true);
+        expect(controller.activePhotoId()).toBeNull();
     });
 
     it('播放期间相机平移与缩放时跟随同一套投影矩形', async () => {
