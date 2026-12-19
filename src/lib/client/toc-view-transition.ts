@@ -11,9 +11,6 @@
  */
 
 const TOC = '.book-toc-content';
-const MENU = '.book-menu-content';
-const RAIL = '.canvas-rail';
-const PHOTOS_PAGE = '.photos-page';
 
 type PreparationEvent = Event & {
     newDocument: Document;
@@ -26,21 +23,11 @@ function setNamed(el: HTMLElement, named: boolean, customName?: string): void {
     else el.style.removeProperty('view-transition-name');
 }
 
-function clearGalleryTransitionState(): void {
-    document.documentElement.removeAttribute('data-gallery-transition');
-    document.querySelectorAll<HTMLElement>(MENU).forEach((el) => el.style.removeProperty('view-transition-name'));
-    document.querySelectorAll<HTMLElement>(RAIL).forEach((el) => el.style.removeProperty('view-transition-name'));
-}
-
 let registered = false;
 
 export function initTocViewTransition(): void {
     if (registered) return;
     registered = true;
-
-    document.addEventListener('astro:page-load', () => {
-        clearGalleryTransitionState();
-    });
 
     document.addEventListener('astro:before-preparation', (rawEvent) => {
         const event = rawEvent as PreparationEvent;
@@ -48,7 +35,6 @@ export function initTocViewTransition(): void {
         // 上一次导航可能把内联覆盖留在了当前侧栏上（进入有侧栏的页面时用过），
         // 下一次过渡前先恢复，让它重新按「两边都有侧栏」参与配对。
         document.querySelectorAll<HTMLElement>(TOC).forEach((el) => setNamed(el, true));
-        clearGalleryTransitionState();
 
         const load = event.loader;
         event.loader = async () => {
@@ -58,37 +44,6 @@ export function initTocViewTransition(): void {
             const current = document.querySelector<HTMLElement>(TOC);
             if (current && !incoming) setNamed(current, false); // 目标页没有侧栏：让旧侧栏随旧页面退场
             else if (incoming && !current) setNamed(incoming, false); // 当前页没有侧栏：让新侧栏随新页面进场
-
-            // 博客 ↔ 全屏相册的双向专属过渡：
-            // 常规侧栏 (.book-menu-content) 与悬浮图标竖条 (.canvas-rail) 各自独立编排进退场，
-            // 相册内部切子相册时悬浮图标条保持静止不闪烁。
-            const fromPhotos = Boolean(document.querySelector(PHOTOS_PAGE));
-            const toPhotos = Boolean(newDoc?.querySelector(PHOTOS_PAGE));
-            const curMenu = document.querySelector<HTMLElement>(MENU);
-            const nextMenu = newDoc?.querySelector<HTMLElement>(MENU) ?? null;
-            const curRail = document.querySelector<HTMLElement>(RAIL);
-            const nextRail = newDoc?.querySelector<HTMLElement>(RAIL) ?? null;
-
-            if (!fromPhotos && toPhotos) {
-                document.documentElement.setAttribute('data-gallery-transition', 'enter');
-                newDoc?.documentElement.setAttribute('data-gallery-transition', 'enter');
-                if (curMenu) setNamed(curMenu, true, 'photos-shell-menu');
-                if (nextMenu) setNamed(nextMenu, false);
-                if (nextRail) setNamed(nextRail, true, 'photos-shell-rail');
-            } else if (fromPhotos && !toPhotos) {
-                document.documentElement.setAttribute('data-gallery-transition', 'leave');
-                newDoc?.documentElement.setAttribute('data-gallery-transition', 'leave');
-                if (curMenu) setNamed(curMenu, false);
-                if (nextMenu) setNamed(nextMenu, true, 'photos-shell-menu');
-                if (curRail) setNamed(curRail, true, 'photos-shell-rail');
-            } else if (fromPhotos && toPhotos) {
-                document.documentElement.setAttribute('data-gallery-transition', 'within');
-                newDoc?.documentElement.setAttribute('data-gallery-transition', 'within');
-                if (curMenu) setNamed(curMenu, false);
-                if (nextMenu) setNamed(nextMenu, false);
-                if (curRail) setNamed(curRail, true, 'photos-shell-rail');
-                if (nextRail) setNamed(nextRail, true, 'photos-shell-rail');
-            }
         };
     });
 }
