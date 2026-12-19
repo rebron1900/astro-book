@@ -26,7 +26,7 @@
     display: none;
 }
 
-/* 信息卡顶部的分享 / 打开原图 */
+/* 信息卡顶部的操作区 */
 
 .plb.is-card-open .plb-side {
     block-size: 100%;
@@ -76,7 +76,7 @@
     color: #fff;
 }
 
-/* 分享 / 原图 / 关闭沿用 .plb-glass，但在 tab 条里要去掉玻璃胶囊底色 */
+/* 分享 / 关闭沿用 .plb-glass，但在 tab 条里要去掉玻璃胶囊底色 */
 .plb-tabs .plb-glass.plb-tab {
     border: 0;
     border-radius: 0;

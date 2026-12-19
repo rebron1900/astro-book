@@ -48,6 +48,7 @@ const setup = () => {
     vi.stubGlobal('document', document);
     vi.stubGlobal('window', window);
     vi.stubGlobal('HTMLElement', window.HTMLElement);
+    Object.defineProperty(window, 'location', { value: { origin: 'https://www.1900.live' }, configurable: true });
     if (window.CustomEvent) vi.stubGlobal('CustomEvent', window.CustomEvent);
     (window.HTMLElement.prototype as unknown as { scrollTo: () => void }).scrollTo = () => {};
     vi.stubGlobal('navigator', { clipboard: undefined });
@@ -86,24 +87,35 @@ afterEach(() => {
 });
 
 describe('灯箱分享面板', () => {
-    it('点击右上角分享按钮打开面板：提供 4 套样式与保存/分享/复制链接动作', () => {
+    it('点击右上角分享按钮打开面板：顶部显示链接，提供 4 套样式与分享渠道', () => {
         openPhotoLightbox([photo('p1')], 0, { leiduomanying: '勒多曼因' });
         const root = document.querySelector('.plb')!;
         const shareBtn = root.querySelector<HTMLButtonElement>('.plb-actions button[aria-label="分享"]')!;
         expect(shareBtn).toBeTruthy();
         expect(root.querySelector('.plb-share')).toBeNull();
+        // 灯箱顶栏已移除「打开原图」链接按钮
+        expect(root.querySelector('.plb-actions a')).toBeNull();
 
         shareBtn.click();
 
         const sheet = root.querySelector<HTMLElement>('.plb-share')!;
         expect(sheet).toBeTruthy();
         expect(sheet.hidden).toBe(false);
+        const linkUrl = sheet.querySelector<HTMLElement>('.plb-share-link-url')!;
+        expect(linkUrl.textContent).toContain('/photos/');
+        expect(linkUrl.textContent).toContain('p=p1');
+        expect(sheet.querySelector('.plb-share-link-copy')).toBeTruthy();
         const styles = sheet.querySelectorAll('.plb-share-style');
         expect(styles.length).toBe(4);
         expect(Array.from(styles).map((node) => node.getAttribute('data-style'))).toEqual(['v1', 'v2', 'v3', 'v4']);
         expect(Array.from(styles).map((node) => node.textContent?.trim())).toEqual(['V1 · 极简白底', 'V2 · 暗调毛玻璃', 'V3 · 杂志画报', 'V4 · 全幅沉浸']);
-        const actionTexts = Array.from(sheet.querySelectorAll('.plb-share-action')).map((node) => node.textContent?.trim());
-        expect(actionTexts).toEqual(['分享图片', '保存图片', '复制链接']);
+        const channelTexts = Array.from(sheet.querySelectorAll('.plb-share-channel')).map((node) => node.textContent?.trim());
+        expect(channelTexts).toEqual(['系统分享', 'Twitter', 'Telegram', '微博', '保存图片']);
+        expect(
+            Array.from(sheet.querySelectorAll<HTMLElement>('.plb-share-channel')).map((node) => node.dataset.channel)
+        ).toEqual(['system', 'twitter', 'telegram', 'weibo', 'save']);
+        // 测试环境不支持文件系统分享时隐藏「系统分享」
+        expect(sheet.querySelector<HTMLElement>('.plb-share-channel[data-channel="system"]')?.hidden).toBe(true);
         // 默认选中 V1
         expect(sheet.querySelector('.plb-share-style[data-style="v1"]')?.getAttribute('aria-checked')).toBe('true');
     });

@@ -93,13 +93,13 @@ const assertLiveButtonInTopActionGroup = () => {
     const liveButtons = root!.querySelectorAll('.plb-live-btn');
     expect(liveButtons.length).toBe(1);
     const liveBadge = liveButtons[0] as HTMLElement;
-    // 与复制链接 / 打开原图 / 关闭 / 侧栏折叠同一行，且在最左侧
+    // 与分享 / 关闭 / 侧栏折叠同一行，且在最左侧
     expect(liveBadge.parentElement).toBe(actions);
     expect(actions!.firstElementChild).toBe(liveBadge);
     const order = Array.from(actions!.children).map((node) => (node as HTMLElement).className);
     // 打开动态照片会立即进入自动播放加载态，首个按钮可能带 is-loading
     expect(order[0].split(/\s+/)).toContain('plb-live-btn');
-    expect(order.slice(1)).toEqual(['plb-glass', 'plb-glass', 'plb-glass is-close', 'plb-glass is-side-toggle']);
+    expect(order.slice(1)).toEqual(['plb-glass', 'plb-glass is-close', 'plb-glass is-side-toggle']);
     // 底部旧位置已移除
     expect(root!.querySelector('.plb-stage > .plb-live-btn')).toBeNull();
     expect(liveBadge.getAttribute('aria-label')).toBe('播放实况');

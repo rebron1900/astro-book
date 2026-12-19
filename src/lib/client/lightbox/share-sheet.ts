@@ -110,6 +110,18 @@ export function createShareSheet(options: ShareSheetOptions): ShareSheetControll
     closeBtn.append(icon('close', 16));
     head.append(titles, closeBtn);
 
+    const linkBar = el('div', 'plb-share-link');
+    const linkLabel = el('div', 'plb-share-link-label');
+    linkLabel.textContent = '分享链接';
+    const linkBox = el('div', 'plb-share-link-box');
+    const linkText = el('span', 'plb-share-link-url');
+    const linkCopyBtn = el('button', 'plb-share-link-copy');
+    linkCopyBtn.type = 'button';
+    linkCopyBtn.setAttribute('aria-label', '复制链接');
+    linkCopyBtn.append(icon('copy', 16));
+    linkBox.append(linkText, linkCopyBtn);
+    linkBar.append(linkLabel, linkBox);
+
     const previewWrap = el('div', 'plb-share-preview');
     const previewCanvas = el('canvas', 'plb-share-canvas');
     previewCanvas.setAttribute('aria-label', '分享图预览');
@@ -137,19 +149,29 @@ export function createShareSheet(options: ShareSheetOptions): ShareSheetControll
         styleButtons.set(style.id, { button, canvas: thumb });
     }
 
-    const actions = el('div', 'plb-share-actions');
-    const shareBtn = el('button', 'plb-share-action is-primary');
-    shareBtn.type = 'button';
-    shareBtn.textContent = '分享图片';
-    const downloadBtn = el('button', 'plb-share-action');
-    downloadBtn.type = 'button';
-    downloadBtn.textContent = '保存图片';
-    const copyBtn = el('button', 'plb-share-action');
-    copyBtn.type = 'button';
-    copyBtn.textContent = '复制链接';
-    actions.append(shareBtn, downloadBtn, copyBtn);
+    const makeChannel = (iconName: string, label: string, channel: string): HTMLButtonElement => {
+        const button = el('button', 'plb-share-channel');
+        button.type = 'button';
+        button.dataset.channel = channel;
+        button.setAttribute('aria-label', label);
+        const name = el('span', 'plb-share-channel-name');
+        name.textContent = label;
+        button.append(icon(iconName, 19), name);
+        return button;
+    };
 
-    sheet.append(head, previewWrap, styleList, actions);
+    const actions = el('div', 'plb-share-channels');
+    actions.setAttribute('role', 'group');
+    actions.setAttribute('aria-label', '分享渠道');
+    const shareBtn = makeChannel('share', '系统分享', 'system');
+    const twitterBtn = makeChannel('twitter', 'Twitter', 'twitter');
+    const telegramBtn = makeChannel('telegram', 'Telegram', 'telegram');
+    const weiboBtn = makeChannel('weibo', '微博', 'weibo');
+    const downloadBtn = makeChannel('download', '保存图片', 'save');
+    const channelButtons = [shareBtn, twitterBtn, telegramBtn, weiboBtn, downloadBtn];
+    actions.append(...channelButtons);
+
+    sheet.append(head, linkBar, previewWrap, styleList, actions);
     root.append(veil, sheet);
     mount.append(root);
 
@@ -179,10 +201,17 @@ export function createShareSheet(options: ShareSheetOptions): ShareSheetControll
 
     const setBusy = (value: boolean) => {
         busy = value;
-        for (const btn of [shareBtn, downloadBtn, copyBtn]) {
+        for (const btn of [shareBtn, downloadBtn]) {
             btn.disabled = value;
         }
         sheet.classList.toggle('is-busy', value);
+    };
+
+    let copyResetTimer = 0;
+    const setCopyState = (copied: boolean) => {
+        linkCopyBtn.replaceChildren(icon(copied ? 'check' : 'copy', 16));
+        linkCopyBtn.setAttribute('aria-label', copied ? '已复制' : '复制链接');
+        linkCopyBtn.classList.toggle('is-copied', copied);
     };
 
     const releaseAsset = () => {
@@ -278,13 +307,20 @@ export function createShareSheet(options: ShareSheetOptions): ShareSheetControll
         if (busy || !currentPhoto || !renderInput) return;
         setBusy(true);
         try {
+            const photo = currentPhoto;
             const style = selectedStyle;
             const blob = await ensureBlob(style);
             const filename = filenameFor(style);
             const file = new File([blob], filename, { type: 'image/jpeg' });
+            const title = photo.title || '1900.live';
             if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] })) {
                 try {
-                    await navigator.share({ files: [file], title: currentPhoto.title || '1900.live' });
+                    await navigator.share({
+                        files: [file],
+                        title,
+                        text: `看看这张漂亮的照片：${title}`,
+                        url: getLink(photo)
+                    });
                     notify('已打开系统分享');
                 } catch (error) {
                     if (error instanceof DOMException && error.name === 'AbortError') return;
@@ -306,10 +342,16 @@ export function createShareSheet(options: ShareSheetOptions): ShareSheetControll
         const photo = currentPhoto;
         if (!photo) return;
         const text = getLink(photo);
-        const fallback = () => notify('复制失败，可手动复制地址栏链接');
+        const fallback = () => {
+            setCopyState(false);
+            notify('复制失败，可手动长按链接复制');
+        };
         try {
             if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
                 await navigator.clipboard.writeText(text);
+                setCopyState(true);
+                window.clearTimeout(copyResetTimer);
+                copyResetTimer = window.setTimeout(() => setCopyState(false), 1200);
                 notify('链接已复制');
             } else {
                 fallback();
@@ -319,9 +361,26 @@ export function createShareSheet(options: ShareSheetOptions): ShareSheetControll
         }
     };
 
+    const handleSocialShare = (urlTemplate: string) => {
+        const photo = currentPhoto;
+        if (!photo) return;
+        const link = getLink(photo);
+        const title = photo.title || '1900.live';
+        const text = `看看这张漂亮的照片：${title}`;
+        const url = urlTemplate
+            .replace('{url}', encodeURIComponent(link))
+            .replace('{title}', encodeURIComponent(title))
+            .replace('{text}', encodeURIComponent(text));
+        const opened = window.open(url, '_blank', 'noopener,noreferrer,width=600,height=600');
+        if (!opened) notify('已尝试打开分享窗口，若被拦截请使用复制链接');
+    };
+
     shareBtn.addEventListener('click', () => void handleShare(), { signal });
     downloadBtn.addEventListener('click', () => void handleDownload(), { signal });
-    copyBtn.addEventListener('click', () => void handleCopy(), { signal });
+    twitterBtn.addEventListener('click', () => handleSocialShare('https://twitter.com/intent/tweet?url={url}&text={text}'), { signal });
+    telegramBtn.addEventListener('click', () => handleSocialShare('https://t.me/share/url?url={url}&text={text}'), { signal });
+    weiboBtn.addEventListener('click', () => handleSocialShare('https://service.weibo.com/share/share.php?url={url}&title={text}'), { signal });
+    linkCopyBtn.addEventListener('click', () => void handleCopy(), { signal });
     closeBtn.addEventListener('click', () => close());
     veil.addEventListener('click', () => close());
 
@@ -336,7 +395,14 @@ export function createShareSheet(options: ShareSheetOptions): ShareSheetControll
         setState('正在生成预览…');
         setBusy(false);
         syncStyleButtons();
-        shareBtn.classList.toggle('is-unsupported', !supportsFileShare());
+        window.clearTimeout(copyResetTimer);
+        setCopyState(false);
+        const link = getLink(photo);
+        linkText.textContent = link;
+        linkText.title = link;
+        const canShare = supportsFileShare();
+        shareBtn.hidden = !canShare;
+        downloadBtn.classList.toggle('is-primary', !canShare);
         root.hidden = false;
         // 触发进入动画（class 由 CSS 过渡）
         requestAnimationFrameSafe(() => {
@@ -372,6 +438,8 @@ export function createShareSheet(options: ShareSheetOptions): ShareSheetControll
         if (!isSheetOpen) return;
         isSheetOpen = false;
         token += 1;
+        window.clearTimeout(copyResetTimer);
+        setCopyState(false);
         root.classList.remove('is-open');
         root.hidden = true;
         previewWrap.classList.remove('is-ready');
@@ -386,6 +454,7 @@ export function createShareSheet(options: ShareSheetOptions): ShareSheetControll
 
     // 样式按钮的缩略画布在各样式比例不同，交给 CSS 限制高度
     previewWrap.classList.add('is-loading');
+    shareBtn.hidden = true;
 
     return {
         open,

@@ -93,6 +93,70 @@
     color: #fff;
 }
 
+/* 分享链接：对应原项目分享弹窗顶部的链接显示与复制按钮 */
+.plb-share-link {
+    flex: 0 0 auto;
+    padding: 0 1rem 0.7rem;
+}
+
+.plb-share-link-label {
+    margin-block-end: 0.3rem;
+    color: rgb(255 255 255 / 0.55);
+    font-size: 0.7rem;
+    line-height: 1.4;
+}
+
+.plb-share-link-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.35rem 0.3rem 0.75rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 0.75rem;
+    background: rgb(255 255 255 / 0.05);
+}
+
+.plb-share-link-url {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: rgb(255 255 255 / 0.86);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    user-select: all;
+}
+
+.plb-share-link-copy {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    inline-size: 1.9rem;
+    block-size: 1.9rem;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 0.55rem;
+    background: rgb(255 255 255 / 0.06);
+    color: rgb(255 255 255 / 0.85);
+    cursor: pointer;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease;
+}
+
+.plb-share-link-copy:hover {
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
+}
+
+.plb-share-link-copy.is-copied {
+    border-color: rgb(94 211 145 / 0.55);
+    background: rgb(94 211 145 / 0.16);
+    color: #86efac;
+}
+
 .plb-share-preview {
     position: relative;
     display: flex;
@@ -207,51 +271,71 @@
     white-space: nowrap;
 }
 
-.plb-share-actions {
-    display: flex;
+/* 底部分享渠道：复用原项目 System / Twitter / Telegram / 微博 与保存图片 */
+.plb-share-channels {
+    display: grid;
     flex: 0 0 auto;
+    grid-template-columns: repeat(auto-fit, minmax(3.6rem, 1fr));
     gap: 0.5rem;
-    padding: 0.75rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+    padding: 0.7rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
     border-block-start: 1px solid rgb(255 255 255 / 0.08);
-    margin-block-start: 0.5rem;
+    margin-block-start: 0.55rem;
 }
 
-.plb-share-action {
-    flex: 1 1 0;
+.plb-share-channel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.32rem;
     min-inline-size: 0;
-    padding: 0.6rem 0.4rem;
-    border: 1px solid rgb(255 255 255 / 0.14);
+    padding: 0.55rem 0.3rem;
+    border: 1px solid rgb(255 255 255 / 0.12);
     border-radius: 0.65rem;
-    background: rgb(255 255 255 / 0.08);
-    color: #fff;
+    background: rgb(255 255 255 / 0.06);
+    color: rgb(255 255 255 / 0.82);
     font: inherit;
-    font-size: 0.76rem;
+    font-size: 0.66rem;
     line-height: 1.2;
     cursor: pointer;
     transition:
         background-color 180ms ease,
         border-color 180ms ease,
+        color 180ms ease,
         opacity 180ms ease;
 }
 
-.plb-share-action:hover {
-    background: rgb(255 255 255 / 0.16);
+.plb-share-channel[hidden] {
+    display: none;
 }
 
-.plb-share-action.is-primary {
+.plb-share-channel:hover {
+    border-color: rgb(255 255 255 / 0.22);
+    background: rgb(255 255 255 / 0.13);
+    color: #fff;
+}
+
+.plb-share-channel.is-primary {
     border-color: transparent;
     background: #f58634;
     color: #fff;
     font-weight: 600;
 }
 
-.plb-share-action.is-primary:hover {
+.plb-share-channel.is-primary:hover {
     background: #ff9550;
 }
 
-.plb-share-action:disabled {
+.plb-share-channel:disabled {
     opacity: 0.55;
     cursor: default;
+}
+
+.plb-share-channel-name {
+    overflow: hidden;
+    max-inline-size: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* 分享面板打开时提示条要压在面板之上 */
@@ -304,8 +388,19 @@
         font-size: 0.62rem;
     }
 
-    .plb-share-actions {
+    .plb-share-link {
+        padding-inline: 0.9rem;
+    }
+
+    .plb-share-channels {
+        grid-template-columns: repeat(auto-fit, minmax(3.2rem, 1fr));
+        padding-inline: 0.9rem;
         padding-block-end: calc(0.8rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .plb-share-channel {
+        padding-inline: 0.15rem;
+        font-size: 0.62rem;
     }
 }
 

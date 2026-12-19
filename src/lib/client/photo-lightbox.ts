@@ -4,7 +4,7 @@
  * 结构对齐原版：
  * - 双缓冲全屏模糊氛围背景（ThumbHash），切图交叉溶解，绝不是死黑；
  * - 主图方向性位移 + 淡入，底部 64px（移动 48px）按真实宽高比的 Filmstrip，滚轮横滚、选中居中；
- * - 顶栏右侧只留圆形毛玻璃图标按钮（复制链接 / 看原图 / 展开信息栏 / 关闭），舞台左右 hover 出现圆形切图箭头；
+ * - 顶栏右侧只留圆形毛玻璃图标按钮（分享 / 展开信息栏 / 关闭），舞台左右 hover 出现圆形切图箭头；
  * - 右侧 320px 半透明毛玻璃信息栏：Segment「信息 / 评论」+ 折叠按钮；信息按原版分组；
  * - 评论 Tab 懒加载 Artalk，每张照片独立 pageKey，切图/关闭 destroy。
  *
@@ -43,7 +43,6 @@ type Parts = {
     count: HTMLElement;
     filmTrack: HTMLElement;
     infoBody: HTMLElement;
-    openLink: HTMLAnchorElement;
     prevNav: HTMLButtonElement;
     nextNav: HTMLButtonElement;
     progress: HTMLDivElement;
@@ -411,13 +410,6 @@ function build(): Parts {
     copyBtn.setAttribute('aria-label', '分享');
     copyBtn.append(icon('share'));
 
-    const openLink = el('a', 'plb-glass');
-    openLink.target = '_blank';
-    openLink.rel = 'noopener noreferrer';
-    openLink.title = '新标签打开原图';
-    openLink.setAttribute('aria-label', '新标签打开原图');
-    openLink.append(icon('external'));
-
     const closeBtn = el('button', 'plb-glass is-close');
     closeBtn.type = 'button';
     closeBtn.title = '关闭';
@@ -584,7 +576,6 @@ function build(): Parts {
     };
     addLightboxTip(liveBadge, '播放实况');
     addLightboxTip(copyBtn, '分享');
-    addLightboxTip(openLink, '查看原图');
     addLightboxTip(closeBtn, '关闭 (Esc)');
     const sideTip = addLightboxTip(sideToggle, '收起信息栏');
     addLightboxTip(prev, '上一张 (←)', 'top');
@@ -613,9 +604,9 @@ function build(): Parts {
     commentTab.setAttribute('role', 'tab');
     commentTab.setAttribute('aria-selected', 'false');
     commentTab.append(document.createTextNode('评论'));
-    // 全端统一：底栏只留「照片信息 / 评论」，分享 / 原图 / 关闭固定在照片区右上角
+    // 全端统一：底栏只留「照片信息 / 评论」，分享 / 关闭固定在照片区右上角
     tabs.append(infoTab, commentTab);
-    topActions.append(liveBadge, copyBtn, openLink, closeBtn, sideToggle);
+    topActions.append(liveBadge, copyBtn, closeBtn, sideToggle);
     sideHead.append(tabs);
 
     const paneInfo = el('div', 'plb-pane plb-pane-info');
@@ -1153,7 +1144,6 @@ function build(): Parts {
         count,
         filmTrack,
         infoBody,
-        openLink,
         prevNav: prev,
         nextNav: next,
         progress,
@@ -1286,7 +1276,6 @@ function setPhoto(nextIndex: number, direction: number, animate = true): void {
     parts.count.textContent = `${index + 1} / ${photos.length}`;
     parts.prevNav.hidden = index <= 0;
     parts.nextNav.hidden = index >= photos.length - 1;
-    parts.openLink.href = photo.originalUrl;
     activeLayer.img.alt = photo.title || '相册照片';
     activeLayer.hiImg.alt = photo.title || '相册照片';
     ambient?.show(photo, !animate);
