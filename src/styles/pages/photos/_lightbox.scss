@@ -386,7 +386,7 @@ html.plb-open .canvas-rail {
 }
 
 .plb-live-btn.is-playing .plb-live-icon {
-    animation: plb-live-step-spin 1.2s steps(4) infinite;
+    animation: plb-live-spin 2s linear infinite;
 }
 
 /* 原图加载指示器：对齐原版 Afilmory LoadingIndicator（右下角黑透圆角卡片 + 旋转图标 + 百分比 + MB 进度） */

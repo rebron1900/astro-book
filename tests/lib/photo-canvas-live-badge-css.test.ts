@@ -43,20 +43,20 @@ describe('漫游画布实况角标的合成开销', () => {
         expect(lightboxLoading).toContain('animation: plb-live-pulse 900ms ease-in-out infinite');
     });
 
-    it('播放中图标为 steps 突变自旋转：灯箱按钮与漫游角标共用同一 keyframes', () => {
-        const spinFrames = css.match(/@keyframes plb-live-step-spin\s*\{[\s\S]*?\n\}/g) ?? [];
+    it('播放中图标为 2s 匀速自旋转：灯箱按钮与漫游角标共用同一 keyframes', () => {
+        const spinFrames = css.match(/@keyframes plb-live-spin\s*\{[\s\S]*?\n\}/g) ?? [];
         expect(spinFrames.length).toBe(1);
         expect(spinFrames[0]).toContain('rotate(0deg)');
         expect(spinFrames[0]).toContain('rotate(360deg)');
 
         const canvasPlaying = ruleBody(css, '.canvas-live-badge.is-playing .canvas-live-icon');
         expect(canvasPlaying).not.toBeNull();
-        expect(canvasPlaying).toContain('animation: plb-live-step-spin 1.2s steps(4) infinite');
+        expect(canvasPlaying).toContain('animation: plb-live-spin 2s linear infinite');
         expect(canvasPlaying).toContain('transform-origin: 50% 50%');
 
         const lightboxPlaying = ruleBody(css, '.plb-live-btn.is-playing .plb-live-icon');
         expect(lightboxPlaying).not.toBeNull();
-        expect(lightboxPlaying).toContain('animation: plb-live-step-spin 1.2s steps(4) infinite');
+        expect(lightboxPlaying).toContain('animation: plb-live-spin 2s linear infinite');
     });
 
     it('移动端实况按钮与其他顶栏按钮同尺寸，且触屏不保留 hover/active 位移', () => {

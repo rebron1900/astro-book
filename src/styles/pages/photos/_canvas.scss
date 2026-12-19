@@ -203,7 +203,7 @@
     color: currentColor;
 }
 
-/* hover 预览状态：与灯箱实况按钮一致——加载中图标脉冲，播放中金色高亮 + 突变自旋转。
+/* hover 预览状态：与灯箱实况按钮一致——加载中图标脉冲，播放中金色高亮 + 匀速自旋转。
    仅切换 class；加载动画只作用于 opacity，播放动画只旋转图标自身。 */
 .canvas-live-badge.is-loading .canvas-live-icon {
     animation: plb-live-pulse 900ms ease-in-out infinite;
@@ -215,7 +215,7 @@
 
 .canvas-live-badge.is-playing .canvas-live-icon {
     transform-origin: 50% 50%;
-    animation: plb-live-step-spin 1.2s steps(4) infinite;
+    animation: plb-live-spin 2s linear infinite;
 }
 
 /* 分组标题覆盖层：屏幕坐标，不随世界变换缩放，只有标题文字本身可点击 */
