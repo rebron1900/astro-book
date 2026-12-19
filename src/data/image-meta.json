@@ -12734,5 +12734,17 @@
   "size_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01MA3FHDF933BRP9QPJZK1XQEV.png": {
     "width": 1938,
     "height": 950
+  },
+  "error_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01MA6CAM5VQNSVVA1GDMYVJRQ7.jpeg": {
+    "timestamp": 1797659385015,
+    "error": "图片头字节里没有可识别的尺寸"
+  },
+  "error_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01MA6C9T0W3HCG7M9N8EQBFM7Z.jpeg": {
+    "timestamp": 1797659385055,
+    "error": "图片头字节里没有可识别的尺寸"
+  },
+  "error_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01MA6CA76VJGJPDAXCWZBVP5ZD.jpeg": {
+    "timestamp": 1797659385311,
+    "error": "图片头字节里没有可识别的尺寸"
   }
 }
