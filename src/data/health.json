@@ -14169,16 +14169,30 @@
   },
   {
     "id": "2026-12-19",
-    "updated": "2026-12-19T11:41:09.765+00:00",
+    "updated": "2026-12-19T17:07:17.140+00:00",
     "restingHR": 62,
     "hrv": 32,
-    "sleepSecs": 30420,
+    "sleepSecs": 30540,
     "sleepScore": 86,
     "sleepQuality": 2,
-    "steps": 21,
+    "steps": 9509,
     "weight": null,
     "ctl": 14.4,
     "atl": 13.9,
     "ctlLoad": 33
+  },
+  {
+    "id": "2026-12-20",
+    "updated": "2026-12-19T11:41:09.765+00:00",
+    "restingHR": null,
+    "hrv": null,
+    "sleepSecs": null,
+    "sleepScore": null,
+    "sleepQuality": null,
+    "steps": null,
+    "weight": null,
+    "ctl": 14.1,
+    "atl": 12,
+    "ctlLoad": 0
   }
 ]
