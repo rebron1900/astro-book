@@ -1,11 +1,59 @@
 [
   {
     "id": "2026-12-19",
-    "plays": 9,
-    "trackCount": 9,
-    "artists": 8,
-    "durationSecs": 1659,
+    "plays": 13,
+    "trackCount": 13,
+    "artists": 12,
+    "durationSecs": 2463,
     "tracks": [
+      {
+        "title": "ドラスティックジェネレイト (feat. mami)",
+        "artist": "lapix / mami",
+        "album": "",
+        "plays": 1,
+        "duration": 208,
+        "lastPlayedAt": 1797657536,
+        "time": "13:18",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/4bL6T_JYH2A1WhisD-Tzww==/109951166583448196.jpg?param=240y240",
+        "hue": 322
+      },
+      {
+        "title": "Eventide",
+        "artist": "Wisp X",
+        "album": "",
+        "plays": 1,
+        "duration": 216,
+        "lastPlayedAt": 1797657319,
+        "time": "13:15",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/ajBycFvRO7Q2nCSqrEFcGg==/109951173547885325.jpg?param=240y240",
+        "hue": 265
+      },
+      {
+        "title": "愿与愁",
+        "artist": "林俊杰",
+        "album": "",
+        "plays": 1,
+        "duration": 231,
+        "lastPlayedAt": 1797657071,
+        "time": "13:11",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/vtnI8JpimWnZSzkXdmIB3w==/109951168558210782.jpg?param=240y240",
+        "hue": 337
+      },
+      {
+        "title": "抱歉清单（I'm Sorry）",
+        "artist": "王欣宇 / 张钰 le sofa",
+        "album": "",
+        "plays": 1,
+        "duration": 149,
+        "lastPlayedAt": 1797655901,
+        "time": "12:51",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/fLzXjPenXDT0_Yj-W3fYlQ==/109951167655929210.jpg?param=240y240",
+        "hue": 27
+      },
       {
         "title": "Motorcycle Boy",
         "artist": "Courtney Love",
