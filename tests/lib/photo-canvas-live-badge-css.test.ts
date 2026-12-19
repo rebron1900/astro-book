@@ -59,26 +59,34 @@ describe('漫游画布实况角标的合成开销', () => {
         expect(lightboxPlaying).toContain('animation: plb-live-spin 2s linear infinite');
     });
 
-    it('移动端实况按钮与其他顶栏按钮同尺寸，且触屏不保留 hover/active 位移', () => {
-        const rules = Array.from(css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g));
-        const mobileSized = rules.some((match) => {
-            const selector = match[1].trim();
-            const body = match[2];
-            return (
-                selector.includes('.plb-live-btn') &&
-                body.includes('inline-size: 2rem') &&
-                body.includes('block-size: 2rem')
-            );
-        });
-        expect(mobileSized).toBe(true);
-        expect(css).toContain('@media (hover: hover) and (pointer: fine)');
-        expect(css).toContain('@media (hover: none), (pointer: coarse)');
-        const touchReset = rules.find(
-            (match) =>
-                match[1].includes('.plb-live-btn:hover') &&
-                match[1].includes('.plb-live-btn:active')
+    it('移动端顶栏按钮（实况与同组玻璃按钮）统一缩到 2rem', () => {
+        const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
+        const mobile = stripped.slice(stripped.indexOf('@media (max-width: 36rem)'));
+        expect(mobile).toMatch(/\.plb-actions \.plb-glass\s*,\s*\.plb-live-btn\s*\{[^}]*inline-size: 2rem[^}]*block-size: 2rem/);
+    });
+
+    it('实况按钮悬浮/按压只改颜色，不做几何位移或缩放（避免按钮边缘命中区域抖动）', () => {
+        const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
+        const liveRules = Array.from(stripped.matchAll(/([^{}]+)\{([^{}]*)\}/g)).filter((match) =>
+            match[1].includes('.plb-live-btn')
         );
-        expect(touchReset?.[2]).toContain('transform: none');
+        for (const [, selector, body] of liveRules) {
+            if (selector.includes('.plb-live-icon') || selector.includes('[hidden]')) continue;
+            expect(body).not.toMatch(/(^|[;\s])transform\s*:/);
+        }
+        expect(stripped).toContain('@media (hover: hover) and (pointer: fine)');
+        const hoverRule = liveRules.find((match) => match[1].includes('.plb-live-btn:hover'));
+        expect(hoverRule?.[2]).toContain('background');
+        const activeRule = liveRules.find((match) => match[1].trim() === '.plb-live-btn:active');
+        expect(activeRule?.[2]).toContain('background');
+    });
+
+    it('播放入口图标按 viewBox 中心旋转且不接管指针事件', () => {
+        const body = ruleBody(css, '.plb-live-icon');
+        expect(body).not.toBeNull();
+        expect(body).toContain('transform-box: view-box');
+        expect(body).toContain('transform-origin: 50% 50%');
+        expect(body).toContain('pointer-events: none');
     });
 
     it('静态降级角标与 hover 视频层按约定保持轻量', () => {

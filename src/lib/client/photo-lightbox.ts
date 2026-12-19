@@ -206,6 +206,8 @@ async function playVideo(): Promise<void> {
     const video = layer?.video;
     if (!video) return;
     if (videoPlaying && activeVideoId === photo.id) return;
+    // 加载中重复点击/长按不重复发起请求，避免进度重置与并发下载
+    if (videoLoading) return;
     const token = ++videoToken;
     videoLoading = true;
     parts.liveBadge?.classList.add('is-loading');

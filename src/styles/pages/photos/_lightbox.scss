@@ -339,31 +339,26 @@ html.plb-open .canvas-rail {
     touch-action: none;
     -webkit-touch-callout: none;
     user-select: none;
+    /* 按压/悬浮只改颜色，不做位移或缩放：按钮一旦缩放在按钮边缘按压时命中区域
+       会随 :active/:hover 反复进出，按钮和图标看起来就会抖动、轻微错位。 */
     transition:
         background-color 180ms ease,
-        color 180ms ease,
-        transform 180ms ease;
+        border-color 180ms ease,
+        color 180ms ease;
 }
 
-/* 悬浮位移只在真正支持 hover 的指针设备启用：移动端 tap 后 :hover 会粘住，
-   导致按钮停在 translateY(-1px) 显得图标不居中，并在点击时来回抖动。 */
+/* 悬浮反馈只在真正支持 hover 的指针设备启用：移动端 tap 后 :hover 会粘住。 */
 @media (hover: hover) and (pointer: fine) {
     .plb-live-btn:hover {
         background: rgb(255 255 255 / 0.2);
+        border-color: rgb(255 255 255 / 0.22);
         color: #fff;
-        transform: translateY(-1px);
-    }
-
-    .plb-live-btn:active {
-        transform: scale(0.96);
     }
 }
 
-@media (hover: none), (pointer: coarse) {
-    .plb-live-btn:hover,
-    .plb-live-btn:active {
-        transform: none;
-    }
+.plb-live-btn:active {
+    background: rgb(255 255 255 / 0.26);
+    border-color: rgb(255 255 255 / 0.24);
 }
 
 .plb-live-btn[hidden] {
@@ -374,7 +369,10 @@ html.plb-open .canvas-rail {
     display: block;
     inline-size: 1.25rem;
     block-size: 1.25rem;
+    /* 图标按 viewBox 中心旋转，且不接管指针：点击命中始终落在圆形按钮上 */
+    transform-box: view-box;
     transform-origin: 50% 50%;
+    pointer-events: none;
 }
 
 .plb-live-btn.is-playing {

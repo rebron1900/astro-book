@@ -186,6 +186,27 @@ describe('灯箱动态照片：视频加载进度', () => {
         expect(preparePhotoVideoMock).toHaveBeenCalledTimes(1);
     });
 
+    it('加载中重复点击不会重复发起请求，加载完成后照常播放一次', async () => {
+        const gate = deferred<{ url: string; direct: boolean }>();
+        preparePhotoVideoMock.mockReturnValueOnce(gate.promise);
+
+        openPhotoLightbox([livePhoto('live-dup')], 0);
+        await flush();
+        expect(preparePhotoVideoMock).toHaveBeenCalledTimes(1);
+        expect(liveBadge().classList.contains('is-loading')).toBe(true);
+
+        liveBadge().click();
+        liveBadge().click();
+        await flush();
+        expect(preparePhotoVideoMock).toHaveBeenCalledTimes(1);
+        expect(liveBadge().classList.contains('is-loading')).toBe(true);
+
+        gate.resolve({ url: 'blob:live-dup', direct: false });
+        await flush();
+        expect(play).toHaveBeenCalledTimes(1);
+        expect(liveBadge().classList.contains('is-playing')).toBe(true);
+    });
+
     it('视频失败时静默降级并清理视频进度，若原图仍在加载则恢复原图进度', async () => {
         const gate = deferred<{ url: string; direct: boolean }>();
         let onProgress: ((loaded: number, total: number | null) => void) | undefined;
