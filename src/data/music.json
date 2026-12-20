@@ -1,11 +1,59 @@
 [
   {
     "id": "2026-12-20",
-    "plays": 35,
-    "trackCount": 35,
-    "artists": 34,
-    "durationSecs": 7471,
+    "plays": 39,
+    "trackCount": 39,
+    "artists": 38,
+    "durationSecs": 8360,
     "tracks": [
+      {
+        "title": "The Fate of Ophelia",
+        "artist": "Taylor Swift",
+        "album": "",
+        "plays": 1,
+        "duration": 226,
+        "lastPlayedAt": 1797762194,
+        "time": "18:23",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/kgSrl1121l_8KNc77j8Qkw==/109951172077792684.jpg?param=240y240",
+        "hue": 256
+      },
+      {
+        "title": "达拉崩吧 (Live)",
+        "artist": "周深",
+        "album": "",
+        "plays": 1,
+        "duration": 245,
+        "lastPlayedAt": 1797761948,
+        "time": "18:19",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/P11c_X9qdAMT7yXYIMahQw==/109951164840856331.jpg?param=240y240",
+        "hue": 301
+      },
+      {
+        "title": "Sugar Sugar",
+        "artist": "The Archies",
+        "album": "",
+        "plays": 1,
+        "duration": 167,
+        "lastPlayedAt": 1797761781,
+        "time": "18:16",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/wckWXa-KF-zYig4EbArzbA==/109951164715372765.jpg?param=240y240",
+        "hue": 270
+      },
+      {
+        "title": "攀登 (Live)",
+        "artist": "潘玮柏 / G.E.M.邓紫棋 / 艾热 AIR",
+        "album": "",
+        "plays": 1,
+        "duration": 251,
+        "lastPlayedAt": 1797761529,
+        "time": "18:12",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/WlkSXIjLZcenMU1g0anGeg==/109951163589728383.jpg?param=240y240",
+        "hue": 162
+      },
       {
         "title": "边走边唱",
         "artist": "李荣浩",

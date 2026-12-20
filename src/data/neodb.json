@@ -2037,10 +2037,7 @@
         "type": "TVSeason",
         "brief": "沧元界妖邪作乱，人族饱受摧残，主角孟川自小立下为母复仇的誓言，以镜湖道院为起点，凭借坚毅无畏的心志与利落果决的刀法身手，惩处奸恶，溃灭妖族，登顶四大道院，名满东宁府，拜上元初山，成就一代神魔。",
         "brief_zh": true,
-        "genre": [
-          "animation",
-          "动作冒险"
-        ],
+        "genre": [],
         "title_cn": "The Demon Hunter Season 2"
       },
       "created_time": "2026-10-07T03:09:23.847Z",
@@ -4538,13 +4535,7 @@
         "type": "TVSeason",
         "brief": "「유키오, 나, 친구 사귈게.」 낯가림이 많은 소년, 테츠오의 유일한 친구는 거대 로봇 〈유키오〉. 그들은 우주에서 침공해 오는 은하 괴수에 맞서 싸우는 '구세주'였다. 인류의 존망을 건 최종 결전을 마친 지 10년....... 지구로 귀환한 테츠오의 눈에 보인 것은 눈과 얼음으로 뒤덮인 대지, 동결 지구 〈스노우볼 어스〉였다! 완전히 변해 버린 풍경 속에서 유키오와 나눈 '약속'을 가슴에 간직하고서, 테츠오는 미지의 세계를…",
         "brief_zh": false,
-        "genre": [
-          "animation",
-          "action",
-          "adventure",
-          "sci-fi",
-          "fantasy"
-        ],
+        "genre": [],
         "title_cn": "冻结地球"
       },
       "created_time": "2026-04-25T08:12:27.158Z",
@@ -4738,13 +4729,7 @@
         "type": "TVSeason",
         "brief": "西宁少年陈长生身患奇症活不过二十岁，为寻改命之法，前往神都参加大朝试，却因与真凤徐有容的一纸婚约，遭受打压，被流放进废弃的国教学院。陈长生凭借三千道藏，开启修行逆袭之旅，青藤宴废天海牙儿，未央宫胜神国七律，更是与伙伴唐三十六、落落、轩辕破奋战大朝试，夺得首榜首名，却得知改命之法难如登天。陷入迷茫的陈长生，在天书陵见证一代传奇荀梅陨落，激励他继续前行，在周园与魔族的战斗中，遇见乔装而来的徐有容，二人一路生死相依，联手挫败魔族阴谋，彼此相爱，却因周园崩塌分离。",
         "brief_zh": true,
-        "genre": [
-          "动作冒险",
-          "animation",
-          "sci-fi",
-          "fantasy",
-          "drama"
-        ],
+        "genre": [],
         "title_cn": "择天记"
       },
       "created_time": "2026-04-20T16:35:34.780Z",
@@ -8483,12 +8468,7 @@
         "type": "TVSeason",
         "brief": "故事围绕大学生高影展开，其在入学途中误入南亭村大清王朝酒店，意外唤醒被封印的镇南王胤霆，两人共同卷入涉及太岁、萨满等神秘势力的百年浩劫。动画采用现代校园生活与清代旧事交织的双线叙事结构。",
         "brief_zh": true,
-        "genre": [
-          "animation",
-          "mystery",
-          "sci-fi",
-          "fantasy"
-        ],
+        "genre": [],
         "title_cn": "谷围南亭"
       },
       "created_time": "2025-10-04T02:22:31.055Z",
@@ -18127,70 +18107,10 @@
         "id": "https://neodb.social/movie/4A6VY5sBh63xqw6znDWo4q",
         "title": "Deadpool & Wolverine",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/movie/2026/10/17/c5959c08-1cf5-4352-882e-50590170d9ff.jpg",
+        "cover_image_url": "https://neodb.social/m/item/tmdb_movie/2026/12/20/a32a219f-6df6-4bad-a7e9-1a3364a4da9b.jpg",
         "url": "/movie/4A6VY5sBh63xqw6znDWo4q",
         "uuid": "4A6VY5sBh63xqw6znDWo4q",
         "localized_title": [
-          {
-            "lang": "fr",
-            "text": "Deadpool & Wolverine"
-          },
-          {
-            "lang": "de",
-            "text": "Deadpool & Wolverine"
-          },
-          {
-            "lang": "nn",
-            "text": "Deadpool & Wolverine"
-          },
-          {
-            "lang": "nb",
-            "text": "Deadpool & Wolverine"
-          },
-          {
-            "lang": "no",
-            "text": "Deadpool & Wolverine"
-          },
-          {
-            "lang": "sv",
-            "text": "Deadpool & Wolverine"
-          },
-          {
-            "lang": "en",
-            "text": "Deadpool & Wolverine"
-          },
-          {
-            "lang": "da",
-            "text": "Deadpool & Wolverine"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "死侍3"
-          },
-          {
-            "lang": "et",
-            "text": "Deadpool 3"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "死侍与死党"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "死侍与狼人(港)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "死侍与金钢狼(台)"
-          },
-          {
-            "lang": "zh-cn",
-            "text": "死侍3：死侍与死党"
-          },
-          {
-            "lang": "et",
-            "text": "Deadpool 3‎"
-          },
           {
             "lang": "ko",
             "text": "데드풀과 울버린"
@@ -18198,10 +18118,6 @@
           {
             "lang": "ja",
             "text": "デッドプール＆ウルヴァリン"
-          },
-          {
-            "lang": "pt",
-            "text": "Deadpool & Wolverine"
           },
           {
             "lang": "es",
@@ -18220,50 +18136,18 @@
             "text": "死侍与金刚狼"
           },
           {
-            "lang": "nl",
-            "text": "Deadpool & Wolverine"
-          },
-          {
-            "lang": "nl",
-            "text": "Deadpool & Friend"
-          },
-          {
-            "lang": "zh-hk",
-            "text": "死侍与狼人(港)"
-          },
-          {
-            "lang": "zh-tw",
-            "text": "死侍与金钢狼(台)"
-          },
-          {
-            "lang": "zh",
-            "text": "死侍與狼人"
-          },
-          {
-            "lang": "zh-hant",
-            "text": "死侍與金鋼狼"
-          },
-          {
-            "lang": "es",
-            "text": "Deadpool & Wolverine"
-          },
-          {
-            "lang": "ja",
-            "text": "デッドプール&ウルヴァリン"
-          },
-          {
             "lang": "en",
-            "text": "Deadpool 3"
+            "text": "Deadpool & Wolverine"
           }
         ],
         "type": "Movie",
         "brief": "A listless Wade Wilson toils away in civilian life with his days as the morally flexible mercenary, Deadpool, behind him. But when his homeworld faces an existential threat, Wade must reluctantly suit-up again with an even more reluctant Wolverine.",
         "genre": [
-          "comedy",
           "action",
+          "comedy",
           "sci-fi"
         ],
-        "title_cn": "死侍3"
+        "title_cn": "死侍与金刚狼"
       },
       "created_time": "2024-08-19T05:21:57.631Z",
       "visibility": 0
@@ -45716,6 +45600,10 @@
           {
             "lang": "zh-cn",
             "text": "灵怪博士"
+          },
+          {
+            "lang": "it",
+            "text": "Doctor Strange"
           }
         ],
         "type": "Movie",
@@ -68013,6 +67901,10 @@
           {
             "lang": "ko",
             "text": "다빈치 코드"
+          },
+          {
+            "lang": "pt-br",
+            "text": "O Código Da Vinci"
           }
         ],
         "type": "Movie",
