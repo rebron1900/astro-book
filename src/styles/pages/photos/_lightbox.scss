@@ -115,8 +115,8 @@ html.plb-open .canvas-rail {
 }
 
 .plb-actions .plb-glass {
-    inline-size: 2.2rem;
-    block-size: 2.2rem;
+    inline-size: 36px;
+    block-size: 36px;
 }
 
 /* 信息栏横向折叠只在 PC 提供；移动端沿用底部抽屉 */
@@ -129,7 +129,7 @@ html.plb-open .canvas-rail {
     align-items: center;
     justify-content: center;
     min-inline-size: 3rem;
-    block-size: 2.2rem;
+    block-size: 36px;
     padding: 0 0.6rem;
     border: 1px solid rgb(255 255 255 / 0.14);
     border-radius: 999px;
@@ -145,8 +145,8 @@ html.plb-open .canvas-rail {
 .plb-glass {
     display: grid;
     place-items: center;
-    inline-size: 2.2rem;
-    block-size: 2.2rem;
+    inline-size: 36px;
+    block-size: 36px;
     padding: 0;
     border: 1px solid rgb(255 255 255 / 0.14);
     border-radius: 999px;
@@ -327,12 +327,16 @@ html.plb-open .canvas-rail {
     isolation: isolate;
     display: grid;
     place-items: center;
-    inline-size: 2.2rem;
-    block-size: 2.2rem;
+    /* 用偶数整像素（36px 按钮 / 20px 图标，移动端 2rem=32px / 20px），
+       避免 2.2rem（35.1875px / 37.4px / 39.6px）在栅格化时与偶数图标产生 ±0.5px 中心轴偏移。 */
+    inline-size: 36px;
+    block-size: 36px;
     padding: 0;
     border: 0;
     border-radius: 999px;
     background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
     color: rgb(255 255 255 / 0.82);
     line-height: 1;
     cursor: pointer;
@@ -350,6 +354,7 @@ html.plb-open .canvas-rail {
    重绘时会把子层画偏 1~2px；把模糊底拆成兄弟层后旋转只发生在独立的 20px 盒里。 */
 .plb-live-btn::before {
     content: '';
+    box-sizing: border-box;
     position: absolute;
     inset: 0;
     z-index: -1;
@@ -395,16 +400,16 @@ html.plb-open .canvas-rail {
     margin: auto;
     display: grid;
     place-items: center;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
+    inline-size: 20px;
+    block-size: 20px;
     transform-origin: 50% 50%;
     pointer-events: none;
 }
 
 .plb-live-icon {
     display: block;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
+    inline-size: 20px;
+    block-size: 20px;
     pointer-events: none;
 }
 

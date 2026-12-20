@@ -173,24 +173,32 @@ describe('灯箱实况按钮位置：样式约束', () => {
         }
     });
 
-    it('与功能按钮组其他按钮同高（2.2rem），保持胶囊外观', () => {
+    it('与功能按钮组其他按钮同高（36px 偶数整像素），保持胶囊外观', () => {
         const base = liveRules.find((rule) => rule.selector === '.plb-live-btn');
         expect(base).toBeTruthy();
-        expect(base!.body).toContain('block-size: 2.2rem');
+        expect(base!.body).toContain('block-size: 36px');
         expect(base!.body).toContain('border-radius: 999px');
+        expect(base!.body).toContain('appearance: none');
         const glass = ruleBodies(css, (selector) => selector === '.plb-glass')[0];
         expect(glass).toBeTruthy();
-        expect(glass.body).toContain('block-size: 2.2rem');
+        expect(glass.body).toContain('block-size: 36px');
+        const pseudoGlass = ruleBodies(css, (selector) => selector === '.plb-live-btn::before')[0];
+        expect(pseudoGlass).toBeTruthy();
+        expect(pseudoGlass.body).toContain('box-sizing: border-box');
     });
 
-    it('纯图标样式：与同组按钮同宽高，不含文字字号样式', () => {
+    it('纯图标样式：与同组按钮同宽高（36px / 20px 偶数整像素对齐），不含文字字号样式', () => {
         const base = liveRules.find((rule) => rule.selector === '.plb-live-btn');
         expect(base).toBeTruthy();
-        expect(base!.body).toContain('inline-size: 2.2rem');
+        expect(base!.body).toContain('inline-size: 36px');
         expect(base!.body).not.toMatch(/font-size\s*:/);
+        const wrapRule = ruleBodies(css, (selector) => selector === '.plb-live-icon-wrap')[0];
+        expect(wrapRule).toBeTruthy();
+        expect(wrapRule!.body).toContain('inline-size: 20px');
+        expect(wrapRule!.body).toContain('block-size: 20px');
         const iconRule = ruleBodies(css, (selector) => selector === '.plb-live-icon')[0];
         expect(iconRule).toBeTruthy();
-        expect(iconRule!.body).toContain('inline-size: 1.25rem');
-        expect(iconRule!.body).toContain('block-size: 1.25rem');
+        expect(iconRule!.body).toContain('inline-size: 20px');
+        expect(iconRule!.body).toContain('block-size: 20px');
     });
 });
