@@ -1,5 +1,50 @@
 [
   {
+    "id": "2026-12-20",
+    "plays": 3,
+    "trackCount": 3,
+    "artists": 3,
+    "durationSecs": 747,
+    "tracks": [
+      {
+        "title": "像我这样的人",
+        "artist": "毛不易",
+        "album": "平凡的一天",
+        "plays": 1,
+        "duration": 207,
+        "lastPlayedAt": 1797736335,
+        "time": "11:12",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/vmCcDvD1H04e9gm97xsCqg==/109951163350929740.jpg?param=240y240",
+        "hue": 117
+      },
+      {
+        "title": "孤雏",
+        "artist": "AGA",
+        "album": "孤雏",
+        "plays": 1,
+        "duration": 293,
+        "lastPlayedAt": 1797736041,
+        "time": "11:07",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/1plA3qURt0VPElgnaTRg2w==/18302470556355853.jpg?param=240y240",
+        "hue": 344
+      },
+      {
+        "title": "原来你也在这里",
+        "artist": "周笔畅",
+        "album": "原来你也在这里",
+        "plays": 1,
+        "duration": 247,
+        "lastPlayedAt": 1797735991,
+        "time": "11:06",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/qppSA-tF_S0SAkastKDpxA==/109951163626553866.jpg?param=240y240",
+        "hue": 49
+      }
+    ]
+  },
+  {
     "id": "2026-12-19",
     "plays": 31,
     "trackCount": 31,
