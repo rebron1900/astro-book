@@ -1,8 +1,10 @@
 ---
-import { settings } from '../../../api/stores/ghost-store';
+import { settings, tags } from '../../../api/stores/ghost-store';
+import { healthRatings } from '../../../api/stores/health-store';
 import { timelineVisible, TIMELINE_INCLUDE_NEODB } from '../../../api/stores/timeline-store';
 import type { TimelineEntry } from '../../../api/stores/timeline-store';
-import { paginateTimeline, timelineForKind } from '../../../lib/timeline';
+import { countTimeline, paginateTimeline, timelineForKind } from '../../../lib/timeline';
+import { cacheDigest } from '../../../lib/utils/cache-key';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Head from '../../../components/islands/Head.astro';
 import List from '../../../components/islands/List.astro';
@@ -31,13 +33,21 @@ export async function getStaticPaths() {
         size: number;
     };
 
-    const paths: { params: { kind: string; page?: string }; props: { page: TimelinePage } }[] = [];
+    const paths: { params: { kind: string; page?: string }; props: { page: TimelinePage }; cacheKey: string }[] = [];
+    const globalDigest = cacheDigest({
+        title: settings?.title,
+        description: settings?.description,
+        counts: countTimeline(timelineVisible),
+        tags: tags.map((t) => [t.slug, t.name, t.visibility, t.count?.posts ?? 0])
+    });
 
     for (const kind of kinds) {
         const items = timelineForKind(timelineVisible, kind);
         if (!items.length) continue;
 
         const pages = paginateTimeline(items, PAGE_SIZE);
+        // 侧栏统计基于该栏目全部条目，因此同一栏目的所有分页共用 kindDigest
+        const kindDigest = cacheDigest(items);
 
         const base = `/timeline/${kind}`;
         pages.forEach((data, index) => {
@@ -60,7 +70,8 @@ export async function getStaticPaths() {
                         total: items.length,
                         size: PAGE_SIZE
                     }
-                }
+                },
+                cacheKey: `timeline:${kind}:${number}/${pages.length}:${globalDigest}:${kindDigest}:${cacheDigest(data)}`
             });
         });
     }
@@ -81,6 +92,7 @@ const kindLabels: Record<string, string> = {
     music: '音乐'
 };
 const title = kindLabels[kind] ?? '时间线';
+const timelineTotals = countTimeline(timelineVisible);
 ---
 
 <BaseLayout>
@@ -90,7 +102,7 @@ const title = kindLabels[kind] ?? '时间线';
 
     <Menu slot="menu" title={page.currentPage != 1 ? `${title} · 第 ${page.currentPage} 页` : title} />
 
-    <List slot="content" page={page} filterKind={kind} isFeature={false} />
+    <List slot="content" page={page} filterKind={kind} isFeature={false} timelineTotals={timelineTotals} includeNeodb={TIMELINE_INCLUDE_NEODB} healthRatings={healthRatings} />
 
     <Pagination slot="pagination" page={page} />
 

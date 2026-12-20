@@ -1,6 +1,6 @@
 ---
 import { pages, settings } from '../../api/stores/ghost-store';
-import { timeline } from '../../api/stores/timeline-store';
+import { neodbTimeline } from '../../api/stores/neodb-store';
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Head from '../../components/islands/Head.astro';
@@ -18,7 +18,7 @@ const fullWidthPage = pageDouban
 
 const categoryMap: Record<string, string> = { movie: '电影', tv: '剧集', book: '书籍', music: '音乐', game: '游戏', podcast: '播客', performance: '演出' };
 const categoryOrder = ['movie', 'tv', 'book', 'music', 'game', 'podcast', 'performance'];
-const neodbEntries = timeline.filter((entry) => entry.kind === 'neodb');
+const neodbEntries = neodbTimeline;
 const filterNav = [
     { label: '全部', href: '/douban/', count: neodbEntries.length, active: activeCategory === 'all' },
     ...categoryOrder.map((key) => ({

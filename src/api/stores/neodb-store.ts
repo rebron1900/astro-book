@@ -5,6 +5,8 @@
  * 与 Memos 同一原则：缺字段/非法值一律当非公开，不兜底成 public（兜底公开等于默认泄露）。
  */
 import type { NeoDBResponse } from '../types';
+import type { TimelineEntry } from './timeline-store';
+import { buildTimeline } from '../../lib/timeline';
 
 import neodbJson from '../../data/neodb.json';
 
@@ -22,3 +24,8 @@ export function isPublishableNeodbMark(mark: { visibility?: unknown } | null | u
 
 /** 已按可见性过滤的标记，时间线只消费这一份。 */
 export const neodbMarks = (neodbJson as unknown as NeoDBResponse).data.filter((m) => isPublishableNeodbMark(m));
+
+/** 仅含 NeoDB 的时间线序列（供 /douban/ 独立使用，避免拖入 timeline-store 其余数据源）。 */
+export const neodbTimeline = buildTimeline(
+    neodbMarks.map((m) => ({ kind: 'neodb' as const, time: new Date(m.created_time).getTime(), data: m }))
+) as Extract<TimelineEntry, { kind: 'neodb' }>[];

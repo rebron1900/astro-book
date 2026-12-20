@@ -1,8 +1,10 @@
 ---
-import { settings } from '../api/stores/ghost-store';
-import { timelineVisible } from '../api/stores/timeline-store';
+import { settings, tags } from '../api/stores/ghost-store';
+import { healthRatings } from '../api/stores/health-store';
+import { timelineVisible, TIMELINE_INCLUDE_NEODB } from '../api/stores/timeline-store';
 import type { TimelineEntry } from '../api/stores/timeline-store';
-import { paginateTimeline } from '../lib/timeline';
+import { countTimeline, paginateTimeline } from '../lib/timeline';
+import { cacheDigest } from '../lib/utils/cache-key';
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Head from '../components/islands/Head.astro';
@@ -18,6 +20,12 @@ export async function getStaticPaths() {
     const PAGE_SIZE = 20;
     const pages = paginateTimeline(timelineVisible, PAGE_SIZE);
     const urlFor = (n: number) => (n === 1 ? '/' : `/${n}`);
+    const siteDigest = cacheDigest({
+        title: settings?.title,
+        description: settings?.description,
+        tags: tags.map((t) => [t.slug, t.name, t.visibility, t.count?.posts ?? 0]),
+        counts: countTimeline(timelineVisible)
+    });
     let offset = 0;
 
     return pages.map((data: TimelineEntry[], index: number) => {
@@ -42,12 +50,14 @@ export async function getStaticPaths() {
                     total: timelineVisible.length,
                     size: PAGE_SIZE
                 }
-            }
+            },
+            cacheKey: `home:${number}/${pages.length}:${siteDigest}:${cacheDigest(data)}`
         };
     });
 }
 
 const { page } = Astro.props;
+const timelineTotals = countTimeline(timelineVisible);
 ---
 
 <BaseLayout>
@@ -57,7 +67,7 @@ const { page } = Astro.props;
 
     <Menu slot="menu" title={page.currentPage != 1 ? `第 ${page.currentPage} 页` : ''} />
 
-    <List slot="content" page={page} isFeature={false} />
+    <List slot="content" page={page} isFeature={false} timelineTotals={timelineTotals} includeNeodb={TIMELINE_INCLUDE_NEODB} healthRatings={healthRatings} />
 
     <Pagination slot="pagination" page={page} />
 

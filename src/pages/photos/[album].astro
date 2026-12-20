@@ -6,15 +6,24 @@ import Comments from '../../components/islands/Comments.astro';
 import PhotoExplorer from '../../components/photos/PhotoExplorer.astro';
 import PhotoViews from '../../components/photos/PhotoViews.astro';
 import { photoYear, photosForAlbum, publicAlbums } from '../../api/stores/photos';
-import { settings } from '../../api/store';
+import { settings } from '../../api/stores/ghost-store';
+import { cacheDigest } from '../../lib/utils/cache-key';
 import { navLabelFor } from '../../lib/utils/nav-text';
 import '../../styles/pages/photos.scss';
 
 export function getStaticPaths() {
-    return publicAlbums.map((album) => ({
-        params: { album: album.slug },
-        props: { album }
-    }));
+    const albumsDigest = cacheDigest(
+        publicAlbums.map((item) => [item.id, item.slug, item.title, item.description, item.coverUrl, item.photoCount, item.sortOrder])
+    );
+    const rootTitle = navLabelFor(settings?.navigation, '/photos/', '相册');
+    return publicAlbums.map((album) => {
+        const photos = photosForAlbum(album);
+        return {
+            params: { album: album.slug },
+            props: { album },
+            cacheKey: `photos:${album.slug}:${cacheDigest({ album, photos, albumsDigest, rootTitle, site: settings?.title ?? '' })}`
+        };
+    });
 }
 
 const { album } = Astro.props;

@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPathsOptions } from 'astro';
 import { tags, settings } from '../../../api/stores/ghost-store';
+import { cacheDigest } from '../../../lib/utils/cache-key';
 
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Head from '../../../components/islands/Head.astro';
@@ -13,6 +14,11 @@ import Top from '../../../components/ui/Top.astro';
 import Menu from '../../../components/layout/Menu.astro';
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+    const metaDigest = cacheDigest({
+        title: settings?.title,
+        description: settings?.description,
+        tags: tags.map((t) => [t.slug, t.name, t.visibility, t.count?.posts ?? 0])
+    });
     return tags.flatMap((tag) => {
         return paginate(tag.posts, {
             params: { slug: tag.slug },
@@ -20,7 +26,13 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
                 tag
             },
             pageSize: 10
-        });
+        }).map((entry) => ({
+            ...entry,
+            cacheKey: `tag:${tag.slug}:${entry.props.page.currentPage}/${entry.props.page.lastPage}:${metaDigest}:${cacheDigest({
+                name: tag.name,
+                posts: entry.props.page.data
+            })}`
+        }));
     });
 }
 

@@ -1,6 +1,7 @@
 ---
-import { pages, settings, authors } from '../../api/stores/ghost-store';
+import { pages, settings, authors, tags } from '../../api/stores/ghost-store';
 import { publicMemos } from '../../api/stores/memos-store';
+import { cacheDigest } from '../../lib/utils/cache-key';
 import config from '../../config';
 import type { GetStaticPathsOptions } from 'astro';
 import { relativeTime } from '../../lib/utils/help';
@@ -30,7 +31,20 @@ if (!custompage) {
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
     // publicMemos 已按可见性过滤（来源侧 + store 侧各一次），不要直接读 memos.json。
-    return paginate(publicMemos, { pageSize: 15 });
+    const nowPage = pages.find((post) => post.slug == 'now');
+    const metaDigest = cacheDigest({
+        title: settings?.title,
+        description: settings?.description,
+        nowTitle: nowPage?.title,
+        nowExcerpt: nowPage?.excerpt,
+        author: authors.authors[0],
+        tags: tags.map((t) => [t.slug, t.name, t.visibility, t.count?.posts ?? 0])
+    });
+    const paginated = paginate(publicMemos, { pageSize: 15 });
+    return paginated.map((entry) => ({
+        ...entry,
+        cacheKey: `now:${entry.props.page.currentPage}/${entry.props.page.lastPage}:${metaDigest}:${cacheDigest(entry.props.page.data)}`
+    }));
 }
 
 const { page } = Astro.props;

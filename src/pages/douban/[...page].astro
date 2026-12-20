@@ -1,11 +1,28 @@
 ---
 import type { GetStaticPathsOptions } from 'astro';
-import { timeline } from '../../api/stores/timeline-store';
+import { pages, settings } from '../../api/stores/ghost-store';
+import { neodbTimeline } from '../../api/stores/neodb-store';
+import { cacheDigest } from '../../lib/utils/cache-key';
 import DoubanTimelinePage from '../../components/douban/DoubanTimelinePage.astro';
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
-    const neodbEntries = timeline.filter((entry) => entry.kind === 'neodb');
-    return paginate(neodbEntries, { pageSize: 24 });
+    const neodbEntries = neodbTimeline;
+    const pageDouban = pages.find((post) => post.slug == 'douban');
+    const metaDigest = cacheDigest({
+        title: settings?.title,
+        description: settings?.description,
+        pageTitle: pageDouban?.title,
+        pageExcerpt: pageDouban?.excerpt,
+        counts: neodbEntries.reduce<Record<string, number>>((acc, entry) => {
+            const cat = entry.data.item.category;
+            acc[cat] = (acc[cat] ?? 0) + 1;
+            return acc;
+        }, {})
+    });
+    return paginate(neodbEntries, { pageSize: 24 }).map((entry) => ({
+        ...entry,
+        cacheKey: `douban:all:${entry.props.page.currentPage}/${entry.props.page.lastPage}:${metaDigest}:${cacheDigest(entry.props.page.data)}`
+    }));
 }
 
 const { page } = Astro.props;

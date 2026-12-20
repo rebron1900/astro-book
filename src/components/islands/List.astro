@@ -4,9 +4,9 @@ import type { TimelineEntry } from '../../api/stores/timeline-store';
 import type { ReadingDayBook } from '../../lib/reading';
 import type { Post } from '@ts-ghost/content-api';
 import { normalizeSlug, cnDateKey, cnDayLabel, cnDateParts } from '../../lib/utils/help';
-import { healthRatings } from '../../api/stores/health-store';
-import { timelineVisible, TIMELINE_INCLUDE_NEODB } from '../../api/stores/timeline-store';
-import { cnClockLabel, countTimeline, isDateOnlyEntry, timelineTimeLabel } from '../../lib/timeline';
+import type { HealthRating } from '../../lib/health';
+import { cnClockLabel, isDateOnlyEntry, timelineTimeLabel } from '../../lib/timeline';
+import type { TimelineCounts } from '../../lib/timeline';
 import { spaceText } from '../../lib/pangu';
 import { BookHeart, BookOpenText, Clapperboard, Footprints, LibraryBig, MessageCircle } from '@lucide/astro';
 import PostMeta from '../ui/PostMeta.astro';
@@ -27,8 +27,33 @@ import '../../styles/pages/timeline.scss';
 type PostItem = Post & { type: string };
 type RawItem = TimelineEntry | PostItem | Memo;
 
+const EMPTY_TIMELINE_TOTALS: TimelineCounts = {
+    all: 0,
+    post: 0,
+    memo: 0,
+    neodb: 0,
+    strava: 0,
+    reading: 0,
+    media: 0,
+    health: 0,
+    music: 0,
+    readingAndMedia: 0
+};
+
 type FilterNavItem = { label: string; href: string; count: number; active?: boolean };
-const { page, filterKind = 'all', filterNav = null, groupBy = 'day', monthCategory = 'all', showIntro = true, showToolbar = true, autoLoad = true } = Astro.props as {
+const {
+    page,
+    filterKind = 'all',
+    filterNav = null,
+    groupBy = 'day',
+    monthCategory = 'all',
+    showIntro = true,
+    showToolbar = true,
+    autoLoad = true,
+    timelineTotals = EMPTY_TIMELINE_TOTALS,
+    includeNeodb = false,
+    healthRatings = {}
+} = Astro.props as {
     page: { data: RawItem[]; url?: { next?: string; prev?: string; current?: string }; currentPage?: number };
     filterKind?: string;
     filterNav?: FilterNavItem[] | null;
@@ -37,6 +62,9 @@ const { page, filterKind = 'all', filterNav = null, groupBy = 'day', monthCatego
     showIntro?: boolean;
     showToolbar?: boolean;
     autoLoad?: boolean;
+    timelineTotals?: TimelineCounts;
+    includeNeodb?: boolean;
+    healthRatings?: Record<string, HealthRating>;
 };
 const url = new URL(Astro.request.url);
 const isTimelinePage = page.data.some((item) => 'kind' in item);
@@ -81,11 +109,9 @@ const mediaCoverById = new Map<string, string | null>(
             entry.data.cover ?? (mediaCovers.length ? mediaCovers[index % mediaCovers.length] : null)
         ])
 );
-const activeKind = ['post', 'memo', ...(TIMELINE_INCLUDE_NEODB ? ['neodb'] : []), 'strava', 'health', 'reading', 'media', 'music'].includes(filterKind) ? filterKind : 'all';
+const activeKind = ['post', 'memo', ...(includeNeodb ? ['neodb'] : []), 'strava', 'health', 'reading', 'media', 'music'].includes(filterKind) ? filterKind : 'all';
 const filterHref = (kind: string) => (kind === 'all' ? '/' : `/timeline/${kind}/`);
-// 计数只算时间线可见数据（TIMELINE_INCLUDE_NEODB=false 时 neodb 已剔除）；
-// 「阅读」与「观影」各自一个栏目，各有各的条数。
-const timelineTotals = countTimeline(timelineVisible);
+// 计数由调用方按 props 传入，避免 /tag/、/douban/ 等页面经本组件依赖全量 timeline-store。
 const neodbTotal = filterNav?.[0]?.count ?? timelineTotals.neodb;
 
 const timelineIntros = {
@@ -255,7 +281,7 @@ function excerptText(value: string | null | undefined, max = 150) {
                     <a class:list={['filter-chip', { 'is-active': activeKind === 'all' }]} href={filterHref('all')} aria-current={activeKind === 'all' ? 'page' : undefined}>全部 <span data-count="all" data-total={timelineTotals.all}>{timelineTotals.all}</span></a>
                     <a class:list={['filter-chip', { 'is-active': activeKind === 'post' }]} href={filterHref('post')} aria-current={activeKind === 'post' ? 'page' : undefined}>文章 <span data-count="post" data-total={timelineTotals.post}>{timelineTotals.post}</span></a>
                     <a class:list={['filter-chip', { 'is-active': activeKind === 'memo' }]} href={filterHref('memo')} aria-current={activeKind === 'memo' ? 'page' : undefined}>随记 <span data-count="memo" data-total={timelineTotals.memo}>{timelineTotals.memo}</span></a>
-                    {TIMELINE_INCLUDE_NEODB && (
+                    {includeNeodb && (
                         <a class:list={['filter-chip', { 'is-active': activeKind === 'neodb' }]} href={filterHref('neodb')} aria-current={activeKind === 'neodb' ? 'page' : undefined}>书影音 <span data-count="neodb" data-total={timelineTotals.neodb}>{timelineTotals.neodb}</span></a>
                     )}
                     <a class:list={['filter-chip', { 'is-active': activeKind === 'strava' }]} href={filterHref('strava')} aria-current={activeKind === 'strava' ? 'page' : undefined}>运动 <span data-count="strava" data-total={timelineTotals.strava}>{timelineTotals.strava}</span></a>

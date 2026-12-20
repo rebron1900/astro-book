@@ -1,6 +1,7 @@
 ---
 import { extractAlbumsFromPosts, getSolarTermGroups } from '../../lib/albums';
 import { settings } from '../../api/stores/ghost-store';
+import { cacheDigest } from '../../lib/utils/cache-key';
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Head from '../../components/islands/Head.astro';
@@ -14,9 +15,19 @@ import '../../styles/pages/albums.scss';
 
 export function getStaticPaths() {
     const albums = extractAlbumsFromPosts();
+    const siteDigest = cacheDigest({ title: settings?.title, description: settings?.description });
     return albums.map((album) => ({
         params: { slug: album.slug },
-        props: { album, slug: album.slug }
+        props: { album, slug: album.slug },
+        cacheKey: `albums:${album.slug}:${cacheDigest({
+            name: album.name,
+            tag: album.tag,
+            createdAt: album.createdAt,
+            updatedAt: album.updatedAt,
+            images: album.images,
+            posts: album.posts.map((p) => [p.slug, p.updated_at ?? p.created_at]),
+            siteDigest
+        })}`
     }));
 }
 

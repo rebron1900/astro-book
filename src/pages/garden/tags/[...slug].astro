@@ -12,16 +12,23 @@ import Menu from '../../../components/layout/Menu.astro';
 import GardenAside from '../../../components/garden/GardenAside.astro';
 import GardenCrumbs from '../../../components/garden/GardenCrumbs.astro';
 import { listGardenTags, notesForTag } from '../../../lib/garden/tags';
+import { getGardenLinkMapDigest } from '../../../lib/garden/meta';
 import { settings } from '../../../api/stores/ghost-store';
 import { gardenHrefOf } from '../../../lib/garden/path';
 
 export async function getStaticPaths() {
     const tags = listGardenTags();
+    const linkMapDigest = getGardenLinkMapDigest();
     return [
-        { params: { slug: '' }, props: { kind: 'index' as const } },
+        {
+            params: { slug: '' },
+            props: { kind: 'index' as const },
+            cacheKey: `garden:tags:index:${linkMapDigest}`
+        },
         ...tags.map((tag) => ({
             params: { slug: tag.key },
-            props: { kind: 'tag' as const, tagKey: tag.key, title: tag.display }
+            props: { kind: 'tag' as const, tagKey: tag.key, title: tag.display },
+            cacheKey: `garden:tags:${tag.key}:${linkMapDigest}`
         }))
     ];
 }
