@@ -80,7 +80,7 @@ describe('Artalk 验证码弹窗遮罩样式', () => {
         expect(inputBody).toContain('color: #fff');
     });
 
-    it('iframe 验证码自身背景设为透明', () => {
+    it('iframe 验证码自身背景透明且显式对齐 color-scheme: light', () => {
         const body = findRuleBody(
             css,
             (s) =>
@@ -89,6 +89,7 @@ describe('Artalk 验证码弹窗遮罩样式', () => {
         );
         expect(body).not.toBeNull();
         expect(body).toMatch(/background\s*:\s*transparent/);
+        expect(body).toMatch(/color-scheme\s*:\s*light\b/);
     });
 
     it('未移除全局 --at-color-bg-transl，避免影响错误层与表情分组栏', () => {

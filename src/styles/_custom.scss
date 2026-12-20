@@ -404,6 +404,10 @@ html[data-theme-changing] .canvas-rail {
 
     > .atk-layer-dialog .atk-checker-iframe-wrap > iframe {
         background: transparent;
+        // 服务端 captcha 页面未声明 color-scheme（默认 light）；站点声明了 light dark，
+        // 深色模式下不显式对齐为 light 会被浏览器强行铺一层不透明白色画布。
+        // 若后续 artalk.1900.live/api/v2/captcha/ 补充 color-scheme: light dark，可移除此行。
+        color-scheme: light;
     }
 }
 
