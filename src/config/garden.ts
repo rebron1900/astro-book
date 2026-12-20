@@ -55,13 +55,32 @@ export const gardenConfig = {
     /**
      * 白名单条目，只在 publishMode='include' 时生效（旧行为也兼容：列表非空即按白名单走）。
      * 直接写目录名即可，等价于该目录及所有子目录：
-     *   include: ['22-Knowledge', '55-Blog']
+     *   include: ['22-Knowledge', '55-Blog', '34-Bases/Books']
      * 也支持 glob：'22-Knowledge/AI/**'、'55-Blog/*.md'。
      * 注意 exclude / excludeExtra 仍然生效，作为安全底线（模板、素材库不会被白名单带回来）。
      * 根目录 index.md 是花园首页本体，白名单模式下始终保留，不用写进列表。
      * 白名单模式下列表留空会直接拒绝同步，避免「以为只发几个目录、结果全站都发了」。
      */
-    include: ['22-Knowledge', '55-Blog'] as string[],
+    include: ['22-Knowledge', '55-Blog', '34-Bases/Books'] as string[],
+
+    /**
+     * 仅对机器自动同步的公开目录放宽「清单外新增路径」拦截（方案 A）：
+     * - 人工目录（22-Knowledge / 55-Blog 等）仍严格走 publishedManifest 的 fail-closed 检查；
+     * - 动态放行只覆盖「新增」，已写入 publishedManifest 的路径若消失仍一律阻断；
+     * - 所有动态放行路径仍须通过小写、非空、禁 `.`/`..`/空段、禁 `[\s?#&%\\]` 等边界校验。
+     *
+     * 说明：`/garden/34-bases/`、`/garden/34-bases/books/`、`/garden/tags/book/` 暂放动态白名单
+     * 而非静态写入 garden-published.json，避免在远端 Obsidian.git 书目数量未核验或暂空时误报「消失」；
+     * 待真实同步稳定后，可按需迁回 publishedManifest 以开启这三个结构页的防消失告警。
+     */
+    dynamicPublished: {
+        /** 允许动态新增的单段笔记路径前缀（对应 `/garden/34-bases/books/<slug>/`） */
+        notePrefixes: ['/garden/34-bases/books/'] as string[],
+        /** 伴随上述目录产生的文件夹聚合页（精确匹配） */
+        folders: ['/garden/34-bases/', '/garden/34-bases/books/'] as string[],
+        /** 伴随上述目录产生的标签页（精确匹配） */
+        tags: ['/garden/tags/book/'] as string[]
+    },
 
     /** Obsidian 的 draft: true 一律不发布 */
     skipDraft: true,

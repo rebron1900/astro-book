@@ -13,7 +13,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { gardenConfig } from '../src/config/garden.ts';
-import { gardenConfigProblems, sha1, stableJson, tagPageKeysOf } from '../src/lib/garden/core.ts';
+import {
+    diffPublishedSnapshot,
+    gardenConfigProblems,
+    isAllowedDynamicNote,
+    sha1,
+    stableJson,
+    tagPageKeysOf
+} from '../src/lib/garden/core.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(ROOT, gardenConfig.outputDir);
@@ -110,7 +117,10 @@ if (!existsSync(CONTENT_DIR)) {
                 fail(`dist/garden-meta.json 有 ${keys.length} 条，与 manifest 的 ${manifest.noteCount} 篇不一致`);
             }
             const publishedNotes = new Set(JSON.parse(await readFile(PUBLISHED_FILE, 'utf8')).notes ?? []);
-            const outside = keys.filter((id) => !publishedNotes.has(id === 'index' ? `${gardenConfig.route}/` : `${gardenConfig.route}/${id}/`));
+            const outside = keys.filter((id) => {
+                const url = id === 'index' ? `${gardenConfig.route}/` : `${gardenConfig.route}/${id}/`;
+                return !publishedNotes.has(url) && !isAllowedDynamicNote(url, gardenConfig.route, gardenConfig.dynamicPublished);
+            });
             if (outside.length > 0) {
                 fail(`dist/garden-meta.json 有 ${outside.length} 条不在发布清单里：${outside.slice(0, 5).join(', ')}`);
             }
@@ -121,9 +131,10 @@ if (!existsSync(CONTENT_DIR)) {
         if (existsSync(graphJsonPath)) {
             const graphJson = JSON.parse(await readFile(graphJsonPath, 'utf8'));
             const publishedNotes = new Set(JSON.parse(await readFile(PUBLISHED_FILE, 'utf8')).notes ?? []);
-            const outside = (graphJson.nodes ?? []).filter(
-                (node) => !publishedNotes.has(node.id === 'index' ? `${gardenConfig.route}/` : `${gardenConfig.route}/${node.id}/`)
-            );
+            const outside = (graphJson.nodes ?? []).filter((node) => {
+                const url = node.id === 'index' ? `${gardenConfig.route}/` : `${gardenConfig.route}/${node.id}/`;
+                return !publishedNotes.has(url) && !isAllowedDynamicNote(url, gardenConfig.route, gardenConfig.dynamicPublished);
+            });
             if (outside.length > 0) {
                 fail(`dist/garden-graph.json 有 ${outside.length} 个节点不在发布清单里`);
             }
@@ -181,19 +192,12 @@ if (!existsSync(CONTENT_DIR)) {
             fail(`缺少发布清单 ${gardenConfig.publishedManifest}，请用 --write-published 首次生成并提交`);
         } else {
             const published = JSON.parse(await readFile(PUBLISHED_FILE, 'utf8'));
-            const flatten = (snapshot) =>
-                new Set([
-                    ...(snapshot.notes ?? []),
-                    ...(snapshot.folders ?? []),
-                    ...(snapshot.tags ?? []),
-                    ...(snapshot.assets ?? []),
-                    ...(snapshot.pages ?? []),
-                    ...(snapshot.endpoints ?? [])
-                ]);
-            const before = flatten(published);
-            const after = flatten(current);
-            const added = [...after].filter((item) => !before.has(item));
-            const removed = [...before].filter((item) => !after.has(item));
+            const { added, dynamicAdded, removed } = diffPublishedSnapshot(
+                published,
+                current,
+                gardenConfig.route,
+                gardenConfig.dynamicPublished
+            );
             if (added.length > 0) {
                 fail(`出现 ${added.length} 个清单外的新发布路径：把它加进 ${gardenConfig.publishedManifest} 再提交（含笔记/文件夹/标签/附件）`);
             }
@@ -201,7 +205,9 @@ if (!existsSync(CONTENT_DIR)) {
                 fail(`有 ${removed.length} 条清单内路径本次未产出：禁止部署，防止误删线上页面；确认撤回或改名并处理旧 URL 后，再人工更新发布清单`);
             }
             const digest = JSON.parse(linkMapRaw ?? '{}').contentDigest ?? '';
-            info(`发布清单比对：新增 ${added.length} / 消失 ${removed.length}；contentDigest ${String(digest).slice(0, 12)}`);
+            info(
+                `发布清单比对：新增 ${added.length} / 动态放行新增 ${dynamicAdded.length} / 消失 ${removed.length}；contentDigest ${String(digest).slice(0, 12)}`
+            );
         }
     }
 }

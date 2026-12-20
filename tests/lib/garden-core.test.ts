@@ -110,6 +110,17 @@ describe('过滤规则', () => {
         expect(shouldPublishPath('杂记.md', allow)).toBe(false);
     });
 
+    it('子目录白名单 34-Bases/Books 仅放行书籍目录，不放行同级目录或前缀近似目录', () => {
+        const allow = { ...rules, publishMode: 'include' as const, include: ['22-Knowledge', '55-Blog', '34-Bases/Books'] };
+        expect(shouldPublishPath('34-Bases/Books/三体.md', allow)).toBe(true);
+        expect(shouldPublishPath('34-Bases/Books/SteveJobsinExile史蒂夫乔布斯流放记.md', allow)).toBe(true);
+        expect(shouldPublishPath('34-Bases/Other/x.md', allow)).toBe(false);
+        expect(shouldPublishPath('34-Bases/index.md', allow)).toBe(false);
+        expect(shouldPublishPath('34-Bases/Books-old/x.md', allow)).toBe(false);
+        expect(routeIdOf('34-Bases/Books/SteveJobsinExile史蒂夫乔布斯流放记.md')).toBe('34-bases/books/stevejobsinexile史蒂夫乔布斯流放记');
+        expect(foldersOf(['34-bases/books/三体'])).toEqual(['34-bases', '34-bases/books']);
+    });
+
     it('白名单模式下空列表什么都不发，并报配置错误', () => {
         const allow = { ...rules, publishMode: 'include' as const, include: [] as string[] };
         expect(shouldPublishPath('22-Knowledge/a.md', allow)).toBe(false);

@@ -77,12 +77,150 @@ export function globToRegExp(pattern: string): RegExp {
 /** 发布口径：exclude = 默认全收、按黑名单剔除；include = 默认全拦、只收白名单 */
 export type GardenPublishMode = 'exclude' | 'include';
 
+export interface GardenDynamicPublished {
+    notePrefixes: readonly string[];
+    folders: readonly string[];
+    tags: readonly string[];
+}
+
+export interface GardenPublishedSnapshot {
+    notes?: readonly string[];
+    folders?: readonly string[];
+    tags?: readonly string[];
+    assets?: readonly string[];
+    pages?: readonly string[];
+    endpoints?: readonly string[];
+}
+
+export interface GardenPublishedDiff {
+    added: string[];
+    dynamicAdded: string[];
+    removed: string[];
+}
+
 export interface GardenFilterRules {
     exclude: readonly string[];
     excludeExtra: readonly string[];
     include: readonly string[];
     /** 缺省时沿用旧规则：include 非空即白名单 */
     publishMode?: GardenPublishMode;
+    /** 站内路由前缀，默认 /garden */
+    route?: string;
+    /** 可选：机器同步公开目录的动态新增白名单（仅放宽新增，不放宽删除） */
+    dynamicPublished?: GardenDynamicPublished;
+}
+
+const UNSAFE_DYNAMIC_PATH_RE = /[\s?#&%\\\u0000-\u001f\u007f]/;
+
+/**
+ * 动态放行路径的安全校验：
+ * - 非空字符串，严格全小写；
+ * - 位于 `${route}/` 下并以 `/` 结尾，相对路径非空；
+ * - 禁用空白、`? # & % \` 及控制字符（同时拦住 `%2e%2e` 等编码绕过）；
+ * - 按 `/` 分段后禁止空段（`//`）、`.` 与 `..` 目录穿越段。
+ */
+export function isSafeDynamicGardenPath(url: string, route = '/garden'): boolean {
+    if (!url || typeof url !== 'string') return false;
+    const baseRoute = route.replace(/\/+$/, '');
+    if (url !== url.toLowerCase()) return false;
+    if (!url.startsWith(`${baseRoute}/`) || !url.endsWith('/')) return false;
+    if (UNSAFE_DYNAMIC_PATH_RE.test(url)) return false;
+    const relative = url.slice(baseRoute.length + 1, -1);
+    if (!relative) return false;
+    const segments = relative.split('/');
+    return segments.every((seg) => seg.length > 0 && seg !== '.' && seg !== '..');
+}
+
+/** 仅允许白名单前缀下的单段笔记 URL（例如 `/garden/34-bases/books/<slug>/`） */
+export function isAllowedDynamicNote(url: string, route = '/garden', dynamic?: GardenDynamicPublished): boolean {
+    if (!dynamic || !isSafeDynamicGardenPath(url, route)) return false;
+    const baseRoute = route.replace(/\/+$/, '');
+    for (const prefix of dynamic.notePrefixes) {
+        if (!isSafeDynamicGardenPath(prefix, baseRoute)) continue;
+        if (!url.startsWith(prefix)) continue;
+        const rest = url.slice(prefix.length, -1);
+        if (rest.length > 0 && !rest.includes('/')) return true;
+    }
+    return false;
+}
+
+/** 仅允许精确匹配的动态文件夹聚合页 */
+export function isAllowedDynamicFolder(url: string, route = '/garden', dynamic?: GardenDynamicPublished): boolean {
+    if (!dynamic || !isSafeDynamicGardenPath(url, route)) return false;
+    return dynamic.folders.includes(url);
+}
+
+/** 仅允许精确匹配的动态标签页 */
+export function isAllowedDynamicTag(url: string, route = '/garden', dynamic?: GardenDynamicPublished): boolean {
+    if (!dynamic || !isSafeDynamicGardenPath(url, route)) return false;
+    const baseRoute = route.replace(/\/+$/, '');
+    if (!url.startsWith(`${baseRoute}/tags/`) || url === `${baseRoute}/tags/`) return false;
+    return dynamic.tags.includes(url);
+}
+
+/**
+ * 发布清单 diff：
+ * - 新增按类别逐桶校验（避免跨类别混放绕过），仅对 dynamicPublished 命中项放宽；
+ * - 消失按全集比对，任何已登记路径未产出都进入 removed 并阻断发布。
+ */
+export function diffPublishedSnapshot(
+    published: GardenPublishedSnapshot,
+    current: GardenPublishedSnapshot,
+    route = '/garden',
+    dynamic?: GardenDynamicPublished
+): GardenPublishedDiff {
+    const publishedNotes = new Set(published.notes ?? []);
+    const publishedFolders = new Set(published.folders ?? []);
+    const publishedTags = new Set(published.tags ?? []);
+    const publishedAssets = new Set(published.assets ?? []);
+    const publishedPages = new Set(published.pages ?? []);
+    const publishedEndpoints = new Set(published.endpoints ?? []);
+
+    const added: string[] = [];
+    const dynamicAdded: string[] = [];
+
+    const checkBucket = (
+        items: readonly string[] | undefined,
+        existing: ReadonlySet<string>,
+        allowDynamic?: (url: string) => boolean
+    ) => {
+        for (const item of items ?? []) {
+            if (existing.has(item)) continue;
+            if (allowDynamic && allowDynamic(item)) dynamicAdded.push(item);
+            else added.push(item);
+        }
+    };
+
+    checkBucket(current.notes, publishedNotes, (url) => isAllowedDynamicNote(url, route, dynamic));
+    checkBucket(current.folders, publishedFolders, (url) => isAllowedDynamicFolder(url, route, dynamic));
+    checkBucket(current.tags, publishedTags, (url) => isAllowedDynamicTag(url, route, dynamic));
+    checkBucket(current.assets, publishedAssets);
+    checkBucket(current.pages, publishedPages);
+    checkBucket(current.endpoints, publishedEndpoints);
+
+    const before = new Set([
+        ...publishedNotes,
+        ...publishedFolders,
+        ...publishedTags,
+        ...publishedAssets,
+        ...publishedPages,
+        ...publishedEndpoints
+    ]);
+    const after = new Set([
+        ...(current.notes ?? []),
+        ...(current.folders ?? []),
+        ...(current.tags ?? []),
+        ...(current.assets ?? []),
+        ...(current.pages ?? []),
+        ...(current.endpoints ?? [])
+    ]);
+    const removed = [...before].filter((item) => !after.has(item));
+
+    return {
+        added: added.sort(),
+        dynamicAdded: dynamicAdded.sort(),
+        removed: removed.sort()
+    };
 }
 
 const hasGlob = (pattern: string) => /[*?[\]]/.test(pattern);
@@ -145,6 +283,24 @@ export function gardenConfigProblems(rules: GardenFilterRules): string[] {
     }
     if (rules.include.some((entry) => !entry.trim())) {
         problems.push('include 里有空条目，删掉或在注释里写说明');
+    }
+    if (rules.dynamicPublished) {
+        const route = (rules.route ?? '/garden').replace(/\/+$/, '');
+        for (const prefix of rules.dynamicPublished.notePrefixes) {
+            if (!isSafeDynamicGardenPath(prefix, route)) {
+                problems.push(`dynamicPublished.notePrefixes 里有非法前缀：${prefix || '(空)'}`);
+            }
+        }
+        for (const folder of rules.dynamicPublished.folders) {
+            if (!isSafeDynamicGardenPath(folder, route)) {
+                problems.push(`dynamicPublished.folders 里有非法路径：${folder || '(空)'}`);
+            }
+        }
+        for (const tag of rules.dynamicPublished.tags) {
+            if (!isSafeDynamicGardenPath(tag, route) || !tag.startsWith(`${route}/tags/`) || tag === `${route}/tags/`) {
+                problems.push(`dynamicPublished.tags 里有非法路径：${tag || '(空)'}`);
+            }
+        }
     }
     return problems;
 }
