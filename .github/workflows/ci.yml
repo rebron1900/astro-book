@@ -329,16 +329,28 @@ jobs:
             # 单测在数据同步之后跑：定时/手动同步正是数据形状最容易变的路径，
             # 成本远低于 1703 页构建（装包已在前面完成），因此不再限定 push。
             # 类型检查仍只跑 push：数据变更不涉及 .astro/.ts 源码，内容 schema 由 build 校验。
-            - name: Check Astro types
-              if: github.event_name == 'push' && env.skip_build != '1'
-              run: yarn astro check
-
-            # push：全量单测；定时/手动：数据形状是主要变量，跑数据/隐私/时间线/热力图子集（见 package.json 的 test:data）。
-            - name: Run tests
+            # push 时把 astro check 与全量 vitest 放进同一 step 并行跑，省掉串行等待，
+            # 又不引入第二个 job 的启动与装包开销；两个日志文件分别输出，任一失败即终止。
+            - name: Check types and run tests
               if: env.skip_build != '1'
               run: |
                   if [ "${{ github.event_name }}" = "push" ]; then
-                      yarn test
+                      set -uo pipefail
+                      check_log="${RUNNER_TEMP:-/tmp}/astro-check.log"
+                      test_log="${RUNNER_TEMP:-/tmp}/vitest.log"
+                      yarn astro check > "$check_log" 2>&1 &
+                      check_pid=$!
+                      yarn test > "$test_log" 2>&1 &
+                      test_pid=$!
+                      wait "$check_pid"; check_rc=$?
+                      wait "$test_pid"; test_rc=$?
+                      echo "=== astro check (exit=$check_rc) ==="
+                      cat "$check_log"
+                      echo "=== vitest (exit=$test_rc) ==="
+                      cat "$test_log"
+                      if [ "$check_rc" -ne 0 ] || [ "$test_rc" -ne 0 ]; then
+                          exit 1
+                      fi
                   else
                       yarn test:data
                   fi
@@ -390,9 +402,6 @@ jobs:
                   # /garden/99-Rsources/Assets/ 整目录排除，既不新传也不删（旧文件留在服务器上继续可访问）。
                   # -c 按内容比较：每次构建都会重写 mtime，只靠 mtime 会误判成「全部有变化」而重传所有页面。
                   rsync -avzc --delete --chmod=D755,F644 --exclude='.prerender/' --exclude='/garden/99-Rsources/Assets/' -e "ssh -p $VPS_PORT" dist/ $VPS_USER@$VPS_HOST:/var/11ty-data
-                  # 已排除的附件不会再传输，但之前用 umask 077 传上去的是 600/700，nginx 读不到（403）。
-                  # 这里只改权限、不传文件：一次性把服务器上已有的图片恢复成可读。
-                  ssh -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" "chmod -R a+rX /var/11ty-data/garden/99-Rsources/Assets 2>/dev/null || true"
 
             # 部署成功后，只把 cutoff（2026-12-11T02:30Z）之后发布的新文章同步到联邦宇宙。
             # 旧文由 cutoff 跳过；缺 FEDI_PUBLISH_SECRET 时脚本会安全跳过并以 0 退出。
