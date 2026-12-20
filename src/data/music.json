@@ -1,11 +1,71 @@
 [
   {
     "id": "2026-12-20",
-    "plays": 12,
-    "trackCount": 12,
-    "artists": 12,
-    "durationSecs": 2194,
+    "plays": 17,
+    "trackCount": 17,
+    "artists": 17,
+    "durationSecs": 3399,
     "tracks": [
+      {
+        "title": "继续 Demo",
+        "artist": "NaCho",
+        "album": "Demo杂集",
+        "plays": 1,
+        "duration": 180,
+        "lastPlayedAt": 1797755778,
+        "time": "16:36",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/ec6Ux7v_0ZprOTX7_ObsJQ==/109951162950713550.jpg?param=240y240",
+        "hue": 268
+      },
+      {
+        "title": "闺蜜们好",
+        "artist": "蔡镇鸿 / 谢帝",
+        "album": "闺蜜们好",
+        "plays": 1,
+        "duration": 192,
+        "lastPlayedAt": 1797755585,
+        "time": "16:33",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/svdvEZ_8BqKIzqZV_Mqh4Q==/109951174352388150.jpg?param=240y240",
+        "hue": 352
+      },
+      {
+        "title": "投名状 The Oath",
+        "artist": "GAI周延 / 盛宇D-SHINE / RANZER叶润泽",
+        "album": "投名状 The Oath",
+        "plays": 1,
+        "duration": 289,
+        "lastPlayedAt": 1797754859,
+        "time": "16:20",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/CNIzQmPn8Bt51Y6yINnxtw==/109951164239221668.jpg?param=240y240",
+        "hue": 17
+      },
+      {
+        "title": "匆匆那年",
+        "artist": "王菲",
+        "album": "匆匆那年 电影原声带",
+        "plays": 1,
+        "duration": 240,
+        "lastPlayedAt": 1797754613,
+        "time": "16:16",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/141vNQkHyx0OCYNiVSD4rw==/109951174425053181.jpg?param=240y240",
+        "hue": 130
+      },
+      {
+        "title": "谁明浪子心",
+        "artist": "王杰",
+        "album": "杰作",
+        "plays": 1,
+        "duration": 304,
+        "lastPlayedAt": 1797747678,
+        "time": "14:21",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/StVNF5asM2EsjQQ9pvarVg==/109951172544251370.jpg?param=240y240",
+        "hue": 21
+      },
       {
         "title": "Sun",
         "artist": "Steerner / Martell",
