@@ -1,11 +1,47 @@
 [
   {
     "id": "2026-12-20",
-    "plays": 17,
-    "trackCount": 17,
-    "artists": 17,
-    "durationSecs": 3399,
+    "plays": 20,
+    "trackCount": 20,
+    "artists": 20,
+    "durationSecs": 4012,
     "tracks": [
+      {
+        "title": "走卒（微醺女声）",
+        "artist": "大川",
+        "album": "走卒（微醺女声）",
+        "plays": 1,
+        "duration": 210,
+        "lastPlayedAt": 1797757567,
+        "time": "17:06",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/H4jfcoI4a72u5xOKS3CBXA==/109951173913701901.jpg?param=240y240",
+        "hue": 36
+      },
+      {
+        "title": "卡农to me(最重要的是自己开心)",
+        "artist": "雾安Misty / 撒安德萨",
+        "album": "卡农to me(最重要的是自己开心)",
+        "plays": 1,
+        "duration": 217,
+        "lastPlayedAt": 1797757350,
+        "time": "17:02",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/OLE4rkNvZgeXMd5NCH51jw==/109951174190108220.jpg?param=240y240",
+        "hue": 150
+      },
+      {
+        "title": "慌啥子嘛",
+        "artist": "村口吴老二",
+        "album": "",
+        "plays": 1,
+        "duration": 186,
+        "lastPlayedAt": 1797757164,
+        "time": "16:59",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/4t7sE3F8_59UTs1gbLwVdA==/109951174144789308.jpg?param=240y240",
+        "hue": 255
+      },
       {
         "title": "继续 Demo",
         "artist": "NaCho",
