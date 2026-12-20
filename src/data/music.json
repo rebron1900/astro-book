@@ -1,11 +1,23 @@
 [
   {
     "id": "2026-12-20",
-    "plays": 42,
-    "trackCount": 42,
+    "plays": 43,
+    "trackCount": 43,
     "artists": 41,
-    "durationSecs": 8840,
+    "durationSecs": 9095,
     "tracks": [
+      {
+        "title": "好呆",
+        "artist": "张学友",
+        "album": "",
+        "plays": 1,
+        "duration": 255,
+        "lastPlayedAt": 1797762902,
+        "time": "18:35",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/ExUvmuPTIFIzJEnRWiSGCg==/109951170290705851.jpg?param=240y240",
+        "hue": 124
+      },
       {
         "title": "咻蹦蹦",
         "artist": "旺福",
