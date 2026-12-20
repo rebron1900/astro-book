@@ -11,7 +11,9 @@ import {
     timelineEntryId,
     isFingerprintId,
     timelineKey,
-    timelineForKind
+    timelineForKind,
+    timelineTimeLabel,
+    cnClockLabel
 } from '../../src/lib/timeline';
 import { cnDateKey } from '../../src/lib/utils/help';
 import type { TimelineEntry } from '../../src/api/store';
@@ -73,6 +75,27 @@ describe('稳定全序排序', () => {
         const now = 1_700_000_000_000;
         const entries = [memo('past', now - 1000), memo('near', now + 4 * 60 * 1000), memo('future', now + 6 * 60 * 1000)];
         expect(buildTimeline(entries, { now }).map((entry) => timelineEntryId(entry))).toEqual(['near', 'past']);
+    });
+});
+
+describe('图标下方的时刻标签', () => {
+    it('精确时刻显示北京时间 HH:mm（跨 UTC 日界也按北京时区）', () => {
+        expect(cnClockLabel(new Date('2026-12-20T15:42:00Z').getTime())).toBe('23:42');
+        expect(cnClockLabel(new Date('2026-12-20T16:05:00Z').getTime())).toBe('00:05');
+        expect(timelineTimeLabel(memo('m', new Date('2026-12-20T15:42:00Z').getTime()))).toBe('23:42');
+        expect(timelineTimeLabel(media('m', new Date('2026-12-20T15:42:00Z').getTime()))).toBe('23:42');
+    });
+
+    it('只有日期的健康 / 音乐 / 旧版阅读显示「全天」，新版阅读有 lastReadAt 时显示时刻', () => {
+        expect(timelineTimeLabel(health('2026-12-17'))).toBe('全天');
+        expect(timelineTimeLabel(music('2026-12-17'))).toBe('全天');
+        expect(timelineTimeLabel(reading('2026-12-17'))).toBe('全天');
+        const timedReading = {
+            kind: 'reading',
+            time: new Date('2026-12-17T15:42:00Z').getTime(),
+            data: { date: '2026-12-17', seconds: 600, lastReadAt: new Date('2026-12-17T15:42:00Z').getTime(), books: [] }
+        } as unknown as TimelineEntry;
+        expect(timelineTimeLabel(timedReading)).toBe('23:42');
     });
 });
 

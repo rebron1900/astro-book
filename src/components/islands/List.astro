@@ -6,7 +6,7 @@ import type { Post } from '@ts-ghost/content-api';
 import { normalizeSlug, cnDateKey, cnDayLabel, cnDateParts } from '../../lib/utils/help';
 import { healthRatings } from '../../api/stores/health-store';
 import { timelineVisible, TIMELINE_INCLUDE_NEODB } from '../../api/stores/timeline-store';
-import { countTimeline } from '../../lib/timeline';
+import { cnClockLabel, countTimeline, isDateOnlyEntry, timelineTimeLabel } from '../../lib/timeline';
 import { spaceText } from '../../lib/pangu';
 import { BookHeart, BookOpenText, Clapperboard, Footprints, LibraryBig, MessageCircle } from '@lucide/astro';
 import PostMeta from '../ui/PostMeta.astro';
@@ -221,8 +221,7 @@ function weekday(time: number) {
 }
 
 function fullDate(time: number) {
-    const date = new Date(time + 8 * 60 * 60 * 1000);
-    return `${dateKey(time)} ${String(date.getUTCHours()).padStart(2, '0')}:${String(date.getUTCMinutes()).padStart(2, '0')}`;
+    return `${dateKey(time)} ${cnClockLabel(time)}`;
 }
 
 function excerptText(value: string | null | undefined, max = 150) {
@@ -292,8 +291,8 @@ function excerptText(value: string | null | undefined, max = 150) {
                         <span class="ledger-weekday">{weekday(entry.time)}</span>
                     </div>
 
-                    <div class="ledger-rail" aria-hidden="true">
-                        <span class="rail-marker">
+                    <div class="ledger-rail">
+                        <span class="rail-marker" aria-hidden="true">
                             {entry.kind === 'post' && <BookOpenText />}
                             {entry.kind === 'memo' && <MessageCircle />}
                             {entry.kind === 'neodb' && (neodbGroup ? <LibraryBig /> : <NeodbCategoryIcon category={entry.data.item.category} />)}
@@ -315,6 +314,13 @@ function excerptText(value: string | null | undefined, max = 150) {
                                 </svg>
                             )}
                         </span>
+                        <time
+                            class="rail-time"
+                            datetime={isDateOnlyEntry(entry) ? dateKey(entry.time) : new Date(entry.time).toISOString()}
+                            title={isDateOnlyEntry(entry) ? `${dateKey(entry.time)} 全天` : fullDate(entry.time)}
+                        >
+                            {timelineTimeLabel(entry)}
+                        </time>
                     </div>
 
                     <div class="ledger-body">
@@ -397,13 +403,17 @@ function excerptText(value: string | null | undefined, max = 150) {
 
                         <div class="card-foot">
                             {entry.kind === 'reading' ? (
-                                /* 阅读只有自然日 + 当日累计秒数（modureader 的 time 记录无时刻），不伪造 00:00 */
+                                /* 阅读新版有最后阅读结束时刻就照实显示；旧版纯日期数据不伪造 00:00 */
                                 <time
                                     class="card-time"
-                                    datetime={entry.data.date}
-                                    title={`${entry.data.date} 当天累计阅读，数据只有日期没有具体时刻`}
+                                    datetime={isDateOnlyEntry(entry) ? entry.data.date : new Date(entry.time).toISOString()}
+                                    title={
+                                        isDateOnlyEntry(entry)
+                                            ? `${entry.data.date} 当天累计阅读，数据只有日期没有具体时刻`
+                                            : `${entry.data.date} 当天最后阅读结束时刻（北京时间）`
+                                    }
                                 >
-                                    {entry.data.date} 全天
+                                    {isDateOnlyEntry(entry) ? `${entry.data.date} 全天` : `${entry.data.date} ${cnClockLabel(entry.time)}`}
                                 </time>
                             ) : entry.kind === 'health' ? (
                                 /* 健康是整天汇总（睡眠、步数没有具体时刻），同样不伪造 00:00 */

@@ -96,8 +96,10 @@
     display: flex;
     grid-column: 1;
     grid-row: 2;
+    flex-direction: column;
     align-self: stretch;
-    justify-content: center;
+    align-items: center;
+    justify-content: flex-start;
 }
 
 .ledger-rail::before {
@@ -129,6 +131,22 @@
     block-size: 0.78rem;
     stroke-width: 2;
     overflow: visible;
+}
+
+/* 图标下方的卡片时刻：日期列只有 3rem 宽，10px 字号 + 不换行刚好放下 23:42 / 全天；
+   底色盖住竖线，避免线从文字中间穿过。 */
+.rail-time {
+    position: relative;
+    z-index: 1;
+    margin-block-start: 0.24rem;
+    padding-inline: 0.12rem;
+    background: var(--body-background);
+    color: var(--text-muted);
+    font-size: 0.625rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    white-space: nowrap;
 }
 
 /* 类型色：七种内容一视同仁，同一个配方（色相 62% + gray-500），不再只有

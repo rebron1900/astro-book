@@ -113,6 +113,17 @@ export function isDateOnlyEntry(entry: TimelineEntry): boolean {
     return false;
 }
 
+/** 北京时间 HH:mm（精确时刻条目在时间线图标下方显示用）。 */
+export function cnClockLabel(time: number): string {
+    const date = new Date(time + 8 * 60 * 60 * 1000);
+    return `${String(date.getUTCHours()).padStart(2, '0')}:${String(date.getUTCMinutes()).padStart(2, '0')}`;
+}
+
+/** 时间线图标下的时刻短标签：只有日期的条目显示「全天」，有具体时刻的显示北京时间 HH:mm。 */
+export function timelineTimeLabel(entry: TimelineEntry): string {
+    return isDateOnlyEntry(entry) ? '全天' : cnClockLabel(entry.time);
+}
+
 /**
  * 全序比较器：先按天（北京时间）降序，同一天里「只有日期」的排在有具体时刻的后面，
  * 再按时间降序 → kind 固定序 → id 字典序。
