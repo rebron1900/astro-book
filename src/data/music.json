@@ -1,11 +1,47 @@
 [
   {
     "id": "2026-12-20",
-    "plays": 39,
-    "trackCount": 39,
-    "artists": 38,
-    "durationSecs": 8360,
+    "plays": 42,
+    "trackCount": 42,
+    "artists": 41,
+    "durationSecs": 8840,
     "tracks": [
+      {
+        "title": "咻蹦蹦",
+        "artist": "旺福",
+        "album": "",
+        "plays": 1,
+        "duration": 162,
+        "lastPlayedAt": 1797762740,
+        "time": "18:32",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/-CByYO2mP5KUkdVIXuzk4w==/109951168705437252.jpg?param=240y240",
+        "hue": 352
+      },
+      {
+        "title": "人人开开心心",
+        "artist": "The Pancakes",
+        "album": "",
+        "plays": 1,
+        "duration": 52,
+        "lastPlayedAt": 1797762687,
+        "time": "18:31",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/K2RVmgrL1VdlvcYWROrRvw==/1760318116079060.jpg?param=240y240",
+        "hue": 203
+      },
+      {
+        "title": "我是如此相信",
+        "artist": "周杰伦",
+        "album": "",
+        "plays": 1,
+        "duration": 266,
+        "lastPlayedAt": 1797762420,
+        "time": "18:27",
+        "src": "BitChord",
+        "cover": null,
+        "hue": 253
+      },
       {
         "title": "The Fate of Ophelia",
         "artist": "Taylor Swift",
