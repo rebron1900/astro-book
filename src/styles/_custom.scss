@@ -381,6 +381,48 @@ html[data-theme-changing] .canvas-rail {
     // }
 }
 
+/** 验证码/身份校验弹窗去掉全屏遮罩底色，仅保留居中弹窗窗口 **/
+.atk-layer-wrap:has(> .atk-layer-item[data-layer-name^='checker-']):not(
+        :has(> .atk-layer-item[data-layer-name='sidebar']:not([style*='display: none']))
+    )
+    > .atk-layer-mask {
+    background: transparent;
+}
+
+.atk-layer-wrap > .atk-layer-item[data-layer-name^='checker-'] > .atk-layer-dialog-wrap {
+    background: transparent;
+
+    > .atk-layer-dialog:not(:has(.atk-checker-iframe-wrap)) {
+        width: min(24rem, 90vw) !important;
+        padding: 1.25rem;
+        border: 1px solid var(--gray-200);
+        border-radius: 0.75rem;
+        background: var(--body-background);
+        color: var(--body-font-color);
+        box-shadow: 0 12px 40px rgb(0 0 0 / 0.18);
+    }
+
+    > .atk-layer-dialog .atk-checker-iframe-wrap > iframe {
+        background: transparent;
+    }
+}
+
+.atk-layer-wrap.atk-dark-mode
+    > .atk-layer-item[data-layer-name^='checker-']
+    > .atk-layer-dialog-wrap
+    > .atk-layer-dialog:not(:has(.atk-checker-iframe-wrap)) {
+    border-color: rgb(255 255 255 / 0.14);
+    background: #1e2224;
+    color: #fff;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.45);
+
+    .atk-layer-dialog-content input {
+        border-color: rgb(255 255 255 / 0.16);
+        background-color: rgb(255 255 255 / 0.08);
+        color: #fff;
+    }
+}
+
 pre:hover > .copy-button,
 pre:focus-within > .copy-button {
     opacity: 1;
