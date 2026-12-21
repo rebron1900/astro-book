@@ -1,6 +1,61 @@
 {
   "data": [
     {
+      "post_id": 657649516763251700,
+      "shelf": "complete",
+      "comment_text": null,
+      "rating_grade": 5,
+      "item": {
+        "id": "https://neodb.social/movie/48S5lzd1wNwSMWyhrD6tKp",
+        "title": "Kung Fu",
+        "category": "movie",
+        "cover_image_url": "https://neodb.social/m/item/doubanmovie/2026/11/22/da818b1a-049d-4e33-b773-1c8e748ffedf.webp",
+        "url": "/movie/48S5lzd1wNwSMWyhrD6tKp",
+        "uuid": "48S5lzd1wNwSMWyhrD6tKp",
+        "localized_title": [
+          {
+            "lang": "zh-cn",
+            "text": "功夫"
+          },
+          {
+            "lang": "id",
+            "text": "Kung Fu"
+          },
+          {
+            "lang": "ko",
+            "text": "쿵푸"
+          },
+          {
+            "lang": "ja",
+            "text": "ギデンズ・コーの功夫"
+          },
+          {
+            "lang": "zh-hk",
+            "text": "功夫"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "功夫"
+          },
+          {
+            "lang": "en",
+            "text": "Kung Fu"
+          }
+        ],
+        "type": "Movie",
+        "brief": "衰尾高中生渊仔（柯震东 饰）与好友阿义（朱轩洋 饰），遇上自称沉睡五百年、身怀绝世武功的神秘流浪汉黄骏（戴立忍 饰）。原以为只是怪人说梦话，没想到当晚黄骏竟现身在渊仔五楼房间窗外，留下四个大字：“拜我为师”！ 在接连被黄骏武功震慑后，渊仔找了阿义一起拜师学艺，暗恋的女同学乙晶（王净 饰）也加入他们的练武行列。三人得知了五百年前黄骏与师弟蓝金（刘冠廷 饰）纠缠至今的江湖恩怨。 开始用功夫实践正义的他们，还沉浸在成为英雄的快感中，渊仔却意外发现了“功夫”背后，藏着一个足以颠覆一切…",
+        "brief_zh": true,
+        "genre": [
+          "comedy",
+          "action",
+          "fantasy"
+        ],
+        "title_cn": "功夫"
+      },
+      "created_time": "2026-12-21T01:24:23.273Z",
+      "visibility": 0
+    },
+    {
       "post_id": 656576233515349100,
       "shelf": "complete",
       "comment_text": "拍的挺好的，中国传统家庭里会出现的情况几乎都上演了一遍",
