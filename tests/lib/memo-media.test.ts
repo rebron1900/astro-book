@@ -91,6 +91,23 @@ describe('computeSinglePhotoLayout (方案 B 单图归正分桶)', () => {
         expect(res.chip).toBeNull();
     });
 
+    it('按实际渲染宽 448px 计算超宽自然高：ar 3.81–4.08 不误压 108px，ar > 4.15 仍保底', () => {
+        const ar38 = computeSinglePhotoLayout({ width: 895, height: 235 }, false);
+        expect(ar38.bucket).toBe('ultrawide');
+        expect(ar38.style).toBe('inline-size:448px;max-inline-size:100%;aspect-ratio:895 / 235;');
+        expect(ar38.chip).toBeNull();
+
+        const ar408 = computeSinglePhotoLayout({ width: 946, height: 232 }, false);
+        expect(ar408.bucket).toBe('ultrawide');
+        expect(ar408.style).toBe('inline-size:448px;max-inline-size:100%;aspect-ratio:946 / 232;');
+        expect(ar408.chip).toBeNull();
+
+        const ar439 = computeSinglePhotoLayout({ width: 755, height: 172 }, false);
+        expect(ar439.bucket).toBe('ultrawide');
+        expect(ar439.style).toBe('inline-size:448px;max-inline-size:100%;block-size:108px;');
+        expect(ar439.chip).toBe('超宽 4.4:1 · 点击看全');
+    });
+
     it('常规横图区分图加文（384px）与只有图（416px）', () => {
         const both = computeSinglePhotoLayout({ width: 1600, height: 1200 }, false);
         const only = computeSinglePhotoLayout({ width: 1600, height: 1200 }, true);
@@ -281,6 +298,9 @@ describe('方案 B 模板与样式接线', () => {
         expect(css).toContain('.memo-photo-nav');
         expect(css).toContain('[data-gallery-ready=true]');
         expect(css).toContain('.memo-photo-stack.is-strip');
+        expect(css).toMatch(/\.memo-block:has\(\.memo-photo-stack\.is-strip\)\s*\{[^}]*padding-block-end:\s*0\.15rem;/);
+        expect(css).toMatch(/\.memo-photo-stack\.is-strip\s*\{[^}]*padding:\s*1rem 0\.65rem 1rem;/);
+        expect(css).toMatch(/@media\s*\(max-width:\s*34rem\)\s*\{[\s\S]*?\.memo-photo-stack\.is-strip\s*\{[^}]*padding:\s*0\.7rem 0\.55rem 0\.85rem;/);
         expect(css).toContain('--photo-h: 8rem;');
         expect(css).toContain('inline-size: var(--photo-w-desktop);');
         expect(css).toContain('--photo-h: 6.5rem;');

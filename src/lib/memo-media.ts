@@ -174,7 +174,7 @@ export function computeSinglePhotoLayout(
 
     if (ar > 2.2) {
         const wideMaxW = 448;
-        const naturalH = Math.round(Math.min(wideMaxW, maxW) / ar);
+        const naturalH = Math.round(wideMaxW / ar);
         if (naturalH < 108) {
             return {
                 bucket: 'ultrawide',

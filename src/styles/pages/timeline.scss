@@ -617,7 +617,7 @@
 
 /* 2 张及以上：微倾斜叠放照片条带（无拍立得白底相框，保留倾斜/叠压/悬停回正/右侧让位） */
 .memo-block:has(.memo-photo-stack.is-strip) {
-    padding-block-end: 0.22rem;
+    padding-block-end: 0.15rem;
 }
 
 .memo-photo-stack.is-strip {
@@ -626,7 +626,9 @@
     gap: 0;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 0.45rem 0.35rem 0.5rem;
+    /* overflow-y: hidden 会在 padding box 裁切：预留倾角外扩（2°/282px ≈ 5px）、
+       hover 放大抬起（scale 1.035 + translateY -2px）与阴影（最大 14px）空间 */
+    padding: 1rem 0.65rem 1rem;
     scrollbar-width: thin;
     scrollbar-color: var(--sb-thumb-color) var(--sb-track-color);
 }
@@ -1073,7 +1075,7 @@
 @media (max-width: 34rem) {
     .memo-photo-stack.is-strip {
         gap: 0;
-        padding: 0.4rem 0.3rem 0.45rem;
+        padding: 0.7rem 0.55rem 0.85rem;
     }
     .memo-photo-stack.is-strip > .memo-photo {
         --photo-h: 6.5rem;
