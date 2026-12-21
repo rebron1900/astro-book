@@ -419,7 +419,7 @@ export class CanvasCore {
   }
 
   private homeCamera(): CameraState {
-    return sceneHome(this.grouped, this.viewport, this.limits)
+    return sceneHome(this.grouped, this.viewport, this.limits, this.wall, this.photos)
   }
 
   private constrain(camera: CameraState): CameraState {

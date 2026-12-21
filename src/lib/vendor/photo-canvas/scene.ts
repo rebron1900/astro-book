@@ -7,7 +7,7 @@ import { createGroupedLayout } from './layouts/grouped'
 import { groupPhotos } from './layouts/grouping'
 import { createSpectrumLayout } from './layouts/spectrum'
 import type { WallLayout } from './layouts/wall'
-import { createWallLayout } from './layouts/wall'
+import { createWallLayout, nearestWallCopy } from './layouts/wall'
 import { maxScale } from './textures/tiers'
 import type { Arrangement, CanvasPhoto, Size } from './types'
 
@@ -20,7 +20,6 @@ export const ISLAND_LABEL_HEIGHT = 56
 export const FIT_PADDING = 96
 
 const GROUPED_ZOOM_OUT_ALLOWANCE = 0.85
-const WALL_TOP_INSET = 64
 /** 照片墙缩放下限：高于胶片折叠阈值 0.2，避免误入胶片段与实例平方级膨胀 */
 export const WALL_MIN_SCALE = 0.4
 /** 照片墙缩放上限保护：兼顾鸟瞰与缩略图清晰度 */
@@ -85,9 +84,38 @@ export const sceneLimits = (grouped: GroupedLayout | null, viewport: Size, dpr: 
   return { min: fitted * GROUPED_ZOOM_OUT_ALLOWANCE, max }
 }
 
-export const sceneHome = (grouped: GroupedLayout | null, viewport: Size, limits: ScaleLimits): CameraState => {
+/** 最新拍摄照片下标：按 dateTaken 解析时间取最大，缺日期/非法日期按 0，同时间稳定取靠前者。 */
+export const newestPhotoIndex = (photos: CanvasPhoto[]): number => {
+  if (photos.length === 0) {
+    return -1
+  }
+  let bestIndex = 0
+  let bestTime = Date.parse(photos[0].dateTaken || '') || 0
+  for (let i = 1; i < photos.length; i++) {
+    const time = Date.parse(photos[i].dateTaken || '') || 0
+    if (time > bestTime) {
+      bestTime = time
+      bestIndex = i
+    }
+  }
+  return bestIndex
+}
+
+export const sceneHome = (
+  grouped: GroupedLayout | null,
+  viewport: Size,
+  limits: ScaleLimits,
+  wall: WallLayout | null = null,
+  photos: CanvasPhoto[] = [],
+): CameraState => {
   if (!grouped) {
-    return { x: viewport.width / 2, y: viewport.height / 2 - WALL_TOP_INSET, scale: 1 }
+    const anchor = { x: viewport.width / 2, y: viewport.height / 2 }
+    const targetIndex = newestPhotoIndex(photos)
+    const copy = wall && targetIndex >= 0 ? nearestWallCopy(wall, targetIndex, anchor) : null
+    if (copy) {
+      return { x: copy.x + copy.w / 2, y: copy.y + copy.h / 2, scale: 1 }
+    }
+    return { ...anchor, scale: 1 }
   }
   const fitted = fitRect(grouped.bounds, viewport, FIT_PADDING)
   return { ...fitted, scale: Math.min(fitted.scale, limits.max) }
