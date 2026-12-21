@@ -369,8 +369,6 @@
 .timeline-month-list .memo-block:hover,
 .timeline-month-list .neodb-card:hover,
 .timeline-month-list .strava-card:hover,
-.timeline-list .ledger-post:focus-within,
-.timeline-list .memo-block:focus-within,
 .timeline-list .neodb-card:focus-within,
 .timeline-list .strava-card:focus-within,
 .timeline-list .reading-card:focus-within,
@@ -415,32 +413,42 @@
     }
 }
 
-/* Ledger memo bubble */
+/* Ledger memo bubble (方案 B · 无白底微倾斜叠放照片条带) */
+.rx-card--fit {
+    max-inline-size: min(100%, 38rem);
+}
+
+.rx-card--fit > .memo-block {
+    max-inline-size: 100%;
+}
+
 .memo-block {
-    --bubble-bg: color-mix(in srgb, var(--body-font-color) 6%, var(--body-background));
+    --bubble-bg: color-mix(in srgb, var(--body-font-color) 5.5%, var(--body-background));
     --memo-border-color: var(--gray-200);
+    --memo-img-outline: color-mix(in srgb, var(--body-font-color) 11%, transparent);
+    --memo-img-bg: var(--gray-100);
     position: relative;
     inline-size: fit-content;
-    max-inline-size: 100%;
+    max-inline-size: min(100%, 38rem);
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
-    padding: 0.7rem 0.85rem 0.75rem;
-    border-radius: 0.9rem 1.2rem 1.2rem 0.9rem;
+    gap: 0.625rem;
+    padding: 0.65rem 0.85rem 0.72rem;
+    border-radius: 0.85rem 1.1rem 1.1rem 0.85rem;
     background: var(--bubble-bg);
     box-shadow:
         inset 0 0 0 1px var(--memo-border-color),
-        0 1px 2px rgb(0 0 0 / 0.045);
+        0 1px 2px rgb(0 0 0 / 0.04);
 }
 
 .memo-block::before {
     content: '';
     position: absolute;
     z-index: 0;
-    top: 1.1rem;
-    left: -0.42rem;
-    inline-size: 0.7rem;
-    block-size: 0.7rem;
+    top: 1.05rem;
+    left: -0.38rem;
+    inline-size: 0.65rem;
+    block-size: 0.65rem;
     background: var(--bubble-bg);
     border-left: 1px solid var(--memo-border-color);
     border-bottom: 1px solid var(--memo-border-color);
@@ -449,18 +457,21 @@
     pointer-events: none;
 }
 
-.memo-text-wrap {
-    position: relative;
+.memo-block.short-text {
+    padding: 0.56rem 0.88rem;
 }
 
-.memo-text-wrap:has(.memo-text.is-expanded) {
-    padding-block-end: 2.2rem;
+.memo-text-wrap {
+    position: relative;
+    z-index: 1;
+    min-inline-size: 0;
 }
 
 .memo-text {
     position: relative;
     max-block-size: 10rem;
     overflow: hidden;
+    line-height: 1.72;
     transition: max-block-size 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -473,23 +484,31 @@
     content: '';
     position: absolute;
     inset: auto 0 0;
-    block-size: 4rem;
-    background: linear-gradient(to bottom, transparent 0%, var(--bubble-bg) 82%, var(--bubble-bg) 100%);
+    block-size: 3rem;
+    background: linear-gradient(to bottom, transparent 0%, var(--bubble-bg) 88%, var(--bubble-bg) 100%);
     pointer-events: none;
 }
 
-.memo-text-wrap > .memo-more {
-    position: absolute;
-    right: auto;
-    bottom: 0.15rem;
-    left: 50%;
-    z-index: 2;
+/* 展开/收起按钮独立成行（不压字），恢复基线居中胶囊箭头样式 */
+.memo-more-bar {
     display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-block-start: 0.35rem;
+}
+
+.memo-more-bar[hidden] {
+    display: none;
+}
+
+.memo-more {
+    appearance: none;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     inline-size: 2rem;
     block-size: 1.35rem;
-    margin: 0 0 0 -1rem;
+    margin: 0;
     padding: 0;
     border: 1px solid color-mix(in srgb, var(--body-font-color) 12%, transparent);
     border-radius: 999px;
@@ -499,20 +518,25 @@
     transform: none;
 }
 
-.memo-text-wrap > .memo-more:hover {
+.memo-more:hover {
     background: color-mix(in srgb, var(--body-font-color) 8%, transparent);
     border-color: color-mix(in srgb, var(--body-font-color) 22%, transparent);
 }
 
-.memo-text-wrap > .memo-more:active {
+.memo-more:active {
     transform: scale(0.97);
 }
 
-.memo-text-wrap > .memo-more:not([hidden]) {
+.memo-more:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+.memo-more:not([hidden]) {
     animation: memo-more-fade 180ms ease-out both;
 }
 
-.memo-text-wrap > .memo-more[hidden] {
+.memo-more[hidden] {
     display: none;
 }
 
@@ -548,69 +572,87 @@
 
 .memo-block .memo-content {
     color: var(--body-font-color);
+    line-height: 1.72;
     overflow-wrap: anywhere;
+}
+
+.memo-block .memo-content p {
+    margin-block: 0;
+}
+
+.memo-block .memo-content p + p {
+    margin-block-start: 0.45rem;
 }
 
 .memo-block .memo-content :first-child {
     margin-block-start: 0;
 }
+
 .memo-block .memo-content :last-child {
     margin-block-end: 0;
 }
-.memo-block .memo-content p:first-child {
-    margin-block-start: 0;
-}
-.memo-block .memo-content p:last-child {
-    margin-block-end: 0;
-}
 
+/* 媒体画廊（单图自适应分桶 + 多图等高横排条带，无双重 padding） */
 .memo-photo-gallery {
     position: relative;
+    z-index: 1;
     max-inline-size: 100%;
+    min-inline-size: 0;
 }
 
 .memo-photo-stack {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
     max-inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.memo-photo-stack.is-single {
+    display: block;
+    max-inline-size: 100%;
+}
+
+.memo-photo-stack.is-single-video {
+    display: block;
+    max-inline-size: min(100%, 28rem);
+}
+
+/* 2 张及以上：微倾斜叠放照片条带（无拍立得白底相框，保留倾斜/叠压/悬停回正/右侧让位） */
+.memo-block:has(.memo-photo-stack.is-strip) {
+    padding-block-end: 0.15rem;
+}
+
+.memo-photo-stack.is-strip {
+    display: flex;
+    align-items: center;
+    gap: 0;
     overflow-x: auto;
     overflow-y: hidden;
-    /* 图片会按 --tilt 随机旋转，overflow 会在 padding box 边缘裁剪：
-       上下留出旋转角外扩（约 6px）和悬停阴影（最大 14px）所需的空间，
-       气泡自身不再重复叠加下内边距，照片下方就不会出现一圈被切掉的硬阴影。 */
-    padding: 1rem 0.5rem 1rem;
+    /* overflow-y: hidden 会在 padding box 裁切：预留倾角外扩（2°/282px ≈ 5px）、
+       hover 放大抬起（scale 1.035 + translateY -2px）与阴影（最大 14px）空间 */
+    padding: 1rem 0.65rem 1rem;
     scrollbar-width: thin;
     scrollbar-color: var(--sb-thumb-color) var(--sb-track-color);
 }
 
-/* 照片组是气泡最后一块内容时，气泡的下内边距收窄：
-   真正撑开底部空间的交给照片栈自己的 padding（阴影和旋转角都在里面）。 */
-.memo-block:has(.memo-photo-stack) {
-    padding-block-end: 0.2rem;
-}
-
 /* 原生滚动条只在没有 JS（按钮不可用）时作为兜底；JS 接管后隐藏，改用两侧按钮翻页 */
-.memo-photo-gallery[data-gallery-ready='true'] .memo-photo-stack {
+.memo-photo-gallery[data-gallery-ready='true'] .memo-photo-stack.is-strip {
     scrollbar-width: none;
 }
 
-.memo-photo-gallery[data-gallery-ready='true'] .memo-photo-stack::-webkit-scrollbar {
+.memo-photo-gallery[data-gallery-ready='true'] .memo-photo-stack.is-strip::-webkit-scrollbar {
     display: none;
 }
 
-.memo-photo-stack::-webkit-scrollbar {
+.memo-photo-stack.is-strip::-webkit-scrollbar {
     block-size: var(--sb-size);
     background: var(--sb-track-color);
 }
 
-.memo-photo-stack::-webkit-scrollbar-track {
+.memo-photo-stack.is-strip::-webkit-scrollbar-track {
     background: var(--sb-track-color);
     border-radius: 3px;
 }
 
-.memo-photo-stack::-webkit-scrollbar-thumb {
+.memo-photo-stack.is-strip::-webkit-scrollbar-thumb {
     background: var(--sb-thumb-color);
     border-radius: 3px;
 }
@@ -672,23 +714,60 @@
 
 .memo-photo {
     position: relative;
-    flex: 0 0 auto;
-    inline-size: var(--photo-width, 9rem);
-    block-size: var(--photo-height, 5.56rem);
     margin: 0;
     padding: 0;
+    overflow: hidden;
+    border-radius: 7px;
+    background: var(--memo-img-bg);
+    outline: 1px solid var(--memo-img-outline);
+    outline-offset: -1px;
+    min-inline-size: 0;
+    min-block-size: 0;
 }
 
-/* 同步期已拿到尺寸的照片：构建期就定好宽高（高 112px，宽 = 高 × 真实朝向比例），
-   图片未加载完时占位就是最终形状，不会再「先横后竖」跳一下；
-   没尺寸的老图仍由 JS 在 load 后补，行为不变。 */
-.memo-photo[data-sized='true'] {
-    block-size: var(--photo-height, 7rem);
-    inline-size: var(--photo-width, calc(var(--photo-height, 7rem) * var(--photo-ratio, 1.61803398875)));
+.memo-photo-stack.is-single > .memo-photo,
+.memo-photo-stack.is-single-video > .memo-photo {
+    max-inline-size: 100%;
+    border-radius: 10px;
 }
 
-.memo-photo + .memo-photo {
-    margin-inline-start: -0.45rem;
+.memo-photo-stack.is-strip > .memo-photo {
+    --photo-h: 8rem;
+    flex: 0 0 auto;
+    inline-size: var(--photo-w-desktop);
+    block-size: var(--photo-h);
+    box-shadow:
+        0 3px 10px rgb(0 0 0 / 0.1),
+        0 1px 2px rgb(0 0 0 / 0.06);
+    transform: rotate(var(--tilt, 0deg));
+    transform-origin: center;
+    will-change: transform;
+    transition:
+        transform 220ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+        box-shadow 220ms ease;
+}
+
+.memo-photo-stack.is-strip > .memo-photo + .memo-photo {
+    margin-inline-start: -0.6rem;
+}
+
+.memo-photo-stack.is-strip > .memo-photo.is-right {
+    transform: translateX(1.25rem) rotate(var(--tilt, 0deg));
+}
+
+.memo-photo-stack.is-strip > .memo-photo.is-active,
+.memo-photo-stack.is-strip > .memo-photo:hover,
+.memo-photo-stack.is-strip > .memo-photo:focus-within {
+    z-index: 5;
+    transform: translateY(-2px) rotate(0deg) scale(1.035);
+    box-shadow:
+        0 6px 14px rgb(0 0 0 / 0.14),
+        0 2px 4px rgb(0 0 0 / 0.08);
+}
+
+.memo-photo-stack.is-strip > .memo-photo:hover ~ .memo-photo,
+.memo-photo-stack.is-strip > .memo-photo:focus-within ~ .memo-photo {
+    transform: translateX(1.25rem) rotate(var(--tilt, 0deg));
 }
 
 .memo-photo img {
@@ -696,59 +775,63 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-    border-radius: 0.55rem;
-    outline: 1px solid rgb(0 0 0 / 0.1);
-    outline-offset: -1px;
-    box-shadow:
-        0 1px 2px rgb(0 0 0 / 0.06),
-        0 4px 8px rgb(0 0 0 / 0.05);
-    transform: rotate(var(--tilt, 0deg));
-    transform-origin: center;
-    transition:
-        transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
-        box-shadow 260ms ease;
+    object-position: center;
     cursor: zoom-in;
-    will-change: transform;
+    transition: transform 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
-.memo-photo.is-right img {
-    transform: translateX(1.25rem) rotate(var(--tilt, 0deg));
+.memo-photo.is-top-aligned img {
+    object-position: top center;
 }
 
-.memo-photo.is-active {
-    z-index: 4;
+.memo-photo-stack.is-single > .memo-photo:hover img {
+    transform: scale(1.015);
 }
 
-.memo-photo.is-active img,
-.memo-photo:hover img {
-    transform: translateY(-1px) rotate(0deg) scale(1.035);
-    /* 放大以图片自身中心为原点，而不是从左边缘往右撑开 */
-    transform-origin: center;
-    box-shadow:
-        0 4px 10px rgb(0 0 0 / 0.1),
-        0 1px 3px rgb(0 0 0 / 0.06);
+.memo-photo-chip {
+    position: absolute;
+    inset-inline-end: 6px;
+    inset-block-end: 6px;
+    z-index: 2;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.58);
+    color: #fff;
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    pointer-events: none;
 }
 
-.memo-photo:hover {
-    z-index: 4;
-}
-
-.memo-photo:hover ~ .memo-photo img {
-    transform: translateX(1.25rem) rotate(var(--tilt, 0deg));
-}
-
-.memo-photo:first-child:hover img,
-.memo-photo:only-child:hover img {
-    transform: translateY(-1px) rotate(0deg) scale(1.025);
-    transform-origin: center;
+.memo-photo.is-video {
+    background: #000;
 }
 
 .memo-photo video {
     display: block;
+    inline-size: 100%;
     block-size: 100%;
+    object-fit: contain;
+}
+
+.memo-photo-stack.is-single-video > .memo-photo.is-video video {
     inline-size: auto;
-    max-inline-size: 20rem;
-    border-radius: 0.55rem;
+    block-size: auto;
+    max-inline-size: 28rem;
+    max-block-size: 24rem;
+    width: min(100%, 28rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .memo-text,
+    .memo-photo,
+    .memo-photo img,
+    .memo-more svg {
+        transition: none;
+    }
 }
 
 /* NeoDB card */
@@ -934,7 +1017,7 @@
 }
 .timeline-list .memo-block .memo-content.markdown {
     font-size: var(--fs-prose);
-    line-height: var(--lh-prose);
+    line-height: 1.72;
 }
 .timeline-list .memo-block .memo-content.markdown h1,
 .timeline-list .memo-block .memo-content.markdown h2,
@@ -990,22 +1073,20 @@
 }
 
 @media (max-width: 34rem) {
-    .memo-photo-stack {
-        overflow-x: auto;
-        padding: 0.9rem 0.35rem 1rem;
+    .memo-photo-stack.is-strip {
+        gap: 0;
+        padding: 0.7rem 0.55rem 0.85rem;
     }
-    .memo-photo {
-        inline-size: var(--photo-width, 7.5rem);
-        block-size: var(--photo-height, 4.64rem);
+    .memo-photo-stack.is-strip > .memo-photo {
+        --photo-h: 6.5rem;
+        inline-size: var(--photo-w-mobile);
     }
-    .memo-photo[data-sized='true'] {
-        block-size: var(--photo-height, 5.625rem);
-        inline-size: var(--photo-width, calc(var(--photo-height, 5.625rem) * var(--photo-ratio, 1.61803398875)));
+    .memo-photo-stack.is-strip > .memo-photo + .memo-photo {
+        margin-inline-start: -0.5rem;
     }
-    .memo-photo + .memo-photo {
-        margin-inline-start: -1.2rem;
-    }
-    .memo-photo.is-right img {
+    .memo-photo-stack.is-strip > .memo-photo.is-right,
+    .memo-photo-stack.is-strip > .memo-photo:hover ~ .memo-photo,
+    .memo-photo-stack.is-strip > .memo-photo:focus-within ~ .memo-photo {
         transform: translateX(0.8rem) rotate(var(--tilt, 0deg));
     }
     .neodb-card {
