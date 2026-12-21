@@ -1,5 +1,110 @@
 [
   {
+    "id": "2026-12-21",
+    "plays": 8,
+    "trackCount": 8,
+    "artists": 8,
+    "durationSecs": 1828,
+    "tracks": [
+      {
+        "title": "我在人民广场吃炸鸡",
+        "artist": "阿肆",
+        "album": "",
+        "plays": 1,
+        "duration": 214,
+        "lastPlayedAt": 1797835008,
+        "time": "14:36",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/JG9uzVO4iVcy03gB1mb-AA==/109951172945794256.jpg?param=240y240",
+        "hue": 170
+      },
+      {
+        "title": "25°C",
+        "artist": "万妮达Vinida Weng",
+        "album": "",
+        "plays": 1,
+        "duration": 186,
+        "lastPlayedAt": 1797834821,
+        "time": "14:33",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/k-KDP3flnuAwHJdsIIV-Vw==/109951174311873351.jpg?param=240y240",
+        "hue": 343
+      },
+      {
+        "title": "有点甜",
+        "artist": "汪苏泷 / By2",
+        "album": "",
+        "plays": 1,
+        "duration": 235,
+        "lastPlayedAt": 1797834586,
+        "time": "14:29",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/KUUrg-bbybCdG_EwDSnNFA==/109951164176658680.jpg?param=240y240",
+        "hue": 96
+      },
+      {
+        "title": "在木星",
+        "artist": "朴树",
+        "album": "",
+        "plays": 1,
+        "duration": 254,
+        "lastPlayedAt": 1797834332,
+        "time": "14:25",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/W_5XiCv3rGS1-J7EXpHSCQ==/18885211718782327.jpg?param=240y240",
+        "hue": 28
+      },
+      {
+        "title": "今日晴",
+        "artist": "鞠婧祎",
+        "album": "",
+        "plays": 1,
+        "duration": 231,
+        "lastPlayedAt": 1797834100,
+        "time": "14:21",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/x5WWGvZoSOOftNoI11o0kA==/109951170318436608.jpg?param=240y240",
+        "hue": 336
+      },
+      {
+        "title": "The Fate of Ophelia",
+        "artist": "Taylor Swift",
+        "album": "",
+        "plays": 1,
+        "duration": 226,
+        "lastPlayedAt": 1797833874,
+        "time": "14:17",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/kgSrl1121l_8KNc77j8Qkw==/109951172077792684.jpg?param=240y240",
+        "hue": 256
+      },
+      {
+        "title": "小熊",
+        "artist": "金志文",
+        "album": "",
+        "plays": 1,
+        "duration": 229,
+        "lastPlayedAt": 1797833644,
+        "time": "14:14",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/oVzAwLO_rt1dpg0PVJGeKg==/109951174257598135.jpg?param=240y240",
+        "hue": 314
+      },
+      {
+        "title": "用尽我的一切奔向你",
+        "artist": "周笔畅",
+        "album": "",
+        "plays": 1,
+        "duration": 253,
+        "lastPlayedAt": 1797833391,
+        "time": "14:09",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/htpftbNRkgXtT9Wqga4jNQ==/109951174425054816.jpg?param=240y240",
+        "hue": 43
+      }
+    ]
+  },
+  {
     "id": "2026-12-20",
     "plays": 43,
     "trackCount": 43,
