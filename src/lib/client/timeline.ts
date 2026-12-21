@@ -1,8 +1,9 @@
-// 时间线页交互：无限滚动 + memo 展开 + 图片堆叠画廊 + 滚动渐入。
+// 时间线页交互：无限滚动 + memo 展开 + 自适应媒体画廊 + 滚动渐入。
 // 由 List.astro 通过 onPageLoad(initTimeline) 挂载；这里沿用原有 DOM 结构，
 // 类型层面先关闭检查，后续可逐步补类型。
 // @ts-nocheck
 import initZoom from './zoom';
+import { computePhotoGalleryLayout } from '../memo-media';
 
     export function initTimeline(): (() => void) | void {
         let activeCleanup = null;
@@ -25,35 +26,53 @@ import initZoom from './zoom';
                     const block = box.closest('.memo-block');
                     const button = block?.querySelector('[data-memo-more]');
                     if (!button) return null;
+                    const bar = block?.querySelector('[data-memo-more-bar]') ?? null;
+                    const label = button.querySelector('[data-memo-more-label]') ?? null;
                     const body = box.querySelector('.memo-content');
-                    return { box, button, body };
+                    return { box, button, bar, label, body };
                 })
                 .filter(Boolean);
 
-            // 先把所有盒子的溢出状态量完（读），再统一写 class / aria（写）。
-            // 逐块「量一个、改一个」会让下一块的 scrollHeight 强制重排一次，列表越长越慢。
-            items.forEach(({ box, button }) => {
-                if (box.classList.contains('is-expanded')) return;
-                const overflow = box.scrollHeight > box.clientHeight + 2;
+            const applyCollapsedUi = ({ box, button, bar, label }, overflow) => {
                 box.classList.toggle('is-collapsed', overflow);
                 button.hidden = !overflow;
+                if (bar) bar.hidden = !overflow;
                 button.setAttribute('aria-expanded', 'false');
+                button.setAttribute('aria-label', '展开全文');
+                button.setAttribute('title', '展开全文');
+                if (label) label.textContent = '展开全文';
+            };
+
+            // 先把所有盒子的溢出状态量完（读），再统一写 class / aria（写）。
+            // 逐块「量一个、改一个」会让下一块的 scrollHeight 强制重排一次，列表越长越慢。
+            const overflows = items.map(({ box }) =>
+                box.classList.contains('is-expanded') ? null : box.scrollHeight > box.clientHeight + 2
+            );
+            items.forEach((entry, index) => {
+                const overflow = overflows[index];
+                if (overflow === null) return;
+                applyCollapsedUi(entry, overflow);
             });
 
-            items.forEach(({ box, button, body }) => {
+            items.forEach((entry) => {
+                const { box, button, bar, label, body } = entry;
                 const sync = () => {
                     if (box.classList.contains('is-expanded')) return;
-                    const overflow = box.scrollHeight > box.clientHeight + 2;
-                    box.classList.toggle('is-collapsed', overflow);
-                    button.hidden = !overflow;
-                    button.setAttribute('aria-expanded', 'false');
+                    applyCollapsedUi(entry, box.scrollHeight > box.clientHeight + 2);
                 };
 
-                if (body && 'ResizeObserver' in window) {
-                    new ResizeObserver(() => sync()).observe(body);
+                if ('ResizeObserver' in window) {
+                    const observer = new ResizeObserver(() => sync());
+                    observer.observe(box);
+                    if (body) observer.observe(body);
                 }
+                const row = box.closest('.ledger-row');
+                row?.addEventListener('contentvisibilityautostatechange', (event) => {
+                    if (!event.skipped) sync();
+                });
                 if (document.fonts?.ready) document.fonts.ready.then(sync);
                 window.addEventListener('load', sync);
+                requestAnimationFrame(() => requestAnimationFrame(sync));
 
                 button.addEventListener('click', () => {
                     const isExpanded = box.classList.contains('is-expanded');
@@ -61,20 +80,32 @@ import initZoom from './zoom';
                         box.classList.remove('is-expanded');
                         box.classList.add('is-collapsed');
                         button.setAttribute('aria-label', '展开全文');
+                        button.setAttribute('title', '展开全文');
                         button.setAttribute('aria-expanded', 'false');
+                        if (label) label.textContent = '展开全文';
                         button.hidden = false;
+                        if (bar) bar.hidden = false;
                         window.setTimeout(sync, 300);
                     } else {
                         box.style.setProperty('--memo-expanded-height', `${box.scrollHeight}px`);
                         box.classList.add('is-expanded');
                         box.classList.remove('is-collapsed');
                         button.setAttribute('aria-label', '收起');
+                        button.setAttribute('title', '收起');
                         button.setAttribute('aria-expanded', 'true');
+                        if (label) label.textContent = '收起';
                         button.hidden = false;
+                        if (bar) bar.hidden = false;
                     }
                 });
             });
         };
+
+        const GALLERY_LAYOUT_CLASSES = [
+            'is-single',
+            'is-single-video',
+            'is-strip'
+        ];
 
         const setupPhotoStacks = (root = document) => {
             root.querySelectorAll('.memo-photo-stack').forEach((stack) => {
@@ -122,43 +153,86 @@ import initZoom from './zoom';
                     window.addEventListener('resize', syncGalleryNav);
                 }
 
-                const setPhotoSize = (photo) => {
-                    // 构建期已按同步期的尺寸定好宽高（data-sized），这里再测一遍只会白跳一下
-                    if (photo.dataset.sized === 'true') return;
-                    const image = photo.querySelector('img');
-                    if (!image) return;
-                    const naturalWidth = image.naturalWidth;
-                    const naturalHeight = image.naturalHeight;
-                    if (!naturalWidth || !naturalHeight) return;
-                    const compact = window.innerWidth <= 544;
-                    const height = compact ? 90 : 112;
-                    // 只用两种固定比例：横向长边 1.618，纵向短边 1 / 1.618。
-                    const ratio = naturalWidth >= naturalHeight ? 1.61803398875 : 1 / 1.61803398875;
-                    photo.style.setProperty('--photo-width', `${Math.round(height * ratio)}px`);
-                    photo.style.setProperty('--photo-height', `${height}px`);
+                const isImgOnly = stack.dataset.imgOnly === 'true';
+
+                // 缺尺寸元信息的老图在 load 后按与构建期一致的单图分桶/等高条带规则更新样式
+                const syncGalleryLayout = () => {
+                    if (stack.dataset.layout === 'single-video') return;
+                    const entries = photos.map((photo) => {
+                        const image = photo.querySelector('img');
+                        const type = photo.dataset.mediaType || (photo.querySelector('video') ? 'video' : 'image');
+                        let width = Number(photo.dataset.naturalW) || 0;
+                        let height = Number(photo.dataset.naturalH) || 0;
+                        if ((!width || !height) && image && image.naturalWidth && image.naturalHeight) {
+                            width = image.naturalWidth;
+                            height = image.naturalHeight;
+                            photo.dataset.naturalW = String(width);
+                            photo.dataset.naturalH = String(height);
+                        }
+                        return {
+                            type,
+                            size: width > 0 && height > 0 ? { width, height } : null
+                        };
+                    });
+
+                    const computed = computePhotoGalleryLayout(entries, isImgOnly);
+                    GALLERY_LAYOUT_CLASSES.forEach((cls) => stack.classList.remove(cls));
+                    stack.classList.add(`is-${computed.layout}`);
+                    stack.dataset.layout = computed.layout;
+
+                    photos.forEach((photo, index) => {
+                        const itemLayout = computed.items[index];
+                        if (!itemLayout) return;
+                        photo.dataset.mediaBucket = itemLayout.bucket;
+                        if (itemLayout.isSized) photo.dataset.sized = 'true';
+                        photo.classList.toggle('is-top-aligned', itemLayout.objectPosition === 'top center');
+                        if (itemLayout.style) photo.setAttribute('style', itemLayout.style);
+                        else photo.removeAttribute('style');
+
+                        let chip = photo.querySelector('[data-photo-chip]');
+                        if (itemLayout.chip) {
+                            if (!chip) {
+                                chip = document.createElement('span');
+                                chip.className = 'memo-photo-chip';
+                                chip.setAttribute('data-photo-chip', '');
+                                photo.appendChild(chip);
+                            }
+                            chip.textContent = itemLayout.chip;
+                        } else if (chip) {
+                            chip.remove();
+                        }
+                    });
                 };
 
                 const setActive = (activeIndex) => {
+                    const isStrip = stack.dataset.layout === 'strip';
                     photos.forEach((photo, index) => {
-                        photo.classList.toggle('is-right', activeIndex >= 0 && index > activeIndex);
-                        photo.classList.toggle('is-active', index === activeIndex);
+                        photo.classList.toggle('is-right', isStrip && activeIndex >= 0 && index > activeIndex);
+                        photo.classList.toggle('is-active', isStrip && index === activeIndex);
                     });
                 };
+
+                let hasUnsized = false;
+                let hasImmediate = false;
                 photos.forEach((photo, index) => {
                     const image = photo.querySelector('img');
                     const video = photo.querySelector('video');
                     if (image) {
-                        if (image.complete && image.naturalWidth) setPhotoSize(photo);
-                        else
+                        const isUnsized = photo.dataset.sized !== 'true';
+                        if (isUnsized) hasUnsized = true;
+                        if (image.complete && image.naturalWidth && image.naturalHeight) {
+                            if (isUnsized) hasImmediate = true;
+                        } else {
                             image.addEventListener(
                                 'load',
                                 () => {
-                                    // 宽度确定后溢出状态可能才成立，重新同步一次按钮
-                                    setPhotoSize(photo);
+                                    // 宽度确定后溢出状态可能才成立，重新同步一次布局与翻页按钮
+                                    if (isUnsized) syncGalleryLayout();
                                     syncGalleryNav();
                                 },
                                 { once: true }
                             );
+                        }
                     }
                     if (video) {
                         // 视频拿到时长前宽度是 300px，元数据到齐后溢出状态会变，需要重新同步
@@ -168,7 +242,14 @@ import initZoom from './zoom';
                     photo.addEventListener('pointerenter', () => setActive(index));
                 });
                 stack.addEventListener('pointerleave', () => setActive(-1));
+                if (hasUnsized && hasImmediate) {
+                    syncGalleryLayout();
+                }
                 // 字体、图片陆续就位时气泡宽度/溢出状态还会变，这几个时机各补一次同步
+                const row = stack.closest('.ledger-row');
+                row?.addEventListener('contentvisibilityautostatechange', (event) => {
+                    if (!event.skipped) syncGalleryNav();
+                });
                 if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncGalleryNav).catch(() => {});
                 window.addEventListener('load', syncGalleryNav, { once: true });
                 requestAnimationFrame(() => requestAnimationFrame(syncGalleryNav));
