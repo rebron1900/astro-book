@@ -1,5 +1,73 @@
 [
   {
+    "id": "42460",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E21",
+    "episodeTitle": "杨贵兰突发危重",
+    "overview": "杨贵兰病情突然恶化，相关科室联合抢救。蔷薇焦急等待结果，心脏中心全力与死神争夺时间。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1797916075000,
+    "imageTag": "9e6b30062eeb0de6f2eb75d22458185e_639334787761507476",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
+    "id": "42461",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E22",
+    "episodeTitle": "蔷薇康复出院",
+    "overview": "杨贵兰病情逐渐稳定，蔷薇也终于康复出院。林逸和方筱然的关系进一步拉近，三人的合作更加默契。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1797916048000,
+    "imageTag": "6706dbe0512843cdc541c1d039fd4f2a_639334787772161535",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
+    "id": "42481",
+    "type": "episode",
+    "title": "光阴之外",
+    "episodeCode": "S01E53",
+    "episodeTitle": "鬼坊",
+    "overview": "鬼坊之内满是各种邪异存在，许青以异质掩盖气息，避免被它们察觉。他用夜鸠心血交易毒药与法器，在阴森诡异的集市中小心挑选所需之物。随着金乌气息显露，他渐渐引来周遭诡异的关注，必须赶在天亮前完成交易并离开。",
+    "minutes": 22,
+    "rating": null,
+    "seriesRating": 9.4,
+    "seriesOverview": "天地是万物众生的客舍，光阴是古往今来的过客。残面张开诡异之眼，所视之处生灵涂炭，化为永恒的禁区。残酷末世之下，人如刍狗，少年许青为生存狠辣前行。",
+    "played": false,
+    "playedPercent": 21,
+    "lastPlayedAt": 1797915882000,
+    "imageTag": "6aabe2ca79f5e794ce31b19405ad9ce3_639334694619739437",
+    "cover": "/emby-cover/7782.jpg"
+  },
+  {
+    "id": "42134",
+    "type": "episode",
+    "title": "光阴之外",
+    "episodeCode": "S01E52",
+    "episodeTitle": "三年和明天",
+    "overview": "许青在清剿“夜鸠”组织时，发现七血瞳内部早已腐败。下属老石因女儿重病受江副司胁迫，被迫隐瞒线索。周启凡交出勾结名单，点明若公开彻查引发内乱，七宗联盟便会趁机接管七血瞳。面对两难，许青坚守本心，将计就计伪装成望古大陆的神秘大主顾设局诱敌，不仅一举诛灭夜鸠首领及四千余孽，更借“夜鸠反扑”之名暗中清除了江副司等内部蛀虫。事后，许青宽恕了迫于生计的老石并托付善后。",
+    "minutes": 30,
+    "rating": null,
+    "seriesRating": 9.4,
+    "seriesOverview": "天地是万物众生的客舍，光阴是古往今来的过客。残面张开诡异之眼，所视之处生灵涂炭，化为永恒的禁区。残酷末世之下，人如刍狗，少年许青为生存狠辣前行。",
+    "played": false,
+    "playedPercent": 87,
+    "lastPlayedAt": 1797915845000,
+    "imageTag": "228a12108bfa2b1eff06b7ce23ff5f11_639334694543296021",
+    "cover": "/emby-cover/7782.jpg"
+  },
+  {
     "id": "42459",
     "type": "episode",
     "title": "问心",
@@ -13,7 +81,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797860016000,
-    "imageTag": "736ea6ddb1f94188951c026ebd060227_639331203200065800",
+    "imageTag": "736ea6ddb1f94188951c026ebd060227_639334787750252882",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -30,7 +98,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797857518000,
-    "imageTag": "f46d8f5c62c5e1bfc5b921ad797f2230_639331203178202384",
+    "imageTag": "f46d8f5c62c5e1bfc5b921ad797f2230_639334787740105062",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -47,7 +115,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797854947000,
-    "imageTag": "5377a752359036699fc328c0cb517555_639331203152361234",
+    "imageTag": "5377a752359036699fc328c0cb517555_639334787729385491",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -64,7 +132,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797770716000,
-    "imageTag": "75fb419ed377245e180e8c3b364f97ca_639331203136880545",
+    "imageTag": "75fb419ed377245e180e8c3b364f97ca_639334787717937087",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -81,7 +149,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797770077000,
-    "imageTag": "0b81dd1cda3dc034754bb925a398d656_639331203120929878",
+    "imageTag": "0b81dd1cda3dc034754bb925a398d656_639334787706475179",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -91,7 +159,7 @@
     "meta": "2026 · 动作",
     "overview": "讲述两个鲁蛇高中生渊仔、阿义遇上了身怀盖世武功的流浪汉黄骏，他们不只要重建这个城市的正义，也要解开黄骏的身世之谜，还有功夫背后的颠覆性大秘密。",
     "minutes": 115,
-    "rating": 5.5,
+    "rating": 6.8,
     "seriesRating": null,
     "seriesOverview": null,
     "played": true,
@@ -114,7 +182,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797742510000,
-    "imageTag": "176dbe1b7cea8cbd0ea4d7267e9d61cb_639331203109501134",
+    "imageTag": "176dbe1b7cea8cbd0ea4d7267e9d61cb_639334787696288536",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -131,7 +199,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797690437000,
-    "imageTag": "8780c61af8be0cce533184b675641d8e_639331203042676353",
+    "imageTag": "8780c61af8be0cce533184b675641d8e_639334787674720922",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -148,7 +216,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797687919000,
-    "imageTag": "485fddefddb47f0e5b0c95954819dd3d_639331203010443608",
+    "imageTag": "485fddefddb47f0e5b0c95954819dd3d_639334787663521604",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -165,7 +233,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797685407000,
-    "imageTag": "108b69ffdc830bf58934bae3fb15272e_639331202988559492",
+    "imageTag": "108b69ffdc830bf58934bae3fb15272e_639334787652229784",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -182,7 +250,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797682871000,
-    "imageTag": "51e92de1452a4cd4003d06426526893c_639331202924918252",
+    "imageTag": "51e92de1452a4cd4003d06426526893c_639334787641692319",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -199,7 +267,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797660561000,
-    "imageTag": "24030b66f9aac8a873ed54f670b43f3d_639331202901269090",
+    "imageTag": "24030b66f9aac8a873ed54f670b43f3d_639334787630925357",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -216,7 +284,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797658022000,
-    "imageTag": "cc53eccb747372dd21d82ce41db3f434_639331202847547669",
+    "imageTag": "cc53eccb747372dd21d82ce41db3f434_639334787619657800",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -233,7 +301,7 @@
     "played": false,
     "playedPercent": 8,
     "lastPlayedAt": 1797657797000,
-    "imageTag": "992ec3bd8f14f3c75e5fb743a4e15d1a_639331203395133624",
+    "imageTag": "992ec3bd8f14f3c75e5fb743a4e15d1a_639334787860433188",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -250,7 +318,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797655132000,
-    "imageTag": "4d7b562019f8db57e34a3bb701152bce_639331203374211106",
+    "imageTag": "4d7b562019f8db57e34a3bb701152bce_639334787849535974",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -267,7 +335,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797652465000,
-    "imageTag": "cc75adc4a2188519f049d2eefa6cd994_639331203359730880",
+    "imageTag": "cc75adc4a2188519f049d2eefa6cd994_639334787837678049",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -284,7 +352,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797649798000,
-    "imageTag": "04a3b1391323f5d459da6edce5dfbf06_639331203331553030",
+    "imageTag": "04a3b1391323f5d459da6edce5dfbf06_639334787826416400",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -301,7 +369,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797647132000,
-    "imageTag": "773511325e63163806f86cafd7de50d9_639331203316287532",
+    "imageTag": "773511325e63163806f86cafd7de50d9_639334787815748713",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -318,7 +386,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797644466000,
-    "imageTag": "0db0a2ec1f62b4cf32d95495b336d725_639331203282536001",
+    "imageTag": "0db0a2ec1f62b4cf32d95495b336d725_639334787803779254",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -335,41 +403,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797641801000,
-    "imageTag": "d78f996a8f41c333cb64080f8e8b8106_639331203264766236",
-    "cover": "/emby-cover/42391.jpg"
-  },
-  {
-    "id": "42461",
-    "type": "episode",
-    "title": "问心",
-    "episodeCode": "S01E22",
-    "episodeTitle": "蔷薇康复出院",
-    "overview": "杨贵兰病情逐渐稳定，蔷薇也终于康复出院。林逸和方筱然的关系进一步拉近，三人的合作更加默契。",
-    "minutes": 46,
-    "rating": null,
-    "seriesRating": 8.4,
-    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": true,
-    "playedPercent": 100,
-    "lastPlayedAt": 1797639134000,
-    "imageTag": "6706dbe0512843cdc541c1d039fd4f2a_639331203246862243",
-    "cover": "/emby-cover/42391.jpg"
-  },
-  {
-    "id": "42460",
-    "type": "episode",
-    "title": "问心",
-    "episodeCode": "S01E21",
-    "episodeTitle": "杨贵兰突发危重",
-    "overview": "杨贵兰病情突然恶化，相关科室联合抢救。蔷薇焦急等待结果，心脏中心全力与死神争夺时间。",
-    "minutes": 46,
-    "rating": null,
-    "seriesRating": 8.4,
-    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": true,
-    "playedPercent": 100,
-    "lastPlayedAt": 1797636468000,
-    "imageTag": "9e6b30062eeb0de6f2eb75d22458185e_639331203219116897",
+    "imageTag": "d78f996a8f41c333cb64080f8e8b8106_639334787793201309",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -386,7 +420,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797617776000,
-    "imageTag": "e86d184ed1cdf197d40cd2d928393b4a_639331203080172281",
+    "imageTag": "e86d184ed1cdf197d40cd2d928393b4a_639334787685373092",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -403,7 +437,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797599232000,
-    "imageTag": "0317c2665e6097cecb0a9c11fa3bf41e_639331202820746476",
+    "imageTag": "0317c2665e6097cecb0a9c11fa3bf41e_639334787607913228",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -420,7 +454,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797596714000,
-    "imageTag": "5091afb69cb977c252eddafcb6cb7459_639331202789574754",
+    "imageTag": "5091afb69cb977c252eddafcb6cb7459_639334787596746572",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -437,7 +471,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797594996000,
-    "imageTag": "a16d4ceb1c3be7503bbb68b8a41d09f8_639331202763837263",
+    "imageTag": "a16d4ceb1c3be7503bbb68b8a41d09f8_639334787586347261",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -454,7 +488,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797570502000,
-    "imageTag": "5391388fc81ae2d9624b04a2ae2b1d41_639331202738542818",
+    "imageTag": "5391388fc81ae2d9624b04a2ae2b1d41_639334787575487285",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -462,7 +496,8 @@
     "type": "episode",
     "title": "多喜一家人",
     "episodeCode": "S01E34",
-    "episodeTitle": "第 34 集",
+    "episodeTitle": "千金散尽还复来，赛家迎来大团圆",
+    "overview": "面对巨额索赔和十八年前的旧案，赛多喜颤巍巍地将存折交给了闻佳音，让她看着安排。闻佳音与宋引娣交心，最终宋引娣哭着同意撤诉，石永年也放下了十八年的执念。小五得知身世后，依然选择留在赛家。赛秀亮因故意让妻子怀孕导致婚姻破裂，杨美帆选择离婚独自生下孩子。一家人最终经历了风波，重新坐在一张桌子上吃饭，实现了赛多喜“家和万事兴”的夙愿。",
     "minutes": 46,
     "rating": null,
     "seriesRating": 8.5,
@@ -470,6 +505,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797510047000,
+    "imageTag": "6822a5996e5791e0416653e1e8b3a8a2_639334787058257334",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -477,7 +513,8 @@
     "type": "episode",
     "title": "多喜一家人",
     "episodeCode": "S01E33",
-    "episodeTitle": "第 33 集",
+    "episodeTitle": "宋引娣与石永年起诉赛家",
+    "overview": "宋引娣为了夺回儿子赛秀利，与闻佳音发生激烈争吵，石永年也表示要处理弟弟儿子的归属问题。石永年一纸诉状将赛多喜告上法庭，索赔一千万，并要求让出赛秀利的监护权。十八年前棚户区拆迁拉闸停电引发火灾的真相彻底曝光，赛家面临前所未有的危机。",
     "minutes": 46,
     "rating": null,
     "seriesRating": 8.5,
@@ -485,6 +522,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797508638000,
+    "imageTag": "aecbce804586bed8012938d9f88d8e52_639334787048856871",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -492,7 +530,8 @@
     "type": "episode",
     "title": "多喜一家人",
     "episodeCode": "S01E32",
-    "episodeTitle": "第 32 集",
+    "episodeTitle": "小五身世之谜揭开",
+    "overview": "搬家时，宋引娣无意中在墙壁报纸上看到了关于何三畏的消息。马久成向石永年透露，何三畏有个儿子。宋引娣跑到工地，摘下赛秀利的帽子让赛多喜看，指出这孩子长得像何三畏。面对众人，石永年情绪失控地指出，当年就是赛多喜害死了何三畏。同时，赛秀亮得知妻子杨美帆怀孕，惊喜万分，但杨美帆却怀疑他是故意弄破避孕套，满脸愁容。",
     "minutes": 46,
     "rating": null,
     "seriesRating": 8.5,
@@ -500,6 +539,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797508583000,
+    "imageTag": "1010532da6fd39e99ae3e7d96ccf5985_639334787037936334",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -511,12 +551,12 @@
     "overview": "魏娆与宿敌一同陷入致命陷阱，为了最终了结恩怨，她不惜赌上一切。但她所付出的牺牲，能否拯救京城？",
     "minutes": 41,
     "rating": 6.5,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797497850000,
-    "imageTag": "da7e0e39a53b496d85e0d5bc1ec894a3_639322689863310709",
+    "imageTag": "da7e0e39a53b496d85e0d5bc1ec894a3_639334783211185365",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -524,7 +564,8 @@
     "type": "episode",
     "title": "多喜一家人",
     "episodeCode": "S01E31",
-    "episodeTitle": "第 31 集",
+    "episodeTitle": "闻佳音狮子大开口要五成",
+    "overview": "趁着过年聚餐，赛秀亮提议商量分钱。赛秀河坚持要三成，闻佳音则提出自己要五成（六百万），理由是未来要撑起三个家。赛千金也哭着表示要分两成。赛秀亮对大嫂狮子大开口极为不满，两人发生激烈争吵，赛秀亮甚至指出赛秀利（小五）不是赛家人，不该分钱，让场面陷入僵局。",
     "minutes": 47,
     "rating": null,
     "seriesRating": 8.5,
@@ -532,6 +573,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797483805000,
+    "imageTag": "ea469cffd8f20779b89026e4540863d1_639334787027491937",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -558,13 +600,13 @@
     "episodeTitle": "冥府",
     "overview": "一次严酷的突击搜查让科拉不得不潜入洛杉矶警局，取回一件被查扣的物品，而这件物品将揭露一个被掩埋的真相。",
     "minutes": 63,
-    "rating": 5.593,
-    "seriesRating": 6.2,
+    "rating": 6.1,
+    "seriesRating": 6.5,
     "seriesOverview": "科拉曾是一名逃亡者，后成为\"银翼杀手\"；她与命不久矣的复制人奥尔文联手，在重获新生的洛杉矶城中追捕一名逃亡者。在此过程中，她们揭开了一个足以摧毁这座脆弱城市的真相。",
     "played": false,
     "playedPercent": 32,
     "lastPlayedAt": 1797339468000,
-    "imageTag": "0a1a4ff03ce9b423f4c9599664c7dce6_639322670542787406",
+    "imageTag": "0a1a4ff03ce9b423f4c9599664c7dce6_639334748345265064",
     "cover": "/emby-cover/41842.jpg"
   },
   {
@@ -581,7 +623,7 @@
     "played": false,
     "playedPercent": 31,
     "lastPlayedAt": 1797333623000,
-    "imageTag": "baedde12ce645585890d82f82a811233_639322616677199483",
+    "imageTag": "baedde12ce645585890d82f82a811233_639334685906692181",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -598,7 +640,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797332401000,
-    "imageTag": "e0842a83310c7d77d5318ce0f9cf092b_639322616504134231",
+    "imageTag": "e0842a83310c7d77d5318ce0f9cf092b_639334685777511435",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -615,7 +657,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797331425000,
-    "imageTag": "4e7692f89801f56cf07607e1a9bd96c4_639332480498252984",
+    "imageTag": "4e7692f89801f56cf07607e1a9bd96c4_639334712565445600",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -632,7 +674,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797330987000,
-    "imageTag": "de8197438296783173402edc776ad503_639331573097785180",
+    "imageTag": "de8197438296783173402edc776ad503_639334711081705781",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -640,8 +682,8 @@
     "type": "episode",
     "title": "多喜一家人",
     "episodeCode": "S01E30",
-    "episodeTitle": "赛家分钱风波与全家福",
-    "overview": "赛秀河向赛秀亮提出分钱要三成才能闭嘴。赛多喜感叹分钱之难，提议在雪中拍一张全家福。一家人难得在雪花飘飞中合影留念，共同祝愿新年快乐。马久成已查明宋引娣是何三畏的妻子，赛秀利的身世之谜即将揭开，十八年前的真相即将浮出水面。",
+    "episodeTitle": "赛家除夕拍全家福",
+    "overview": "过年期间，赛秀河向二哥提出分钱时自己要拿三成。赛多喜看着为了钱各怀心思的子女，感慨当家之难，提议趁着下雪拍一张全家福。在飘飞的雪花中，一家人难得地合影留念，共同祝愿新年快乐。但表面的祥和下，分家产的矛盾已经一触即发。",
     "minutes": 47,
     "rating": null,
     "seriesRating": 8.5,
@@ -649,6 +691,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797328436000,
+    "imageTag": "0f888cc37fe04051d7164c8be7978792_639334787017215313",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -665,7 +708,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797257010000,
-    "imageTag": "4ff8d0814916274d6e7ff8dc70b190c1_639323300744174255",
+    "imageTag": "4ff8d0814916274d6e7ff8dc70b190c1_639334787007177087",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -682,7 +725,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797254475000,
-    "imageTag": "cf62baba9638a515509ef91db043d2cc_639323300688253439",
+    "imageTag": "cf62baba9638a515509ef91db043d2cc_639334786996212959",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -699,7 +742,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797251948000,
-    "imageTag": "478370bbc8aeeb56647dd82b5d78698a_639323300663733892",
+    "imageTag": "478370bbc8aeeb56647dd82b5d78698a_639334786986165978",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -716,25 +759,8 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797251755000,
-    "imageTag": "0fd41da7afe0c89d38968e256ea9bd61_639323300620021123",
+    "imageTag": "0fd41da7afe0c89d38968e256ea9bd61_639334786974284816",
     "cover": "/emby-cover/41692.jpg"
-  },
-  {
-    "id": "42134",
-    "type": "episode",
-    "title": "光阴之外",
-    "episodeCode": "S01E52",
-    "episodeTitle": "三年和明天",
-    "overview": "许青在清剿“夜鸠”组织时，发现七血瞳内部早已腐败。下属老石因女儿重病受江副司胁迫，被迫隐瞒线索。周启凡交出勾结名单，点明若公开彻查引发内乱，七宗联盟便会趁机接管七血瞳。面对两难，许青坚守本心，将计就计伪装成望古大陆的神秘大主顾设局诱敌，不仅一举诛灭夜鸠首领及四千余孽，更借“夜鸠反扑”之名暗中清除了江副司等内部蛀虫。事后，许青宽恕了迫于生计的老石并托付善后。",
-    "minutes": 30,
-    "rating": null,
-    "seriesRating": 9.3,
-    "seriesOverview": "天地是万物众生的客舍，光阴是古往今来的过客。残面张开诡异之眼，所视之处生灵涂炭，化为永恒的禁区。残酷末世之下，人如刍狗，少年许青为生存狠辣前行。",
-    "played": false,
-    "playedPercent": 87,
-    "lastPlayedAt": 1797242165000,
-    "imageTag": "228a12108bfa2b1eff06b7ce23ff5f11_639332438594658193",
-    "cover": "/emby-cover/7782.jpg"
   },
   {
     "id": "42054",
@@ -750,7 +776,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797176815000,
-    "imageTag": "51566b811b36d08fa33dbc58aa9a25d4_639331573086993101",
+    "imageTag": "51566b811b36d08fa33dbc58aa9a25d4_639334711069416382",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -767,7 +793,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797175383000,
-    "imageTag": "46ed9aa133aaf88ced66c919251862a1_639331930876190667",
+    "imageTag": "46ed9aa133aaf88ced66c919251862a1_639334728010629175",
     "cover": "/emby-cover/42068.jpg"
   },
   {
@@ -784,7 +810,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797164983000,
-    "imageTag": "0cc5a2044604771702e67e1955d1bd34_639323300570137651",
+    "imageTag": "0cc5a2044604771702e67e1955d1bd34_639334786964732727",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -801,7 +827,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797163161000,
-    "imageTag": "8c06fa6661b9122774c8d6cd6c565fcb_639323300533696719",
+    "imageTag": "8c06fa6661b9122774c8d6cd6c565fcb_639334786954288185",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -818,7 +844,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797138889000,
-    "imageTag": "72ddcb71b863a82780df5077326bcfb9_639323300491938175",
+    "imageTag": "72ddcb71b863a82780df5077326bcfb9_639334786943865053",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -835,7 +861,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797138841000,
-    "imageTag": "8ecc3c62aacaf24f6aab2bfee3a1ac1b_639323300423060121",
+    "imageTag": "8ecc3c62aacaf24f6aab2bfee3a1ac1b_639334786923735743",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -852,7 +878,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797077778000,
-    "imageTag": "fb1c4725b5095cfa910449674f2c1fb1_639323299627792580",
+    "imageTag": "fb1c4725b5095cfa910449674f2c1fb1_639334786719211012",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -869,7 +895,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797075129000,
-    "imageTag": "26e0952699605a63a08f11bf428f89ea_639323299535801664",
+    "imageTag": "26e0952699605a63a08f11bf428f89ea_639334786698607953",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -886,7 +912,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797073581000,
-    "imageTag": "0b91c22405ef4193e1a99a3fd006e68d_639323299561225754",
+    "imageTag": "0b91c22405ef4193e1a99a3fd006e68d_639334786708923709",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -903,7 +929,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1797052151000,
-    "imageTag": "d528f67a6a3b90a22ca31144034de4b6_639323299853911694",
+    "imageTag": "d528f67a6a3b90a22ca31144034de4b6_639334786776050687",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -913,7 +939,7 @@
     "meta": "2026 · 剧情",
     "overview": "沈默和天意是一对中年夫妻，正在经历婚姻的第三个七年之痒，锅碗瓢盆的碰撞，终于让积压许久的烦躁、嫌弃和失望彻底爆发，三十天的离婚冷静期，即将奏响他们婚姻的终曲。",
     "minutes": 106,
-    "rating": 6,
+    "rating": 5.8,
     "seriesRating": null,
     "seriesOverview": null,
     "played": true,
@@ -936,7 +962,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796905111000,
-    "imageTag": "d7ee66dcf4a427daeae483ac0d41aff9_639323300466083846",
+    "imageTag": "d7ee66dcf4a427daeae483ac0d41aff9_639334786934290057",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -953,7 +979,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796819939000,
-    "imageTag": "27dad6f2d709a4958aec26a5469b4028_639323299738751207",
+    "imageTag": "27dad6f2d709a4958aec26a5469b4028_639334786754039821",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -970,7 +996,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796818150000,
-    "imageTag": "b518d90771e1a05db2d25a6f742ae127_639323299665184534",
+    "imageTag": "b518d90771e1a05db2d25a6f742ae127_639334786729279785",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -987,7 +1013,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796797163000,
-    "imageTag": "0cde45851f593ff47d4be4e651f34488_639323299799522227",
+    "imageTag": "0cde45851f593ff47d4be4e651f34488_639334786765304652",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1004,7 +1030,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796794652000,
-    "imageTag": "9b7f121869ce03ad308024fdde9b92a8_639323299703266845",
+    "imageTag": "9b7f121869ce03ad308024fdde9b92a8_639334786743692734",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1021,7 +1047,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796794365000,
-    "imageTag": "0ed7c411a583a89938a0479c18ee6811_639323300103710368",
+    "imageTag": "0ed7c411a583a89938a0479c18ee6811_639334786849227024",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1038,7 +1064,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796732046000,
-    "imageTag": "cafa2eb2d59125a32cb73df85e6b7ab0_639323300387467401",
+    "imageTag": "cafa2eb2d59125a32cb73df85e6b7ab0_639334786913485102",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1054,7 +1080,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796658558000,
-    "imageTag": "32d6e92d4d110f8e56ca9a6766e5ce1f_639334165912454416",
+    "imageTag": "32d6e92d4d110f8e56ca9a6766e5ce1f_639334726291256091",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -1070,7 +1096,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796657469000,
-    "imageTag": "e2ab0d3de22331c57f59c01a6419daec_639334165872772643",
+    "imageTag": "e2ab0d3de22331c57f59c01a6419daec_639334726278335376",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -1086,7 +1112,7 @@
     "played": false,
     "playedPercent": 89,
     "lastPlayedAt": 1796657054000,
-    "imageTag": "3613dc1fcbdfe7b9510335240c43d5ee_639334165834330924",
+    "imageTag": "3613dc1fcbdfe7b9510335240c43d5ee_639334726263614562",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -1103,7 +1129,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796653782000,
-    "imageTag": "f5a3c1d9a361f927a11ff167ee8998ad_639323300271518518",
+    "imageTag": "f5a3c1d9a361f927a11ff167ee8998ad_639334786892089142",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1119,7 +1145,7 @@
     "played": false,
     "playedPercent": 15,
     "lastPlayedAt": 1796611448000,
-    "imageTag": "e99aa47aa40997c4145f209ddb326d24_639322659944895370",
+    "imageTag": "e99aa47aa40997c4145f209ddb326d24_639334728078649122",
     "cover": "/emby-cover/42078.jpg"
   },
   {
@@ -1136,7 +1162,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796561469000,
-    "imageTag": "41a21ae90ec4e9e7aba55939639c3801_639323300017666023",
+    "imageTag": "41a21ae90ec4e9e7aba55939639c3801_639334786826765914",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1153,7 +1179,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796558938000,
-    "imageTag": "e93f84d9efeb3b719f511a4d80e36442_639323300322001385",
+    "imageTag": "e93f84d9efeb3b719f511a4d80e36442_639334786903209691",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1170,7 +1196,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796558743000,
-    "imageTag": "814e0e9e1d9f9f4c27e7adfd0cdc0bf1_639323300194514952",
+    "imageTag": "814e0e9e1d9f9f4c27e7adfd0cdc0bf1_639334786870238400",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1187,7 +1213,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796533459000,
-    "imageTag": "2cdf9d8012475d59fbbaa35c6f14b5e8_639323299942702975",
+    "imageTag": "2cdf9d8012475d59fbbaa35c6f14b5e8_639334786796596496",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1204,7 +1230,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796533441000,
-    "imageTag": "309663e1b9270416daca891713db9239_639331930746356548",
+    "imageTag": "309663e1b9270416daca891713db9239_639334727966866850",
     "cover": "/emby-cover/42068.jpg"
   },
   {
@@ -1221,7 +1247,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796471873000,
-    "imageTag": "64ad20b65374332d2c41988f20fb9ba5_639331930829120231",
+    "imageTag": "64ad20b65374332d2c41988f20fb9ba5_639334727997108457",
     "cover": "/emby-cover/42068.jpg"
   },
   {
@@ -1238,7 +1264,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796471798000,
-    "imageTag": "898a7e11866ee42ddf434951d2c54177_639331930775979894",
+    "imageTag": "898a7e11866ee42ddf434951d2c54177_639334727982548273",
     "cover": "/emby-cover/42068.jpg"
   },
   {
@@ -1250,12 +1276,12 @@
     "overview": "捕凶司启动全城宵禁，展开针对夜鸠的绝密抓捕行动，许青带队清剿据点，不少党羽相继落网，可夜鸠首领提前悄无声息遁走，线索戛然而止。众人意识到内部藏有内鬼，后许青接到消息，说与凌云剑宗有关，众人本以为会爆发冲突，不料周启凡十分识趣，主动随同许青前往捕凶司。。。",
     "minutes": 22,
     "rating": null,
-    "seriesRating": 9.3,
+    "seriesRating": 9.4,
     "seriesOverview": "天地是万物众生的客舍，光阴是古往今来的过客。残面张开诡异之眼，所视之处生灵涂炭，化为永恒的禁区。残酷末世之下，人如刍狗，少年许青为生存狠辣前行。",
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1796470644000,
-    "imageTag": "92dbbe44b273d622442122d17d4cdadd_639332438565056816",
+    "imageTag": "92dbbe44b273d622442122d17d4cdadd_639334694494700322",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -1272,7 +1298,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796469456000,
-    "imageTag": "30a9bf4e9f158edec2b8d622095c7e1b_639332480464860695",
+    "imageTag": "30a9bf4e9f158edec2b8d622095c7e1b_639334712551986418",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1296,7 +1322,7 @@
     "type": "movie",
     "title": "鲸口脱险",
     "meta": "2026 · 惊悚",
-    "overview": "杰伊的父亲痴迷大海，却与儿子的关系日渐生疏。父亲去世后，杰伊前往加州中部海岸潜水，只为寻找父亲的遗骨，却意外被一头巨型抹香鲸吞入腹中。幽暗、狭窄、黏腻的鲸腹之内，他携带的氧气仅够维持一小时。时间的每一秒流逝，都意味着生机正被一点点吞噬，没有救援，更没有退路——50层楼深度的深海死寂，与巨兽体内的压迫交织成一张密不透风的死亡罗网，杰伊必须在这前所未有的绝境之中，与时间赛跑、与恐惧对抗，为自己杀出一条生路。",
+    "overview": "杰伊的父亲痴迷大海，却与儿子的关系日渐生疏。父亲去世后，杰伊前往加州中部海岸潜水，只为寻找父亲的遗骨，却意外被一头巨型抹香鲸吞入腹中。幽暗、狭窄、黏腻的鲸腹之内，他携带的氧气仅够维持一小时。时间的每一秒流逝，都意味着生机正被一点点吞噬，没有救援，更没有退路——50层楼深度的深海死寂，与巨兽体内的压迫交织成一张密不透风的死亡罗网，杰伊必须在这前所未有的绝境之中，与时间赛跑、与恐惧对抗，为自己杀出一条生路。当逃生的希望只剩最后一口气，他能否在心跳归零之前，重返海面？",
     "minutes": 106,
     "rating": 7.2,
     "seriesRating": null,
@@ -1321,7 +1347,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796219667000,
-    "imageTag": "1de093a284d96f23a2f46f976e922604_639323299902060183",
+    "imageTag": "1de093a284d96f23a2f46f976e922604_639334786786210265",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1338,7 +1364,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796217176000,
-    "imageTag": "2a15dbccb83ccbadc3c6822582fc418f_639323300073594311",
+    "imageTag": "2a15dbccb83ccbadc3c6822582fc418f_639334786838488807",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1355,7 +1381,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796214665000,
-    "imageTag": "a9e25c79dafb092da104326296596597_639323299980584150",
+    "imageTag": "a9e25c79dafb092da104326296596597_639334786809848982",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1372,7 +1398,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796134749000,
-    "imageTag": "dd1d81f06d5ef3de3d3e07d2d44680ad_639323300232400339",
+    "imageTag": "dd1d81f06d5ef3de3d3e07d2d44680ad_639334786880747097",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1389,7 +1415,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796133510000,
-    "imageTag": "9178e329cc96d5b5b605442e4fd71c8d_639323300136192008",
+    "imageTag": "9178e329cc96d5b5b605442e4fd71c8d_639334786859708881",
     "cover": "/emby-cover/41692.jpg"
   },
   {
@@ -1406,7 +1432,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1796047275000,
-    "imageTag": "c986099912e41924326708e73cf83fe2_639322701068864783",
+    "imageTag": "c986099912e41924326708e73cf83fe2_639334799703001885",
     "cover": "/emby-cover/40859.jpg"
   },
   {
@@ -1423,7 +1449,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795954878000,
-    "imageTag": "7f250a7942220814a8886fc451c3ba13_639332480430409741",
+    "imageTag": "7f250a7942220814a8886fc451c3ba13_639334712539342349",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1435,12 +1461,12 @@
     "overview": "异门司马茹携本命臂骨炼成的四火半分身前来，以“玩一场游戏” 为由向许青出手，七宗联盟一众天骄在外围旁观，都以为许青只有两火修为，此战必败。司马茹借七宗联盟令牌，短暂令护宗大阵失效，意图夺取许青一目。交手时，司马茹功法诡谲，阴风与诡异攻势接连袭来；许青展露三火筑基实力，催动金乌炼万灵，以金乌火海压制对方，硬扛其多重形态反扑。司马茹不敌，引爆分身借爆炸冲击送出本命臂骨试图脱身，许青依靠六爷赠予的元婴庇护玉简挡下危机，截下这根本命臂骨并炼化。炼化得来的魂力，助许青打通第九十一个法窍。旁观天骄看清许青真实底蕴，默默散去，七血瞳新一代天骄的排位就此改写。",
     "minutes": 22,
     "rating": null,
-    "seriesRating": 9.3,
+    "seriesRating": 9.4,
     "seriesOverview": "天地是万物众生的客舍，光阴是古往今来的过客。残面张开诡异之眼，所视之处生灵涂炭，化为永恒的禁区。残酷末世之下，人如刍狗，少年许青为生存狠辣前行。",
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1795953692000,
-    "imageTag": "db53b4591f04e5ced675cab1f50168ec_639332438524214915",
+    "imageTag": "db53b4591f04e5ced675cab1f50168ec_639334694469580761",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -1467,12 +1493,12 @@
     "episodeTitle": "第 2 集",
     "minutes": 62,
     "rating": null,
-    "seriesRating": null,
+    "seriesRating": 7,
     "seriesOverview": "吴海拉在一场意外中醒来，深信自己进入了她最喜爱的韩剧世界，并决定要保护剧中的男主角严泰峰。泰峰是一位顶尖的爱情剧演员，但他隐瞒了一个致命的弱点：只要接吻就会昏倒。因此，他一直避开现实中的感情关系——直到海拉以「自荐保镖」的身份闯入并打乱了他的生活。随着虚构与现实的界线开始模糊，两人建立了意想不到的羁绊。透过彼此，他们开始以从未想像过的方式面对爱情。",
     "played": false,
     "playedPercent": 36,
     "lastPlayedAt": 1795791083000,
-    "imageTag": "34d12a05664d32b4447e8c52c63162a0_639327744317532821",
+    "imageTag": "34d12a05664d32b4447e8c52c63162a0_639334795981029665",
     "cover": "/emby-cover/40781.jpg"
   },
   {
@@ -1483,12 +1509,12 @@
     "episodeTitle": "第 1 集",
     "minutes": 60,
     "rating": 10,
-    "seriesRating": null,
+    "seriesRating": 7,
     "seriesOverview": "吴海拉在一场意外中醒来，深信自己进入了她最喜爱的韩剧世界，并决定要保护剧中的男主角严泰峰。泰峰是一位顶尖的爱情剧演员，但他隐瞒了一个致命的弱点：只要接吻就会昏倒。因此，他一直避开现实中的感情关系——直到海拉以「自荐保镖」的身份闯入并打乱了他的生活。随着虚构与现实的界线开始模糊，两人建立了意想不到的羁绊。透过彼此，他们开始以从未想像过的方式面对爱情。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795788148000,
-    "imageTag": "27a6782e356a5b39a8d6360c034f5363_639327744343534142",
+    "imageTag": "27a6782e356a5b39a8d6360c034f5363_639334795991251262",
     "cover": "/emby-cover/40781.jpg"
   },
   {
@@ -1551,7 +1577,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1795756137000,
-    "imageTag": "5ceb29eb11b26a87c27e9287e04f48f0_639331573076405102",
+    "imageTag": "5ceb29eb11b26a87c27e9287e04f48f0_639334711058164945",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -1568,7 +1594,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795756131000,
-    "imageTag": "eb71ab7725026ab9d042b9361fcaa687_639331573054987735",
+    "imageTag": "eb71ab7725026ab9d042b9361fcaa687_639334711045533528",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -1615,7 +1641,7 @@
     "played": false,
     "playedPercent": 88,
     "lastPlayedAt": 1795699241000,
-    "imageTag": "fcf1becaf2c32fd1ca62bdef9e7d05e7_639330188655927904",
+    "imageTag": "fcf1becaf2c32fd1ca62bdef9e7d05e7_639334726521108761",
     "cover": "/emby-cover/7812.jpg"
   },
   {
@@ -1632,7 +1658,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1795698922000,
-    "imageTag": "cd98c71a9f7f5c3575ffde6767dd5b6f_639330188622297268",
+    "imageTag": "cd98c71a9f7f5c3575ffde6767dd5b6f_639334726509388117",
     "cover": "/emby-cover/7812.jpg"
   },
   {
@@ -1649,7 +1675,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795697584000,
-    "imageTag": "54dafaaea34a71d07756b770790df727_639322694461115521",
+    "imageTag": "54dafaaea34a71d07756b770790df727_639334790343214523",
     "cover": "/emby-cover/30308.jpg"
   },
   {
@@ -1666,7 +1692,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795613657000,
-    "imageTag": "6c44bdbe8921d470a08932de458dffef_639322694451880344",
+    "imageTag": "6c44bdbe8921d470a08932de458dffef_639334790329453880",
     "cover": "/emby-cover/30308.jpg"
   },
   {
@@ -1683,7 +1709,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795610746000,
-    "imageTag": "61c432eec2999158c13eb3378d0b1f8d_639322694442959881",
+    "imageTag": "61c432eec2999158c13eb3378d0b1f8d_639334790318006217",
     "cover": "/emby-cover/30308.jpg"
   },
   {
@@ -1695,12 +1721,12 @@
     "overview": "玄都大法师动用太极图将准提、多宝送入混沌海牵制住对手，李长寿趁势率领天庭与截教联军攻破灵山。地藏赶来救援依旧无力回天，灵山众弟子被迫立下天道誓约，不再残害生灵、敌对道门。",
     "minutes": 21,
     "rating": null,
-    "seriesRating": 8.7,
+    "seriesRating": 8.8,
     "seriesOverview": "身患绝症的年轻人李长寿，意外重生在封神大战之前的上古时代，成了一个炼气士。为了修得长生不老且能在残酷的洪荒安身立命，他低调行事，凡事谋而后动，从不轻易步入危险之中，藏底牌，修遁术，炼丹毒，直到有一天，他的师傅突然给他收了个师妹回来，本想低调修行的李长寿被卷入了一场场冒险。不动稳如老狗，一动石破天惊，动后悄声走人，在打败邪恶敌人的同时，结交志同道合的朋友，实现自己的人生价值。",
     "played": false,
     "playedPercent": 16,
     "lastPlayedAt": 1795527150000,
-    "imageTag": "88d66968c11a4b905763848862741207_639322638506888022",
+    "imageTag": "88d66968c11a4b905763848862741207_639334705996365916",
     "cover": "/emby-cover/7791.jpg"
   },
   {
@@ -1712,12 +1738,12 @@
     "overview": "历经陆压一劫，李长寿师父齐源不幸殒身，即将转世轮回，师徒缘分就此断绝。李长寿面对这场注定的别离，内心满是不舍与无奈，却也只能接受天道轮回的安排，独自踏上后续的修行之路",
     "minutes": 22,
     "rating": null,
-    "seriesRating": 8.7,
+    "seriesRating": 8.8,
     "seriesOverview": "身患绝症的年轻人李长寿，意外重生在封神大战之前的上古时代，成了一个炼气士。为了修得长生不老且能在残酷的洪荒安身立命，他低调行事，凡事谋而后动，从不轻易步入危险之中，藏底牌，修遁术，炼丹毒，直到有一天，他的师傅突然给他收了个师妹回来，本想低调修行的李长寿被卷入了一场场冒险。不动稳如老狗，一动石破天惊，动后悄声走人，在打败邪恶敌人的同时，结交志同道合的朋友，实现自己的人生价值。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795526148000,
-    "imageTag": "93c9b26fc3f29aa323c88d3bdfdc4a61_639316567560193520",
+    "imageTag": "93c9b26fc3f29aa323c88d3bdfdc4a61_639334706096216589",
     "cover": "/emby-cover/7791.jpg"
   },
   {
@@ -1729,12 +1755,12 @@
     "overview": "孔宣的神秘身份首次显露，女儿身的真相震惊三界；截教趁势出击，成功收服混沌钟，势力再度扩张，封神格局迎来剧变。",
     "minutes": 21,
     "rating": null,
-    "seriesRating": 8.7,
+    "seriesRating": 8.8,
     "seriesOverview": "身患绝症的年轻人李长寿，意外重生在封神大战之前的上古时代，成了一个炼气士。为了修得长生不老且能在残酷的洪荒安身立命，他低调行事，凡事谋而后动，从不轻易步入危险之中，藏底牌，修遁术，炼丹毒，直到有一天，他的师傅突然给他收了个师妹回来，本想低调修行的李长寿被卷入了一场场冒险。不动稳如老狗，一动石破天惊，动后悄声走人，在打败邪恶敌人的同时，结交志同道合的朋友，实现自己的人生价值。",
     "played": false,
     "playedPercent": 88,
     "lastPlayedAt": 1795525127000,
-    "imageTag": "a0f1efb49d6062f21eefff9f591d8ce8_639322638340079773",
+    "imageTag": "a0f1efb49d6062f21eefff9f591d8ce8_639334705901813353",
     "cover": "/emby-cover/7791.jpg"
   },
   {
@@ -1767,7 +1793,7 @@
     "played": false,
     "playedPercent": 52,
     "lastPlayedAt": 1795438933000,
-    "imageTag": "355b9f9f69c13128ac58516576d4ee86_639322616634512189",
+    "imageTag": "355b9f9f69c13128ac58516576d4ee86_639334685885434734",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1784,7 +1810,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795437559000,
-    "imageTag": "6e26f211ad7b64a73d493a869024159b_639322616527681739",
+    "imageTag": "6e26f211ad7b64a73d493a869024159b_639334685806552432",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1801,7 +1827,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795435492000,
-    "imageTag": "389b96d23d01462ce3c74a9fe43b8d7a_639322616604222004",
+    "imageTag": "389b96d23d01462ce3c74a9fe43b8d7a_639334685871793475",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1818,7 +1844,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795434192000,
-    "imageTag": "eb128796da94a2a8c0472dcdbcb361f9_639322616586460667",
+    "imageTag": "eb128796da94a2a8c0472dcdbcb361f9_639334685848221443",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1835,7 +1861,7 @@
     "played": false,
     "playedPercent": 83,
     "lastPlayedAt": 1795358088000,
-    "imageTag": "64b43ce0bfd5be29dcbd4b195d0d84d2_639322616283111263",
+    "imageTag": "64b43ce0bfd5be29dcbd4b195d0d84d2_639334685729227447",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1852,7 +1878,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795356863000,
-    "imageTag": "c2202f65874eacdf3e070d2ef61e86e9_639322616103598309",
+    "imageTag": "c2202f65874eacdf3e070d2ef61e86e9_639334685582741148",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1869,7 +1895,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795355863000,
-    "imageTag": "e2f08f79d8d0629aacd65d056442305d_639322616358495838",
+    "imageTag": "e2f08f79d8d0629aacd65d056442305d_639334685477865863",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1886,7 +1912,7 @@
     "played": false,
     "playedPercent": 11,
     "lastPlayedAt": 1795355839000,
-    "imageTag": "eba0e9f7b7017f9f627514ce6386be1b_639322616128084763",
+    "imageTag": "eba0e9f7b7017f9f627514ce6386be1b_639334685622862872",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1903,7 +1929,7 @@
     "played": false,
     "playedPercent": 65,
     "lastPlayedAt": 1795355753000,
-    "imageTag": "ac09308c7ebf8ecb0bec169edcfda0fb_639322616410396257",
+    "imageTag": "ac09308c7ebf8ecb0bec169edcfda0fb_639334685504857802",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1920,7 +1946,7 @@
     "played": false,
     "playedPercent": 16,
     "lastPlayedAt": 1795355671000,
-    "imageTag": "98294e9ad0935b759ed28756bf0ec0e9_639322616254113840",
+    "imageTag": "98294e9ad0935b759ed28756bf0ec0e9_639334685708626561",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -1937,7 +1963,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795354606000,
-    "imageTag": "1558132aadb14c8d9ba18e468f7997f7_639322616319321410",
+    "imageTag": "1558132aadb14c8d9ba18e468f7997f7_639334685752228437",
     "cover": "/emby-cover/7779.jpg"
   },
   {
@@ -2018,7 +2044,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795240976000,
-    "imageTag": "e7f300a466485ffc482fca8e050e0d8c_639332480396248107",
+    "imageTag": "e7f300a466485ffc482fca8e050e0d8c_639334712525225902",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -2030,12 +2056,12 @@
     "overview": "许青带人搜捕叶鸠余党时，言言主动出手帮忙，并当众宣称自己是许青的未婚妻。她要求捕凶司的兄弟们以后都要叫她“嫂子”，却被从天而降的黄一坤直接打断，为了谈好许青，直接把黄一坤拎到许青面前，掰断剩余两指送给了许青。。。",
     "minutes": 22,
     "rating": null,
-    "seriesRating": 9.3,
+    "seriesRating": 9.4,
     "seriesOverview": "天地是万物众生的客舍，光阴是古往今来的过客。残面张开诡异之眼，所视之处生灵涂炭，化为永恒的禁区。残酷末世之下，人如刍狗，少年许青为生存狠辣前行。",
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1795240354000,
-    "imageTag": "2ccfa8c61fcacaf2ede408faf62f2486_639332438499093746",
+    "imageTag": "2ccfa8c61fcacaf2ede408faf62f2486_639334694430348485",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -2047,12 +2073,12 @@
     "overview": "许青战胜司马陵之后拿到其储物袋，袋口留有诡力禁制，强行破解便会触发反噬，另一边玄幽宗天骄黄一坤先拉拢许青，随后登第七峰放言要打十个，嚣张上门挑战。他接连遇上第七峰诸位殿下，一番交锋之下三根玄幽指被折，凄惨无比，后被七爷送至捕凶司。。。",
     "minutes": 23,
     "rating": null,
-    "seriesRating": 9.3,
+    "seriesRating": 9.4,
     "seriesOverview": "天地是万物众生的客舍，光阴是古往今来的过客。残面张开诡异之眼，所视之处生灵涂炭，化为永恒的禁区。残酷末世之下，人如刍狗，少年许青为生存狠辣前行。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795239212000,
-    "imageTag": "4f0b15ae4cf8175ab14ad8055e502da5_639332438454821716",
+    "imageTag": "4f0b15ae4cf8175ab14ad8055e502da5_639334694376528570",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -2085,7 +2111,7 @@
     "played": false,
     "playedPercent": 61,
     "lastPlayedAt": 1795012232000,
-    "imageTag": "9b4050c1631b8bb054412a6458b6c9c4_639333342331011341",
+    "imageTag": "9b4050c1631b8bb054412a6458b6c9c4_639334702388447960",
     "cover": "/emby-cover/7787.jpg"
   },
   {
@@ -2102,7 +2128,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795011204000,
-    "imageTag": "332f5abaf3ef7c4df043ddaf41f7bfd0_639333342430108046",
+    "imageTag": "332f5abaf3ef7c4df043ddaf41f7bfd0_639334702440341142",
     "cover": "/emby-cover/7787.jpg"
   },
   {
@@ -2119,7 +2145,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795010084000,
-    "imageTag": "8ed438200cbb7dd8d46204083cd752bb_639333342953011577",
+    "imageTag": "8ed438200cbb7dd8d46204083cd752bb_639334702862669286",
     "cover": "/emby-cover/7787.jpg"
   },
   {
@@ -2135,7 +2161,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795008517000,
-    "imageTag": "99bca0492832740354b345957b849199_639334165789528922",
+    "imageTag": "99bca0492832740354b345957b849199_639334726249653789",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -2151,7 +2177,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795007226000,
-    "imageTag": "101c0672d482d7ad9caf8ecb76523a97_639334165744166894",
+    "imageTag": "101c0672d482d7ad9caf8ecb76523a97_639334726235332996",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -2167,7 +2193,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795006162000,
-    "imageTag": "49c2c2d24c32eb490b8fe70945a59492_639334165702318783",
+    "imageTag": "49c2c2d24c32eb490b8fe70945a59492_639334726220812192",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -2183,7 +2209,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795005087000,
-    "imageTag": "4e8f97d7adc1f8de3a37a2a84bbac797_639334165649522664",
+    "imageTag": "4e8f97d7adc1f8de3a37a2a84bbac797_639334726207211438",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -2199,7 +2225,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795003805000,
-    "imageTag": "75f6805b751d8dd85adfa3f1090ab011_639334165271585773",
+    "imageTag": "75f6805b751d8dd85adfa3f1090ab011_639334726047964739",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -2215,7 +2241,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795002634000,
-    "imageTag": "a87bac7f65f81bb4b0d2c4cb0e8958d0_639334165358149642",
+    "imageTag": "a87bac7f65f81bb4b0d2c4cb0e8958d0_639334726060683301",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -2231,7 +2257,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1795001629000,
-    "imageTag": "ef4ccd836d68c9ee32fd393b838b4c64_639334165613681062",
+    "imageTag": "ef4ccd836d68c9ee32fd393b838b4c64_639334726191570571",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -2247,7 +2273,7 @@
     "played": false,
     "playedPercent": 8,
     "lastPlayedAt": 1795001609000,
-    "imageTag": "1e58b814ce277b3d5a83df6cdc06b540_639334164893882374",
+    "imageTag": "1e58b814ce277b3d5a83df6cdc06b540_639334725953357319",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -2263,7 +2289,7 @@
     "played": false,
     "playedPercent": 21,
     "lastPlayedAt": 1795001411000,
-    "imageTag": "8be63701f17fd15a770319256bbc22b6_639334165421152457",
+    "imageTag": "8be63701f17fd15a770319256bbc22b6_639334726088424230",
     "cover": "/emby-cover/7811.jpg"
   },
   {
@@ -2275,12 +2301,12 @@
     "overview": "李光宗绑架林如意和强礼彪，他把周海洋过去的所有罪行告诉林如意，随后，周海洋赶来与李光宗对峙。危急时刻，程天豹带人前来解救周海洋，李光宗被带回林家祠堂，最终被李阿红亲手处决。林如意意外流产，周海洋也陷入痛苦。李阿红彻底看清林家的真实面目后，也与周海洋达成微妙和解。二人表面上为保全林如意而联手，李阿红答应事成之后让位给周海洋。",
     "minutes": 45,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794924159000,
-    "imageTag": "2542a0e33f362ef9a20ce6d2d9297d07_639322692153251420",
+    "imageTag": "2542a0e33f362ef9a20ce6d2d9297d07_639334786328021112",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2292,12 +2318,12 @@
     "overview": "欧阳煦挺身而出，帮薛凝化解了一场突发危机。事后，欧阳煦询问事情原委，从薛凝的讲述中，欧阳煦找到了进出口骗税新手法的突破口。李光宗不顾风险私自大幅增加骗税货柜，周海洋策反其心腹阿健，之后故意将李光宗骗税的信息抛出。欧阳煦通过分析进出口数据，将调查重点锁定在传古物流公司。根据公司负责人描述的画像，欧阳煦和严平安发现李光宗竟然还活着。税务部门联合公安机关立即展开突击行动，李阿红和周海洋被传唤问询。",
     "minutes": 45,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794921644000,
-    "imageTag": "c9d35654d1ec792468db13fc9f17b4f3_639322692137317579",
+    "imageTag": "c9d35654d1ec792468db13fc9f17b4f3_639334786316660543",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2309,12 +2335,12 @@
     "overview": "欧阳煦就任雨门湾税务所所长后，面对渔民的抗税行为，他创新工作方法，用真诚打动商户，展现出基层税务工作者的智慧与坚韧。彭家妹主动到肠粉店，与严平安化解了昔日矛盾，两人重归于好。周海洋成立新公司，谭宝仪被周海洋收入麾下。严平安婚礼当天，周海洋来到现场帮忙，欧阳煦却因台风天气被困海岛，未能赴约。2001年，周海洋和谭宝仪一同前来砻云县，利诱招商办主任孙常存参与水产骗税计划，以升职副县长为饵逼其就范。",
     "minutes": 45,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": false,
     "playedPercent": 4,
     "lastPlayedAt": 1794921584000,
-    "imageTag": "0e4d1e413bf193d6e2387c962d7ae6b1_639322692178999848",
+    "imageTag": "0e4d1e413bf193d6e2387c962d7ae6b1_639334786361702795",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2326,12 +2352,12 @@
     "overview": "周海洋赶到码头，设计故意被李阿红持枪挟持，严平安为保人质安全开枪击毙李阿红。公安机关对严平安击毙李阿红的正当性进行调查，严平安坚称开枪合理。周海洋利用这一契机与林家叔公谈判，成功接管林家产业。周海洋在犯罪道路上越走越远，林如意心灰意冷地离开春江市。红珖案结束后，欧阳煦明升暗降，被肖玉进调往偏远的雨门湾税务所担任所长，严平安被迫辞职。",
     "minutes": 45,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794902400000,
-    "imageTag": "ffbfd807749b5508f8cbe5748b289cf0_639322692170599391",
+    "imageTag": "ffbfd807749b5508f8cbe5748b289cf0_639334786350476086",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2343,12 +2369,12 @@
     "overview": "周海洋着手为红珖集团善后，与此同时，欧阳煦等人也开始追查红珖集团的骗税案。欧阳煦与薛凝冒险进入红珖集团的合作公司海郍电子厂调查，发现该企业用劣质产品冒充高端机型骗取退税的确凿证据。欧阳煦发现红珖集团通过正规企业进行大规模骗税，立即向上级申请开展各地协查，冻结涉案账户。李阿红釜底抽薪，暗中向欧阳煦提供周海洋的犯罪证据，没想到举报材料中途被人拦截。",
     "minutes": 45,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794899751000,
-    "imageTag": "2bff02d349c85094d2782bf1cddea3d6_639322692162200882",
+    "imageTag": "2bff02d349c85094d2782bf1cddea3d6_639334786338661644",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2360,12 +2386,12 @@
     "overview": "欧阳煦去给企业家们进行普法讲座，结识了时尚靓丽的女企业家薛凝。李阿红暗中派李光宗监视周海洋，意图夺取这条赚钱门路。李光宗以周海洋的犯罪把柄相要挟，两人矛盾一触即发。欧阳煦检查薛凝公司的账目，薛凝的率真与正义感让欧阳煦看到了企业家的另一面，两人关系似乎发生了微妙变化。与此同时，程天豹试图与绿埜集团大佬曹亦新达成合作，曹亦新却对周海洋持观望态度。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794892009000,
-    "imageTag": "2dc76d5d659aedd42de01c4992f2a57d_639322691997151409",
+    "imageTag": "2dc76d5d659aedd42de01c4992f2a57d_639334786127731071",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2377,12 +2403,12 @@
     "overview": "周海洋在林家春风得意，暗中却被“亡者归来”的李光宗盯上。欧阳煦和严平安分析检查当日李阿红货柜的可疑之处，推测有人临时补货，以掩盖空箱出口的骗税行为。周海洋虽然成功掩盖了李阿红的骗税行为，但因紧急调货填补空柜，挪用了林家公款。他甘愿代李阿红受罚还钱，李阿红却对他的示好并不领情。之后，周海洋与程天豹联手谋划新型骗税手法，林家对他的“新玩法”虎视眈眈。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794889500000,
-    "imageTag": "50ffb869a730114ca5ea652fdba946c5_639322692006337872",
+    "imageTag": "50ffb869a730114ca5ea652fdba946c5_639334786144627625",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2399,7 +2425,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794844114000,
-    "imageTag": "34bce907b3f4fcdd5ec1e682084a750b_639331573043362053",
+    "imageTag": "34bce907b3f4fcdd5ec1e682084a750b_639334711033228189",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -2416,7 +2442,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794843147000,
-    "imageTag": "d8792ac2676bea4024ce2dc46b749a42_639332480364268354",
+    "imageTag": "d8792ac2676bea4024ce2dc46b749a42_639334712512108346",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -2433,7 +2459,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794841385000,
-    "imageTag": "2f9909f921bbb187f27474794b8ea8a7_639332480335692224",
+    "imageTag": "2f9909f921bbb187f27474794b8ea8a7_639334712497719525",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -2445,12 +2471,12 @@
     "overview": "1997年，周海洋入赘林家，而欧阳煦正带队追查一起恶性骗税案。周海洋主动缓和关系，去肠粉店给欧阳煦送结婚请帖，欧阳煦最终决定和严平安一同赴约。婚礼当天，春江市多部门联合突击检查出口货柜，发现多起骗税行为。周海洋为保全林家，紧急联系程天豹的得力助手谭宝仪调动资源，用填充货柜的方式帮助李阿红蒙混过关。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794838874000,
-    "imageTag": "a1258c22d5b086f27f5148662bf8257e_639322692023219835",
+    "imageTag": "a1258c22d5b086f27f5148662bf8257e_639334786166903074",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2462,12 +2488,12 @@
     "overview": "程天豹将欧阳煦控制后，随即纵火销毁内账以掩盖罪行。欧阳煦身陷火海，紧要关头周海洋出手相救。欧阳煦醒来后想起，当时在现场周海洋疑似故意毁掉了关键账本。之后，税务局查实东乐庄园借海外账户收会员费，偷逃税款近亿元。周海洋受三叔公赏识终于如愿来到香港，且意外与妻子江晓红重逢，但江晓红拒绝相认。心灰意冷的周海洋回到春江市，趁着李阿红远赴英国、程天豹逃回香港之机，开始培养自己的势力。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": false,
     "playedPercent": 83,
     "lastPlayedAt": 1794748897000,
-    "imageTag": "7b0008d98c6a0203e6f36d1baa3a597e_639322692031930690",
+    "imageTag": "7b0008d98c6a0203e6f36d1baa3a597e_639334786178173604",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2479,12 +2505,12 @@
     "overview": "欧阳煦与严平安凭借钞票防伪线漏洞揭穿曹建坪谎言，为唐慕云洗清冤屈。三叔公与李阿红密谈，他要求李阿红提前举办高级会员年会以稳定人心。与此同时，欧阳煦收到一封匿名举报材料，里面详细记录了东乐庄园内部的关键信息，恰逢周海洋赶来告知欧阳煦，东乐庄园即将召开高级会员年会的消息。随后，欧阳煦与严平安分别带领税务和公安人员赶到年会现场。周海洋提前向程天豹报信，交换条件是让他去香港。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794746424000,
-    "imageTag": "1060ca5155b57a499a59bf6b6fbdc4e6_639322692015120376",
+    "imageTag": "1060ca5155b57a499a59bf6b6fbdc4e6_639334786155465371",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2496,12 +2522,12 @@
     "overview": "程天豹暗中指使工人闹事阻挠，招商局副局长庞得胜也出面施压，欧阳煦顶住压力坚持带走账本。稽查队夜以继日查账，却遭遇东乐庄园员工围堵税务局抗议。程天豹因通缉令被迫藏身暗处，周海洋的同乡小弟强礼彪被他利用，卷入危险计划。曹建坪突然现身，诬告欧阳煦与他的前妻唐慕云存在不正当关系，且唐慕云离婚时分走了他五十万元赃款。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794672702000,
-    "imageTag": "0d345c6ad25a41c9360e8ecf506007e8_639322692040833267",
+    "imageTag": "0d345c6ad25a41c9360e8ecf506007e8_639334786189534174",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2513,12 +2539,12 @@
     "overview": "税务局决定对东乐庄园偷税漏税案成立专案组，章海远任组长。没想到章海远却在次日清晨被发现死于家中，疑点重重。欧阳煦在悲痛中整理章海远的遗物，发现了章海远生前秘密调查东乐庄园的关键证据。李阿红提前收到消息，准备去香港避避风头。另一边，欧阳煦重新振作起来，带领稽查队与严平安一起突击检查东乐庄园。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794670029000,
-    "imageTag": "ddf7bf6f6f0e7324e6c087f6f4bf53ea_639322692129593260",
+    "imageTag": "ddf7bf6f6f0e7324e6c087f6f4bf53ea_639334786306140017",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2530,12 +2556,12 @@
     "overview": "欧阳煦开始对师父章海远产生怀疑，同时，严平安也遭到程天豹上门威胁。之后，章海远在会议上被请去配合调查，欧阳煦震惊地发现举报人竟是严平安。欧阳煦因章海远被带走而内疚不已，与严平安爆发激烈冲突。严平安接到举报前去抓捕关键证人兴仔，不料程天豹也在追杀此人。当晚，严平安等人与程天豹、周海洋险些狭路相逢，周海洋及时与程天豹一起逃走。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794667348000,
-    "imageTag": "19ecfb2471bd2cb7eb85dd0aa16721ab_639322692120532817",
+    "imageTag": "19ecfb2471bd2cb7eb85dd0aa16721ab_639334786294804850",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2547,12 +2573,12 @@
     "overview": "周海洋与欧阳煦、严平安重聚后回到家，愕然发现程天豹正在家里等他。林如意与李阿红争吵后离家到周海洋家借宿，周海洋虽疲惫，却逐渐发现这位任性大小姐内心十分脆弱。林如意故意到东乐庄园接近周海洋，引来李阿红的警告。面对李阿红对岛上事件真相的质问，周海洋表明忠心后继续低调做人。欧阳煦坚持调查东乐庄园，他从多方捕捉到东乐庄园更多逃税迹象，但师父章海远的态度却愈发奇怪。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794664689000,
-    "imageTag": "4982d94cdef5e92619fe6d0defd7cc2a_639322692112322026",
+    "imageTag": "4982d94cdef5e92619fe6d0defd7cc2a_639334786276761932",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2564,12 +2590,12 @@
     "overview": "欧阳煦想要追查东乐庄园案，却发现师父章海远并不支持他继续调查。为接近真相，欧阳煦转而求助讲师唐慕云。唐慕云乔装暗访东乐庄园，虽然险些被程天豹识破，但还是收集到了东乐庄园偷逃税款的证据。李阿红的女儿林如意突遭绑架，李阿红为试探程天豹，让他前去解救。程天豹派周海洋冒险救出林如意，借机将他安插进东乐庄园担任业务经理。欧阳煦带队稽查东乐庄园的账目，意外与周海洋重逢。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794662183000,
-    "imageTag": "145cd8e8d8e681546c35d4617fda3117_639322692103120463",
+    "imageTag": "145cd8e8d8e681546c35d4617fda3117_639334786265617988",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2581,12 +2607,12 @@
     "overview": "严平安调查走私案过程中盯上了一家叫爱科的商贸公司，根据线索欧阳煦发现该公司涉嫌走私和偷税。调查过程中，欧阳煦等人被恶意拘禁，幸好严平安及时将他们解救。与此同时，周海洋坐在昔日与兄弟们欢聚的严记肠粉店门口，远远望着欧阳煦和严平安，三人已经渐行渐远。严平安和欧阳煦的调查线索均指向东乐庄园，税务与公安随即展开联合行动。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794659576000,
-    "imageTag": "4f616fc6dcb912b13cc32f1b53e45114_639322692085650117",
+    "imageTag": "4f616fc6dcb912b13cc32f1b53e45114_639334786243496880",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2598,12 +2624,12 @@
     "overview": "许青成功开启愿望盒，从中得到上纪元皇级毒禁传承与毒禁之丹，丹药的剧毒会无声侵蚀肉身神魂，幸亏紫晶之力护住他迅速修复伤势。许青将毒丹融入毒虫，毒虫完成进阶，杀伤力大增。另一边猎异门天骄司马陵暗中与夜鸠交易，抓捕养宝人，许青寻迹赶来，与四火大圆满的司马陵开战，以全新毒功之力正面将其镇压。",
     "minutes": 25,
     "rating": null,
-    "seriesRating": 9.3,
+    "seriesRating": 9.4,
     "seriesOverview": "天地是万物众生的客舍，光阴是古往今来的过客。残面张开诡异之眼，所视之处生灵涂炭，化为永恒的禁区。残酷末世之下，人如刍狗，少年许青为生存狠辣前行。",
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1794633824000,
-    "imageTag": "12ca1333e5112787771372d4220f9e28_639332438427577103",
+    "imageTag": "12ca1333e5112787771372d4220f9e28_639334694340726971",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -2620,7 +2646,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794501644000,
-    "imageTag": "44c120b81b5731ed01b4ff0d6a360317_639322698773186822",
+    "imageTag": "44c120b81b5731ed01b4ff0d6a360317_639334796258721282",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -2637,7 +2663,7 @@
     "played": false,
     "playedPercent": 84,
     "lastPlayedAt": 1794500886000,
-    "imageTag": "7777195b605704d4a3db769f7340c0a0_639322698756318686",
+    "imageTag": "7777195b605704d4a3db769f7340c0a0_639334796236687946",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -2654,7 +2680,7 @@
     "played": false,
     "playedPercent": 83,
     "lastPlayedAt": 1794500158000,
-    "imageTag": "0df4359dbd53e2fd8501031bace1737f_639322698723961626",
+    "imageTag": "0df4359dbd53e2fd8501031bace1737f_639334796193144688",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -2671,7 +2697,7 @@
     "played": false,
     "playedPercent": 83,
     "lastPlayedAt": 1794499288000,
-    "imageTag": "d302ff0f4aa3f59e4efaa58967e9fc0b_639322698764497322",
+    "imageTag": "d302ff0f4aa3f59e4efaa58967e9fc0b_639334796247693407",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -2688,7 +2714,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1794497976000,
-    "imageTag": "f5f85611e24a254cf75abe0bae3489cd_639322698715884528",
+    "imageTag": "f5f85611e24a254cf75abe0bae3489cd_639334796181535912",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -2705,7 +2731,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1794497053000,
-    "imageTag": "735022cbb45c4d4ebf57b1f6dff92275_639322698739759444",
+    "imageTag": "735022cbb45c4d4ebf57b1f6dff92275_639334796214873778",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -2722,7 +2748,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794495318000,
-    "imageTag": "212895fe7d2fbbf46278c7746c90d4e6_639322698747915739",
+    "imageTag": "212895fe7d2fbbf46278c7746c90d4e6_639334796225469789",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -2739,7 +2765,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1794494831000,
-    "imageTag": "b154c7e48965f93d5050232e1ee2cfc6_639322698731821705",
+    "imageTag": "b154c7e48965f93d5050232e1ee2cfc6_639334796204489922",
     "cover": "/emby-cover/41009.jpg"
   },
   {
@@ -2751,12 +2777,12 @@
     "overview": "周海洋暗中帮助欧阳煦和严平安探查海潮厂，李光宗发现这两个“台商”有些可疑。危急关头，章海远紧急配合欧阳煦和严平安，协助他们平安过关。李光宗临时起意要与欧阳煦、严平安交易假发票，然而就在交易前，李光宗接到李阿红电话，愕然得知二人的真实身份。李光宗按计划带欧阳煦、严平安和周海洋上船交易，当船驶入外海后，李光宗撕破脸与欧阳煦三人殊死搏斗，最终李光宗失足落水，沉入海底。",
     "minutes": 46,
     "rating": null,
-    "seriesRating": 6.3,
+    "seriesRating": 7.2,
     "seriesOverview": "1994年，春江市税务稽查欧阳煦、刑警严平安与寻妻的周海洋，因一桩假发票案相识。时代浪潮之下，三人境遇迴异，命运逐渐分化。多年后，谷雨行动让他们再度相逢，昔日兄弟已然站在对立面。欧阳煦直面以周海洋为首骗税团伙及其背后保护伞，在情与法理之间艰难抉择。从一张发票入手，撕开贪欲面纱，最终清除罪恶，守护正义。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794486859000,
-    "imageTag": "b9eb3602b7f7c99bc21502153a28b110_639322692077183681",
+    "imageTag": "b9eb3602b7f7c99bc21502153a28b110_639334786232896349",
     "cover": "/emby-cover/40991.jpg"
   },
   {
@@ -2767,13 +2793,13 @@
     "episodeTitle": "对患者“一丝不挂”",
     "overview": "艾辰不服，又从偏方入手，给自己熬治“看字就吐”的药，也给刘铮亮准备所谓治恐雪症的汤。她一口喝下苦药给刘铮亮打样，刘铮亮却把自己的那碗倒掉，因为他不喝成分不明的东西。艾辰吐到虚脱，才承认给刘铮亮那碗其实只是加了酱油的冬瓜汤，想做心理暗示。艾三看见女儿为刘铮亮折腾，原本想替她出头，最后却被刘铮亮点醒：米四的偷窃癖也该治。艾三第一次承认自己这些年只会严防死守，从没想过帮妻子从根上摆脱问题。彩柱子也站到艾三一边，拿监控录像和橡皮筋做“厌恶疗法”。被迫治病的米四一边骂人，一边被家人的笨拙关心逼得没了脾气。贾鑫带宫雪去火葬场值夜。宫雪看不见遗体，也不信鬼，就坐在保安室等他搬运完遗体下班；两人一起吃麻辣烫、骑车兜风，恋情不断升温。大兴安岭，张昊看不下去陈俊南逃避的样子，故意刺激他，两人扭打在一起，反倒让陈俊南将情绪发泄了出来，他向死去的束然大声喊着“对不起”，也终于让自己直面这次挫败。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": false,
     "playedPercent": 5,
     "lastPlayedAt": 1794139324000,
-    "imageTag": "74f91f2a4171562667d602a8a269cc31_639322691268623563",
+    "imageTag": "74f91f2a4171562667d602a8a269cc31_639334785413939073",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2784,13 +2810,13 @@
     "episodeTitle": "小西门大性感",
     "overview": "龙冬冬带车明明在省城饭局上应酬，表面为小西门找出路，实际也替车明明争取博士申请推荐信。他承认任何人都有追求理想的权利，愿意放车明明走，也算是自己给后辈铺路。贾鑫找到了新工作，去火葬场做夜班保安，开始接触尸体搬运工作。小西门召开全院大会，龙冬冬正式宣布医院进入撤销清算程序，众人回家等通知。车明明问起陈俊南，刘铮亮说自己也完全找不到他，陈俊南崩溃之下彻底失联了。医院虽然停摆，束然家属仍在急诊搭灵堂谈赔偿。刘铮亮去看徐灵，告诉她无论愧疚还是害怕，都要先活下去，这才是第一位的。小西门停摆后，电视台来采访。龙冬冬在镜头前发言，众多被小西门救过或照顾过的社区病人都冲到前面，替这家总被嫌弃的医院说话。失联的陈俊南躲去了大兴安岭找张昊，整日魂不守舍，但还是向刘铮亮电话报了平安。刘铮亮在家请客，本想小范围感谢几个人，结果老黄、吕秘书、童主任、护士们、龙冬冬等人陆续“不请自来”，饭局变成了小西门的散伙宴。酒后龙冬冬讲出老黄当年是优秀急诊外科医生，因矿难连续抢救失败而精神崩溃，落下了晕血的毛病。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": false,
     "playedPercent": 7,
     "lastPlayedAt": 1794139299000,
-    "imageTag": "16f91de54cd880fa84c86eb88eeaaab7_639322691261589305",
+    "imageTag": "16f91de54cd880fa84c86eb88eeaaab7_639334785403698641",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2807,7 +2833,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1794073295000,
-    "imageTag": "549541cbef44f673271177fc89e05667_639331573031386356",
+    "imageTag": "549541cbef44f673271177fc89e05667_639334711020934133",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -2819,12 +2845,12 @@
     "overview": "府中暗藏的背叛逐渐蔓延，宫中的对手则利用虚假指控陷害魏娆，精心策划了一场残酷的公开羞辱。",
     "minutes": 48,
     "rating": 7,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793966842000,
-    "imageTag": "b8bf016db2e1a65027fe0f086221a1ec_639322689839470796",
+    "imageTag": "b8bf016db2e1a65027fe0f086221a1ec_639334783178044097",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2836,12 +2862,12 @@
     "overview": "边境动乱将陆琢引入致命埋伏，叛军则攻入珠玉府，迫使魏娆在宫中背水一战。",
     "minutes": 41,
     "rating": 6.5,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793854551000,
-    "imageTag": "170473f60877573a962545265d7371d7_639322689856119661",
+    "imageTag": "170473f60877573a962545265d7371d7_639334783200495563",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2853,12 +2879,12 @@
     "overview": "动乱席卷各地，皇室成员纷纷出逃，魏娆也因此意外获得机会，在一场危险的权力博弈中反击敌人。",
     "minutes": 50,
     "rating": 7,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793853503000,
-    "imageTag": "92efea903b8323514ecabaa261778865_639322689848014319",
+    "imageTag": "92efea903b8323514ecabaa261778865_639334783189045591",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -2866,7 +2892,7 @@
     "type": "movie",
     "title": "生化危机：爆发夜",
     "meta": "2026 · 恐怖",
-    "overview": "奉命奔赴浣熊市的医疗速递员布莱恩，意外深陷全城失控的病毒浩劫。浣熊市彻底沦陷，异变怪物横行肆虐、嗜血猎捕，身陷末日绝境的他，能否在这场惊魂噩梦中突围求生，搏出一线生机？.",
+    "overview": "奉命奔赴浣熊市的医疗速递员布莱恩，意外深陷全城失控的病毒浩劫。浣熊市彻底沦陷，异变怪物横行肆虐、嗜血猎捕，身陷末日绝境的他，能否在这场惊魂噩梦中突围求生，搏出一线生机？",
     "minutes": 94,
     "rating": 7.5,
     "seriesRating": null,
@@ -2885,13 +2911,13 @@
     "episodeTitle": "泡澡但只敢泡脚",
     "overview": "杜方的手术虽由第一医院团队主导，但原定的主刀医生恰巧在这时“因做饭伤了手”，最终还是刘铮亮来做。手术原本顺利，中途却突发恶性脑肿胀和出血。刘铮亮迅速判断是引流静脉闭塞、供血动脉未阻断，果断找到并离断供血动脉，化险为夷。手术成功后，第一医院开出职称平移、收入翻倍的条件挖他，刘铮亮却拒绝了。刘铮光再次决定去北京。艾辰反对，认为他根本没想清楚。刘铮亮却选择支持弟弟，甚至提出卖掉母亲留下的房子，给刘铮光当北京启动资金，这番支持的阵仗反而把刘铮光吓到了。临别时，宫奕给刘铮光多发了工资，宫雪祝他一路顺风，刘铮光把钱塞给宫雪，祝她早日找到心上人。贾鑫送刘铮光到高铁站，猜出他去北京也是为了挣钱给宫雪治眼睛。刘铮光嘴硬否认，却难掩情绪。刘铮亮在车站送走弟弟后，接到电话：杜方术后突发严重心梗，最终他只是短暂苏醒，和前妻与孩子告别后离世。",
     "minutes": 46,
-    "rating": 8,
-    "seriesRating": 7.8,
+    "rating": 4.5,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793710277000,
-    "imageTag": "786b43cec54b06046735369031179a10_639322691254268896",
+    "imageTag": "786b43cec54b06046735369031179a10_639334785392740409",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2902,13 +2928,13 @@
     "episodeTitle": "事出反常指定有病",
     "overview": "手术中，刘铮亮和车明明、陈俊南配合清除血肿和异物，意外发现杜方脑内肿瘤，可能压迫颞叶导致行为失控。刘铮亮建议警方重新鉴定，这场手术不只救命，也可能改写案件。手术成功完成后，刘铮亮听从龙冬冬的要求，为了帮助小西门医院进行宣传而接受记者采访。当记者问起他为何会选择当医生时，刘铮亮思绪万千，最终却只说高考时分数够了，自己没想那么多。陈俊南因向车明明表白失败而失落，在家向父母坦白自己喜欢的人不喜欢自己。老陈和周丽茹笨拙安慰他，反倒让他重新燃起“成为好医生”的念头。刘铮光送宫雪回家，并提出以后每天接送她，却被宫雪温和拒绝。宫雪坦言自己十岁时因烟花事故失明，早就决定不等别人来接，要自己走到想去的地方。这让刘铮光第一次真正理解她的独立，也第一次被拒绝得明明白白。不久后，刘铮光看见贾鑫被宫雪叫进休息室朗读《射雕英雄传》，两人之间产生暧昧，刘铮光只能把失落压在心里。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793707822000,
-    "imageTag": "29dec9237b96c1ade89a53cc9cf3fde5_639322691246229307",
+    "imageTag": "29dec9237b96c1ade89a53cc9cf3fde5_639334785383571502",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2949,13 +2975,13 @@
     "episodeTitle": "感动但不太敢动",
     "overview": "刘铮亮在最后时刻拖着行李追上火车，说自己回来不是因为她，或者说，不只是因为她。刘铮亮说出自己的心路历程，原来他并没有收到桂林医院的回复，只是又想逃。真正让他转变的是周正，周正用自己的绝症反问他：既然你的病不会死，为什么不回家？刘铮亮用“痛苦和记忆无法分开”的理论解释自己逃避的逻辑，却被拾荒老太太顺手拿走豆奶瓶、倒掉豆奶的现实动作打断。这个荒诞瞬间让他明白：痛苦也许不能被理论消解，但人活着就还有选择。刘铮亮醒来后，决定和艾辰一起回抚城，至少试着熬过一个冬天。回到抚城后，刘铮亮对弟弟态度大转，不仅拥抱刘铮光，还说“很高兴见到你”，把刘铮光吓得以为他被妖怪附体。刘铮亮表示短则几个月，长则一辈子，自己要尽到哥哥的责任。刘铮光觉得很尴尬，他还是更适应之前的刘铮亮。刘铮光得知宫雪借钱给贾鑫，心里很不是滋味，跑去质问宫雪为什么“九进十三出”。宫雪说自己相信贾鑫，因为“声音好听，声音不会骗人”。吴总告诉刘铮光，她家需要钱，因为宫雪还需要治疗眼睛，刘铮光若有所思。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793623773000,
-    "imageTag": "4ca63b36fb5feb631d60435dfe11c4f4_639322691238908067",
+    "imageTag": "4ca63b36fb5feb631d60435dfe11c4f4_639334785373528851",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2966,13 +2992,13 @@
     "episodeTitle": "命运你假糍粑",
     "overview": "小西门急诊科，老吴头因呼吸衰竭入院，病情来得凶。车明明怀疑是肺结核，可常规检查阴性，呼吸科医生也不认可。只有陈俊南支持车明明的判断，为了证明车明明是对的，陈俊南连续三天跑第一医院送痰样做检测，最终验出了分枝杆菌，正是肺结核感染。车明明第一次在专业上得到他实实在在的帮助，激动地抱了他一下，这让陈俊南心动万分。另一边，龙冬冬被带走查账，小西门的裁撤危机越来越近。艾辰跟着刘铮亮一起住进了梦幻花园主题酒店，她向刘铮亮坦诚自己的心意，并表示希望能够带刘铮亮回到抚城。但刘铮亮却有些回避，他说自己不是怕艾辰，而是怕自己，怕自己始终没办法治好恐雪症，两人不欢而散。此时周正进来刚好看到这一幕，为了转换氛围，他说想带艾辰和刘铮亮去一个地方玩。周正带刘铮亮和艾辰去当抗日剧群演。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793621250000,
-    "imageTag": "49ee738c17d790bd70dcd25ea3c7b785_639322691231546261",
+    "imageTag": "49ee738c17d790bd70dcd25ea3c7b785_639334785364056969",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -2984,12 +3010,12 @@
     "overview": "七血瞳打赢与海尸族的大战，七宗联盟及时出手介入，强行叫停战事，遏制七血瞳扩张。言言出狱后当众宣告，非许青不嫁，令东幽上人与血炼子措手不及，许青听闻也十分头疼。凌云剑宗圣昀子携一众天骄前来拜访，看似庆贺，实则登门施压示威。，暗流悄然涌动，各方势力博弈升温，新的危机正在酝酿。",
     "minutes": 24,
     "rating": null,
-    "seriesRating": 9.3,
+    "seriesRating": 9.4,
     "seriesOverview": "天地是万物众生的客舍，光阴是古往今来的过客。残面张开诡异之眼，所视之处生灵涂炭，化为永恒的禁区。残酷末世之下，人如刍狗，少年许青为生存狠辣前行。",
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1793598026000,
-    "imageTag": "af454c74e6698461fdb3da2d2338ccca_639332438401939109",
+    "imageTag": "af454c74e6698461fdb3da2d2338ccca_639334694310125604",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -3001,12 +3027,12 @@
     "overview": "宫中的要求考验着魏娆的决心，而府邸附近突发的疫情迫使她争分夺秒地封锁大门，以免恐慌蔓延。",
     "minutes": 46,
     "rating": 7,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793595400000,
-    "imageTag": "1c7c9f49f6ee85d36cfd6da58b615a7f_639322689832348227",
+    "imageTag": "1c7c9f49f6ee85d36cfd6da58b615a7f_639334783168568811",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3023,7 +3049,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793542411000,
-    "imageTag": "b5094dffe6deebe8d942fa6f7c784f16_639332480295674455",
+    "imageTag": "b5094dffe6deebe8d942fa6f7c784f16_639334712483681825",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -3034,13 +3060,13 @@
     "episodeTitle": "吃完一堑还有一堑",
     "overview": "老李突然从小西门走失。童主任动员大家一起寻找，艾辰、车明明、陈俊南等人分头行动，最终在建平厂废弃的铁路转盘旁找到了他。老李倾诉出他一辈子的苦闷：他年轻时本想下海做生意，却被父亲反对，托关系来到这里，干了一辈单调重复的工作，人生止步不前，如果再给他一次机会，他一定会选择另一条路。老李承认自己没有痴呆，只是害怕手术、害怕老了没人关心，才用装病折腾儿子。小李其实早已知道，却没有揭穿。父子在铁路转盘旁和解，老李决定回医院手术。老李的话也击中了艾辰，她决定不让自己后悔，做一次大胆的选择，当即买机票前往福州。小西门医院的手术台上，陈俊南靠哼唱车明明教他的二人转稳住了心态，顺利完成了老李的手术。刘铮光为了宫雪，最终留在了按摩店打工，贾鑫来看望他，临走时才吞吞吐吐说出自己丢了工作，想借刘铮光点钱，可刘铮光还没发工资。偶然经过的宫雪觉得贾鑫的声音很好听，私下里把贾鑫叫住，说她可以借钱，但又向贾鑫提了个条件。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793542263000,
-    "imageTag": "8d7eba38e6797eeeacee8537060469bc_639322691216134962",
+    "imageTag": "8d7eba38e6797eeeacee8537060469bc_639334785343810720",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3051,13 +3077,13 @@
     "episodeTitle": "铮亮真蚌埠住了",
     "overview": "周正借刘铮亮的掩护躲过了几个社会人士的追打，看到刘铮亮无处可去，带他住进自家的“梦幻花园”主题酒店。刘铮亮推门一看，自己住进了一间浮夸的情趣房。刘铮亮给陈俊南打电话，车明明和老黄也十分关心他的处境。陈俊南拿着手机躲去走廊，借机倾诉焦虑：童主任安排他上手术，他害怕犯错。刘铮亮说话耿直，完全不是开解人的料。陈俊南只好挂了电话，不过转手就给刘铮亮打了五千块钱。刘铮亮在异乡无处可去，又不愿回头，身边只有粉毛周正这个萍水相逢的年轻人。周正非常叛逆，口口声声说和母亲已“断绝关系”。周正觉得刘铮亮挺有意思，于是带他逛蚌埠、吃烧饼夹里脊、看南北分界线。刘铮亮在“南北”之间来回摇摆，恰好映照他的人生。小西门这边，车明明看不下去陈俊南的焦虑，教他唱二人转，以转移注意力，陈俊南对车明明更加着迷。刘铮光找工作受挫，想回花开富贵KTV，却因曾做殡葬被迷信的吴总赶走。失意的他偶遇盲人按摩店老板宫奕。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793539759000,
-    "imageTag": "e2593e4a5b54ed68a260fa56eee502cf_639322691223736118",
+    "imageTag": "e2593e4a5b54ed68a260fa56eee502cf_639334785353296516",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3068,13 +3094,13 @@
     "episodeTitle": "事情终于有了退展",
     "overview": "火车一路南下，刘铮亮以为自己终于将抚城的一切甩在身后。突然列车紧急广播寻找医生，刘铮亮挤进人群，看见一个孕妇痛得满头是汗，新的意外开始了。刘铮亮检查孕妇，判断她很可能早产，随即让列车员通知下一站准备救护车，并让孕妇左侧卧、抬高臀腿，安抚她和丈夫乔先生。列车到蚌埠站时，宋女士破水并发生脐带脱垂，情况急转直下。刘铮亮戴上无菌手套，用手将脐带推回并持续托住，跪在移动担架上，随担架一起上了救护车。刘铮亮在飞驰的救护车内完成了接生，到达医院时，医护人员打开后车门，只见刘铮亮浑身沾满血和羊水，抱着新生儿站在车里。母子平安后，刘铮亮才反应过来，他的行李已经随着列车离开。另一边，小西门迎来张娇出院。龙冬冬带着急诊全体医护在大厅为她送行，医院众人送上后续用药，张娇一家含泪离开。车明明把视频发给刘铮亮，想让他看到自己救下的病人真正回家。",
     "minutes": 46,
-    "rating": 8,
-    "seriesRating": 7.8,
+    "rating": 4.5,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793537281000,
-    "imageTag": "1d9dd82d2f82fa2a3e1ab32f9af27810_639322691208825023",
+    "imageTag": "1d9dd82d2f82fa2a3e1ab32f9af27810_639334785333740842",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3086,12 +3112,12 @@
     "overview": "一场日食拉近了魏娆与陆濯的距离，但魏娆过去的一桩骇人秘密，以及春宴上收到的敌意警告，都让她的未来蒙上阴影。",
     "minutes": 46,
     "rating": 6.5,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793508398000,
-    "imageTag": "7c44cbe1949d1d47e62fac21b0b44468_639322689822908887",
+    "imageTag": "7c44cbe1949d1d47e62fac21b0b44468_639334783157058801",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3099,9 +3125,9 @@
     "type": "movie",
     "title": "希望",
     "meta": "2026 · 科幻",
-    "overview": "支援人员前往扑救山火，通讯也随之中断。湖浦派出所所长范锡与警员成爱奋力保护村中老人，而进入山中追踪怪物的成基等人反遭猎杀。由无知引发的灾难逐渐演变为一场席卷宇宙的悲剧.",
+    "overview": "支援人员前往扑救山火，通讯也随之中断。湖浦派出所所长范锡与警员成爱奋力保护村中老人，而进入山中追踪怪物的成基等人反遭猎杀。由无知引发的灾难逐渐演变为一场席卷宇宙的悲剧。",
     "minutes": 157,
-    "rating": 7,
+    "rating": 7.1,
     "seriesRating": null,
     "seriesOverview": null,
     "played": true,
@@ -3124,7 +3150,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793455307000,
-    "imageTag": "587220d4756c8dcf55f411e171f10602_639322698518454457",
+    "imageTag": "587220d4756c8dcf55f411e171f10602_639334795863422400",
     "cover": "/emby-cover/40521.jpg"
   },
   {
@@ -3136,12 +3162,12 @@
     "overview": "落魄皇子面临惩罚，魏娆则设法避开宫中的审查。与此同时，联姻算计与秘密结盟接连浮现，威胁着她与陆濯的未来。",
     "minutes": 52,
     "rating": 7,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793450394000,
-    "imageTag": "15c4cd5148c94ca55456c4b180275c31_639322689815388548",
+    "imageTag": "15c4cd5148c94ca55456c4b180275c31_639334783147105574",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3153,12 +3179,12 @@
     "overview": "魏娆发现府中竟藏着一处关押人质的隐秘院落。在陆濯制造混乱掩护下，她大胆突袭，成功营救被囚禁的人。",
     "minutes": 49,
     "rating": 7,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793449657000,
-    "imageTag": "178e096192149b5391017e8b5d5e7bea_639322689807828207",
+    "imageTag": "178e096192149b5391017e8b5d5e7bea_639334783136988551",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3170,12 +3196,12 @@
     "overview": "皇室成员遭到流放，朝廷顿时陷入动荡。与此同时，魏娆出席一场盛大宴会，而越来越多的证据逐渐揭开府中一连串绑架案的真相。",
     "minutes": 49,
     "rating": 7,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793447141000,
-    "imageTag": "a2e3194234ee891f0029d11f33503a77_639322689800052468",
+    "imageTag": "a2e3194234ee891f0029d11f33503a77_639334783126864978",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3222,7 +3248,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1793374547000,
-    "imageTag": "79774135e6b7a87bab04b907aaf2387f_639331573020107990",
+    "imageTag": "79774135e6b7a87bab04b907aaf2387f_639334711008653563",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -3239,7 +3265,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793374541000,
-    "imageTag": "c434a413ae54f3c65bf0bacc56c78c78_639331573009067482",
+    "imageTag": "c434a413ae54f3c65bf0bacc56c78c78_639334710994109078",
     "cover": "/emby-cover/7793.jpg"
   },
   {
@@ -3256,7 +3282,7 @@
     "played": false,
     "playedPercent": 31,
     "lastPlayedAt": 1793373542000,
-    "imageTag": "0026de7a19fc252612fd44ada54f6738_639322698266410299",
+    "imageTag": "0026de7a19fc252612fd44ada54f6738_639334795549529358",
     "cover": "/emby-cover/40446.jpg"
   },
   {
@@ -3267,13 +3293,13 @@
     "episodeTitle": "太巧了，俺也有病",
     "overview": "离开前，刘铮亮跟所有人都做了告别。他还去看了张娇，这个从濒死边缘被救回的女孩还不能说话，只能用眼神和笑容送别他。张娇母亲窦丽萍塞给他一个旧信封，里面是全家凑出的几百块感谢钱。刘铮亮收下，又转身存回张娇的账户。刘铮亮走出小西门，被等候在外的艾辰拽进花圈店，艾辰拿出啤酒和可乐，要和刘铮亮做最后的道别，然而气氛却从告别滑向暧昧，两人情不自禁吻在一起。刘铮亮临阵退缩，说自己身无分文，还有恐雪症，况且自己以后只能待在南方。艾辰却突然坦言自己也有“病”：她不识字。刘铮亮还是登上了去往福州的火车。车窗外的景色一路后退，他却始终忘不了艾辰。昨晚在花圈店里，艾辰把自己的过去摊开给他看：父亲艾三当年为米四顶罪入狱，米四却始终没能压住自己的偷窃癖，后来再次犯案被抓。年幼的艾辰无人照看，被心软的民警老李带回家中。可艾辰从小就有识字障碍，明明能背诗、会算数，却怎么也记不住字的形状，因此被老师误解，也被同学嘲笑。",
     "minutes": 46,
-    "rating": 8,
-    "seriesRating": 7.8,
+    "rating": 4.5,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793364608000,
-    "imageTag": "4fb339a3f578601814b891c1e63ed252_639322691193739731",
+    "imageTag": "4fb339a3f578601814b891c1e63ed252_639334785324096022",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3284,13 +3310,13 @@
     "episodeTitle": "留铮亮当个事儿办",
     "overview": "艾辰用醒酒汤给刘铮亮醒酒，刘铮亮离开时突然想到那天如果自己不来这里吃饭，是不是就有可能能挽救邵楠的生命，看着他失落的背影，艾辰用殡葬人的朴素经验安慰他：人什么时候生、什么时候死，不是医生能完全决定的，那是阎王爷该琢磨的事。刘铮光决定从KTV离职，发现这里的服务员们其实也有温情，大家合唱《送别》送他离开。次日，张娇终于苏醒，小西门医院的所有医护都前来祝贺，众人鼓掌之际，刘铮亮却独自悄悄离开。他知道张娇醒了，按照约定，也就到了自己离开的时候。龙冬冬组织了一众人等进行挽留刘铮亮的“头脑风暴”，但是从白天到深夜，根本想不出一点办法，龙冬冬虽然可惜，但也只能按照约定放手。刘铮亮准备离开小西门时，被一个叫汪宗琪的疑难病人绊住。汪宗琪沉迷卜卦和偏方，见医院查不出病因，嚷着要出院回家“迎横财”。龙冬冬出面，用熟人式话术顺着汪宗琪的迷信逻辑聊，诱导出关键信息：汪宗琪曾用生猪尾巴治疥疮。刘铮亮和车明明据此判断可能是寄生虫感染，后续手术顺利取出病灶。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793361943000,
-    "imageTag": "7a8aa331fb7b8b86aacdac0395c4b69b_639322691186585113",
+    "imageTag": "7a8aa331fb7b8b86aacdac0395c4b69b_639334785314164713",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3301,13 +3327,13 @@
     "episodeTitle": "一起挡过屎的日子",
     "overview": "邵楠的丈夫姜超坚持认为只是急性肠胃炎，不愿验血，想省钱回家，刘铮亮只好开止泻药并要求留观。刘铮亮随后去街对面艾辰的花圈店吃饭补充体力，然而就是这片刻间隙，邵楠突发休克。刘铮亮冲回抢救室指挥抢救，但邵楠最终仍抢救无效死亡。第二天，邵楠弟弟邵杨带人抬棺闹医院，要求“庸医刘铮亮”下跪道歉。龙冬冬叮嘱刘铮亮不要露面，刘铮亮躲在杂物室里，被飞刀事故后遭围攻的记忆困住。车明明、陈俊南、老黄先后出面挡住闹事者，吴总也带着黑衣小弟来帮忙镇场，却被邵杨打回原形。最终，刘铮亮决定不再逃避，主动走到大厅承认自己是首诊医师。他提出尸检，以查清邵楠真正死因，并愿承担责任。姜超却煽动情绪，打断他关于验血的追问，指责他甩锅。闹事者一拥而上。危急时刻，刘铮光从厕所拿来拖把，滑稽又英勇地杀入，大喊着：“谁干我哥，我就干谁！”随即将拖把上的恶臭黄汤甩向闹事者，场面彻底混乱。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793282582000,
-    "imageTag": "173a50a146a1c404858e677ff4055e43_639322691180104750",
+    "imageTag": "173a50a146a1c404858e677ff4055e43_639334785304294450",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3318,13 +3344,13 @@
     "episodeTitle": "亮医生闪耀小西门",
     "overview": "刘铮亮看到崔佳，想到了要去北京的刘铮光，忍不住劝弟弟别冲动，却又不 小心把话说难听了，刘铮光更坚定要去北京。 刘铮光到车站后却找不到身份证，没能上车。身份证其实在艾辰手里。艾辰 早就暗中站在刘铮亮这边，她不是要毁掉刘铮光的梦想，只是想替这对别扭兄弟 争取一点缓冲时间。 刘铮光被龙冬冬介绍到与小西门一墙之隔的“花开富贵 KTV”工作。KTV 老板吴总痴迷黑帮电影，身边配着黑西装助理，满嘴的“保护费”、“开战”， 把刘铮光吓得不轻。龙冬冬解释这只是吴总的怪癖：所谓保护费其实是房租，开 战是价格战。刘铮光开始在 KTV 做服务员，遇到各种离谱客人：寡居大姐拉着 他通宵唱歌，一会儿说他像亡夫，一会儿又说像儿子；广场舞团建的大爷大妈让 他不停倒水、热小菜。他累得崩溃，又误入贴满符文的 999 包房，联想到母亲生 前最恨封建迷信，越发想辞职。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793280048000,
-    "imageTag": "c24b4f9275acd50ef1ed7c44a980668e_639322691130455876",
+    "imageTag": "c24b4f9275acd50ef1ed7c44a980668e_639334785248385602",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3335,13 +3361,13 @@
     "episodeTitle": "打开天窗说“亮”话",
     "overview": "三十出头的崔佳被丈夫用球棍重击头部，造成开放性颅脑损伤。陈俊南害怕 上手术台，不敢做刘铮亮的助手，刘铮亮只能叫车明明来配合。车明明在得知患 者是被丈夫用球棍砸伤后，认定她一定是遭遇了家暴，非常愤怒。刘铮亮冷静劝 她工作不要带情绪，会影响判断。手术从一侧开颅开始，依次进行清创、止血， 到了脑室穿刺的环节，刘铮亮决定让车明明来做。车明明十分紧张，总是找不对 穿刺方向，在刘铮亮的引导下，最终穿刺成功。崔佳保住了命，但也留下了两侧 颅骨缺损。 手术后，刘铮亮第一次肯定车明明，说她有机会考上博士。车明明面对刘铮 亮生硬的鼓励，笑称他不擅长道歉也不擅长道谢，但她听懂也接受了。陈俊南被 刘铮亮追问为什么当医生。他承认自己从来不是主动选择医学，而是一直被父亲 推着走，害怕手术，也害怕害人。刘铮亮一气之下说他不配当医生，话说得很重， 却也让陈俊南看见自己逃避了太久。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793277527000,
-    "imageTag": "aca11f2ee92a0eb6f315c3193f813823_639322691114446481",
+    "imageTag": "aca11f2ee92a0eb6f315c3193f813823_639334785227093013",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3352,13 +3378,13 @@
     "episodeTitle": "铮“破防”了",
     "overview": "刘铮亮搬进龙冬冬准备的杂物间，面对车明明、张昊、老黄等同事的安慰视 若无睹，只会埋头看病，用工作麻痹自己。窗户上的一层层报纸挡住了雪，也挡 住了他不肯碰的悲伤。车明明和老黄跑去找院长帮忙，龙冬冬却说，钥匙在刘铮 亮自己手里，他不想打开的时候，别人谁也打不开。 张昊和车明明决定离婚，彻底离开小西门。当天，陈俊南来到小西门医院入 职，填补了这个空缺，他摆烂的个性和老黄不谋而合，同时也对勤奋努力的车明 明产生了兴趣。 刘铮亮心情郁闷，陈俊南劝他可以运动发泄情绪，他便来到小西门后院疯狂 跳绳。担心他的车明明过去安慰，却没想到被他一顿贬低。刘铮亮没想到车明明 受到自己的刺激，竟然痛哭起来，原来她家也有本难念的经，她和父亲车长海相依为命，车长海时而清醒，时而精神分裂，坚信自己是执行秘密任务的人员。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793193995000,
-    "imageTag": "a4b7983cbbee02c752b9ed98e56890c4_639322691093589325",
+    "imageTag": "a4b7983cbbee02c752b9ed98e56890c4_639334785193496322",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3369,13 +3395,13 @@
     "episodeTitle": "淡淡的就会寸寸的",
     "overview": "原来康升年轻时抛妻弃女，母亲病重时他也不管不问，康雅欣早已恨透了这 个父亲。龙冬冬没有苦口婆心的劝她，只告诉她，康升这把年纪就算做了手术也 无法再过风流的日子，这才是对他最好的“报复”。康雅欣终于签字，手术顺利 完成。 次日，刘铮亮前往陈俊南家吃饭，却不想撞见陈俊南跟父亲大吵，父子俩越 闹越凶最终不欢而散。刘铮亮在餐厅听好友诉苦，他告诉陈俊南，自己其实一直 很羡慕他。此时，刘铮亮接到了电话：李忠玲的遗体找到了。 冰河半融，李忠玲的遗体终于被发现，岸边围满看热闹的人。刘铮光赶到后 看到母亲遗体，当场崩溃晕倒，被救护车送走。刘铮亮和陈俊南坐在车里，迟迟 没有下去，刘铮亮看似冷静，实际上是不敢亲眼见证现实，陈俊南和艾辰哭得一 塌糊涂，刘铮亮却依然像旁观者一样，第一反应是询问何时能送殡仪馆，并提出 “不办葬礼，直接火化”。",
     "minutes": 46,
-    "rating": 8,
-    "seriesRating": 7.8,
+    "rating": 4.5,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793190577000,
-    "imageTag": "d0f5ebb3b4622d486679c73d72213777_639322691086458445",
+    "imageTag": "d0f5ebb3b4622d486679c73d72213777_639334785183907340",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3387,12 +3413,12 @@
     "overview": "魏娆意外获得盟友相助之际，韩家的隐秘财富也浮出水面。韩辽设局陷害她，但新的证据可能揭穿他的罪行。",
     "minutes": 55,
     "rating": 6.5,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793184565000,
-    "imageTag": "6a7af3ee8dd9e6b6ffac883965e6548e_639322689783555298",
+    "imageTag": "6a7af3ee8dd9e6b6ffac883965e6548e_639334783100584049",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3409,7 +3435,7 @@
     "played": false,
     "playedPercent": 31,
     "lastPlayedAt": 1793113385000,
-    "imageTag": "09a34667105a8277cc6fb7ed317b9a79_639322698131886100",
+    "imageTag": "09a34667105a8277cc6fb7ed317b9a79_639334795354843848",
     "cover": "/emby-cover/40374.jpg"
   },
   {
@@ -3420,13 +3446,13 @@
     "episodeTitle": "13个小宝贝但0用",
     "overview": "艾辰一早来到小西门医院，直接向刘铮亮表达喜欢，却被刘铮亮当场拒绝， 气到崩溃，刘铮光和陈俊南见到这一幕瞬间爆笑。 张娇术后并未真正脱险。她出现高热、颈项强直，刘铮亮怀疑颅内感染。车 明明提醒他，张娇家经济条件有限，昂贵药物可能撑不住，刘铮亮却不肯因为钱 提前放弃治疗。 面对张娇的医药费难题，她父亲嘴上逞强，说给女儿用最好的药，转身却在 缴费窗口掏出一把五块十块的零钱，连一百多块的缺口都凑不齐。刘铮亮看见这 一幕，去找龙冬冬谈减免。龙冬冬先是拒绝，又被他拿张娇病例的宣传价值说动， 答应免掉四成费用，但条件是张娇没醒之前，刘铮亮不能走，后续治疗也要由他 继续盯着。随后，龙冬冬带他去看一间收拾好的杂物室，窗户被报纸糊得严严实 实，说是万一下雪，他可以躲在这里。刘铮亮想起小时候母亲也这样替他把窗户 一层层糊住，心里一时说不上是什么滋味。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793110783000,
-    "imageTag": "0f901bccd361a2aa4bcf5e116f94fa12_639322691172383609",
+    "imageTag": "0f901bccd361a2aa4bcf5e116f94fa12_639334785294433137",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3437,13 +3463,13 @@
     "episodeTitle": "棺材板压不住的对家",
     "overview": "面对孩子尚存的一线生机和张娇父母的跪地恳求，刘铮亮最终鼓起勇气，换 上刷手服准备进行手术。手术中，他和车明明艰难清创、止血，暂时稳定张娇生 命体征。可深部血肿是否继续清除，成为真正考验：清，患者可能会出现死亡风 险；不清，就是把风险留给术后。报警声响起，刘铮亮仿佛被旧日失败吞没，又 必须立刻做出选择。 刘铮亮最终压住恐惧，顽强地继续手术，在高压状态下进入近乎无我的工作 状态。鏖战数小时后，他走出手术室，告诉张娇父母：孩子暂时脱离危险。这个 结果让小西门众人和张娇家属都受到震动，艾辰震惊之余，对这位有“起死回生” 本事的人产生了强烈的敬佩和好感。 与此同时，艾辰一家的竞争对手徐捷开着豪华灵车来医院抢生意。艾辰不愿 让他得逞，和米四、艾三、刘铮光商量对策。众人设局让刘铮光假扮已故病人， 由米四伪装成死者家属，诱骗徐捷进行一桩假生意。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793108267000,
-    "imageTag": "f6dae5ba03b9a88126caf4b8953f9b93_639322691163632361",
+    "imageTag": "f6dae5ba03b9a88126caf4b8953f9b93_639334785284821099",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3454,13 +3480,13 @@
     "episodeTitle": "不速之客俏羊驼",
     "overview": "贾鑫带着母亲老段来看病。老段肚子疼、排尿困难，但为了省钱，坚持只输 液不检查，性格执拗没人能劝动。刘铮亮凭查体和化验判断老段很可能是输尿管 结石合并感染，情况已十分危险，刘铮亮的强硬态度震住了老段，勉强做了 B 超，结果证实一块 18 毫米的结石正卡在右侧输尿管下段。 老段不但不投诉，反而被他的硬气和专业折服，刘铮亮成功把人送去了泌尿 外科。张昊、车明明和老黄因此认定新来的很能干，刘铮亮装废物的计划还没开 始，就彻底失败了。 贾鑫把母亲从泌尿外科带回急诊，原来泌尿外科因为她情况麻烦、风险高， 特别难沟通，不愿手术。刘铮亮无奈之下只能建议老段前往上级医院，但老段却 说自己这辈子活够了。关键时刻龙冬冬点破小城医院每天面对的真实困境：有些 人不是不想活，而是穷到不敢选择昂贵治疗。老段嘴硬说自己不治，其实是怕拖 累儿子。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793079846000,
-    "imageTag": "41ea7e0a9b103a4165dd4062b38030bc_639322691150999134",
+    "imageTag": "41ea7e0a9b103a4165dd4062b38030bc_639334785273566208",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3471,13 +3497,13 @@
     "episodeTitle": "摸鱼败将",
     "overview": "刘铮亮原本只想等弟弟刘铮光手术结束就回广东，却被龙冬冬堵在办公室。 龙冬冬一边烤肉一边拿合同和违约金压他，得知他患有恐雪症后，反而把这件事 当成新的把柄，威胁他敢走就毁掉他的行医生涯。 刘铮亮只好去找陈俊南求助。陈俊南给他出主意：既然小西门看中的是他的 本事，那就故意躺平、磨洋工，逼医院主动辞退他；还塞给他一套平板、零食和 颈枕，要他把“装废物”演到位。 刘铮亮回病房看刘铮光，才知道弟弟根本不在外企上班，而是在殡葬用品店 干活。刘铮亮认定这不是正经工作，想替弟弟另找出路。刘铮光故意使坏，让刘 铮亮去找自己的女老板艾辰谈辞职。不巧的是，这天是艾辰母亲米四出狱的日子， 艾辰和父亲艾三、弟弟彩柱子紧急赶往监狱，把刘铮亮晾在一边等了俩小时。",
     "minutes": 46,
-    "rating": 8,
-    "seriesRating": 7.8,
+    "rating": 4.5,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793075868000,
-    "imageTag": "d11b90df3ce9be667ed340ba70d30bec_639322691137989316",
+    "imageTag": "d11b90df3ce9be667ed340ba70d30bec_639334785259726868",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3488,13 +3514,13 @@
     "episodeTitle": "心机院长强制爱",
     "overview": "可现实情况是，刘铮亮已被深圳医院开除，执业范围成最大障碍；刘铮光也 坚决反对让这个“冷血”哥哥给自己开颅。刘铮亮向弟弟解释术中唤醒方案，越 解释越像恐吓，刘铮光听到“可能再也醒不过来”后更加恐惧。 陈俊南去找父亲，想解决执业地点问题，结果反被父亲一通教训。刘铮亮联 系外部专家无果，又在医院外看见黄牛拿他的照片冒充专家，深切体会到小城医 疗资源的混乱。 关键时刻，前一晚被刘铮亮救过的龙冬冬现身，原来他是小西门医院的院长。 龙冬冬看准刘铮亮的能力，提出小西门医院可以为他解决执业地点问题，让他合 法完成手术，但条件是刘铮亮得留在破败的小西门医院工作，刘铮亮为了救弟弟 只好先假装答应下来。 手术当天，冰河封冻，空中飘着雪花。小西门医院门口，众人冒雪等待。刘 铮亮被陈俊南用小凉快送来，为了不看到雪花，他用衣服蒙着头冲进了医院，准 备开始进行手术。手术台上的刘铮光，由于病灶紧贴语言功能区，要进行术中唤 醒对话。中途醒来的他戏称这是与哥哥“打开天窗说亮话”了。",
     "minutes": 46,
-    "rating": null,
-    "seriesRating": 7.8,
+    "rating": 1,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793018499000,
-    "imageTag": "756d88d50e803b4c6930e0d6bccc62b2_639322691122662153",
+    "imageTag": "756d88d50e803b4c6930e0d6bccc62b2_639334785237966623",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3505,13 +3531,13 @@
     "episodeTitle": "亮仔变老铁",
     "overview": "刘铮亮曾是深圳神经外科青年骨干，却在一次飞刀中失败。因为手术当天下 雪，触发刘铮亮的童年阴影，严重影响了他的手术状态，加上患者本身潜在的心 脑血管疾病，最终手术失败。随后的鉴定、索赔、经纪人甩锅和医院处分，让刘 铮亮赔光积蓄并被开除。走投无路之下，他想卖车给前女友，却因忘拉手刹撞上 劳斯莱斯，最后连车也赔了出去。当晚，刘铮亮打电话回家，得知了母亲李忠玲 失踪的消息。 另一边，弟弟刘铮光在 1314 殡葬用品店工作，女店主艾辰既把他当员工， 也把他当家人看待。得知李忠玲失踪后，艾辰特意帮忙印了寻人启事，并给刘铮 光放了假。 刘铮光在张贴寻人启事的过程中和青年贾鑫起了冲突，贾鑫意外认出李忠玲 曾向他打听过冰窟窿。两人来到冰窟窿旁，李忠玲疑似投河自尽，刘铮光在悲痛 中又与贾鑫争吵上头，扭打到一起，事后两个直肠子反而由此结下了情义。",
     "minutes": 46,
-    "rating": 8,
-    "seriesRating": 7.8,
+    "rating": 4.5,
+    "seriesRating": 6.9,
     "seriesOverview": "该剧讲述了当天才医生刘铮亮（肖战饰）遭遇人生滑铁卢，被迫返回家乡从零开始的故事。他就地集结一群“不靠谱”的人，热血操刀着“最靠谱”的事，在烟火气中以人情暖意编织市井日常，开出一剂剂疗愈心灵的人生处方。\n\n该剧改编自刘三叔所著小说《飞刀》。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793015884000,
-    "imageTag": "13549b01980bcb26ced49d5574db309e_639322691106830565",
+    "imageTag": "13549b01980bcb26ced49d5574db309e_639334785203690960",
     "cover": "/emby-cover/40317.jpg"
   },
   {
@@ -3523,12 +3549,12 @@
     "overview": "宫廷阴谋迫使众人为争娶魏娆而展开武斗，身负重伤的陆濯仍不得不迎战韩辽。然而，这场胜利却要付出惨痛的代价。",
     "minutes": 49,
     "rating": 7,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792991322000,
-    "imageTag": "582b3bcbf2bc9ca3ca5cdb0f35687d7e_639322689775810403",
+    "imageTag": "582b3bcbf2bc9ca3ca5cdb0f35687d7e_639334783089974714",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3540,12 +3566,12 @@
     "overview": "海尸族战事落下帷幕，二牛意外在七血瞳雕像处撞破宗门隐秘，此事足以撼动七宗格局，他只能隐忍，暗中向许青暗示。许青独自回到拾荒旧地，在雷队墓前凭吊，往事翻涌，心中五味杂陈。路上他撞见夜鸠押送养宝人的车队，又出手斩杀猎异门客卿。游灵子借法器灵韵成功苏醒，修成先天雷灵之体。",
     "minutes": 26,
     "rating": null,
-    "seriesRating": 9.3,
+    "seriesRating": 9.4,
     "seriesOverview": "天地是万物众生的客舍，光阴是古往今来的过客。残面张开诡异之眼，所视之处生灵涂炭，化为永恒的禁区。残酷末世之下，人如刍狗，少年许青为生存狠辣前行。",
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1792938361000,
-    "imageTag": "bdd9c1fc5e3673ca32cd14c39de44427_639332438373796473",
+    "imageTag": "bdd9c1fc5e3673ca32cd14c39de44427_639334694246351099",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -3557,12 +3583,12 @@
     "overview": "海星族大战尘埃落定，六爷祭出人族战旗，许青催动老祖墨宝联手击溃白戾。六爷炼化白戾残魂，将仇人之魂凝为命烛，在儿子陈云骁灵前祭奠，又炼制魂丹赠予许青。大战取胜，复仇完成，众人却没有快意。许青独自前往柏大师墓前，亲手销毁太阴化骄丹丹方，以此告慰恩师。",
     "minutes": 24,
     "rating": null,
-    "seriesRating": 9.3,
+    "seriesRating": 9.4,
     "seriesOverview": "天地是万物众生的客舍，光阴是古往今来的过客。残面张开诡异之眼，所视之处生灵涂炭，化为永恒的禁区。残酷末世之下，人如刍狗，少年许青为生存狠辣前行。",
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1792937287000,
-    "imageTag": "17eab6fb117c3f8dafab6bbdf8f3168d_639332437633693617",
+    "imageTag": "17eab6fb117c3f8dafab6bbdf8f3168d_639334692566893392",
     "cover": "/emby-cover/7782.jpg"
   },
   {
@@ -3570,7 +3596,7 @@
     "type": "movie",
     "title": "登峰传奇：丹增诺盖",
     "meta": "2026 · 剧情",
-    "overview": "根据真实事件改编。喜马拉雅登山家丹增·诺盖与新西兰登山家埃德蒙·希拉里携手登顶珠穆朗玛峰，成为首批登顶者。在妻子达瓦和探险队秘书吉尔·亨德森的支持下，丹增争取加入英国登山队，在攀登过程中面对文化差异、阶级矛盾与高山险境。",
+    "overview": "喜马拉雅登山家丹增·诺盖与新西兰登山家埃德蒙·希拉里携手登顶珠穆朗玛峰，成为首批登顶者。在妻子达瓦和探险队秘书吉尔·亨德森的支持下，丹增争取加入英国登山队，在攀登过程中面对文化差异、阶级矛盾与高山险境。根据真实事件改编。",
     "minutes": 126,
     "rating": 8.1,
     "seriesRating": null,
@@ -3590,12 +3616,12 @@
     "overview": "重获自由的魏娆收留难民，走投无路的韩辽则试图重新博取她的好感。然而，一场家族病患再度引发了旧日宅斗纷争。",
     "minutes": null,
     "rating": 7,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792904306000,
-    "imageTag": "0148703c019da12f37ea7f877c3a88ca_639322689768290635",
+    "imageTag": "0148703c019da12f37ea7f877c3a88ca_639334783079574215",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3627,7 +3653,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792853036000,
-    "imageTag": "fab8d5a785aa84eefa8e18dd8dd75ecf_639332480260801622",
+    "imageTag": "fab8d5a785aa84eefa8e18dd8dd75ecf_639334712471220708",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -3637,7 +3663,7 @@
     "meta": "2026 · 剧情",
     "overview": "20世纪90年代初的香港，打工仔万梓强一心渴望改变命运，在结识空姐骆嘉苑后，两人决定铤而走险，联手实施了一场巨额劫案。意外获得的财富让万梓强尝到了成功的滋味，也使他的野心不断膨胀，并逐渐卷入与富商陈辉延之间更加复杂的利益争斗。与此同时，内地警察亓宏刚与香港警察关苏辰始终没有放弃对万梓强的调查。随着两地警方逐渐掌握线索，万梓强在金钱、欲望与利益交织的犯罪漩涡中越陷越深，一场围绕巨额财富的警匪较量也逐渐升级……",
     "minutes": 160,
-    "rating": 7,
+    "rating": 6.9,
     "seriesRating": null,
     "seriesOverview": null,
     "played": true,
@@ -3655,12 +3681,12 @@
     "overview": "随着她的敌人接连遭遇厄运，魏娆与李贵妃展开了一场冷酷的对峙。李贵妃向她提出最后一个要求，而她也获得了皇帝准予和离的恩旨。",
     "minutes": 51,
     "rating": 7,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792822698000,
-    "imageTag": "deb8ce08354c7c125cfc1dad4eb4a655_639322689760796662",
+    "imageTag": "deb8ce08354c7c125cfc1dad4eb4a655_639334783069113678",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3672,12 +3698,12 @@
     "overview": "君黛作伪证、伪造信物，令朝廷上下纷纷转而针对魏娆。此时，陆濯奉命离开，魏娆顿时陷入孤立无援的境地。",
     "minutes": 49,
     "rating": 7,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": false,
     "playedPercent": 4,
     "lastPlayedAt": 1792736847000,
-    "imageTag": "9bd3da5c09c47b4fa6cf8bd266147073_639322689745594442",
+    "imageTag": "9bd3da5c09c47b4fa6cf8bd266147073_639334783048648145",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3689,12 +3715,12 @@
     "overview": "魏娆借一场精心策划的火灾揭开了重重黑幕，并向老夫人揭穿了府中的内奸，吓得惊慌失措的对手们纷纷投奔郭夫人。",
     "minutes": 50,
     "rating": 7,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792736817000,
-    "imageTag": "96e71b8aea89027d379f585c3ad27f3e_639322689738145064",
+    "imageTag": "96e71b8aea89027d379f585c3ad27f3e_639334783037924871",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3704,7 +3730,7 @@
     "meta": "2026 · 犯罪",
     "overview": "南宋年间，秦桧把持朝政，派遣麾下缇骑四处镇压抗金义士。七里铺发生一起惨案，金国使者等四十一人遇害，唯一幸存的文官沈放因此被怀疑是凶手。缇骑统领袁寒亭奉命追查，而下落不明的二十八万两白银也引来各路江湖人士。众人齐聚驿站，试图从看似手无缚鸡之力的沈放身上找到答案，却始终无法将他拿下，反而接连有高手离奇丧命。面对朝廷追捕与江湖围堵，沈放声称凶案另有其人，而随着各方势力相互猜忌、不断交锋，这桩血案背后的疑团也变得越来越复杂……",
     "minutes": 98,
-    "rating": 7.6,
+    "rating": 7.5,
     "seriesRating": null,
     "seriesOverview": null,
     "played": true,
@@ -3722,12 +3748,12 @@
     "overview": "一场混乱的宴席演变成互相指责的风暴，深埋多年的谎言被一一揭开，心碎的魏娆只能独自面对随之而来的后果。",
     "minutes": 58,
     "rating": 7,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792733122000,
-    "imageTag": "342d975bb71435e9bdd8c385c15d341a_639322689753465755",
+    "imageTag": "342d975bb71435e9bdd8c385c15d341a_639334783058689324",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3744,7 +3770,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792681781000,
-    "imageTag": "eb69ec6643c311990144d36f41a2f844_639330188474935520",
+    "imageTag": "eb69ec6643c311990144d36f41a2f844_639334726416484768",
     "cover": "/emby-cover/7812.jpg"
   },
   {
@@ -3777,7 +3803,7 @@
     "played": false,
     "playedPercent": 27,
     "lastPlayedAt": 1792632784000,
-    "imageTag": "77811d8db73869d0cf65509f59c58bd9_639322690590031418",
+    "imageTag": "77811d8db73869d0cf65509f59c58bd9_639334784331084721",
     "cover": "/emby-cover/39420.jpg"
   },
   {
@@ -3849,12 +3875,12 @@
     "overview": "魏娆的慷慨之举为她赢得了京城上下的好感，韩辽却对妻子施以暴力。陆濯则任命新的将领，负责训练军队。",
     "minutes": 54,
     "rating": 6,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792588265000,
-    "imageTag": "f85e532075887624c056fd5c4ec4851a_639322689730624725",
+    "imageTag": "f85e532075887624c056fd5c4ec4851a_639334783028123395",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -3866,12 +3892,12 @@
     "overview": "面对李贵妃下达的致命最后通牒，魏娆设法拖延时间。与此同时，她的对手不惜杀人灭口，韩辽则煽动民间动乱。",
     "minutes": 49,
     "rating": 7,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792559279000,
-    "imageTag": "c9535eed15194fdf723b132520549d0c_639322689721291457",
+    "imageTag": "c9535eed15194fdf723b132520549d0c_639334783016740188",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -4003,12 +4029,12 @@
     "overview": "魏娆面临朝中权贵的严峻威胁，幸得陆濯及时相助。然而，一道突如其来的圣旨却让她的秘密面临曝光的危险。",
     "minutes": 51,
     "rating": 7,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792503493000,
-    "imageTag": "f622d9d35e4c03ea11abd0c1caa0c657_639322689712743919",
+    "imageTag": "f622d9d35e4c03ea11abd0c1caa0c657_639334783005453675",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -4025,7 +4051,7 @@
     "played": false,
     "playedPercent": 9,
     "lastPlayedAt": 1792481980000,
-    "imageTag": "cdbdbd5805a7e41b78540ac0a37b6a25_639322659602481079",
+    "imageTag": "cdbdbd5805a7e41b78540ac0a37b6a25_639334727503722113",
     "cover": "/emby-cover/39180.jpg"
   },
   {
@@ -4037,12 +4063,12 @@
     "overview": "陆濯因嫉妒而与魏娆达成约定。与此同时，魏娆苦苦寻觅多年的兄长终于与她重逢，却因此引起了韩辽的注意，为她招来危险。",
     "minutes": 55,
     "rating": 6,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": false,
     "playedPercent": 5,
     "lastPlayedAt": 1792472074000,
-    "imageTag": "72e48466ce24ec9dd5c95fbed5a116c7_639322689705437038",
+    "imageTag": "72e48466ce24ec9dd5c95fbed5a116c7_639334782994830816",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -4054,12 +4080,12 @@
     "overview": "魏娆在寿宴上献艺时，四面八方的暗藏威胁接踵而至，但她凭借过人的机智，反将敌人设下的致命陷阱变成了对付他们的利器。",
     "minutes": 49,
     "rating": 6.5,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792416033000,
-    "imageTag": "07020b55654f255d7f8894bd42436ffe_639322689688782838",
+    "imageTag": "07020b55654f255d7f8894bd42436ffe_639334782973624740",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -4071,12 +4097,12 @@
     "overview": "魏娆精心筹办了一场盛大的寿宴，赢得众人称赞。与此同时，陆濯暗中策划了一场以蝴蝶为媒介的阴谋，危险正悄然逼近她的院落。",
     "minutes": 52,
     "rating": 6,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792413179000,
-    "imageTag": "1b66b2a71135ceb0bd4e242fda4f8402_639322689696807171",
+    "imageTag": "1b66b2a71135ceb0bd4e242fda4f8402_639334782983996509",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -4088,12 +4114,12 @@
     "overview": "从藏书阁大火中死里逃生后，魏娆试图藏起一封密信。陆濯注意到她手上的老茧，开始对她起疑。",
     "minutes": 52,
     "rating": 6.5,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792412510000,
-    "imageTag": "d4b09155f49253e337c2f78bdc9a31d8_639322689673495892",
+    "imageTag": "d4b09155f49253e337c2f78bdc9a31d8_639334782949364261",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -4105,12 +4131,12 @@
     "overview": "陆濯险些得知一个足以致命的秘密，魏娆的丫鬟随即帮她掩盖真相。一次按礼数拜访魏家的行程，却演变成一场致命的陷阱。",
     "minutes": 53,
     "rating": 6,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792390184000,
-    "imageTag": "705849cc84eb16282c5692d49bd13fe2_639322689680778721",
+    "imageTag": "705849cc84eb16282c5692d49bd13fe2_639334782959560739",
     "cover": "/emby-cover/11581.jpg"
   },
   {
@@ -4122,12 +4148,12 @@
     "overview": "执意留下的冒充者魏娆做出痛苦牺牲，以博取陆濯的信任。与此同时，一场精心策划的阴谋也开始浮出水面。",
     "minutes": 54,
     "rating": 6,
-    "seriesRating": 7.1,
+    "seriesRating": 7.2,
     "seriesOverview": "阿丑原是街上倒夜香的低贱少女，人人皆可践踏欺凌，只因一张酷似侯府千金魏娆的面容，意外成为国公府世子陆濯的冲喜新娘。阿丑野心勃勃，一心借机上位，然而濒死的新婚丈夫忽然苏醒，鸠占鹊巢引来连绵灾祸。魏娆（君黛）恨她鸠占鹊巢，急欲除之后快；陆濯以她为蛇蝎妇人，百般提防谋算。国公府明面一团和气，实则陷阱重重、步步杀机。阿丑稳扎稳打精心谋划，手段百出获得丈夫痴爱，更查出了自己身世的秘密，与至亲最终团圆，从底层夜香妇一路逆袭上位，过出光芒万丈的锦绣人生。\n\n本片改编自笑佳人的同名小说。",
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792386192000,
-    "imageTag": "0fc427dce335cfe39d3fceb2f4a0c442_639322689623569581",
+    "imageTag": "0fc427dce335cfe39d3fceb2f4a0c442_639334782895845205",
     "cover": "/emby-cover/11581.jpg"
   }
 ]
