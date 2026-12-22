@@ -57,3 +57,6 @@ record-log-v1/
 # 数据同步状态与并发锁（来源模块执行器写，不入库）
 .cache/sync-state.json
 .cache/sync.lock
+
+# Ghost → Obsidian 迁移隔离产物（T3/T4，不入库）
+.blog-migration-out/
