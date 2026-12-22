@@ -1,5 +1,22 @@
 [
   {
+    "id": "42479",
+    "type": "episode",
+    "title": "火旺",
+    "episodeCode": "S01E05",
+    "episodeTitle": "正德宗",
+    "overview": "胡家祠堂的风波落幕，李火旺带着赵五踏上归途，路上偶遇一名举止怪异的乞丐和尚。众人结伴赶路，途中响马突然杀出，为保全同行之人，李火旺服下丹药，爆发出可怖力量击退马匪。风波平息，一行人继续奔赴正德宗，他也寄希望于此，摆脱丹阳子带来的纠缠。",
+    "minutes": 28,
+    "rating": 7,
+    "seriesRating": 8.7,
+    "seriesOverview": "改编自另类修仙小说《道诡异仙》。诡异的天道，异常的仙佛，是真？是假？ 陷入迷惘的李火旺无法分辨。",
+    "played": false,
+    "playedPercent": 23,
+    "lastPlayedAt": 1797917215000,
+    "imageTag": "28d0e0ce0ea67a9273d911be969ac72b_639334728026910039",
+    "cover": "/emby-cover/42068.jpg"
+  },
+  {
     "id": "42460",
     "type": "episode",
     "title": "问心",
@@ -45,7 +62,7 @@
     "seriesRating": 9.4,
     "seriesOverview": "天地是万物众生的客舍，光阴是古往今来的过客。残面张开诡异之眼，所视之处生灵涂炭，化为永恒的禁区。残酷末世之下，人如刍狗，少年许青为生存狠辣前行。",
     "played": false,
-    "playedPercent": 21,
+    "playedPercent": 87,
     "lastPlayedAt": 1797915882000,
     "imageTag": "6aabe2ca79f5e794ce31b19405ad9ce3_639334694619739437",
     "cover": "/emby-cover/7782.jpg"
