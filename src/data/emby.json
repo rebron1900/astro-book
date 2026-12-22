@@ -1,5 +1,22 @@
 [
   {
+    "id": "42465",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E26",
+    "episodeTitle": "方筱然为林逸澄清",
+    "overview": "林逸卷入患者纠纷，方筱然试图调查真相并替他澄清，却因此与患者家属发生冲突，事情进一步扩大。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1797949837000,
+    "imageTag": "04a3b1391323f5d459da6edce5dfbf06_639334787826416400",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42464",
     "type": "episode",
     "title": "问心",
@@ -404,23 +421,6 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797652465000,
     "imageTag": "cc75adc4a2188519f049d2eefa6cd994_639334787837678049",
-    "cover": "/emby-cover/42391.jpg"
-  },
-  {
-    "id": "42465",
-    "type": "episode",
-    "title": "问心",
-    "episodeCode": "S01E26",
-    "episodeTitle": "方筱然为林逸澄清",
-    "overview": "林逸卷入患者纠纷，方筱然试图调查真相并替他澄清，却因此与患者家属发生冲突，事情进一步扩大。",
-    "minutes": 46,
-    "rating": null,
-    "seriesRating": 8.4,
-    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": true,
-    "playedPercent": 100,
-    "lastPlayedAt": 1797649798000,
-    "imageTag": "04a3b1391323f5d459da6edce5dfbf06_639334787826416400",
     "cover": "/emby-cover/42391.jpg"
   },
   {
