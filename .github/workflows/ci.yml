@@ -345,7 +345,7 @@ jobs:
                   path: |
                       src/data/blog-obsidian.json
                       .blog-migration-out/reports/blog-sync-report.json
-                  key: blog-sync-${{ runner.os }}-${{ steps.garden_head.outputs.sha }}-${{ hashFiles('scripts/sync-blog.mjs', 'scripts/lib/blog-sync.mjs', 'scripts/lib/blog-integrity.mjs', 'scripts/lib/cards-index.mjs', 'src/config/tag-slugs.json', 'src/config/tag-registry.json') }}
+                  key: blog-sync-${{ runner.os }}-${{ steps.garden_head.outputs.sha }}-${{ hashFiles('scripts/sync-blog.mjs', 'scripts/lib/blog-sync.mjs', 'scripts/lib/blog-integrity.mjs', 'scripts/lib/block-tags.mjs', 'scripts/lib/cards-index.mjs', 'src/config/tag-slugs.json', 'src/config/tag-registry.json') }}
 
             # 只读读取私有笔记；失败时只报阶段，不把仓库日志/笔记路径输出到公开日志。
             # 放在 node_modules 缓存恢复之后，原始 vault 不进入任何缓存或 artifact。
@@ -363,7 +363,7 @@ jobs:
                   need_garden=0
                   need_blog=0
                   if [ "${GARDEN_CACHE_HIT:-}" != "true" ] || [ "${SYNC_FULL:-0}" = "1" ]; then need_garden=1; fi
-                  if [ "${NEED_BLOG:-0}" = "1" ] && [ "${BLOG_CACHE_HIT:-}" != "true" ]; then need_blog=1; fi
+                  if [ "${NEED_BLOG:-0}" = "1" ] && { [ "${BLOG_CACHE_HIT:-}" != "true" ] || [ "${SYNC_FULL:-0}" = "1" ]; }; then need_blog=1; fi
                   if [ "$need_garden" = "0" ] && [ "$need_blog" = "0" ]; then
                       echo "garden / blog 缓存均已命中，跳过 vault 读取"
                       exit 0
