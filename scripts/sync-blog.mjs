@@ -55,10 +55,15 @@ function main() {
     mkdirSync(path.dirname(outFile), { recursive: true });
     writeFileSync(outFile, JSON.stringify(snapshot), 'utf8');
 
-    const reportsDir = path.join(vaultDir, 'reports');
-    if (existsSync(reportsDir)) {
-        writeFileSync(path.join(reportsDir, 'blog-sync-report.json'), JSON.stringify({ generatedAt: new Date().toISOString(), vaultDir, outFile: path.relative(ROOT, outFile), ...report }, null, 2) + '\n', 'utf8');
-    }
+    // 报告固定写到仓库内的 gitignored 报告目录（不往 Vault 里写任何东西）。
+    // 可用 BLOG_REPORT_DIR 覆盖（默认 .blog-migration-out/reports）。
+    const reportsDir = path.resolve(process.cwd(), process.env.BLOG_REPORT_DIR || path.join(ROOT, '.blog-migration-out', 'reports'));
+    mkdirSync(reportsDir, { recursive: true });
+    writeFileSync(
+        path.join(reportsDir, 'blog-sync-report.json'),
+        JSON.stringify({ generatedAt: new Date().toISOString(), vaultDir, outFile: path.relative(ROOT, outFile), ...report }, null, 2) + '\n',
+        'utf8'
+    );
 
     console.log(
         `[sync-blog] ${path.relative(ROOT, outFile)}：posts=${snapshot.posts.length} pages=${snapshot.pages.length} ` +

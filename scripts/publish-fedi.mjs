@@ -7,8 +7,9 @@
  *
  * 零新增依赖；所有网络/文件入口都可注入，便于单测。
  *
- * 用法：node scripts/publish-fedi.mjs [--dry-run]
+ * 用法：node scripts/publish-fedi.mjs [--dry-run] [--source ghost|obsidian]
  * 环境变量：
+ *   BLOG_SOURCE            可选；ghost（默认）或 obsidian，决定读 ghost.json 还是 blog-obsidian.json
  *   FEDI_PUBLISH_SECRET    必填（非 dry-run）；less 端的 X-Trigger-Secret
  *   FEDI_CUTOFF_ISO        可选；默认 2026-12-11T02:30:00.000Z
  *   FEDI_DRY_RUN           可选；=1 等同 --dry-run
@@ -24,6 +25,12 @@ export const DEFAULT_SITE_URL = 'https://1900.live';
 export const DEFAULT_TIMEOUT_MS = 15000;
 
 const DEFAULT_GHOST_PATH = fileURLToPath(new URL('../src/data/ghost.json', import.meta.url));
+const DEFAULT_OBSIDIAN_PATH = fileURLToPath(new URL('../src/data/blog-obsidian.json', import.meta.url));
+
+/** 归一化内容源：只认 obsidian，其余一律按 ghost（与 sync-blog / build 脚本一致）。 */
+export function resolveBlogSource(raw) {
+    return String(raw ?? '').trim().toLowerCase() === 'obsidian' ? 'obsidian' : 'ghost';
+}
 
 function cutoffTime(cutoffIso) {
     const value = Date.parse(String(cutoffIso ?? ''));
@@ -91,6 +98,15 @@ export async function loadGhostPosts(ghostPath = DEFAULT_GHOST_PATH) {
     return Array.isArray(data?.posts) ? data.posts : [];
 }
 
+/** 按内容源读取 posts 快照：ghost.json 或 sync-blog 产出的 blog-obsidian.json（同构）。 */
+export async function loadBlogPosts(options = {}) {
+    const source = resolveBlogSource(options.source ?? process.env.BLOG_SOURCE);
+    const file = source === 'obsidian'
+        ? options.obsidianPath ?? DEFAULT_OBSIDIAN_PATH
+        : options.ghostPath ?? DEFAULT_GHOST_PATH;
+    return { source, file, posts: await loadGhostPosts(file) };
+}
+
 /**
  * 主流程。返回结果而不是直接 exit，方便单测与 CI 判断。
  * @param {object} options
@@ -104,12 +120,13 @@ export async function runPublishFedi(options = {}) {
     const logger = options.logger ?? console;
     const siteUrl = options.siteUrl ?? DEFAULT_SITE_URL;
 
-    const posts = options.posts ?? (await loadGhostPosts(options.ghostPath ?? DEFAULT_GHOST_PATH));
+    const source = resolveBlogSource(options.source ?? process.env.BLOG_SOURCE);
+    const posts = options.posts ?? (await loadBlogPosts({ source, ghostPath: options.ghostPath, obsidianPath: options.obsidianPath })).posts;
     const selected = selectPostsToPublish(posts, cutoffIso);
     const skippedByCutoff = Math.max(0, posts.length - selected.length);
 
-    logger.log(`[fedi] cutoff=${cutoffIso}`);
-    logger.log(`[fedi] ghost 共 ${posts.length} 篇文章，cutoff 之前跳过 ${skippedByCutoff} 篇，命中 ${selected.length} 篇${dryRun ? '（dry-run）' : ''}`);
+    logger.log(`[fedi] source=${source} cutoff=${cutoffIso}`);
+    logger.log(`[fedi] ${source} 共 ${posts.length} 篇文章，cutoff 之前跳过 ${skippedByCutoff} 篇，命中 ${selected.length} 篇${dryRun ? '（dry-run）' : ''}`);
 
     if (!selected.length) {
         logger.log('[fedi] 没有上线后的新文章，无需发嘟。');
@@ -161,7 +178,7 @@ export async function runPublishFedi(options = {}) {
     const sent = results.filter((item) => item.ok).length;
     const failed = results.length - sent;
     logger.log(`[fedi] 完成：成功 ${sent} 篇，失败 ${failed} 篇${dryRun ? '（dry-run 未真实发嘟）' : ''}`);
-    return { skipped: false, dryRun, total: selected.length, sent, failed, results };
+    return { skipped: false, source, dryRun, total: selected.length, sent, failed, results };
 }
 
 function isDirectRun() {
@@ -170,10 +187,19 @@ function isDirectRun() {
     return import.meta.url === pathToFileURL(path.resolve(entry)).href;
 }
 
+function parseSourceArg(argv) {
+    const inline = argv.find((arg) => arg.startsWith('--source='));
+    if (inline) return inline.slice('--source='.length);
+    const index = argv.indexOf('--source');
+    if (index >= 0) return argv[index + 1];
+    return undefined;
+}
+
 if (isDirectRun()) {
     const dryRun = process.argv.includes('--dry-run') || process.env.FEDI_DRY_RUN === '1';
+    const source = parseSourceArg(process.argv);
     try {
-        const result = await runPublishFedi({ dryRun });
+        const result = await runPublishFedi({ dryRun, ...(source ? { source } : {}) });
         if (result.failed > 0) process.exitCode = 1;
     } catch (error) {
         // 不打印 secret；只给出可定位的错误摘要

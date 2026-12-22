@@ -1,10 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
 import {
     DEFAULT_CUTOFF_ISO,
     buildPublishPayload,
     buildPublishUrl,
+    loadBlogPosts,
     loadGhostPosts,
+    resolveBlogSource,
     runPublishFedi,
     selectPostsToPublish
 } from '../../scripts/publish-fedi.mjs';
@@ -169,5 +175,69 @@ describe('部署后发嘟（scripts/publish-fedi.mjs）', () => {
 
     it('非法 cutoff 明确报错', () => {
         expect(() => selectPostsToPublish([freshPost], 'not-a-date')).toThrow(/FEDI_CUTOFF_ISO/);
+    });
+});
+
+describe('发嘟双源：BLOG_SOURCE=obsidian 读 blog-obsidian.json', () => {
+    function makeObsidianSnapshot(posts: unknown[]) {
+        const dir = mkdtempSync(path.join(os.tmpdir(), 'fedi-obsidian-'));
+        const file = path.join(dir, 'blog-obsidian.json');
+        writeFileSync(file, JSON.stringify({ source: 'obsidian', posts }), 'utf8');
+        return { dir, file };
+    }
+
+    it('resolveBlogSource 只认 obsidian，其余回落 ghost', () => {
+        expect(resolveBlogSource('obsidian')).toBe('obsidian');
+        expect(resolveBlogSource(' OBSIDIAN ')).toBe('obsidian');
+        expect(resolveBlogSource('ghost')).toBe('ghost');
+        expect(resolveBlogSource(undefined)).toBe('ghost');
+        expect(resolveBlogSource('nope')).toBe('ghost');
+    });
+
+    it('按源读取快照文件', async () => {
+        const { dir, file } = makeObsidianSnapshot([freshPost]);
+        const loaded = await loadBlogPosts({ source: 'obsidian', obsidianPath: file });
+        expect(loaded.source).toBe('obsidian');
+        expect(loaded.posts.map((post: any) => post.slug)).toEqual(['brand-new']);
+        rmSync(dir, { recursive: true, force: true });
+    });
+
+    it('切到 obsidian 后能读到新文，短代码在发嘟摘要里被降级', async () => {
+        const { dir, file } = makeObsidianSnapshot([
+            { ...freshPost, excerpt: '正文一 ```card\nkind: post\nid: hello\n``` 正文二' }
+        ]);
+        const fetchImpl = fetchOk();
+        const result = await runPublishFedi({
+            source: 'obsidian',
+            obsidianPath: file,
+            secret: 's3cr3t',
+            dryRun: false,
+            fetchImpl,
+            logger: logger()
+        });
+        expect(result.source).toBe('obsidian');
+        expect(result.sent).toBe(1);
+        const body = JSON.parse(String((fetchImpl.mock.calls[0] as any)[1].body));
+        expect(body.slug).toBe('brand-new');
+        expect(body.excerpt).not.toContain('```');
+        expect(body.excerpt).not.toContain('kind:');
+        rmSync(dir, { recursive: true, force: true });
+    });
+
+    it('--dry-run（dryRun）不误选 cutoff 之前的旧文', async () => {
+        const { dir, file } = makeObsidianSnapshot([olderPost, freshPost]);
+        const fetchImpl = fetchOk();
+        const result = await runPublishFedi({
+            source: 'obsidian',
+            obsidianPath: file,
+            dryRun: true,
+            fetchImpl,
+            logger: logger()
+        });
+        expect(result.total).toBe(1);
+        const body = JSON.parse(String((fetchImpl.mock.calls[0] as any)[1].body));
+        expect(body.slug).toBe('brand-new');
+        expect(body.dry_run).toBe(true);
+        rmSync(dir, { recursive: true, force: true });
     });
 });

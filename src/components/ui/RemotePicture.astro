@@ -51,8 +51,12 @@ const mediaSrc = src
  * 响应 cache-control 一年，同一 URL 只做一次转换。
  * ------------------------------------------------------------------ */
 const R2_BASE = 'https://s3.996288.xyz/';
+// 相册桶 astro-photos-public 的公网域名是 photos.996288.xyz：旧附件转存（blog/legacy/）与相册照片都在这里，
+// 两个域名共享同一套 Cloudflare Image Transformations，处理方式必须一致。
+const R2_PHOTOS_BASE = 'https://photos.996288.xyz/';
+const R2_BASES = [R2_BASE, R2_PHOTOS_BASE];
 const R2_WIDTHS = [240, 480, 960, 1280, 1920];
-const isR2 = mediaSrc.startsWith(R2_BASE) && !mediaSrc.includes('?') && !/\.gif$/i.test(mediaSrc.split('?')[0]);
+const isR2 = R2_BASES.some((base) => mediaSrc.startsWith(base)) && !mediaSrc.includes('?') && !/\.gif$/i.test(mediaSrc.split('?')[0]);
 // 两种写法二选一：
 //   path  —— Cloudflare 原生路径，零配置（现在用的）：/cdn-cgi/image/width=640%2Cquality=80%2Cformat=auto/<路径>
 //   suffix—— 和 cdn.1900.live 一模一样的 /<路径>!640w；前提是在 996288.xyz 上有一条 Transform Rule
@@ -61,10 +65,11 @@ const isR2 = mediaSrc.startsWith(R2_BASE) && !mediaSrc.includes('?') && !/\.gif$
 // 浏览器会挑到“quality=80”这种半截地址（实测 naturalWidth 变 180、图也糊）。
 // 改成 true 即输出 …/xxx.jpeg!640w（前提：996288.xyz 上已有 !<n>w → cdn-cgi/image 的改写规则）
 const R2_USE_SUFFIX_SUGAR = false;
+const r2BaseOf = (url: string) => R2_BASES.find((base) => url.startsWith(base)) ?? R2_BASE;
 const r2Variant = (url: string, width: number) =>
     R2_USE_SUFFIX_SUGAR
         ? `${url}!${width}w`
-        : `${R2_BASE}cdn-cgi/image/width=${width}%2Cquality=80%2Cformat=auto/${url.slice(R2_BASE.length)}`;
+        : `${r2BaseOf(url)}cdn-cgi/image/width=${width}%2Cquality=80%2Cformat=auto/${url.slice(r2BaseOf(url).length)}`;
 
 const cdnUrl = import.meta.env.CDN_URL ?? '';
 const generateImageSrcset = (image: string) => {

@@ -18,6 +18,9 @@ const CDN_PREFIX = 'https://cdn.1900.live/';
 // Memos 的资源经由对象存储提供；组件里也是把 social.1900.live 改写成这个前缀后取图
 const MEMOS_PREFIX = 'https://social.1900.live/fileserver/';
 const R2_PREFIX = 'https://s3.996288.xyz/';
+// 相册桶 astro-photos-public 的公网域名；旧 Ghost 附件转存到 blog/legacy/ 后就是这个前缀
+const R2_PHOTOS_PREFIX = 'https://photos.996288.xyz/';
+const R2_PREFIXES = [R2_PREFIX, R2_PHOTOS_PREFIX];
 const CONCURRENCY = 10;
 // 只取文件头：JPEG 的 EXIF+SOF 通常在前几 KB，64 KB 覆盖绝大多数；解析不到再用 512 KB 补一次
 const MEMO_RANGE_BYTES = 64 * 1024;
@@ -60,7 +63,7 @@ export function collectMemoImageUrls(memos) {
             const url = resource.externalLink || resource.link || resource.filename;
             if (!url) continue;
             if (url.startsWith(MEMOS_PREFIX)) urls.add(R2_PREFIX + url.slice(MEMOS_PREFIX.length));
-            else if (url.startsWith(R2_PREFIX)) urls.add(url);
+            else if (R2_PREFIXES.some((prefix) => url.startsWith(prefix))) urls.add(url);
         }
     }
     return [...urls];
@@ -75,8 +78,8 @@ export async function collect(ctx) {
     const memoUrls = collectMemoImageUrls(memos);
     const existing = ctx.readData('image-meta.json') || {};
     const cdnUrls = urls.filter((url) => url.startsWith(CDN_PREFIX));
-    // R2（s3.996288.xyz）：Ghost/文章正文里的 s3 图片与 Memos 图片一起走 Range 头字节解析
-    const r2GhostUrls = urls.filter((url) => url.startsWith(R2_PREFIX));
+    // R2（s3.996288.xyz / photos.996288.xyz）：Ghost/文章正文里的 R2 图片与 Memos 图片一起走 Range 头字节解析
+    const r2GhostUrls = urls.filter((url) => R2_PREFIXES.some((prefix) => url.startsWith(prefix)));
     const r2Urls = [...new Set([...r2GhostUrls, ...memoUrls])];
     const now = Date.now();
     const needsFetch = (url) => {
@@ -90,7 +93,7 @@ export async function collect(ctx) {
     const toFetch = cdnUrls.filter(needsFetch);
     const memoToFetch = r2Urls.filter(needsFetch);
     ctx.log(`[imagemeta] 共 ${cdnUrls.length} 张 cdn 图片，需新获取 ${toFetch.length} 张`);
-    ctx.log(`[imagemeta] 共 ${r2Urls.length} 张 R2 图片（含 Ghost s3 ${new Set(r2GhostUrls).size} 张 / Memos ${memoUrls.length} 张），需新获取 ${memoToFetch.length} 张`);
+    ctx.log(`[imagemeta] 共 ${r2Urls.length} 张 R2 图片（含 Ghost s3/photos ${new Set(r2GhostUrls).size} 张 / Memos ${memoUrls.length} 张），需新获取 ${memoToFetch.length} 张`);
 
     let fetched = 0;
     for (let i = 0; i < toFetch.length; i += CONCURRENCY) {

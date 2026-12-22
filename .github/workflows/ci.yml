@@ -8,7 +8,7 @@ on:
                 type: boolean
                 default: false
             sources:
-                description: '逗号分隔，空=全部；可用：ghost,emby,garden,memos,reading,neodb,intervals,flux,map,health,listenbrainz,rank,imagemeta,photos'
+                description: '逗号分隔，空=全部；可用：ghost,emby,garden,blog,memos,reading,neodb,intervals,flux,map,health,listenbrainz,rank,imagemeta,photos'
                 type: string
                 default: ''
     schedule:
@@ -94,14 +94,28 @@ jobs:
                   sources=""
                   unknown=""
                   force_build=0
+                  garden_only=0
+                  blog_requested=0
+                  blog_only=0
+                  weighted=0
+                  had_items=0
                   IFS=','
                   for item in $norm; do
                       if [ -z "$item" ]; then continue; fi
+                      had_items=1
                       if [ "$item" = "music" ]; then item="listenbrainz"; fi
                       if [ "$item" = "garden" ]; then
+                          garden_only=1
                           force_build=1
                           continue
                       fi
+                      # blog 不是外部数据源：它只表示「本次构建用 Obsidian 博客源」，需重建
+                      if [ "$item" = "blog" ]; then
+                          blog_requested=1
+                          force_build=1
+                          continue
+                      fi
+                      weighted=1
                       case " $known " in
                           *" $item "*) ;;
                           *) unknown="$unknown $item"; continue ;;
@@ -116,10 +130,15 @@ jobs:
                       echo "未知的 sources 项:${unknown}（可用: ${known// /,}）" >&2
                       exit 1
                   fi
+                  # 只选了 garden / blog（没有任何外部数据源）时不需要拉数据；空 sources 仍是全量同步
+                  if [ "$had_items" = "1" ] && [ "$weighted" = "0" ]; then garden_only=1; fi
+                  if [ "$blog_requested" = "1" ] && [ "$weighted" = "0" ]; then blog_only=1; fi
                   echo "SYNC_SOURCES=$sources" >> "$GITHUB_ENV"
-                  echo "GARDEN_ONLY=$force_build" >> "$GITHUB_ENV"
+                  echo "GARDEN_ONLY=$garden_only" >> "$GITHUB_ENV"
+                  echo "BLOG_REQUESTED=$blog_requested" >> "$GITHUB_ENV"
+                  echo "BLOG_ONLY=$blog_only" >> "$GITHUB_ENV"
                   echo "FORCE_BUILD=$force_build" >> "$GITHUB_ENV"
-                  echo "定向同步 sources=[${sources}] garden_only=${force_build}"
+                  echo "定向同步 sources=[${sources}] garden_only=${garden_only} blog_requested=${blog_requested}"
 
             - name: Sync data (scheduled)
               if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -223,6 +242,29 @@ jobs:
                       echo "skip_build=0" >> "$GITHUB_ENV"
                   fi
 
+            # 内容源开关（方案 A）：默认仍用 ghost.json，保持 main 现有构建不被打断；
+            # 切流后把仓库变量 BLOG_SOURCE 设为 obsidian 即可（或手动 sources=blog 只验博客链路）。
+            # 选 obsidian 时需要从 Vault 生成脱敏快照 src/data/blog-obsidian.json（不提交）。
+            - name: Resolve blog source
+              if: env.skip_build != '1'
+              env:
+                  REPO_BLOG_SOURCE: ${{ vars.BLOG_SOURCE || 'ghost' }}
+              run: |
+                  set -euo pipefail
+                  source="${REPO_BLOG_SOURCE:-ghost}"
+                  if [ "${BLOG_REQUESTED:-0}" = "1" ]; then source="obsidian"; fi
+                  case "$source" in
+                      ghost|obsidian) ;;
+                      *) echo "未知的 BLOG_SOURCE=${source}（只支持 ghost 或 obsidian）" >&2; exit 1 ;;
+                  esac
+                  echo "BLOG_SOURCE=$source" >> "$GITHUB_ENV"
+                  if [ "$source" = "obsidian" ]; then
+                      echo "NEED_BLOG=1" >> "$GITHUB_ENV"
+                  else
+                      echo "NEED_BLOG=0" >> "$GITHUB_ENV"
+                  fi
+                  echo "本次构建内容源：${source}"
+
             # 以下全链路仍由 skip_build 门控：装包已在 job 开头无条件完成（sync 需要运行时依赖），
             # 这里只跳过花园同步、检查、构建与部署。
             # 恢复增量构建缓存（Astro 7 experimental.incrementalBuild）
@@ -292,16 +334,40 @@ jobs:
                       public/garden
                   key: garden-sync-${{ runner.os }}-${{ steps.garden_head.outputs.sha }}-${{ hashFiles('scripts/sync-garden.mjs', 'scripts/check-garden.mjs', 'src/config/garden.ts', 'src/lib/garden/**') }}
 
+            # 博客快照（方案 A）：每次构建前从只读 Vault 生成，不提交 src/data/blog-obsidian.json。
+            # 只缓存脱敏产物与报告；Vault 原始目录永不进缓存。
+            # 缓存命中时直接用上次的快照（按 Vault HEAD + 同步逻辑哈希，不会拿旧版顶替新版）。
+            - name: Restore blog snapshot cache
+              if: env.skip_build != '1' && env.NEED_BLOG == '1'
+              id: blog_cache
+              uses: actions/cache@v4
+              with:
+                  path: |
+                      src/data/blog-obsidian.json
+                      .blog-migration-out/reports/blog-sync-report.json
+                  key: blog-sync-${{ runner.os }}-${{ steps.garden_head.outputs.sha }}-${{ hashFiles('scripts/sync-blog.mjs', 'scripts/lib/blog-sync.mjs', 'scripts/lib/blog-integrity.mjs', 'scripts/lib/cards-index.mjs', 'src/config/tag-slugs.json', 'src/config/tag-registry.json') }}
+
             # 只读读取私有笔记；失败时只报阶段，不把仓库日志/笔记路径输出到公开日志。
             # 放在 node_modules 缓存恢复之后，原始 vault 不进入任何缓存或 artifact。
             # 缓存命中（且非 SYNC_FULL）时跳过 clone 与 sync，直接用恢复出来的脱敏产物。
-            - name: Fetch and sync garden vault (read-only)
-              if: env.skip_build != '1' && (steps.garden_cache.outputs.cache-hit != 'true' || env.SYNC_FULL == '1')
+            # 同一个只读 clone 兼做博客快照：在 trap 删除 .garden/vault 之前跑 sync:blog。
+            - name: Fetch and sync vault (garden / blog, read-only)
+              if: env.skip_build != '1' && (steps.garden_cache.outputs.cache-hit != 'true' || env.SYNC_FULL == '1' || (env.NEED_BLOG == '1' && steps.blog_cache.outputs.cache-hit != 'true'))
               env:
                   GARDEN_VAULT_TOKEN: ${{ secrets.GARDEN_VAULT_TOKEN }}
+                  GARDEN_CACHE_HIT: ${{ steps.garden_cache.outputs.cache-hit }}
+                  BLOG_CACHE_HIT: ${{ steps.blog_cache.outputs.cache-hit }}
               run: |
                   set -euo pipefail
                   umask 077
+                  need_garden=0
+                  need_blog=0
+                  if [ "${GARDEN_CACHE_HIT:-}" != "true" ] || [ "${SYNC_FULL:-0}" = "1" ]; then need_garden=1; fi
+                  if [ "${NEED_BLOG:-0}" = "1" ] && [ "${BLOG_CACHE_HIT:-}" != "true" ]; then need_blog=1; fi
+                  if [ "$need_garden" = "0" ] && [ "$need_blog" = "0" ]; then
+                      echo "garden / blog 缓存均已命中，跳过 vault 读取"
+                      exit 0
+                  fi
                   if [ -z "${GARDEN_VAULT_TOKEN:-}" ]; then
                       echo "Missing GARDEN_VAULT_TOKEN; deployment blocked." >&2
                       exit 1
@@ -320,7 +386,13 @@ jobs:
                   unset GARDEN_VAULT_TOKEN GIT_ASKPASS GIT_TERMINAL_PROMPT
                   # 克隆用 077，但同步产物要进 public/ 给 nginx 读：回到 022，避免附件变 600/700 后线上 403。
                   umask 022
-                  GARDEN_VAULT_DIR=.garden/vault yarn sync:garden
+                  if [ "$need_garden" = "1" ]; then
+                      GARDEN_VAULT_DIR=.garden/vault yarn sync:garden
+                  fi
+                  if [ "$need_blog" = "1" ]; then
+                      # 白名单同步：只读 55-Blog/YYYY 与 55-Blog/_pages；报告写到 .blog-migration-out/reports
+                      BLOG_VAULT_DIR=.garden/vault BLOG_REPORT_DIR=.blog-migration-out/reports node scripts/sync-blog.mjs
+                  fi
 
             - name: Check garden before build (fail closed)
               if: env.skip_build != '1'
