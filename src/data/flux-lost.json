@@ -30,6 +30,16 @@
     "last_entry_at": "2026-09-18T06:22:44.000Z"
   },
   {
+    "id": 159,
+    "title": "风凌渡's Blog",
+    "site_url": "https://lingdu7.org",
+    "reason": "error",
+    "first_seen_at": "2026-12-22T14:58:15.463Z",
+    "feed_url": "https://lingdu7.org/rss/",
+    "error": "由于意外的 HTTP 状态码 525，网站暂不可用。这不是 Miniflux 的问题，请稍后重试。",
+    "last_entry_at": "2026-12-20T13:16:26.000Z"
+  },
+  {
     "id": 215,
     "title": "好活儿",
     "site_url": "https://looooog.com",
