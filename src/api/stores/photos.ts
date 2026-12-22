@@ -9,6 +9,7 @@
  * `src/lib/photos/types.ts` 与 `src/lib/photos/meta.ts`，与客户端共用一份。
  */
 import photosJson from '../../data/photos.json';
+import photoRatingsJson from '../../data/photo-ratings.json';
 import { cameraOf, dateLabel, focalBucket, lensOf, yearOf } from '../../lib/photos/meta';
 import type { PhotoAlbum, PhotoItem, PhotoManifest } from '../../lib/photos/types';
 
@@ -95,6 +96,9 @@ export function tagCounts(photos: PhotoItem[] = publicPhotos): Array<{ tag: stri
     }
     return [...counts.values()].sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh-CN'));
 }
+
+/** /photos/ 评分快照（scripts/sync-photo-ratings.mjs 生成的构建期缓存；失败不清空旧缓存）。 */
+export const photoRatings: Record<string, { sum: number; count: number; avg: number }> = ((photoRatingsJson as unknown as { ratings?: Record<string, { sum: number; count: number; avg: number }> }).ratings || {});
 
 export const photoYear = yearOf;
 export const photoCamera = cameraOf;

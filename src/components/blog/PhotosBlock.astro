@@ -1,0 +1,131 @@
+---
+/**
+ * ```photos 短代码：合并单张摄影作品与动态/锁定相册。
+ * - 服务端用 /photos/ 同一套公开筛选口径筛出照片切片（缺省 limit=12，上限 500）
+ * - 静态 `ids` 锁定必须全部是公开照片；引用非公开/不存在照片 → 构建期直接报错（fail-closed）
+ * - 点击图片走沉浸灯箱（photo-lightbox.ts），与文章普通图片的 medium-zoom 互不冲突
+ */
+import { publicAlbums, publicPhotos, photoRatings } from '../../api/stores/photos';
+import { matchesPhotoFilters, sortPhotos, type PhotoFilterState } from '../../lib/photos/filter';
+import { resolvePhotoSlice } from '../../lib/blog/cache-key';
+import '../../styles/pages/photos.scss';
+
+const props = Astro.props as Record<string, string | undefined>;
+let params: Record<string, any> = {};
+try {
+    params = JSON.parse(props['data-params'] ?? '{}') || {};
+} catch {
+    params = {};
+}
+
+const staticIds = Array.isArray(params.ids) && params.ids.length > 0;
+let photos;
+if (staticIds) {
+    const publicIds = new Set(publicPhotos.map((photo) => photo.id));
+    const missing = params.ids.filter((id: string) => !publicIds.has(id));
+    if (missing.length) {
+        throw new Error(`photos 短代码引用了非公开或不存在的照片：${missing.join(', ')}`);
+    }
+    photos = resolvePhotoSlice({ ids: params.ids, limit: params.limit });
+} else {
+    const filters: PhotoFilterState = {
+        search: String(params.search ?? ''),
+        album: String(params.album ?? ''),
+        year: String(params.year ?? ''),
+        camera: String(params.camera ?? ''),
+        lens: String(params.lens ?? ''),
+        focal: String(params.focal ?? ''),
+        rating: String(params.rating ?? ''),
+        tags: Array.isArray(params.tags) ? params.tags.map(String) : [],
+        tagMode: params.tagMode === 'and' ? 'and' : 'or'
+    };
+    const filtered = publicPhotos.filter((photo) => matchesPhotoFilters(photo, filters, photoRatings));
+    const sorted = sortPhotos(filtered, params.sort === 'oldest' ? 'oldest' : 'newest');
+    const limit = params.limit ? Number(params.limit) : 12;
+    photos = sorted.slice(0, limit);
+}
+
+const albumTitles = Object.fromEntries(publicAlbums.map((album) => [album.slug, album.title]));
+const listJson = JSON.stringify(photos).replace(/</g, '\\u003c');
+const titlesJson = JSON.stringify(albumTitles).replace(/</g, '\\u003c');
+
+const query = new URLSearchParams();
+for (const key of ['search', 'album', 'year', 'camera', 'lens', 'focal', 'rating'] as const) {
+    if (params[key]) query.set(key, String(params[key]));
+}
+if (Array.isArray(params.tags) && params.tags.length) query.set('tags', params.tags.join(','));
+if (params.tagMode) query.set('tagMode', String(params.tagMode));
+if (params.sort && params.sort !== 'newest') query.set('sort', String(params.sort));
+const allHref = `/photos/${query.toString() ? `?${query.toString()}` : ''}`;
+---
+
+<section class="blog-photos" data-blog-photos data-embed-card data-static={staticIds ? 'true' : undefined}>
+    <script type="application/json" data-blog-photos-list set:html={listJson}></script>
+    <script type="application/json" data-blog-album-titles set:html={titlesJson}></script>
+    {
+        photos.length > 0 ? (
+            <div class="blog-photos-grid">
+                {photos.map((photo, index) => (
+                    <button
+                        type="button"
+                        class="blog-photo-item"
+                        data-photo-index={index}
+                        aria-label={`打开照片 ${photo.title || index + 1}`}
+                        style={photo.dominantColor ? `background-color:${photo.dominantColor}` : undefined}
+                    >
+                        <img
+                            src={photo.thumbUrl}
+                            alt={photo.title || photo.caption || '照片'}
+                            loading="lazy"
+                            decoding="async"
+                            width={photo.width}
+                            height={photo.height}
+                        />
+                    </button>
+                ))}
+            </div>
+        ) : (
+            <p class="blog-photos-empty">没有符合条件的照片。</p>
+        )
+    }
+    <div class="blog-photos-foot">
+        <span class="blog-photos-count">共 {photos.length} 张</span>
+        {!staticIds && <a class="blog-photos-all" href={allHref}>查看全部 →</a>}
+    </div>
+</section>
+
+<script>
+    import { onPageLoad } from '../../lib/client/mount';
+    import { openPhotoLightbox } from '../../lib/client/photo-lightbox';
+
+    onPageLoad(() => {
+        const blocks = Array.from(document.querySelectorAll<HTMLElement>('[data-blog-photos]'));
+        for (const block of blocks) {
+            if (block.dataset.bound === 'true') continue;
+            block.dataset.bound = 'true';
+            let list: any[] = [];
+            let albumTitles: Record<string, string> = {};
+            try {
+                list = JSON.parse(block.querySelector<HTMLScriptElement>('[data-blog-photos-list]')?.textContent || '[]');
+                albumTitles = JSON.parse(block.querySelector<HTMLScriptElement>('[data-blog-album-titles]')?.textContent || '{}');
+            } catch {
+                list = [];
+            }
+            if (!Array.isArray(list) || !list.length) continue;
+            block.querySelectorAll<HTMLButtonElement>('[data-photo-index]').forEach((button) => {
+                button.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    const index = Number(button.dataset.photoIndex || 0);
+                    openPhotoLightbox(list, Number.isFinite(index) ? index : 0, albumTitles, {
+                        onAlbumSelect: (slug: string) => {
+                            window.location.href = `/photos/?album=${encodeURIComponent(slug)}`;
+                        },
+                        onTagSelect: (tag: string) => {
+                            window.location.href = `/photos/?tags=${encodeURIComponent(tag)}`;
+                        }
+                    });
+                });
+            });
+        }
+    });
+</script>

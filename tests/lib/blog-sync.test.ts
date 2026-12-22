@@ -1,0 +1,167 @@
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+import os from 'node:os';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+    buildBlogSnapshot,
+    deriveExcerpt,
+    parseFrontmatter,
+    parseNoteFile,
+    renderObsidianBody
+} from '../../scripts/lib/blog-sync.mjs';
+import { resolveBlogSource } from '../../src/lib/blog/source';
+
+const temps: string[] = [];
+afterEach(() => {
+    while (temps.length) rmSync(temps.pop()!, { recursive: true, force: true });
+});
+
+function makeVault(files: Record<string, string>) {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'blog-sync-'));
+    temps.push(dir);
+    for (const [rel, content] of Object.entries(files)) {
+        const full = path.join(dir, rel);
+        mkdirSync(path.dirname(full), { recursive: true });
+        writeFileSync(full, content, 'utf8');
+    }
+    return dir;
+}
+
+describe('sync-blog：Markdown 渲染与短代码', () => {
+    it('gallery/photos/card/bookmark/embed/video 渲染为自定义元素，callout 渲染为 HTML', () => {
+        const html = renderObsidianBody(
+            [
+                '```gallery',
+                'https://cdn.example/a.jpg | 图一',
+                'https://cdn.example/b.jpg',
+                '```',
+                '',
+                '```photos',
+                'album: jieqi',
+                'limit: 4',
+                'tags: [山川, 城市]',
+                'tagMode: and',
+                '```',
+                '',
+                '```card',
+                'kind: post',
+                'id: 12yue-du-shu',
+                'fallback: 读书记录',
+                '```',
+                '',
+                '```bookmark',
+                'url: https://example.com',
+                'title: 示例',
+                '```',
+                '',
+                '```embed',
+                'src: https://player.bilibili.com/player.html?aid=1',
+                'title: 视频',
+                '```',
+                '',
+                '```video',
+                'src: https://cdn.example/v.mp4',
+                'poster: https://cdn.example/p.jpg',
+                '```',
+                '',
+                '> [!info] 提示',
+                '> 正文内容'
+            ].join('\n')
+        );
+        expect(html).toContain('<blog-gallery');
+        expect(html).toContain('data-images=');
+        expect(html).toContain('<blog-photos');
+        expect(html).toContain('tagMode');
+        expect(html).toContain('<blog-card kind="post" id="12yue-du-shu" data-fallback="读书记录"></blog-card>');
+        expect(html).toContain('<blog-bookmark');
+        expect(html).toContain('<blog-embed');
+        expect(html).toContain('<blog-video');
+        expect(html).toContain('class="callout callout-info"');
+        expect(html).toContain('提示');
+        expect(html).not.toContain('```');
+    });
+
+    it('photos 非法 sort/tagMode/limit 报错；card 非法 kind 报错', () => {
+        expect(() => renderObsidianBody('```photos\nsort: random\n```')).toThrow();
+        expect(() => renderObsidianBody('```photos\ntagMode: xor\n```')).toThrow();
+        expect(() => renderObsidianBody('```photos\nlimit: 0\n```')).toThrow();
+        expect(() => renderObsidianBody('```card\nkind: unknown\nid: x\n```')).toThrow();
+    });
+
+    it('parseFrontmatter 保留带时区日期字符串，Date 对象转 ISO', () => {
+        const { data, body } = parseFrontmatter('---\ntitle: 标题\npublished_at: "1900-01-01T16:16:00.000+07:36"\n---\n正文');
+        expect((data as any).published_at).toBe('1900-01-01T16:16:00.000+07:36');
+        expect(body.trim()).toBe('正文');
+    });
+
+    it('deriveExcerpt 去除 Markdown/短代码并截断', () => {
+        expect(deriveExcerpt('# 标题\n\n这是 `正文` [链接](https://x.test) 。\n```gallery\nhttps://a.jpg\n```', 20)).toBe('标题 这是 正文 链接 。');
+    });
+});
+
+describe('sync-blog：Vault 解析、draft/status 与 slug 强校验', () => {
+    const baseFront = 'slug: hello\ntitle: 你好\n';
+
+    it('解析文章与正文页，跳过 draft/status，默认摘要截取', () => {
+        const vault = makeVault({
+            '55-Blog/2026/hello.md': `---\n${baseFront}tags: [随笔]\nplaces: [五台山]\nalbums: [徒步]\nfullwidth: true\n---\n\n正文第一段。`,
+            '55-Blog/2026/draft.md': '---\nslug: draft-one\ntitle: 草稿\ndraft: true\n---\n草稿正文',
+            '55-Blog/2026/private.md': '---\nslug: private-one\ntitle: 私密\nstatus: private\n---\n私密正文',
+            '55-Blog/_pages/about.md': '---\nslug: about\ntitle: 关于\n---\n关于正文'
+        });
+        const { snapshot, report } = buildBlogSnapshot({ vaultDir: vault });
+        expect(snapshot.posts.map((p: any) => p.slug)).toEqual(['hello']);
+        expect(snapshot.pages.map((p: any) => p.slug)).toEqual(['about']);
+        expect(report.skippedDrafts.length).toBe(2);
+        const post = snapshot.posts[0];
+        expect(post.excerpt).toBe('正文第一段。');
+        expect(post.tags.map((t: any) => [t.name, t.visibility])).toEqual([
+            ['随笔', 'public'],
+            ['#地点-五台山', 'internal'],
+            ['#相册-徒步', 'internal'],
+            ['#page-fullwidth', 'internal']
+        ]);
+    });
+
+    it('缺少 slug 或 slug 重复（强校验）直接报错', () => {
+        const missing = makeVault({ '55-Blog/2026/a.md': '---\ntitle: 无 slug\n---\n正文' });
+        expect(() => buildBlogSnapshot({ vaultDir: missing })).toThrow(/缺少 slug/);
+        const dup = makeVault({
+            '55-Blog/2025/a.md': '---\nslug: same\ntitle: A\n---\n正文',
+            '55-Blog/2026/b.md': '---\nslug: same\ntitle: B\n---\n正文'
+        });
+        expect(() => buildBlogSnapshot({ vaultDir: dup })).toThrow(/slug 唯一性校验失败/);
+    });
+
+    it('parseNoteFile 保留空摘要的默认截取与 reading_time 估算', () => {
+        const parsed = parseNoteFile('---\nslug: s\ntitle: T\n---\n' + '字'.repeat(600), { filePath: 'a.md' });
+        expect(parsed.post.excerpt.length).toBeGreaterThan(0);
+        expect(parsed.post.reading_time).toBe(2);
+    });
+});
+
+describe('sync-blog CLI 隐私 fail-closed', () => {
+    it('引用非公开/不存在条目时退出 1 且不写产物', () => {
+        const vault = makeVault({
+            '55-Blog/2026/bad.md': '---\nslug: bad-privacy\ntitle: 坏引用\n---\n\n```photos\nids: [ph_missing]\n```\n'
+        });
+        const out = path.join(vault, 'out.json');
+        const result = spawnSync(process.execPath, ['scripts/sync-blog.mjs', '--vault', vault, '--out', out], {
+            cwd: process.cwd(),
+            encoding: 'utf8'
+        });
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain('fail-closed 隐私校验失败');
+        expect(existsSync(out)).toBe(false);
+    });
+});
+
+describe('BLOG_SOURCE 开关', () => {
+    it('默认 ghost，支持 obsidian，其它值抛错', () => {
+        expect(resolveBlogSource({})).toBe('ghost');
+        expect(resolveBlogSource({ BLOG_SOURCE: 'GHOST' })).toBe('ghost');
+        expect(resolveBlogSource({ BLOG_SOURCE: 'obsidian' })).toBe('obsidian');
+        expect(() => resolveBlogSource({ BLOG_SOURCE: 'other' })).toThrow();
+    });
+});

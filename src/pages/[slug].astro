@@ -1,5 +1,7 @@
 ---
-import { pages, postsAll, settings } from '../api/stores/ghost-store';
+import { settings } from '../config/site';
+import { pages, postsAll } from '../api/stores/ghost-store';
+import { articleCacheKey } from '../lib/blog/cache-key';
 
 import tocGen from '../lib/toc';
 import { spaceHtml, spaceText } from '../lib/pangu';
@@ -16,7 +18,7 @@ import Header from '../components/layout/Header.astro';
 import Top from '../components/ui/Top.astro';
 import Menu from '../components/layout/Menu.astro';
 import CodeSlot from '../components/islands/CodeSlot.astro';
-import { Markup } from 'astro-remote';
+import ContentMarkup from '../components/blog/ContentMarkup.astro';
 import RemotePicture from '../components/ui/RemotePicture.astro';
 import Columns from '../components/shortcode/Columns.astro';
 import Details from '../components/shortcode/Details.astro';
@@ -42,7 +44,14 @@ export async function getStaticPaths() {
         // 不再把数组下标放进来：插入一篇新文章时只有相邻两页需要重渲染，而不是全部。
         // 另外整个 ghost.json 会作为模块内容进入路由的 dependencyHash，
         // 万一数据手工改过而 updated_at 没变，也仍会触发重渲染。
-        cacheKey: `${post.slug}:${post.updated_at ?? post.created_at ?? ''}:${index !== 0 ? posts[index - 1].slug : ''}:${index + 1 !== postCount ? posts[index + 1].slug : ''}`
+        cacheKey: articleCacheKey({
+            slug: post.slug,
+            title: post.title,
+            html: post.html ?? '',
+            updated_at: post.updated_at ?? post.created_at ?? '',
+            prevSlug: index !== 0 ? posts[index - 1].slug : '',
+            nextSlug: index + 1 !== postCount ? posts[index + 1].slug : ''
+        })
     }));
 }
 
@@ -103,11 +112,7 @@ const articleHtml = post.html ? spaceHtml(post.html) : post.html;
         <PostMeta post={post} isFeature={true} />
         {
             post.html && (
-                <Markup
-                    content={articleHtml}
-                    sanitize={{ allowComponents: true, allowCustomElements: true }}
-                    components={{ pre: CodeSlot, img: RemotePicture, iframe: IFrameSlot, details: Details, columns: Columns, a: Link, ogcard: OGCard }}
-                />
+                <ContentMarkup content={articleHtml} />
             )
         }
         <ScrollReveal selector=".book-article > :not(h1):not(.book-title):not(script):not(br), .book-article blockquote > :is(p, h2, h3, h4, h5, h6, ul, ol, figure, pre, table)" />

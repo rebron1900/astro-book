@@ -60,3 +60,6 @@ record-log-v1/
 
 # Ghost → Obsidian 迁移隔离产物（T3/T4，不入库）
 .blog-migration-out/
+
+# Obsidian 博客内容源解析产物（BLOG_SOURCE=obsidian，由 scripts/sync-blog.mjs 生成）
+src/data/blog-obsidian.json

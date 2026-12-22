@@ -1,5 +1,7 @@
 ---
-import { postsAll, pages, settings } from '../api/stores/ghost-store';
+import { settings } from '../config/site';
+import { fallbackPage } from '../config/site-pages';
+import { postsAll, pages } from '../api/stores/ghost-store';
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Head from '../components/islands/Head.astro';
@@ -11,7 +13,7 @@ import Top from '../components/ui/Top.astro';
 import Menu from '../components/layout/Menu.astro';
 import PageIntro from '../components/ui/PageIntro.astro';
 import ArchiveTimeline from '../components/islands/ArchiveTimeline.astro';
-import { Markup } from 'astro-remote';
+import ContentMarkup from '../components/blog/ContentMarkup.astro';
 import CodeSlot from '../components/islands/CodeSlot.astro';
 import IFrameSlot from '../components/ui/IFrameSlot.astro';
 import RemotePicture from '../components/ui/RemotePicture.astro';
@@ -19,7 +21,7 @@ import Columns from '../components/shortcode/Columns.astro';
 import Details from '../components/shortcode/Details.astro';
 import Link from '../components/shortcode/Link.astro';
 
-const page = pages.find((post) => post.slug == 'archives');
+const page = pages.find((post) => post.slug == 'archives') ?? fallbackPage('archives');
 
 const archivePosts = [...postsAll].sort(
     (a, b) => new Date(b.published_at ?? b.created_at).getTime() - new Date(a.published_at ?? a.created_at).getTime()
@@ -40,11 +42,7 @@ const archivePosts = [...postsAll].sort(
         />
         {
             page?.html && (
-                <Markup
-                    content={page.html}
-                    sanitize={{ allowComponents: true, allowCustomElements: true }}
-                    components={{ pre: CodeSlot, img: RemotePicture, iframe: IFrameSlot, details: Details, columns: Columns, a: Link }}
-                />
+                <ContentMarkup content={page.html} />
             )
         }
 

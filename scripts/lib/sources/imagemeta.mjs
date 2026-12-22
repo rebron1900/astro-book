@@ -75,6 +75,9 @@ export async function collect(ctx) {
     const memoUrls = collectMemoImageUrls(memos);
     const existing = ctx.readData('image-meta.json') || {};
     const cdnUrls = urls.filter((url) => url.startsWith(CDN_PREFIX));
+    // R2（s3.996288.xyz）：Ghost/文章正文里的 s3 图片与 Memos 图片一起走 Range 头字节解析
+    const r2GhostUrls = urls.filter((url) => url.startsWith(R2_PREFIX));
+    const r2Urls = [...new Set([...r2GhostUrls, ...memoUrls])];
     const now = Date.now();
     const needsFetch = (url) => {
         if (existing[`size_${url}`]) return false;
@@ -85,9 +88,9 @@ export async function collect(ctx) {
         return !Number.isFinite(recordedAt) || now - recordedAt > ERROR_RETRY_MS;
     };
     const toFetch = cdnUrls.filter(needsFetch);
-    const memoToFetch = memoUrls.filter(needsFetch);
+    const memoToFetch = r2Urls.filter(needsFetch);
     ctx.log(`[imagemeta] 共 ${cdnUrls.length} 张 cdn 图片，需新获取 ${toFetch.length} 张`);
-    ctx.log(`[imagemeta] 共 ${memoUrls.length} 张 Memos 图片，需新获取 ${memoToFetch.length} 张`);
+    ctx.log(`[imagemeta] 共 ${r2Urls.length} 张 R2 图片（含 Ghost s3 ${new Set(r2GhostUrls).size} 张 / Memos ${memoUrls.length} 张），需新获取 ${memoToFetch.length} 张`);
 
     let fetched = 0;
     for (let i = 0; i < toFetch.length; i += CONCURRENCY) {
@@ -123,7 +126,7 @@ export async function collect(ctx) {
                 fetchedMemo += 1;
             })
         );
-        if (memoToFetch.length > CONCURRENCY) ctx.log(`[imagemeta] Memos 进度 ${fetchedMemo}/${memoToFetch.length}`);
+        if (memoToFetch.length > CONCURRENCY) ctx.log(`[imagemeta] R2 进度 ${fetchedMemo}/${memoToFetch.length}`);
     }
 
     return { outputs: [{ dataset: 'imagemeta.sizes', data: existing, complete: true }] };

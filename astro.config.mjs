@@ -15,7 +15,9 @@ export default defineConfig({
     redirects: {
         '/strava/': '/activity/',
         '/exercise/': '/activity/',
-        '/exercise/footprint/': '/activity/'
+        '/exercise/footprint/': '/activity/',
+        // 老相册页下线：兜底跳 /photos/（真实 HTTP 301 由部署/运维在 CF/Nginx 配置）
+        '/albums/': '/photos/'
     },
     experimental: {
         incrementalBuild: true

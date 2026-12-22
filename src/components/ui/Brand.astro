@@ -1,7 +1,7 @@
 ---
 import { BadgeCheck } from '@lucide/astro';
 import { siteConfig } from '../../config/site';
-import { settings } from '../../api/stores/ghost-store';
+import { settings } from '../../config/site';
 
 // settings 来自 Ghost，构建期必定存在；此处断言非空以简化模板访问
 const site = settings!;

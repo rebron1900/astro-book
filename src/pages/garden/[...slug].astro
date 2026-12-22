@@ -21,7 +21,7 @@ import GardenNoteView from '../../components/garden/GardenNoteView.astro';
 import { foldersOf } from '../../lib/garden/core';
 import { ancestorsOf, compareGardenTitle, gardenDateInfoOf } from '../../lib/garden/note';
 import { gardenMetaOf, getGardenLinkMapDigest } from '../../lib/garden/meta';
-import { settings } from '../../api/stores/ghost-store';
+import { settings } from '../../config/site';
 // 文件夹页的列表复用站点的一列式时间轴（`.ledger-row`），不另写一套几何
 import '../../styles/blocks/_ledger.scss';
 import { gardenHrefOf } from '../../lib/garden/path';

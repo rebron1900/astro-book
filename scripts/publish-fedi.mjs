@@ -55,6 +55,14 @@ export function selectPostsToPublish(posts, cutoffIso = DEFAULT_CUTOFF_ISO) {
 }
 
 /** 组装单篇发嘟请求体（冻结字段名，便于后端直接消费）。 */
+function degradeSummaryText(value) {
+    return String(value ?? '')
+        .replace(/```(gallery|photos|card|bookmark|embed|video)[^\n]*\n[\s\S]*?```/g, ' ')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 export function buildPublishPayload(post, siteUrl = DEFAULT_SITE_URL) {
     const base = String(siteUrl || DEFAULT_SITE_URL).replace(/\/+$/, '');
     const tags = Array.isArray(post.tags)
@@ -64,7 +72,7 @@ export function buildPublishPayload(post, siteUrl = DEFAULT_SITE_URL) {
         slug: post.slug,
         title: post.title ?? '',
         url: `${base}/${post.slug}`,
-        excerpt: post.excerpt ?? '',
+        excerpt: degradeSummaryText(post.excerpt ?? ''),
         tags,
         published_at: post.published_at ?? null
     };

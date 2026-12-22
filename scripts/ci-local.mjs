@@ -57,6 +57,7 @@ function step(name, command, argv, env = {}) {
 
 step('类型检查 astro check', 'npx', ['astro', 'check']);
 step('单元测试 vitest', 'npx', ['vitest', 'run']);
+step('生成 cards-index', 'node', ['scripts/build-cards-index.mjs']);
 if (!fast) {
     const env = { ASTRO_TELEMETRY_DISABLED: '1' };
     if (offline) {

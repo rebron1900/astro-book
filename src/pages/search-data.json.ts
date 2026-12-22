@@ -1,11 +1,12 @@
 import type { APIContext } from 'astro';
 import { postsAll } from '../api/stores/ghost-store';
 import { normalizeSlug, normalizeData } from '../lib/utils/help';
+import { degradeShortcodesText } from '../lib/blog/degrade';
 
 export async function GET(_context: APIContext) {
     const postsdata = postsAll.map((item, index) => {
         // 只剥离一次 HTML 标签，word_count 与 content 复用同一结果
-        const text = item.html.replace(/<[^>]*>/g, '').replace(/\s+/g, '');
+        const text = degradeShortcodesText(item.html ?? '').replace(/\s+/g, '');
         return {
             id: index,
             href: normalizeSlug(item.slug),

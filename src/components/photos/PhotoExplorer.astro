@@ -7,7 +7,7 @@
  */
 import AnimatedIcon from '../ui/AnimatedIcon.astro';
 import CanvasRail from './CanvasRail.astro';
-import { photoFilters, tagCounts } from '../../api/stores/photos';
+import { photoFilters, photoRatings, tagCounts } from '../../api/stores/photos';
 import { focalBucket as photoFocalBucket, lensOf as photoLens } from '../../lib/photos/meta';
 import type { PhotoAlbum, PhotoItem } from '../../lib/photos/types';
 
@@ -43,6 +43,7 @@ const lenses = [...new Set(photos.map((photo) => photoLens(photo)).filter(Boolea
 const focals = [...new Set(photos.map((photo) => photoFocalBucket(photo)).filter(Boolean))];
 const albumTitles = Object.fromEntries(albums.map((album) => [album.slug, album.title]));
 const dataJson = JSON.stringify(photos).replace(/</g, '\\u003c');
+const ratingsJson = JSON.stringify(photoRatings).replace(/</g, '\\u003c');
 const albumJson = JSON.stringify(albumTitles).replace(/</g, '\\u003c');
 
 type FilterOption = { value: string; label: string };
@@ -78,6 +79,7 @@ const groups: Array<{ key: string; label: string; options: FilterOption[] }> = [
     data-root-title={rootTitle}
 >
     <script type="application/json" data-photo-data set:html={dataJson}></script>
+    <script type="application/json" data-rating-data set:html={ratingsJson}></script>
     <script type="application/json" data-album-data set:html={albumJson}></script>
 
     <CanvasRail />

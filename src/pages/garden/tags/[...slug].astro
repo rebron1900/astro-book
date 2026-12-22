@@ -13,7 +13,7 @@ import GardenAside from '../../../components/garden/GardenAside.astro';
 import GardenCrumbs from '../../../components/garden/GardenCrumbs.astro';
 import { listGardenTags, notesForTag } from '../../../lib/garden/tags';
 import { getGardenLinkMapDigest } from '../../../lib/garden/meta';
-import { settings } from '../../../api/stores/ghost-store';
+import { settings } from '../../../config/site';
 import { gardenHrefOf } from '../../../lib/garden/path';
 
 export async function getStaticPaths() {

@@ -6,7 +6,7 @@ import Comments from '../../components/islands/Comments.astro';
 import PhotoExplorer from '../../components/photos/PhotoExplorer.astro';
 import PhotoViews from '../../components/photos/PhotoViews.astro';
 import { photoYear, photosForAlbum, publicAlbums } from '../../api/stores/photos';
-import { settings } from '../../api/stores/ghost-store';
+import { settings } from '../../config/site';
 import { cacheDigest } from '../../lib/utils/cache-key';
 import { navLabelFor } from '../../lib/utils/nav-text';
 import '../../styles/pages/photos.scss';

@@ -68,6 +68,16 @@ export function getCachedRatingsSnapshot(): RatingsSnapshot {
     return state;
 }
 
+/** 用构建期快照（src/data/photo-ratings.json）预填评分：接口不可用时仍能筛选。 */
+export function seedRatingsSnapshot(ratings: Record<string, PhotoRatingSummary> | null | undefined): void {
+    if (!ratings || typeof ratings !== 'object') return;
+    for (const [id, entry] of Object.entries(ratings)) {
+        if (entry && Number(entry.count) > 0 && Number(entry.avg) > 0) {
+            state.ratings[id] = { sum: Number(entry.sum) || Number(entry.avg) * Number(entry.count), count: Number(entry.count), avg: Number(entry.avg) };
+        }
+    }
+}
+
 /** 将均分归一到 1..5 星分档；无评分返回 0。 */
 export function ratingBucketOf(rating?: PhotoRatingSummary | null): number {
     if (!rating || rating.count <= 0 || rating.avg <= 0) return 0;

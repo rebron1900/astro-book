@@ -1,6 +1,8 @@
 ---
 import type { GetStaticPathsOptions } from 'astro';
-import { pages, settings } from '../../../api/stores/ghost-store';
+import { settings } from '../../../config/site';
+import { fallbackPage } from '../../../config/site-pages';
+import { pages } from '../../../api/stores/ghost-store';
 import { neodbTimeline } from '../../../api/stores/neodb-store';
 import { cacheDigest } from '../../../lib/utils/cache-key';
 import DoubanTimelinePage from '../../../components/douban/DoubanTimelinePage.astro';
@@ -8,7 +10,7 @@ import DoubanTimelinePage from '../../../components/douban/DoubanTimelinePage.as
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
     const categories = ['movie', 'tv', 'book', 'music', 'game', 'podcast', 'performance'];
     const neodbEntries = neodbTimeline;
-    const pageDouban = pages.find((post) => post.slug == 'douban');
+    const pageDouban = pages.find((post) => post.slug == 'douban') ?? fallbackPage('douban');
     const metaDigest = cacheDigest({
         title: settings?.title,
         description: settings?.description,

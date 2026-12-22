@@ -1,0 +1,14 @@
+---
+/** ```video 视频块：静态文件 URL（可配合附件映射表指向 R2）。 */
+const props = Astro.props as Record<string, string | undefined>;
+const src = String(props.src || '').trim();
+const poster = props.poster && props.poster !== 'false.png' ? props.poster : undefined;
+const width = props.width ? Number(props.width) : undefined;
+const height = props.height ? Number(props.height) : undefined;
+---
+
+<div class="blog-video" data-embed-card>
+    <video controls preload="metadata" playsinline src={src} poster={poster} width={width} height={height}>
+        您的浏览器不支持 HTML5 视频。
+    </video>
+</div>

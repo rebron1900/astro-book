@@ -1,5 +1,7 @@
 ---
-import { pages, settings } from '../api/stores/ghost-store';
+import { settings } from '../config/site';
+import { fallbackPage } from '../config/site-pages';
+import { pages } from '../api/stores/ghost-store';
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Head from '../components/islands/Head.astro';
@@ -8,7 +10,7 @@ import Relitu from '../components/islands/Relitu.astro';
 import Header from '../components/layout/Header.astro';
 import Menu from '../components/layout/Menu.astro';
 import PageIntro from '../components/ui/PageIntro.astro';
-import { Markup } from 'astro-remote';
+import ContentMarkup from '../components/blog/ContentMarkup.astro';
 import CodeSlot from '../components/islands/CodeSlot.astro';
 import IFrameSlot from '../components/ui/IFrameSlot.astro';
 import RemotePicture from '../components/ui/RemotePicture.astro';
@@ -18,7 +20,7 @@ import Link from '../components/shortcode/Link.astro';
 import OGCard from '../components/shortcode/OGCard.astro';
 import geojsonData from '../data/geojson.json';
 
-const page = pages.find((post) => post.slug == 'map');
+const page = pages.find((post) => post.slug == 'map') ?? fallbackPage('map');
 const placeCount = Array.isArray((geojsonData as { features?: unknown[] }).features)
     ? (geojsonData as { features: unknown[] }).features.length
     : 0;
@@ -49,11 +51,7 @@ const placeCount = Array.isArray((geojsonData as { features?: unknown[] }).featu
 
         {
             page?.html && (
-                <Markup
-                    content={page.html}
-                    sanitize={{ allowComponents: true, allowCustomElements: true }}
-                    components={{ pre: CodeSlot, img: RemotePicture, iframe: IFrameSlot, details: Details, columns: Columns, a: Link, ogcard: OGCard }}
-                />
+                <ContentMarkup content={page.html} />
             )
         }
     </article>

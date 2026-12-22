@@ -1,0 +1,28 @@
+---
+/**
+ * ```gallery 短代码：随文静态多图（文章灯箱/medium-zoom 管辖，不走沉浸灯箱）。
+ */
+import RemotePicture from '../ui/RemotePicture.astro';
+
+const props = Astro.props as Record<string, string | undefined>;
+let images: Array<{ src: string; alt?: string }> = [];
+try {
+    images = JSON.parse(props['data-images'] ?? '[]');
+} catch {
+    images = [];
+}
+if (!Array.isArray(images)) images = [];
+---
+
+<figure class="blog-gallery" data-shortcode="gallery">
+    {
+        images.map((image, index) => (
+            <RemotePicture
+                src={image.src}
+                alt={image.alt || `图 ${index + 1}`}
+                classNames="blog-gallery-img"
+                sizes="(max-width: 700px) 100vw, 700px"
+            />
+        ))
+    }
+</figure>

@@ -1,0 +1,221 @@
+/* ==========================================================================
+   Obsidian 博客短代码渲染：gallery / photos / card / bookmark / embed / video
+   + Obsidian callout（> [!info] / > [!faq]-）
+   ========================================================================== */
+
+.blog-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.65rem;
+    margin: 1.35rem 0;
+}
+
+.blog-gallery-img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    display: block;
+}
+
+.blog-photos {
+    margin: 1.5rem 0;
+}
+
+.blog-photos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: 0.6rem;
+}
+
+.blog-photo-item {
+    position: relative;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--gray-200, #e5e7eb);
+    cursor: zoom-in;
+    aspect-ratio: 4 / 3;
+}
+
+.blog-photo-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s var(--ease-out);
+}
+
+.blog-photo-item:hover img {
+    transform: scale(1.035);
+}
+
+.blog-photos-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.6rem;
+    font-size: 0.82rem;
+    color: var(--text-muted, #6b7280);
+}
+
+.blog-photos-all {
+    color: var(--color-link, #2563eb);
+    text-decoration: none;
+}
+
+.blog-photos-all:hover {
+    text-decoration: underline;
+}
+
+.blog-photos-empty {
+    margin: 0;
+    color: var(--text-muted, #6b7280);
+    font-size: 0.9rem;
+}
+
+.blog-embed-card {
+    margin: 1.4rem 0;
+}
+
+.blog-embed-card .ledger-post,
+.blog-embed-card .memo-block,
+.blog-embed-card .reading-card,
+.blog-embed-card .strava-card,
+.blog-embed-card .music-card {
+    margin: 0;
+}
+
+.blog-bookmark {
+    display: flex;
+    gap: 1rem;
+    align-items: stretch;
+    border: 1px solid var(--gray-200, #e5e7eb);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    text-decoration: none;
+    color: inherit;
+    background: var(--bg-secondary, rgba(127, 127, 127, 0.04));
+    margin: 1.35rem 0;
+}
+
+.blog-bookmark:hover {
+    border-color: var(--color-link, #2563eb);
+}
+
+.blog-bookmark-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.blog-bookmark-title {
+    font-weight: 600;
+    line-height: 1.45;
+    margin-bottom: 0.3rem;
+}
+
+.blog-bookmark-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted, #6b7280);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.blog-bookmark-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.55rem;
+    font-size: 0.78rem;
+    color: var(--text-muted, #6b7280);
+}
+
+.blog-bookmark-icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+}
+
+.blog-bookmark-thumb {
+    flex: 0 0 34%;
+    max-width: 220px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--gray-200, #e5e7eb);
+}
+
+.blog-bookmark-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.blog-embed-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+}
+
+.blog-embed-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.blog-video video {
+    width: 100%;
+    max-height: 70vh;
+    border-radius: 10px;
+    background: #000;
+    display: block;
+}
+
+/* Obsidian callout（sync-blog 渲染为 .callout） */
+.callout {
+    border-left: 4px solid var(--color-link, #2563eb);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    margin: 1.25rem 0;
+    background: rgba(37, 99, 235, 0.06);
+}
+
+.callout-title {
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.callout-body > :first-child {
+    margin-top: 0;
+}
+
+.callout-body > :last-child {
+    margin-bottom: 0;
+}
+
+.callout-warning,
+.callout-danger,
+.callout-failure {
+    border-left-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.09);
+}
+
+.callout-success,
+.callout-tip {
+    border-left-color: #10b981;
+    background: rgba(16, 185, 129, 0.08);
+}
+
+.callout-question,
+.callout-example {
+    border-left-color: #8b5cf6;
+    background: rgba(139, 92, 246, 0.08);
+}

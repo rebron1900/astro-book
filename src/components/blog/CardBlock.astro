@@ -1,0 +1,99 @@
+---
+/**
+ * ```card 短代码：统一 8 类时间线记录卡片，复用现有时间线原样式组件。
+ * 外层包 [data-embed-card]，文章图片缩放（zoom.ts）会跳过卡片内图片。
+ * 引用不存在或非公开条目 → 构建期抛错（fail-closed）。
+ */
+import { getCard } from '../../lib/blog/cards-index';
+import { postRid, stravaRid, musicRid } from '../../lib/reactions';
+import PostMeta from '../ui/PostMeta.astro';
+import ReactionCard from '../islands/ReactionCard.astro';
+import LedgerMemo from '../islands/LedgerMemo.astro';
+import LedgerNeodb from '../islands/LedgerNeodb.astro';
+import LedgerStrava from '../islands/LedgerStrava.astro';
+import LedgerReading from '../islands/LedgerReading.astro';
+import LedgerEmby from '../islands/LedgerEmby.astro';
+import LedgerMusic from '../islands/LedgerMusic.astro';
+import HealthCard from '../islands/HealthCard.astro';
+import { healthRatings } from '../../api/stores/health-store';
+import { spaceText } from '../../lib/pangu';
+import '../../styles/pages/timeline.scss';
+
+const props = Astro.props as Record<string, string | undefined>;
+const kind = String(props.kind || '').trim();
+const id = String(props.id || '').trim();
+const fallback = props['data-fallback'] || '';
+
+const entry = getCard(kind, id);
+if (!entry) {
+    throw new Error(`card 短代码引用了非公开或不存在的 ${kind} 条目：${id}`);
+}
+
+const coverModules = import.meta.glob<{ default: { src: string } }>('../../assets/reading-cover/*.webp', { eager: true });
+const coverByKey = new Map<string, string>();
+for (const [file, mod] of Object.entries(coverModules)) {
+    const key = file.split('/').pop()?.replace(/\.webp$/, '') ?? '';
+    if (key) coverByKey.set(key, mod.default.src);
+}
+
+const data = entry.data;
+const excerptOf = (value: unknown, max = 150) => {
+    const text = String(value ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    return text.length > max ? `${text.slice(0, max)}…` : text;
+};
+---
+
+<div class="blog-embed-card" data-embed-card data-card-kind={kind} data-card-id={id} data-rid={entry.rid}>
+    {kind === 'post' && (
+        <ReactionCard rid={postRid(String(data.slug))}>
+            <article class="ledger-post timeline-post-card">
+                <div class="timeline-post-content">
+                    <h2 class="book-title">
+                        <a href={`/${data.slug}/`}>{spaceText(String(data.title || data.slug))}</a>
+                    </h2>
+                    <PostMeta post={data as any} />
+                    {excerptOf(data.excerpt) && <p>{excerptOf(data.excerpt)}</p>}
+                </div>
+            </article>
+        </ReactionCard>
+    )}
+    {kind === 'memo' && <LedgerMemo memo={data as any} />}
+    {kind === 'neodb' && (
+        <div class="neodb-cards">
+            <LedgerNeodb mark={data as any} />
+        </div>
+    )}
+    {kind === 'strava' && (
+        <div class="strava-cards">
+            <ReactionCard rid={stravaRid(String(data.id))}>
+                <LedgerStrava activity={data as any} metricIcons sketchMaxPoints={32} />
+            </ReactionCard>
+        </div>
+    )}
+    {kind === 'reading' && (
+        <div class="neodb-cards reading-cards">
+            <LedgerReading
+                book={data.book}
+                date={data.date}
+                index={0}
+                coverUrl={data.book?.cover ? coverByKey.get(data.book.cover) ?? null : null}
+            />
+        </div>
+    )}
+    {kind === 'media' && (
+        <div class="neodb-cards reading-cards emby-cards">
+            <LedgerEmby entry={data as any} coverUrl={data.cover || null} />
+        </div>
+    )}
+    {kind === 'health' && (
+        <div class="strava-cards">
+            <HealthCard day={data as any} rating={healthRatings[data.id]} />
+        </div>
+    )}
+    {kind === 'music' && (
+        <ReactionCard rid={musicRid(String(data.id))}>
+            <LedgerMusic day={data as any} />
+        </ReactionCard>
+    )}
+    {fallback && <noscript><p class="blog-card-fallback">{fallback}</p></noscript>}
+</div>

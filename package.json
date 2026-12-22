@@ -5,7 +5,7 @@
     "scripts": {
         "dev": "astro dev",
         "start": "astro dev",
-        "build": "node scripts/build-anim-icons.mjs && node --experimental-strip-types scripts/build-activity-records.mjs && astro build",
+        "build": "node scripts/build-anim-icons.mjs && node --experimental-strip-types scripts/build-activity-records.mjs && node scripts/build-cards-index.mjs && astro build",
         "preview": "astro preview",
         "astro": "astro",
         "test": "vitest run",
@@ -15,7 +15,10 @@
         "import:strava-export": "node scripts/import-strava-export.mjs",
         "sync:garden": "node --experimental-strip-types scripts/sync-garden.mjs",
         "check:garden": "node --experimental-strip-types scripts/check-garden.mjs",
-        "build:icons": "node scripts/build-anim-icons.mjs"
+        "build:icons": "node scripts/build-anim-icons.mjs",
+        "build:cards": "node scripts/build-cards-index.mjs",
+        "sync:blog": "node scripts/sync-blog.mjs",
+        "sync:ratings": "node scripts/sync-photo-ratings.mjs"
     },
     "dependencies": {
         "@astrojs/rss": "4.0.19",

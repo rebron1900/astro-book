@@ -1,5 +1,7 @@
 ---
-import { pages, settings } from '../../api/stores/ghost-store';
+import { settings } from '../../config/site';
+import { fallbackPage } from '../../config/site-pages';
+import { pages } from '../../api/stores/ghost-store';
 import { neodbTimeline } from '../../api/stores/neodb-store';
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -11,7 +13,7 @@ import Pagination from '../../components/ui/Pagination.astro';
 import Comments from '../../components/islands/Comments.astro';
 
 const { page, activeCategory = 'all' } = Astro.props as { page: any; activeCategory?: string };
-const pageDouban = pages.find((post) => post.slug == 'douban');
+const pageDouban = pages.find((post) => post.slug == 'douban') ?? fallbackPage('douban');
 const fullWidthPage = pageDouban
     ? { ...pageDouban, tags: [...(pageDouban.tags ?? []), { slug: 'hash-page-fullwidth', name: 'Full Width' } as any] }
     : pageDouban;

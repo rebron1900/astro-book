@@ -1,0 +1,35 @@
+---
+/** ```bookmark 静态快照卡片（迁移时落盘字段，构建零网络）。 */
+const props = Astro.props as Record<string, string | undefined>;
+let fields: Record<string, string> = {};
+try {
+    fields = JSON.parse(props['data-fields'] ?? '{}') || {};
+} catch {
+    fields = {};
+}
+const url = String(fields.url || '#');
+let host = '';
+try {
+    host = new URL(url).hostname.replace(/^www\./, '');
+} catch {
+    host = '';
+}
+const title = fields.title || url;
+---
+
+<a class="blog-bookmark" data-embed-card href={url} target="_blank" rel="noopener noreferrer">
+    <div class="blog-bookmark-body">
+        <div class="blog-bookmark-title">{title}</div>
+        {fields.description && <div class="blog-bookmark-desc">{fields.description}</div>}
+        <div class="blog-bookmark-meta">
+            {fields.icon && <img class="blog-bookmark-icon" src={fields.icon} alt="" loading="lazy" />}
+            <span>{fields.author || fields.publisher || host}</span>
+            {fields.publisher && fields.author && fields.publisher !== fields.author && <span>· {fields.publisher}</span>}
+        </div>
+    </div>
+    {fields.thumbnail && (
+        <div class="blog-bookmark-thumb">
+            <img src={fields.thumbnail} alt="" loading="lazy" />
+        </div>
+    )}
+</a>

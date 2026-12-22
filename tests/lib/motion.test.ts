@@ -30,12 +30,10 @@ describe('全站动效规范', () => {
         const customScss = readFileSync('src/styles/_custom.scss', 'utf8');
         const mainScss = readFileSync('src/styles/_main.scss', 'utf8');
         const shortcodesScss = readFileSync('src/styles/_shortcodes.scss', 'utf8');
-        const albumsScss = readFileSync('src/styles/pages/albums.scss', 'utf8');
 
         expect(customScss).not.toContain('transition: all');
         expect(mainScss).not.toContain('transition: all');
         expect(shortcodesScss).not.toContain('transition: all');
-        expect(albumsScss).not.toContain('transition: all');
         expect(customScss).not.toContain('@keyframes breathe');
         expect(customScss).not.toContain('animation: rainbow');
     });

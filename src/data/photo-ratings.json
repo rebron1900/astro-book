@@ -1,0 +1,110 @@
+{
+  "generatedAt": "2026-12-22T08:15:42.319Z",
+  "ratings": {
+    "ph_15b91e8dfdc67b5dc031": {
+      "sum": 2,
+      "count": 1,
+      "avg": 2
+    },
+    "ph_1c358fe2cd1fd43dbbf2": {
+      "sum": 2.5,
+      "count": 1,
+      "avg": 2.5
+    },
+    "ph_1cbe9f81b6fbb5a12af4": {
+      "sum": 2.5,
+      "count": 1,
+      "avg": 2.5
+    },
+    "ph_28a1b98083cc99531e94": {
+      "sum": 6.5,
+      "count": 2,
+      "avg": 3.3
+    },
+    "ph_3b9941fbd2279fe74dfb": {
+      "sum": 3,
+      "count": 1,
+      "avg": 3
+    },
+    "ph_48871d71ccd433db0988": {
+      "sum": 4,
+      "count": 1,
+      "avg": 4
+    },
+    "ph_4fa7f4f6fd420273d949": {
+      "sum": 2.5,
+      "count": 1,
+      "avg": 2.5
+    },
+    "ph_50e7c9730a64c28e9071": {
+      "sum": 2.5,
+      "count": 1,
+      "avg": 2.5
+    },
+    "ph_5e2874de413851557886": {
+      "sum": 2.5,
+      "count": 1,
+      "avg": 2.5
+    },
+    "ph_7422fa1e90bdf40299fb": {
+      "sum": 2.5,
+      "count": 1,
+      "avg": 2.5
+    },
+    "ph_7d23ad86049d6eb9edc4": {
+      "sum": 3.5,
+      "count": 1,
+      "avg": 3.5
+    },
+    "ph_89e399641af92b2e94a6": {
+      "sum": 2.5,
+      "count": 1,
+      "avg": 2.5
+    },
+    "ph_90fcf86477b4724ae67e": {
+      "sum": 4.5,
+      "count": 1,
+      "avg": 4.5
+    },
+    "ph_9456437e8650a4d8fb8b": {
+      "sum": 2.5,
+      "count": 1,
+      "avg": 2.5
+    },
+    "ph_9c992b86378ae9e08b28": {
+      "sum": 9,
+      "count": 2,
+      "avg": 4.5
+    },
+    "ph_ae5d3c9c57b32ce372d3": {
+      "sum": 3,
+      "count": 1,
+      "avg": 3
+    },
+    "ph_dfe741f0a9d444f517f1": {
+      "sum": 3.5,
+      "count": 1,
+      "avg": 3.5
+    },
+    "ph_e4dabc01c3fa853ec83a": {
+      "sum": 1.5,
+      "count": 1,
+      "avg": 1.5
+    },
+    "ph_eaacb37d139d86451aaf": {
+      "sum": 3.5,
+      "count": 1,
+      "avg": 3.5
+    },
+    "ph_ebfd90626457d58fc167": {
+      "sum": 1.5,
+      "count": 1,
+      "avg": 1.5
+    },
+    "ph_fb3f5085b9a5d77973af": {
+      "sum": 2.5,
+      "count": 1,
+      "avg": 2.5
+    }
+  }
+}

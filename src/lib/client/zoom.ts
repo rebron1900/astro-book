@@ -6,7 +6,7 @@ import { cleanupDetachedLightbox, openLightbox } from './lightbox';
  * 排除 .og-card 内的图片（OG 卡片是链接跳转，不需要放大）。
  */
 const SELECTOR = [
-    '.markdown img:not(.og-card img)',
+    '.markdown img:not(.og-card img):not([data-embed-card] img):not([data-blog-photos] img)',
     '.memo-content img',
     '.memo-media img',
     '.memo-photo-stack img',

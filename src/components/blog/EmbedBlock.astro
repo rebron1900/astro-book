@@ -1,0 +1,24 @@
+---
+/** ```embed 白名单 iframe（B站 / 网易云 / YouTube 等），固定 16:9 容器。 */
+const props = Astro.props as Record<string, string | undefined>;
+const src = String(props.src || '').trim();
+let normalized = src;
+if (normalized.startsWith('//')) normalized = `https:${normalized}`;
+---
+
+<div class="blog-embed" data-embed-card>
+    {
+        normalized && (
+            <div class="blog-embed-frame">
+                <iframe
+                    src={normalized}
+                    title={props.title || '嵌入内容'}
+                    loading="lazy"
+                    allowfullscreen
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    referrerpolicy="no-referrer-when-downgrade"
+                />
+            </div>
+        )
+    }
+</div>

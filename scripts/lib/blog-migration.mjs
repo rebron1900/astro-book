@@ -65,6 +65,7 @@ export function splitTags(tags) {
     const publicTags = [];
     const places = [];
     const albums = [];
+    const internal = [];
     let fullwidth = false;
     for (const raw of list) {
         const name = typeof raw === 'string' ? raw : String(raw?.name ?? '');
@@ -83,10 +84,13 @@ export function splitTags(tags) {
             fullwidth = true;
             continue;
         }
-        if (visibility && visibility !== 'public') continue;
+        if (visibility && visibility !== 'public') {
+            if (!internal.includes(clean)) internal.push(clean);
+            continue;
+        }
         if (!publicTags.includes(clean)) publicTags.push(clean);
     }
-    return { tags: publicTags, places, albums, fullwidth };
+    return { tags: publicTags, places, albums, fullwidth, internal };
 }
 
 const FILENAME_MAP = new Map([

@@ -92,11 +92,13 @@ function main() {
     const vaultDir = path.join(outDir, '55-Blog');
     const reportsDir = path.join(outDir, 'reports');
     // 只清理本脚本自己的产物目录（在隔离 out 内），保证可重跑幂等
-    for (const dir of [vaultDir, reportsDir]) {
-        if (existsSync(dir)) rmSync(dir, { recursive: true, force: true });
-    }
+    if (existsSync(vaultDir)) rmSync(vaultDir, { recursive: true, force: true });
     mkdirSync(vaultDir, { recursive: true });
     mkdirSync(reportsDir, { recursive: true });
+    // 只清理本脚本自己的报告文件，保留同目录下 sync-blog / dual-source-parity / cards-index 等报告
+    for (const name of ['conversion-reconciliation.md', 'redaction-report.md', 'attachments.json', 'manifest.json']) {
+        rmSync(path.join(reportsDir, name), { force: true });
+    }
 
     const ctx = createConvertContext({ slugs: allSlugs, attachmentMap });
     const redactions = [];
@@ -184,6 +186,7 @@ function main() {
                 tags: metaTags.tags,
                 places: metaTags.places,
                 albums: metaTags.albums,
+                internal_tags: metaTags.internal,
                 fullwidth: metaTags.fullwidth ? true : undefined,
                 feature_image: post.feature_image || undefined,
                 feature_image_alt: post.feature_image_alt || undefined,
@@ -243,6 +246,7 @@ function main() {
             tags: metaTags.tags,
             places: metaTags.places,
             albums: metaTags.albums,
+            internal_tags: metaTags.internal,
             fullwidth: metaTags.fullwidth ? true : undefined,
             feature_image: page.feature_image || undefined,
             feature_image_alt: page.feature_image_alt || undefined,
@@ -437,7 +441,7 @@ function main() {
         '## 6. 文件命名、重名与非法字符',
         '',
         `- 文件名规则：中文标题作文件名，Frontmatter \`slug\` 锁死 URL；非法字符替换为全角等价字符；大小写不敏感判重`,
-        `- 同年重名处理：**${duplicateFiles.length}** 处（${duplicateFiles.map((d) => `${d.year}/${d.rawTitle}→${d.filename}`).join('、') || '无'}）`,
+        `- 同年重名处理：**${duplicateFiles.length}** 处（${duplicateFiles.map((d) => `${d.year}/${d.title}→${d.filename}`).join('、') || '无'}）`,
         `- 非法字符清洗：**${filenameReplacements.length}** 个文件名发生变化`,
         ...filenameReplacements.slice(0, 20).map((r) => `  - \`${r.slug}\`：${r.original} → ${r.sanitized}`),
         '',

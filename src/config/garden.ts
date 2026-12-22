@@ -32,6 +32,7 @@ export const gardenConfig = {
         '**/看板*.md',
         '**/看板*.canvas',
         '99-Rsources/archive/**',
+        '99-Rsources/Archive/**',
         // 标题里带 Strava 的同步/折腾记录：保守起见一并挡掉（`Strava/**` 只挡同名目录）
         '**/*strava*.md',
         'Strava/**',
@@ -55,17 +56,17 @@ export const gardenConfig = {
     /**
      * 白名单条目，只在 publishMode='include' 时生效（旧行为也兼容：列表非空即按白名单走）。
      * 直接写目录名即可，等价于该目录及所有子目录：
-     *   include: ['22-Knowledge', '55-Blog', '34-Bases/Books']
-     * 也支持 glob：'22-Knowledge/AI/**'、'55-Blog/*.md'。
+     *   include: ['22-Knowledge', '34-Bases/Books']
+     * 也支持 glob：'22-Knowledge/AI/**'、'34-Bases/Books/*.md'。
      * 注意 exclude / excludeExtra 仍然生效，作为安全底线（模板、素材库不会被白名单带回来）。
      * 根目录 index.md 是花园首页本体，白名单模式下始终保留，不用写进列表。
      * 白名单模式下列表留空会直接拒绝同步，避免「以为只发几个目录、结果全站都发了」。
      */
-    include: ['22-Knowledge', '55-Blog', '34-Bases/Books'] as string[],
+    include: ['22-Knowledge', '34-Bases/Books'] as string[],
 
     /**
      * 仅对机器自动同步的公开目录放宽「清单外新增路径」拦截（方案 A）：
-     * - 人工目录（22-Knowledge / 55-Blog 等）仍严格走 publishedManifest 的 fail-closed 检查；
+     * - 人工目录（22-Knowledge 等）仍严格走 publishedManifest 的 fail-closed 检查；
      * - 动态放行只覆盖「新增」，已写入 publishedManifest 的路径若消失仍一律阻断；
      * - 所有动态放行路径仍须通过小写、非空、禁 `.`/`..`/空段、禁 `[\s?#&%\\]` 等边界校验。
      *

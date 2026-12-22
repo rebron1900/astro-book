@@ -52,7 +52,7 @@ const mediaSrc = src
  * ------------------------------------------------------------------ */
 const R2_BASE = 'https://s3.996288.xyz/';
 const R2_WIDTHS = [240, 480, 960, 1280, 1920];
-const isR2 = mediaSrc.startsWith(R2_BASE) && !mediaSrc.includes('?');
+const isR2 = mediaSrc.startsWith(R2_BASE) && !mediaSrc.includes('?') && !/\.gif$/i.test(mediaSrc.split('?')[0]);
 // 两种写法二选一：
 //   path  —— Cloudflare 原生路径，零配置（现在用的）：/cdn-cgi/image/width=640%2Cquality=80%2Cformat=auto/<路径>
 //   suffix—— 和 cdn.1900.live 一模一样的 /<路径>!640w；前提是在 996288.xyz 上有一条 Transform Rule

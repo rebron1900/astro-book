@@ -1,5 +1,7 @@
 ---
-import { pages, settings } from '../api/stores/ghost-store';
+import { settings } from '../config/site';
+import { fallbackPage } from '../config/site-pages';
+import { pages } from '../api/stores/ghost-store';
 import activitiesJson from '../data/activities.json';
 import type { Activity } from '../lib/activity-types';
 import { buildRecords, compactRecords, defaultScope, groupByMonth } from '../lib/exercise';
@@ -24,7 +26,7 @@ import '../styles/pages/exercise.scss';
 import '../styles/pages/activity.scss';
 
 // 沿用运动页的 Ghost 记录拿标题；页面布局与旧 /exercise/ 一致（中间内容 + 右侧栏）
-const page = pages.find((post) => post.slug == 'exercise') ?? pages.find((post) => post.slug == 'strava');
+const page = pages.find((post) => post.slug == 'exercise') ?? pages.find((post) => post.slug == 'strava') ?? fallbackPage('activity');
 
 const allRecords = buildRecords(activitiesJson as unknown as Activity[]);
 const groups = groupByMonth(allRecords);

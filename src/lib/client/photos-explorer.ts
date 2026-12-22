@@ -17,7 +17,7 @@ import { albumFromSearch, photoIdFromSearch, photosUrlWithAlbum, photosUrlWithPh
 import { matchesPhotoFilters, sortPhotos, type PhotoFilterState } from '../photos/filter';
 import { resolveLightboxList } from '../photos/lightbox-scope';
 import type { PhotoItem, PhotoSortOrder } from '../photos/types';
-import { getCachedRatingsSnapshot, loadAllRatings, RATING_CHANGE_EVENT } from './photo-ratings';
+import { getCachedRatingsSnapshot, loadAllRatings, RATING_CHANGE_EVENT, seedRatingsSnapshot } from './photo-ratings';
 
 type View = 'canvas' | 'map';
 type SortOrder = PhotoSortOrder;
@@ -44,6 +44,12 @@ function initRoot(root: HTMLElement): (() => void) | void {
     } catch {
         albumTitles = {};
     }
+    try {
+        const seedRaw = root.querySelector<HTMLScriptElement>('[data-rating-data]')?.textContent;
+        if (seedRaw) seedRatingsSnapshot(JSON.parse(seedRaw));
+    } catch {
+        // 快照损坏时忽略，仍可走接口实时数据
+    }
 
     const canvas = root.querySelector<HTMLElement>('[data-canvas]');
     const mapRoot = root.querySelector<HTMLElement>('[data-photo-map-view]');
@@ -59,21 +65,22 @@ function initRoot(root: HTMLElement): (() => void) | void {
     const albumSlugs = Object.keys(albumTitles);
     const rootTitle = root.dataset.rootTitle || '相册';
     const albumTabsMode = root.dataset.albumTabsMode === 'link' ? 'link' : 'filter';
+    const urlParams = new URLSearchParams(window.location.search);
     const filters: Filters = {
-        search: '',
+        search: urlParams.get('search') || '',
         album:
             albumTabsMode === 'link'
                 ? root.dataset.activeAlbum || ''
                 : albumFromSearch(window.location.search, albumSlugs),
-        year: '',
-        camera: '',
-        lens: '',
-        focal: '',
-        rating: '',
-        tags: [],
-        tagMode: 'or'
+        year: urlParams.get('year') || '',
+        camera: urlParams.get('camera') || '',
+        lens: urlParams.get('lens') || '',
+        focal: urlParams.get('focal') || '',
+        rating: urlParams.get('rating') || '',
+        tags: (urlParams.get('tags') || '').split(',').map((t) => t.trim()).filter(Boolean),
+        tagMode: urlParams.get('tagMode') === 'and' ? 'and' : 'or'
     };
-    let sortOrder: SortOrder = 'newest';
+    let sortOrder: SortOrder = urlParams.get('sort') === 'oldest' ? 'oldest' : 'newest';
     let view: View = 'canvas';
     let filtered: PhotoItem[] = [];
     let clearFilterTip: TipInstance | null = null;
@@ -393,6 +400,17 @@ function initRoot(root: HTMLElement): (() => void) | void {
         }
     }
     syncAlbumChips();
+
+    // URL 初始筛选回填到搜索框与 chips（支持文章内 photos 短代码「查看全部」带条件跳转）
+    if (searchInput) searchInput.value = filters.search;
+    for (const group of Array.from(root.querySelectorAll<HTMLElement>('[data-filter-group]'))) {
+        const key = group.dataset.filterGroup || '';
+        const currentValue = key === 'sort' ? sortOrder : key === 'album' ? filters.album : (filters as unknown as Record<string, unknown>)[key];
+        for (const chip of Array.from(group.querySelectorAll<HTMLButtonElement>('[data-filter-value]'))) {
+            chip.classList.toggle('is-active', (chip.dataset.filterValue || '') === String(currentValue ?? ''));
+        }
+    }
+    syncTagChips();
 
     searchInput?.addEventListener(
         'input',

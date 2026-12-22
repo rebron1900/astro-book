@@ -1,5 +1,8 @@
 ---
-import { pages, settings, authors, tags } from '../../api/stores/ghost-store';
+import { settings } from '../../config/site';
+import { fallbackPage } from '../../config/site-pages';
+import { authors } from '../../config/authors';
+import { pages, tags } from '../../api/stores/ghost-store';
 import { publicMemos } from '../../api/stores/memos-store';
 import { cacheDigest } from '../../lib/utils/cache-key';
 import config from '../../config';
@@ -23,15 +26,11 @@ import Details from '../../components/shortcode/Details.astro';
 import Link from '../../components/shortcode/Link.astro';
 import OGCard from '../../components/shortcode/OGCard.astro';
 
-const custompage = pages.find((post) => post.slug == 'now');
-
-if (!custompage) {
-    throw new Error('now page not found');
-}
+const custompage = pages.find((post) => post.slug == 'now') ?? fallbackPage('now');
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
     // publicMemos 已按可见性过滤（来源侧 + store 侧各一次），不要直接读 memos.json。
-    const nowPage = pages.find((post) => post.slug == 'now');
+    const nowPage = pages.find((post) => post.slug == 'now') ?? fallbackPage('now');
     const metaDigest = cacheDigest({
         title: settings?.title,
         description: settings?.description,
