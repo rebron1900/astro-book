@@ -1,5 +1,62 @@
 [
   {
+    "id": "2026-12-22",
+    "plays": 4,
+    "trackCount": 4,
+    "artists": 4,
+    "durationSecs": 834,
+    "tracks": [
+      {
+        "title": "You Don't Know Me",
+        "artist": "Ofenbach",
+        "album": "",
+        "plays": 1,
+        "duration": 147,
+        "lastPlayedAt": 1797939756,
+        "time": "19:42",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/FrdA0b8airf7grM8Qy8bvg==/109951163463590967.jpg?param=240y240",
+        "hue": 280
+      },
+      {
+        "title": "凑热闹",
+        "artist": "By2",
+        "album": "",
+        "plays": 1,
+        "duration": 239,
+        "lastPlayedAt": 1797939518,
+        "time": "19:38",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/F4PaoO9YZTRv-WQqEXCryw==/109951169200438951.jpg?param=240y240",
+        "hue": 120
+      },
+      {
+        "title": "拍拍灰",
+        "artist": "脏饼干",
+        "album": "",
+        "plays": 1,
+        "duration": 184,
+        "lastPlayedAt": 1797939336,
+        "time": "19:35",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/4riboo3M7VuJj6We6Sc1xw==/109951171845374025.jpg?param=240y240",
+        "hue": 245
+      },
+      {
+        "title": "尚好的青春",
+        "artist": "孙燕姿",
+        "album": "",
+        "plays": 1,
+        "duration": 264,
+        "lastPlayedAt": 1797939072,
+        "time": "19:31",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/IpXZzvX4xgseWGfZhXHCyQ==/109951163115291601.jpg?param=240y240",
+        "hue": 137
+      }
+    ]
+  },
+  {
     "id": "2026-12-21",
     "plays": 59,
     "trackCount": 54,
