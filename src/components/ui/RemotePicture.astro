@@ -1,5 +1,6 @@
 ---
 import imageMeta from '../../data/image-meta.json';
+import { decodeHtmlAttr } from '../../lib/blog/block-tags';
 
 export interface Props {
     src: string;
@@ -34,7 +35,11 @@ function getSize(raw: string | undefined): Size | undefined {
     return undefined;
 }
 
-const { src, alt, class: className, classNames, sizes, priority = false, ...attrs } = Astro.props;
+const { src: rawSrc, alt: rawAlt, class: className, classNames, sizes: rawSizes, priority = false, ...attrs } = Astro.props;
+// astro-remote 透传的属性仍是转义文本（&amp; / &#x3D;），先解码一次再生成图片地址
+const src = decodeHtmlAttr(rawSrc);
+const alt = decodeHtmlAttr(rawAlt);
+const sizes = decodeHtmlAttr(rawSizes) || undefined;
 // 有 priority 的图通常就是 LCP 元素：lazy 会把它推到最后才发现，多等一个 RTT。
 const loading = priority ? 'eager' : 'lazy';
 const fetchpriority = priority ? 'high' : undefined;

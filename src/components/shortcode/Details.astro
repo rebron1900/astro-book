@@ -1,14 +1,39 @@
 ---
+/**
+ * 旧短代码 `<details title="…">`：组件补 summary，并把内容再按 Markdown 渲染。
+ *
+ * 但 blog-sync 生成的可折叠 callout 是原生 `<details class="callout…" data-fold="…"><summary>`，
+ * 没有 title 属性。此时必须原样透传（保留 class / data-* / summary / open），
+ * 否则折叠语义与配色都会被丢掉。
+ */
 import { Markdown } from 'astro-remote';
+import { decodeHtmlAttr } from '../../lib/blog/block-tags';
 
-const { title, open, text } = Astro.props;
-
+const { title: rawTitle, open, class: rawClass, ...rest } = Astro.props as Record<string, any>;
+const title = decodeHtmlAttr(rawTitle);
+const className = decodeHtmlAttr(rawClass);
+const dataCallout = decodeHtmlAttr(rest['data-callout']);
+const dataFold = decodeHtmlAttr(rest['data-fold']);
 const html = await Astro.slots.render('default');
+const isOpen = open === true || open === '' || open === 'open' || open === 'true';
 ---
 
-<details open={open}>
-    <summary>{title}</summary>
-    <div class="markdown-inner">
-        <Markdown content={html} />
-    </div>
-</details>
+{
+    title ? (
+        <details open={open}>
+            <summary>{title}</summary>
+            <div class="markdown-inner">
+                <Markdown content={html} />
+            </div>
+        </details>
+    ) : (
+        <details
+            class={className || undefined}
+            data-callout={dataCallout || undefined}
+            data-fold={dataFold || undefined}
+            open={isOpen}
+        >
+            <Fragment set:html={html} />
+        </details>
+    )
+}

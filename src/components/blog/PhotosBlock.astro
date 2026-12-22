@@ -9,15 +9,11 @@
 import { publicAlbums, publicPhotos, photoRatings } from '../../api/stores/photos';
 import { matchesPhotoFilters, sortPhotos, type PhotoFilterState } from '../../lib/photos/filter';
 import { normalizePhotoLimit, resolvePhotoSlice } from '../../lib/blog/cache-key';
+import { parsePhotosParams } from '../../lib/blog/block-props';
 import '../../styles/pages/photos.scss';
 
 const props = Astro.props as Record<string, string | undefined>;
-let params: Record<string, any> = {};
-try {
-    params = JSON.parse(props['data-params'] ?? '{}') || {};
-} catch {
-    params = {};
-}
+const params = parsePhotosParams(props['data-params']);
 
 const staticIds = Array.isArray(params.ids) && params.ids.length > 0;
 let photos;

@@ -1,12 +1,19 @@
 ---
 /** ```video 视频块：静态文件 URL（可配合附件映射表指向 R2）。 */
 import { sanitizeExternalUrl } from '../../lib/blog/safe-url';
+import { decodeAttrs } from '../../lib/blog/block-props';
 const props = Astro.props as Record<string, string | undefined>;
+const { src: rawSrc, poster: rawPoster, width: rawWidth, height: rawHeight } = decodeAttrs(props, [
+    'src',
+    'poster',
+    'width',
+    'height'
+] as const);
 // 只放行 http(s) / 站内相对路径，拦截 javascript:、data: 等
-const src = sanitizeExternalUrl(props.src);
-const poster = props.poster && props.poster !== 'false.png' ? sanitizeExternalUrl(props.poster) : undefined;
-const width = props.width ? Number(props.width) : undefined;
-const height = props.height ? Number(props.height) : undefined;
+const src = sanitizeExternalUrl(rawSrc);
+const poster = rawPoster && rawPoster !== 'false.png' ? sanitizeExternalUrl(rawPoster) : undefined;
+const width = rawWidth ? Number(rawWidth) : undefined;
+const height = rawHeight ? Number(rawHeight) : undefined;
 ---
 
 <div class="blog-video" data-embed-card>

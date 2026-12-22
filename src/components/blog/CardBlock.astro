@@ -20,12 +20,14 @@ import LedgerMusic from '../islands/LedgerMusic.astro';
 import HealthCard from '../islands/HealthCard.astro';
 import { healthRatings } from '../../api/stores/health-store';
 import { spaceText } from '../../lib/pangu';
+import { decodeAttrs } from '../../lib/blog/block-props';
 import '../../styles/pages/timeline.scss';
 
 const props = Astro.props as Record<string, string | undefined>;
-const kind = String(props.kind || '').trim();
-const id = String(props.id || '').trim();
-const fallback = props['data-fallback'] || '';
+const { kind: rawKind, id: rawId, 'data-fallback': rawFallback } = decodeAttrs(props, ['kind', 'id', 'data-fallback'] as const);
+const kind = rawKind.trim();
+const id = rawId.trim();
+const fallback = rawFallback;
 
 const entry = getCard(kind, id);
 if (!entry) {

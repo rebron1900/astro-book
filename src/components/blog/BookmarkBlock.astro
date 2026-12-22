@@ -1,13 +1,9 @@
 ---
 /** ```bookmark 静态快照卡片（迁移时落盘字段，构建零网络）。 */
 import { sanitizeExternalUrl } from '../../lib/blog/safe-url';
+import { parseBookmarkFields } from '../../lib/blog/block-props';
 const props = Astro.props as Record<string, string | undefined>;
-let fields: Record<string, string> = {};
-try {
-    fields = JSON.parse(props['data-fields'] ?? '{}') || {};
-} catch {
-    fields = {};
-}
+const fields = parseBookmarkFields(props['data-fields']);
 // 链接/图标/缩略图均只允许 http(s) 或站内相对路径（拦截 javascript:/data:）
 const url = sanitizeExternalUrl(fields.url) || '#';
 const iconSrc = sanitizeExternalUrl(fields.icon);

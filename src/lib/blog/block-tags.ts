@@ -3,7 +3,7 @@
  *
  * 与 scripts/lib/block-tags.mjs 同一套实现（脚本层不能 import TS，故有镜像）。
  * 属性顺序不再是契约：按属性名读值，属性重排、缺失 data-fallback 都能正确工作。
- * tests/lib/block-tags-parity.test.ts 对两边逐例对拍。
+ * tests/lib/block-tags.test.ts 对两边逐例对拍。
  */
 
 export interface BlockTag {
@@ -17,14 +17,37 @@ export interface BlockElement {
     attrs: Record<string, string>;
 }
 
-/** 解码 HTML 属性实体（渲染时 JSON 参数被 &quot; 转义过）。 */
+/**
+ * 解码 HTML 属性实体。
+ *
+ * astro-remote/ultrahtml 不会解码属性里的实体，组件拿到的仍是原始转义文本，
+ * 必须在组件边界解一次：`&quot;`（JSON 参数）、`&amp;`（URL 查询串）、
+ * 以及 Ghost 导出 HTML 里常见的数字实体（`&#x3D;` / `&#61;`）。
+ * 用一次正则扫描完成，`&amp;#x3D;` 只会解成 `&#x3D;`（不二次解码），避免损坏合法文本。
+ */
+const NAMED_ENTITIES: Record<string, string> = {
+    amp: '&',
+    lt: '<',
+    gt: '>',
+    quot: '"',
+    apos: "'",
+    nbsp: '\u00a0'
+};
+
 export function decodeHtmlAttr(value: unknown): string {
-    return String(value ?? '')
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'")
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&amp;/g, '&');
+    return String(value ?? '').replace(/&(?:#x([0-9a-fA-F]+)|#(\d+)|([a-zA-Z][a-zA-Z0-9]*));/g, (whole, hex, dec, name) => {
+        if (hex || dec) {
+            const codePoint = hex ? parseInt(hex, 16) : Number(dec);
+            if (!Number.isFinite(codePoint) || codePoint <= 0 || codePoint > 0x10ffff) return whole;
+            try {
+                return String.fromCodePoint(codePoint);
+            } catch {
+                return whole;
+            }
+        }
+        const named = NAMED_ENTITIES[String(name).toLowerCase()];
+        return named ?? whole;
+    });
 }
 
 const ATTR_RE = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;

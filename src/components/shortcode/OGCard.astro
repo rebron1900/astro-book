@@ -6,6 +6,7 @@
 import '../../styles/plugins/douban.css';
 import { parse } from 'node-html-parser';
 import { getCachedOG, setCachedOG } from '../../lib/og-cache';
+import { decodeHtmlAttr } from '../../lib/blog/block-tags';
 import { Star } from '@lucide/astro';
 
 export interface Props {
@@ -22,7 +23,10 @@ interface OGData {
     starCount: number;
 }
 
-const { href, text } = Astro.props;
+const { href: rawHref, text: rawText } = Astro.props;
+// astro-remote 透传的属性仍是转义文本
+const href = decodeHtmlAttr(rawHref);
+const text = decodeHtmlAttr(rawText);
 
 /* 1. 手写白名单规则（代替正则） */
 function isAllowed(raw: string): boolean {

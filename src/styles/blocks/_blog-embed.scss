@@ -193,6 +193,36 @@
     margin-bottom: 0.35rem;
 }
 
+/* 可折叠 callout（> [!faq]- / > [!note]+）：原生 details + summary */
+details.callout > summary.callout-title {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0;
+}
+
+details.callout[open] > summary.callout-title {
+    margin-bottom: 0.35rem;
+}
+
+details.callout > summary.callout-title::-webkit-details-marker {
+    display: none;
+}
+
+details.callout > summary.callout-title::before {
+    content: '▸';
+    flex: none;
+    font-size: 0.85em;
+    line-height: 1;
+    opacity: 0.7;
+}
+
+details.callout[open] > summary.callout-title::before {
+    content: '▾';
+}
+
 .callout-body > :first-child {
     margin-top: 0;
 }
@@ -201,21 +231,11 @@
     margin-bottom: 0;
 }
 
-.callout-warning,
-.callout-danger,
-.callout-failure {
-    border-left-color: #f59e0b;
-    background: rgba(245, 158, 11, 0.09);
+/* Ghost 灰卡（> [!note]）与红卡（> [!warning]）：特异性 (0,3,0) 高于 _custom.scss 的 .markdown .callout-* (0,2,0) */
+.markdown.book-article .callout-note {
+    --callout-accent: #7c8b9a;
 }
 
-.callout-success,
-.callout-tip {
-    border-left-color: #10b981;
-    background: rgba(16, 185, 129, 0.08);
-}
-
-.callout-question,
-.callout-example {
-    border-left-color: #8b5cf6;
-    background: rgba(139, 92, 246, 0.08);
+.markdown.book-article .callout-warning {
+    --callout-accent: #d12e2e;
 }

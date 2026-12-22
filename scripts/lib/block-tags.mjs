@@ -6,17 +6,37 @@
  * 漏算增量缓存键或丢降级文案。这里改成「先取开始标签，再按属性名读值」。
  *
  * 与 src/lib/blog/block-tags.ts 保持同一套实现（脚本层不能 import TS，故有镜像），
- * tests/lib/block-tags-parity.test.ts 会对两边做逐例对拍。
+ * tests/lib/block-tags.test.ts 会对两边做逐例对拍。
  */
 
-/** 解码 HTML 属性实体（渲染时 JSON 参数被 &quot; 转义过）。 */
+/**
+ * 解码 HTML 属性实体（与 src/lib/blog/block-tags.ts 保持镜像实现）。
+ *
+ * 一次正则扫描：命名实体 + 十进制/十六进制数字实体；不二次解码。
+ */
+const NAMED_ENTITIES = {
+    amp: '&',
+    lt: '<',
+    gt: '>',
+    quot: '"',
+    apos: "'",
+    nbsp: '\u00a0'
+};
+
 export function decodeHtmlAttr(value) {
-    return String(value ?? '')
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'")
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&amp;/g, '&');
+    return String(value ?? '').replace(/&(?:#x([0-9a-fA-F]+)|#(\d+)|([a-zA-Z][a-zA-Z0-9]*));/g, (whole, hex, dec, name) => {
+        if (hex || dec) {
+            const codePoint = hex ? parseInt(hex, 16) : Number(dec);
+            if (!Number.isFinite(codePoint) || codePoint <= 0 || codePoint > 0x10ffff) return whole;
+            try {
+                return String.fromCodePoint(codePoint);
+            } catch {
+                return whole;
+            }
+        }
+        const named = NAMED_ENTITIES[String(name).toLowerCase()];
+        return named ?? whole;
+    });
 }
 
 const ATTR_RE = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;

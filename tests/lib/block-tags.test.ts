@@ -39,6 +39,20 @@ describe('block-tags：属性解析（与属性顺序无关）', () => {
     it('实体转义解码一次且不重复解码', () => {
         const attrs = mjs.parseTagAttributes('<blog-card kind="memo" data-fallback="A &amp; B &quot;q&quot;">') as Record<string, string>;
         expect(attrs['data-fallback']).toBe('A & B "q"');
+        // 双重转义只解一层：&amp;quot; -> &quot;（保留字面文本，不二次解码成引号）
+        expect(ts.decodeHtmlAttr('&amp;quot;')).toBe('&quot;');
+        expect(ts.decodeHtmlAttr('&amp;amp;')).toBe('&amp;');
+    });
+
+    it('数字实体（十进制/十六进制）与 Ghost 导出属性一致解码', () => {
+        const escaped = '<img src="https://avatars3.githubusercontent.com/u/2178663?s&#x3D;400&amp;v&#x3D;4">';
+        const attrs = ts.parseTagAttributes(escaped);
+        expect(attrs.src).toBe('https://avatars3.githubusercontent.com/u/2178663?s=400&v=4');
+        expect(mjs.parseTagAttributes(escaped)).toEqual(attrs);
+        expect(ts.decodeHtmlAttr('a&#61;b&#x26;c&nbsp;d')).toBe('a=b&c\u00a0d');
+        expect(ts.decodeHtmlAttr('&#x1F600;')).toBe('\u{1F600}');
+        // 非法码点原样保留，不抛错
+        expect(ts.decodeHtmlAttr('&#0;&#x110000;')).toBe('&#0;&#x110000;');
     });
 
     it('findBlockElements 找到完整块并按属性名取参', () => {

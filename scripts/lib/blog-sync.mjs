@@ -259,11 +259,16 @@ function extractBlocks(markdown, lines, placeholderPrefix, out) {
                 i += 1;
             }
             const bodyHtml = renderMarkdownInternal(bodyLines.join('\n'), `${placeholderPrefix}CALLOUT${calloutSeq++}_`);
-            const html =
-                `<div class="callout callout-${kind}" data-callout="${escapeAttr(rawType)}"${fold ? ` data-fold="${escapeAttr(fold)}"` : ''}>` +
-                `<div class="callout-title">${escapeHtml(title)}</div>` +
-                `<div class="callout-body">${bodyHtml}</div>` +
-                `</div>`;
+            // 带 +/- 标记的 callout 用原生 <details>，保持折叠交互；无标记保持普通块
+            const html = fold
+                ? `<details class="callout callout-${kind}" data-callout="${escapeAttr(rawType)}" data-fold="${escapeAttr(fold)}"${fold === '+' ? ' open' : ''}>` +
+                  `<summary class="callout-title">${escapeHtml(title)}</summary>` +
+                  `<div class="callout-body">${bodyHtml}</div>` +
+                  `</details>`
+                : `<div class="callout callout-${kind}" data-callout="${escapeAttr(rawType)}">` +
+                  `<div class="callout-title">${escapeHtml(title)}</div>` +
+                  `<div class="callout-body">${bodyHtml}</div>` +
+                  `</div>`;
             const token = `${placeholderPrefix}${out.length}`;
             out.push(html);
             result.push(`\n\n<!--${token}-->\n\n`);
@@ -287,12 +292,27 @@ function restorePlaceholders(html, out, placeholderPrefix) {
     return result;
 }
 
+/**
+ * Ghost 宽图标记：`![alt](url) <!-- wide -->` 在 Markdown 里只是一张普通图片 + 注释。
+ * 渲染后把「只含一张图片的段落」还原成 Ghost 的宽图 figure：
+ *   <figure class="kg-card kg-image-card kg-width-wide"><img …></figure>
+ * 段落里若还有文字则不动（只保留原图），最后统一清掉残留的注释，避免裸露在 HTML 里。
+ */
+function transformWideImages(html) {
+    let result = String(html ?? '');
+    result = result.replace(/<p>\s*(<img\b[^>]*>)\s*<!--\s*wide\s*-->\s*<\/p>/g, (_, img) => {
+        return `<figure class="kg-card kg-image-card kg-width-wide">${img}</figure>`;
+    });
+    result = result.replace(/\s*<!--\s*wide\s*-->/g, '');
+    return result;
+}
+
 function renderMarkdownInternal(markdown, placeholderPrefix = '__SC_') {
     const out = [];
     const lines = String(markdown ?? '').replace(/\r\n/g, '\n').split('\n');
     const prepared = extractBlocks(markdown, lines, placeholderPrefix, out);
     const html = marked.parse(prepared, { gfm: true, breaks: false, async: false });
-    return restorePlaceholders(html, out, placeholderPrefix);
+    return transformWideImages(restorePlaceholders(html, out, placeholderPrefix));
 }
 
 /** Markdown（含 Obsidian 短代码/callout）→ HTML。 */
@@ -304,7 +324,7 @@ export function renderObsidianBody(markdown) {
     // extractBlocks 内部处理 callout 时会调用带 __SC_CALLOUT_ 前缀的递归渲染
     const prepared = extractBlocks(markdown, lines, '__SC_', out);
     const html = marked.parse(prepared, { gfm: true, breaks: false, async: false });
-    return restorePlaceholders(html, out, '__SC_');
+    return transformWideImages(restorePlaceholders(html, out, '__SC_'));
 }
 
 /** 从 Markdown 正文生成默认摘要（去短代码块/标记/链接语法，截取前 120 字）。 */

@@ -1,7 +1,12 @@
 ---
-const { title, target, href, class: className } = Astro.props;
+const { title: rawTitle, target, href: rawHref, class: className } = Astro.props;
 
 import config from '../../config';
+import { decodeHtmlAttr } from '../../lib/blog/block-tags';
+
+// astro-remote 透传的属性仍是转义文本，先解码一次（否则 golink 目标会带 &amp;）
+const href = decodeHtmlAttr(rawHref);
+const title = decodeHtmlAttr(rawTitle);
 
 const isExternalLink = (url: string) => {
     // 处理空值或非字符串情况

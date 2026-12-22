@@ -166,6 +166,48 @@ describe('BLOG_SOURCE 开关', () => {
     });
 });
 
+describe('sync-blog：Ghost 宽图与 callout 折叠', () => {
+    it('![alt](url) <!-- wide --> 还原为 Ghost 宽图 figure，注释不残留', () => {
+        const html = renderObsidianBody(
+            [
+                '普通图片：',
+                '',
+                '![普通](https://cdn.example/a.jpg)',
+                '',
+                '![宽图](https://cdn.example/b.jpg?x=1&y=2) <!-- wide -->',
+                '',
+                '<em>图注段落保持原样</em>'
+            ].join('\n')
+        );
+        expect(html).toContain('<figure class="kg-card kg-image-card kg-width-wide"><img src="https://cdn.example/b.jpg?x=1&y=2" alt="宽图"></figure>');
+        // 普通图片不应被包成宽图
+        expect(html).toContain('<p><img src="https://cdn.example/a.jpg" alt="普通"></p>');
+        expect(html.match(/kg-width-wide/g)).toHaveLength(1);
+        expect(html).not.toContain('<!-- wide -->');
+    });
+
+    it('代码块中的 <!-- wide --> 文本不被当成宽图标记', () => {
+        const html = renderObsidianBody(['```html', '![x](https://cdn.example/c.jpg) <!-- wide -->', '```'].join('\n'));
+        expect(html).toContain('&lt;!-- wide --&gt;');
+        expect(html).not.toContain('kg-width-wide');
+    });
+
+    it('callout 折叠：faq- 用 details 默认闭合，+ 默认展开，无标记仍是 div', () => {
+        const closed = renderObsidianBody('> [!faq]- 折叠标题\n> 折叠正文');
+        expect(closed).toContain('<details class="callout callout-question" data-callout="faq" data-fold="-">');
+        expect(closed).toContain('<summary class="callout-title">折叠标题</summary>');
+        expect(closed).not.toContain('<details open');
+        expect(closed).toContain('</details>');
+
+        const opened = renderObsidianBody('> [!note]+ 展开标题\n> 展开正文');
+        expect(opened).toContain('<details class="callout callout-note" data-callout="note" data-fold="+" open>');
+
+        const plain = renderObsidianBody('> [!warning] 普通标题\n> 普通正文');
+        expect(plain).toContain('<div class="callout callout-warning" data-callout="warning">');
+        expect(plain).not.toContain('<details');
+    });
+});
+
 describe('sync-blog：callout 嵌套与 slug 边界', () => {
     it('嵌套 callout 的占位符互不覆盖，内外层正文都保留', () => {
         const md = [

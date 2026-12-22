@@ -15,12 +15,13 @@ describe('Garden 下线 55-Blog 与 albums 下线', () => {
         expect(all.filter((item: string) => item.startsWith('/garden/55-blog/'))).toEqual([]);
     });
 
-    it('老 /albums/ 页面与实现已删除，只保留 redirect', () => {
+    it('老 /albums/ 页面、实现与 redirect 均已删除', () => {
         expect(existsSync('src/pages/albums')).toBe(false);
         expect(existsSync('src/lib/albums.ts')).toBe(false);
         expect(existsSync('src/styles/pages/albums.scss')).toBe(false);
         const config = readFileSync('astro.config.mjs', 'utf8');
-        expect(config).toContain("'/albums/': '/photos/'");
+        // bae09e9 把旧 /albums/ 重定向也去掉了，线上现在直接 404
+        expect(config).not.toContain("'/albums/': '/photos/'");
     });
 
     it('zoom 排除卡片与 photos 块图片，RemotePicture R2 gif 跳过图片转换', () => {

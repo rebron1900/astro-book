@@ -1,5 +1,9 @@
 ---
-const { src, allowfullscreen, height, width, title, autoplay = 0 } = Astro.props;
+const { src: rawSrc, allowfullscreen, height, width, title: rawTitle, autoplay = 0 } = Astro.props;
+import { decodeHtmlAttr } from '../../lib/blog/block-tags';
+
+const src = decodeHtmlAttr(rawSrc);
+const title = decodeHtmlAttr(rawTitle);
 
 let url: URL | null = null;
 if (src) {

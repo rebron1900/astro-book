@@ -3,15 +3,11 @@
  * ```gallery 短代码：随文静态多图（文章灯箱/medium-zoom 管辖，不走沉浸灯箱）。
  */
 import RemotePicture from '../ui/RemotePicture.astro';
+import { parseGalleryImages } from '../../lib/blog/block-props';
 
 const props = Astro.props as Record<string, string | undefined>;
-let images: Array<{ src: string; alt?: string }> = [];
-try {
-    images = JSON.parse(props['data-images'] ?? '[]');
-} catch {
-    images = [];
-}
-if (!Array.isArray(images)) images = [];
+// astro-remote 透传的属性仍是转义文本；解析失败直接报错（构建期 fail-closed）
+const images = parseGalleryImages(props['data-images']);
 ---
 
 <figure class="blog-gallery" data-shortcode="gallery">

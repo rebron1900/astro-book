@@ -1,8 +1,10 @@
 ---
 /** ```embed 白名单 iframe（B站 / 网易云 / YouTube 等），固定 16:9 容器。 */
 import { sanitizeExternalUrl } from '../../lib/blog/safe-url';
+import { decodeAttrs } from '../../lib/blog/block-props';
 const props = Astro.props as Record<string, string | undefined>;
-const src = String(props.src || '').trim();
+const { src: rawSrc, title } = decodeAttrs(props, ['src', 'title'] as const);
+const src = rawSrc.trim();
 // 只放行 http(s) / 站内相对路径；javascript:、data: 等一律不渲染 iframe
 const normalized = sanitizeExternalUrl(src);
 ---
@@ -13,7 +15,7 @@ const normalized = sanitizeExternalUrl(src);
             <div class="blog-embed-frame">
                 <iframe
                     src={normalized}
-                    title={props.title || '嵌入内容'}
+                    title={title || '嵌入内容'}
                     loading="lazy"
                     allowfullscreen
                     allow="autoplay; encrypted-media; picture-in-picture"
