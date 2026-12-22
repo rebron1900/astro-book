@@ -1,5 +1,22 @@
 [
   {
+    "id": "42462",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E23",
+    "episodeTitle": "周筱风公开恋情",
+    "overview": "杨贵兰逐渐恢复神智，众人松了一口气。周筱风向同事公开与陈玥的关系，林逸和方筱然也开始面对彼此的感情。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1797942245000,
+    "imageTag": "d78f996a8f41c333cb64080f8e8b8106_639334787793201309",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42461",
     "type": "episode",
     "title": "问心",
@@ -12,7 +29,7 @@
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
     "played": true,
     "playedPercent": 100,
-    "lastPlayedAt": 1797918622000,
+    "lastPlayedAt": 1797940635000,
     "imageTag": "6706dbe0512843cdc541c1d039fd4f2a_639334787772161535",
     "cover": "/emby-cover/42391.jpg"
   },
@@ -404,23 +421,6 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797644466000,
     "imageTag": "0db0a2ec1f62b4cf32d95495b336d725_639334787803779254",
-    "cover": "/emby-cover/42391.jpg"
-  },
-  {
-    "id": "42462",
-    "type": "episode",
-    "title": "问心",
-    "episodeCode": "S01E23",
-    "episodeTitle": "周筱风公开恋情",
-    "overview": "杨贵兰逐渐恢复神智，众人松了一口气。周筱风向同事公开与陈玥的关系，林逸和方筱然也开始面对彼此的感情。",
-    "minutes": 46,
-    "rating": null,
-    "seriesRating": 8.4,
-    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": true,
-    "playedPercent": 100,
-    "lastPlayedAt": 1797641801000,
-    "imageTag": "d78f996a8f41c333cb64080f8e8b8106_639334787793201309",
     "cover": "/emby-cover/42391.jpg"
   },
   {
