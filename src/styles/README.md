@@ -21,6 +21,8 @@
 
 > 固定装饰渐变（`_defaults.scss` 的 `@mixin gradientback`）由 `BaseLayout.astro` 里的 `<div class="page-bg" aria-hidden="true">` 承载。它是 `position: fixed; z-index: 0`：压在 `body` 底色之上、`.container` 正文之下。**不要给它 `view-transition-name`** —— 一旦有名字，过渡期间浏览器会把它的快照画在所有内容之上，表现为「右上角/左下角冒出一块背景色，动画结束又消失」。几何不要绑到 `html.<theme>` 上（主题类是运行时加的，换页有空窗期）。
 
+> 现行固定背景是 `.spatial-bg`（`components/layout/SpatialBackground.astro` + `blocks/_spatial-bg.scss`，2026-12 加入）：它同样**没有** `view-transition-name`，改用 `transition:persist="spatial-bg"` 让 ClientRouter 换页时复用同一节点，从而不重绘、不闪烁；并且不画不透明底色，正文与 `onojyun` 纸纹保持在上层可见。`/photos`、`/map`、`/photos/admin` 渲染时组件直接跳过。`page-bg` 的说明保留作为历史记录。
+
 ## 2. 页面层：`src/styles/pages/*.scss`（只随对应页面加载）
 
 由页面（或页面内组件）在 frontmatter 里 `import`，只在用到它的页面产出 CSS chunk：
