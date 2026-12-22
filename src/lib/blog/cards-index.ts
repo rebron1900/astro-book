@@ -6,6 +6,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { findBlockTags } from './block-tags';
 
 export interface CardEntry {
     rid: string;
@@ -51,8 +52,9 @@ export function getCard(kind: string, id: string): CardEntry | null {
 /** 从渲染后的正文 HTML 中提取引用的卡片短代码。 */
 export function extractCardRefs(html: string): Array<{ kind: string; id: string }> {
     const refs: Array<{ kind: string; id: string }> = [];
-    for (const match of String(html || '').matchAll(/<blog-card\b[^>]*kind="([^"]+)"[^>]*id="([^"]+)"/g)) {
-        refs.push({ kind: match[1], id: match[2] });
+    for (const { attrs } of findBlockTags(html, 'blog-card')) {
+        if (!attrs.kind || !attrs.id) continue;
+        refs.push({ kind: attrs.kind, id: attrs.id });
     }
     return refs;
 }

@@ -1,9 +1,10 @@
 ---
 /** ```embed 白名单 iframe（B站 / 网易云 / YouTube 等），固定 16:9 容器。 */
+import { sanitizeExternalUrl } from '../../lib/blog/safe-url';
 const props = Astro.props as Record<string, string | undefined>;
 const src = String(props.src || '').trim();
-let normalized = src;
-if (normalized.startsWith('//')) normalized = `https:${normalized}`;
+// 只放行 http(s) / 站内相对路径；javascript:、data: 等一律不渲染 iframe
+const normalized = sanitizeExternalUrl(src);
 ---
 
 <div class="blog-embed" data-embed-card>

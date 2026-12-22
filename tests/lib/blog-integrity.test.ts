@@ -37,3 +37,24 @@ describe('构建期 fail-closed 隐私校验', () => {
         expect(missingCard.errors.join()).toContain('card 短代码');
     });
 });
+
+describe('构建期 fail-closed：属性顺序不再是契约', () => {
+    it('kind/id 重排、data-fallback 前置/缺失都仍能拦截非公开卡片', () => {
+        const variants = [
+            '<blog-card id="m_private" kind="memo"></blog-card>',
+            '<blog-card data-fallback="兜底" id="m_private" kind="memo"></blog-card>',
+            "<blog-card id='m_private' kind='memo'></blog-card>"
+        ];
+        for (const html of variants) {
+            const result = validateBlogIntegrity({ posts: [{ slug: 'bad', html }], pages: [] }, { cards: { memo: {} } });
+            expect(result.ok).toBe(false);
+            expect(result.errors.join()).toContain('card 短代码');
+        }
+    });
+
+    it('缺少 kind/id 的卡片标签同样报错（不会静默放过）', () => {
+        const result = validateBlogIntegrity({ posts: [{ slug: 'bad', html: '<blog-card data-fallback="x"></blog-card>' }], pages: [] });
+        expect(result.ok).toBe(false);
+        expect(result.errors.join()).toContain('缺少 kind/id');
+    });
+});

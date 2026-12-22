@@ -55,7 +55,7 @@
 
 ## 4. 组件层：组件自己的 `<style>`
 
-- 只服务该组件内部结构与样式、不会被别的页面复用时，直接写在组件里，Astro 默认加 scope（如 `AlbumCard.astro`、`ProfileCard.astro`、`pages/404.astro`）。
+- 只服务该组件内部结构与样式、不会被别的页面复用时，直接写在组件里，Astro 默认加 scope（如 `PhotosBlock.astro`、`ProfileCard.astro`、`pages/404.astro`）。
 - 只有下面几种情况才用 `<style is:global>`：
   - 需要命中第三方 DOM（Mapbox 控件、artalk 评论区）；
   - 需要命中 Solid 岛渲染的节点；

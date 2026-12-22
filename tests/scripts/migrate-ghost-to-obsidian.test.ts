@@ -141,3 +141,33 @@ describe('Ghost → Obsidian 迁移：脱敏', () => {
         expect(JSON.stringify(result.replaced)).not.toContain(token);
     });
 });
+
+describe('Ghost → Obsidian 迁移：<audio> 不再被静默丢弃', () => {
+    const convert = (html: string, slugs: string[] = [], attachmentMap: Record<string, string> | null = null) => {
+        const ctx = createConvertContext({ slugs, attachmentMap });
+        const { markdown } = convertGhostHtml(html, { ctx, slug: 'demo' });
+        return { markdown, ctx };
+    };
+
+    it('带 src 的 audio 保留可读 HTML 并登记为附件', () => {
+        const { markdown, ctx } = convert('<p>听歌</p><audio src="https://cms.1900.live/mp3/juicy.mp3" preload="auto"></audio>');
+        expect(markdown).toContain('<audio');
+        expect(markdown).toContain('https://cms.1900.live/mp3/juicy.mp3');
+        expect(ctx.stats.longTail.map((item: { type: string }) => item.type)).toContain('audio');
+        expect(ctx.stats.attachments.has('https://cms.1900.live/mp3/juicy.mp3')).toBe(true);
+    });
+
+    it('带附件映射时 audio src 替换为 R2 地址', () => {
+        const map = { 'https://cms.1900.live/mp3/juicy.mp3': 'https://photos.996288.xyz/blog/legacy/mp3/juicy.mp3' };
+        const { markdown } = convert('<audio src="https://cms.1900.live/mp3/juicy.mp3"></audio>', [], map);
+        expect(markdown).toContain('https://photos.996288.xyz/blog/legacy/mp3/juicy.mp3');
+        expect(markdown).not.toContain('cms.1900.live/mp3/juicy.mp3');
+    });
+
+    it('正文里当文本提到的 <audio> 还原为转义文本，不吞掉后面的文字', () => {
+        const { markdown } = convert('<p>使用<audio>标签在页面添加播放器</p>');
+        expect(markdown).toContain('&lt;audio&gt;');
+        expect(markdown).toContain('标签在页面添加播放器');
+        expect(markdown).not.toMatch(/<audio>标签/);
+    });
+});

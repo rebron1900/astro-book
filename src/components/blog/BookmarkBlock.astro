@@ -1,5 +1,6 @@
 ---
 /** ```bookmark 静态快照卡片（迁移时落盘字段，构建零网络）。 */
+import { sanitizeExternalUrl } from '../../lib/blog/safe-url';
 const props = Astro.props as Record<string, string | undefined>;
 let fields: Record<string, string> = {};
 try {
@@ -7,10 +8,13 @@ try {
 } catch {
     fields = {};
 }
-const url = String(fields.url || '#');
+// 链接/图标/缩略图均只允许 http(s) 或站内相对路径（拦截 javascript:/data:）
+const url = sanitizeExternalUrl(fields.url) || '#';
+const iconSrc = sanitizeExternalUrl(fields.icon);
+const thumbSrc = sanitizeExternalUrl(fields.thumbnail);
 let host = '';
 try {
-    host = new URL(url).hostname.replace(/^www\./, '');
+    host = url === '#' ? '' : new URL(url, 'https://1900.live').hostname.replace(/^www\./, '');
 } catch {
     host = '';
 }
@@ -22,14 +26,14 @@ const title = fields.title || url;
         <div class="blog-bookmark-title">{title}</div>
         {fields.description && <div class="blog-bookmark-desc">{fields.description}</div>}
         <div class="blog-bookmark-meta">
-            {fields.icon && <img class="blog-bookmark-icon" src={fields.icon} alt="" loading="lazy" />}
+            {iconSrc && <img class="blog-bookmark-icon" src={iconSrc} alt="" loading="lazy" />}
             <span>{fields.author || fields.publisher || host}</span>
             {fields.publisher && fields.author && fields.publisher !== fields.author && <span>· {fields.publisher}</span>}
         </div>
     </div>
-    {fields.thumbnail && (
+    {thumbSrc && (
         <div class="blog-bookmark-thumb">
-            <img src={fields.thumbnail} alt="" loading="lazy" />
+            <img src={thumbSrc} alt="" loading="lazy" />
         </div>
     )}
 </a>

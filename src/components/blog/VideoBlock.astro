@@ -1,14 +1,22 @@
 ---
 /** ```video 视频块：静态文件 URL（可配合附件映射表指向 R2）。 */
+import { sanitizeExternalUrl } from '../../lib/blog/safe-url';
 const props = Astro.props as Record<string, string | undefined>;
-const src = String(props.src || '').trim();
-const poster = props.poster && props.poster !== 'false.png' ? props.poster : undefined;
+// 只放行 http(s) / 站内相对路径，拦截 javascript:、data: 等
+const src = sanitizeExternalUrl(props.src);
+const poster = props.poster && props.poster !== 'false.png' ? sanitizeExternalUrl(props.poster) : undefined;
 const width = props.width ? Number(props.width) : undefined;
 const height = props.height ? Number(props.height) : undefined;
 ---
 
 <div class="blog-video" data-embed-card>
-    <video controls preload="metadata" playsinline src={src} poster={poster} width={width} height={height}>
-        您的浏览器不支持 HTML5 视频。
-    </video>
+    {
+        src ? (
+            <video controls preload="metadata" playsinline src={src} poster={poster} width={width} height={height}>
+                您的浏览器不支持 HTML5 视频。
+            </video>
+        ) : (
+            <p class="blog-video-invalid">视频地址无效</p>
+        )
+    }
 </div>

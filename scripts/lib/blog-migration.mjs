@@ -436,6 +436,23 @@ function convertNode(node, ctx, slug, options = {}) {
         return videoBlock(src, poster, node, ctx, slug);
     }
 
+    if (tag === 'audio') {
+        // Ghost 的 <audio src|source> 是真正的媒体播放器，之前落入 default 分支被拆成空串（附件静默消失）。
+        // 保留可读 HTML 长尾，并把 src 走一遍链接/附件映射重写。
+        bump(ctx.stats, 'audio');
+        const audioSrc =
+            node.getAttribute('src') ||
+            node.querySelector('source')?.getAttribute('src') ||
+            '';
+        if (!audioSrc) {
+            // 正文里当作文本提到的 <audio>（无 src/source，不是播放器）：按行内文字还原，
+            // 否则浏览器会把后面的文字当成 audio 子节点隐藏掉。
+            return `&lt;audio&gt;${convertInlineChildren(node, ctx, slug)}&lt;/audio&gt;`;
+        }
+        ctx.stats.longTail.push({ slug, type: 'audio', kind: 'audio', src: String(audioSrc).slice(0, 120) });
+        return preserveHtmlWithSrcRewrite(node, ctx, slug);
+    }
+
     if (tag === 'script' || tag === 'style') {
         bump(ctx.stats, tag);
         ctx.stats.longTail.push({ slug, type: tag, kind: tag });
@@ -600,6 +617,18 @@ function preserveHtml(node) {
 
 function preserveHtmlRaw(node) {
     return String(node.outerHTML || node.toString() || '').trim();
+}
+
+/** 保留长尾 HTML，但把 src 属性过一遍站内链接/附件映射重写（audio/source 等）。 */
+function preserveHtmlWithSrcRewrite(node, ctx, slug) {
+    const clone = typeof node.cloneNode === 'function' ? node.cloneNode(true) : node;
+    const elements = [clone, ...Array.from(clone.querySelectorAll?.('[src]') || [])];
+    for (const element of elements) {
+        if (!element?.getAttribute) continue;
+        const src = element.getAttribute('src');
+        if (src) element.setAttribute('src', rewriteHref(src, ctx, slug) || src);
+    }
+    return preserveHtml(clone);
 }
 
 function convertImageCard(node, ctx, slug) {

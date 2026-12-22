@@ -220,6 +220,9 @@ const CALLOUT_TYPE_ALIASES = {
     bug: 'bug', example: 'example', quote: 'quote', cite: 'quote'
 };
 
+// callout 嵌套时的占位符前缀序号：每一层都用新的前缀，避免内外层同名令牌互相覆盖。
+let calloutSeq = 0;
+
 function extractBlocks(markdown, lines, placeholderPrefix, out) {
     const result = [];
     let i = 0;
@@ -255,7 +258,7 @@ function extractBlocks(markdown, lines, placeholderPrefix, out) {
                 bodyLines.push(lines[i].replace(/^>\s?/, ''));
                 i += 1;
             }
-            const bodyHtml = renderMarkdownInternal(bodyLines.join('\n'), placeholderPrefix === '__SC_' ? '__SC_CALLOUT_' : '__SC_CALLOUT_');
+            const bodyHtml = renderMarkdownInternal(bodyLines.join('\n'), `${placeholderPrefix}CALLOUT${calloutSeq++}_`);
             const html =
                 `<div class="callout callout-${kind}" data-callout="${escapeAttr(rawType)}"${fold ? ` data-fold="${escapeAttr(fold)}"` : ''}>` +
                 `<div class="callout-title">${escapeHtml(title)}</div>` +
@@ -294,7 +297,8 @@ function renderMarkdownInternal(markdown, placeholderPrefix = '__SC_') {
 
 /** Markdown（含 Obsidian 短代码/callout）→ HTML。 */
 export function renderObsidianBody(markdown) {
-    // 递归 callout body 时避免占位符前缀冲突：顶层用 __SC_，callout 内层用 __SC_CALLOUT_
+    // 递归 callout body 时用不断递增的前缀（__SC_CALLOUT<n>_），避免嵌套 callout 的占位符重名。
+    calloutSeq = 0;
     const out = [];
     const lines = String(markdown ?? '').replace(/\r\n/g, '\n').split('\n');
     // extractBlocks 内部处理 callout 时会调用带 __SC_CALLOUT_ 前缀的递归渲染
@@ -332,6 +336,10 @@ export function parseNoteFile(raw, options) {
     const slug = String(data.slug ?? '').trim();
     if (!slug) throw new Error(`${filePath}: frontmatter 缺少 slug（URL 由 slug 锁定，缺失即拒绝）`);
     if (/[\s/?#]/.test(slug)) throw new Error(`${filePath}: slug 含有非法字符：${slug}`);
+    // 路径穿越/控制字符防御：. 与 .. 会被当成目录，\u0000-\u001f/\u007f 会脏化 URL 与文件路径
+    if (slug === '.' || slug === '..') throw new Error(`${filePath}: slug 不能是 . 或 ..`);
+    // eslint-disable-next-line no-control-regex
+    if (/[\u0000-\u001f\u007f]/.test(slug)) throw new Error(`${filePath}: slug 含有控制字符`);
 
     const draft = data.draft === true || String(data.draft).toLowerCase() === 'true';
     const status = data.status === undefined || data.status === null ? '' : String(data.status).trim().toLowerCase();

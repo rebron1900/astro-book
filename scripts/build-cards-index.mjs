@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * 导出 cards-index.json（8 类时间线记录）并记录原始 / gzip 体积。
+ * 导出 cards-index.json（8 类时间线记录）与 cards-picker-index.json（插件轻量索引），并记录原始 / gzip 体积。
  *
  *   node scripts/build-cards-index.mjs
  *   BLOG_SOURCE=obsidian node scripts/build-cards-index.mjs
  *
- * 产物：cache/cards-index.json、cache/cards-index.json.gz
+ * 产物：cache/cards-index.json、cache/cards-index.json.gz、
+ *       cache/cards-picker-index.json、cache/cards-picker-index.json.gz
  * 报告：.blog-migration-out/reports/cards-index-size.json（如迁移目录存在）
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -13,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-import { buildCardsIndex } from './lib/cards-index.mjs';
+import { buildCardsIndex, buildCardsPickerIndex } from './lib/cards-index.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'src', 'data');
@@ -44,12 +45,19 @@ index.source = source;
 
 const json = JSON.stringify(index);
 const gz = gzipSync(Buffer.from(json, 'utf8'), { level: 9 });
+const picker = buildCardsPickerIndex(index);
+const pickerJson = JSON.stringify(picker);
+const pickerGz = gzipSync(Buffer.from(pickerJson, 'utf8'), { level: 9 });
 const cacheDir = path.join(ROOT, 'cache');
 mkdirSync(cacheDir, { recursive: true });
 const outFile = path.join(cacheDir, 'cards-index.json');
 const gzFile = path.join(cacheDir, 'cards-index.json.gz');
+const pickerFile = path.join(cacheDir, 'cards-picker-index.json');
+const pickerGzFile = path.join(cacheDir, 'cards-picker-index.json.gz');
 writeFileSync(outFile, json, 'utf8');
 writeFileSync(gzFile, gz);
+writeFileSync(pickerFile, pickerJson, 'utf8');
+writeFileSync(pickerGzFile, pickerGz);
 
 const sizeReport = {
     generatedAt: index.generatedAt,
@@ -58,7 +66,14 @@ const sizeReport = {
     total: index.count,
     rawBytes: Buffer.byteLength(json, 'utf8'),
     gzipBytes: gz.length,
-    output: 'cache/cards-index.json'
+    output: 'cache/cards-index.json',
+    picker: {
+        counts: picker.counts,
+        total: picker.total,
+        rawBytes: Buffer.byteLength(pickerJson, 'utf8'),
+        gzipBytes: pickerGz.length,
+        output: 'cache/cards-picker-index.json'
+    }
 };
 const reportDir = path.join(ROOT, '.blog-migration-out', 'reports');
 if (existsSync(path.dirname(reportDir))) {
@@ -71,4 +86,7 @@ console.log(
         .map(([k, v]) => `${k}=${v}`)
         .join(' ')}）raw=${(sizeReport.rawBytes / 1024).toFixed(1)}KB gzip=${(sizeReport.gzipBytes / 1024).toFixed(1)}KB`
 );
-console.log(`[cards-index] 写入 cache/cards-index.json（${statSync(outFile).size} bytes）`);
+console.log(
+    `[cards-index] picker total=${picker.total} raw=${(sizeReport.picker.rawBytes / 1024).toFixed(1)}KB gzip=${(sizeReport.picker.gzipBytes / 1024).toFixed(1)}KB`
+);
+console.log(`[cards-index] 写入 cache/cards-index.json（${statSync(outFile).size} bytes）与 cache/cards-picker-index.json（${statSync(pickerFile).size} bytes）`);

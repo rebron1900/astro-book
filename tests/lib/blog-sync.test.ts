@@ -165,3 +165,37 @@ describe('BLOG_SOURCE 开关', () => {
         expect(() => resolveBlogSource({ BLOG_SOURCE: 'other' })).toThrow();
     });
 });
+
+describe('sync-blog：callout 嵌套与 slug 边界', () => {
+    it('嵌套 callout 的占位符互不覆盖，内外层正文都保留', () => {
+        const md = [
+            '> [!info] 外层',
+            '> 外层第一段',
+            '>',
+            '> > [!faq]- 内层',
+            '> > 内层正文',
+            '>', 
+            '> 外层结尾'
+        ].join('\n');
+        const html = renderObsidianBody(md);
+        expect(html).toContain('外层');
+        expect(html).toContain('外层第一段');
+        expect(html).toContain('内层');
+        expect(html).toContain('内层正文');
+        expect(html).toContain('外层结尾');
+        // 占位符绝不能漏到最终 HTML
+        expect(html).not.toContain('__SC_');
+        expect(html).not.toContain('CALLOUT');
+    });
+
+    it('slug 为 . / .. 或含控制字符直接报错', () => {
+        for (const slug of ['.', '..', 'a\u0000b', 'a\u001fb']) {
+            expect(() =>
+                parseNoteFile(`---\nslug: ${JSON.stringify(slug)}\ntitle: T\n---\n正文`, { filePath: 'a.md' })
+            ).toThrow(/slug/);
+        }
+        // 正常的点号 slug（含中间的点）不受影响
+        const ok = parseNoteFile('---\nslug: a.b-c\ntitle: T\n---\n正文', { filePath: 'a.md' });
+        expect(ok.post.slug).toBe('a.b-c');
+    });
+});

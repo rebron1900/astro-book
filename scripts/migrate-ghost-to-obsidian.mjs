@@ -62,6 +62,10 @@ function main() {
     let attachmentMap = null;
     if (mapPath) {
         attachmentMap = JSON.parse(readFileSync(path.resolve(process.cwd(), mapPath), 'utf8'));
+        // 兼容守航 T2 的输出格式 { generatedAt, mapping: { old: new } } 与纯扁平映射两种写法
+        if (attachmentMap && typeof attachmentMap.mapping === 'object' && attachmentMap.mapping && !Array.isArray(attachmentMap.mapping)) {
+            attachmentMap = attachmentMap.mapping;
+        }
         if (!attachmentMap || typeof attachmentMap !== 'object' || Array.isArray(attachmentMap)) {
             throw new Error('--attachment-map 必须是 JSON 对象 { originalUrl: newUrl }');
         }
@@ -118,7 +122,8 @@ function main() {
     // 附件清单（基于原始输入里的所有 cms 媒体/文件 URL）
     const attachmentInventory = new Map();
     const scanInputAttachments = (html, slug) => {
-        const re = /https?:\/\/cms\.1900\.live\/(?:content\/(?:media|files)\/[^\s"'<>)]+|\/mp3\/[^\s"'<>)]+|audiojs\/[^\s"'<>)]+)/g;
+        // 注意：cms.1900.live/ 后面已经带了一个斜杠，所以 mp3 分支不能再写 \/mp3\/，否则永远匹配不到。
+        const re = /https?:\/\/cms\.1900\.live\/(?:content\/(?:media|files)\/[^\s"'<>)]+|mp3\/[^\s"'<>)]+|audiojs\/[^\s"'<>)]+)/g;
         for (const m of String(html || '').matchAll(re)) {
             const url = m[0].replace(/[),.;]+$/, '');
             const item = attachmentInventory.get(url) || { url, inputOccurrences: 0, posts: [], replaced: null, outputOccurrences: 0 };

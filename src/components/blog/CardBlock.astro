@@ -3,6 +3,9 @@
  * ```card 短代码：统一 8 类时间线记录卡片，复用现有时间线原样式组件。
  * 外层包 [data-embed-card]，文章图片缩放（zoom.ts）会跳过卡片内图片。
  * 引用不存在或非公开条目 → 构建期抛错（fail-closed）。
+ *
+ * `data-fallback` 只用于 RSS / 搜索 / 发嘟等下游降级文案；构建期卡片缺失仍然直接报错，
+ * 不会因为写了 fallback 就静默降级成文字。
  */
 import { getCard } from '../../lib/blog/cards-index';
 import { postRid, stravaRid, musicRid } from '../../lib/reactions';

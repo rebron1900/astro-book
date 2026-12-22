@@ -3,14 +3,18 @@
  * 把博客短代码降级成友好 HTML 或纯文本，绝不漏出 ```gallery 之类的 fenced 语法。
  */
 import { getCard } from './cards-index';
+import { decodeHtmlAttr, parseTagAttributes } from './block-tags';
 
 function decodeAttr(raw: string): string {
-    return String(raw ?? '')
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'")
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&amp;/g, '&');
+    return decodeHtmlAttr(raw);
+}
+
+/** 按标签名替换整块，属性按名称读取（与属性顺序无关）。 */
+function replaceBlocks(html: string, tagName: string, render: (attrs: Record<string, string>, block: string) => string): string {
+    const name = String(tagName).replace(/[^a-zA-Z0-9-]/g, '');
+    if (!name) return String(html ?? '');
+    const re = new RegExp(`<${name}\\b[^>]*>[\\s\\S]*?<\\/${name}>`, 'g');
+    return String(html ?? '').replace(re, (block) => render(parseTagAttributes(block.slice(0, block.indexOf('>') + 1)), block));
 }
 
 function parseJsonAttr(raw: string, fallback: any): any {
@@ -64,6 +68,8 @@ export function stripShortcodeFences(text: string): string {
             const url = (String(body).match(/(?:url|src):\s*(\S+)/) || [])[1] || '';
             return url;
         }
+        // photos：围栏正文是 YAML 筛选参数（ids/search/...），直接丢弃，不给纯文本索引漏参数
+        if (lang === 'photos') return '';
         return String(body).replace(/\s+/g, ' ').trim();
     });
     // 未闭合的短代码围栏也直接去掉标记行
@@ -74,15 +80,15 @@ export function stripShortcodeFences(text: string): string {
 /** 把博客短代码渲染为降级友好的 HTML（供 RSS、搜索等使用）。 */
 export function degradeShortcodesHtml(html: string): string {
     let output = String(html ?? '');
-    output = output.replace(/<blog-gallery\b[^>]*data-images="([^"]*)"[^>]*>[\s\S]*?<\/blog-gallery>/g, (_m, raw) => {
-        const images = parseJsonAttr(raw, []);
+    output = replaceBlocks(output, 'blog-gallery', (attrs, block) => {
+        const images = parseJsonAttr(attrs['data-images'] ?? '', []);
         if (!Array.isArray(images) || !images.length) return '';
         return images
             .map((image: any) => `<p><img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt || '')}"/></p>`)
             .join('');
     });
-    output = output.replace(/<blog-photos\b[^>]*data-params="([^"]*)"[^>]*>[\s\S]*?<\/blog-photos>/g, (_m, raw) => {
-        const params = parseJsonAttr(raw, {});
+    output = replaceBlocks(output, 'blog-photos', (attrs) => {
+        const params = parseJsonAttr(attrs['data-params'] ?? '', {});
         const query = new URLSearchParams();
         for (const key of ['search', 'album', 'year', 'camera', 'lens', 'focal', 'rating']) {
             if (params?.[key]) query.set(key, String(params[key]));
@@ -90,12 +96,14 @@ export function degradeShortcodesHtml(html: string): string {
         if (Array.isArray(params?.tags) && params.tags.length) query.set('tags', params.tags.join(','));
         return `<p><a href="${escapeHtml(`/photos/${query.toString() ? `?${query.toString()}` : ''}`)}">查看照片图集</a></p>`;
     });
-    output = output.replace(/<blog-card\b[^>]*kind="([^"]+)"[^>]*id="([^"]+)"[^>]*data-fallback="([^"]*)"[^>]*>[\s\S]*?<\/blog-card>/g, (_m, kind, id, fallbackRaw) => {
-        const fallback = decodeAttr(fallbackRaw || '');
+    output = replaceBlocks(output, 'blog-card', (attrs) => {
+        const kind = attrs.kind ?? '';
+        const id = attrs.id ?? '';
+        const fallback = attrs['data-fallback'] ?? '';
         let label = fallback;
         let href = '';
         try {
-            const entry = getCard(kind, id);
+            const entry = kind && id ? getCard(kind, id) : null;
             if (entry) {
                 const data = entry.data;
                 if (kind === 'post') {
@@ -123,19 +131,19 @@ export function degradeShortcodesHtml(html: string): string {
         if (!label) label = `${kind}:${id}`;
         return href ? `<p><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></p>` : `<p>${escapeHtml(label)}</p>`;
     });
-    output = output.replace(/<blog-bookmark\b[^>]*data-fields="([^"]*)"[^>]*>[\s\S]*?<\/blog-bookmark>/g, (_m, raw) => {
-        const fields = parseJsonAttr(raw, {});
+    output = replaceBlocks(output, 'blog-bookmark', (attrs) => {
+        const fields = parseJsonAttr(attrs['data-fields'] ?? '', {});
         const url = fields.url || '';
         const title = fields.title || url || '书签';
         return `<p><a href="${escapeHtml(url)}">${escapeHtml(title)}</a>${fields.description ? ` — ${escapeHtml(fields.description)}` : ''}</p>`;
     });
-    output = output.replace(/<blog-embed\b[^>]*src="([^"]*)"[^>]*title="([^"]*)"[^>]*>[\s\S]*?<\/blog-embed>/g, (_m, srcRaw, titleRaw) => {
-        const src = decodeAttr(srcRaw);
-        const title = decodeAttr(titleRaw) || '嵌入内容';
+    output = replaceBlocks(output, 'blog-embed', (attrs) => {
+        const src = attrs.src ?? '';
+        const title = attrs.title || '嵌入内容';
         return `<p><a href="${escapeHtml(src)}">${escapeHtml(title)}</a></p>`;
     });
-    output = output.replace(/<blog-video\b[^>]*src="([^"]*)"[^>]*>[\s\S]*?<\/blog-video>/g, (_m, srcRaw) => {
-        const src = decodeAttr(srcRaw);
+    output = replaceBlocks(output, 'blog-video', (attrs) => {
+        const src = attrs.src ?? '';
         return `<p><a href="${escapeHtml(src)}">视频</a></p>`;
     });
     // 兜底：未匹配到的 blog-* 自定义标签也去掉，不把标签语法漏到下游

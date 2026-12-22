@@ -32,3 +32,34 @@ describe('文章页增量 cacheKey', () => {
         expect(limited.length).toBeLessThanOrEqual(2);
     });
 });
+
+describe('photos limit 与 cacheKey frontmatter 覆盖', () => {
+    it('limit 只接受正整数：NaN/负数/0 回落到不限或默认', async () => {
+        const { normalizePhotoLimit } = await import('../../src/lib/blog/cache-key');
+        expect(normalizePhotoLimit(3)).toBe(3);
+        expect(normalizePhotoLimit('4')).toBe(4);
+        expect(normalizePhotoLimit(0)).toBeNull();
+        expect(normalizePhotoLimit(-2)).toBeNull();
+        expect(normalizePhotoLimit('abc')).toBeNull();
+        expect(normalizePhotoLimit(undefined)).toBeNull();
+    });
+
+    it('frontmatter（头图/摘要/标签/发布时间）变化会改变 cacheKey', () => {
+        const base = {
+            slug: 's',
+            title: 'T',
+            html: '<p>a</p>',
+            prevSlug: 'p',
+            nextSlug: 'n',
+            meta: { feature_image: 'https://x/1.jpg', excerpt: 'e', tags: ['a'], published_at: '2026-01-01' }
+        };
+        const same = articleCacheKey({ ...base });
+        const changedFeature = articleCacheKey({ ...base, meta: { ...base.meta, feature_image: 'https://x/2.jpg' } });
+        const changedExcerpt = articleCacheKey({ ...base, meta: { ...base.meta, excerpt: 'e2' } });
+        const changedTags = articleCacheKey({ ...base, meta: { ...base.meta, tags: ['a', 'b'] } });
+        const changedDate = articleCacheKey({ ...base, meta: { ...base.meta, published_at: '2026-01-02' } });
+        for (const changed of [changedFeature, changedExcerpt, changedTags, changedDate]) {
+            expect(changed).not.toBe(same);
+        }
+    });
+});

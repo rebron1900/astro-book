@@ -3,11 +3,12 @@
  * ```photos 短代码：合并单张摄影作品与动态/锁定相册。
  * - 服务端用 /photos/ 同一套公开筛选口径筛出照片切片（缺省 limit=12，上限 500）
  * - 静态 `ids` 锁定必须全部是公开照片；引用非公开/不存在照片 → 构建期直接报错（fail-closed）
+ * - limit 只接受正整数；NaN/负数/0 一律回落到默认 12（防异常切片）
  * - 点击图片走沉浸灯箱（photo-lightbox.ts），与文章普通图片的 medium-zoom 互不冲突
  */
 import { publicAlbums, publicPhotos, photoRatings } from '../../api/stores/photos';
 import { matchesPhotoFilters, sortPhotos, type PhotoFilterState } from '../../lib/photos/filter';
-import { resolvePhotoSlice } from '../../lib/blog/cache-key';
+import { normalizePhotoLimit, resolvePhotoSlice } from '../../lib/blog/cache-key';
 import '../../styles/pages/photos.scss';
 
 const props = Astro.props as Record<string, string | undefined>;
@@ -41,7 +42,7 @@ if (staticIds) {
     };
     const filtered = publicPhotos.filter((photo) => matchesPhotoFilters(photo, filters, photoRatings));
     const sorted = sortPhotos(filtered, params.sort === 'oldest' ? 'oldest' : 'newest');
-    const limit = params.limit ? Number(params.limit) : 12;
+    const limit = normalizePhotoLimit(params.limit) ?? 12;
     photos = sorted.slice(0, limit);
 }
 

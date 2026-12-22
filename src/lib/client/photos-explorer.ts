@@ -401,16 +401,40 @@ function initRoot(root: HTMLElement): (() => void) | void {
     }
     syncAlbumChips();
 
-    // URL 初始筛选回填到搜索框与 chips（支持文章内 photos 短代码「查看全部」带条件跳转）
-    if (searchInput) searchInput.value = filters.search;
-    for (const group of Array.from(root.querySelectorAll<HTMLElement>('[data-filter-group]'))) {
-        const key = group.dataset.filterGroup || '';
-        const currentValue = key === 'sort' ? sortOrder : key === 'album' ? filters.album : (filters as unknown as Record<string, unknown>)[key];
-        for (const chip of Array.from(group.querySelectorAll<HTMLButtonElement>('[data-filter-value]'))) {
-            chip.classList.toggle('is-active', (chip.dataset.filterValue || '') === String(currentValue ?? ''));
-        }
+    /** 把当前 URL 的筛选参数回填到状态（初始加载与 popstate 共用）。 */
+    function readFiltersFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        filters.search = params.get('search') || '';
+        filters.album = albumTabsMode === 'link' ? root.dataset.activeAlbum || '' : albumFromSearch(window.location.search, albumSlugs);
+        filters.year = params.get('year') || '';
+        filters.camera = params.get('camera') || '';
+        filters.lens = params.get('lens') || '';
+        filters.focal = params.get('focal') || '';
+        filters.rating = params.get('rating') || '';
+        filters.tags = (params.get('tags') || '')
+            .split(',')
+            .map((tag) => tag.trim())
+            .filter(Boolean);
+        filters.tagMode = params.get('tagMode') === 'and' ? 'and' : 'or';
+        sortOrder = params.get('sort') === 'oldest' ? 'oldest' : 'newest';
     }
-    syncTagChips();
+
+    /** 把状态回到搜索框与所有 chips（搜索/单选组/标签/相册）。 */
+    function syncFilterUi() {
+        if (searchInput) searchInput.value = filters.search;
+        for (const group of Array.from(root.querySelectorAll<HTMLElement>('[data-filter-group]'))) {
+            const key = group.dataset.filterGroup || '';
+            const currentValue = key === 'sort' ? sortOrder : key === 'album' ? filters.album : (filters as unknown as Record<string, unknown>)[key];
+            for (const chip of Array.from(group.querySelectorAll<HTMLButtonElement>('[data-filter-value]'))) {
+                chip.classList.toggle('is-active', (chip.dataset.filterValue || '') === String(currentValue ?? ''));
+            }
+        }
+        syncAlbumChips();
+        syncTagChips();
+    }
+
+    // URL 初始筛选回填到搜索框与 chips（支持文章内 photos 短代码「查看全部」带条件跳转）
+    syncFilterUi();
 
     searchInput?.addEventListener(
         'input',
@@ -476,9 +500,9 @@ function initRoot(root: HTMLElement): (() => void) | void {
     window.addEventListener(
         'popstate',
         () => {
-            filters.album =
-                albumTabsMode === 'link' ? filters.album : albumFromSearch(window.location.search, albumSlugs);
-            syncAlbumChips();
+            // 前进/后退：把全部公开筛选参数（search/album/year/camera/lens/focal/rating/tags/tagMode/sort）一并还原
+            readFiltersFromUrl();
+            syncFilterUi();
             applyFilters();
             const id = photoIdFromSearch(window.location.search);
             if (id) openById(id, false);

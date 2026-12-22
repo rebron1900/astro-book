@@ -50,7 +50,18 @@ export async function getStaticPaths() {
             html: post.html ?? '',
             updated_at: post.updated_at ?? post.created_at ?? '',
             prevSlug: index !== 0 ? posts[index - 1].slug : '',
-            nextSlug: index + 1 !== postCount ? posts[index + 1].slug : ''
+            nextSlug: index + 1 !== postCount ? posts[index + 1].slug : '',
+            // 影响页面输出的 frontmatter 字段：头图/摘要/标签/发布时间/全宽标记等
+            meta: {
+                feature_image: post.feature_image ?? null,
+                feature_image_alt: post.feature_image_alt ?? null,
+                feature_image_caption: post.feature_image_caption ?? null,
+                excerpt: post.excerpt ?? null,
+                tags: (post.tags ?? []).map((tag: any) => (typeof tag === 'string' ? tag : tag?.name ?? '')),
+                published_at: post.published_at ?? null,
+                type: post.type ?? 'post',
+                fullwidth: (post as any).fullwidth ?? null
+            }
         })
     }));
 }

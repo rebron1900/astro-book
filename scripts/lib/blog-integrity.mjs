@@ -7,17 +7,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildCardsIndex } from './cards-index.mjs';
+import { findBlockTags } from './block-tags.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-
-function decodeAttr(raw) {
-    return String(raw ?? '')
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'")
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&amp;/g, '&');
-}
 
 export function validateBlogIntegrity(snapshot, options = {}) {
     const root = options.rootDir || ROOT;
@@ -64,15 +56,16 @@ export function validateBlogIntegrity(snapshot, options = {}) {
 
     for (const entry of [...(snapshot.posts || []), ...(snapshot.pages || [])]) {
         const html = String(entry.html || '');
-        for (const m of html.matchAll(/<blog-photos\b[^>]*data-params="([^"]*)"[^>]*>/g)) {
+        for (const { attrs } of findBlockTags(html, 'blog-photos')) {
+            if (attrs['data-params'] === undefined) continue;
             let params;
             try {
-                params = JSON.parse(decodeAttr(m[1]));
+                params = JSON.parse(attrs['data-params']);
             } catch {
                 errors.push(`${entry.slug}: photos 短代码参数无法解析`);
                 continue;
             }
-            for (const id of params.ids || []) {
+            for (const id of params?.ids || []) {
                 if (!allPhotoIds.has(id)) {
                     errors.push(`${entry.slug}: photos 短代码引用了不存在或非公开的照片 ${id}`);
                 } else if (!publicPhotoIds.has(id)) {
@@ -80,9 +73,13 @@ export function validateBlogIntegrity(snapshot, options = {}) {
                 }
             }
         }
-        for (const m of html.matchAll(/<blog-card\b[^>]*kind="([^"]+)"[^>]*id="([^"]+)"/g)) {
-            const kind = m[1];
-            const id = m[2];
+        for (const { attrs } of findBlockTags(html, 'blog-card')) {
+            const kind = attrs.kind;
+            const id = attrs.id;
+            if (!kind || !id) {
+                errors.push(`${entry.slug}: card 短代码缺少 kind/id（kind=${kind ?? '∅'} id=${id ?? '∅'}）`);
+                continue;
+            }
             if (!cards || !cards[kind] || !cards[kind][id]) {
                 errors.push(`${entry.slug}: card 短代码引用了不存在或非公开的 ${kind} 条目 ${id}`);
             }

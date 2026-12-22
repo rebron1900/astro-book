@@ -162,3 +162,230 @@ export function buildCardsIndex(raw) {
     for (const kind of Object.keys(cards)) counts[kind] = Object.keys(cards[kind]).length;
     return { version: 1, count: Object.values(counts).reduce((sum, n) => sum + n, 0), counts, cards };
 }
+
+/* ------------------------------------------------------------------
+ * 轻量插件索引（cards-picker-index.json）
+ *
+ * 二期 PC 端 Obsidian 插件只需要「能搜到、能预览轮廓」的字段；上面的 cards-index.json
+ * 还要给构建期渲染用（完整对象），两者混在一起会让 5.8 MB / 1.7 MB gz 的索引拖着插件跑。
+ * 这里按类型裁成 kind/id/rid/title/snippet/date/thumb/url/tags/visibility，
+ * 去掉 strava.polyline、music.tracks、neodb 完整 item 与长 brief。
+ * ------------------------------------------------------------------ */
+
+const PICKER_SNIPPET_MAX = 160;
+const PICKER_TAG_MAX = 6;
+
+function plainText(value) {
+    return String(value ?? '')
+        .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;/gi, "'")
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function pickerSnippet(value, max = PICKER_SNIPPET_MAX) {
+    const text = plainText(value);
+    return text.length <= max ? text : `${text.slice(0, max)}…`;
+}
+
+function pickerTags(tags, extra = []) {
+    const names = [];
+    for (const tag of Array.isArray(tags) ? tags : []) {
+        const name = typeof tag === 'string' ? tag : tag?.name;
+        if (name && !names.includes(name)) names.push(String(name));
+    }
+    for (const name of extra) if (name && !names.includes(String(name))) names.push(String(name));
+    return names.slice(0, PICKER_TAG_MAX);
+}
+
+function isoOrNull(value) {
+    if (value === null || value === undefined || value === '') return null;
+    if (typeof value === 'number') return new Date(value < 1e12 ? value * 1000 : value).toISOString();
+    // 纯日期（health / music / reading 的 day id）原样保留，避免本地时区把日期推前/后一天
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return String(value);
+    const time = Date.parse(String(value));
+    if (!Number.isNaN(time)) return new Date(time).toISOString();
+    return String(value).slice(0, 10);
+}
+
+/** 从完整卡片索引派生插件用的轻量索引（保持 8 类与 id 一致）。 */
+export function buildCardsPickerIndex(index) {
+    const picker = {
+        post: [],
+        memo: [],
+        neodb: [],
+        strava: [],
+        reading: [],
+        media: [],
+        health: [],
+        music: []
+    };
+    const cards = index?.cards || {};
+
+    for (const [id, entry] of Object.entries(cards.post || {})) {
+        const data = entry.data || {};
+        picker.post.push({
+            kind: 'post',
+            id,
+            rid: entry.rid,
+            title: data.title || id,
+            snippet: pickerSnippet(data.excerpt),
+            date: isoOrNull(data.published_at || data.created_at),
+            thumb: data.feature_image || null,
+            url: `/${data.slug || id}/`,
+            tags: pickerTags(data.tags),
+            visibility: 'PUBLIC'
+        });
+    }
+
+    for (const [id, entry] of Object.entries(cards.memo || {})) {
+        const data = entry.data || {};
+        const image = (data.resourceList || []).find((resource) => resource?.type === 'image');
+        const thumb = image?.externalLink || image?.link || image?.filename || null;
+        picker.memo.push({
+            kind: 'memo',
+            id,
+            rid: entry.rid,
+            title: pickerSnippet(data.content, 40),
+            snippet: pickerSnippet(data.content),
+            date: isoOrNull(data.createdTs),
+            thumb: thumb ? String(thumb).replace('https://social.1900.live/fileserver/', 'https://s3.996288.xyz/') : null,
+            url: null,
+            tags: [],
+            visibility: String(data.visibility || 'PUBLIC').toUpperCase()
+        });
+    }
+
+    for (const [id, entry] of Object.entries(cards.neodb || {})) {
+        const data = entry.data || {};
+        const item = data.item || {};
+        const zh = (Array.isArray(item.localized_title) ? item.localized_title : []).find((title) => title?.lang === 'zh-cn');
+        picker.neodb.push({
+            kind: 'neodb',
+            id,
+            rid: entry.rid,
+            title: item.title_cn || item.title || zh?.text || id,
+            snippet: pickerSnippet(data.comment_text || item.brief_zh || item.brief),
+            date: isoOrNull(data.created_time),
+            thumb: item.cover_image_url || null,
+            url: item.url ? `https://neodb.social${item.url}` : null,
+            tags: pickerTags(item.genre, [item.category, data.shelf]),
+            visibility: 'PUBLIC'
+        });
+    }
+
+    for (const [id, entry] of Object.entries(cards.strava || {})) {
+        const data = entry.data || {};
+        const km = typeof data.distance === 'number' ? `${(data.distance / 1000).toFixed(2)} km` : '';
+        const minutes = typeof data.moving_time === 'number' ? `${Math.round(data.moving_time / 60)} 分钟` : '';
+        picker.strava.push({
+            kind: 'strava',
+            id,
+            rid: entry.rid,
+            title: data.name || id,
+            snippet: pickerSnippet([data.type, km, minutes].filter(Boolean).join(' · ')),
+            date: isoOrNull(data.start_date_local || data.start_date),
+            thumb: null,
+            url: data.url || null,
+            tags: pickerTags([], [data.type]),
+            visibility: 'PUBLIC'
+        });
+    }
+
+    for (const [id, entry] of Object.entries(cards.reading || {})) {
+        const data = entry.data || {};
+        const book = data.book || {};
+        const highlight = (book.highlights || [])[0]?.content;
+        picker.reading.push({
+            kind: 'reading',
+            id,
+            rid: entry.rid,
+            title: book.title || id,
+            snippet: pickerSnippet(highlight || book.author),
+            date: isoOrNull(data.date),
+            thumb: book.cover || null,
+            url: null,
+            tags: pickerTags([], [book.author]),
+            visibility: 'PUBLIC'
+        });
+    }
+
+    for (const [id, entry] of Object.entries(cards.media || {})) {
+        const data = entry.data || {};
+        const title = [data.title, data.episodeCode].filter(Boolean).join(' ');
+        picker.media.push({
+            kind: 'media',
+            id,
+            rid: entry.rid,
+            title: title || id,
+            snippet: pickerSnippet(data.episodeTitle ? `${data.episodeTitle} — ${data.overview || ''}` : data.overview),
+            date: isoOrNull(data.lastPlayedAt),
+            thumb: data.cover || null,
+            url: null,
+            tags: pickerTags([], [data.type]),
+            visibility: 'PUBLIC'
+        });
+    }
+
+    for (const [id, entry] of Object.entries(cards.health || {})) {
+        const data = entry.data || {};
+        const parts = [];
+        if (data.steps !== null && data.steps !== undefined) parts.push(`${data.steps} 步`);
+        if (data.restingHR !== null && data.restingHR !== undefined) parts.push(`静息心率 ${data.restingHR}`);
+        if (data.sleepSecs !== null && data.sleepSecs !== undefined) parts.push(`睡眠 ${(data.sleepSecs / 3600).toFixed(1)} h`);
+        if (data.weight !== null && data.weight !== undefined) parts.push(`体重 ${data.weight} kg`);
+        picker.health.push({
+            kind: 'health',
+            id,
+            rid: entry.rid,
+            title: id,
+            snippet: pickerSnippet(parts.join(' · ')),
+            date: isoOrNull(id),
+            thumb: null,
+            url: null,
+            tags: [],
+            visibility: 'PUBLIC'
+        });
+    }
+
+    for (const [id, entry] of Object.entries(cards.music || {})) {
+        const data = entry.data || {};
+        const first = (data.tracks || [])[0];
+        picker.music.push({
+            kind: 'music',
+            id,
+            rid: entry.rid,
+            title: id,
+            snippet: pickerSnippet(
+                [data.trackCount ? `${data.trackCount} 首` : '', data.artists ? `${data.artists} 位音乐人` : '', first ? `${first.title} - ${first.artist}` : '']
+                    .filter(Boolean)
+                    .join(' · ')
+            ),
+            date: isoOrNull(id),
+            thumb: first?.cover || null,
+            url: null,
+            tags: [],
+            visibility: 'PUBLIC'
+        });
+    }
+
+    for (const kind of Object.keys(picker)) {
+        picker[kind].sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')) || String(a.id).localeCompare(String(b.id)));
+    }
+
+    return {
+        version: 1,
+        source: index?.source ?? null,
+        generatedAt: index?.generatedAt ?? null,
+        counts: Object.fromEntries(Object.entries(picker).map(([kind, items]) => [kind, items.length])),
+        total: Object.values(picker).reduce((sum, items) => sum + items.length, 0),
+        items: picker
+    };
+}
