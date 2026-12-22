@@ -1,0 +1,151 @@
+// 空间感背景层：v1「柔和克制 · 仅上下透视」
+// 主题变量对应 astro-book-spatial-bg-v1-spec.md 的 7 套主题基准。
+// 这层不画不透明底色（body 已有 --body-background），因此可以安全地留在
+// 正文之下，也不会干扰 onojyun 的纸纹。
+
+:root {
+    --sp-grid-rgb: 26, 29, 33; // light
+    --sp-glow-rgb: 0, 0, 0;
+    --sp-glow-alpha: 0.03;
+    --sp-edge-alpha: 0.035;
+    --sp-line-scale: 0.65;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --sp-grid-rgb: 255, 255, 255; // dark
+        --sp-glow-rgb: 255, 255, 255;
+        --sp-glow-alpha: 0.055;
+        --sp-edge-alpha: 0.22;
+        --sp-line-scale: 1;
+    }
+}
+
+html.dark {
+    --sp-grid-rgb: 255, 255, 255;
+    --sp-glow-rgb: 255, 255, 255;
+    --sp-glow-alpha: 0.055;
+    --sp-edge-alpha: 0.22;
+    --sp-line-scale: 1;
+}
+
+html.light {
+    --sp-grid-rgb: 26, 29, 33;
+    --sp-glow-rgb: 0, 0, 0;
+    --sp-glow-alpha: 0.03;
+    --sp-edge-alpha: 0.035;
+    --sp-line-scale: 0.65;
+}
+
+html.yayu {
+    --sp-grid-rgb: 227, 204, 148;
+    --sp-glow-rgb: 227, 204, 148;
+    --sp-glow-alpha: 0.055;
+    --sp-edge-alpha: 0.22;
+    --sp-line-scale: 0.95;
+}
+
+html.yuhang {
+    --sp-grid-rgb: 255, 245, 235;
+    --sp-glow-rgb: 255, 245, 235;
+    --sp-glow-alpha: 0.06;
+    --sp-edge-alpha: 0.18;
+    --sp-line-scale: 0.9;
+}
+
+html.herblue {
+    --sp-grid-rgb: 148, 175, 255;
+    --sp-glow-rgb: 120, 148, 255;
+    --sp-glow-alpha: 0.085;
+    --sp-edge-alpha: 0.28;
+    --sp-line-scale: 1.05;
+}
+
+html.dbushell {
+    --sp-grid-rgb: 253, 249, 239;
+    --sp-glow-rgb: 152, 230, 200;
+    --sp-glow-alpha: 0.045;
+    --sp-edge-alpha: 0.2;
+    --sp-line-scale: 0.9;
+}
+
+html.onojyun {
+    --sp-grid-rgb: 69, 63, 52;
+    --sp-glow-rgb: 255, 250, 240;
+    --sp-glow-alpha: 0.22;
+    --sp-edge-alpha: 0.08;
+    --sp-line-scale: 0.7;
+}
+
+.spatial-bg {
+    // 「柔和克制」预设：线条基准透明度 0.08，环境光 0.7×
+    --sp-base-opacity: 0.08;
+    --sp-glow: 0.7;
+    --sp-op-v: calc(var(--sp-base-opacity) * var(--sp-line-scale));
+    --sp-op-h: calc(var(--sp-op-v) * 0.85);
+
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    isolation: isolate;
+    contain: strict;
+}
+
+.spatial-inner {
+    position: absolute;
+    inset: 0;
+    // 中段留白：中间 37%–63% 只剩 10% 可见度（等价于 spec 里 opacity 0.9 的遮罩），
+    // 边缘完整保留，避免线条穿过正文。
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 16%, rgba(0, 0, 0, 0.1) 37%, rgba(0, 0, 0, 0.1) 63%, #000 84%, #000 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 16%, rgba(0, 0, 0, 0.1) 37%, rgba(0, 0, 0, 0.1) 63%, #000 84%, #000 100%);
+}
+
+.spatial-ambient {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+            ellipse 56% 36% at 50% 48%,
+            rgba(var(--sp-glow-rgb), calc(var(--sp-glow-alpha) * var(--sp-glow))) 0%,
+            rgba(var(--sp-glow-rgb), calc(var(--sp-glow-alpha) * var(--sp-glow) * 0.35)) 48%,
+            transparent 80%
+        ),
+        radial-gradient(ellipse 100% 90% at 50% 50%, transparent 52%, rgba(0, 0, 0, var(--sp-edge-alpha)) 100%);
+}
+
+.spatial-svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.spatial-svg line {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1;
+}
+
+.spatial-bands line {
+    stroke: rgb(var(--sp-grid-rgb));
+    stroke-opacity: calc(var(--sp-op-h) * var(--k, 1));
+    stroke-dasharray: 2 3;
+}
+
+.spatial-edges line {
+    stroke: rgb(var(--sp-grid-rgb));
+    // edgeOp = opH * 0.38
+    stroke-opacity: calc(var(--sp-op-h) * 0.38);
+}
+
+.spatial-rays line {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1;
+}
+
+@media print {
+    .spatial-bg {
+        display: none;
+    }
+}

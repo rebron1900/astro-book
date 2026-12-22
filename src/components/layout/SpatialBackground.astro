@@ -1,0 +1,147 @@
+---
+/**
+ * 空间感背景层（v1 · 柔和克制 · 仅上下透视）
+ *
+ * 参数基准：astro-book-spatial-bg-v1-spec.md
+ * - 固定层、零视差、无 Demo 控制台
+ * - transition:persist 让换页时复用同一节点，避免 ClientRouter 快照重绘闪烁
+ * - 不给它 view-transition-name：有名字的快照会被画在所有内容之上（见 src/styles/README.md）
+ * - 全屏画布 / 地图 / 后台页面渲染时直接跳过
+ */
+const pathname = Astro.url.pathname;
+const EXCLUDED_ROUTES = [/^\/photos(\/|$)/, /^\/map(\/|$)/];
+const hidden = EXCLUDED_ROUTES.some((re) => re.test(pathname));
+
+// —— v1 几何参数（与 spec 一致） ——
+const cols = 20;
+const rows = 10;
+const spread = 1.65;
+const farScale = 0.52;
+const zNear = 1.0;
+const zFar = 3.6;
+const depth = 0.25;
+
+// SVG 使用 1000×1000 归一化坐标 + preserveAspectRatio="none"，
+// 几何按百分比随视口缩放，不需要 JS 监听 resize。
+const U = 1000;
+const half = U / 2;
+const horizonTop = depth * U;
+const horizonBot = U - horizonTop;
+
+const rays: { xNear: string; xFar: string }[] = [];
+for (let i = -cols / 2; i <= cols / 2; i++) {
+    const t = i / (cols / 2);
+    rays.push({
+        xNear: (half + t * half * spread).toFixed(2),
+        xFar: (half + t * half * spread * farScale).toFixed(2),
+    });
+}
+
+const bands: { yTop: string; yBot: string; fade: string }[] = [];
+for (let r = 1; r <= rows; r++) {
+    const z = zNear + ((zFar - zNear) * r) / rows;
+    const proj = (1 / zNear - 1 / z) / (1 / zNear - 1 / zFar);
+    bands.push({
+        yTop: (proj * horizonTop).toFixed(2),
+        yBot: (U - proj * horizonTop).toFixed(2),
+        fade: Math.max(0, 1 - proj * 0.85).toFixed(3),
+    });
+}
+---
+
+{
+    !hidden && (
+        <div class="spatial-bg" transition:persist="spatial-bg" aria-hidden="true">
+            <div class="spatial-inner">
+                <div class="spatial-ambient" />
+                <svg
+                    class="spatial-svg"
+                    viewBox="0 0 1000 1000"
+                    preserveAspectRatio="none"
+                    focusable="false"
+                    aria-hidden="true"
+                >
+                    <defs>
+                        <linearGradient
+                            id="spatial-g-top"
+                            gradientUnits="userSpaceOnUse"
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2={horizonTop}
+                        >
+                            <stop
+                                offset="0"
+                                style="stop-color:rgb(var(--sp-grid-rgb));stop-opacity:var(--sp-op-v)"
+                            />
+                            <stop
+                                offset="0.68"
+                                style="stop-color:rgb(var(--sp-grid-rgb));stop-opacity:calc(var(--sp-op-v) * 0.45)"
+                            />
+                            <stop
+                                offset="1"
+                                style="stop-color:rgb(var(--sp-grid-rgb));stop-opacity:0"
+                            />
+                        </linearGradient>
+                        <linearGradient
+                            id="spatial-g-bottom"
+                            gradientUnits="userSpaceOnUse"
+                            x1="0"
+                            y1={U}
+                            x2="0"
+                            y2={horizonBot}
+                        >
+                            <stop
+                                offset="0"
+                                style="stop-color:rgb(var(--sp-grid-rgb));stop-opacity:var(--sp-op-v)"
+                            />
+                            <stop
+                                offset="0.68"
+                                style="stop-color:rgb(var(--sp-grid-rgb));stop-opacity:calc(var(--sp-op-v) * 0.45)"
+                            />
+                            <stop
+                                offset="1"
+                                style="stop-color:rgb(var(--sp-grid-rgb));stop-opacity:0"
+                            />
+                        </linearGradient>
+                    </defs>
+
+                    <g class="spatial-rays">
+                        {rays.map((ray) => (
+                            <>
+                                <line
+                                    x1={ray.xNear}
+                                    y1="0"
+                                    x2={ray.xFar}
+                                    y2={horizonTop}
+                                    stroke="url(#spatial-g-top)"
+                                />
+                                <line
+                                    x1={ray.xNear}
+                                    y1={U}
+                                    x2={ray.xFar}
+                                    y2={horizonBot}
+                                    stroke="url(#spatial-g-bottom)"
+                                />
+                            </>
+                        ))}
+                    </g>
+
+                    <g class="spatial-bands">
+                        {bands.map((band) => (
+                            <>
+                                <line x1="0" y1={band.yTop} x2={U} y2={band.yTop} style={`--k:${band.fade}`} />
+                                <line x1="0" y1={band.yBot} x2={U} y2={band.yBot} style={`--k:${band.fade}`} />
+                            </>
+                        ))}
+                    </g>
+
+                    <g class="spatial-edges">
+                        <line x1="0" y1={horizonTop} x2={U} y2={horizonTop} />
+                        <line x1="0" y1={horizonBot} x2={U} y2={horizonBot} />
+                    </g>
+                </svg>
+            </div>
+        </div>
+    )
+}
