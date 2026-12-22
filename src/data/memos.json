@@ -1,5 +1,16 @@
 [
   {
+    "id": "01MAEQFFW1GG23NA5G6XNAQWXY",
+    "content": "<p>正在着手把Ghost博客的文章迁移到Obsidian里，准备以后用Obsidian做博客发布工具了。<br>目前已经把Ghost的内容迁移过去了，不过格式似乎还有不小的问题需要做处理。<br>而且后续发布怎么适配格式也还需要考虑，慢慢弄把。</p>",
+    "createdTs": 1797938200,
+    "updatedTs": 1797938200,
+    "creatorName": "1900",
+    "resourceList": [],
+    "visibility": "PUBLIC",
+    "pinned": false,
+    "type": "memo"
+  },
+  {
     "id": "01MAEK9YHCJHDW60PC3AX7GJCW",
     "content": "<p>加上了一个空间感的背景，灵感来自phanpy的年度页面，好像还不错 🤎。</p>",
     "createdTs": 1797933824,
