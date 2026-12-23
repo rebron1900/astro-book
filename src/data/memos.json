@@ -1,5 +1,23 @@
 [
   {
+    "id": "01MAH4Y37VAE5M5H4ZDJHEHYQJ",
+    "content": "<p>配套的obsidian插件大概弄好了，接下来打磨一下细节就可以了。</p>",
+    "createdTs": 1798019419,
+    "updatedTs": 1798019419,
+    "creatorName": "1900",
+    "resourceList": [
+      {
+        "type": "image",
+        "filename": "https://social.1900.live/fileserver/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01MAH4XTV8R6FMMDFTEV28EYS4.png",
+        "link": "https://social.1900.live/fileserver/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01MAH4XTV8R6FMMDFTEV28EYS4.png",
+        "externalLink": "https://social.1900.live/fileserver/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01MAH4XTV8R6FMMDFTEV28EYS4.png"
+      }
+    ],
+    "visibility": "PUBLIC",
+    "pinned": false,
+    "type": "memo"
+  },
+  {
     "id": "01MAGJHBM97483MYTD72Q13DVX",
     "content": "<p><span class=\"h-card\"><a href=\"https://mastodon.social/@J_sky\" class=\"u-url mention\" rel=\"nofollow noreferrer noopener\" target=\"_blank\">@<span>J_sky</span></a></span> 是的，和玩电子游戏没区别了。</p>",
     "createdTs": 1798000127,
