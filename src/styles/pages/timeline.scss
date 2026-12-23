@@ -615,14 +615,15 @@
     max-inline-size: min(100%, 28rem);
 }
 
-/* 2 张及以上：微倾斜叠放照片条带（无拍立得白底相框，保留倾斜/叠压/悬停回正/右侧让位） */
+/* 2 张及以上：微倾斜叠放照片条带（无拍立得白底相框，保留倾斜/叠压/悬停回正/缩放/右侧让位） */
 .memo-block:has(.memo-photo-stack.is-strip) {
     gap: 0;
     padding-block-end: 0;
 }
 
+/* 条带自带顶部内边距（= 单图文字→照片间距），图片是首个子元素时只留够 hover 抬起/倾角外扩的缓冲 */
 .memo-block > .memo-photo-gallery:first-child > .memo-photo-stack.is-strip {
-    padding-block-start: 0;
+    padding-block-start: 0.5rem;
 }
 
 .memo-photo-stack.is-strip {
@@ -631,9 +632,10 @@
     gap: 0;
     overflow-x: auto;
     overflow-y: hidden;
-    /* 顶部 0.625rem / 底部 0.72rem 与单图气泡文字间距一致；
-       同时预留倾角外扩（2°/282px ≈ 5px）、hover 抬起（-2px）与右侧让位（0.95rem）空间，避免裁切 */
-    padding: 0.625rem 1.05rem 0.72rem;
+    /* 视觉间距口径与单图一致：顶部 0.75rem ≈ 单图 gap 0.625rem + 倾角外扩（最宽 2°/282px ≈ 5px），
+       底部 0.72rem 与单图气泡底边一致；左右内边距保证右侧让位（1.25rem）、hover 放大抬起
+       （scale 1.035 + translateY(-2px)）与阴影都在 padding box 内，不被 overflow 裁切 */
+    padding: 0.75rem 1.25rem 0.72rem 0.65rem;
     scrollbar-width: thin;
     scrollbar-color: var(--sb-thumb-color) var(--sb-track-color);
 }
@@ -757,14 +759,14 @@
 }
 
 .memo-photo-stack.is-strip > .memo-photo.is-right {
-    transform: translateX(0.95rem) rotate(var(--tilt, 0deg));
+    transform: translateX(1.25rem) rotate(var(--tilt, 0deg));
 }
 
 .memo-photo-stack.is-strip > .memo-photo.is-active,
 .memo-photo-stack.is-strip > .memo-photo:hover,
 .memo-photo-stack.is-strip > .memo-photo:focus-within {
     z-index: 5;
-    transform: translateY(-2px) rotate(0deg);
+    transform: translateY(-2px) rotate(0deg) scale(1.035);
     box-shadow:
         0 6px 14px rgb(0 0 0 / 0.14),
         0 2px 4px rgb(0 0 0 / 0.08);
@@ -772,7 +774,7 @@
 
 .memo-photo-stack.is-strip > .memo-photo:hover ~ .memo-photo,
 .memo-photo-stack.is-strip > .memo-photo:focus-within ~ .memo-photo {
-    transform: translateX(0.95rem) rotate(var(--tilt, 0deg));
+    transform: translateX(1.25rem) rotate(var(--tilt, 0deg));
 }
 
 .memo-photo img {
@@ -782,6 +784,7 @@
     object-fit: cover;
     object-position: center;
     cursor: zoom-in;
+    transition: transform 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .memo-photo.is-top-aligned img {
@@ -790,6 +793,10 @@
 
 .memo-photo-stack.is-single > .memo-photo {
     transition: box-shadow 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.memo-photo-stack.is-single > .memo-photo:hover img {
+    transform: scale(1.015);
 }
 
 .memo-photo-stack.is-single > .memo-photo:hover {
@@ -1088,7 +1095,8 @@
 @media (max-width: 34rem) {
     .memo-photo-stack.is-strip {
         gap: 0;
-        padding: 0.625rem 0.85rem 0.72rem;
+        /* 与桌面同一口径：顶部略大于单图 gap 抵消倾角外扩，右侧 ≥ 0.8rem 让位空间 */
+        padding: 0.75rem 1rem 0.72rem 0.55rem;
     }
     .memo-photo-stack.is-strip > .memo-photo {
         --photo-h: 6.5rem;

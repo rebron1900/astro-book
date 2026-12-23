@@ -281,11 +281,15 @@ describe('方案 B 模板与样式接线', () => {
         expect(css).toContain('var(--tilt, 0deg)');
         expect(css).toContain('margin-inline-start: -0.6rem;');
         expect(css).toContain('.is-right');
-        expect(css).toContain('translateX(0.95rem)');
+        // 原有悬停动画必须完整保留：中心点归位 + 抬起 + 回正 + 放大，右侧让位 1.25rem
+        expect(css).toContain('transform-origin: center');
+        expect(css).toContain('translateX(1.25rem)');
+        expect(css).toContain('translateY(-2px) rotate(0deg) scale(1.035)');
+        expect(css).toContain('transform: scale(1.015)');
+        expect(css).toContain('transition: transform 200ms');
         expect(css).toContain('translateX(0.8rem)');
-        expect(css).toContain('translateY(-2px) rotate(0deg)');
-        expect(css).not.toContain('scale(1.035)');
-        expect(css).not.toContain('scale(1.015)');
+        expect(css).not.toContain('translateX(0.95rem)');
+        expect(css).not.toMatch(/translateY\(-2px\) rotate\(0deg\)(?! scale)/);
         expect(css).toContain('.memo-block::before');
         expect(css).not.toContain('.memo-block.img-only::before');
         expect(css).not.toContain('.memo-block.img-only');
@@ -301,8 +305,9 @@ describe('方案 B 模板与样式接线', () => {
         expect(css).toContain('[data-gallery-ready=true]');
         expect(css).toContain('.memo-photo-stack.is-strip');
         expect(css).toMatch(/\.memo-block:has\(\.memo-photo-stack\.is-strip\)\s*\{[^}]*gap:\s*0;[^}]*padding-block-end:\s*0;/);
-        expect(css).toMatch(/\.memo-photo-stack\.is-strip\s*\{[^}]*padding:\s*0\.625rem 1\.05rem 0\.72rem;/);
-        expect(css).toMatch(/@media\s*\(max-width:\s*34rem\)\s*\{[\s\S]*?\.memo-photo-stack\.is-strip\s*\{[^}]*padding:\s*0\.625rem 0\.85rem 0\.72rem;/);
+        expect(css).toMatch(/\.memo-photo-stack\.is-strip\s*\{[^}]*padding:\s*0\.75rem 1\.25rem 0\.72rem 0\.65rem;/);
+        expect(css).toMatch(/@media\s*\(max-width:\s*34rem\)\s*\{[\s\S]*?\.memo-photo-stack\.is-strip\s*\{[^}]*padding:\s*0\.75rem 1rem 0\.72rem 0\.55rem;/);
+        expect(css).toMatch(/\.memo-block\s*>\s*\.memo-photo-gallery:first-child\s*>\s*\.memo-photo-stack\.is-strip\s*\{[^}]*padding-block-start:\s*0\.5rem;/);
         expect(css).toContain('--photo-h: 8rem;');
         expect(css).toContain('inline-size: var(--photo-w-desktop);');
         expect(css).toContain('--photo-h: 6.5rem;');
