@@ -1,5 +1,22 @@
 [
   {
+    "id": "42482",
+    "type": "episode",
+    "title": "凡人修仙传",
+    "episodeCode": "S01E205",
+    "episodeTitle": "慕兰之战29",
+    "overview": "边界大战正式打响！元婴强者相继登场，锋芒相向！",
+    "minutes": 20,
+    "rating": 8,
+    "seriesRating": 8.6,
+    "seriesOverview": "看机智的凡人小子韩立如何稳健发展、步步为营，战魔道、夺至宝、驰骋星海、快意恩仇，成为纵横三界的强者。他日仙界重相逢，一声道友尽沧桑。",
+    "played": false,
+    "playedPercent": 29,
+    "lastPlayedAt": 1798033927000,
+    "imageTag": "d9ee40a0d49a57574d1a4e59fcff12e4_639334712579592817",
+    "cover": "/emby-cover/7795.jpg"
+  },
+  {
     "id": "42468",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 16,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798031477000,
     "imageTag": "992ec3bd8f14f3c75e5fb743a4e15d1a_639334787860433188",
     "cover": "/emby-cover/42391.jpg"
