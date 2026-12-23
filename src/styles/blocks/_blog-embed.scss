@@ -183,6 +183,123 @@
     margin: 1.4rem 0;
 }
 
+/* --------------------------------------------------------------------------
+   文章内嵌卡片 = 首页时间线的标准卡片（1900 2026-12-23：「拿首页时间线上的
+   标准卡片做对比，我更喜欢原版的样式」）。
+
+   问题不在卡片模板，而是文章正文 .markdown 的字号 / 行高 / 段距 / h2 / dl 规则
+   渗进了卡片内部：书影音·运动·健康卡标题被顶到 18.8px（时间线 17px）、
+   阅读书名 24px、dt/dd 行高 22.4px（时间线 14.35px）、段落上下各多 1rem，
+   所以同一个组件在文章里比首页「胖一圈」。
+   这里只在 .markdown .blog-embed-card 作用域内把排版还原成时间线那一档，
+   时间线页与 /douban、/activity 等页面完全不受影响。
+   -------------------------------------------------------------------------- */
+.markdown .blog-embed-card {
+    font-size: 1rem;
+    line-height: 1.15;
+}
+
+.markdown .blog-embed-card h2,
+.markdown .blog-embed-card h3,
+.markdown .blog-embed-card h4 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+}
+
+/* 阅读卡的书名行是个包着 17px 书名的 h2 窗口（首页 24px / 1.15），
+   这里保持它的行盒，只让内层书名跟其他卡同档 */
+.markdown .blog-embed-card .reading-card .reading-titleline {
+    margin: 0.2rem 0 0;
+    font-size: 1.5rem;
+    line-height: 1.15;
+}
+
+.markdown .blog-embed-card p {
+    margin-block: 0;
+}
+
+/* 文章卡片的摘要段落沿用首页那一档上间距（.timeline-post-card p: 0.5rem） */
+.markdown .blog-embed-card .ledger-post p {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.7;
+}
+
+.markdown .blog-embed-card .memo-content p + p {
+    margin-block-start: 0.45rem;
+}
+
+.markdown .blog-embed-card .memo-content.markdown {
+    font-size: var(--fs-prose);
+    line-height: 1.72;
+}
+
+.markdown .blog-embed-card .memo-content.markdown h1,
+.markdown .blog-embed-card .memo-content.markdown h2,
+.markdown .blog-embed-card .memo-content.markdown h3 {
+    margin-block: 1rem 0.35rem;
+    font-size: 1rem;
+    line-height: 1.4;
+    letter-spacing: normal;
+}
+
+.markdown .blog-embed-card .kicker {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    letter-spacing: 0.035em;
+}
+
+.markdown .blog-embed-card .excerpt {
+    margin-block-start: 0.35rem;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+}
+
+.markdown .blog-embed-card dl dt {
+    margin-block-start: 0;
+    font-weight: 400;
+}
+
+.markdown .blog-embed-card dl dd {
+    margin-block-end: 0;
+}
+
+.markdown .blog-embed-card .rating {
+    line-height: 1.15;
+}
+
+.markdown .blog-embed-card .rating small {
+    font-size: 0.6875rem;
+    line-height: inherit;
+}
+
+.markdown .blog-embed-card .reading-author {
+    font-size: 0.75rem;
+}
+
+/* 窄屏（≤34rem）首页时间线对书影音卡另有一套字号（timeline.scss），
+   文章内嵌卡在同档宽度下跟它一档，否则手机上又比首页大一号 */
+@media (max-width: 34rem) {
+    .markdown .blog-embed-card .neodb-card .entry-title {
+        font-size: 0.95rem;
+        line-height: 1.35;
+    }
+
+    .markdown .blog-embed-card .neodb-card .rating {
+        margin-block-start: 0.15rem;
+        font-size: 0.6875rem;
+    }
+
+    .markdown .blog-embed-card .neodb-card .excerpt {
+        margin-block-start: 0.25rem;
+        font-size: 0.8125rem;
+        line-height: 1.55;
+    }
+}
+
 .blog-embed-card .ledger-post,
 .blog-embed-card .memo-block,
 .blog-embed-card .reading-card,
