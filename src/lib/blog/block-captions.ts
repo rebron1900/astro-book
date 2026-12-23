@@ -10,6 +10,8 @@ import { decodeHtmlAttr } from './block-tags';
 
 const GALLERY_WITH_CAPTION_RE = /(<blog-gallery\b([^>]*)>)([\s\S]*?<\/blog-gallery>)\s*<p><em>([\s\S]*?)<\/em><\/p>/g;
 const WIDE_FIGURE_WITH_CAPTION_RE = /(<figure class="kg-card kg-image-card kg-width-wide">[\s\S]*?)<\/figure>\s*<p><em>([\s\S]*?)<\/em><\/p>/g;
+const SINGLE_IMG_WITH_CAPTION_RE = /<p>\s*(<img\b[^>]*>)\s*<\/p>\s*<p><em>([\s\S]*?)<\/em><\/p>/g;
+const CODE_WITH_CAPTION_RE = /(<pre\b[\s\S]*?<\/pre>)\s*<p><em>([\s\S]*?)<\/em><\/p>/g;
 
 function escapeHtmlAttr(value: string): string {
     return value
@@ -43,6 +45,18 @@ export function attachBlockCaptions(html: string): string {
         const cleaned = cleanCaptionText(emBody);
         if (!cleaned) return whole;
         return `${figureHead}<figcaption>${cleaned}</figcaption></figure>`;
+    });
+
+    out = out.replace(SINGLE_IMG_WITH_CAPTION_RE, (whole, imgTag: string, emBody: string) => {
+        const cleaned = cleanCaptionText(emBody);
+        if (!cleaned) return whole;
+        return `<figure class="kg-card kg-image-card kg-card-hascaption">${imgTag}<figcaption>${cleaned}</figcaption></figure>`;
+    });
+
+    out = out.replace(CODE_WITH_CAPTION_RE, (whole, preBlock: string, emBody: string) => {
+        const cleaned = cleanCaptionText(emBody);
+        if (!cleaned) return whole;
+        return `<figure class="kg-card kg-code-card kg-card-hascaption">${preBlock}<figcaption>${cleaned}</figcaption></figure>`;
     });
 
     return out;

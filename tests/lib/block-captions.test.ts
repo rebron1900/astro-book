@@ -37,4 +37,26 @@ describe('block-captions', () => {
             `<figure class="kg-card kg-image-card kg-width-wide"><img src="https://a.jpg" alt=""><figcaption>1. 宽图说明</figcaption></figure>`
         );
     });
+
+    it('将紧随普通单图 <p><img></p> 的 <p><em>…</em></p> 折叠为 <figure>+<figcaption>', () => {
+        const html = `<p><img src="https://a.jpg" alt=""></p>\n<p><em>目的地吉祥寺</em></p>`;
+        expect(attachBlockCaptions(html)).toBe(
+            `<figure class="kg-card kg-image-card kg-card-hascaption"><img src="https://a.jpg" alt=""><figcaption>目的地吉祥寺</figcaption></figure>`
+        );
+
+        const withLink = `<p><img src="https://a.jpg" alt=""></p>\n<p><em>@<a href="https://example.com">作者</a> 图注</em></p>`;
+        expect(attachBlockCaptions(withLink)).toBe(
+            `<figure class="kg-card kg-image-card kg-card-hascaption"><img src="https://a.jpg" alt=""><figcaption>@<a href="https://example.com">作者</a> 图注</figcaption></figure>`
+        );
+
+        const prose = `<p><img src="https://a.jpg" alt=""></p>\n<p>这是一段普通正文。</p>`;
+        expect(attachBlockCaptions(prose)).toBe(prose);
+    });
+
+    it('将紧随代码块 <pre>…</pre> 的 <p><em>…</em></p> 折叠为 kg-code-card + <figcaption>', () => {
+        const html = `<pre><code>console.log(1);</code></pre>\n<p><em>示例代码</em></p>`;
+        expect(attachBlockCaptions(html)).toBe(
+            `<figure class="kg-card kg-code-card kg-card-hascaption"><pre><code>console.log(1);</code></pre><figcaption>示例代码</figcaption></figure>`
+        );
+    });
 });

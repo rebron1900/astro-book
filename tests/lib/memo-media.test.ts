@@ -281,9 +281,11 @@ describe('方案 B 模板与样式接线', () => {
         expect(css).toContain('var(--tilt, 0deg)');
         expect(css).toContain('margin-inline-start: -0.6rem;');
         expect(css).toContain('.is-right');
-        expect(css).toContain('translateX(1.25rem)');
+        expect(css).toContain('translateX(0.95rem)');
         expect(css).toContain('translateX(0.8rem)');
-        expect(css).toContain('translateY(-2px) rotate(0deg) scale(1.035)');
+        expect(css).toContain('translateY(-2px) rotate(0deg)');
+        expect(css).not.toContain('scale(1.035)');
+        expect(css).not.toContain('scale(1.015)');
         expect(css).toContain('.memo-block::before');
         expect(css).not.toContain('.memo-block.img-only::before');
         expect(css).not.toContain('.memo-block.img-only');
@@ -298,9 +300,9 @@ describe('方案 B 模板与样式接线', () => {
         expect(css).toContain('.memo-photo-nav');
         expect(css).toContain('[data-gallery-ready=true]');
         expect(css).toContain('.memo-photo-stack.is-strip');
-        expect(css).toMatch(/\.memo-block:has\(\.memo-photo-stack\.is-strip\)\s*\{[^}]*padding-block-end:\s*0\.15rem;/);
-        expect(css).toMatch(/\.memo-photo-stack\.is-strip\s*\{[^}]*padding:\s*1rem 0\.65rem 1rem;/);
-        expect(css).toMatch(/@media\s*\(max-width:\s*34rem\)\s*\{[\s\S]*?\.memo-photo-stack\.is-strip\s*\{[^}]*padding:\s*0\.7rem 0\.55rem 0\.85rem;/);
+        expect(css).toMatch(/\.memo-block:has\(\.memo-photo-stack\.is-strip\)\s*\{[^}]*gap:\s*0;[^}]*padding-block-end:\s*0;/);
+        expect(css).toMatch(/\.memo-photo-stack\.is-strip\s*\{[^}]*padding:\s*0\.625rem 1\.05rem 0\.72rem;/);
+        expect(css).toMatch(/@media\s*\(max-width:\s*34rem\)\s*\{[\s\S]*?\.memo-photo-stack\.is-strip\s*\{[^}]*padding:\s*0\.625rem 0\.85rem 0\.72rem;/);
         expect(css).toContain('--photo-h: 8rem;');
         expect(css).toContain('inline-size: var(--photo-w-desktop);');
         expect(css).toContain('--photo-h: 6.5rem;');

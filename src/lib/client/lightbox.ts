@@ -118,6 +118,161 @@ let dragLastY = 0;
 let dragStartAt = 0;
 let dragActive = false;
 
+// 双击/双击缩放与拖动查看状态（放大后不误触单击关闭，支持鼠标与触屏平移）
+export const ZOOM_DOUBLE_CLICK_SCALE = 2.5;
+const DOUBLE_CLICK_WINDOW_MS = 230;
+const DOUBLE_TAP_WINDOW_MS = 280;
+const DOUBLE_TAP_DISTANCE_PX = 28;
+let zoomScale = 1;
+let panX = 0;
+let panY = 0;
+let panActive = false;
+let panPointerId = -1;
+let panLastX = 0;
+let panLastY = 0;
+let panMoved = false;
+let clickCloseTimer = 0;
+let lastTapAt = 0;
+let lastTapX = 0;
+let lastTapY = 0;
+let touchPanMode = false;
+
+/** 将放大后的平移偏移限制在可视范围内，避免拖出空白或小图漂移。 */
+export function clampPanOffset(offset: number, scaledSize: number, viewportSize: number): number {
+    if (!Number.isFinite(offset) || !Number.isFinite(scaledSize) || !Number.isFinite(viewportSize)) return 0;
+    const max = Math.max(0, (scaledSize - viewportSize) / 2);
+    return Math.min(max, Math.max(-max, offset));
+}
+
+/** 计算以指针/触点为锚点缩放后的平移偏移，保证双击位置视觉不跳动。 */
+export function computeZoomAnchorOffset(
+    anchor: number,
+    center: number,
+    currentOffset: number,
+    currentScale: number,
+    nextScale: number
+): number {
+    if (!Number.isFinite(currentScale) || currentScale <= 0 || !Number.isFinite(nextScale) || nextScale <= 0) return 0;
+    const ratio = nextScale / currentScale;
+    return anchor - center - (anchor - center - currentOffset) * ratio;
+}
+
+function isZoomed(): boolean {
+    return zoomScale > 1.01;
+}
+
+function clearClickCloseTimer() {
+    if (clickCloseTimer) {
+        window.clearTimeout(clickCloseTimer);
+        clickCloseTimer = 0;
+    }
+}
+
+function clampCurrentPan() {
+    const vw = typeof window !== 'undefined' ? window.innerWidth : currentBox.width;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : currentBox.height;
+    panX = clampPanOffset(panX, currentBox.width * zoomScale, vw);
+    panY = clampPanOffset(panY, currentBox.height * zoomScale, vh);
+}
+
+function applyZoomTransform(animate: boolean) {
+    if (!parts) return;
+    const p = parts;
+    const zoomed = isZoomed();
+    p.root.classList.toggle('is-zoomed', zoomed);
+    p.frame.style.transition = animate && !prefersReducedMotion() ? `transform 220ms ${EASE_OUT}` : 'none';
+    p.frame.style.transform = zoomed
+        ? `translate3d(${panX.toFixed(2)}px, ${panY.toFixed(2)}px, 0) scale(${zoomScale.toFixed(4)})`
+        : '';
+}
+
+function resetZoom(animate = false) {
+    clearClickCloseTimer();
+    zoomScale = 1;
+    panX = 0;
+    panY = 0;
+    panActive = false;
+    panPointerId = -1;
+    panMoved = false;
+    touchPanMode = false;
+    if (parts) {
+        parts.root.classList.remove('is-zoomed', 'is-panning');
+        if (animate && !prefersReducedMotion()) {
+            parts.frame.style.transition = `transform 220ms ${EASE_OUT}`;
+            parts.frame.style.transform = 'translate3d(0, 0, 0) scale(1)';
+            window.setTimeout(() => {
+                if (!isZoomed() && parts) {
+                    parts.frame.style.transition = '';
+                    parts.frame.style.transform = '';
+                }
+            }, 240);
+        } else {
+            parts.frame.style.transition = '';
+            parts.frame.style.transform = '';
+        }
+    }
+}
+
+function toggleZoomAt(clientX: number, clientY: number) {
+    if (!parts || !isOpen) return;
+    clearClickCloseTimer();
+    if (isZoomed()) {
+        resetZoom(true);
+        return;
+    }
+    const cx = currentBox.left + currentBox.width / 2;
+    const cy = currentBox.top + currentBox.height / 2;
+    const nextScale = ZOOM_DOUBLE_CLICK_SCALE;
+    panX = computeZoomAnchorOffset(clientX, cx, panX, zoomScale, nextScale);
+    panY = computeZoomAnchorOffset(clientY, cy, panY, zoomScale, nextScale);
+    zoomScale = nextScale;
+    clampCurrentPan();
+    applyZoomTransform(true);
+}
+
+function onFramePointerDown(event: PointerEvent) {
+    if (!isOpen || !parts || event.pointerType !== 'mouse' || event.button !== 0 || !isZoomed()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    panActive = true;
+    panPointerId = event.pointerId;
+    panLastX = event.clientX;
+    panLastY = event.clientY;
+    panMoved = false;
+    parts.root.classList.add('is-panning');
+    parts.frame.style.transition = 'none';
+    try {
+        parts.frame.setPointerCapture(event.pointerId);
+    } catch {
+        // 合成事件/边界情况下拿不到捕获时仍可正常拖动
+    }
+}
+
+function onFramePointerMove(event: PointerEvent) {
+    if (!panActive || event.pointerId !== panPointerId || !parts || !isZoomed()) return;
+    const dx = event.clientX - panLastX;
+    const dy = event.clientY - panLastY;
+    panLastX = event.clientX;
+    panLastY = event.clientY;
+    if (Math.hypot(dx, dy) > 0) panMoved = true;
+    panX += dx;
+    panY += dy;
+    clampCurrentPan();
+    applyZoomTransform(false);
+}
+
+function onFramePointerUp(event: PointerEvent) {
+    if (!panActive || event.pointerId !== panPointerId) return;
+    panActive = false;
+    panPointerId = -1;
+    parts?.root.classList.remove('is-panning');
+    try {
+        parts?.frame.releasePointerCapture(event.pointerId);
+    } catch {
+        // ignore
+    }
+}
+
 // 已加载完成的高清图 URL 集合，切回旧图或预加载命中时跳过磨砂和转圈
 const loadedUrls = new Set<string>();
 const preloadingUrls = new Set<string>();
@@ -524,12 +679,30 @@ function build(): Parts {
         step(1);
     });
 
-    // 点遮罩关闭，点放大的图片本身也关闭（cursor 本来就是 zoom-out）
+    // 点遮罩关闭；点图片时延迟区分单击关闭与双击放大，放大态下单击不关闭
     overlay.addEventListener('click', () => close());
     frame.addEventListener('click', (e) => {
         e.stopPropagation();
-        close();
+        if (panMoved) {
+            panMoved = false;
+            return;
+        }
+        if (isZoomed()) return;
+        clearClickCloseTimer();
+        clickCloseTimer = window.setTimeout(() => {
+            clickCloseTimer = 0;
+            if (isOpen && !isZoomed()) close();
+        }, DOUBLE_CLICK_WINDOW_MS);
     });
+    frame.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleZoomAt(e.clientX, e.clientY);
+    });
+    frame.addEventListener('pointerdown', onFramePointerDown);
+    frame.addEventListener('pointermove', onFramePointerMove);
+    frame.addEventListener('pointerup', onFramePointerUp);
+    frame.addEventListener('pointercancel', onFramePointerUp);
 
     // 滚轮/触控板与移动端手势
     root.addEventListener('wheel', onWheel, { passive: true });
@@ -721,6 +894,7 @@ function step(delta: number, options: { fromDrag?: boolean } = {}) {
 
     index = nextIndex;
     clearTransitionTimers();
+    resetZoom(false);
 
     const nextSource = items[index];
     setHiddenSource(nextSource);
@@ -772,6 +946,10 @@ function onResize() {
         const naturalW = parts.img.classList.contains('is-loaded') ? parts.img.naturalWidth : 0;
         const naturalH = parts.img.classList.contains('is-loaded') ? parts.img.naturalHeight : 0;
         applyFrameSize(targetBoxOf(source, naturalW || undefined, naturalH || undefined), false);
+        if (isZoomed()) {
+            clampCurrentPan();
+            applyZoomTransform(false);
+        }
     });
 }
 
@@ -803,6 +981,8 @@ export function resetLightbox() {
     wheelXAccum = 0;
     dragActive = false;
     dragAxis = 'none';
+    lastTapAt = 0;
+    resetZoom(false);
     setHiddenSource(null);
     document.querySelectorAll('.lb').forEach((node) => node.remove());
     const previousParts = parts;
@@ -839,6 +1019,8 @@ export function openLightbox(source: HTMLImageElement, options: LightboxOptions 
     wheelXAccum = 0;
     dragActive = false;
     dragAxis = 'none';
+    lastTapAt = 0;
+    resetZoom(false);
 
     const sourceRect = source.getBoundingClientRect();
     const sourceRadius = parseFloat(window.getComputedStyle(source).borderRadius) || 0;
@@ -901,7 +1083,7 @@ export function openLightbox(source: HTMLImageElement, options: LightboxOptions 
 }
 
 function onWheel(event: WheelEvent) {
-    if (!isOpen) return;
+    if (!isOpen || isZoomed()) return;
     window.clearTimeout(wheelResetTimer);
     wheelResetTimer = window.setTimeout(() => {
         wheelYAccum = 0;
@@ -938,16 +1120,22 @@ function onTouchStart(event: TouchEvent) {
     if (!isOpen || event.touches.length !== 1) {
         dragActive = false;
         dragAxis = 'none';
+        touchPanMode = false;
         return;
     }
     const touch = event.touches[0];
     dragActive = true;
     dragAxis = 'none';
+    touchPanMode = isZoomed();
     dragStartX = touch.clientX;
     dragStartY = touch.clientY;
     dragLastX = touch.clientX;
     dragLastY = touch.clientY;
     dragStartAt = performance.now();
+    if (touchPanMode && parts) {
+        parts.root.classList.add('is-panning');
+        parts.frame.style.transition = 'none';
+    }
 }
 
 function onTouchMove(event: TouchEvent) {
@@ -955,11 +1143,29 @@ function onTouchMove(event: TouchEvent) {
     if (event.touches.length !== 1) {
         dragActive = false;
         dragAxis = 'none';
-        resetStageTransform(true);
+        touchPanMode = false;
+        parts.root.classList.remove('is-panning');
+        if (!isZoomed()) resetStageTransform(true);
         return;
     }
 
     const touch = event.touches[0];
+    if (touchPanMode && isZoomed()) {
+        if (event.cancelable) event.preventDefault();
+        const stepDx = touch.clientX - dragLastX;
+        const stepDy = touch.clientY - dragLastY;
+        dragLastX = touch.clientX;
+        dragLastY = touch.clientY;
+        if (Math.hypot(touch.clientX - dragStartX, touch.clientY - dragStartY) > 6) {
+            dragAxis = 'x';
+        }
+        panX += stepDx;
+        panY += stepDy;
+        clampCurrentPan();
+        applyZoomTransform(false);
+        return;
+    }
+
     const dx = touch.clientX - dragStartX;
     const dy = touch.clientY - dragStartY;
     dragLastX = touch.clientX;
@@ -990,12 +1196,33 @@ function onTouchMove(event: TouchEvent) {
     }
 }
 
-function onTouchEnd() {
+function onTouchEnd(event: TouchEvent) {
     if (!isOpen || !parts || !dragActive) return;
     dragActive = false;
     const axis = dragAxis;
     dragAxis = 'none';
-    if (axis === 'none') return;
+    const wasTouchPan = touchPanMode;
+    touchPanMode = false;
+    parts.root.classList.remove('is-panning');
+
+    if (axis === 'none') {
+        const touch = event.changedTouches[0];
+        if (touch && (event.target as HTMLElement | null)?.closest('.lb-frame')) {
+            const now = performance.now();
+            if (now - lastTapAt <= DOUBLE_TAP_WINDOW_MS && Math.hypot(touch.clientX - lastTapX, touch.clientY - lastTapY) <= DOUBLE_TAP_DISTANCE_PX) {
+                lastTapAt = 0;
+                panMoved = true;
+                toggleZoomAt(touch.clientX, touch.clientY);
+                return;
+            }
+            lastTapAt = now;
+            lastTapX = touch.clientX;
+            lastTapY = touch.clientY;
+        }
+        return;
+    }
+
+    if (wasTouchPan) return;
 
     const dx = dragLastX - dragStartX;
     const dy = dragLastY - dragStartY;
@@ -1023,7 +1250,10 @@ function onTouchCancel() {
     if (!dragActive) return;
     dragActive = false;
     dragAxis = 'none';
-    resetStageTransform(true);
+    const wasTouchPan = touchPanMode;
+    touchPanMode = false;
+    parts?.root.classList.remove('is-panning');
+    if (!wasTouchPan) resetStageTransform(true);
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -1056,6 +1286,15 @@ export function close(options: { dragY?: number } = {}) {
     wheelYAccum = 0;
     wheelXAccum = 0;
     hdToken++;
+    clearClickCloseTimer();
+    zoomScale = 1;
+    panX = 0;
+    panY = 0;
+    panActive = false;
+    panPointerId = -1;
+    panMoved = false;
+    touchPanMode = false;
+    lastTapAt = 0;
 
     clearTransitionTimers();
     clearLoadingTimers();
@@ -1064,7 +1303,7 @@ export function close(options: { dragY?: number } = {}) {
     window.removeEventListener('resize', onResize);
     document.documentElement.classList.remove('lb-open');
 
-    p.root.classList.remove('is-open', 'is-dragging');
+    p.root.classList.remove('is-open', 'is-dragging', 'is-zoomed', 'is-panning');
     p.root.classList.add('is-closing');
     p.overlay.style.transition = '';
     p.overlay.style.opacity = '';
