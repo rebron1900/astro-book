@@ -629,6 +629,14 @@
           {
             "lang": "pt",
             "text": "The Housemaid"
+          },
+          {
+            "lang": "pt-br",
+            "text": "A Empregada"
+          },
+          {
+            "lang": "pt",
+            "text": "A Criada"
           }
         ],
         "type": "Movie",
@@ -1714,6 +1722,10 @@
           {
             "lang": "zh-tw",
             "text": "橡樹街末日"
+          },
+          {
+            "lang": "es",
+            "text": "El final de la Calle Oak"
           }
         ],
         "type": "Movie",
@@ -2734,6 +2746,30 @@
           {
             "lang": "zh-cn",
             "text": "八仙之瞒天过海"
+          },
+          {
+            "lang": "zh",
+            "text": "八仙！"
+          },
+          {
+            "lang": "fr",
+            "text": "All Wishes Come True!"
+          },
+          {
+            "lang": "ja",
+            "text": "八仙！"
+          },
+          {
+            "lang": "x",
+            "text": "Baxian!"
+          },
+          {
+            "lang": "en",
+            "text": "All Wishes Come True"
+          },
+          {
+            "lang": "id",
+            "text": "Baxian: Mantianguohai"
           }
         ],
         "type": "Movie",
@@ -3201,7 +3237,7 @@
       "rating_grade": 5,
       "item": {
         "id": "https://neodb.social/tv/season/61Lmcya7R1t8ZM3NwGXilw",
-        "title": "迷墙",
+        "title": "Wonder Wall",
         "category": "tv",
         "cover_image_url": "https://neodb.social/m/item/doubanmovie/2026/02/22/098e4932-3063-45c7-a423-7c63416c24b1.webp",
         "url": "/tv/season/61Lmcya7R1t8ZM3NwGXilw",
@@ -3210,11 +3246,51 @@
           {
             "lang": "zh-cn",
             "text": "迷墙"
+          },
+          {
+            "lang": "ko",
+            "text": "시즌 1"
+          },
+          {
+            "lang": "ja",
+            "text": "シーズン1"
+          },
+          {
+            "lang": "pt",
+            "text": "Temporada 1"
+          },
+          {
+            "lang": "de",
+            "text": "Staffel 1"
+          },
+          {
+            "lang": "fr",
+            "text": "Saison 1"
+          },
+          {
+            "lang": "es",
+            "text": "Temporada 1"
+          },
+          {
+            "lang": "zh-hk",
+            "text": "第 1 季"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "第 1 季"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "第 1 季"
+          },
+          {
+            "lang": "en",
+            "text": "Season 1"
           }
         ],
         "type": "TVSeason",
-        "brief": "",
-        "brief_zh": false,
+        "brief": "倒霉透顶的小夫妻，盲打误撞住进了一幢大别墅，意外发现了一笔藏匿其中的巨款，风波袭来，让他们分不清，这到底是噩梦还是美梦。",
+        "brief_zh": true,
         "genre": [
           "drama",
           "crime"
@@ -4113,6 +4189,18 @@
           {
             "lang": "zh-sg",
             "text": "冤家路绝"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Socorro!"
+          },
+          {
+            "lang": "es",
+            "text": "Send Help (Enviad ayuda)"
+          },
+          {
+            "lang": "fr",
+            "text": "Send Help"
           }
         ],
         "type": "Movie",
@@ -7398,6 +7486,14 @@
           {
             "lang": "da",
             "text": "어쩔수가없다"
+          },
+          {
+            "lang": "pt-br",
+            "text": "A Única Saída"
+          },
+          {
+            "lang": "es",
+            "text": "No hay otra opción"
           }
         ],
         "type": "Movie",
@@ -7641,6 +7737,18 @@
           {
             "lang": "ko",
             "text": "프레데터: 배드랜즈"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Predador: Terras Selvagens"
+          },
+          {
+            "lang": "es",
+            "text": "Predator: Badlands"
+          },
+          {
+            "lang": "pt",
+            "text": "Predador: Terras Selvagens"
           }
         ],
         "type": "Movie",
@@ -7731,7 +7839,7 @@
       "rating_grade": 7,
       "item": {
         "id": "https://neodb.social/tv/season/6TuiY8vi6dGE2CXvdmi5Mf",
-        "title": "The Black Box",
+        "title": "Hei he zi (The Black Box)",
         "category": "tv",
         "cover_image_url": "https://neodb.social/m/item/doubanmovie/2025/11/02/702d9da3-50a7-4c24-a062-9b99d08d6c69.jpg",
         "url": "/tv/season/6TuiY8vi6dGE2CXvdmi5Mf",
@@ -7744,6 +7852,46 @@
           {
             "lang": "zh-cn",
             "text": "黑盒子"
+          },
+          {
+            "lang": "ko",
+            "text": "시즌 1"
+          },
+          {
+            "lang": "ja",
+            "text": "シーズン1"
+          },
+          {
+            "lang": "pt",
+            "text": "Temporada 1"
+          },
+          {
+            "lang": "de",
+            "text": "Staffel 1"
+          },
+          {
+            "lang": "fr",
+            "text": "Saison 1"
+          },
+          {
+            "lang": "es",
+            "text": "Temporada 1"
+          },
+          {
+            "lang": "zh-hk",
+            "text": "第 1 季"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "第 1 季"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "第 1 季"
+          },
+          {
+            "lang": "en",
+            "text": "Season 1"
           }
         ],
         "type": "TVSeason",
@@ -10074,6 +10222,26 @@
           {
             "lang": "en",
             "text": "The Girl Who Stole Time"
+          },
+          {
+            "lang": "es",
+            "text": "Xana y el secreto del tiempo"
+          },
+          {
+            "lang": "zh-hk",
+            "text": "時間之子"
+          },
+          {
+            "lang": "zh",
+            "text": "时间之子"
+          },
+          {
+            "lang": "fr",
+            "text": "Endless Journey of Love"
+          },
+          {
+            "lang": "de",
+            "text": "Endless Journey of Love"
           }
         ],
         "type": "Movie",
@@ -11183,6 +11351,18 @@
           {
             "lang": "pt",
             "text": "Final Destination Bloodlines"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Premonição 6: Laços de Sangue"
+          },
+          {
+            "lang": "fr",
+            "text": "Destination ultime : Liens de sang"
+          },
+          {
+            "lang": "de",
+            "text": "Final Destination 6: Bloodlines"
           }
         ],
         "type": "Movie",
@@ -11437,6 +11617,10 @@
           {
             "lang": "ja",
             "text": "罪人たち"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Pecadores"
           }
         ],
         "type": "Movie",
@@ -11804,6 +11988,10 @@
           {
             "lang": "ja",
             "text": "アノーラ"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Anora"
           }
         ],
         "type": "Movie",
@@ -14462,6 +14650,14 @@
           {
             "lang": "zh-cn",
             "text": "终结者5：创世纪"
+          },
+          {
+            "lang": "de",
+            "text": "Terminator - Genisys"
+          },
+          {
+            "lang": "pt-br",
+            "text": "O Exterminador do Futuro: Gênesis"
           }
         ],
         "type": "Movie",
@@ -15610,6 +15806,14 @@
           },
           {
             "lang": "en",
+            "text": "Alien: Romulus"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Alien: Romulus"
+          },
+          {
+            "lang": "es",
             "text": "Alien: Romulus"
           }
         ],
@@ -18597,6 +18801,10 @@
           {
             "lang": "pt",
             "text": "Twisters"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Twisters"
           }
         ],
         "type": "Movie",
@@ -18766,6 +18974,46 @@
           },
           {
             "lang": "en",
+            "text": "A Quiet Place"
+          },
+          {
+            "lang": "fr",
+            "text": "A Quiet Place"
+          },
+          {
+            "lang": "it",
+            "text": "A Quiet Place - Un posto tranquillo"
+          },
+          {
+            "lang": "de",
+            "text": "A Quiet Place"
+          },
+          {
+            "lang": "zh",
+            "text": "噤界"
+          },
+          {
+            "lang": "zh-hant",
+            "text": "噤界"
+          },
+          {
+            "lang": "zh-sg",
+            "text": "噤界"
+          },
+          {
+            "lang": "es",
+            "text": "A Quiet Place"
+          },
+          {
+            "lang": "pt",
+            "text": "A Quiet Place"
+          },
+          {
+            "lang": "ja",
+            "text": "ア・クワイエット・プレイス"
+          },
+          {
+            "lang": "da",
             "text": "A Quiet Place"
           }
         ],
@@ -19374,6 +19622,10 @@
           {
             "lang": "es",
             "text": "Furiosa: A Mad Max Saga"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Furiosa: Uma Saga Mad Max"
           }
         ],
         "type": "Movie",
@@ -19912,6 +20164,14 @@
           {
             "lang": "zh-tw",
             "text": "瘋狂麥斯：憤怒道（台）"
+          },
+          {
+            "lang": "ja",
+            "text": "マッドマックス 怒りのデス・ロード"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Mad Max: Estrada da Fúria"
           }
         ],
         "type": "Movie",
@@ -20192,10 +20452,50 @@
           {
             "lang": "en",
             "text": "Regeneration"
+          },
+          {
+            "lang": "ko",
+            "text": "시즌 1"
+          },
+          {
+            "lang": "ja",
+            "text": "シーズン1"
+          },
+          {
+            "lang": "pt",
+            "text": "Temporada 1"
+          },
+          {
+            "lang": "de",
+            "text": "Staffel 1"
+          },
+          {
+            "lang": "fr",
+            "text": "Saison 1"
+          },
+          {
+            "lang": "es",
+            "text": "Temporada 1"
+          },
+          {
+            "lang": "zh-hk",
+            "text": "第 1 季"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "第 1 季"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "第 1 季"
+          },
+          {
+            "lang": "en",
+            "text": "Season 1"
           }
         ],
         "type": "TVSeason",
-        "brief": "一场关于费可（井柏然 饰）的追思会，女记者何珊（周依然 饰）与五位陌生人一同受邀。他们都跟费可有着不为人知的过往，但他们发现所认识的费可并不是同一个人。费可到底是谁？众人展开回溯，逐步揭开了关于费可的真相……",
+        "brief": "After meeting at a memorial service, a group of strangers seeks the truth about the deceased, a man they all knew under different identities.",
         "genre": [
           "drama",
           "mystery"
@@ -21772,6 +22072,14 @@
           {
             "lang": "da",
             "text": "Godzilla Minus One"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Godzilla Minus One"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "哥吉拉 -1.0"
           }
         ],
         "type": "Movie",
@@ -22113,6 +22421,18 @@
           {
             "lang": "ko",
             "text": "쥬라기 공원"
+          },
+          {
+            "lang": "it",
+            "text": "Jurassic Park"
+          },
+          {
+            "lang": "es",
+            "text": "Jurassic Park (Parque Jurásico)"
+          },
+          {
+            "lang": "pt",
+            "text": "Jurassic Park: O Parque dos Dinossauros"
           }
         ],
         "type": "Movie",
@@ -24107,6 +24427,22 @@
           {
             "lang": "ja",
             "text": "カペナウム"
+          },
+          {
+            "lang": "it",
+            "text": "Cafarnao - Caos e miracoli"
+          },
+          {
+            "lang": "da",
+            "text": "Kapernaum"
+          },
+          {
+            "lang": "ar",
+            "text": "کفرناحوم"
+          },
+          {
+            "lang": "it",
+            "text": "Capharnaüm"
           }
         ],
         "type": "Movie",
@@ -25803,10 +26139,30 @@
           {
             "lang": "ja",
             "text": "まんびきかぞく"
+          },
+          {
+            "lang": "it",
+            "text": "Un affare di famiglia"
+          },
+          {
+            "lang": "da",
+            "text": "Shoplifters"
+          },
+          {
+            "lang": "pt",
+            "text": "Shoplifters: Uma Família de Pequenos Ladrões"
+          },
+          {
+            "lang": "de",
+            "text": "Shoplifters - Familienbande"
+          },
+          {
+            "lang": "fr",
+            "text": "Une Affaire de famille"
           }
         ],
         "type": "Movie",
-        "brief": "2018 Japanese film",
+        "brief": "After one of their shoplifting sessions, Osamu and his son come across a little girl in the freezing cold. At first reluctant to shelter the girl, Osamu’s wife agrees to take care of her after learning of the hardships she faces. Although the family is poor, barely making enough money to survive through petty crime, they seem to live happily together until an unforeseen incident reveals hidden secrets, testing the bonds that unite them.",
         "genre": [
           "drama",
           "family",
@@ -26974,6 +27330,10 @@
           {
             "lang": "ko",
             "text": "렌필드"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Renfield - Dando Sangue pelo Chefe"
           }
         ],
         "type": "Movie",
@@ -27409,7 +27769,7 @@
         "id": "https://neodb.social/movie/2U1Vf9zXPq4ukNgQKKUxGi",
         "title": "A Man Called Ove",
         "category": "movie",
-        "cover_image_url": "https://neodb.social/m/item/doubanmovie/2023/01/30/10fcdd47-4a40-43dc-80c4-e380f92e3918.jpg",
+        "cover_image_url": "https://neodb.social/m/item/movie/2026/12/22/31d63c41-0936-4032-bc96-d17e0032356b.jpeg",
         "url": "/movie/2U1Vf9zXPq4ukNgQKKUxGi",
         "uuid": "2U1Vf9zXPq4ukNgQKKUxGi",
         "localized_title": [
@@ -27984,6 +28344,14 @@
           {
             "lang": "ko",
             "text": "던전 앤 드래곤: 도적들의 명예"
+          },
+          {
+            "lang": "es",
+            "text": "Dragones y Mazmorras: Honor entre ladrones"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Dungeons & Dragons: Honra Entre Rebeldes"
           }
         ],
         "type": "Movie",
@@ -28122,6 +28490,22 @@
           {
             "lang": "es",
             "text": "John Wick 4"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "殺神John Wick 4（港）"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "捍衛任務4（台）"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "疾速反击 4"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "疾速对决 4"
           }
         ],
         "type": "Movie",
@@ -36561,10 +36945,30 @@
           {
             "lang": "ko",
             "text": "엽문 3: 최후의 대결"
+          },
+          {
+            "lang": "it",
+            "text": "Ip Man 3"
+          },
+          {
+            "lang": "da",
+            "text": "Ip Man 3"
+          },
+          {
+            "lang": "pt",
+            "text": "Ip Man 3"
+          },
+          {
+            "lang": "es",
+            "text": "Dragon Master"
+          },
+          {
+            "lang": "zh",
+            "text": "葉問3"
           }
         ],
         "type": "Movie",
-        "brief": "2015 Hong Kong film directed by Wilson Yip",
+        "brief": "When a band of brutal gangsters led by a crooked property developer make a play to take over the city, Master Ip is forced to take a stand.",
         "genre": [
           "drama",
           "action",
@@ -43258,10 +43662,22 @@
           {
             "lang": "cn",
             "text": "葉問4"
+          },
+          {
+            "lang": "it",
+            "text": "Ip Man 4"
+          },
+          {
+            "lang": "da",
+            "text": "Ip Man 4 - The Finale"
+          },
+          {
+            "lang": "da",
+            "text": "Ip Man 4: The Finale"
           }
         ],
         "type": "Movie",
-        "brief": "2019 film directed by Wilson Yip",
+        "brief": "Following the death of his wife, Ip Man travels to San Francisco to ease tensions between the local kung fu masters and his star student, Bruce Lee, while searching for a better future for his son.",
         "genre": [
           "drama",
           "action"
@@ -50244,6 +50660,10 @@
           {
             "lang": "da",
             "text": "A Better Tomorrow"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Alvo Duplo"
           }
         ],
         "type": "Movie",
@@ -52994,6 +53414,10 @@
           {
             "lang": "fr",
             "text": "Crazy Kung‐Fu"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Kung-Fusão"
           }
         ],
         "type": "Movie",
@@ -54175,6 +54599,22 @@
           {
             "lang": "ko",
             "text": "반지의 제왕: 반지 원정대"
+          },
+          {
+            "lang": "es",
+            "text": "El señor de los anillos: La comunidad del anillo"
+          },
+          {
+            "lang": "fr",
+            "text": "Le Seigneur des anneaux : la communauté de l'anneau"
+          },
+          {
+            "lang": "pt",
+            "text": "O Senhor dos Anéis: A Irmandade do Anel"
+          },
+          {
+            "lang": "pt-br",
+            "text": "O Senhor dos Anéis: A Sociedade do Anel"
           }
         ],
         "type": "Movie",
@@ -54753,6 +55193,14 @@
           {
             "lang": "ko",
             "text": "업"
+          },
+          {
+            "lang": "pt",
+            "text": "Up - Altas Aventuras"
+          },
+          {
+            "lang": "it",
+            "text": "Up"
           }
         ],
         "type": "Movie",
@@ -61105,6 +61553,14 @@
           {
             "lang": "ko",
             "text": "레이드 2"
+          },
+          {
+            "lang": "es",
+            "text": "Redada asesina 2"
+          },
+          {
+            "lang": "pt",
+            "text": "Operação Invasão 2"
           }
         ],
         "type": "Movie",
@@ -61243,6 +61699,14 @@
           {
             "lang": "id",
             "text": "Serbuan Maut"
+          },
+          {
+            "lang": "pt",
+            "text": "Operação Invasão"
+          },
+          {
+            "lang": "es",
+            "text": "Redada asesina"
           }
         ],
         "type": "Movie",
@@ -61401,6 +61865,18 @@
           {
             "lang": "zh-tw",
             "text": "捍衛任務2：殺神回歸（台）"
+          },
+          {
+            "lang": "en",
+            "text": "John Wick 2"
+          },
+          {
+            "lang": "it",
+            "text": "John Wick - Capitolo 2"
+          },
+          {
+            "lang": "pt",
+            "text": "John Wick 2"
           }
         ],
         "type": "Movie",
@@ -61612,6 +62088,26 @@
           {
             "lang": "zh-tw",
             "text": "捍衛任務（台）"
+          },
+          {
+            "lang": "pt-br",
+            "text": "John Wick: De Volta ao Jogo"
+          },
+          {
+            "lang": "pt",
+            "text": "John Wick - De Volta ao Jogo "
+          },
+          {
+            "lang": "es",
+            "text": "Otro día para matar"
+          },
+          {
+            "lang": "da",
+            "text": "John Wick"
+          },
+          {
+            "lang": "it",
+            "text": "John Wick"
           }
         ],
         "type": "Movie",
@@ -69433,6 +69929,10 @@
           {
             "lang": "ko",
             "text": "19곰 테드"
+          },
+          {
+            "lang": "it",
+            "text": "Ted"
           }
         ],
         "type": "Movie",
@@ -71020,6 +71520,14 @@
           {
             "lang": "es",
             "text": "Juego sucio (Infernal Affairs)"
+          },
+          {
+            "lang": "pt-br",
+            "text": "Conflitos Internos"
+          },
+          {
+            "lang": "de",
+            "text": "Infernal Affairs - Die achte Hölle"
           }
         ],
         "type": "Movie",
@@ -71550,6 +72058,34 @@
           {
             "lang": "zh-cn",
             "text": "指环王2：双塔奇谋"
+          },
+          {
+            "lang": "ja",
+            "text": "ロード・オブ・ザ・リング／二つの塔"
+          },
+          {
+            "lang": "es",
+            "text": "El señor de los anillos: Las dos torres"
+          },
+          {
+            "lang": "fr",
+            "text": "Le Seigneur des anneaux : les deux tours"
+          },
+          {
+            "lang": "pt",
+            "text": "O Senhor dos Anéis: As Duas Torres"
+          },
+          {
+            "lang": "pt-br",
+            "text": "O Senhor dos Anéis: As Duas Torres"
+          },
+          {
+            "lang": "it",
+            "text": "Il Signore degli Anelli - Le due torri"
+          },
+          {
+            "lang": "da",
+            "text": "Ringenes Herre - De to Tårne"
           }
         ],
         "type": "Movie",
@@ -71617,6 +72153,26 @@
           {
             "lang": "en",
             "text": "The Lord of the Rings: The Return of the King"
+          },
+          {
+            "lang": "es",
+            "text": "El señor de los anillos: El retorno del Rey"
+          },
+          {
+            "lang": "pt",
+            "text": "O Senhor dos Anéis - O Regresso do Rei"
+          },
+          {
+            "lang": "zh-cn",
+            "text": "指环王3：王者归来"
+          },
+          {
+            "lang": "fr",
+            "text": "Le Seigneur des anneaux : le retour du roi"
+          },
+          {
+            "lang": "pt-br",
+            "text": "O Senhor dos Anéis: O Retorno do Rei"
           }
         ],
         "type": "Movie",
@@ -72006,6 +72562,14 @@
           {
             "lang": "ko",
             "text": "이웃집 토토로"
+          },
+          {
+            "lang": "it",
+            "text": "Il mio vicino Totoro"
+          },
+          {
+            "lang": "pt",
+            "text": "O Meu Vizinho Totoro"
           }
         ],
         "type": "Movie",
@@ -72270,6 +72834,14 @@
           {
             "lang": "ko",
             "text": "인셉션"
+          },
+          {
+            "lang": "es",
+            "text": "Origen"
+          },
+          {
+            "lang": "pt-br",
+            "text": "A Origem"
           }
         ],
         "type": "Movie",
@@ -74166,6 +74738,14 @@
           {
             "lang": "es",
             "text": "Majo no Takkyūbin"
+          },
+          {
+            "lang": "it",
+            "text": "Kiki - Consegne a domicilio"
+          },
+          {
+            "lang": "pt-br",
+            "text": "O Serviço de Entregas da Kiki"
           }
         ],
         "type": "Movie",

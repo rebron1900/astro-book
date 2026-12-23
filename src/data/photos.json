@@ -1,6 +1,6 @@
 {
-  "rev": 1018,
-  "generatedAt": "2026-12-23T07:21:25.383Z",
+  "rev": 1019,
+  "generatedAt": "2026-12-23T10:26:33.054Z",
   "albums": [
     {
       "id": "alb_b8fd56ca50bab9a6",
@@ -33,10 +33,10 @@
       "description": "二十四节气摄影，一篇一节，按发布时间归档。",
       "coverPhotoId": "ph_7d23ad86049d6eb9edc4",
       "coverUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7d23ad86049d6eb9edc4/thumb.webp",
-      "photoCount": 102,
+      "photoCount": 103,
       "sortOrder": 1797156839445,
       "createdAt": "2026-12-13T10:13:59.445Z",
-      "updatedAt": "2026-12-13T10:16:02.473Z"
+      "updatedAt": "2026-12-23T07:32:15.158Z"
     },
     {
       "id": "alb_3fafab2f3c458337",
@@ -15556,14 +15556,18 @@
     },
     {
       "id": "ph_7064c4367f1e5a5ecda2",
-      "albumIds": [],
-      "albumSlugs": [],
+      "albumIds": [
+        "alb_cd670119ad31d27c"
+      ],
+      "albumSlugs": [
+        "jieqi"
+      ],
       "title": "车内绿意盎然",
       "caption": "车内中控台摆满翠绿植物，手机与木珠点缀其间，清新惬意。",
       "width": 3000,
       "height": 4000,
       "thumbHash": "ldgFFQR6c0qbpomGqpoJN6VBkPfp",
-      "dateTaken": "2026-12-21T01:02:10.000Z",
+      "dateTaken": "2026-12-21T01:02:00.000Z",
       "city": "",
       "tags": [
         "植物",

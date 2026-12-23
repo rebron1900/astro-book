@@ -17,7 +17,7 @@
     "linkedin": null,
     "locale": "zh",
     "timezone": "Asia/Hong_Kong",
-    "codeinjection_head": "\n<script>\n  var commentinfo = { type: \"artalk\", name: \"1900'Blog\" ,server: \"https://artalk.1900.live\", el:\".at-comments\"}\n</script>\n",
+    "codeinjection_head": "<link rel=\"me\" href=\"https://amber.pub/u/rebron1900\" />\n\n<script>\n  var commentinfo = { type: \"artalk\", name: \"1900'Blog\" ,server: \"https://artalk.1900.live\", el:\".at-comments\"}\n</script>\n",
     "codeinjection_foot": "<script defer data-domain=\"1900.live\" src=\"https://chart.1900.live/js/script.js\"></script>\n<script>\n    var gh_search_key = '78e1deb26260dcc3a2fbf7cf82';\n    var gh_search_migration = 'v2';\n    var umiData={id:\"a749d302-00ed-416c-bead-e5b5be397cf7\",\n                 url:\"https://chart.1900.live\",\n                 token:\"0pPboqBxZIQSKKZXTgIdXNwnfGduGyHa+sH8U76sbqh8/DB0hSq62y9e33Mw3QERZv34dFiXAQeRB3IOzcQV0eV/y7wg5mq3XPCnhkFgQV6sUdbaCY63++g8eIJhy2OFH/uAoJZaNzoLX4xhCNekWpq48/Y/BAJjmMEAJRdFU/Gcp1A2/Ohz1V0G2gzEgOxZ5wtXhWPNZ7vKfyVSBkeLc1kzgzBWmPmF4kP6JwWJggAoy61wV7ks6EcemfhuhU/MTxC38bP0u+1OC/ufsof818jvtXo8OdpzWFJufchRAw/k/08ImVJDvd4gibLE9nUIYeHM5ddUXbandV3UHN7l54aDmFc8/EF94g==\"}\n    var  memos_url = \"https://memos.1900.live\";\n</script>\n",
     "navigation": [
       {
