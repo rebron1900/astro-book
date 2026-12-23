@@ -118,7 +118,10 @@ const finalSrc = isR2 ? r2Src : encodeURI(mediaSrc);
  * （240w 被选中 → 1280w 只报 960），灯箱就按 960 排版，宽屏下显小。
  * 走 medium-zoom 自己的 srcset 分支（它会 removeAttribute('sizes')）时，
  * HD 按 100vw 选最大候选，naturalWidth 就是真实宽度。 */
-const resolvedSizes = sizes ?? (isR2 ? '(max-width: 700px) 100vw, 700px' : undefined);
+const hasWidthDescriptors = /\s\d+w\b/.test(srcset);
+const resolvedSizes = hasWidthDescriptors ? (sizes ?? '(max-width: 700px) 100vw, 700px') : undefined;
+// 原图小于 260px 多为徽章/贴纸/小图标，移动端不做全宽放大避免发虚
+const isNarrow = Boolean(size && size.width > 0 && size.width < 260);
 ---
 
 {
@@ -135,6 +138,7 @@ const resolvedSizes = sizes ?? (isR2 ? '(max-width: 700px) 100vw, 700px' : undef
             sizes={resolvedSizes}
             width={size.width}
             height={size.height}
+            data-img-narrow={isNarrow ? 'true' : undefined}
         />
     ) : (
         <img
@@ -147,6 +151,7 @@ const resolvedSizes = sizes ?? (isR2 ? '(max-width: 700px) 100vw, 700px' : undef
             sizes={resolvedSizes}
             alt={alt ?? ''}
             {...attrs}
+            data-img-narrow={isNarrow ? 'true' : undefined}
         />
     )
 }

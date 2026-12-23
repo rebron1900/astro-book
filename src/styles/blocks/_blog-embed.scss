@@ -4,10 +4,50 @@
    ========================================================================== */
 
 .blog-gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 0.65rem;
+    --blog-gallery-gap: 0.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--blog-gallery-gap);
     margin: 1.35rem 0;
+}
+
+/* Ghost 相册式等高行：行内每张 flex-grow 取自身宽高比，宽度按比例分配 → 整行等高铺满 */
+.blog-gallery-row {
+    display: flex;
+    gap: var(--blog-gallery-gap);
+    align-items: stretch;
+}
+
+.blog-gallery-item {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--gray-200, #e5e7eb);
+}
+
+.blog-gallery-item > .blog-gallery-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 单图独占一行：不拉伸、不裁切，按原始比例自适应 */
+.blog-gallery-row--single {
+    display: block;
+}
+
+.blog-gallery-row--single > .blog-gallery-item {
+    background: none;
+    border-radius: 0;
+    overflow: visible;
+}
+
+.blog-gallery-row--single > .blog-gallery-item > .blog-gallery-img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    /* 显式压过 .markdown img 的 0.25rem 圆角 */
+    border-radius: 10px;
 }
 
 .blog-gallery-img {
@@ -15,6 +55,61 @@
     height: auto;
     border-radius: 10px;
     display: block;
+}
+
+/* 对齐 Ghost .kg-card figcaption：居中、小一号、弱化文字色、非斜体、紧贴图片下方 */
+.blog-gallery-caption,
+.markdown .blog-gallery > figcaption {
+    margin: 0.05rem 0 0;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-style: normal;
+    color: var(--text-muted);
+}
+
+.markdown .kg-image-card > img {
+    display: block;
+    margin-inline: auto;
+    max-width: 100%;
+    height: auto;
+}
+
+.markdown .kg-image-card.kg-width-wide > img {
+    width: 100%;
+}
+
+.markdown .kg-image-card > figcaption,
+.markdown .kg-code-card > figcaption {
+    margin: 0.45rem 0 0;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-style: normal;
+    color: var(--text-muted);
+}
+
+.markdown .kg-code-card > .astro-code,
+.markdown .kg-code-card > pre {
+    margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+    .blog-gallery {
+        --blog-gallery-gap: 0.3rem;
+    }
+}
+
+/* 移动端单图全宽适配：原图 ≥ 260px 的独立单图铺满正文列宽，小徽章/贴纸（data-img-narrow）不强行放大 */
+@media (max-width: 640px) {
+    .blog-gallery-row--single > .blog-gallery-item > .blog-gallery-img,
+    .markdown .kg-image-card > img:not([data-img-narrow]),
+    .markdown > p > img:only-child:not([data-img-narrow]),
+    .markdown > p > a:only-child > img:only-child:not([data-img-narrow]) {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
 }
 
 .blog-photos {
@@ -171,12 +266,29 @@
     border: 0;
 }
 
-.blog-video video {
-    width: 100%;
-    max-height: 70vh;
+.blog-video {
+    display: flex;
+    justify-content: center;
+    margin: 1.35rem 0;
+}
+
+/* 有真实宽高：按原始比例居中，竖屏/超宽屏都不会被拉满或裁切 */
+.blog-video video,
+.markdown .blog-video video {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
     border-radius: 10px;
     background: #000;
     display: block;
+}
+
+/* 没有可用尺寸：铺满正文宽度（max-height 仍限制过高） */
+.blog-video--unsized video,
+.markdown .blog-video--unsized video {
+    width: 100%;
 }
 
 /* Obsidian callout（sync-blog 渲染为 .callout） */

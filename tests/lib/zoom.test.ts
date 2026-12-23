@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { compile } from 'sass';
 import { describe, expect, it } from 'vitest';
 import {
+    ZOOM_DOUBLE_CLICK_SCALE,
+    clampPanOffset,
     computeFlipTransform,
+    computeZoomAnchorOffset,
     extractWidthHint,
     fitBox,
     isRectVisibleInViewport,
@@ -100,5 +103,14 @@ describe('图片灯箱核心几何与候选逻辑', () => {
         expect(isRectVisibleInViewport({ left: 100, top: -200, width: 200, height: 150 }, 1280, 800)).toBe(false);
         expect(isRectVisibleInViewport({ left: 1300, top: 100, width: 200, height: 150 }, 1280, 800)).toBe(false);
         expect(isRectVisibleInViewport({ left: 100, top: 100, width: 0, height: 0 }, 1280, 800)).toBe(false);
+    });
+
+    it('clampPanOffset 与 computeZoomAnchorOffset 保证双击锚点静止且不拖出空白', () => {
+        expect(ZOOM_DOUBLE_CLICK_SCALE).toBe(2.5);
+        expect(clampPanOffset(120, 600, 1280)).toBe(0);
+        expect(clampPanOffset(720, 2000, 1000)).toBe(500);
+        expect(clampPanOffset(-720, 2000, 1000)).toBe(-500);
+        expect(computeZoomAnchorOffset(600, 500, 0, 1, 2.5)).toBeCloseTo(-150, 4);
+        expect(computeZoomAnchorOffset(500, 500, 0, 1, 2.5)).toBeCloseTo(0, 4);
     });
 });

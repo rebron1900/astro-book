@@ -60,9 +60,19 @@ img[data-lb-source='hidden'] {
     box-shadow: 0 24px 64px rgb(0 0 0 / 0.48);
     background: rgb(16 16 18 / 0.35);
     pointer-events: auto;
-    cursor: zoom-out;
+    cursor: zoom-in;
     transform-origin: center center;
     will-change: transform, clip-path;
+}
+
+.lb.is-zoomed .lb-frame,
+.lb.is-zoomed .lb-img {
+    cursor: grab;
+}
+
+.lb.is-panning .lb-frame,
+.lb.is-panning .lb-img {
+    cursor: grabbing;
 }
 
 /* 磨砂占位层：垫在高清图下面，放大 1.04 倍避免模糊边缘发暗，框体 overflow:hidden 裁净外溢 */
@@ -110,7 +120,7 @@ img[data-lb-source='hidden'] {
     object-fit: cover;
     opacity: 0;
     transition: none;
-    cursor: zoom-out;
+    cursor: zoom-in;
     will-change: opacity;
     -webkit-user-select: none;
     user-select: none;
