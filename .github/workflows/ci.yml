@@ -407,6 +407,9 @@ jobs:
               if: env.skip_build != '1'
               run: |
                   if [ "${{ github.event_name }}" = "push" ]; then
+                      # runner 默认 bash 带 -e，单测/类型检查失败会让脚本在打印日志前就退出；
+                      # 这里显式关掉 -e，用 || 收集退出码，保证两个日志始终输出后再决定成败。
+                      set +e
                       set -uo pipefail
                       check_log="${RUNNER_TEMP:-/tmp}/astro-check.log"
                       test_log="${RUNNER_TEMP:-/tmp}/vitest.log"
@@ -414,8 +417,10 @@ jobs:
                       check_pid=$!
                       yarn test > "$test_log" 2>&1 &
                       test_pid=$!
-                      wait "$check_pid"; check_rc=$?
-                      wait "$test_pid"; test_rc=$?
+                      check_rc=0
+                      test_rc=0
+                      wait "$check_pid" || check_rc=$?
+                      wait "$test_pid" || test_rc=$?
                       echo "=== astro check (exit=$check_rc) ==="
                       cat "$check_log"
                       echo "=== vitest (exit=$test_rc) ==="

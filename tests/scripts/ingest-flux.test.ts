@@ -91,7 +91,17 @@ describe('flux：冻结输入等价（旧实现产出的 golden，两个产物�
         expect(feedResult.count).toBe(feed.length);
         expect(lostResult.count).toBe(lost.length);
         expect(feed.length).toBeGreaterThan(100);
-        expect(lost.length).toBeGreaterThan(0);
+        // 失联清单的条数由上游订阅状态决定，全部恢复时就是空数组 —— 空数组是合法结果
+        // （见下方「全部订阅都正常 → flux-lost.json 写空数组」用例），所以这里只断言语料自洽：
+        // 失联订阅不重复登记、不同时出现在正常文章里，且每条失联记录字段可用。
+        const lostIds = lost.map((item: { id: unknown }) => String(item.id));
+        expect(new Set(lostIds).size).toBe(lostIds.length);
+        const feedIds = new Set(feed.map((entry: { feed_id: unknown }) => String(entry.feed_id)));
+        expect(lostIds.filter((id: string) => feedIds.has(id))).toEqual([]);
+        for (const item of lost as Array<{ reason?: unknown; first_seen_at?: unknown }>) {
+            expect(typeof item.reason).toBe('string');
+            expect(Number.isFinite(Date.parse(String(item.first_seen_at)))).toBe(true);
+        }
     });
 });
 
