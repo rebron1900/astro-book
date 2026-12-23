@@ -46,6 +46,8 @@
     width: auto;
     max-width: 100%;
     height: auto;
+    /* 显式压过 .markdown img 的 0.25rem 圆角 */
+    border-radius: 10px;
 }
 
 .blog-gallery-img {
@@ -222,7 +224,8 @@
 }
 
 /* 有真实宽高：按原始比例居中，竖屏/超宽屏都不会被拉满或裁切 */
-.blog-video video {
+.blog-video video,
+.markdown .blog-video video {
     width: auto;
     height: auto;
     max-width: 100%;
@@ -234,7 +237,8 @@
 }
 
 /* 没有可用尺寸：铺满正文宽度（max-height 仍限制过高） */
-.blog-video--unsized video {
+.blog-video--unsized video,
+.markdown .blog-video--unsized video {
     width: 100%;
 }
 
