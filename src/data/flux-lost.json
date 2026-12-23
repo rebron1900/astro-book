@@ -8,5 +8,15 @@
     "feed_url": "https://liuz.cn/feed",
     "error": "由于网络错误，Miniflux 无法访问此网站：Get \"https://liuz.cn/feed\": stream error: stream ID 1; PROTOCOL_ERROR; received from peer。",
     "last_entry_at": "2026-11-10T08:08:00.000Z"
+  },
+  {
+    "id": 28,
+    "title": "三棵树阁",
+    "site_url": "http://www.sksren.com",
+    "reason": "error",
+    "first_seen_at": "2026-12-23T14:22:28.597Z",
+    "feed_url": "http://www.sksren.com/feed",
+    "error": "由于网络错误，Miniflux 无法访问此网站：Get \"https://www.sksren.com/feed\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)。",
+    "last_entry_at": "2026-05-16T09:48:55.000Z"
   }
 ]
