@@ -1,6 +1,6 @@
 {
-  "rev": 1016,
-  "generatedAt": "2026-12-20T10:30:44.827Z",
+  "rev": 1018,
+  "generatedAt": "2026-12-23T07:21:25.383Z",
   "albums": [
     {
       "id": "alb_b8fd56ca50bab9a6",
@@ -15552,6 +15552,39 @@
       "hue": 43,
       "sat": 0.07,
       "light": 0.42,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_7064c4367f1e5a5ecda2",
+      "albumIds": [],
+      "albumSlugs": [],
+      "title": "车内绿意盎然",
+      "caption": "车内中控台摆满翠绿植物，手机与木珠点缀其间，清新惬意。",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "ldgFFQR6c0qbpomGqpoJN6VBkPfp",
+      "dateTaken": "2026-12-21T01:02:10.000Z",
+      "city": "",
+      "tags": [
+        "植物",
+        "室内",
+        "静物"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/50s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 100
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7064c4367f1e5a5ecda2/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_7064c4367f1e5a5ecda2/thumb.webp",
+      "dominantColor": "#526648",
+      "hue": 100,
+      "sat": 0.18,
+      "light": 0.34,
       "visibility": "public"
     }
   ]
