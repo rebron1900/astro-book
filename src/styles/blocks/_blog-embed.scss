@@ -31,7 +31,7 @@
     object-fit: cover;
 }
 
-/* 单图独占一行：不拉伸、不裁切，按原始比例自适应 */
+/* 单图独占一行：不裁切，按原始比例铺满正文列宽 */
 .blog-gallery-row--single {
     display: block;
 }
@@ -43,7 +43,8 @@
 }
 
 .blog-gallery-row--single > .blog-gallery-item > .blog-gallery-img {
-    width: auto;
+    display: block;
+    width: 100%;
     max-width: 100%;
     height: auto;
     /* 显式压过 .markdown img 的 0.25rem 圆角 */
@@ -75,6 +76,27 @@
     height: auto;
 }
 
+/* 独立单图全宽：原图 ≥ 260px 时，宽屏与移动端一律铺满正文列宽（与移动端口径一致） */
+.markdown .kg-image-card > img:not([data-img-narrow]),
+.markdown > p > img:only-child:not([data-img-narrow]),
+.markdown > p > a:only-child > img:only-child:not([data-img-narrow]) {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* 原图 < 260px 的小徽章/贴纸：不放大，保持原宽居中，避免糊掉 */
+.markdown .kg-image-card > img[data-img-narrow],
+.markdown > p > img:only-child[data-img-narrow],
+.markdown > p > a:only-child > img:only-child[data-img-narrow],
+.blog-gallery-row--single > .blog-gallery-item > .blog-gallery-img[data-img-narrow] {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+}
+
 .markdown .kg-image-card.kg-width-wide > img {
     width: 100%;
 }
@@ -97,18 +119,6 @@
 @media (max-width: 600px) {
     .blog-gallery {
         --blog-gallery-gap: 0.3rem;
-    }
-}
-
-/* 移动端单图全宽适配：原图 ≥ 260px 的独立单图铺满正文列宽，小徽章/贴纸（data-img-narrow）不强行放大 */
-@media (max-width: 640px) {
-    .blog-gallery-row--single > .blog-gallery-item > .blog-gallery-img,
-    .markdown .kg-image-card > img:not([data-img-narrow]),
-    .markdown > p > img:only-child:not([data-img-narrow]),
-    .markdown > p > a:only-child > img:only-child:not([data-img-narrow]) {
-        display: block;
-        width: 100%;
-        height: auto;
     }
 }
 
