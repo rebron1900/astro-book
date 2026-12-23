@@ -1,5 +1,22 @@
 [
   {
+    "id": "42479",
+    "type": "episode",
+    "title": "火旺",
+    "episodeCode": "S01E05",
+    "episodeTitle": "正德宗",
+    "overview": "胡家祠堂的风波落幕，李火旺带着赵五踏上归途，路上偶遇一名举止怪异的乞丐和尚。众人结伴赶路，途中响马突然杀出，为保全同行之人，李火旺服下丹药，爆发出可怖力量击退马匪。风波平息，一行人继续奔赴正德宗，他也寄希望于此，摆脱丹阳子带来的纠缠。",
+    "minutes": 28,
+    "rating": 7,
+    "seriesRating": 8.7,
+    "seriesOverview": "改编自另类修仙小说《道诡异仙》。诡异的天道，异常的仙佛，是真？是假？ 陷入迷惘的李火旺无法分辨。",
+    "played": false,
+    "playedPercent": 43,
+    "lastPlayedAt": 1798034988000,
+    "imageTag": "28d0e0ce0ea67a9273d911be969ac72b_639334728026910039",
+    "cover": "/emby-cover/42068.jpg"
+  },
+  {
     "id": "42482",
     "type": "episode",
     "title": "凡人修仙传",
@@ -11,7 +28,7 @@
     "seriesRating": 8.6,
     "seriesOverview": "看机智的凡人小子韩立如何稳健发展、步步为营，战魔道、夺至宝、驰骋星海、快意恩仇，成为纵横三界的强者。他日仙界重相逢，一声道友尽沧桑。",
     "played": false,
-    "playedPercent": 29,
+    "playedPercent": 89,
     "lastPlayedAt": 1798033927000,
     "imageTag": "d9ee40a0d49a57574d1a4e59fcff12e4_639334712579592817",
     "cover": "/emby-cover/7795.jpg"
@@ -151,23 +168,6 @@
     "lastPlayedAt": 1797940635000,
     "imageTag": "6706dbe0512843cdc541c1d039fd4f2a_639334787772161535",
     "cover": "/emby-cover/42391.jpg"
-  },
-  {
-    "id": "42479",
-    "type": "episode",
-    "title": "火旺",
-    "episodeCode": "S01E05",
-    "episodeTitle": "正德宗",
-    "overview": "胡家祠堂的风波落幕，李火旺带着赵五踏上归途，路上偶遇一名举止怪异的乞丐和尚。众人结伴赶路，途中响马突然杀出，为保全同行之人，李火旺服下丹药，爆发出可怖力量击退马匪。风波平息，一行人继续奔赴正德宗，他也寄希望于此，摆脱丹阳子带来的纠缠。",
-    "minutes": 28,
-    "rating": 7,
-    "seriesRating": 8.7,
-    "seriesOverview": "改编自另类修仙小说《道诡异仙》。诡异的天道，异常的仙佛，是真？是假？ 陷入迷惘的李火旺无法分辨。",
-    "played": false,
-    "playedPercent": 30,
-    "lastPlayedAt": 1797917215000,
-    "imageTag": "28d0e0ce0ea67a9273d911be969ac72b_639334728026910039",
-    "cover": "/emby-cover/42068.jpg"
   },
   {
     "id": "42460",
