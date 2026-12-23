@@ -1,5 +1,74 @@
 [
   {
+    "id": "2026-12-23",
+    "plays": 5,
+    "trackCount": 5,
+    "artists": 5,
+    "durationSecs": 1176,
+    "tracks": [
+      {
+        "title": "今夜茉莉开 (Jasmine Season)",
+        "artist": "莫非定律乐团",
+        "album": "私人电影院（Private Cinema）",
+        "plays": 1,
+        "duration": 295,
+        "lastPlayedAt": 1798023291,
+        "time": "18:54",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/juNsoqiQ_5cLqF_PVQs07g==/109951174400198593.jpg?param=240y240",
+        "hue": 31
+      },
+      {
+        "title": "记·念",
+        "artist": "雷雨心",
+        "album": "第二季中国好歌曲十大金曲",
+        "plays": 1,
+        "duration": 234,
+        "lastPlayedAt": 1798023057,
+        "time": "18:50",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/LWmhB3XX8szN3V9TU-A5UA==/3390893862255408.jpg?param=240y240",
+        "hue": 192
+      },
+      {
+        "title": "太聪明",
+        "artist": "陈绮贞",
+        "album": "Groupies吉他手",
+        "plays": 1,
+        "duration": 263,
+        "lastPlayedAt": 1798022792,
+        "time": "18:46",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/Mvv6oyi8XjVfAIk0Lg76aA==/109951165876268707.jpg?param=240y240",
+        "hue": 54
+      },
+      {
+        "title": "Wellerman",
+        "artist": "Nathan Evans",
+        "album": "Wellerman",
+        "plays": 1,
+        "duration": 155,
+        "lastPlayedAt": 1798022638,
+        "time": "18:43",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/YmoD1Z42fQ7NzVq5_DlNgg==/109951165648346559.jpg?param=240y240",
+        "hue": 208
+      },
+      {
+        "title": "人质",
+        "artist": "张惠妹",
+        "album": "白羽毛之恋 华语典藏情歌 Vol.2",
+        "plays": 1,
+        "duration": 229,
+        "lastPlayedAt": 1798022409,
+        "time": "18:40",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/KZ0VfIoFYsxpjz9sTQuLVQ==/17687843556430013.jpg?param=240y240",
+        "hue": 67
+      }
+    ]
+  },
+  {
     "id": "2026-12-22",
     "plays": 4,
     "trackCount": 4,
@@ -2304,7 +2373,7 @@
         "lastPlayedAt": 1797500712,
         "time": "17:45",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p2.music.126.net/49HtQWsgLmOALEW728-FnA==/109951166270377474.jpg?param=240y240",
         "hue": 279
       },
       {
