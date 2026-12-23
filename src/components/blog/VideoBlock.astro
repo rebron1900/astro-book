@@ -2,6 +2,7 @@
 /** ```video 视频块：静态文件 URL（可配合附件映射表指向 R2）。 */
 import { sanitizeExternalUrl } from '../../lib/blog/safe-url';
 import { decodeAttrs } from '../../lib/blog/block-props';
+import { parseVideoSize } from '../../lib/blog/video-size';
 const props = Astro.props as Record<string, string | undefined>;
 const { src: rawSrc, poster: rawPoster, width: rawWidth, height: rawHeight } = decodeAttrs(props, [
     'src',
@@ -12,14 +13,28 @@ const { src: rawSrc, poster: rawPoster, width: rawWidth, height: rawHeight } = d
 // 只放行 http(s) / 站内相对路径，拦截 javascript:、data: 等
 const src = sanitizeExternalUrl(rawSrc);
 const poster = rawPoster && rawPoster !== 'false.png' ? sanitizeExternalUrl(rawPoster) : undefined;
-const width = rawWidth ? Number(rawWidth) : undefined;
-const height = rawHeight ? Number(rawHeight) : undefined;
+// 只有正整数宽高才写进 HTML；width="100%" 之类旧值会被丢掉（否则是 width="NaN" 的 300×150 默认框）
+const size = parseVideoSize(rawWidth, rawHeight);
+const style = size ? `aspect-ratio: ${size.width} / ${size.height};` : undefined;
 ---
 
-<div class="blog-video" data-embed-card>
+<div
+    class:list={['blog-video', { 'blog-video--unsized': !size }]}
+    data-embed-card
+    data-orientation={size?.orientation}
+>
     {
         src ? (
-            <video controls preload="metadata" playsinline src={src} poster={poster} width={width} height={height}>
+            <video
+                controls
+                preload="metadata"
+                playsinline
+                src={src}
+                poster={poster}
+                width={size?.width}
+                height={size?.height}
+                style={style}
+            >
                 您的浏览器不支持 HTML5 视频。
             </video>
         ) : (

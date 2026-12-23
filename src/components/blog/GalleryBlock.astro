@@ -1,24 +1,71 @@
 ---
 /**
  * ```gallery 短代码：随文静态多图（文章灯箱/medium-zoom 管辖，不走沉浸灯箱）。
+ *
+ * 布局按 Ghost 相册的等高行做：每行最多 3 张，每张 flex-grow 取自身宽高比，
+ * 行内宽度按比例分配 → 整行严格等高、铺满宽度；4 张等会重排成 2+2，避免末行孤图。
+ * 尺寸来自构建期预取的 image-meta.json，缺失时回退 1:1 并在图片加载后用真实比例修正。
  */
 import RemotePicture from '../ui/RemotePicture.astro';
 import { parseGalleryImages } from '../../lib/blog/block-props';
+import { chunkGalleryRows, getGalleryItemLayout } from '../../lib/blog/gallery-layout';
 
 const props = Astro.props as Record<string, string | undefined>;
 // astro-remote 透传的属性仍是转义文本；解析失败直接报错（构建期 fail-closed）
 const images = parseGalleryImages(props['data-images']);
+const rows = chunkGalleryRows(
+    images.map((image, index) => ({ image, index, layout: getGalleryItemLayout(image.src) }))
+);
+const rowSizes = (count: number) =>
+    count === 1 ? '(max-width: 700px) 100vw, 700px' : `(max-width: 700px) ${Math.round(100 / count)}vw, ${Math.round(700 / count)}px`;
 ---
 
 <figure class="blog-gallery" data-shortcode="gallery">
     {
-        images.map((image, index) => (
-            <RemotePicture
-                src={image.src}
-                alt={image.alt || `图 ${index + 1}`}
-                classNames="blog-gallery-img"
-                sizes="(max-width: 700px) 100vw, 700px"
-            />
+        rows.map((row) => (
+            <div class:list={['blog-gallery-row', { 'blog-gallery-row--single': row.length === 1 }]}>
+                {row.map(({ image, index, layout }) => (
+                    <div
+                        class="blog-gallery-item"
+                        data-gallery-item
+                        data-ratio-fallback={layout.fallback && row.length > 1 ? 'true' : undefined}
+                        style={
+                            row.length > 1
+                                ? `flex: ${layout.ratio} 1 0%; aspect-ratio: ${layout.size ? `${layout.size.width} / ${layout.size.height}` : '1 / 1'};`
+                                : undefined
+                        }
+                    >
+                        <RemotePicture
+                            src={image.src}
+                            alt={image.alt || `图 ${index + 1}`}
+                            classNames="blog-gallery-img"
+                            sizes={rowSizes(row.length)}
+                            data-gallery-fallback={layout.fallback && row.length > 1 ? 'true' : undefined}
+                        />
+                    </div>
+                ))}
+            </div>
         ))
     }
 </figure>
+
+<script>
+    import { onPageLoad } from '../../lib/client/mount';
+
+    // image-meta.json 未命中的图：加载完成后用真实宽高比修正 flex 比例（含缓存已命中的 img.complete）
+    onPageLoad(() => {
+        const apply = (img: HTMLImageElement) => {
+            if (!img.naturalWidth || !img.naturalHeight) return;
+            const item = img.closest('[data-gallery-item]') as HTMLElement | null;
+            if (!item) return;
+            item.style.flexGrow = String(img.naturalWidth / img.naturalHeight);
+            item.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
+            item.removeAttribute('data-ratio-fallback');
+            img.removeAttribute('data-gallery-fallback');
+        };
+        document.querySelectorAll<HTMLImageElement>('img[data-gallery-fallback="true"]').forEach((img) => {
+            if (img.complete) apply(img);
+            else img.addEventListener('load', () => apply(img), { once: true });
+        });
+    });
+</script>
