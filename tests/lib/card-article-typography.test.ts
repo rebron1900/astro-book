@@ -90,7 +90,7 @@ describe('文章内嵌卡片与首页时间线卡片同款排版', () => {
     it.each(MOBILE_RULES)('窄屏口径与首页一致：$selector', ({ selector, expects }) => {
         const block = embedSource.match(/@media \(max-width: 34rem\) \{([\s\S]*?)\n\}/);
         expect(block, '未找到 34rem 断点').not.toBeNull();
-        const mobileRules = topLevelRules(block[1]);
+        const mobileRules = topLevelRules(block![1]);
         const rule = mobileRules.find((item) => selectorsOf(item).includes(selector));
         expect(rule, `34rem 内缺少规则 ${selector}`).toBeTruthy();
         for (const expectPattern of expects) expect(rule!.body).toMatch(expectPattern);
@@ -99,7 +99,7 @@ describe('文章内嵌卡片与首页时间线卡片同款排版', () => {
     it('窄屏口径写在 @media (max-width: 34rem) 里，和 timeline.scss 同断点', () => {
         const block = embedSource.match(/@media \(max-width: 34rem\) \{([\s\S]*?)\n\}/);
         expect(block, '未找到 34rem 断点').not.toBeNull();
-        for (const { selector } of MOBILE_RULES) expect(block[1]).toContain(selector);
+        for (const { selector } of MOBILE_RULES) expect(block![1]).toContain(selector);
         expect(timelineSource).toMatch(/@media \(max-width: 34rem\)/);
     });
 
