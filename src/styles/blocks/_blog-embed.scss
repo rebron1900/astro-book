@@ -57,9 +57,46 @@
     display: block;
 }
 
+/* 对齐 Ghost .kg-card figcaption：居中、小一号、弱化文字色、非斜体、紧贴图片下方 */
+.blog-gallery-caption,
+.markdown .blog-gallery > figcaption {
+    margin: 0.05rem 0 0;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-style: normal;
+    color: var(--text-muted);
+}
+
+.markdown .kg-image-card > img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.markdown .kg-image-card > figcaption {
+    margin: 0.45rem 0 0;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-style: normal;
+    color: var(--text-muted);
+}
+
 @media (max-width: 600px) {
     .blog-gallery {
         --blog-gallery-gap: 0.3rem;
+    }
+}
+
+/* 移动端单图全宽适配：原图 ≥ 260px 的独立单图铺满正文列宽，小徽章/贴纸（data-img-narrow）不强行放大 */
+@media (max-width: 640px) {
+    .blog-gallery-row--single > .blog-gallery-item > .blog-gallery-img,
+    .markdown > p > img:only-child:not([data-img-narrow]),
+    .markdown > p > a:only-child > img:only-child:not([data-img-narrow]) {
+        display: block;
+        width: 100%;
+        height: auto;
     }
 }
 

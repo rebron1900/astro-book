@@ -19,6 +19,7 @@ import CardBlock from './CardBlock.astro';
 import BookmarkBlock from './BookmarkBlock.astro';
 import EmbedBlock from './EmbedBlock.astro';
 import VideoBlock from './VideoBlock.astro';
+import { attachBlockCaptions } from '../../lib/blog/block-captions';
 
 interface Props {
     content: string;
@@ -26,6 +27,7 @@ interface Props {
 }
 
 const { content, components: extra } = Astro.props;
+const preparedContent = attachBlockCaptions(content);
 const components: Record<string, unknown> = {
     pre: CodeSlot,
     img: RemotePicture,
@@ -45,4 +47,4 @@ const components: Record<string, unknown> = {
 };
 ---
 
-<Markup content={content} sanitize={{ allowComponents: true, allowCustomElements: true }} components={components} />
+<Markup content={preparedContent} sanitize={{ allowComponents: true, allowCustomElements: true }} components={components} />
