@@ -1,5 +1,27 @@
 [
   {
+    "id": "01MAGJHBM97483MYTD72Q13DVX",
+    "content": "<p><span class=\"h-card\"><a href=\"https://mastodon.social/@J_sky\" class=\"u-url mention\" rel=\"nofollow noreferrer noopener\" target=\"_blank\">@<span>J_sky</span></a></span> 是的，和玩电子游戏没区别了。</p>",
+    "createdTs": 1798000127,
+    "updatedTs": 1798000127,
+    "creatorName": "1900",
+    "resourceList": [],
+    "visibility": "PUBLIC",
+    "pinned": false,
+    "type": "memo"
+  },
+  {
+    "id": "01MAGJG0EJNMX9AVA1M2W46YNA",
+    "content": "<p>昨天写了个obsidian插件适配我的astro-book。<br>今天试用了一下，还挺不错的，不过目前是第一版，好多功能有BUG。<br>目前可以通过命令一键生成文章，图片自动上传R2。<br>不过第一版插入timeline、影音游卡片的功能好像还有问题，而且在obsidian的预览模式还没做好支持。<br>其次是命令有点多，之后给他加到edit toolbar这个插件里应该会好很多。</p>",
+    "createdTs": 1798000083,
+    "updatedTs": 1798000083,
+    "creatorName": "1900",
+    "resourceList": [],
+    "visibility": "PUBLIC",
+    "pinned": false,
+    "type": "memo"
+  },
+  {
     "id": "01MAEQFFW1GG23NA5G6XNAQWXY",
     "content": "<p>正在着手把Ghost博客的文章迁移到Obsidian里，准备以后用Obsidian做博客发布工具了。<br>目前已经把Ghost的内容迁移过去了，不过格式似乎还有不小的问题需要做处理。<br>而且后续发布怎么适配格式也还需要考虑，慢慢弄把。</p>",
     "createdTs": 1797938200,
