@@ -1,5 +1,22 @@
 [
   {
+    "id": "42466",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E27",
+    "episodeTitle": "三人关系出现裂痕",
+    "overview": "方筱然因替林逸出头受伤，周筱风严厉责备妹妹。林逸夹在两人之间，三人的关系出现短暂裂痕。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1798026510000,
+    "imageTag": "cc75adc4a2188519f049d2eefa6cd994_639334787837678049",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42465",
     "type": "episode",
     "title": "问心",
@@ -14,23 +31,6 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798025234000,
     "imageTag": "04a3b1391323f5d459da6edce5dfbf06_639334787826416400",
-    "cover": "/emby-cover/42391.jpg"
-  },
-  {
-    "id": "42466",
-    "type": "episode",
-    "title": "问心",
-    "episodeCode": "S01E27",
-    "episodeTitle": "三人关系出现裂痕",
-    "overview": "方筱然因替林逸出头受伤，周筱风严厉责备妹妹。林逸夹在两人之间，三人的关系出现短暂裂痕。",
-    "minutes": 46,
-    "rating": null,
-    "seriesRating": 8.4,
-    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": true,
-    "playedPercent": 100,
-    "lastPlayedAt": 1798025124000,
-    "imageTag": "cc75adc4a2188519f049d2eefa6cd994_639334787837678049",
     "cover": "/emby-cover/42391.jpg"
   },
   {
@@ -1658,7 +1658,7 @@
     "played": false,
     "playedPercent": 88,
     "lastPlayedAt": 1795699241000,
-    "imageTag": "fcf1becaf2c32fd1ca62bdef9e7d05e7_639334726521108761",
+    "imageTag": "fcf1becaf2c32fd1ca62bdef9e7d05e7_639336233721320711",
     "cover": "/emby-cover/7812.jpg"
   },
   {
@@ -1675,7 +1675,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1795698922000,
-    "imageTag": "cd98c71a9f7f5c3575ffde6767dd5b6f_639334726509388117",
+    "imageTag": "cd98c71a9f7f5c3575ffde6767dd5b6f_639336233699092249",
     "cover": "/emby-cover/7812.jpg"
   },
   {
@@ -3787,7 +3787,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792681781000,
-    "imageTag": "eb69ec6643c311990144d36f41a2f844_639334726416484768",
+    "imageTag": "eb69ec6643c311990144d36f41a2f844_639336233564980753",
     "cover": "/emby-cover/7812.jpg"
   },
   {
