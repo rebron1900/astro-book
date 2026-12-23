@@ -1,5 +1,22 @@
 [
   {
+    "id": "42468",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E29",
+    "episodeTitle": "孩子是否应该被留下",
+    "overview": "曹诺亚谈及生命质量与尊严，林逸受到触动。周筱风等医生也开始思考医学选择与生命价值之间的关系。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 16,
+    "lastPlayedAt": 1798031477000,
+    "imageTag": "992ec3bd8f14f3c75e5fb743a4e15d1a_639334787860433188",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42467",
     "type": "episode",
     "title": "问心",
@@ -404,23 +421,6 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797658022000,
     "imageTag": "cc53eccb747372dd21d82ce41db3f434_639334787619657800",
-    "cover": "/emby-cover/42391.jpg"
-  },
-  {
-    "id": "42468",
-    "type": "episode",
-    "title": "问心",
-    "episodeCode": "S01E29",
-    "episodeTitle": "孩子是否应该被留下",
-    "overview": "曹诺亚谈及生命质量与尊严，林逸受到触动。周筱风等医生也开始思考医学选择与生命价值之间的关系。",
-    "minutes": 46,
-    "rating": null,
-    "seriesRating": 8.4,
-    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 8,
-    "lastPlayedAt": 1797657797000,
-    "imageTag": "992ec3bd8f14f3c75e5fb743a4e15d1a_639334787860433188",
     "cover": "/emby-cover/42391.jpg"
   },
   {
