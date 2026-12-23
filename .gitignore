@@ -41,6 +41,9 @@ public/garden/
 # 但 src/data/image-meta.json 是方案 B 的预取产物，需提交进仓库供构建离线读取
 !src/data/image-meta.json
 
+# 构建期生成的插件轻量卡片索引（脚本写入，随部署上线，不入库）
+public/cards-picker-index.json
+
 # Python
 __pycache__/
 *.pyc

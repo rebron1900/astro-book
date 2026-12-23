@@ -6,7 +6,8 @@
  *   BLOG_SOURCE=obsidian node scripts/build-cards-index.mjs
  *
  * 产物：cache/cards-index.json、cache/cards-index.json.gz、
- *       cache/cards-picker-index.json、cache/cards-picker-index.json.gz
+ *       cache/cards-picker-index.json、cache/cards-picker-index.json.gz、
+ *       public/cards-picker-index.json（构建时公开到站点根，供 OB 插件远程读取；不入库）
  * 报告：.blog-migration-out/reports/cards-index-size.json（如迁移目录存在）
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -59,6 +60,13 @@ writeFileSync(gzFile, gz);
 writeFileSync(pickerFile, pickerJson, 'utf8');
 writeFileSync(pickerGzFile, pickerGz);
 
+// 公开给 OB 插件远程读取的轻量索引：写进 public/ 后由 astro build 原样复制到 dist/，随站部署上线。
+// 生成物已在 .gitignore 忽略，不提交仓库；每次构建都会按当前数据重新生成。
+const publicDir = path.join(ROOT, 'public');
+mkdirSync(publicDir, { recursive: true });
+const publicPickerFile = path.join(publicDir, 'cards-picker-index.json');
+writeFileSync(publicPickerFile, pickerJson, 'utf8');
+
 const sizeReport = {
     generatedAt: index.generatedAt,
     source,
@@ -72,7 +80,8 @@ const sizeReport = {
         total: picker.total,
         rawBytes: Buffer.byteLength(pickerJson, 'utf8'),
         gzipBytes: pickerGz.length,
-        output: 'cache/cards-picker-index.json'
+        output: 'cache/cards-picker-index.json',
+        publicOutput: 'public/cards-picker-index.json'
     }
 };
 const reportDir = path.join(ROOT, '.blog-migration-out', 'reports');
@@ -89,4 +98,6 @@ console.log(
 console.log(
     `[cards-index] picker total=${picker.total} raw=${(sizeReport.picker.rawBytes / 1024).toFixed(1)}KB gzip=${(sizeReport.picker.gzipBytes / 1024).toFixed(1)}KB`
 );
-console.log(`[cards-index] 写入 cache/cards-index.json（${statSync(outFile).size} bytes）与 cache/cards-picker-index.json（${statSync(pickerFile).size} bytes）`);
+console.log(
+    `[cards-index] 写入 cache/cards-index.json（${statSync(outFile).size} bytes）、cache/cards-picker-index.json 与 public/cards-picker-index.json（${statSync(pickerFile).size} bytes）`
+);
