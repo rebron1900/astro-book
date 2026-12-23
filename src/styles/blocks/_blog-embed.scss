@@ -90,6 +90,7 @@
 .markdown > p > img:only-child[data-img-narrow],
 .markdown > p > a:only-child > img:only-child[data-img-narrow],
 .blog-gallery-row--single > .blog-gallery-item > .blog-gallery-img[data-img-narrow] {
+    display: block;
     width: auto;
     max-width: 100%;
     height: auto;

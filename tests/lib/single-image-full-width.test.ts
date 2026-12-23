@@ -67,7 +67,7 @@ describe('文章单图全宽（全端生效）', () => {
     });
 
     it('<260px 的小图（data-img-narrow）保持原宽居中，不被拉糊', () => {
-        const narrow = rules.filter((rule) => rule.body.includes('margin-inline: auto') && !/(^|[^-])width:\\s*100%/.test(rule.body));
+        const narrow = rules.filter((rule) => rule.body.includes('margin-inline: auto') && !/(^|[^-])width:\s*100%/.test(rule.body));
         const selector = narrow.flatMap(selectorsOf).join('\n');
         expect(selector).toContain('.markdown .kg-image-card > img[data-img-narrow]');
         expect(selector).toContain('.markdown > p > img:only-child[data-img-narrow]');
