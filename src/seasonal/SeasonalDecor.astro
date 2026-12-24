@@ -1,10 +1,10 @@
 ---
-import { readFileSync } from 'node:fs';
 import { ACTIVE_SEASONAL } from './config';
 import seasonalCss from '../styles/seasonal/_index.scss?inline';
+import sleighSvgRaw from './assets/santa-sleigh.svg?raw';
 
 // 内联 SVG 让 SMIL 驯鹿奔跑动画原生运行（<img> 模式浏览器规范冻结 SMIL）；加 sx- 前缀隔离渐变 ID。
-const sleighSvgRaw = readFileSync(new URL('../../public/seasonal/christmas/santa-sleigh.svg', import.meta.url), 'utf8');
+// 注意：必须用 Vite ?raw 打包进产物，不能用 readFileSync 读 public/——预渲染 bundle 位于 dist/.prerender/chunks，相对路径会错位到 dist/public 导致构建 ENOENT。
 const sleighInline = sleighSvgRaw
     .replace(/url\(#([^)]+)\)/g, 'url(#sx-$1)')
     .replace(/id="([^"]+)"/g, 'id="sx-$1"');

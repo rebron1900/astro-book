@@ -40,7 +40,7 @@
    - **防跳顶**：`.sx-ground` 明确 `inset: auto 0 0 0` 且 `top: auto !important; bottom: 0 !important`（此前偶发「跳页底部雪跑到顶部」是长开标签页 `<head>` 里残留了旧开发版 `book.scss` 热更新 `<style>` 中的 `inset:0` 规则所致；同时内联样式标签加 `data-sx-seasonal` 去重，保证全页始终只有一份季节样式）。
 7. **圣诞树与彩灯**：`tree.webp` 在右下角，树上 19 颗彩灯纯 CSS 轻微呼吸闪烁；桌面宽 138px，手机端宽 **76px**（`right:20px`，立在底部工具栏右上沿积雪上、z-index:56），树底嵌进雪丘雪唇线内，根部仅留 3px 羽化去生硬底边，不露缝也不悬空。
 8. **驯鹿雪橇弧线飞行 + 防闪机制**：
-   - 素材 `santa-sleigh.svg` 来自 [juju35/ha-christmas](https://github.com/juju35/ha-christmas)（MIT License，见 `LICENSE-ha-christmas.txt`），内联 SVG 保留驯鹿 SMIL 奔跑腿与红鼻灯动画。
+   - 素材 `src/seasonal/assets/santa-sleigh.svg` 来自 [juju35/ha-christmas](https://github.com/juju35/ha-christmas)（MIT License，见 `public/seasonal/christmas/LICENSE-ha-christmas.txt`），通过 Vite `?raw` 打包内联（不要用 `readFileSync` 按路径读取，预渲染 bundle 在 `dist/.prerender/chunks` 下会解析错路径导致构建失败），保留驯鹿 SMIL 奔跑腿与红鼻灯动画。
    - **唯一实例 + 类名门禁**：全页只有一个 `#sx-sleigh`（内部无任何 `<img>`），默认 CSS `visibility:hidden; opacity:0`，**只有 JS 正在驱动飞行的期间才加 `.is-flying` 显示**。持久层 `transition:persist` 的 key 升级为 `sx-layer-v3` 丢弃旧版本 DOM，配合 `astro:after-swap` / `pageshow` 空闲复位，刷新或前进后退绝不会闪出旧雪橇。
    - **排班**：首次进入约 3.5s 来第一趟；平时每 **18–42s** 随机一趟，约 105–140 px/s 沿抛物线弧线划过；系统开「减少动态效果」时不飞。控制台可敲 `__sxSleighRun()` 立即派出一趟。
 
