@@ -151,7 +151,7 @@ export function initReactions(): (() => void) | void {
         button.dataset.rxPill = rid;
         button.dataset.emojiId = id;
         button.setAttribute('aria-pressed', String(mine));
-        button.title = `${meta.label}（点击切换）`;
+        button.title = mine ? `${meta.label}（点击取消）` : `${meta.label}（每人限一种，点击切换）`;
 
         const emoji = document.createElement('span');
         emoji.className = 'rx-e';
@@ -266,7 +266,7 @@ export function initReactions(): (() => void) | void {
 
             const tip = document.createElement('div');
             tip.className = 'rx-stats-tip';
-            tip.textContent = '点表情可发表或取消反应';
+            tip.textContent = '每人限选一种，点其它表情切换、再点取消';
 
             popover.replaceChildren(head, grid, tip);
             return;
@@ -432,17 +432,27 @@ export function initReactions(): (() => void) | void {
         }
 
         try {
-            const response = await fetch(`${API_BASE}/api/reactions`, {
-                method: 'POST',
-                headers: { 'content-type': 'application/json', accept: 'application/json' },
-                body: JSON.stringify({ rid, emoji: emojiId, op: result.op })
-            });
-            const payload = (await response.json().catch(() => null)) as
-                | { ok?: boolean; data?: { count?: number } }
-                | null;
-            if (!response.ok || !payload?.ok) throw new Error(`POST ${response.status}`);
+            // 切换表情时会并发发出 remove(旧) + add(新)；后端计数按表情独立原子增减，互不干扰。
+            // 任一笔失败都抛错走整体快照回滚，避免只加不减导致计数虚高。
+            const settledCounts = await Promise.all(
+                result.ops.map(async (op) => {
+                    const response = await fetch(`${API_BASE}/api/reactions`, {
+                        method: 'POST',
+                        headers: { 'content-type': 'application/json', accept: 'application/json' },
+                        body: JSON.stringify({ rid, emoji: op.emoji, op: op.op })
+                    });
+                    const payload = (await response.json().catch(() => null)) as
+                        | { ok?: boolean; data?: { count?: number } }
+                        | null;
+                    if (!response.ok || !payload?.ok) throw new Error(`POST ${response.status}`);
+                    return { emoji: op.emoji, count: payload.data?.count ?? 0 };
+                })
+            );
             if (seqOf(rid) === nextSeq) {
-                const settled = setReactionCount(ensureEntry(rid), emojiId, payload.data?.count ?? 0);
+                let settled = ensureEntry(rid);
+                for (const item of settledCounts) {
+                    settled = setReactionCount(settled, item.emoji, item.count);
+                }
                 store.set(rid, settled);
                 renderDock(rid);
                 if (open?.rid === rid) renderPopoverContent(rid);

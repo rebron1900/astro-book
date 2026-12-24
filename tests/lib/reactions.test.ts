@@ -120,14 +120,49 @@ describe('Reaction 纯状态', () => {
         let entry = emptyReactionEntry();
         const add = toggleReaction(entry, 'heart');
         expect(add.op).toBe('add');
+        expect(add.ops).toEqual([{ emoji: 'heart', op: 'add', delta: 1 }]);
         expect(add.entry.counts.heart).toBe(1);
-        expect(add.entry.mine.heart).toBe(true);
+        expect(add.entry.mine).toEqual({ heart: true });
 
         entry = add.entry;
         const remove = toggleReaction(entry, 'heart');
         expect(remove.op).toBe('remove');
+        expect(remove.ops).toEqual([{ emoji: 'heart', op: 'remove', delta: -1 }]);
         expect(remove.entry.counts.heart).toBeUndefined();
-        expect(remove.entry.mine.heart).toBeUndefined();
+        expect(remove.entry.mine).toEqual({});
+    });
+
+    it('每人限一种：已点 heart 再点 thumbs，自动撤掉 heart 并只保留 thumbs', () => {
+        const start: ReactionEntry = { counts: { heart: 3, thumbs: 1 }, mine: { heart: true } };
+        const switched = toggleReaction(start, 'thumbs');
+        expect(switched.op).toBe('add');
+        expect(switched.delta).toBe(1);
+        expect(switched.ops).toEqual([
+            { emoji: 'heart', op: 'remove', delta: -1 },
+            { emoji: 'thumbs', op: 'add', delta: 1 }
+        ]);
+        expect(switched.entry.counts).toEqual({ heart: 2, thumbs: 2 });
+        expect(switched.entry.mine).toEqual({ thumbs: true });
+
+        // 再切回 heart：thumbs 减掉自己 1 后仍剩他人的 1，mine 仍只有一项
+        const back = toggleReaction(switched.entry, 'heart');
+        expect(back.entry.counts).toEqual({ heart: 3, thumbs: 1 });
+        expect(back.entry.mine).toEqual({ heart: true });
+        expect(back.ops.map((op) => `${op.op}:${op.emoji}`)).toEqual(['remove:thumbs', 'add:heart']);
+
+        // 只有我一个人点过 thumbs（计数 1）时切到 joy：thumbs 归零并移除键
+        const solo = toggleReaction({ counts: { thumbs: 1 }, mine: { thumbs: true } }, 'joy');
+        expect(solo.entry.counts).toEqual({ joy: 1 });
+        expect(solo.entry.mine).toEqual({ joy: true });
+    });
+
+    it('兼容历史多选残留：切换时把所有其它 mine 一并清掉', () => {
+        const legacy: ReactionEntry = { counts: { heart: 1, fire: 2 }, mine: { heart: true, fire: true } };
+        const res = toggleReaction(legacy, 'joy');
+        expect(res.entry.mine).toEqual({ joy: true });
+        // fire 原计数 2 中只有 1 是我的，撤掉自己后仍保留他人的 1
+        expect(res.entry.counts).toEqual({ fire: 1, joy: 1 });
+        expect(res.ops.map((op) => `${op.op}:${op.emoji}`)).toEqual(['remove:heart', 'remove:fire', 'add:joy']);
     });
 
     it('服务端计数覆盖后本地“点过”状态保留；0 计数不展示', () => {
@@ -185,12 +220,18 @@ describe('Reaction 纯状态', () => {
         expect(parseMineStore('[1,2]')).toEqual({});
     });
 
-    it('序列化只存 true，空条目不写', () => {
+    it('历史 localStorage 同一 rid 多个 true 时收敛为最后写入的一项', () => {
+        const raw = JSON.stringify({ 'memo:legacy': { heart: true, fire: false, thumbs: true } });
+        expect(parseMineStore(raw)).toEqual({ 'memo:legacy': { thumbs: true } });
+    });
+
+    it('序列化只存 true 且每 rid 至多一个，空条目不写', () => {
         const text = serializeMineStore({
             'memo:a': { counts: { heart: 2 }, mine: { heart: true, joy: false } },
+            'memo:dirty': { counts: { heart: 2, fire: 1 }, mine: { heart: true, fire: true } },
             'memo:b': { counts: {}, mine: {} }
         });
-        expect(JSON.parse(text)).toEqual({ 'memo:a': { heart: true } });
+        expect(JSON.parse(text)).toEqual({ 'memo:a': { heart: true }, 'memo:dirty': { fire: true } });
     });
 
     it('默认表情白名单是 6 个，id 固定', () => {

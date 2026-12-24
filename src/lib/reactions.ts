@@ -171,10 +171,20 @@ export interface ReactionEntry {
     mine: Record<string, boolean>;
 }
 
-export interface ToggleResult {
-    entry: ReactionEntry;
+/** 一次点击需要发给后端的单表情原子操作；切换表情时由 remove(旧) + add(新) 组成。 */
+export interface ReactionMutation {
+    emoji: string;
     op: 'add' | 'remove';
     delta: 1 | -1;
+}
+
+export interface ToggleResult {
+    entry: ReactionEntry;
+    /** 被点击表情自身的动作，供 UI 滚动/粒子动效使用。 */
+    op: 'add' | 'remove';
+    delta: 1 | -1;
+    /** 发给后端的完整操作序列（每人每种表情限选一种，切换时含旧表情的 remove）。 */
+    ops: ReactionMutation[];
 }
 
 export function emptyReactionEntry(): ReactionEntry {
@@ -191,22 +201,42 @@ function sanitizeCount(value: unknown): number {
     return Math.min(Number.MAX_SAFE_INTEGER, Math.floor(count));
 }
 
-/** 本地切换一次：点过就减（最低 0），没点过就加；返回新条目与要发给后端的 op。 */
+function removeOne(counts: Record<string, number>, mine: Record<string, boolean>, emojiId: string): void {
+    const next = Math.max(0, sanitizeCount(counts[emojiId]) - 1);
+    if (next === 0) delete counts[emojiId];
+    else counts[emojiId] = next;
+    delete mine[emojiId];
+}
+
+/**
+ * 本地切换一次（每人每条 rid 限选一种表情）：
+ * - 点已选中的表情：取消，只减它自己；
+ * - 点其它表情：自动撤掉其它已选表情（兼容旧 localStorage 多选残留），再加新表情；
+ *   返回给后端的 ops 包含全部旧表情的 remove 与新表情的 add，保证服务端计数与本地一致。
+ */
 export function toggleReaction(entry: ReactionEntry, emojiId: string): ToggleResult {
     const wasMine = Boolean(entry.mine[emojiId]);
-    const current = sanitizeCount(entry.counts[emojiId]);
     const counts = { ...entry.counts };
     const mine = { ...entry.mine };
     if (wasMine) {
-        const next = Math.max(0, current - 1);
-        if (next === 0) delete counts[emojiId];
-        else counts[emojiId] = next;
-        delete mine[emojiId];
-        return { entry: { counts, mine }, op: 'remove', delta: -1 };
+        removeOne(counts, mine, emojiId);
+        return {
+            entry: { counts, mine },
+            op: 'remove',
+            delta: -1,
+            ops: [{ emoji: emojiId, op: 'remove', delta: -1 }]
+        };
     }
-    counts[emojiId] = current + 1;
+    const ops: ReactionMutation[] = [];
+    for (const otherId of Object.keys(mine)) {
+        if (!mine[otherId] || otherId === emojiId) continue;
+        removeOne(counts, mine, otherId);
+        ops.push({ emoji: otherId, op: 'remove', delta: -1 });
+    }
+    counts[emojiId] = sanitizeCount(counts[emojiId]) + 1;
     mine[emojiId] = true;
-    return { entry: { counts, mine }, op: 'add', delta: 1 };
+    ops.push({ emoji: emojiId, op: 'add', delta: 1 });
+    return { entry: { counts, mine }, op: 'add', delta: 1, ops };
 }
 
 /** 用服务端返回的准确计数覆盖某个表情；0 计数移除。 */
@@ -312,7 +342,10 @@ export function chunkRids(rids: readonly string[], size = REACTION_BATCH_SIZE): 
     return chunks;
 }
 
-/** 读取 localStorage 的 rx:v1：只接受 { rid: { emojiId: true } }，其它形状一律丢弃。 */
+/**
+ * 读取 localStorage 的 rx:v1：只接受 { rid: { emojiId: true } }，其它形状一律丢弃。
+ * 历史数据可能同一 rid 存了多个 true：只保留最后写入（最接近最后点击）的那个，收敛到「每人限一种」。
+ */
 export function parseMineStore(raw: string | null | undefined): Record<string, Record<string, boolean>> {
     if (!raw) return {};
     let parsed: unknown;
@@ -326,26 +359,25 @@ export function parseMineStore(raw: string | null | undefined): Record<string, R
     for (const [rid, value] of Object.entries(parsed as Record<string, unknown>)) {
         if (!REACTION_RID_RE.test(rid)) continue;
         if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
-        const mine: Record<string, boolean> = {};
+        const flags: string[] = [];
         for (const [emojiId, flag] of Object.entries(value as Record<string, unknown>)) {
             if (flag === true && (REACTION_EMOJI_IDS.includes(emojiId) || /^[a-z][a-z0-9_-]{0,31}$/.test(emojiId))) {
-                mine[emojiId] = true;
+                flags.push(emojiId);
             }
         }
-        if (Object.keys(mine).length) result[rid] = mine;
+        const last = flags[flags.length - 1];
+        if (last) result[rid] = { [last]: true };
     }
     return result;
 }
 
-/** 序列化当前点过状态（只存 true，空条目省略）。 */
+/** 序列化当前点过状态（只存 true 且每个 rid 至多一个，空条目省略）。 */
 export function serializeMineStore(entries: Record<string, ReactionEntry>): string {
     const payload: Record<string, Record<string, boolean>> = {};
     for (const [rid, entry] of Object.entries(entries)) {
-        const mine: Record<string, boolean> = {};
-        for (const [emojiId, flag] of Object.entries(entry.mine)) {
-            if (flag) mine[emojiId] = true;
-        }
-        if (Object.keys(mine).length) payload[rid] = mine;
+        const flags = Object.keys(entry.mine).filter((emojiId) => Boolean(entry.mine[emojiId]));
+        const last = flags[flags.length - 1];
+        if (last) payload[rid] = { [last]: true };
     }
     return JSON.stringify(payload);
 }
