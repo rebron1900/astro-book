@@ -25,7 +25,8 @@
 1. **配色**：深松柏夜绿 `#0d1b16` 背景 + 暖象牙白正文 + 香槟金链接 + 酒红选中筛选胶囊；热力图绿色格经 CSS `hue-rotate` 变暖金色。
 2. **积雪**（搜索框骑线雪 + 按钮直线段雪）：
    - 搜索框：`snow-ridge.svg` 骑线雪盖（框上鼓丘、框下垂雪舌与细冰凌），保持不变。
-   - Tab / 筛选器 / 按钮（`.filter-chip`、`.timeline-load-more`、`.tside-vtabs`、`.act-tabs-head`、`.bk-tabs`、`.bk-pill`、`a.book-btn`、`.kg-btn`）：`::after` 叠加**按按钮实测宽高与 `border-radius` 现场生成的内联 SVG 雪盖**（不再拉伸 `snow-cap` 固定雪图，旧 6 张雪图已移除）。
+   - Tab / 筛选器 / 按钮（`.filter-chip`、`.timeline-load-more`、`.tside-vtabs`、`.act-tabs-head`、`.bk-tabs`、`.bk-pill`、`a.book-btn`、`.kg-btn`）：`::after` 叠加**按按钮 border-box 实测宽高与 `border-radius` 现场生成的内联 SVG 雪盖**（不再拉伸 `snow-cap` 固定雪图，旧 6 张雪图已移除）。
+   - **性能调度**：所有扫描入口先判 `html.christmas`（非圣诞访客 0 次 `getComputedStyle`、0 次布局读取、0 次雪装饰）；用 `ResizeObserver` 感知尺寸变化、`MutationObserver` 过滤掉装饰层内部粒子/纸屑/toast 增删；扫描在单个 `requestAnimationFrame` 内「先集中读布局，再集中算 SVG 写样式」两阶段执行，`ResizeObserver` 的 `contentRect` 只作脏信号、雪宽仍取 `getBoundingClientRect`；缓存用 `Map`，去掉每次全局点击的双定时器全量重扫（尺寸/类名变化已自动触发局部更新）。
    - **只在直线段积雪、绝不越过圆角**：按 CSS 圆角重叠缩放规则算出顶边圆角实际水平半径 `rL/rR`，雪路径 x 坐标严格落在直线区间 `[rL, w - rR]` 内；直线段不足 14px 的窄钮不积雪。两端沿基线水平平滑收薄到 0，无硬切口。
    - **精确过顶点的 smoothstep 三次贝塞尔**：每段三次贝塞尔精确等价于 `y0+(y1-y0)*(3t²-2t³)`，精确经过每个峰顶与鞍部（不削峰、不填谷），相邻段切线水平衔接、峰顶圆鼓无尖角；端点精确收在 `(xL, 基线)` 与 `(xR, 基线)`（厚度 0、切线水平），零硬切边。
    - **造型与搜索框 `snow-ridge.svg` 完全一致**：顶边用 Catmull-Rom 平滑连接圆润雪丘（峰高按直线段宽度 4.8~9.7px、波谷不低于 36% 峰高，连绵起伏不塌也不裂成小山），下沿为同款「薄雪唇（探入框线下 1px）+ 细尖冰凌（下探 3.4~8px，不遮文字）+ 圆润小雪舌」交替；渐变同为 `#ffffff → #f7fcfe → #d9eaf2`。
@@ -34,14 +35,14 @@
    - 左上/右上放在 `.sx-corners`（`position: fixed; z-index: -1`）：负 z-index 子层画在 `body` 底色之上、所有侧栏、Logo、卡片与热力图之下，所以**顶部松枝不会盖住 Logo 或文字**。
    - 左上 `corner-tl.webp`：`296px` 饱满松枝彩灯金球（`top:-6 / left:-8`）；右上 `corner-tr-v2.webp`：`228px` 雪松针冬青松果金星枝；左下 `corner-bl.webp`：`164px` 松果桂皮簇**独立放在底部雪上层（`z-index: 47`）**；右下由圣诞树承担。
    - **不改左侧导航/右栏/主栏任何 padding 或高度**，实测 Logo `top`、搜索框、菜单高度与非圣诞主题像素级一致。
-4. **顶部装饰彩灯串**：SVG 电线（`viewBox="0 0 1000 64"`，CSS 固定高 `64px`）+ 按同一贝塞尔公式算好的灯珠位置，纯 CSS 闪烁，位于前景 `z-index: 30`、`pointer-events: none`。
-5. **高效飘雪（单 Canvas）**：参考 MIT 开源 [`cahilfoley/react-snowfall`](https://github.com/cahilfoley/react-snowfall)（许可证见 `public/seasonal/christmas/LICENSE-react-snowfall.txt`）的单画布方案改写为原生 JS：一张 `<canvas>` + 两张预渲染雪片精灵（白雪 / 彩蛋香槟金雪）+ 单个 `requestAnimationFrame`（按时间差值计算、页面隐藏时暂停、切走圣诞主题立即停止并清屏），风速与下落速度用线性插值平滑过渡。画布常驻 `transition:persist="sx-layer-v6"` 层内，**跨页跳转雪花位置与动画帧连续不重置**。系统开「减少动态效果」时不运行。
+4. **顶部装饰彩灯串与树上彩灯（Worker 光晕画布）**：SVG 电线（`viewBox="0 0 1000 64"`，CSS 固定高 `64px`）+ 按同一贝塞尔公式算好的灯珠位置，位于前景 `z-index: 30`、`pointer-events: none`。灯泡本体为静态 CSS 圆点（底亮度 `0.38`），呼吸光晕与提亮核心由 Worker 内两层小画布（`.sx-top-glow-canvas` 灯串条、`.sx-tree-glow-canvas` 树冠层）按各灯原有 `--d` / `--delay` 相位和颜色绘制叠加（合成亮度 `0.38 + 0.62k` 与原 keyframe 一致），避免 48 个 `box-shadow` CSS 动画导致逐帧主线程重绘和图层合并重算。不支持 OffscreenCanvas 的老旧浏览器自动退回 `.sx-fallback-lights` 伪元素 opacity 光晕。
+5. **高效飘雪（Worker OffscreenCanvas 单画布）**：参考 MIT 开源 [`cahilfoley/react-snowfall`](https://github.com/cahilfoley/react-snowfall)（许可证见 `public/seasonal/christmas/LICENSE-react-snowfall.txt`）的方案：雪片绘制通过 `transferControlToOffscreen()` 放到 Web Worker 内，在 Worker `requestAnimationFrame` 中驱动 OffscreenCanvas（DPR 上限 1，尺寸由 `ResizeObserver`/防抖 resize 消息同步）——雪花数量（桌面 54 / 手机 32）、速度/风力 lerp 参数与轨迹、白/金精灵切换（16s 香槟金雪）与原版完全一致，但主线程零逐帧 rAF 与整页帧合成开销；切非圣诞、`document.hidden`、`prefers-reduced-motion: reduce` 时主线程立即停止循环（`__sxSnowStats().running` 同步为 `false`）并通知 Worker 清空三张画布。画布与光晕画布常驻 `transition:persist="sx-layer-v7"` 层内，**跨页跳转雪花位置与动画连续不重置**。
 6. **视口底部积雪（盖在卡片上方，松果与圣诞树立在雪前）**：层级从下到上为「页面背景/左上右上松枝(`-1`) < 内容卡片(`0~10`) < **底部雪毯(`45`)** < 圣诞树(`46`) < 左下松果(`47`)」，移动端底部导航栏(`55`)与桌面浮动按钮(`94+`)仍在雪上方。`snow-ground.svg` 内嵌 6 段已烘焙的雪丘路径与按钮雪同款垂直渐变（`#ffffff → #f5fafd → #d2e7f3`），8 段不等宽拼接成 `960×22` 连续雪毯，桌面高 `24px`、手机高 `18px`；`.sx-ground` 为 `pointer-events: none`，不拦截任何点击，切到非圣诞主题时随父层 `.sx-layer` 一起 `display: none`。
    - **防跳顶**：`.sx-ground` 明确 `inset: auto 0 0 0` 且 `top: auto !important; bottom: 0 !important`（此前偶发「跳页底部雪跑到顶部」是长开标签页 `<head>` 里残留了旧开发版 `book.scss` 热更新 `<style>` 中的 `inset:0` 规则所致；同时内联样式标签加 `data-sx-seasonal` 去重，保证全页始终只有一份季节样式）。
-7. **圣诞树与彩灯**：`tree.webp` 在右下角，树上 19 颗彩灯纯 CSS 轻微呼吸闪烁；桌面宽 138px，手机端宽 **76px**（`right:20px`，立在底部工具栏右上沿积雪上、z-index:56），树底嵌进雪丘雪唇线内，根部仅留 3px 羽化去生硬底边，不露缝也不悬空。
+7. **圣诞树与彩灯**：`tree.webp` 在右下角，树上 19 颗彩灯由树冠光晕画布承载呼吸闪烁；桌面宽 138px，手机端宽 **76px**（`right:20px`，立在底部工具栏右上沿积雪上、z-index:56），树底嵌进雪丘雪唇线内，根部仅留 3px 羽化去生硬底边，不露缝也不悬空。
 8. **驯鹿雪橇弧线飞行 + 防闪机制**：
    - 素材 `src/seasonal/assets/santa-sleigh.svg` 来自 [juju35/ha-christmas](https://github.com/juju35/ha-christmas)（MIT License，见 `public/seasonal/christmas/LICENSE-ha-christmas.txt`），通过 Vite `?raw` 打包内联（不要用 `readFileSync` 按路径读取，预渲染 bundle 在 `dist/.prerender/chunks` 下会解析错路径导致构建失败），保留驯鹿 SMIL 奔跑腿与红鼻灯动画。
-   - **唯一实例 + 类名门禁**：全页只有一个 `#sx-sleigh`（内部无任何 `<img>`），默认 CSS `visibility:hidden; opacity:0`，**只有 JS 正在驱动飞行的期间才加 `.is-flying` 显示**。持久层 `transition:persist` 的 key 升级为 `sx-layer-v3` 丢弃旧版本 DOM，配合 `astro:after-swap` / `pageshow` 空闲复位，刷新或前进后退绝不会闪出旧雪橇。
+   - **唯一实例 + 类名门禁 + 按需动画**：全页只有一个 `#sx-sleigh`（内部无任何 `<img>`），默认 CSS `visibility:hidden; opacity:0`，**只有 JS 正在驱动飞行的期间才加 `.is-flying` 显示**（`will-change: transform` 也只在 `.is-flying` 施加）。非飞行态对内部 `<svg>` 调用 `pauseAnimations()` 暂停 12 个 SMIL 驯鹿奔跑/灯闪动画，飞行开始恢复 `unpauseAnimations()`；`.sx-sleigh-bob` 的 1.6s 上下浮动（-2~3px）与俯仰（-1.2~1.4deg）直接合成进父层 WAAPI 弧线关键帧（`translate3d` + `rotate` + `scale`），视觉轨迹与 bob 一致但无子层 CSS 动画开销。`document.hidden` 时暂停 SMIL，切走圣诞或开「减少动态效果」时停止飞行并暂停 SMIL。持久层 `transition:persist` key 为 `sx-layer-v7`，配合 `astro:after-swap` / `pageshow` 空闲复位。
    - **排班**：首次进入约 3.5s 来第一趟；平时每 **18–42s** 随机一趟，约 105–140 px/s 沿抛物线弧线划过；系统开「减少动态效果」时不飞。控制台可敲 `__sxSleighRun()` 立即派出一趟。
 
 ## 彩蛋：连点圣诞老人 10 下抽「圣诞夜签」（第 6 下起才给提示）

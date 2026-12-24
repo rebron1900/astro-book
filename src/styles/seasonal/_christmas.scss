@@ -230,6 +230,8 @@ html.christmas {
         inset: 0;
     }
 
+    // 灯泡本体保持静态纯色核心（底亮度 0.38），呼吸光晕与提亮核心由同 Worker 驱动的两层 OffscreenCanvas 叠加绘制；
+    // 避免 48 个灯泡动画 box-shadow 触发每帧主线程大面积重绘，也避免大量独立 opacity 图层被浏览器合并回主线程绘制。
     .sx-tlight {
         position: absolute;
         width: 3.4px;
@@ -237,7 +239,17 @@ html.christmas {
         border-radius: 50%;
         transform: translate(-50%, -50%);
         background-image: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.9), transparent 65%);
-        animation: sx-light-twinkle var(--d, 3s) ease-in-out var(--delay, 0s) infinite;
+        opacity: 0.38;
+        box-shadow: none;
+    }
+
+    .sx-tree-glow-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+        pointer-events: none;
     }
 
     // ---------- 背景弧线飞行雪橇（点击圣诞老人触发彩蛋） ----------
@@ -256,17 +268,18 @@ html.christmas {
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
-        will-change: transform;
         filter: drop-shadow(0 0 10px rgba(255, 214, 130, 0.16)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.28));
         transition: filter 0.25s ease;
     }
 
-    // 只有 JS 正在驱动飞行时才加 .is-flying：持久层残留 / bfcache 恢复都绝不会闪出未飞行雪橇
+    // 只有 JS 正在驱动飞行时才加 .is-flying：持久层残留 / bfcache 恢复都绝不会闪出未飞行雪橇；
+    // will-change 按需施加，上下浮动（bob）直接合成进父层 WAAPI 弧线关键帧，零额外 CSS 动画与子树重排。
     .sx-sleigh.is-flying {
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
         cursor: pointer;
+        will-change: transform;
     }
 
     .sx-sleigh.is-flying:hover {
@@ -282,7 +295,7 @@ html.christmas {
     }
 
     .sx-sleigh-bob {
-        animation: sx-sleigh-float 1.6s ease-in-out infinite alternate;
+        animation: none;
     }
 
     .sx-sleigh svg {
@@ -393,7 +406,34 @@ html.christmas {
         border-radius: 50%;
         transform: translate(-50%, 0);
         background-image: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.92), transparent 62%);
-        animation: sx-light-twinkle var(--d, 3s) ease-in-out var(--delay, 0s) infinite;
+        opacity: 0.38;
+        box-shadow: none;
+    }
+
+    .sx-top-glow-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 56px;
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    // 兜底（极老旧浏览器不支持 OffscreenCanvas / Worker）：仅用合成器 opacity 伪元素呼吸
+    .sx-fallback-lights .sx-lbulb,
+    .sx-fallback-lights .sx-tlight {
+        opacity: 1;
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            box-shadow: 0 0 7px 1.5px currentColor;
+            pointer-events: none;
+            animation: sx-glow-fallback var(--d, 3s) ease-in-out var(--delay, 0s) infinite;
+        }
     }
 
     // ---------- 高效 Canvas 飘雪（参考 MIT 开源 react-snowfall：单画布 + 预渲染雪片精灵 + 单 rAF） ----------
@@ -764,7 +804,7 @@ html.christmas {
         }
 
         .sx-lbulb {
-            opacity: 0.85;
+            opacity: 0.38;
         }
 
         .sx-corner--bl {
@@ -804,6 +844,17 @@ html.christmas {
             animation: none;
         }
 
+        .sx-tlight,
+        .sx-lbulb {
+            opacity: 1;
+            box-shadow: none;
+        }
+
+        .sx-top-glow-canvas,
+        .sx-tree-glow-canvas {
+            display: none;
+        }
+
         .sx-egg-card,
         .sx-egg-backdrop {
             animation: none;
@@ -816,14 +867,9 @@ html.christmas {
     display: none;
 }
 
-@keyframes sx-sleigh-float {
-    from { transform: translate3d(0, -2px, 0) rotate(-1.2deg); }
-    to { transform: translate3d(0, 3px, 0) rotate(1.4deg); }
-}
-
-@keyframes sx-light-twinkle {
-    0%, 100% { opacity: 0.38; box-shadow: 0 0 3px 0.5px currentColor; }
-    50% { opacity: 1; box-shadow: 0 0 8px 2px currentColor; }
+@keyframes sx-glow-fallback {
+    0%, 100% { opacity: 0.22; }
+    50% { opacity: 0.95; }
 }
 
 @keyframes sx-sparkle {

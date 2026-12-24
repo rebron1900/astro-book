@@ -52,6 +52,19 @@ const treeBulbs = treeLightCoords.map(([x, y], i) => ({
     delay: (-rand() * 4.8).toFixed(2)
 }));
 
+// 传给 Worker 的灯泡呼吸参数：位置、尺寸、颜色与原有 --d / --delay 节奏完全一致
+const bulbGlowPayload = {
+    top: lightBulbs.map((b) => ({
+        x: Number(b.x) / 100,
+        y: Number(b.y) + b.size / 2,
+        s: b.size,
+        c: b.color,
+        d: Number(b.dur),
+        l: Number(b.delay)
+    })),
+    tree: treeBulbs.map((b) => ({ x: b.x / 100, y: b.y / 100, s: 3.4, c: b.color, d: Number(b.dur), l: Number(b.delay) }))
+};
+
 // 背景留白处几颗克制的金芒小星与雪晶（呼应参考海报的散落点缀）
 const sparkles = [
     { left: '42%', top: '14%', d: '3.8s', del: '-1.2s', s: '13px' },
@@ -66,7 +79,7 @@ const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
 
 {
     isChristmas && (
-        <div class="sx-layer" transition:persist="sx-layer-v6">
+        <div class="sx-layer" transition:persist="sx-layer-v7">
             {/* 季节样式直接内联在 body 持久层：不随 ClientRouter 替换 <head> 而丢失或被旧缓存覆盖；带标记便于去重 */}
             <style is:inline data-sx-seasonal="christmas" set:html={seasonalCss} />
 
@@ -80,6 +93,7 @@ const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
                             style={`left:${b.x}%;top:${b.y}%;background-color:${b.color};color:${b.color};--d:${b.dur}s;--delay:${b.delay}s`}
                         />
                     ))}
+                    <canvas class="sx-tree-glow-canvas" id="sx-tree-glow-canvas" aria-hidden="true" />
                 </div>
             </div>
 
@@ -122,11 +136,13 @@ const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
                             />
                         </Fragment>
                     ))}
+                    <canvas class="sx-top-glow-canvas" id="sx-top-glow-canvas" aria-hidden="true" />
                 </div>
             </div>
 
             {/* 单画布高效飘雪（持久层常驻，跨页飞行轨迹不中断、不重新生成） */}
             <canvas class="sx-snow-canvas" id="sx-snow-canvas" aria-hidden="true"></canvas>
+            <script type="application/json" id="sx-bulb-glow-config" is:inline set:html={JSON.stringify(bulbGlowPayload)} />
 
             {/* 视口底部积雪：盖在卡片上方（z-index:45），左下松果（47）与圣诞树（46）立在雪前 */}
             <div class="sx-ground" aria-hidden="true"></div>
@@ -207,6 +223,24 @@ const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
             timer = 0;
         }
 
+        function getSleighSvg(el) {
+            return el ? el.querySelector('svg') : null;
+        }
+
+        function pauseSleighSmil(el) {
+            var svg = getSleighSvg(el || getSleigh());
+            if (svg && svg.pauseAnimations) {
+                try { svg.pauseAnimations(); } catch (e) {}
+            }
+        }
+
+        function resumeSleighSmil(el) {
+            var svg = getSleighSvg(el || getSleigh());
+            if (svg && svg.unpauseAnimations) {
+                try { svg.unpauseAnimations(); } catch (e) {}
+            }
+        }
+
         function stopRunning() {
             clearTimer();
             if (running) {
@@ -217,6 +251,7 @@ const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
             }
             var el = getSleigh();
             if (el) el.classList.remove('is-flying');
+            pauseSleighSmil(el);
         }
 
         function nextDelay() {
@@ -236,6 +271,7 @@ const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
         function launch(opts) {
             var el = getSleigh();
             if (!el || !isChristmas() || reducedMotion.matches) {
+                pauseSleighSmil(el);
                 schedule(9000);
                 return;
             }
@@ -267,42 +303,52 @@ const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
             var x1 = ltr ? vw + rw + 40 : -rw - 40;
             var cx = (x0 + x1) / 2;
 
-            var steps = 44;
+            var distance = Math.abs(x1 - x0);
+            var speed = 105 + Math.random() * 35;
+            var durSec = opts && opts.durSec ? opts.durSec : Math.max(8, Math.min(20, distance / speed));
+
+            // 把原本 .sx-sleigh-bob 的 1.6s 上下浮动 + 俯仰（-2~3px / -1.2~1.4deg）直接合成进父层弧线关键帧，
+            // 由单个合成器 transform 动画承载，避免 329 个 SVG 子节点每帧因子层 transform 重算样式。
+            var steps = Math.max(45, Math.ceil(durSec * 24));
             var frames = [];
             for (let k = 0; k <= steps; k++) {
                 var t = k / steps;
                 var x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
                 var y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+                var bobPhase = (t * durSec / 1.6) * Math.PI * 2;
+                var bobY = 0.5 - 2.5 * Math.cos(bobPhase);
+                var bobDeg = 0.1 - 1.3 * Math.cos(bobPhase);
                 var dy = 2 * (1 - t) * (cy - y0) + 2 * t * (y1 - cy);
                 var dx = x1 - x0;
                 var slopeDeg = (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI;
-                var angle = ltr ? slopeDeg : -slopeDeg;
+                var angle = (ltr ? slopeDeg : -slopeDeg) + bobDeg;
                 frames.push({
                     transform:
                         'translate3d(' +
                         (x - rw / 2).toFixed(1) + 'px, ' +
-                        (y - rh / 2).toFixed(1) + 'px, 0) rotate(' +
+                        (y - rh / 2 + bobY).toFixed(2) + 'px, 0) rotate(' +
                         angle.toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')'
                 });
             }
 
             el.classList.toggle('is-rtl', !ltr);
             el.classList.add('is-flying');
-
-            var distance = Math.abs(x1 - x0);
-            var speed = 105 + Math.random() * 35;
-            var durSec = opts && opts.durSec ? opts.durSec : Math.max(8, Math.min(20, distance / speed));
+            resumeSleighSmil(el);
 
             running = el.animate(frames, { duration: durSec * 1000, easing: 'linear', fill: 'forwards' });
             running.onfinish = function () {
                 running = null;
                 el.classList.remove('is-flying');
+                pauseSleighSmil(el);
                 schedule(nextDelay());
             };
             running.oncancel = function () {
                 running = null;
             };
         }
+
+        // 初始即暂停隐藏雪橇的 SMIL 奔跑与发光闪烁
+        pauseSleighSmil();
 
         window.__sxSleighRun = function (opts) {
             launch(Object.assign({ force: true }, opts || {}));
@@ -317,7 +363,18 @@ const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
             if (!running) {
                 var el = getSleigh();
                 if (el) el.classList.remove('is-flying');
+                pauseSleighSmil(el);
             }
+        });
+
+        document.addEventListener('visibilitychange', function () {
+            var el = getSleigh();
+            if (!el || !el.classList.contains('is-flying') || !isChristmas() || reducedMotion.matches) {
+                pauseSleighSmil(el);
+                return;
+            }
+            if (document.hidden) pauseSleighSmil(el);
+            else resumeSleighSmil(el);
         });
 
         document.addEventListener('astro:page-load', function () {
@@ -329,6 +386,7 @@ const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
             if (!running) {
                 var el = getSleigh();
                 if (el) el.classList.remove('is-flying');
+                pauseSleighSmil(el);
             }
         });
 
@@ -343,7 +401,11 @@ const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
         // - wwylon/snow-and-icicles：按 border-radius 反推顶边直线段（圆角陡坡留不住雪、厚度归零），
         //   并用 _edgeCap 思路在直线段内部做 smoothstep 羽化收薄——雪在抵达圆角交界前厚度已降为 0，不越界也无硬切边。
         var CAP_SELECTOR = '.filter-chip, .timeline-load-more, .tside-vtabs, .act-tabs-head, .bk-tabs, .bk-pill, a.book-btn, .kg-btn';
-        var capSvgCache = {};
+        var capSvgCache = new Map();
+        var capWidthCache = new WeakMap();
+        var capObserved = new WeakSet();
+        var capPending = new Map(); // el -> { w, h } | null（null 表示需要主动读一次 rect）
+        var capRaf = 0;
 
         // FNV-1a 稳定哈希：同一个按钮（按 href 或标签文本 + 角色类识别）每次算出同一份雪形，
         // 换页、前进后退、岛屿重渲染都不会变；不同按钮之间仍有自然差异。
@@ -519,59 +581,153 @@ function buildCapDataUri(w, rL, rR, seed) {
             return tag + "|" + cls + "|" + (href || label);
         }
 
-        function decorateCap(el) {
-            var rect = el.getBoundingClientRect();
-            var w = rect.width;
-            var h = rect.height;
-            if (w < 20 || h < 10 || el.getClientRects().length === 0) return; // 隐藏容器先跳过
-            var cs = window.getComputedStyle(el);
-            var rad = topCornerRadii(cs, w, h);
-            var dimKey = 'r2:' + Math.round(w * 10) + ':' + Math.round(rad.rL * 10) + ':' + Math.round(rad.rR * 10);
-            if (el.dataset.sxCapReady === '1' && el.dataset.sxCapDim === dimKey) return; // 尺寸未变绝不重洗
-
-            var seed = hashString(capIdentity(el));
-            var cacheKey = seed + '|' + dimKey;
-            if (Object.keys(capSvgCache).length > 600) capSvgCache = {};
-            if (!Object.prototype.hasOwnProperty.call(capSvgCache, cacheKey)) {
-                capSvgCache[cacheKey] = buildCapDataUri(w, rad.rL, rad.rR, seed);
+        var capResizeObserver = new ResizeObserver(function (entries) {
+            if (!isChristmas()) return;
+            for (var i = 0; i < entries.length; i++) {
+                // contentRect 是不含边框的内容宽，仅作变更信号；雪 SVG 的 w/h 仍用 border-box getBoundingClientRect
+                capPending.set(entries[i].target, true);
             }
-            var uri = capSvgCache[cacheKey];
-            el.style.setProperty('--sx-cap-img', uri || 'none');
-            el.style.setProperty('--sx-cap-top', '-12px');
-            el.style.setProperty('--sx-cap-h', '23px');
-            el.style.removeProperty('--sx-cap-left');
-            el.style.removeProperty('--sx-cap-right');
-            el.style.removeProperty('--sx-cap-w');
-            el.style.removeProperty('--sx-cap-flip');
-            el.dataset.sxCapDim = dimKey;
-            el.dataset.sxCapReady = '1';
-        }
-
-        function scanCaps(root) {
-            if (!root || !root.querySelectorAll) return;
-            if (root.nodeType === 1 && root.matches && root.matches(CAP_SELECTOR)) decorateCap(root);
-            root.querySelectorAll(CAP_SELECTOR).forEach(function (el) {
-                decorateCap(el);
-            });
-        }
-
-        document.addEventListener('astro:after-swap', function () { scanCaps(document); });
-        document.addEventListener('astro:page-load', function () {
-            scanCaps(document);
-            // 只补岛屿晚一拍新渲染出来的控件（不碰已装饰节点）
-            window.setTimeout(function () { scanCaps(document); }, 450);
+            scheduleCapProcess();
         });
 
-        var capObserver = new MutationObserver(function (mutations) {
-            for (var i = 0; i < mutations.length; i++) {
-                var added = mutations[i].addedNodes;
-                for (var j = 0; j < added.length; j++) {
-                    if (added[j].nodeType === 1) scanCaps(added[j]);
+        function scheduleCapProcess() {
+            if (capRaf || !isChristmas()) return;
+            capRaf = window.requestAnimationFrame(processCapQueue);
+        }
+
+        function enqueueCapElement(el, hint) {
+            if (!isChristmas()) return;
+            if (!capObserved.has(el)) {
+                capObserved.add(el);
+                capResizeObserver.observe(el);
+            }
+            // 已有尺寸提示（ResizeObserver）时保留更精确的 hint；否则标记待读宽度
+            if (hint) capPending.set(el, hint);
+            else if (!capPending.has(el)) capPending.set(el, null);
+        }
+
+        // 收集待处理目标：onlyUndecorated=true 时只补新出现/未装饰的按钮，稳态下零布局读取
+        function collectCaps(root, onlyUndecorated) {
+            if (!isChristmas() || !root || !root.querySelectorAll) return;
+            var list = [];
+            if (root.nodeType === 1 && root.matches && root.matches(CAP_SELECTOR)) list.push(root);
+            var found = root.querySelectorAll(CAP_SELECTOR);
+            for (var i = 0; i < found.length; i++) list.push(found[i]);
+            for (var j = 0; j < list.length; j++) {
+                var el = list[j];
+                if (onlyUndecorated && el.dataset.sxCapReady === '1') continue;
+                enqueueCapElement(el, null);
+            }
+            scheduleCapProcess();
+        }
+
+        function processCapQueue() {
+            capRaf = 0;
+            if (!isChristmas()) { capPending.clear(); return; }
+            var items = Array.from(capPending.keys());
+            capPending.clear();
+
+            // 阶段一：集中读 border-box 布局与圆角（不穿插 style 写入，避免强制同步重排）
+            var reads = [];
+            for (var i = 0; i < items.length; i++) {
+                var el = items[i];
+                if (!el || !el.isConnected) continue;
+                var rect = el.getBoundingClientRect();
+                var w = rect.width;
+                var h = rect.height;
+                if (w < 20 || h < 10 || el.getClientRects().length === 0) continue; // 隐藏容器先跳过
+                var wKey = Math.round(w * 10);
+                if (el.dataset.sxCapReady === '1' && capWidthCache.get(el) === wKey) continue; // 宽度未变，不读 computedStyle
+                var cs = window.getComputedStyle(el);
+                var rad = topCornerRadii(cs, w, h);
+                var dimKey = 'r2:' + Math.round(w * 10) + ':' + Math.round(rad.rL * 10) + ':' + Math.round(rad.rR * 10);
+                capWidthCache.set(el, wKey);
+                if (el.dataset.sxCapReady === '1' && el.dataset.sxCapDim === dimKey) continue;
+                reads.push({ el: el, w: w, rad: rad, dimKey: dimKey, seed: hashString(capIdentity(el)) });
+            }
+            var writes = reads;
+
+            // 阶段二：集中计算 SVG 并写入样式（雪形算法与 seed 规则与原版逐字节一致）
+            for (var k = 0; k < writes.length; k++) {
+                var it = writes[k];
+                var cacheKey = it.seed + '|' + it.dimKey;
+                if (capSvgCache.size > 600) {
+                    var oldest = capSvgCache.keys().next();
+                    if (!oldest.done) capSvgCache.delete(oldest.value);
                 }
+                if (!capSvgCache.has(cacheKey)) {
+                    capSvgCache.set(cacheKey, buildCapDataUri(it.w, it.rad.rL, it.rad.rR, it.seed));
+                }
+                var uri = capSvgCache.get(cacheKey);
+                it.el.style.setProperty('--sx-cap-img', uri || 'none');
+                it.el.style.setProperty('--sx-cap-top', '-12px');
+                it.el.style.setProperty('--sx-cap-h', '23px');
+                it.el.style.removeProperty('--sx-cap-left');
+                it.el.style.removeProperty('--sx-cap-right');
+                it.el.style.removeProperty('--sx-cap-w');
+                it.el.style.removeProperty('--sx-cap-flip');
+                it.el.dataset.sxCapDim = it.dimKey;
+                it.el.dataset.sxCapReady = '1';
+            }
+        }
+
+        var capAttrTimer = 0;
+        var capScanTimer = 0;
+
+        var capObserver = new MutationObserver(function (mutations) {
+            if (!isChristmas()) return;
+            var addedRoots = [];
+            var attrTargets = [];
+            for (var i = 0; i < mutations.length; i++) {
+                var m = mutations[i];
+                if (m.type === 'childList') {
+                    for (var j = 0; j < m.addedNodes.length; j++) {
+                        var node = m.addedNodes[j];
+                        if (node.nodeType !== 1) continue;
+                        // 过滤装饰层自身（星芒粒子、纸屑、雪橇、toast 等增删），避免彩蛋反馈触发全页重扫
+                        if (node.closest && node.closest('.sx-layer, .sx-particle, .sx-confetti')) continue;
+                        if (node.querySelector && !node.matches(CAP_SELECTOR) && !node.querySelector(CAP_SELECTOR)) continue;
+                        addedRoots.push(node);
+                    }
+                } else if (m.type === 'attributes') {
+                    var t = m.target;
+                    if (t.nodeType !== 1 || (t.closest && t.closest('.sx-layer, .sx-particle, .sx-confetti'))) continue;
+                    if (t.matches(CAP_SELECTOR) || (t.querySelector && t.querySelector(CAP_SELECTOR))) attrTargets.push(t);
+                }
+            }
+            for (var a = 0; a < addedRoots.length; a++) collectCaps(addedRoots[a], false);
+            if (attrTargets.length) {
+                window.clearTimeout(capAttrTimer);
+                capAttrTimer = window.setTimeout(function () {
+                    if (!isChristmas()) return;
+                    for (var b = 0; b < attrTargets.length; b++) collectCaps(attrTargets[b], false);
+                }, 60);
             }
         });
         // 监听 documentElement 而不是 body：ClientRouter 换 body 后监听依然有效
-        capObserver.observe(document.documentElement, { childList: true, subtree: true });
+        capObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'href'] });
+
+        window.addEventListener('resize', function () {
+            window.clearTimeout(capScanTimer);
+            capScanTimer = window.setTimeout(function () {
+                if (!isChristmas()) return;
+                capWidthCache = new WeakMap();
+                collectCaps(document, false);
+            }, 120);
+        });
+
+        document.addEventListener('astro:after-swap', function () {
+            if (isChristmas()) collectCaps(document, true);
+        });
+        document.addEventListener('astro:page-load', function () {
+            if (!isChristmas()) return;
+            collectCaps(document, false);
+            // 只补岛屿晚一拍新渲染出来的控件（不碰已装饰节点）
+            window.setTimeout(function () { collectCaps(document, true); }, 450);
+        });
+        document.addEventListener('theme-changed', function () {
+            if (isChristmas()) collectCaps(document, false);
+        });
 
         // ==================== 3. 彩蛋：连点圣诞老人 10 下抽「圣诞夜签」，前 5 下只给星芒轻音、第 6 下起才提示 ====================
         var EGG_TARGET = 10;
@@ -759,6 +915,7 @@ function buildCapDataUri(w, rL, rR, seed) {
 
         function startMagicSnow() {
             magicSnowUntil = performance.now() + 16000;
+            if (snowWorker) snowWorker.postMessage({ type: 'magic', ms: 16000 });
             if (magicTimer) window.clearTimeout(magicTimer);
             magicTimer = window.setTimeout(function () { magicSnowUntil = 0; }, 16000);
         }
@@ -861,21 +1018,359 @@ function buildCapDataUri(w, rL, rR, seed) {
 
         window.__sxSantaEgg = function (x, y) { triggerEgg(x, y); };
 
-        // ==================== 4. 单画布飘雪引擎（算法思路参考 MIT 开源 cahilfoley/react-snowfall） ====================
-        // 相比 DOM 雪花：一张 canvas + 预渲染雪片精灵 + 单个 rAF；持久层常驻，跳页雪花位置连续不重来。
+        // ==================== 4. OffscreenCanvas Worker 飘雪 + 灯泡呼吸光晕引擎 ====================
+        // 雪花物理/精灵与原版完全一致（54/32 颗、同速度风力 lerp、同白/金径向渐变精灵、16s 金雪）；
+        // 画布绘制整体移到 Web Worker 的 OffscreenCanvas，主线程零逐帧 rAF、零整页 BeginMainFrame 与画布合成开销。
+        // 同时用同一 Worker 驱动顶部灯串与圣诞树彩灯的两层小型呼吸光晕画布，48 个灯泡本体零 CSS 动画。
+        var SNOW_DPR_CAP = 1;
+        var snowWorker = null;
+        var snowUseWorker = false;
+        var snowRunning = false;
+        var snowFlakeCount = window.innerWidth < 768 ? 32 : 54;
+        var snowFramesBase = 0;
+        var snowStartedAt = 0;
+        var magicSnowUntil = 0;
+
+        // 不支持 OffscreenCanvas 时的主线程兜底状态
         var snowCanvas = document.getElementById('sx-snow-canvas');
-        var snowCtx = snowCanvas ? snowCanvas.getContext('2d') : null;
+        var snowCtx = null;
         var snowDpr = 1;
         var snowFlakes = [];
         var snowRaf = 0;
         var snowLastTime = 0;
         var snowFrameCount = 0;
-        var magicSnowUntil = 0;
+        var spriteWhite = null;
+        var spriteGold = null;
 
-        function makeFlakeSprite(stops) {
+        function lerp(a, b, t) {
+            return a + (b - a) * Math.min(1, Math.max(0, t));
+        }
+
+        function snowAndGlowWorkerMain() {
+            var snowCv = null, snowCtx = null, topCv = null, topCtx = null, treeCv = null, treeCtx = null;
+            var w = 0, h = 0, dpr = 1, topW = 0, topH = 56, treeW = 0, treeH = 0;
+            var flakes = [], running = false, rafId = 0, lastTime = 0, magicUntil = 0;
+            var topBulbs = [], treeBulbs = [];
+            var spriteWhite = null, spriteGold = null;
+            var coreSprites = {}, haloSprites = {};
+
+            function hexRgb(hex) {
+                var n = parseInt(hex.slice(1), 16);
+                return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255);
+            }
+
+            function makeFlakeSprite(stops) {
+                var c = new OffscreenCanvas(64, 64);
+                var g = c.getContext('2d');
+                var grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+                for (var i = 0; i < stops.length; i++) grad.addColorStop(stops[i][0], stops[i][1]);
+                g.fillStyle = grad;
+                g.fillRect(0, 0, 64, 64);
+                return c;
+            }
+
+            function getBulbSprites(color) {
+                if (coreSprites[color]) return { core: coreSprites[color], halo: haloSprites[color] };
+                var core = new OffscreenCanvas(64, 64);
+                var g = core.getContext('2d');
+                g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.closePath();
+                g.fillStyle = color; g.fill();
+                g.save(); g.clip();
+                var grad = g.createRadialGradient(23, 19, 0, 23, 19, 34);
+                grad.addColorStop(0, 'rgba(255,255,255,0.92)');
+                grad.addColorStop(0.62, 'rgba(255,255,255,0)');
+                g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+                g.restore();
+
+                var halo = new OffscreenCanvas(64, 64);
+                var hg = halo.getContext('2d');
+                var rgb = hexRgb(color);
+                var hgrad = hg.createRadialGradient(32, 32, 0, 32, 32, 32);
+                hgrad.addColorStop(0, 'rgba(' + rgb + ',0.9)');
+                hgrad.addColorStop(0.28, 'rgba(' + rgb + ',0.62)');
+                hgrad.addColorStop(0.62, 'rgba(' + rgb + ',0.2)');
+                hgrad.addColorStop(1, 'rgba(' + rgb + ',0)');
+                hg.fillStyle = hgrad;
+                hg.fillRect(0, 0, 64, 64);
+
+                coreSprites[color] = core;
+                haloSprites[color] = halo;
+                return { core: core, halo: halo };
+            }
+
+            function lerpW(a, b, t) {
+                return a + (b - a) * Math.min(1, Math.max(0, t));
+            }
+
+            function createFlakeW(randomY) {
+                return {
+                    x: Math.random() * w,
+                    y: randomY ? Math.random() * h : -8 - Math.random() * 24,
+                    r: 1.5 + Math.random() * 2.6,
+                    speed: 0.55 + Math.random() * 0.95,
+                    nextSpeed: 0.55 + Math.random() * 0.95,
+                    wind: (Math.random() - 0.5) * 0.5,
+                    nextWind: (Math.random() - 0.5) * 0.8,
+                    opacity: 0.3 + Math.random() * 0.55,
+                    changeIn: 120 + Math.floor(Math.random() * 180)
+                };
+            }
+
+            function drawSnowW(framesPassed) {
+                if (!snowCtx) return;
+                snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                snowCtx.clearRect(0, 0, w, h);
+                var sprite = performance.now() < magicUntil ? spriteGold : spriteWhite;
+                for (var i = 0; i < flakes.length; i++) {
+                    var f = flakes[i];
+                    f.changeIn -= framesPassed;
+                    if (f.changeIn <= 0) {
+                        f.nextWind = (Math.random() - 0.5) * 0.85;
+                        f.nextSpeed = 0.55 + Math.random() * 0.95;
+                        f.changeIn = 160 + Math.random() * 200;
+                    }
+                    f.speed = lerpW(f.speed, f.nextSpeed, 0.02 * framesPassed);
+                    f.wind = lerpW(f.wind, f.nextWind, 0.02 * framesPassed);
+                    f.x += f.wind * framesPassed;
+                    f.y += f.speed * framesPassed;
+                    if (f.y > h + 10) { f.y = -10; f.x = Math.random() * w; }
+                    if (f.x < -14) f.x = w + 12;
+                    else if (f.x > w + 14) f.x = -12;
+
+                    var d = f.r * 2.8;
+                    snowCtx.globalAlpha = f.opacity;
+                    snowCtx.drawImage(sprite, f.x - d / 2, f.y - d / 2, d, d);
+                }
+                snowCtx.globalAlpha = 1;
+            }
+
+            function drawGlowSet(ctx, bulbs, cw, ch, isTop, nowSec) {
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.clearRect(0, 0, cw, ch);
+                for (var i = 0; i < bulbs.length; i++) {
+                    var b = bulbs[i];
+                    var dur = b.d || 3;
+                    var t = (nowSec - (b.l || 0)) % dur;
+                    if (t < 0) t += dur;
+                    var u = t / dur;
+                    // 0% -> 50% -> 100% 平滑正弦呼吸曲线（等价原 ease-in-out 峰谷节奏）
+                    var k = 0.5 - 0.5 * Math.cos(2 * Math.PI * u);
+                    var cx = b.x * cw;
+                    var cy = isTop ? b.y : b.y * ch;
+                    var sp = getBulbSprites(b.c);
+                    var haloD = b.s + 7 + 15 * k;
+                    ctx.globalAlpha = 0.42 + 0.52 * k;
+                    ctx.drawImage(sp.halo, cx - haloD / 2, cy - haloD / 2, haloD, haloD);
+                    if (k > 0.01) {
+                        ctx.globalAlpha = k;
+                        var coreD = b.s + 1;
+                        ctx.drawImage(sp.core, cx - coreD / 2, cy - coreD / 2, coreD, coreD);
+                    }
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            function drawAllGlows(nowSec) {
+                if (topCtx) drawGlowSet(topCtx, topBulbs, topW, topH, true, nowSec);
+                if (treeCtx) drawGlowSet(treeCtx, treeBulbs, treeW, treeH, false, nowSec);
+            }
+
+            function resizeGlowCanvases() {
+                if (topCv) {
+                    var tw = Math.round(topW * dpr), th = Math.round(topH * dpr);
+                    if (topCv.width !== tw || topCv.height !== th) { topCv.width = tw; topCv.height = th; }
+                }
+                if (treeCv && treeW > 0 && treeH > 0) {
+                    var trw = Math.round(treeW * dpr), trh = Math.round(treeH * dpr);
+                    if (treeCv.width !== trw || treeCv.height !== trh) { treeCv.width = trw; treeCv.height = trh; }
+                }
+            }
+
+            function resizeW(m) {
+                w = m.w; h = m.h; dpr = m.dpr;
+                if (m.topW) topW = m.topW;
+                topH = 56;
+                if (m.treeW && m.treeH) { treeW = m.treeW; treeH = m.treeH; }
+                if (snowCv) {
+                    var sw = Math.round(w * dpr), sh = Math.round(h * dpr);
+                    if (snowCv.width !== sw || snowCv.height !== sh) { snowCv.width = sw; snowCv.height = sh; }
+                }
+                resizeGlowCanvases();
+                var targetCount = w < 768 ? 32 : 54;
+                while (flakes.length < targetCount) flakes.push(createFlakeW(true));
+                if (flakes.length > targetCount) flakes.length = targetCount;
+                for (var i = 0; i < flakes.length; i++) {
+                    if (flakes[i].x > w) flakes[i].x = Math.random() * w;
+                    if (flakes[i].y > h) flakes[i].y = Math.random() * h;
+                }
+                drawSnowW(0);
+                drawAllGlows(performance.now() / 1000);
+            }
+
+            function stopW() {
+                running = false;
+                if (rafId) cancelAnimationFrame(rafId);
+                rafId = 0;
+                [snowCtx, topCtx, treeCtx].forEach(function (ctx) {
+                    if (ctx) {
+                        ctx.setTransform(1, 0, 0, 1, 0, 0);
+                        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+                    }
+                });
+            }
+
+            function loopW(now) {
+                if (!running) return;
+                var ms = now - lastTime;
+                lastTime = now;
+                var framesPassed = Math.min(Math.max(ms / 16.667, 0.1), 4);
+                drawSnowW(framesPassed);
+                drawAllGlows(now / 1000);
+                rafId = requestAnimationFrame(loopW);
+            }
+
+            onmessage = function (e) {
+                var m = e.data;
+                if (m.type === 'init') {
+                    snowCv = m.snow; snowCtx = snowCv.getContext('2d');
+                    topCv = m.topGlow; topCtx = topCv ? topCv.getContext('2d') : null;
+                    treeCv = m.treeGlow; treeCtx = treeCv ? treeCv.getContext('2d') : null;
+                    topBulbs = m.topBulbs || [];
+                    treeBulbs = m.treeBulbs || [];
+                    spriteWhite = makeFlakeSprite([
+                        [0, 'rgba(255,255,255,1)'], [0.42, 'rgba(248,252,255,0.95)'], [0.75, 'rgba(234,243,245,0.32)'], [1, 'rgba(234,243,245,0)']
+                    ]);
+                    spriteGold = makeFlakeSprite([
+                        [0, 'rgba(255,248,220,1)'], [0.42, 'rgba(255,217,142,0.95)'], [0.75, 'rgba(233,195,124,0.36)'], [1, 'rgba(233,195,124,0)']
+                    ]);
+                    resizeW(m);
+                } else if (m.type === 'resize') {
+                    resizeW(m);
+                } else if (m.type === 'glow-size') {
+                    if (m.topW) topW = m.topW;
+                    if (m.treeW > 0 && m.treeH > 0) { treeW = m.treeW; treeH = m.treeH; }
+                    resizeGlowCanvases();
+                    if (running) drawAllGlows(performance.now() / 1000);
+                } else if (m.type === 'start') {
+                    if (running) return;
+                    running = true;
+                    lastTime = performance.now();
+                    drawSnowW(0);
+                    drawAllGlows(lastTime / 1000);
+                    rafId = requestAnimationFrame(loopW);
+                } else if (m.type === 'stop') {
+                    stopW();
+                } else if (m.type === 'magic') {
+                    magicUntil = m.ms > 0 ? performance.now() + m.ms : 0;
+                }
+            };
+        }
+
+        function readSnowLayout() {
+            var treeGlowCanvas = document.getElementById('sx-tree-glow-canvas');
+            var tr = treeGlowCanvas ? treeGlowCanvas.getBoundingClientRect() : { width: 0, height: 0 };
+            return {
+                w: window.innerWidth,
+                h: window.innerHeight,
+                dpr: Math.min(window.devicePixelRatio || 1, SNOW_DPR_CAP),
+                topW: window.innerWidth,
+                treeW: tr.width,
+                treeH: tr.height
+            };
+        }
+
+        var glowSizeObserver = null;
+        function observeGlowContainers() {
+            if (glowSizeObserver || typeof ResizeObserver === 'undefined') return;
+            glowSizeObserver = new ResizeObserver(function (entries) {
+                if (!snowUseWorker || !snowWorker || !isChristmas()) return;
+                var msg = { type: 'glow-size' };
+                for (var i = 0; i < entries.length; i++) {
+                    var el = entries[i].target;
+                    if (el.classList.contains('sx-tree-lights')) {
+                        msg.treeW = entries[i].contentRect.width;
+                        msg.treeH = entries[i].contentRect.height;
+                    } else if (el.classList.contains('sx-lights')) {
+                        msg.topW = entries[i].contentRect.width;
+                    }
+                }
+                snowWorker.postMessage(msg);
+            });
+            var treeLights = document.querySelector('.sx-tree-lights');
+            var topLights = document.querySelector('.sx-lights');
+            if (treeLights) glowSizeObserver.observe(treeLights);
+            if (topLights) glowSizeObserver.observe(topLights);
+        }
+
+        function initSnowEngine() {
+            if (!snowCanvas) return;
+            var offscreenOk = typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && typeof snowCanvas.transferControlToOffscreen === 'function';
+            if (offscreenOk) {
+                try {
+                    var topGlowEl = document.getElementById('sx-top-glow-canvas');
+                    var treeGlowEl = document.getElementById('sx-tree-glow-canvas');
+                    var cfgEl = document.getElementById('sx-bulb-glow-config');
+                    var cfg = cfgEl ? JSON.parse(cfgEl.textContent || '{}') : { top: [], tree: [] };
+                    var workerSrc = '(' + snowAndGlowWorkerMain.toString() + ')();';
+                    snowWorker = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: 'application/javascript' })));
+                    var offSnow = snowCanvas.transferControlToOffscreen();
+                    var offTop = topGlowEl && topGlowEl.transferControlToOffscreen ? topGlowEl.transferControlToOffscreen() : null;
+                    var offTree = treeGlowEl && treeGlowEl.transferControlToOffscreen ? treeGlowEl.transferControlToOffscreen() : null;
+                    var transferList = [offSnow];
+                    if (offTop) transferList.push(offTop);
+                    if (offTree) transferList.push(offTree);
+                    var layout = readSnowLayout();
+                    snowWorker.postMessage(Object.assign({
+                        type: 'init',
+                        snow: offSnow,
+                        topGlow: offTop,
+                        treeGlow: offTree,
+                        topBulbs: cfg.top,
+                        treeBulbs: cfg.tree
+                    }, layout), transferList);
+                    snowUseWorker = true;
+                    snowWorker.onerror = function () {
+                        // Worker 脚本异步异常（如个别安全插件拦截 blob Worker）：回收并切换主线程兜底，避免画布静默空白
+                        try { snowWorker.terminate(); } catch (e2) {}
+                        snowWorker = null;
+                        activateFallbackSnow(true);
+                        syncSnowLoop();
+                    };
+                    observeGlowContainers();
+                    return;
+                } catch (e) {
+                    snowWorker = null;
+                    snowUseWorker = false;
+                }
+            }
+            activateFallbackSnow(false);
+        }
+
+        function activateFallbackSnow(replaceCanvas) {
+            snowUseWorker = false;
+            if (replaceCanvas || !snowCanvas || !snowCtx) {
+                if (snowCanvas && snowCanvas.parentNode && (replaceCanvas || snowCtx === null)) {
+                    // 已 transfer 给 OffscreenCanvas 的原 canvas 无法再在主线程 getContext，克隆替换一个新的
+                    var fresh = snowCanvas.cloneNode(false);
+                    snowCanvas.parentNode.replaceChild(fresh, snowCanvas);
+                    snowCanvas = fresh;
+                }
+            }
+            var layer = layerEl();
+            if (layer) layer.classList.add('sx-fallback-lights');
+            snowCtx = snowCanvas ? snowCanvas.getContext('2d') : null;
+            snowDpr = Math.min(window.devicePixelRatio || 1, SNOW_DPR_CAP);
+            spriteWhite = makeFallbackSprite([
+                [0, 'rgba(255,255,255,1)'], [0.42, 'rgba(248,252,255,0.95)'], [0.75, 'rgba(234,243,245,0.32)'], [1, 'rgba(234,243,245,0)']
+            ]);
+            spriteGold = makeFallbackSprite([
+                [0, 'rgba(255,248,220,1)'], [0.42, 'rgba(255,217,142,0.95)'], [0.75, 'rgba(233,195,124,0.36)'], [1, 'rgba(233,195,124,0)']
+            ]);
+        }
+
+        function makeFallbackSprite(stops) {
             var c = document.createElement('canvas');
-            c.width = 64;
-            c.height = 64;
+            c.width = 64; c.height = 64;
             var g = c.getContext('2d');
             var grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
             for (var i = 0; i < stops.length; i++) grad.addColorStop(stops[i][0], stops[i][1]);
@@ -884,18 +1379,7 @@ function buildCapDataUri(w, rL, rR, seed) {
             return c;
         }
 
-        var spriteWhite = makeFlakeSprite([
-            [0, 'rgba(255,255,255,1)'], [0.42, 'rgba(248,252,255,0.95)'], [0.75, 'rgba(234,243,245,0.32)'], [1, 'rgba(234,243,245,0)']
-        ]);
-        var spriteGold = makeFlakeSprite([
-            [0, 'rgba(255,248,220,1)'], [0.42, 'rgba(255,217,142,0.95)'], [0.75, 'rgba(233,195,124,0.36)'], [1, 'rgba(233,195,124,0)']
-        ]);
-
-        function lerp(a, b, t) {
-            return a + (b - a) * Math.min(1, Math.max(0, t));
-        }
-
-        function createFlake(randomY) {
+        function createFallbackFlake(randomY) {
             var vw = window.innerWidth;
             var vh = window.innerHeight;
             return {
@@ -911,24 +1395,25 @@ function buildCapDataUri(w, rL, rR, seed) {
             };
         }
 
-        function resizeSnowCanvas() {
+        function resizeFallbackSnow() {
             if (!snowCanvas || !snowCtx) return;
             var vw = window.innerWidth;
             var vh = window.innerHeight;
-            snowDpr = Math.min(window.devicePixelRatio || 1, 2);
+            snowDpr = Math.min(window.devicePixelRatio || 1, SNOW_DPR_CAP);
             snowCanvas.width = Math.round(vw * snowDpr);
             snowCanvas.height = Math.round(vh * snowDpr);
             var targetCount = vw < 768 ? 32 : 54;
-            while (snowFlakes.length < targetCount) snowFlakes.push(createFlake(true));
+            while (snowFlakes.length < targetCount) snowFlakes.push(createFallbackFlake(true));
             if (snowFlakes.length > targetCount) snowFlakes.length = targetCount;
+            snowFlakeCount = snowFlakes.length;
             snowFlakes.forEach(function (f) {
                 if (f.x > vw) f.x = Math.random() * vw;
                 if (f.y > vh) f.y = Math.random() * vh;
             });
-            drawSnowFrame(0);
+            drawFallbackFrame(0);
         }
 
-        function drawSnowFrame(framesPassed) {
+        function drawFallbackFrame(framesPassed) {
             if (!snowCtx) return;
             var vw = window.innerWidth;
             var vh = window.innerHeight;
@@ -950,7 +1435,6 @@ function buildCapDataUri(w, rL, rR, seed) {
                 if (f.y > vh + 10) { f.y = -10; f.x = Math.random() * vw; }
                 if (f.x < -14) f.x = vw + 12;
                 else if (f.x > vw + 14) f.x = -12;
-
                 var d = f.r * 2.8;
                 snowCtx.globalAlpha = f.opacity;
                 snowCtx.drawImage(sprite, f.x - d / 2, f.y - d / 2, d, d);
@@ -958,8 +1442,8 @@ function buildCapDataUri(w, rL, rR, seed) {
             snowCtx.globalAlpha = 1;
         }
 
-        function snowLoop(now) {
-            if (!isChristmas() || reducedMotion.matches || document.hidden) {
+        function snowFallbackLoop(now) {
+            if (!isChristmas() || reducedMotion.matches || document.hidden || snowUseWorker) {
                 stopSnowLoop();
                 return;
             }
@@ -967,21 +1451,41 @@ function buildCapDataUri(w, rL, rR, seed) {
             snowLastTime = now;
             var framesPassed = Math.min(Math.max(ms / 16.667, 0.1), 4);
             snowFrameCount++;
-            drawSnowFrame(framesPassed);
-            snowRaf = window.requestAnimationFrame(snowLoop);
+            drawFallbackFrame(framesPassed);
+            snowRaf = window.requestAnimationFrame(snowFallbackLoop);
+        }
+
+        function currentSnowFrames() {
+            return snowRunning ? snowFramesBase + Math.max(0, Math.floor((performance.now() - snowStartedAt) / 16.667)) : snowFramesBase;
         }
 
         function startSnowLoop() {
-            if (snowRaf || !snowCanvas || !snowCtx || !isChristmas() || reducedMotion.matches || document.hidden) return;
-            resizeSnowCanvas();
-            snowLastTime = performance.now();
-            snowRaf = window.requestAnimationFrame(snowLoop);
+            if (snowRunning || !snowCanvas || !isChristmas() || reducedMotion.matches || document.hidden) return;
+            snowFramesBase = 0;
+            snowStartedAt = performance.now();
+            snowFlakeCount = window.innerWidth < 768 ? 32 : 54;
+            if (snowUseWorker && snowWorker) {
+                snowRunning = true;
+                snowWorker.postMessage(Object.assign({ type: 'resize' }, readSnowLayout()));
+                snowWorker.postMessage({ type: 'start' });
+            } else if (snowCtx) {
+                resizeFallbackSnow();
+                snowLastTime = performance.now();
+                snowRaf = window.requestAnimationFrame(snowFallbackLoop);
+                snowRunning = true;
+            }
         }
 
         function stopSnowLoop() {
             if (snowRaf) window.cancelAnimationFrame(snowRaf);
             snowRaf = 0;
-            if (snowCtx && snowCanvas) snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            snowFramesBase = currentSnowFrames();
+            snowRunning = false;
+            if (snowUseWorker && snowWorker) snowWorker.postMessage({ type: 'stop' });
+            else if (snowCtx && snowCanvas) {
+                snowCtx.setTransform(1, 0, 0, 1, 0, 0);
+                snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            }
         }
 
         function syncSnowLoop() {
@@ -991,32 +1495,33 @@ function buildCapDataUri(w, rL, rR, seed) {
 
         window.__sxSnowStop = stopSnowLoop;
         window.__sxSnowStats = function () {
-            return { running: Boolean(snowRaf), frames: snowFrameCount, flakes: snowFlakes.length };
+            return { running: snowRunning, frames: currentSnowFrames(), flakes: snowFlakeCount };
         };
 
-        window.addEventListener('resize', function () { if (snowRaf) resizeSnowCanvas(); });
+        var snowResizeTimer = 0;
+        window.addEventListener('resize', function () {
+            window.clearTimeout(snowResizeTimer);
+            snowResizeTimer = window.setTimeout(function () {
+                if (!snowRunning) return;
+                snowFlakeCount = window.innerWidth < 768 ? 32 : 54;
+                if (snowUseWorker && snowWorker) snowWorker.postMessage(Object.assign({ type: 'resize' }, readSnowLayout()));
+                else resizeFallbackSnow();
+            }, 120);
+        });
         document.addEventListener('visibilitychange', syncSnowLoop);
-        document.addEventListener('theme-changed', function () { window.setTimeout(syncSnowLoop, 30); });
+        document.addEventListener('theme-changed', syncSnowLoop);
         document.addEventListener('astro:page-load', syncSnowLoop);
         reducedMotion.addEventListener('change', syncSnowLoop);
 
-        // 初始隐藏的 Tab 面板 / 手风琴展开（不新增 DOM 节点、只切 display/class）与窗口缩放后补扫；
-        // decorateCap 对已装饰且尺寸未变的节点直接 return，幂等且绝不重洗雪形。
-        var capScanTimer = 0;
-        function scheduleCapScan() {
-            window.clearTimeout(capScanTimer);
-            capScanTimer = window.setTimeout(function () { scanCaps(document); }, 90);
-        }
-        window.addEventListener('resize', scheduleCapScan);
-        document.addEventListener('click', function () {
-            window.setTimeout(scheduleCapScan, 60);
-            window.setTimeout(scheduleCapScan, 320);
-        });
-
-        // 启动（字体加载完成后只重算宽度发生变化了的按钮，种子不变、雪形风格不漂）
-        scanCaps(document);
+        // 启动（字体加载完成后只重算宽度发生变化的按钮，种子不变、雪形风格不漂；非圣诞访客零扫描）
+        initSnowEngine();
+        if (isChristmas()) collectCaps(document, false);
         if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(function () { scanCaps(document); });
+            document.fonts.ready.then(function () {
+                if (!isChristmas()) return;
+                capWidthCache = new WeakMap();
+                collectCaps(document, false);
+            });
         }
         syncSnowLoop();
         if (isChristmas()) schedule(3500);
