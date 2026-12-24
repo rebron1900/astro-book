@@ -2,6 +2,7 @@
 // import lib
 import type { Tag } from '@ts-ghost/content-api';
 import { settings } from '../config/site';
+import SeasonalDecor from '../seasonal/SeasonalDecor.astro';
 import '../styles/book.scss';
 // ...
 const { post } = Astro.props;
@@ -60,6 +61,7 @@ const isFullWidth = post && post.tags.some((tag: Tag) => tag.slug === 'hash-page
                 </div>
             </aside>
         </main>
+        <SeasonalDecor />
         <Fragment set:html={settings?.codeinjection_foot} />
     </body>
 </html>

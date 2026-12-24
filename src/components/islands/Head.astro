@@ -1,6 +1,8 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import { settings } from '../../config/site';
+import { ACTIVE_SEASONAL, DEFAULT_SEASONAL_THEME, DEFAULT_SEASONAL_UNTIL_MS, SEASONAL_MANUAL_SESSION_KEY } from '../../seasonal/config';
+import { themes } from '../../config/theme';
 import { normalizeSlug, normalizeData } from '../../lib/utils/help';
 import { plainExcerpt } from '../../lib/plain-excerpt';
 
@@ -68,22 +70,58 @@ if (post) {
 <link rel="preconnect" href="https://cdn.1900.live" crossorigin />
 <link rel="dns-prefetch" href="https://images.unsplash.com" />
 
-<script is:inline>
+<script
+    is:inline
+    define:vars={{
+        defaultSeasonalTheme: DEFAULT_SEASONAL_THEME,
+        seasonalThemeDesc: ACTIVE_SEASONAL?.theme.desc ?? '',
+        defaultSeasonalUntilMs: DEFAULT_SEASONAL_UNTIL_MS,
+        seasonalManualKey: SEASONAL_MANUAL_SESSION_KEY,
+        themeTypeMap: Object.fromEntries(themes.map((item) => [item.name, item.type]))
+    }}
+>
     const changeTheme = () => {
-        const theme = localStorage.theme || 'auto';
-        if (theme !== 'auto') {
-            document.documentElement.classList.add(theme);
-            document.documentElement.setAttribute('data-theme', theme);
-
-            localStorage.theme = theme;
-            localStorage.themetype = localStorage.themetype || 'light';
-        } else {
-            const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            localStorage.themetype = prefersDarkScheme ? 'dark' : 'light';
+        let manualTheme = '';
+        try {
+            manualTheme = sessionStorage.getItem(seasonalManualKey) || '';
+        } catch (e) {
+            manualTheme = '';
         }
 
+        const inDefaultWindow = Boolean(defaultSeasonalTheme) && Date.now() < defaultSeasonalUntilMs;
+        const useSeasonalDefault = inDefaultWindow && !manualTheme;
+        const theme = useSeasonalDefault ? defaultSeasonalTheme : localStorage.theme || 'auto';
+        const root = document.documentElement;
+
+        root.setAttribute('data-theme', theme);
+        if (theme !== 'auto') {
+            root.classList.add(theme);
+        } else {
+            root.classList.remove('auto');
+        }
+
+        if (defaultSeasonalTheme && theme !== defaultSeasonalTheme) {
+            root.classList.remove(defaultSeasonalTheme);
+        }
+
+        const themeType =
+            theme === 'auto'
+                ? window.matchMedia('(prefers-color-scheme: dark)').matches
+                    ? 'dark'
+                    : 'light'
+                : themeTypeMap[theme] || (localStorage.themetype === 'dark' ? 'dark' : 'light');
+        root.dataset.themeType = themeType;
+
+        if (useSeasonalDefault) {
+            if (localStorage.getItem('seasonalOptOut')) localStorage.removeItem('seasonalOptOut');
+            root.dataset.activeThemeLabel = seasonalThemeDesc || '圣诞夜';
+            return;
+        }
+
+        localStorage.themetype = themeType;
         localStorage.name = localStorage.name || '自适应';
-        localStorage.theme = theme || 'auto';
+        if (localStorage.theme !== theme) localStorage.theme = theme;
+        root.dataset.activeThemeLabel = localStorage.name;
     };
 
     changeTheme();

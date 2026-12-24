@@ -1,0 +1,848 @@
+// ==========================================================================
+// 圣诞夜主题（christmas）—— 仅在 html.christmas 下生效
+// 通过 SeasonalDecor.astro 以 ?inline 内联进 <body> 持久层：
+// 1) 不受 ClientRouter 换页替换 <head> 样式节点影响；2) 原有侧栏/页边距布局完全不动；
+// 3) 所有选择器都挂在 html.christmas 下，切走主题或剥离文件即可完全移除。
+// 本文件零外部 Sass 依赖，可独立编译。
+// ==========================================================================
+
+html.christmas {
+    color-scheme: dark;
+
+    --gray-100: rgba(235, 240, 225, 0.07);
+    --gray-200: rgba(235, 240, 225, 0.12);
+    --gray-300: rgba(235, 240, 225, 0.2);
+    --gray-400: rgba(235, 240, 225, 0.3);
+    --gray-500: rgba(235, 240, 225, 0.44);
+    --gray-600: #b8c2ae;
+    --gray-700: #d6dcc8;
+    --color-text-secondary: #d6dcc8;
+    --text-muted: #a8b39f;
+
+    --red-soft: rgba(176, 36, 50, 0.24);
+    --green-soft: rgba(46, 125, 84, 0.26);
+
+    --color-link: #ddb56c;
+    --color-visited-link: #c8a05c;
+    --color-hover-link: #f2d08c;
+    --color-burgundy: #a92432;
+    --color-burgundy-bright: #c93543;
+
+    --body-background: #0d1b16;
+    --body-font-color: #ece7da;
+
+    --icon-filter: none;
+    --shiki-dark-bg: #0a1612;
+    --shiki-dark: #ece7da;
+
+    --hint-color-info: #6fc7a8;
+    --hint-color-warning: #e5c069;
+    --hint-color-danger: #e46b75;
+    --map-stuck-shadow: 0 1px 3px rgb(0 0 0 / 0.45), 0 16px 38px rgb(0 0 0 / 0.55);
+
+    // 原 code-dark 配色内联（避免依赖全局 Sass mixin，保证 ?inline 独立编译纯净无泄漏）
+    .astro-code {
+        background-color: var(--shiki-dark-bg);
+        position: relative;
+
+        span {
+            color: var(--shiki-dark);
+            font-style: var(--shiki-dark-font-style);
+            font-weight: var(--shiki-dark-font-weight);
+            text-decoration: var(--shiki-dark-text-decoration);
+        }
+
+        code span {
+            &.highlighted {
+                margin: 0 -24px;
+                padding: 0 24px;
+                width: calc(100% + 48px);
+                display: inline-block;
+                transition: background-color var(--motion-base);
+                background-color: var(--gray-200);
+            }
+
+            &.diff {
+                margin: 0 -24px;
+                padding: 0 24px;
+                width: calc(100% + 48px);
+                display: inline-block;
+                transition: background-color var(--motion-base);
+
+                &::before {
+                    position: absolute;
+                    left: 4px;
+                }
+
+                &.add {
+                    background-color: var(--green-soft);
+                    &:before {
+                        content: '+';
+                        color: var(--hint-color-danger);
+                    }
+                }
+
+                &.remove {
+                    background-color: var(--red-soft);
+                    &:before {
+                        content: '-';
+                        color: var(--hint-color-danger);
+                    }
+                }
+            }
+        }
+    }
+
+    body {
+        background-color: var(--body-background);
+        background-image:
+            radial-gradient(ellipse 85% 52% at 50% -10%, rgba(38, 92, 64, 0.38), transparent 70%),
+            radial-gradient(ellipse 75% 45% at 50% 110%, rgba(128, 28, 42, 0.18), transparent 72%);
+        background-attachment: fixed;
+    }
+
+    .spatial-bg {
+        display: none;
+    }
+
+    .book-menu-nav .menu-flag-item > .menu-flag-marker {
+        background-color: var(--color-burgundy-bright);
+    }
+
+    .filter-chip.is-active {
+        background: var(--color-burgundy) !important;
+        border-color: color-mix(in srgb, #ffffff 22%, var(--color-burgundy)) !important;
+        color: #fdf6ea !important;
+
+        span {
+            color: rgba(253, 246, 234, 0.85) !important;
+        }
+    }
+
+    // 角饰退到背景层衬托侧栏，品牌/页脚文字加一点柔和暗影保证在松针上同样清晰
+    .book-brand .site-title,
+    .book-brand .site-desc,
+    .book-brand p,
+    .book-copy-wrap,
+    .book-copy-wrap a,
+    .book-toc-content .toc-title,
+    .toc-relitu {
+        text-shadow: 0 1px 4px rgba(4, 12, 8, 0.85);
+    }
+
+    .relitu-container {
+        filter: hue-rotate(-82deg) saturate(0.72) brightness(1.12);
+    }
+
+    // ---------- 2a. 搜索框骑线积雪（保持已通过验收的造型） ----------
+    .book-search {
+        input {
+            position: relative;
+            z-index: 2;
+            background: color-mix(in srgb, var(--body-font-color) 11%, var(--body-background));
+            border-color: rgba(235, 240, 225, 0.16);
+        }
+
+        &::before {
+            content: '';
+            position: absolute;
+            left: 3px;
+            right: 3px;
+            top: -11.2px;
+            height: 32px;
+            z-index: 3;
+            pointer-events: none;
+            background: url('/seasonal/christmas/snow-ridge.svg') left top / 100% 100% no-repeat;
+            filter: drop-shadow(0 1.5px 2px rgba(3, 10, 7, 0.38));
+        }
+    }
+
+    // ---------- 2b. Tab / 按钮 / 筛选器积雪（只沿圆角间直线段，两端在直线内平滑收薄到 0） ----------
+    // 雪形为 JS 按每个按钮实测宽度与 border-radius 生成的内联 SVG（viewBox 与按钮像素 1:1 对应），
+    // 雪路径 x 坐标严格限制在 [rL, w - rR] 直线区间内，不压圆角、不拉伸变形、左右无硬截断；
+    // 无 JS 时不显示兜底雪（--sx-cap-img 默认 none），避免未定位雪形压圆角。
+    .filter-chip,
+    .timeline-load-more,
+    .book-btn,
+    .kg-btn {
+        position: relative;
+    }
+
+    .filter-chip,
+    .timeline-load-more,
+    .tside-vtabs,
+    .act-tabs-head,
+    .bk-tabs,
+    .bk-pill,
+    a.book-btn,
+    .kg-btn {
+        overflow: visible;
+
+        &::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: auto;
+            top: var(--sx-cap-top, -12px);
+            width: 100%;
+            height: var(--sx-cap-h, 23px);
+            z-index: 3;
+            pointer-events: none;
+            background-image: var(--sx-cap-img, none);
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+            background-position: left top;
+            filter: drop-shadow(0 1.5px 2px rgba(3, 10, 7, 0.35));
+        }
+    }
+
+    .bk-tabs::after {
+        z-index: 4;
+    }
+
+    // ---------- 装饰层显隐 ----------
+    .sx-layer {
+        display: contents;
+    }
+
+    // ---------- 右下角背景圣诞树 + 轻微闪烁彩灯（背景层，不遮文字） ----------
+    .sx-tree {
+        position: fixed;
+        z-index: 46; // 在底部雪毯（45）之上，树底自然立在雪前；低于浮动按钮（94+）
+        pointer-events: none;
+        right: 1.2vw;
+        bottom: 9px; // 树根插在底部雪毯雪线里
+        width: 138px;
+        filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.4));
+    }
+
+    .sx-tree-img {
+        display: block;
+        width: 100%;
+        height: auto;
+        // 树根底部 8px 羽化融进雪面，不出现生硬矩形底边
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 8px), transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 8px), transparent 100%);
+    }
+
+    .sx-tree-lights {
+        position: absolute;
+        inset: 0;
+    }
+
+    .sx-tlight {
+        position: absolute;
+        width: 3.4px;
+        height: 3.4px;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        background-image: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.9), transparent 65%);
+        animation: sx-light-twinkle var(--d, 3s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    // ---------- 背景弧线飞行雪橇（点击圣诞老人触发彩蛋） ----------
+    .sx-sky {
+        position: fixed;
+        inset: 0;
+        z-index: 29;
+        pointer-events: none;
+    }
+
+    .sx-sleigh {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 250px;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        will-change: transform;
+        filter: drop-shadow(0 0 10px rgba(255, 214, 130, 0.16)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.28));
+        transition: filter 0.25s ease;
+    }
+
+    // 只有 JS 正在驱动飞行时才加 .is-flying：持久层残留 / bfcache 恢复都绝不会闪出未飞行雪橇
+    .sx-sleigh.is-flying {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        cursor: pointer;
+    }
+
+    .sx-sleigh.is-flying:hover {
+        filter: drop-shadow(0 0 14px rgba(255, 214, 130, 0.36)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.32));
+    }
+
+    .sx-sleigh-flip {
+        transform: scaleX(1);
+    }
+
+    .sx-sleigh.is-rtl .sx-sleigh-flip {
+        transform: scaleX(-1);
+    }
+
+    .sx-sleigh-bob {
+        animation: sx-sleigh-float 1.6s ease-in-out infinite alternate;
+    }
+
+    .sx-sleigh svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        pointer-events: none; // 点击统一落在 #sx-sleigh 容器热区上
+    }
+
+    // 透明点击热区铺满雪橇外框，方便戳中奔跑中的圣诞老人
+    .sx-sleigh-hit {
+        position: absolute;
+        inset: 6% 2% 4% 2%;
+        border-radius: 40%;
+        background: transparent;
+    }
+
+    // ---------- 四角不对称松枝装饰（放在 z-index:-1 背景层：环抱 UI 而不压字、不推挤布局） ----------
+    .sx-corners {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        overflow: hidden;
+    }
+
+    .sx-corner {
+        position: absolute;
+        display: block;
+        height: auto;
+        user-select: none;
+    }
+
+    // 底层松枝（z-index:-1 画在正文/侧栏/热力图之下，因此大幅松枝也不会遮挡 Logo 或文字）
+    // 左上：恢复第一版浓密饱满的松枝彩灯金球，左上伸展与左侧垂蔓环抱侧栏
+    .sx-corner--tl {
+        width: 296px;
+        top: -6px;
+        left: -8px;
+    }
+
+    // 右上：雪松针冬青红果松果金星枝，与左上不对称构图
+    .sx-corner--tr {
+        width: 228px;
+        top: -14px;
+        right: -12px;
+    }
+
+    // 左下：松果桂皮果簇贴左下角（独立于 .sx-corners，position:fixed 且高于底部雪毯，不被雪盖住）
+    .sx-corner--bl {
+        position: fixed;
+        z-index: 47;
+        pointer-events: none;
+        width: 164px;
+        bottom: 4px; // 松果底部略嵌进雪毯，整体在雪上层
+        left: -10px;
+    }
+
+    // 右下：不放传统角饰，由背景圣诞树承担 → 「浓、丰、低、树」四种不对称节奏
+
+    // 零星金芒小星与淡雪晶点缀留白（参考海报散落的星星雪花，不抢戏）
+    .sx-spark {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        background: #e9c37c;
+        clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+        opacity: 0.45;
+        animation: sx-sparkle var(--sd, 4s) ease-in-out var(--sdel, 0s) infinite;
+    }
+
+    // 顶部横拉装饰彩灯串（前景层，保持清晰）
+    .sx-top-lights {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        pointer-events: none;
+        overflow: hidden;
+    }
+
+    .sx-lights {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 64px;
+        pointer-events: none;
+    }
+
+    .sx-light-wire {
+        display: block;
+        width: 100%;
+        height: 64px;
+        opacity: 0.85;
+    }
+
+    .sx-light-stem {
+        position: absolute;
+        display: block;
+        width: 1.2px;
+        background: #355243;
+        transform: translateX(-50%);
+    }
+
+    .sx-lbulb {
+        position: absolute;
+        display: block;
+        border-radius: 50%;
+        transform: translate(-50%, 0);
+        background-image: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.92), transparent 62%);
+        animation: sx-light-twinkle var(--d, 3s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    // ---------- 高效 Canvas 飘雪（参考 MIT 开源 react-snowfall：单画布 + 预渲染雪片精灵 + 单 rAF） ----------
+    .sx-snow-canvas {
+        position: fixed;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        z-index: 31;
+        pointer-events: none;
+    }
+
+    // ---------- 视口底部积雪：盖在页面卡片之上，松果与圣诞树立在雪前 ----------
+    // 层级从下到上：页面背景/四角松枝(-1) < 内容卡片(0~10) < 底部雪(45) < 圣诞树(46) < 左下松果(47)
+    // 移动端底部导航栏 z-index:55、桌面浮动按钮 z-index:94+ 仍在雪上方；雪层 pointer-events:none 不挡点击。
+    .sx-ground {
+        position: fixed;
+        inset: auto 0 0 0;
+        // 防止换页时旧缓存样式里的 inset:0 把底部雪顶到视口顶部
+        top: auto !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 23px;
+        z-index: 45;
+        pointer-events: none;
+        overflow: hidden;
+        background: url('/seasonal/christmas/snow-ground.svg') left bottom / auto 100% repeat-x;
+        filter: drop-shadow(0 -2px 3px rgba(3, 10, 7, 0.28));
+    }
+
+    // ---------- 彩蛋：提示 toast / 星光粒子 / 纸屑礼花 / 圣诞夜签贺卡 ----------
+    .sx-toast {
+        position: fixed;
+        z-index: 210;
+        left: 0;
+        top: 0;
+        transform: translate(-50%, -100%);
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(18, 42, 32, 0.94);
+        border: 1px solid rgba(233, 195, 124, 0.55);
+        color: #ffe7b3;
+        font-size: 12px;
+        line-height: 1.4;
+        white-space: nowrap;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 12px rgba(255, 217, 142, 0.14);
+        pointer-events: none;
+        opacity: 0;
+    }
+
+    .sx-particle {
+        position: fixed;
+        z-index: 205;
+        left: 0;
+        top: 0;
+        pointer-events: none;
+        border-radius: 50%;
+        will-change: transform, opacity;
+    }
+
+    .sx-confetti {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 10px;
+        height: 14px;
+        z-index: 206;
+        pointer-events: none;
+        border-radius: 2px;
+        will-change: transform, opacity;
+    }
+
+    .sx-egg-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 220;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .sx-egg-modal.is-open {
+        display: flex;
+    }
+
+    .sx-egg-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(4, 13, 9, 0.66);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        animation: sx-fade-in 0.25s ease-out;
+    }
+
+    .sx-egg-card {
+        position: relative;
+        z-index: 1;
+        width: min(390px, 100%);
+        padding: 30px 28px 24px;
+        border-radius: 16px;
+        background:
+            radial-gradient(ellipse 90% 45% at 50% 0%, rgba(46, 110, 75, 0.36), transparent 70%),
+            linear-gradient(165deg, #132b21 0%, #0d1f18 100%);
+        border: 1px solid rgba(233, 195, 124, 0.72);
+        box-shadow:
+            0 0 0 4px #10251c,
+            0 0 0 5px rgba(233, 195, 124, 0.28),
+            0 28px 70px rgba(0, 0, 0, 0.6),
+            inset 0 0 40px rgba(233, 195, 124, 0.05);
+        color: #f4efe2;
+        text-align: center;
+        animation: sx-card-pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+
+        &::before,
+        &::after {
+            content: '';
+            position: absolute;
+            width: 38px;
+            height: 38px;
+            border-color: rgba(233, 195, 124, 0.5);
+            border-style: solid;
+            pointer-events: none;
+        }
+
+        &::before {
+            top: 10px;
+            left: 10px;
+            border-width: 1px 0 0 1px;
+            border-top-left-radius: 8px;
+        }
+
+        &::after {
+            bottom: 10px;
+            right: 10px;
+            border-width: 0 1px 1px 0;
+            border-bottom-right-radius: 8px;
+        }
+    }
+
+    .sx-egg-close {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: rgba(244, 239, 226, 0.62);
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+
+        &:hover {
+            color: #ffe7b3;
+            background: rgba(255, 255, 255, 0.06);
+        }
+    }
+
+    .sx-egg-eyebrow {
+        margin: 0 0 12px;
+        color: #ddb56c;
+        font-size: 11px;
+        letter-spacing: 0.22em;
+    }
+
+    .sx-egg-emblem {
+        width: 54px;
+        height: 40px;
+        margin: 0 auto 8px;
+        display: block;
+    }
+
+    .sx-egg-badge {
+        display: inline-block;
+        margin-bottom: 10px;
+        padding: 3px 12px;
+        border-radius: 999px;
+        background: rgba(169, 36, 50, 0.9);
+        color: #fff5ea;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        box-shadow: 0 2px 10px rgba(169, 36, 50, 0.4);
+    }
+
+    .sx-egg-title {
+        margin: 0 0 12px;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: #f6d89b;
+        text-shadow: 0 2px 12px rgba(233, 195, 124, 0.2);
+    }
+
+    .sx-egg-text {
+        margin: 0 auto 16px;
+        max-width: 290px;
+        font-size: 15px;
+        line-height: 1.8;
+        color: #f4efe2;
+    }
+
+    .sx-egg-divider {
+        margin: 0 auto 12px;
+        width: 120px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(233, 195, 124, 0.65), transparent);
+        position: relative;
+
+        &::after {
+            content: '✦';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            padding: 0 8px;
+            background: #11271e;
+            color: #e9c37c;
+            font-size: 11px;
+        }
+    }
+
+    .sx-egg-meta {
+        margin: 0 0 22px;
+        font-size: 12.5px;
+        line-height: 1.9;
+        color: #c9d3bf;
+
+        .sx-lucky-dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            margin: 0 4px -1px 6px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14);
+        }
+    }
+
+    .sx-egg-seal {
+        position: absolute;
+        right: 24px;
+        bottom: 86px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 35% 30%, #c83544, #8f1724 75%);
+        color: rgba(255, 240, 220, 0.92);
+        font-family: Georgia, serif;
+        font-size: 12px;
+        line-height: 1.05;
+        letter-spacing: 0.04em;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 0 0 3px rgba(120, 14, 26, 0.45);
+        transform: rotate(-12deg);
+        opacity: 0.88;
+        pointer-events: none;
+
+        small {
+            font-size: 7px;
+            letter-spacing: 0.1em;
+        }
+
+        &.stamp-anim {
+            animation: sx-stamp 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+        }
+    }
+
+    .sx-egg-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+
+        button {
+            appearance: none;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 12.5px;
+            line-height: 1.2;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+            border: 1px solid rgba(233, 195, 124, 0.42);
+            background: rgba(255, 255, 255, 0.04);
+            color: #f3e7cb;
+
+            &:hover {
+                background: rgba(233, 195, 124, 0.14);
+                border-color: rgba(233, 195, 124, 0.8);
+            }
+
+            &:active {
+                transform: scale(0.96);
+            }
+
+            &.sx-btn-primary {
+                background: linear-gradient(135deg, #b92a3a, #93202d);
+                border-color: rgba(255, 210, 170, 0.45);
+                color: #fff8ee;
+                font-weight: 600;
+
+                &:hover {
+                    background: linear-gradient(135deg, #ca3445, #a52633);
+                }
+            }
+        }
+    }
+
+    @media screen and (max-width: 47.84rem) {
+        // 手机：底层松枝小簇贴边，完全不改抽屉/导航任何尺寸
+        .sx-corner--tl {
+            width: 138px;
+            top: -14px;
+            left: -16px;
+        }
+
+        .sx-corner--tr {
+            width: 118px;
+            top: -10px;
+            right: -18px;
+        }
+
+        .sx-corner--bl {
+            width: 98px;
+            bottom: 0;
+            left: -8px;
+        }
+
+        .sx-spark {
+            display: none;
+        }
+
+        // 手机筛选横滑容器 overflow-x:auto 会把上边框以上的雪削平；
+        // 等量「上内边距 + 负上边距」补偿给雪留出滚动裁剪区，胶囊自身 y/x 位置完全不变
+        .filter-chips {
+            padding-top: 12px;
+            margin-top: -12px;
+        }
+
+        .sx-tree {
+            // 立在底部工具栏（z-index:55）右上沿的积雪里、低于「更多」浮层（97）：
+            // 树底对齐工具栏顶边下 1.5px（雪丘雪唇线），配合树根羽化刚好插进工具栏顶部的雪里
+            z-index: 56;
+            width: 76px;
+            right: 20px; // 往左挪一点，更稳地落在工具栏顶边直段雪唇上
+            bottom: calc(var(--bk-tab-inset, 0.55rem) + var(--bk-tab-h, 3.4rem) + env(safe-area-inset-bottom, 0px) + 4px);
+            opacity: 0.98;
+        }
+
+        .sx-tree-img {
+            // 羽化收轻到最底 3px，保留树根枝叶清晰度，只去生硬底边
+            -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3px), transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 3px), transparent 100%);
+        }
+
+        .sx-sleigh {
+            width: 180px;
+        }
+
+        .sx-tlight {
+            width: 2.6px;
+            height: 2.6px;
+        }
+
+        .sx-lbulb {
+            opacity: 0.85;
+        }
+
+        .sx-corner--bl {
+            width: 92px;
+            bottom: 14px;
+            left: -10px;
+        }
+
+        // 手机底部雪与按钮同款圆润雪丘质感
+        .sx-ground {
+            height: 16px;
+        }
+
+        .sx-snow-canvas {
+            opacity: 0.85;
+        }
+
+        .sx-egg-card {
+            padding: 26px 20px 20px;
+        }
+
+        .sx-egg-seal {
+            display: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sx-snow-canvas,
+        .sx-sleigh {
+            display: none;
+        }
+
+        .sx-sleigh-bob,
+        .sx-tlight,
+        .sx-lbulb,
+        .sx-spark {
+            animation: none;
+        }
+
+        .sx-egg-card,
+        .sx-egg-backdrop {
+            animation: none;
+        }
+    }
+}
+
+// 非圣诞主题下装饰层完全不显示（零布局占位、零绘制开销）
+.sx-layer {
+    display: none;
+}
+
+@keyframes sx-sleigh-float {
+    from { transform: translate3d(0, -2px, 0) rotate(-1.2deg); }
+    to { transform: translate3d(0, 3px, 0) rotate(1.4deg); }
+}
+
+@keyframes sx-light-twinkle {
+    0%, 100% { opacity: 0.38; box-shadow: 0 0 3px 0.5px currentColor; }
+    50% { opacity: 1; box-shadow: 0 0 8px 2px currentColor; }
+}
+
+@keyframes sx-sparkle {
+    0%, 100% { opacity: 0.22; transform: scale(0.75) rotate(0deg); }
+    50% { opacity: 0.68; transform: scale(1.12) rotate(20deg); }
+}
+
+@keyframes sx-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes sx-card-pop {
+    from { opacity: 0; transform: translateY(16px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes sx-stamp {
+    0% { transform: scale(2.1) rotate(-26deg); opacity: 0; }
+    70% { transform: scale(0.92) rotate(-10deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-12deg); opacity: 0.88; }
+}

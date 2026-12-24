@@ -10,10 +10,11 @@
  * 先折再切，两段动画各自看得见，也不会出现「快照里列表还开着、动画结束时突然消失」的跳变。
  */
 import config, { type ThemeConfig } from '../../config';
+import { SEASONAL_MANUAL_SESSION_KEY } from '../../seasonal/config';
 import { createTippy } from './tippy';
 
 function currentTheme(): ThemeConfig {
-    const stored = localStorage.theme || 'auto';
+    const stored = document.documentElement.dataset.theme || localStorage.theme || 'auto';
     return config.themes.find((theme) => theme.name === stored) ?? config.themes[config.themes.length - 1];
 }
 
@@ -27,8 +28,18 @@ function changeTheme(theme: ThemeConfig): void {
     localStorage.setItem('name', theme.desc);
     localStorage.setItem('theme', theme.name);
     localStorage.setItem('themetype', theme.type);
+    // 访客手动选过主题：当次标签页会话内以手动选择为准，不再被季节默认主题盖回（新会话仍默认季节主题）
+    try {
+        sessionStorage.setItem(SEASONAL_MANUAL_SESSION_KEY, theme.name);
+    } catch {
+        // 隐私模式下 sessionStorage 不可用时忽略
+    }
+    localStorage.removeItem('seasonalOptOut');
     // 用 classList 替换主题类，避免 setAttribute('class') 清掉 html 上其他脚本添加的类
     const root = document.documentElement;
+    root.dataset.theme = theme.name;
+    root.dataset.themeType = theme.type;
+    root.dataset.activeThemeLabel = theme.desc;
     root.classList.remove(...config.themes.map((item) => item.name));
     root.classList.add(theme.name);
     syncThemeLabel();

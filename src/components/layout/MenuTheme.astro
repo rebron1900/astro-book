@@ -42,7 +42,7 @@ const icon = animIconMarkup.palette ?? getSvg('theme');
     // 首屏同步纠正主题名（本脚本就在标记后面，解析到这里就执行，不会闪默认名）
     (() => {
         const label = document.querySelector('[data-theme-label]');
-        const name = localStorage.name;
+        const name = document.documentElement.dataset.activeThemeLabel || localStorage.name;
         if (label && name) label.textContent = name;
     })();
 </script>

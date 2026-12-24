@@ -2,15 +2,19 @@
 import type { MapTheme } from './constants';
 import { REPLAY_TRANSPARENT } from './constants';
 
-/** 站点主题类型存在 localStorage.themetype（'light' | 'dark'），兜底看 html 的 class */
+/** 优先读当前页面实际主题明暗 data-theme-type（兼容季节默认主题不改 localStorage），再读 localStorage.themetype */
 export function readTheme(): MapTheme {
+    const domType = document.documentElement.dataset.themeType;
+    if (domType === 'light' || domType === 'dark') return domType;
     try {
         const stored = window.localStorage.getItem('themetype');
         if (stored === 'light' || stored === 'dark') return stored;
     } catch {
         // 隐私模式等 localStorage 不可用的场景，直接看 class
     }
-    return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    return document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('christmas')
+        ? 'dark'
+        : 'light';
 }
 
 /** 视野动画时长；用户开了「减少动态效果」时直接跳过去 */

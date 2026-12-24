@@ -88,7 +88,7 @@ class MapHandler {
 
         this.map = new mapboxgl.Map({
             container: 'map',
-            style: `mapbox://styles/mapbox/${localStorage.themetype}-v10`,
+            style: `mapbox://styles/mapbox/${document.documentElement.dataset.themeType || localStorage.themetype || 'light'}-v10`,
             center: [108.14, 33.87],
             zoom: 3,
             minZoom: 3,

@@ -1,0 +1,3 @@
+// 季节主题样式入口：在这里按节日 @import 对应文件。
+// 剥离某节日时删掉对应 import，并将 src/seasonal/config.ts 的 ACTIVE_SEASONAL_ID 改为 null。
+@import 'christmas';

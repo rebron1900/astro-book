@@ -66,6 +66,8 @@ type OverlayState = 'ready' | 'empty' | 'fail';
 const CLUSTER_AT = 17;
 
 const isDarkTheme = () => {
+    const domType = document.documentElement.dataset.themeType;
+    if (domType === 'dark' || domType === 'light') return domType === 'dark';
     try {
         const stored = window.localStorage.getItem('themetype');
         if (stored === 'dark' || stored === 'light') return stored === 'dark';

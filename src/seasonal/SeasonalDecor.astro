@@ -1,0 +1,1024 @@
+---
+import { readFileSync } from 'node:fs';
+import { ACTIVE_SEASONAL } from './config';
+import seasonalCss from '../styles/seasonal/_index.scss?inline';
+
+// 内联 SVG 让 SMIL 驯鹿奔跑动画原生运行（<img> 模式浏览器规范冻结 SMIL）；加 sx- 前缀隔离渐变 ID。
+const sleighSvgRaw = readFileSync(new URL('../../public/seasonal/christmas/santa-sleigh.svg', import.meta.url), 'utf8');
+const sleighInline = sleighSvgRaw
+    .replace(/url\(#([^)]+)\)/g, 'url(#sx-$1)')
+    .replace(/id="([^"]+)"/g, 'id="sx-$1"');
+
+// 确定性伪随机生成雪花与彩灯参数：构建期算好，运行时零 DOM 创建、飘雪零逐帧 JS。
+let seed = 20251225;
+const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+};
+
+// 顶部装饰彩灯：沿二次贝塞尔抛物线与 SVG 电线 (M30 8 Q500 48 970 8) 严格对齐。
+const wireColors = ['#ffd98e', '#ffd98e', '#f25c6a', '#ffe9b8', '#7ad9ab', '#ffd98e', '#f25c6a', '#ffe9b8'];
+const lightBulbs = Array.from({ length: 29 }, (_, i) => {
+    const t = (i + 0.6) / 29.2;
+    const xPct = 3 + 94 * t;
+    const yPx = 8 + 80 * t * (1 - t);
+    return {
+        x: xPct.toFixed(2),
+        y: (yPx + 5.5).toFixed(2),
+        wireY: yPx.toFixed(2),
+        color: wireColors[i % wireColors.length],
+        dur: (2.6 + rand() * 2.6).toFixed(2),
+        delay: (-rand() * 5).toFixed(2),
+        size: i % 3 === 0 ? 4.6 : 4
+    };
+});
+
+const treeLightPalette = [
+    '#ffd98e', '#ffd98e', '#f25565', '#ffd98e', '#7be0ad',
+    '#ffe8b0', '#ffd98e', '#6ec9f2', '#f25565', '#ffd98e'
+];
+const treeLightCoords: Array<[number, number]> = [
+    [46, 23], [56, 26],
+    [37, 35], [50, 33], [62, 38],
+    [28, 48], [43, 46], [58, 49], [72, 46],
+    [22, 61], [36, 59], [51, 63], [66, 58], [80, 62],
+    [15, 77], [29, 75], [45, 80], [61, 77], [78, 80]
+];
+const treeBulbs = treeLightCoords.map(([x, y], i) => ({
+    x,
+    y,
+    color: treeLightPalette[i % treeLightPalette.length],
+    dur: (2.4 + rand() * 2.4).toFixed(2),
+    delay: (-rand() * 4.8).toFixed(2)
+}));
+
+// 背景留白处几颗克制的金芒小星与雪晶（呼应参考海报的散落点缀）
+const sparkles = [
+    { left: '42%', top: '14%', d: '3.8s', del: '-1.2s', s: '13px' },
+    { left: '76%', top: '42%', d: '4.6s', del: '-0.4s', s: '11px' },
+    { left: '31%', top: '56%', d: '4.2s', del: '-2.6s', s: '12px' },
+    { left: '88%', top: '64%', d: '5.1s', del: '-1.9s', s: '10px' },
+    { left: '64%', top: '22%', d: '5.4s', del: '-0.8s', s: '14px' }
+];
+
+const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
+---
+
+{
+    isChristmas && (
+        <div class="sx-layer" transition:persist="sx-layer-v6">
+            {/* 季节样式直接内联在 body 持久层：不随 ClientRouter 替换 <head> 而丢失或被旧缓存覆盖；带标记便于去重 */}
+            <style is:inline data-sx-seasonal="christmas" set:html={seasonalCss} />
+
+            {/* 右下角背景圣诞树（背景层不压字；手机端独立定位在右下角底栏上方） */}
+            <div class="sx-tree" aria-hidden="true">
+                <img class="sx-tree-img" src="/seasonal/christmas/tree.webp" alt="" decoding="async" loading="eager" />
+                <div class="sx-tree-lights">
+                    {treeBulbs.map((b) => (
+                        <i
+                            class="sx-tlight"
+                            style={`left:${b.x}%;top:${b.y}%;background-color:${b.color};color:${b.color};--d:${b.dur}s;--delay:${b.delay}s`}
+                        />
+                    ))}
+                </div>
+            </div>
+
+            {/* 唯一雪橇实例：默认 visibility:hidden，只有 JS 驱动飞行时加 .is-flying 才可见 */}
+            <div class="sx-sky" aria-hidden="true">
+                <div class="sx-sleigh" id="sx-sleigh">
+                    <div class="sx-sleigh-flip">
+                        <div class="sx-sleigh-bob">
+                            <Fragment set:html={sleighInline} />
+                        </div>
+                    </div>
+                    <div class="sx-sleigh-hit" />
+                </div>
+            </div>
+
+            {/* 四角不对称松枝装饰：左上/右上在背景层 z-index:-1 不遮 Logo；左下松果独立放在底部雪上层 */}
+            <div class="sx-corners" aria-hidden="true">
+                <img class="sx-corner sx-corner--tl" src="/seasonal/christmas/corner-tl.webp" alt="" decoding="async" loading="eager" />
+                <img class="sx-corner sx-corner--tr" src="/seasonal/christmas/corner-tr-v2.webp" alt="" decoding="async" loading="eager" />
+                {sparkles.map((s) => (
+                    <span
+                        class="sx-spark"
+                        style={`left:${s.left};top:${s.top};width:${s.s};height:${s.s};--sd:${s.d};--sdel:${s.del}`}
+                    />
+                ))}
+            </div>
+
+            {/* 顶部横拉彩灯串（前景层） */}
+            <div class="sx-top-lights" aria-hidden="true">
+                <div class="sx-lights">
+                    <svg class="sx-light-wire" viewBox="0 0 1000 64" preserveAspectRatio="none">
+                        <path d="M30 8 Q500 48 970 8" fill="none" stroke="#355243" stroke-width="1.4" vector-effect="non-scaling-stroke" />
+                    </svg>
+                    {lightBulbs.map((b) => (
+                        <Fragment>
+                            <span class="sx-light-stem" style={`left:${b.x}%;top:${b.wireY}px;height:5.5px`} />
+                            <i
+                                class="sx-lbulb"
+                                style={`left:${b.x}%;top:${b.y}px;background-color:${b.color};color:${b.color};width:${b.size}px;height:${b.size}px;--d:${b.dur}s;--delay:${b.delay}s`}
+                            />
+                        </Fragment>
+                    ))}
+                </div>
+            </div>
+
+            {/* 单画布高效飘雪（持久层常驻，跨页飞行轨迹不中断、不重新生成） */}
+            <canvas class="sx-snow-canvas" id="sx-snow-canvas" aria-hidden="true"></canvas>
+
+            {/* 视口底部积雪：盖在卡片上方（z-index:45），左下松果（47）与圣诞树（46）立在雪前 */}
+            <div class="sx-ground" aria-hidden="true"></div>
+            <img class="sx-corner sx-corner--bl" src="/seasonal/christmas/corner-bl.webp" alt="" decoding="async" loading="eager" aria-hidden="true" />
+
+            {/* 彩蛋 UI：提示 toast + 圣诞夜签贺卡 */}
+            <div class="sx-toast" id="sx-egg-toast" role="status" aria-live="polite" />
+
+            <div class="sx-egg-modal" id="sx-egg-modal" role="dialog" aria-modal="true" aria-labelledby="sx-egg-title" aria-hidden="true">
+                <div class="sx-egg-backdrop" data-egg-close="1" />
+                <div class="sx-egg-card">
+                    <button type="button" class="sx-egg-close" id="sx-egg-close" data-egg-close="1" aria-label="关闭">×</button>
+                    <p class="sx-egg-eyebrow">CHRISTMAS FORTUNE</p>
+                    <svg class="sx-egg-emblem" viewBox="0 0 80 58" fill="none" aria-hidden="true">
+                        <path d="M6 22C18 12 28 10 40 12C52 10 62 12 74 22" stroke="#5d9b73" stroke-width="4" stroke-linecap="round" />
+                        <path d="M14 18l-4 8M22 15l-3 9M58 15l3 9M66 18l4 8" stroke="#3f7d58" stroke-width="2.6" stroke-linecap="round" />
+                        <circle cx="40" cy="16" r="5.5" fill="#c93543" />
+                        <circle cx="32" cy="19" r="4.5" fill="#b32736" />
+                        <circle cx="48" cy="19" r="4.5" fill="#b32736" />
+                        <path d="M24 30a9 9 0 0 1 14-7v14a6 6 0 0 1-12 2z" fill="#e9c37c" stroke="#b98a35" stroke-width="1.2" />
+                        <path d="M56 30a9 9 0 0 0-14-7v14a6 6 0 0 0 12 2z" fill="#e9c37c" stroke="#b98a35" stroke-width="1.2" />
+                        <circle cx="29" cy="44" r="2.2" fill="#e9c37c" />
+                        <circle cx="51" cy="44" r="2.2" fill="#e9c37c" />
+                    </svg>
+                    <div class="sx-egg-badge" id="sx-egg-badge">上上签</div>
+                    <h3 class="sx-egg-title" id="sx-egg-title">灯泡常亮</h3>
+                    <p class="sx-egg-text" id="sx-egg-text"></p>
+                    <div class="sx-egg-divider" />
+                    <p class="sx-egg-meta">
+                        <span id="sx-egg-yi"></span><br />
+                        幸运色：<span class="sx-lucky-dot" id="sx-egg-lucky-dot" /><span id="sx-egg-color-name"></span>
+                    </p>
+                    <div class="sx-egg-seal" id="sx-egg-seal" aria-hidden="true">25<small>DEC</small></div>
+                    <div class="sx-egg-actions">
+                        <button type="button" id="sx-egg-next">再抽一签</button>
+                        <button type="button" id="sx-egg-copy">复制签文</button>
+                        <button type="button" class="sx-btn-primary" id="sx-egg-keep" data-egg-close="1">收下祝福</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+<script is:inline>
+    (function () {
+        if (window.__sxChristmasBootV5) return;
+        window.__sxChristmasBootV5 = true;
+        if (window.__sxSnowStop) window.__sxSnowStop();
+
+        // 清理可能残留的重复季节样式标签（防旧标签页 HMR 或换页留下两份规则互相覆盖）
+        function dedupeSeasonalStyle() {
+            var styles = document.querySelectorAll('style[data-sx-seasonal]');
+            for (var i = 1; i < styles.length; i++) styles[i].parentNode.removeChild(styles[i]);
+        }
+        dedupeSeasonalStyle();
+        document.addEventListener('astro:after-swap', dedupeSeasonalStyle);
+
+        var isChristmas = function () {
+            return document.documentElement.classList.contains('christmas');
+        };
+        var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var layerEl = function () {
+            return document.querySelector('.sx-layer');
+        };
+
+        // ==================== 1. 驯鹿雪橇飞行调度（单实例、防闪、弧线） ====================
+        var timer = 0;
+        var running = null;
+        var RATIO = 681 / 193.5;
+
+        function getSleigh() {
+            return document.getElementById('sx-sleigh');
+        }
+
+        function clearTimer() {
+            if (timer) window.clearTimeout(timer);
+            timer = 0;
+        }
+
+        function stopRunning() {
+            clearTimer();
+            if (running) {
+                running.onfinish = null;
+                running.oncancel = null;
+                try { running.cancel(); } catch (e) {}
+                running = null;
+            }
+            var el = getSleigh();
+            if (el) el.classList.remove('is-flying');
+        }
+
+        function nextDelay() {
+            // 已开始给彩蛋提示且还没点满时，下一趟来得更快些（5–9s），方便用户继续点；前 5 下前不剧透、保持正常节奏
+            return eggClicks > EGG_HINT_AFTER ? 4500 + Math.random() * 4500 : 18000 + Math.random() * 24000;
+        }
+
+        function schedule(delayMs) {
+            clearTimer();
+            if (!isChristmas()) return;
+            timer = window.setTimeout(function () {
+                timer = 0;
+                launch();
+            }, delayMs);
+        }
+
+        function launch(opts) {
+            var el = getSleigh();
+            if (!el || !isChristmas() || reducedMotion.matches) {
+                schedule(9000);
+                return;
+            }
+            if (document.hidden) {
+                schedule(7000);
+                return;
+            }
+            if (running) {
+                if (opts && opts.force) stopRunning();
+                else {
+                    schedule(8000);
+                    return;
+                }
+            }
+
+            var ltr = opts && opts.rtl === true ? false : opts && opts.rtl === false ? true : Math.random() < 0.5;
+            var vw = window.innerWidth;
+            var vh = window.innerHeight;
+            var baseW = el.offsetWidth || 250;
+            var scale = (vw < 768 ? 0.62 : 0.52) + Math.random() * 0.24;
+            var rw = baseW * scale;
+            var rh = rw / RATIO;
+
+            var y0 = vh * (0.13 + Math.random() * 0.38);
+            var y1 = vh * (0.12 + Math.random() * 0.4);
+            var cy = Math.max(16, Math.min(y0, y1) - (50 + Math.random() * 120));
+
+            var x0 = ltr ? -rw - 40 : vw + rw + 40;
+            var x1 = ltr ? vw + rw + 40 : -rw - 40;
+            var cx = (x0 + x1) / 2;
+
+            var steps = 44;
+            var frames = [];
+            for (let k = 0; k <= steps; k++) {
+                var t = k / steps;
+                var x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+                var y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+                var dy = 2 * (1 - t) * (cy - y0) + 2 * t * (y1 - cy);
+                var dx = x1 - x0;
+                var slopeDeg = (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI;
+                var angle = ltr ? slopeDeg : -slopeDeg;
+                frames.push({
+                    transform:
+                        'translate3d(' +
+                        (x - rw / 2).toFixed(1) + 'px, ' +
+                        (y - rh / 2).toFixed(1) + 'px, 0) rotate(' +
+                        angle.toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')'
+                });
+            }
+
+            el.classList.toggle('is-rtl', !ltr);
+            el.classList.add('is-flying');
+
+            var distance = Math.abs(x1 - x0);
+            var speed = 105 + Math.random() * 35;
+            var durSec = opts && opts.durSec ? opts.durSec : Math.max(8, Math.min(20, distance / speed));
+
+            running = el.animate(frames, { duration: durSec * 1000, easing: 'linear', fill: 'forwards' });
+            running.onfinish = function () {
+                running = null;
+                el.classList.remove('is-flying');
+                schedule(nextDelay());
+            };
+            running.oncancel = function () {
+                running = null;
+            };
+        }
+
+        window.__sxSleighRun = function (opts) {
+            launch(Object.assign({ force: true }, opts || {}));
+        };
+
+        document.addEventListener('theme-changed', function () {
+            stopRunning();
+            if (isChristmas()) schedule(4000);
+        });
+
+        document.addEventListener('astro:after-swap', function () {
+            if (!running) {
+                var el = getSleigh();
+                if (el) el.classList.remove('is-flying');
+            }
+        });
+
+        document.addEventListener('astro:page-load', function () {
+            if (!isChristmas()) stopRunning();
+            else if (!running && !timer) schedule(6000);
+        });
+
+        window.addEventListener('pageshow', function () {
+            if (!running) {
+                var el = getSleigh();
+                if (el) el.classList.remove('is-flying');
+            }
+        });
+
+        reducedMotion.addEventListener('change', function () {
+            if (reducedMotion.matches) stopRunning();
+            else if (isChristmas()) schedule(4000);
+        });
+
+        // ==================== 2. 按钮 / Tab / 筛选器积雪（只沿真实圆角之间的直线段，两端平滑收薄到 0） ====================
+        // 几何思路参考两个 MIT 开源项目（许可证见 public/seasonal/christmas/LICENSE-snow-drift.txt 与 LICENSE-snow-and-icicles.txt）：
+        // - wojciehm/snow-drift：按元素宽度分桶算雪高、只画有效雪段，用二次贝塞尔中点平滑曲线绘制 + 安息角弛豫让雪丘圆润；
+        // - wwylon/snow-and-icicles：按 border-radius 反推顶边直线段（圆角陡坡留不住雪、厚度归零），
+        //   并用 _edgeCap 思路在直线段内部做 smoothstep 羽化收薄——雪在抵达圆角交界前厚度已降为 0，不越界也无硬切边。
+        var CAP_SELECTOR = '.filter-chip, .timeline-load-more, .tside-vtabs, .act-tabs-head, .bk-tabs, .bk-pill, a.book-btn, .kg-btn';
+        var capSvgCache = {};
+
+        // FNV-1a 稳定哈希：同一个按钮（按 href 或标签文本 + 角色类识别）每次算出同一份雪形，
+        // 换页、前进后退、岛屿重渲染都不会变；不同按钮之间仍有自然差异。
+        function hashString(str) {
+            var h = 2166136261;
+            for (var i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return h >>> 0;
+        }
+
+        function mulberry32(a) {
+            return function () {
+                a |= 0;
+                a = (a + 0x6D2B79F5) | 0;
+                var t = Math.imul(a ^ (a >>> 15), 1 | a);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        function f2(n) { return Math.round(n * 100) / 100; }
+
+        // CSS 圆角重叠缩放规则：如胶囊按钮 border-radius:999px，实际角弧半径为 min(w,h)/2。
+        // 顶边纯直线区间即 [rL, w - rR]，雪的路径 x 坐标严格落在该区间内。
+        function topCornerRadii(cs, w, h) {
+            function toPx(raw) {
+                raw = raw || '0';
+                var parts = raw.trim().split(/\s+/);
+                var v = parseFloat(parts[0]) || 0;
+                return raw.indexOf('%') !== -1 ? (v / 100) * w : v;
+            }
+            var rtl = toPx(cs.borderTopLeftRadius);
+            var rtr = toPx(cs.borderTopRightRadius);
+            var rbl = toPx(cs.borderBottomLeftRadius);
+            var f = Math.min(1, w / Math.max(1e-6, rtl + rtr), h / Math.max(1e-6, rtl + rbl));
+            return {
+                rL: Math.max(0, Math.min(w / 2, rtl * f)),
+                rR: Math.max(0, Math.min(w / 2, rtr * f))
+            };
+        }
+
+        // 按钮/Tab 雪与搜索框 snow-ridge.svg 同一造型语言：圆润连绵雪丘（Catmull-Rom 平滑连接，峰高在 36%~100% 间起伏、不落到基线）
+        // + 下沿薄雪唇配细尖冰凌与圆润小雪舌。x 严格限制在圆角间直线段 [rL, w-rR]，两端水平收薄到 0，不遮按钮文字。
+function f2(n) { return Math.round(n * 100) / 100; }
+
+// 完全对齐 snow-ridge.svg 的手法：顶边一串圆润雪丘控制点（高度在 [minH, maxH] 之间波动，永不掉到基线），
+// 用 Catmull-Rom -> Bezier 平滑连接；两端从基线柔和升起、收回基线。
+function ridgeTopBezier(pts) {
+  // pts: [[x, y], ...]，首尾切线水平
+  var d = `M${f2(pts[0][0])} ${f2(pts[0][1])}`;
+  for (var i = 0; i < pts.length - 1; i++) {
+    var p1 = pts[i], p2 = pts[i + 1];
+    var p0 = i > 0 ? pts[i - 1] : [p1[0] - (p2[0] - p1[0]), p1[1]];
+    var p3 = i + 2 < pts.length ? pts[i + 2] : [p2[0] + (p2[0] - p1[0]), p2[1]];
+    var dx = p2[0] - p1[0];
+    var c1x = p1[0] + (p2[0] - p0[0]) / 6;
+    var c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    var c2x = p2[0] - (p3[0] - p1[0]) / 6;
+    var c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    // 首尾两端强制水平切线，让雪在圆角切点前自然收薄到 0、无硬切口
+    if (i === 0) { c1y = p1[1]; c1x = p1[0] + dx * 0.36; }
+    if (i === pts.length - 2) { c2y = p2[1]; c2x = p2[0] - dx * 0.36; }
+    // 限制 y 控制点在相邻点 y 范围外不过冲太多（保持雪丘饱满圆润）
+    var lo = Math.min(p1[1], p2[1]) - Math.abs(p2[1] - p1[1]) * 0.25 - 0.6;
+    var hi = Math.max(p1[1], p2[1]) + Math.abs(p2[1] - p1[1]) * 0.25 + 0.6;
+    c1y = Math.max(lo, Math.min(hi, c1y));
+    c2y = Math.max(lo, Math.min(hi, c2y));
+    c1x = Math.max(p1[0], Math.min(p2[0], c1x));
+    c2x = Math.max(p1[0], Math.min(p2[0], c2x));
+    d += `C${f2(c1x)} ${f2(c1y)} ${f2(c2x)} ${f2(c2y)} ${f2(p2[0])} ${f2(p2[1])}`;
+  }
+  return d;
+}
+
+// 生成雪丘顶控制点：内部点高度在 [0.36*maxH, maxH] 随机，带「高峰-次峰」自然交替
+function makeMoundPoints(xL, xR, baseY, maxH, rand, minRatio = 0.38, spacing = 15) {
+  var sw = xR - xL;
+  var pts = [[xL, baseY]];
+  // 第一座丘顶距起点 6~10px
+  var x = xL + Math.min(sw * 0.22, 5.5 + rand() * 3);
+  var endReserve = Math.min(sw * 0.2, 5 + rand() * 3.5);
+  var prevH = 0;
+  while (x < xR - endReserve) {
+    // 高峰与次峰交替感：若上一座偏低，这一座倾向偏高
+    var u = prevH > maxH * 0.78 ? (minRatio + rand() * 0.22) : (0.62 + rand() * 0.38);
+    var h = maxH * u;
+    pts.push([x, baseY - h]);
+    prevH = h;
+    x += spacing * (0.8 + rand() * 0.42);
+  }
+  pts.push([xR, baseY]);
+  return pts;
+}
+
+function buildCapDataUri(w, rL, rR, seed) {
+  var xL = rL, xR = w - rR, sw = xR - xL;
+  if (sw < 14) return '';
+  var rand = mulberry32((seed ^ 0x5bd1e995) >>> 0);
+  var baseY = 12, svgH = 23;
+
+  // 峰高：短胶囊不压字也有蓬松感（5.4~6.8px），宽按钮 7.2~9.2px（接近搜索框比例）
+  var maxH = sw < 50 ? 4.8 + rand() * 1.1 : sw < 90 ? 5.8 + rand() * 1.5 : sw < 150 ? 6.8 + rand() * 1.6 : 7.8 + rand() * 1.9;
+  var minRatio = sw < 50 ? 0.46 : 0.36;
+  var spacing = sw < 50 ? 9.5 : sw < 90 ? 11.5 : 14;
+  var pts = makeMoundPoints(xL, xR, baseY, maxH, rand, minRatio, spacing);
+  var topD = ridgeTopBezier(pts);
+
+  // 下沿：复刻 snow-ridge 的「平直薄雪唇 + 小圆雪舌 + 细尖冰凌」交替，从右往左闭合
+  // 冰凌尖深度 4.2~8.4px（不遮按钮文字，文字上沿距框顶约 9.5~10.5px），小圆舌深 1.8~3.0px
+  var items = [];
+  var ux = xL + 3.5 + rand() * 4;
+  while (ux < xR - 3.5) {
+    var isIcicle = rand() < 0.38;
+    if (isIcicle) {
+      var depth = sw < 50 ? 3.4 + rand() * 2.2 : sw < 90 ? 3.8 + rand() * 2.8 : 4.2 + rand() * 3.8;
+      var halfW = 2.5 + rand() * 1.3; // 根部半宽 2.5~3.8px → 根部宽 5~7.6px
+      items.push({ x: ux, depth, halfW, kind: 'ice' });
+      ux += halfW * 2 + 5 + rand() * 6;
+    } else {
+      var depth = 1.7 + rand() * 1.5;
+      var halfW = 3.2 + rand() * 2.4;
+      items.push({ x: ux, depth, halfW, kind: 'melt' });
+      ux += halfW * 2 + 2.5 + rand() * 4;
+    }
+  }
+
+  var lipY = baseY + 1.05; // 雪唇轻咬边框线下 1px，不露缝
+  var botD = `L${f2(xR)} ${f2(baseY)}L${f2(Math.max(xL, xR - 0.5))} ${f2(lipY)}`;
+  var curX = xR - 0.5;
+  for (var i = items.length - 1; i >= 0; i--) {
+    var it = items[i];
+    var rx = Math.min(curX - 0.35, it.x + it.halfW);
+    var lx = Math.max(xL + 0.5, it.x - it.halfW);
+    if (rx <= lx + 0.3 || lx <= xL + 0.4) continue;
+    var mid = (rx + lx) / 2;
+    var tipY = baseY + it.depth;
+    botD += `L${f2(rx)} ${f2(lipY)}`;
+    if (it.kind === 'ice') {
+      // snow-ridge 同款尖冰凌贝塞尔
+      botD += `C${f2(rx - (rx - mid) * 0.32)} ${f2(lipY + 0.35)} ${f2(mid + (rx - mid) * 0.42)} ${f2(tipY - 2.3)} ${f2(mid)} ${f2(tipY)}`;
+      botD += `C${f2(mid - (mid - lx) * 0.42)} ${f2(tipY - 2.3)} ${f2(lx + (mid - lx) * 0.32)} ${f2(lipY + 0.35)} ${f2(lx)} ${f2(lipY)}`;
+    } else {
+      // 圆润下垂小雪舌
+      botD += `C${f2(rx - (rx - lx) * 0.16)} ${f2(tipY)} ${f2(lx + (rx - lx) * 0.16)} ${f2(tipY)} ${f2(lx)} ${f2(lipY)}`;
+    }
+    curX = lx;
+  }
+  botD += `L${f2(xL)} ${f2(baseY)}Z`;
+
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + f2(w) + ' ' + svgH + '" preserveAspectRatio="none">' +
+                '<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#f7fcfe"/><stop offset="1" stop-color="#d9eaf2"/>' +
+                '</linearGradient></defs>' +
+                '<path d="' + topD + botD + '" fill="url(#sg)"/>' +
+                '</svg>';
+            return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+}
+
+// 视口底部雪毯：同 snow-ridge 的圆润雪丘曲线（周期化、横向无缝平铺），无下垂冰凌
+
+        function capIdentity(el) {
+            var tag = el.tagName.toLowerCase();
+            var cls = (el.getAttribute("class") || "").split(/\s+/).filter(function (c) {
+                return /^(filter-chip|timeline-load-more|tside-vtabs|act-tabs-head|bk-tabs|bk-pill|book-btn|kg-btn)$/.test(c);
+            }).join(",");
+            var href = el.getAttribute("href") || "";
+            if (href) {
+                try { href = new URL(href, window.location.origin).pathname; } catch (e) {}
+            }
+            var label = (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 24);
+            return tag + "|" + cls + "|" + (href || label);
+        }
+
+        function decorateCap(el) {
+            var rect = el.getBoundingClientRect();
+            var w = rect.width;
+            var h = rect.height;
+            if (w < 20 || h < 10 || el.getClientRects().length === 0) return; // 隐藏容器先跳过
+            var cs = window.getComputedStyle(el);
+            var rad = topCornerRadii(cs, w, h);
+            var dimKey = 'r2:' + Math.round(w * 10) + ':' + Math.round(rad.rL * 10) + ':' + Math.round(rad.rR * 10);
+            if (el.dataset.sxCapReady === '1' && el.dataset.sxCapDim === dimKey) return; // 尺寸未变绝不重洗
+
+            var seed = hashString(capIdentity(el));
+            var cacheKey = seed + '|' + dimKey;
+            if (Object.keys(capSvgCache).length > 600) capSvgCache = {};
+            if (!Object.prototype.hasOwnProperty.call(capSvgCache, cacheKey)) {
+                capSvgCache[cacheKey] = buildCapDataUri(w, rad.rL, rad.rR, seed);
+            }
+            var uri = capSvgCache[cacheKey];
+            el.style.setProperty('--sx-cap-img', uri || 'none');
+            el.style.setProperty('--sx-cap-top', '-12px');
+            el.style.setProperty('--sx-cap-h', '23px');
+            el.style.removeProperty('--sx-cap-left');
+            el.style.removeProperty('--sx-cap-right');
+            el.style.removeProperty('--sx-cap-w');
+            el.style.removeProperty('--sx-cap-flip');
+            el.dataset.sxCapDim = dimKey;
+            el.dataset.sxCapReady = '1';
+        }
+
+        function scanCaps(root) {
+            if (!root || !root.querySelectorAll) return;
+            if (root.nodeType === 1 && root.matches && root.matches(CAP_SELECTOR)) decorateCap(root);
+            root.querySelectorAll(CAP_SELECTOR).forEach(function (el) {
+                decorateCap(el);
+            });
+        }
+
+        document.addEventListener('astro:after-swap', function () { scanCaps(document); });
+        document.addEventListener('astro:page-load', function () {
+            scanCaps(document);
+            // 只补岛屿晚一拍新渲染出来的控件（不碰已装饰节点）
+            window.setTimeout(function () { scanCaps(document); }, 450);
+        });
+
+        var capObserver = new MutationObserver(function (mutations) {
+            for (var i = 0; i < mutations.length; i++) {
+                var added = mutations[i].addedNodes;
+                for (var j = 0; j < added.length; j++) {
+                    if (added[j].nodeType === 1) scanCaps(added[j]);
+                }
+            }
+        });
+        // 监听 documentElement 而不是 body：ClientRouter 换 body 后监听依然有效
+        capObserver.observe(document.documentElement, { childList: true, subtree: true });
+
+        // ==================== 3. 彩蛋：连点圣诞老人 10 下抽「圣诞夜签」，前 5 下只给星芒轻音、第 6 下起才提示 ====================
+        var EGG_TARGET = 10;
+        var EGG_HINT_AFTER = 5;
+        var eggClicks = 0;
+        var deck = [];
+        var currentFortune = null;
+        var magicTimer = 0;
+        var audioCtx = null;
+        var hintShown = false;
+
+        var FORTUNES = [
+            { badge: '上上签', title: '灯泡常亮', text: '脑子里的那颗灯泡，今年会一直亮着。', yi: '随手记下刚冒出的好点子', colorName: '香槟金', colorHex: '#e9c37c' },
+            { badge: '上上签', title: '万事顺遂', text: '愿你所行皆坦途，所遇皆温柔。', yi: '出门走走、晒晒太阳', colorName: '圣诞酒红', colorHex: '#c93543' },
+            { badge: '吉签', title: '好梦满格', text: '今晚的雪很安静，梦也是甜的。', yi: '比平常早睡一个小时', colorName: '暖雪白', colorHex: '#f4f9fd' },
+            { badge: '吉签', title: '松弛有度', text: '不必把每一天都排满，留白也是生活。', yi: '给自己十分钟发会儿呆', colorName: '松柏绿', colorHex: '#5d9b73' },
+            { badge: '吉签', title: '灵感突至', text: '下一个好主意，正在拐角处等你。', yi: '洗一个舒舒服服的热水澡', colorName: '香槟金', colorHex: '#e9c37c' },
+            { badge: '上上签', title: '平安喜乐', text: '平平常常的一天，本身就是很好的礼物。', yi: '给很久没联系的朋友发条消息', colorName: '圣诞酒红', colorHex: '#c93543' },
+            { badge: '吉签', title: '心想事橙', text: '冬天很冷，但好事正在悄悄发生。', yi: '吃一颗甜橘子', colorName: '暖橙', colorHex: '#f29a4b' },
+            { badge: '吉签', title: '荷包鼓鼓', text: '愿新年的每一笔进账，都比期待多一点。', yi: '存下一笔小小的心意金', colorName: '香槟金', colorHex: '#e9c37c' },
+            { badge: '吉签', title: '步履轻盈', text: '想去的地方，慢慢走也一定会到。', yi: '去拍一张喜欢的照片', colorName: '松柏绿', colorHex: '#5d9b73' },
+            { badge: '上上签', title: '热爱不减', text: '愿你一直保有，为小事着迷的能力。', yi: '折腾一个喜欢的小玩意儿', colorName: '圣诞酒红', colorHex: '#c93543' },
+            { badge: '吉签', title: '暖意常伴', text: '有人惦记，有热汤喝，就是冬天最好的事。', yi: '喝一杯热可可或热茶', colorName: '暖雪白', colorHex: '#f4f9fd' },
+            { badge: '上上签', title: '新岁如愿', text: '圣诞快乐。明年这时候，想要的都已经到手。', yi: '认真许一个小小的愿望', colorName: '香槟金', colorHex: '#e9c37c' }
+        ];
+
+        function bellSound(freqs, gapMs, volScale) {
+            try {
+                var AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                if (!audioCtx) audioCtx = new AC();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                var now = audioCtx.currentTime;
+                freqs.forEach(function (f, i) {
+                    var t0 = now + i * (gapMs || 0) / 1000;
+                    [1, 2.76].forEach(function (mult, idx) {
+                        var osc = audioCtx.createOscillator();
+                        var gain = audioCtx.createGain();
+                        osc.type = idx === 0 ? 'sine' : 'triangle';
+                        osc.frequency.setValueAtTime(f * mult, t0);
+                        var vs = volScale === undefined ? 1 : volScale;
+                        var peak = (idx === 0 ? 0.042 : 0.012) * vs;
+                        gain.gain.setValueAtTime(0.0001, t0);
+                        gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.006);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + (idx === 0 ? 0.55 : 0.22));
+                        osc.connect(gain).connect(audioCtx.destination);
+                        osc.start(t0);
+                        osc.stop(t0 + 0.6);
+                    });
+                });
+            } catch (e) {}
+        }
+
+        function showToast(text, x, y, holdMs) {
+            var t = document.getElementById('sx-egg-toast');
+            if (!t) return;
+            t.textContent = text;
+            var vw = window.innerWidth;
+            var left = Math.max(110, Math.min(vw - 110, x));
+            var top = Math.max(48, y);
+            t.style.left = left + 'px';
+            t.style.top = top + 'px';
+            t.getAnimations().forEach(function (a) { a.cancel(); });
+            t.animate(
+                [
+                    { opacity: 0, transform: 'translate(-50%, -95%) scale(0.94)' },
+                    { opacity: 1, transform: 'translate(-50%, -100%) scale(1)', offset: 0.12 },
+                    { opacity: 1, transform: 'translate(-50%, -110%)', offset: 0.78 },
+                    { opacity: 0, transform: 'translate(-50%, -135%) scale(0.97)' }
+                ],
+                { duration: holdMs || 2400, easing: 'ease-out', fill: 'forwards' }
+            );
+        }
+
+        function starBurst(x, y, count) {
+            if (reducedMotion.matches) return;
+            var host = layerEl() || document.body;
+            var colors = ['#ffd98e', '#fff3cf', '#e9c37c', '#f25c6a'];
+            for (var i = 0; i < count; i++) {
+                (function (idx) {
+                    var p = document.createElement('span');
+                    p.className = 'sx-particle';
+                    var size = 4 + Math.random() * 5;
+                    p.style.width = size + 'px';
+                    p.style.height = size + 'px';
+                    p.style.backgroundColor = colors[idx % colors.length];
+                    p.style.color = colors[idx % colors.length];
+                    p.style.boxShadow = '0 0 8px currentColor';
+                    host.appendChild(p);
+                    var ang = (Math.PI * 2 * idx) / count + Math.random() * 0.5;
+                    var dist = 26 + Math.random() * 46;
+                    var dx = Math.cos(ang) * dist;
+                    var dy = Math.sin(ang) * dist - 14;
+                    p.animate(
+                        [
+                            { transform: 'translate3d(' + x + 'px,' + y + 'px,0) scale(1)', opacity: 1 },
+                            { transform: 'translate3d(' + (x + dx) + 'px,' + (y + dy + 22) + 'px,0) scale(0.15)', opacity: 0 }
+                        ],
+                        { duration: 680 + Math.random() * 260, easing: 'cubic-bezier(0.16, 0.8, 0.3, 1)' }
+                    ).onfinish = function () { p.remove(); };
+                })(i);
+            }
+        }
+
+        function confettiRain(originX, originY) {
+            if (reducedMotion.matches) return;
+            var host = layerEl() || document.body;
+            var colors = ['#e9c37c', '#c93543', '#3fa46a', '#fff6df', '#f7d488', '#9ed7f0'];
+            for (var i = 0; i < 64; i++) {
+                (function (i) {
+                    var c = document.createElement('i');
+                    c.className = 'sx-confetti';
+                    c.style.backgroundColor = colors[i % colors.length];
+                    if (i % 5 === 0) {
+                        c.style.borderRadius = '50%';
+                        c.style.width = '8px';
+                        c.style.height = '8px';
+                    }
+                    host.appendChild(c);
+                    var ox = originX !== undefined ? originX : window.innerWidth / 2;
+                    var oy = originY !== undefined ? originY : window.innerHeight * 0.32;
+                    var vx = (Math.random() - 0.5) * 680;
+                    var vyUp = -(160 + Math.random() * 300);
+                    var fall = window.innerHeight * 0.72 + Math.random() * 180;
+                    var rot = (Math.random() - 0.5) * 900;
+                    c.animate(
+                        [
+                            { transform: 'translate3d(' + ox + 'px,' + oy + 'px,0) rotate(0deg)', opacity: 1 },
+                            { transform: 'translate3d(' + (ox + vx * 0.35) + 'px,' + (oy + vyUp) + 'px,0) rotate(' + (rot * 0.3) + 'deg)', opacity: 1, offset: 0.24 },
+                            { transform: 'translate3d(' + (ox + vx) + 'px,' + (oy + fall) + 'px,0) rotate(' + rot + 'deg)', opacity: 0 }
+                        ],
+                        { duration: 2400 + Math.random() * 1200, easing: 'cubic-bezier(0.25, 0.4, 0.5, 1)' }
+                    ).onfinish = function () { c.remove(); };
+                })(i);
+            }
+        }
+
+        function drawFortune() {
+            if (!deck.length) {
+                deck = FORTUNES.map(function (_, i) { return i; });
+                for (var i = deck.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+                }
+                if (currentFortune && deck[deck.length - 1] === FORTUNES.indexOf(currentFortune)) {
+                    var t = deck[0]; deck[0] = deck[deck.length - 1]; deck[deck.length - 1] = t;
+                }
+            }
+            currentFortune = FORTUNES[deck.pop()];
+            return currentFortune;
+        }
+
+        function renderFortune(f) {
+            var setTxt = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+            setTxt('sx-egg-badge', f.badge);
+            setTxt('sx-egg-title', f.title);
+            setTxt('sx-egg-text', f.text);
+            setTxt('sx-egg-yi', '今日宜：' + f.yi);
+            setTxt('sx-egg-color-name', f.colorName);
+            var dot = document.getElementById('sx-egg-lucky-dot');
+            if (dot) { dot.style.backgroundColor = f.colorHex; dot.style.background = f.colorHex; }
+            var seal = document.getElementById('sx-egg-seal');
+            if (seal) {
+                seal.classList.remove('stamp-anim');
+                void seal.offsetWidth;
+                seal.classList.add('stamp-anim');
+            }
+        }
+
+        function openModal() {
+            var modal = document.getElementById('sx-egg-modal');
+            if (!modal) return;
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            var closeBtn = document.getElementById('sx-egg-close');
+            if (closeBtn) closeBtn.focus({ preventScroll: true });
+        }
+
+        function closeModal() {
+            var modal = document.getElementById('sx-egg-modal');
+            if (!modal || !modal.classList.contains('is-open')) return;
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        function startMagicSnow() {
+            magicSnowUntil = performance.now() + 16000;
+            if (magicTimer) window.clearTimeout(magicTimer);
+            magicTimer = window.setTimeout(function () { magicSnowUntil = 0; }, 16000);
+        }
+
+        function triggerEgg(x, y) {
+            if (!isChristmas()) return;
+            var ox = x !== undefined ? x : window.innerWidth / 2;
+            var oy = y !== undefined ? y : window.innerHeight * 0.32;
+            bellSound([1568, 2093, 2637, 3136], 85);
+            confettiRain(ox, oy);
+            startMagicSnow();
+            renderFortune(drawFortune());
+            openModal();
+            // 彩蛋触发后圣诞老人再出来兜一圈助兴
+            window.setTimeout(function () {
+                if (!running && isChristmas()) launch({ rtl: Math.random() < 0.5, durSec: 12, force: true });
+            }, 450);
+        }
+
+        function onSantaClick(x, y) {
+            eggClicks++;
+            starBurst(x, y, eggClicks > EGG_HINT_AFTER ? 10 : 6);
+            if (eggClicks < EGG_TARGET) {
+                // 前 5 下：只有极轻铃音 + 小星芒，不弹任何彩蛋提示文字
+                bellSound([eggClicks % 2 === 0 ? 2093 : 2349], 0, eggClicks <= EGG_HINT_AFTER ? 0.35 : 1);
+                if (eggClicks > EGG_HINT_AFTER) {
+                    var left = EGG_TARGET - eggClicks;
+                    showToast(
+                        eggClicks === EGG_HINT_AFTER + 1
+                            ? '🔔 叮！圣诞老人好像藏着惊喜，再点 ' + left + ' 下'
+                            : '🔔 铃儿响叮当 · 还差 ' + left + ' 下',
+                        x,
+                        y - 22,
+                        2200
+                    );
+                }
+            } else {
+                eggClicks = 0;
+                triggerEgg(x, y);
+            }
+        }
+
+        // 点击圣诞老人/雪橇（事件委托，跨页和持久层都不失效）
+        document.addEventListener('click', function (e) {
+            var target = e.target;
+            if (!target || !target.closest) return;
+            var nextBtn = target.closest('#sx-egg-next');
+            if (nextBtn) {
+                bellSound([2093, 2637], 65);
+                renderFortune(drawFortune());
+                return;
+            }
+            var copyBtn = target.closest('#sx-egg-copy');
+            if (copyBtn) {
+                var f = currentFortune;
+                if (f && !copyBtn.dataset.busy) {
+                    var text = '【' + f.badge + ' · ' + f.title + '】' + f.text + '（今日宜：' + f.yi + '）—— 来自「只是玩玩」的圣诞夜签';
+                    var done = function () {
+                        copyBtn.dataset.busy = '1';
+                        copyBtn.textContent = '已复制 ✓';
+                        window.setTimeout(function () { copyBtn.textContent = '复制签文'; delete copyBtn.dataset.busy; }, 1600);
+                    };
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(done, done);
+                    } else { done(); }
+                }
+                return;
+            }
+            var closeTarget = target.closest('[data-egg-close]');
+            if (closeTarget) {
+                closeModal();
+                return;
+            }
+            var sleigh = target.closest('#sx-sleigh');
+            if (sleigh && sleigh.classList.contains('is-flying') && isChristmas()) {
+                e.preventDefault();
+                onSantaClick(e.clientX, e.clientY);
+            }
+        });
+
+        // 仅在已点过 5 下进入提示阶段后，悬停雪橇才补一句轻提示（前 5 下完全不剧透）
+        document.addEventListener('pointerover', function (e) {
+            if (hintShown || !isChristmas() || eggClicks <= EGG_HINT_AFTER) return;
+            var target = e.target;
+            if (!target || !target.closest || !target.closest('#sx-sleigh')) return;
+            var sleigh = getSleigh();
+            if (!sleigh || !sleigh.classList.contains('is-flying')) return;
+            hintShown = true;
+            var r = sleigh.getBoundingClientRect();
+            showToast('再点 ' + (EGG_TARGET - eggClicks) + ' 下看看 🎁', r.left + r.width / 2, r.top, 2600);
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        document.addEventListener('astro:before-swap', function () {
+            closeModal();
+        });
+
+        window.__sxSantaEgg = function (x, y) { triggerEgg(x, y); };
+
+        // ==================== 4. 单画布飘雪引擎（算法思路参考 MIT 开源 cahilfoley/react-snowfall） ====================
+        // 相比 DOM 雪花：一张 canvas + 预渲染雪片精灵 + 单个 rAF；持久层常驻，跳页雪花位置连续不重来。
+        var snowCanvas = document.getElementById('sx-snow-canvas');
+        var snowCtx = snowCanvas ? snowCanvas.getContext('2d') : null;
+        var snowDpr = 1;
+        var snowFlakes = [];
+        var snowRaf = 0;
+        var snowLastTime = 0;
+        var snowFrameCount = 0;
+        var magicSnowUntil = 0;
+
+        function makeFlakeSprite(stops) {
+            var c = document.createElement('canvas');
+            c.width = 64;
+            c.height = 64;
+            var g = c.getContext('2d');
+            var grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+            for (var i = 0; i < stops.length; i++) grad.addColorStop(stops[i][0], stops[i][1]);
+            g.fillStyle = grad;
+            g.fillRect(0, 0, 64, 64);
+            return c;
+        }
+
+        var spriteWhite = makeFlakeSprite([
+            [0, 'rgba(255,255,255,1)'], [0.42, 'rgba(248,252,255,0.95)'], [0.75, 'rgba(234,243,245,0.32)'], [1, 'rgba(234,243,245,0)']
+        ]);
+        var spriteGold = makeFlakeSprite([
+            [0, 'rgba(255,248,220,1)'], [0.42, 'rgba(255,217,142,0.95)'], [0.75, 'rgba(233,195,124,0.36)'], [1, 'rgba(233,195,124,0)']
+        ]);
+
+        function lerp(a, b, t) {
+            return a + (b - a) * Math.min(1, Math.max(0, t));
+        }
+
+        function createFlake(randomY) {
+            var vw = window.innerWidth;
+            var vh = window.innerHeight;
+            return {
+                x: Math.random() * vw,
+                y: randomY ? Math.random() * vh : -8 - Math.random() * 24,
+                r: 1.5 + Math.random() * 2.6,
+                speed: 0.55 + Math.random() * 0.95,
+                nextSpeed: 0.55 + Math.random() * 0.95,
+                wind: (Math.random() - 0.5) * 0.5,
+                nextWind: (Math.random() - 0.5) * 0.8,
+                opacity: 0.3 + Math.random() * 0.55,
+                changeIn: 120 + Math.floor(Math.random() * 180)
+            };
+        }
+
+        function resizeSnowCanvas() {
+            if (!snowCanvas || !snowCtx) return;
+            var vw = window.innerWidth;
+            var vh = window.innerHeight;
+            snowDpr = Math.min(window.devicePixelRatio || 1, 2);
+            snowCanvas.width = Math.round(vw * snowDpr);
+            snowCanvas.height = Math.round(vh * snowDpr);
+            var targetCount = vw < 768 ? 32 : 54;
+            while (snowFlakes.length < targetCount) snowFlakes.push(createFlake(true));
+            if (snowFlakes.length > targetCount) snowFlakes.length = targetCount;
+            snowFlakes.forEach(function (f) {
+                if (f.x > vw) f.x = Math.random() * vw;
+                if (f.y > vh) f.y = Math.random() * vh;
+            });
+            drawSnowFrame(0);
+        }
+
+        function drawSnowFrame(framesPassed) {
+            if (!snowCtx) return;
+            var vw = window.innerWidth;
+            var vh = window.innerHeight;
+            snowCtx.setTransform(snowDpr, 0, 0, snowDpr, 0, 0);
+            snowCtx.clearRect(0, 0, vw, vh);
+            var sprite = performance.now() < magicSnowUntil ? spriteGold : spriteWhite;
+            for (var i = 0; i < snowFlakes.length; i++) {
+                var f = snowFlakes[i];
+                f.changeIn -= framesPassed;
+                if (f.changeIn <= 0) {
+                    f.nextWind = (Math.random() - 0.5) * 0.85;
+                    f.nextSpeed = 0.55 + Math.random() * 0.95;
+                    f.changeIn = 160 + Math.random() * 200;
+                }
+                f.speed = lerp(f.speed, f.nextSpeed, 0.02 * framesPassed);
+                f.wind = lerp(f.wind, f.nextWind, 0.02 * framesPassed);
+                f.x += f.wind * framesPassed;
+                f.y += f.speed * framesPassed;
+                if (f.y > vh + 10) { f.y = -10; f.x = Math.random() * vw; }
+                if (f.x < -14) f.x = vw + 12;
+                else if (f.x > vw + 14) f.x = -12;
+
+                var d = f.r * 2.8;
+                snowCtx.globalAlpha = f.opacity;
+                snowCtx.drawImage(sprite, f.x - d / 2, f.y - d / 2, d, d);
+            }
+            snowCtx.globalAlpha = 1;
+        }
+
+        function snowLoop(now) {
+            if (!isChristmas() || reducedMotion.matches || document.hidden) {
+                stopSnowLoop();
+                return;
+            }
+            var ms = now - snowLastTime;
+            snowLastTime = now;
+            var framesPassed = Math.min(Math.max(ms / 16.667, 0.1), 4);
+            snowFrameCount++;
+            drawSnowFrame(framesPassed);
+            snowRaf = window.requestAnimationFrame(snowLoop);
+        }
+
+        function startSnowLoop() {
+            if (snowRaf || !snowCanvas || !snowCtx || !isChristmas() || reducedMotion.matches || document.hidden) return;
+            resizeSnowCanvas();
+            snowLastTime = performance.now();
+            snowRaf = window.requestAnimationFrame(snowLoop);
+        }
+
+        function stopSnowLoop() {
+            if (snowRaf) window.cancelAnimationFrame(snowRaf);
+            snowRaf = 0;
+            if (snowCtx && snowCanvas) snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        }
+
+        function syncSnowLoop() {
+            if (isChristmas() && !reducedMotion.matches && !document.hidden) startSnowLoop();
+            else stopSnowLoop();
+        }
+
+        window.__sxSnowStop = stopSnowLoop;
+        window.__sxSnowStats = function () {
+            return { running: Boolean(snowRaf), frames: snowFrameCount, flakes: snowFlakes.length };
+        };
+
+        window.addEventListener('resize', function () { if (snowRaf) resizeSnowCanvas(); });
+        document.addEventListener('visibilitychange', syncSnowLoop);
+        document.addEventListener('theme-changed', function () { window.setTimeout(syncSnowLoop, 30); });
+        document.addEventListener('astro:page-load', syncSnowLoop);
+        reducedMotion.addEventListener('change', syncSnowLoop);
+
+        // 初始隐藏的 Tab 面板 / 手风琴展开（不新增 DOM 节点、只切 display/class）与窗口缩放后补扫；
+        // decorateCap 对已装饰且尺寸未变的节点直接 return，幂等且绝不重洗雪形。
+        var capScanTimer = 0;
+        function scheduleCapScan() {
+            window.clearTimeout(capScanTimer);
+            capScanTimer = window.setTimeout(function () { scanCaps(document); }, 90);
+        }
+        window.addEventListener('resize', scheduleCapScan);
+        document.addEventListener('click', function () {
+            window.setTimeout(scheduleCapScan, 60);
+            window.setTimeout(scheduleCapScan, 320);
+        });
+
+        // 启动（字体加载完成后只重算宽度发生变化了的按钮，种子不变、雪形风格不漂）
+        scanCaps(document);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(function () { scanCaps(document); });
+        }
+        syncSnowLoop();
+        if (isChristmas()) schedule(3500);
+    })();
+</script>
