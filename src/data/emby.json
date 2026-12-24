@@ -1,5 +1,22 @@
 [
   {
+    "id": "42470",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E32",
+    "episodeTitle": "林逸缺席门诊",
+    "overview": "林逸因哥哥的病情无法按时出诊，患者纷纷等待。面对家庭与职业的冲突，他开始重新审视自己的选择。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 14,
+    "lastPlayedAt": 1798120629000,
+    "imageTag": "c4b71332685e9179677e5e465f3f11cb_639334787892502001",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42474",
     "type": "episode",
     "title": "问心",
@@ -10,9 +27,9 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 33,
-    "lastPlayedAt": 1798091713000,
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1798118926000,
     "imageTag": "178765eb10d3eb6be053134411e20bd9_639334787881576818",
     "cover": "/emby-cover/42391.jpg"
   },
