@@ -2,6 +2,10 @@
 import { ACTIVE_SEASONAL } from './config';
 import seasonalCss from '../styles/seasonal/_index.scss?inline';
 import sleighSvgRaw from './assets/santa-sleigh.svg?raw';
+import { sxChristmasMath } from './christmas-motion.js';
+
+// 纯函数工厂序列化：主页面内联脚本与 Worker 字符串共用同一份实现，vitest 也直接测同一工厂
+const physicsPreludeSource = `var sxChristmasMath = ${sxChristmasMath.toString()};\nvar SX_MATH = sxChristmasMath();\n`;
 
 // 内联 SVG 让 SMIL 驯鹿奔跑动画原生运行（<img> 模式浏览器规范冻结 SMIL）；加 sx- 前缀隔离渐变 ID。
 // 注意：必须用 Vite ?raw 打包进产物，不能用 readFileSync 读 public/——预渲染 bundle 位于 dist/.prerender/chunks，相对路径会错位到 dist/public 导致构建 ENOENT。
@@ -143,6 +147,7 @@ const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
             {/* 单画布高效飘雪（持久层常驻，跨页飞行轨迹不中断、不重新生成） */}
             <canvas class="sx-snow-canvas" id="sx-snow-canvas" aria-hidden="true"></canvas>
             <script type="application/json" id="sx-bulb-glow-config" is:inline set:html={JSON.stringify(bulbGlowPayload)} />
+            <script is:inline set:html={physicsPreludeSource} />
 
             {/* 视口底部积雪：盖在卡片上方（z-index:45），左下松果（47）与圣诞树（46）立在雪前 */}
             <div class="sx-ground" aria-hidden="true"></div>
@@ -307,17 +312,19 @@ const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
             var speed = 105 + Math.random() * 35;
             var durSec = opts && opts.durSec ? opts.durSec : Math.max(8, Math.min(20, distance / speed));
 
-            // 把原本 .sx-sleigh-bob 的 1.6s 上下浮动 + 俯仰（-2~3px / -1.2~1.4deg）直接合成进父层弧线关键帧，
+            // 把原本 .sx-sleigh-bob 的 3.2s 往返上下浮动 + 俯仰（-2~3px / -1.2~1.4deg）合成进父层弧线关键帧，
             // 由单个合成器 transform 动画承载，避免 329 个 SVG 子节点每帧因子层 transform 重算样式。
-            var steps = Math.max(45, Math.ceil(durSec * 24));
+            var steps = Math.max(60, Math.ceil(durSec * 60));
             var frames = [];
             for (let k = 0; k <= steps; k++) {
                 var t = k / steps;
                 var x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
                 var y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1;
-                var bobPhase = (t * durSec / 1.6) * Math.PI * 2;
-                var bobY = 0.5 - 2.5 * Math.cos(bobPhase);
-                var bobDeg = 0.1 - 1.3 * Math.cos(bobPhase);
+                // 与原版 sx-sleigh-float 1.6s ease-in-out infinite alternate 完全等价：完整往返 3.2s；
+                // bob 在 .sx-sleigh-flip（RTL scaleX(-1)）内部，屏幕俯仰角增量在 RTL 下反号、上下位移方向不变。
+                var bob = SX_MATH.sleighBobScreen(t * durSec, ltr);
+                var bobY = bob.dy;
+                var bobDeg = bob.rotDeg;
                 var dy = 2 * (1 - t) * (cy - y0) + 2 * t * (y1 - cy);
                 var dx = x1 - x0;
                 var slopeDeg = (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI;
@@ -403,7 +410,7 @@ const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
         var CAP_SELECTOR = '.filter-chip, .timeline-load-more, .tside-vtabs, .act-tabs-head, .bk-tabs, .bk-pill, a.book-btn, .kg-btn';
         var capSvgCache = new Map();
         var capWidthCache = new WeakMap();
-        var capObserved = new WeakSet();
+        var capObserved = new Set();
         var capPending = new Map(); // el -> { w, h } | null（null 表示需要主动读一次 rect）
         var capRaf = 0;
 
@@ -581,11 +588,20 @@ function buildCapDataUri(w, rL, rR, seed) {
             return tag + "|" + cls + "|" + (href || label);
         }
 
+        function unobserveCap(el) {
+            if (!el) return;
+            try { capResizeObserver.unobserve(el); } catch (e) {}
+            if (capObserved.delete) capObserved.delete(el);
+            capPending.delete(el);
+        }
+
         var capResizeObserver = new ResizeObserver(function (entries) {
             if (!isChristmas()) return;
             for (var i = 0; i < entries.length; i++) {
+                var target = entries[i].target;
+                if (!target || !target.isConnected) { unobserveCap(target); continue; }
                 // contentRect 是不含边框的内容宽，仅作变更信号；雪 SVG 的 w/h 仍用 border-box getBoundingClientRect
-                capPending.set(entries[i].target, true);
+                capPending.set(target, true);
             }
             scheduleCapProcess();
         });
@@ -609,12 +625,19 @@ function buildCapDataUri(w, rL, rR, seed) {
         // 收集待处理目标：onlyUndecorated=true 时只补新出现/未装饰的按钮，稳态下零布局读取
         function collectCaps(root, onlyUndecorated) {
             if (!isChristmas() || !root || !root.querySelectorAll) return;
+            // 顺手清理已脱离文档的观察目标，避免 SPA 换页后 ResizeObserver 强引用累积
+            if (root === document) {
+                var stale = [];
+                capObserved.forEach(function (item) { if (!item.isConnected) stale.push(item); });
+                for (var s = 0; s < stale.length; s++) unobserveCap(stale[s]);
+            }
             var list = [];
             if (root.nodeType === 1 && root.matches && root.matches(CAP_SELECTOR)) list.push(root);
             var found = root.querySelectorAll(CAP_SELECTOR);
             for (var i = 0; i < found.length; i++) list.push(found[i]);
             for (var j = 0; j < list.length; j++) {
                 var el = list[j];
+                if (!el.isConnected) { unobserveCap(el); continue; }
                 if (onlyUndecorated && el.dataset.sxCapReady === '1') continue;
                 enqueueCapElement(el, null);
             }
@@ -631,17 +654,18 @@ function buildCapDataUri(w, rL, rR, seed) {
             var reads = [];
             for (var i = 0; i < items.length; i++) {
                 var el = items[i];
-                if (!el || !el.isConnected) continue;
+                if (!el || !el.isConnected) { unobserveCap(el); continue; }
                 var rect = el.getBoundingClientRect();
                 var w = rect.width;
                 var h = rect.height;
                 if (w < 20 || h < 10 || el.getClientRects().length === 0) continue; // 隐藏容器先跳过
-                var wKey = Math.round(w * 10);
-                if (el.dataset.sxCapReady === '1' && capWidthCache.get(el) === wKey) continue; // 宽度未变，不读 computedStyle
+                // 宽高同时参与缓存键：同宽变高会改变 border-radius 缩放系数 f，必须重算圆角
+                var sizeKey = Math.round(w * 10) + ':' + Math.round(h * 10);
+                if (el.dataset.sxCapReady === '1' && capWidthCache.get(el) === sizeKey) continue; // 宽高均未变，不读 computedStyle
                 var cs = window.getComputedStyle(el);
                 var rad = topCornerRadii(cs, w, h);
-                var dimKey = 'r2:' + Math.round(w * 10) + ':' + Math.round(rad.rL * 10) + ':' + Math.round(rad.rR * 10);
-                capWidthCache.set(el, wKey);
+                var dimKey = 'r2:' + Math.round(w * 10) + ':' + Math.round(h * 10) + ':' + Math.round(rad.rL * 10) + ':' + Math.round(rad.rR * 10);
+                capWidthCache.set(el, sizeKey);
                 if (el.dataset.sxCapReady === '1' && el.dataset.sxCapDim === dimKey) continue;
                 reads.push({ el: el, w: w, rad: rad, dimKey: dimKey, seed: hashString(capIdentity(el)) });
             }
@@ -678,9 +702,11 @@ function buildCapDataUri(w, rL, rR, seed) {
             if (!isChristmas()) return;
             var addedRoots = [];
             var attrTargets = [];
+            var hasRemoved = false;
             for (var i = 0; i < mutations.length; i++) {
                 var m = mutations[i];
                 if (m.type === 'childList') {
+                    if (m.removedNodes && m.removedNodes.length) hasRemoved = true;
                     for (var j = 0; j < m.addedNodes.length; j++) {
                         var node = m.addedNodes[j];
                         if (node.nodeType !== 1) continue;
@@ -694,6 +720,12 @@ function buildCapDataUri(w, rL, rR, seed) {
                     if (t.nodeType !== 1 || (t.closest && t.closest('.sx-layer, .sx-particle, .sx-confetti'))) continue;
                     if (t.matches(CAP_SELECTOR) || (t.querySelector && t.querySelector(CAP_SELECTOR))) attrTargets.push(t);
                 }
+            }
+            // SPA/局部移除节点后立即释放 ResizeObserver 与集合引用（仍在文档中的重插节点不释放）
+            if (hasRemoved && capObserved.size) {
+                var staleCaps = [];
+                capObserved.forEach(function (item) { if (!item.isConnected) staleCaps.push(item); });
+                for (var s = 0; s < staleCaps.length; s++) unobserveCap(staleCaps[s]);
             }
             for (var a = 0; a < addedRoots.length; a++) collectCaps(addedRoots[a], false);
             if (attrTargets.length) {
@@ -1027,8 +1059,8 @@ function buildCapDataUri(w, rL, rR, seed) {
         var snowUseWorker = false;
         var snowRunning = false;
         var snowFlakeCount = window.innerWidth < 768 ? 32 : 54;
-        var snowFramesBase = 0;
-        var snowStartedAt = 0;
+        var workerFramesSynced = 0;   // Worker 实际绘制帧数（通过消息同步，跨启停累计不归零）
+        var fallbackFramesTotal = 0;  // 主线程兜底实际绘制帧数（跨启停累计不归零）
         var magicSnowUntil = 0;
 
         // 不支持 OffscreenCanvas 时的主线程兜底状态
@@ -1038,7 +1070,6 @@ function buildCapDataUri(w, rL, rR, seed) {
         var snowFlakes = [];
         var snowRaf = 0;
         var snowLastTime = 0;
-        var snowFrameCount = 0;
         var spriteWhite = null;
         var spriteGold = null;
 
@@ -1047,17 +1078,17 @@ function buildCapDataUri(w, rL, rR, seed) {
         }
 
         function snowAndGlowWorkerMain() {
+            var M = sxChristmasMath();
             var snowCv = null, snowCtx = null, topCv = null, topCtx = null, treeCv = null, treeCtx = null;
-            var w = 0, h = 0, dpr = 1, topW = 0, topH = 56, treeW = 0, treeH = 0;
+            var w = 0, h = 0, dpr = 1, glowDpr = 1, topW = 0, topH = 56, treeW = 0, treeH = 0;
             var flakes = [], running = false, rafId = 0, lastTime = 0, magicUntil = 0;
+            var workerFramesTotal = 0;
             var topBulbs = [], treeBulbs = [];
             var spriteWhite = null, spriteGold = null;
-            var coreSprites = {}, haloSprites = {};
-
-            function hexRgb(hex) {
-                var n = parseInt(hex.slice(1), 16);
-                return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255);
-            }
+            var bulbSprites = {}, haloLutCache = {};
+            // 光晕拟合原版 CSS box-shadow：0 0 (3+5k)px (0.5+1.5k)px currentColor，元素 opacity = 0.38+0.62k
+            var K_STEPS = 48, WORLD_D = 36, SPRITE_PX = 144, LUT_N = 512;
+            var UNIT_PX = SPRITE_PX / WORLD_D;
 
             function makeFlakeSprite(stops) {
                 var c = new OffscreenCanvas(64, 64);
@@ -1069,33 +1100,82 @@ function buildCapDataUri(w, rL, rR, seed) {
                 return c;
             }
 
-            function getBulbSprites(color) {
-                if (coreSprites[color]) return { core: coreSprites[color], halo: haloSprites[color] };
-                var core = new OffscreenCanvas(64, 64);
-                var g = core.getContext('2d');
-                g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.closePath();
-                g.fillStyle = color; g.fill();
-                g.save(); g.clip();
-                var grad = g.createRadialGradient(23, 19, 0, 23, 19, 34);
-                grad.addColorStop(0, 'rgba(255,255,255,0.92)');
-                grad.addColorStop(0.62, 'rgba(255,255,255,0)');
-                g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
-                g.restore();
+            function hexRgbTuple(hex) {
+                var n = parseInt(hex.slice(1), 16);
+                return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+            }
 
-                var halo = new OffscreenCanvas(64, 64);
-                var hg = halo.getContext('2d');
-                var rgb = hexRgb(color);
-                var hgrad = hg.createRadialGradient(32, 32, 0, 32, 32, 32);
-                hgrad.addColorStop(0, 'rgba(' + rgb + ',0.9)');
-                hgrad.addColorStop(0.28, 'rgba(' + rgb + ',0.62)');
-                hgrad.addColorStop(0.62, 'rgba(' + rgb + ',0.2)');
-                hgrad.addColorStop(1, 'rgba(' + rgb + ',0)');
-                hg.fillStyle = hgrad;
-                hg.fillRect(0, 0, 64, 64);
+            function getHaloLut(r, kIdx) {
+                var key = r.toFixed(2) + ':' + kIdx;
+                if (haloLutCache[key]) return haloLutCache[key];
+                var kb = kIdx / K_STEPS;
+                var blur = 3 + 5 * kb, spread = 0.5 + 1.5 * kb;
+                var R_out = r + spread, sigma = blur / 2;
+                var lut = new Float32Array(LUT_N);
+                var maxR = WORLD_D / 2;
+                for (var i = 0; i < LUT_N; i++) {
+                    var rho = (i / (LUT_N - 1)) * maxR;
+                    lut[i] = M.blurredDiscAlpha(rho, R_out, sigma);
+                }
+                haloLutCache[key] = lut;
+                return lut;
+            }
 
-                coreSprites[color] = core;
-                haloSprites[color] = halo;
-                return { core: core, halo: halo };
+            // 把某一呼吸档位 (color, s, kIdx) 的「box-shadow 圆盘模糊阴影 + 灯泡径向高光本体 + 组 opacity」
+            // 按与浏览器一致的 source-over 公式逐像素预合成到一张精灵（灯芯边缘留 0.5 CSS px 覆盖坡，贴合原生 border-radius AA），
+            // 逐帧每个灯泡只需 1 次 drawImage，灯芯不被二次重采样发虚。
+            function getComposedBulbSprite(color, s, kIdx) {
+                var key = color + ':' + s.toFixed(2) + ':' + kIdx;
+                if (bulbSprites[key]) return bulbSprites[key];
+                var r = s / 2;
+                var kb = kIdx / K_STEPS;
+                var alpha = 0.38 + 0.62 * kb;
+                var lut = getHaloLut(r, kIdx);
+                var rgb = hexRgbTuple(color);
+                var sprite = new OffscreenCanvas(SPRITE_PX, SPRITE_PX);
+                var g = sprite.getContext('2d');
+                var img = g.createImageData(SPRITE_PX, SPRITE_PX);
+                var data = img.data;
+                var half = WORLD_D / 2;
+                var AA_CSS = 0.38;
+                var farR = Math.sqrt(2) * 0.65 * s;
+                var stopR = 0.65 * farR;
+                for (var py = 0; py < SPRITE_PX; py++) {
+                    var oy = (py + 0.5) / UNIT_PX - half;
+                    for (var px = 0; px < SPRITE_PX; px++) {
+                        var ox = (px + 0.5) / UNIT_PX - half;
+                        var rho = Math.sqrt(ox * ox + oy * oy);
+                        var pos = (rho / half) * (LUT_N - 1);
+                        var shA = 0;
+                        if (pos < LUT_N - 1) {
+                            var i0 = Math.floor(pos);
+                            var frac = pos - i0;
+                            shA = lut[i0] * (1 - frac) + lut[i0 + 1] * frac;
+                        }
+                        // 灯芯覆盖（圆盘抗锯齿）
+                        var cov = (r - rho) / AA_CSS + 0.5;
+                        if (cov < 0) cov = 0; else if (cov > 1) cov = 1;
+                        var dh = Math.sqrt((ox + 0.15 * s) * (ox + 0.15 * s) + (oy + 0.15 * s) * (oy + 0.15 * s));
+                        var wA = dh < stopR ? 0.9 * (1 - dh / stopR) : 0;
+                        var cr = rgb[0] + (255 - rgb[0]) * wA;
+                        var cg = rgb[1] + (255 - rgb[1]) * wA;
+                        var cb = rgb[2] + (255 - rgb[2]) * wA;
+                        // box-shadow 在灯珠背景之下：背景覆盖 bgA=cov，阴影在剩余 (1-bgA) 透出，整体再乘组 opacity alpha
+                        var rem = 1 - cov;
+                        var outA = cov + shA * rem;
+                        var pr = (cr * cov + rgb[0] * shA * rem) / Math.max(1e-6, outA);
+                        var pg = (cg * cov + rgb[1] * shA * rem) / Math.max(1e-6, outA);
+                        var pb = (cb * cov + rgb[2] * shA * rem) / Math.max(1e-6, outA);
+                        var idx = (py * SPRITE_PX + px) * 4;
+                        data[idx] = Math.round(pr);
+                        data[idx + 1] = Math.round(pg);
+                        data[idx + 2] = Math.round(pb);
+                        data[idx + 3] = Math.round(Math.min(1, Math.max(0, outA * alpha)) * 255);
+                    }
+                }
+                g.putImageData(img, 0, 0);
+                bulbSprites[key] = sprite;
+                return sprite;
             }
 
             function lerpW(a, b, t) {
@@ -1145,27 +1225,18 @@ function buildCapDataUri(w, rL, rR, seed) {
             }
 
             function drawGlowSet(ctx, bulbs, cw, ch, isTop, nowSec) {
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.setTransform(glowDpr, 0, 0, glowDpr, 0, 0);
                 ctx.clearRect(0, 0, cw, ch);
+                ctx.globalAlpha = 1;
                 for (var i = 0; i < bulbs.length; i++) {
                     var b = bulbs[i];
-                    var dur = b.d || 3;
-                    var t = (nowSec - (b.l || 0)) % dur;
-                    if (t < 0) t += dur;
-                    var u = t / dur;
-                    // 0% -> 50% -> 100% 平滑正弦呼吸曲线（等价原 ease-in-out 峰谷节奏）
-                    var k = 0.5 - 0.5 * Math.cos(2 * Math.PI * u);
+                    var k = M.twinkleK(nowSec, b.d || 3, b.l || 0);
+                    var kIdx = Math.max(0, Math.min(K_STEPS, Math.round(k * K_STEPS)));
+                    // 直接按容器当前 CSS 尺寸比例定位：树图未加载完/尺寸变化后也不会用旧像素快照算错位
                     var cx = b.x * cw;
                     var cy = isTop ? b.y : b.y * ch;
-                    var sp = getBulbSprites(b.c);
-                    var haloD = b.s + 7 + 15 * k;
-                    ctx.globalAlpha = 0.42 + 0.52 * k;
-                    ctx.drawImage(sp.halo, cx - haloD / 2, cy - haloD / 2, haloD, haloD);
-                    if (k > 0.01) {
-                        ctx.globalAlpha = k;
-                        var coreD = b.s + 1;
-                        ctx.drawImage(sp.core, cx - coreD / 2, cy - coreD / 2, coreD, coreD);
-                    }
+                    var sp = getComposedBulbSprite(b.c, b.s, kIdx);
+                    ctx.drawImage(sp, cx - WORLD_D / 2, cy - WORLD_D / 2, WORLD_D, WORLD_D);
                 }
                 ctx.globalAlpha = 1;
             }
@@ -1177,20 +1248,23 @@ function buildCapDataUri(w, rL, rR, seed) {
 
             function resizeGlowCanvases() {
                 if (topCv) {
-                    var tw = Math.round(topW * dpr), th = Math.round(topH * dpr);
+                    var tw = Math.round(topW * glowDpr), th = Math.round(topH * glowDpr);
                     if (topCv.width !== tw || topCv.height !== th) { topCv.width = tw; topCv.height = th; }
                 }
                 if (treeCv && treeW > 0 && treeH > 0) {
-                    var trw = Math.round(treeW * dpr), trh = Math.round(treeH * dpr);
+                    var trw = Math.round(treeW * glowDpr), trh = Math.round(treeH * glowDpr);
                     if (treeCv.width !== trw || treeCv.height !== trh) { treeCv.width = trw; treeCv.height = trh; }
                 }
             }
 
             function resizeW(m) {
                 w = m.w; h = m.h; dpr = m.dpr;
+                if (m.glowDpr) glowDpr = m.glowDpr;
                 if (m.topW) topW = m.topW;
-                topH = 56;
+                if (m.topH) topH = m.topH;
                 if (m.treeW && m.treeH) { treeW = m.treeW; treeH = m.treeH; }
+                if (m.topBulbs && m.topBulbs.length) topBulbs = m.topBulbs;
+                if (m.treeBulbs && m.treeBulbs.length) treeBulbs = m.treeBulbs;
                 if (snowCv) {
                     var sw = Math.round(w * dpr), sh = Math.round(h * dpr);
                     if (snowCv.width !== sw || snowCv.height !== sh) { snowCv.width = sw; snowCv.height = sh; }
@@ -1226,6 +1300,8 @@ function buildCapDataUri(w, rL, rR, seed) {
                 var framesPassed = Math.min(Math.max(ms / 16.667, 0.1), 4);
                 drawSnowW(framesPassed);
                 drawAllGlows(now / 1000);
+                workerFramesTotal++;
+                if (workerFramesTotal % 10 === 0) postMessage({ type: 'sx-frames', frames: workerFramesTotal });
                 rafId = requestAnimationFrame(loopW);
             }
 
@@ -1248,53 +1324,85 @@ function buildCapDataUri(w, rL, rR, seed) {
                     resizeW(m);
                 } else if (m.type === 'glow-size') {
                     if (m.topW) topW = m.topW;
+                    if (m.topH) topH = m.topH;
                     if (m.treeW > 0 && m.treeH > 0) { treeW = m.treeW; treeH = m.treeH; }
+                    if (m.glowDpr) glowDpr = m.glowDpr;
+                    if (m.topBulbs && m.topBulbs.length) topBulbs = m.topBulbs;
+                    if (m.treeBulbs && m.treeBulbs.length) treeBulbs = m.treeBulbs;
                     resizeGlowCanvases();
-                    if (running) drawAllGlows(performance.now() / 1000);
+                    drawAllGlows(performance.now() / 1000);
                 } else if (m.type === 'start') {
                     if (running) return;
                     running = true;
                     lastTime = performance.now();
                     drawSnowW(0);
                     drawAllGlows(lastTime / 1000);
+                    postMessage({ type: 'sx-frames', frames: workerFramesTotal });
                     rafId = requestAnimationFrame(loopW);
                 } else if (m.type === 'stop') {
                     stopW();
+                    postMessage({ type: 'sx-frames', frames: workerFramesTotal });
                 } else if (m.type === 'magic') {
                     magicUntil = m.ms > 0 ? performance.now() + m.ms : 0;
                 }
             };
         }
 
+        function glowDprNow() {
+            return Math.min(window.devicePixelRatio || 1, 2);
+        }
+
+        var bulbCfgCache = null;
+        function getBulbCfg() {
+            if (!bulbCfgCache) {
+                var cfgEl = document.getElementById('sx-bulb-glow-config');
+                try { bulbCfgCache = cfgEl ? JSON.parse(cfgEl.textContent || '{}') : { top: [], tree: [] }; }
+                catch (e) { bulbCfgCache = { top: [], tree: [] }; }
+            }
+            return bulbCfgCache;
+        }
+
+        // 读取画布 CSS 尺寸与灯泡实际宽度 s（x/y 比例与中心偏移在 Worker 内按当前画布尺寸计算，避免首帧树图未加载算死 by=0）
         function readSnowLayout() {
             var treeGlowCanvas = document.getElementById('sx-tree-glow-canvas');
-            var tr = treeGlowCanvas ? treeGlowCanvas.getBoundingClientRect() : { width: 0, height: 0 };
+            var topGlowCanvas = document.getElementById('sx-top-glow-canvas');
+            var tr = treeGlowCanvas ? treeGlowCanvas.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+            var tpr = topGlowCanvas ? topGlowCanvas.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: 56 };
+            var cfg = getBulbCfg();
+            var topEls = document.querySelectorAll('.sx-lbulb');
+            var treeEls = document.querySelectorAll('.sx-tlight');
+            var topList = [], treeList = [];
+            for (var i = 0; i < cfg.top.length; i++) {
+                var meta = cfg.top[i], el = topEls[i];
+                var sz = el ? el.getBoundingClientRect().width : meta.s;
+                topList.push({ x: meta.x, y: meta.y, s: sz || meta.s, c: meta.c, d: meta.d, l: meta.l });
+            }
+            for (var j = 0; j < cfg.tree.length; j++) {
+                var tmeta = cfg.tree[j], tel = treeEls[j];
+                var sz2 = tel ? tel.getBoundingClientRect().width : tmeta.s;
+                treeList.push({ x: tmeta.x, y: tmeta.y, s: sz2 || tmeta.s, c: tmeta.c, d: tmeta.d, l: tmeta.l });
+            }
             return {
                 w: window.innerWidth,
                 h: window.innerHeight,
                 dpr: Math.min(window.devicePixelRatio || 1, SNOW_DPR_CAP),
-                topW: window.innerWidth,
+                glowDpr: glowDprNow(),
+                topW: tpr.width > 0 ? tpr.width : window.innerWidth,
+                topH: tpr.height > 0 ? tpr.height : 56,
                 treeW: tr.width,
-                treeH: tr.height
+                treeH: tr.height,
+                topBulbs: topList,
+                treeBulbs: treeList
             };
         }
 
         var glowSizeObserver = null;
         function observeGlowContainers() {
             if (glowSizeObserver || typeof ResizeObserver === 'undefined') return;
-            glowSizeObserver = new ResizeObserver(function (entries) {
+            glowSizeObserver = new ResizeObserver(function () {
                 if (!snowUseWorker || !snowWorker || !isChristmas()) return;
-                var msg = { type: 'glow-size' };
-                for (var i = 0; i < entries.length; i++) {
-                    var el = entries[i].target;
-                    if (el.classList.contains('sx-tree-lights')) {
-                        msg.treeW = entries[i].contentRect.width;
-                        msg.treeH = entries[i].contentRect.height;
-                    } else if (el.classList.contains('sx-lights')) {
-                        msg.topW = entries[i].contentRect.width;
-                    }
-                }
-                snowWorker.postMessage(msg);
+                var layout = readSnowLayout();
+                snowWorker.postMessage(Object.assign({ type: 'glow-size' }, layout));
             });
             var treeLights = document.querySelector('.sx-tree-lights');
             var topLights = document.querySelector('.sx-lights');
@@ -1311,8 +1419,10 @@ function buildCapDataUri(w, rL, rR, seed) {
                     var treeGlowEl = document.getElementById('sx-tree-glow-canvas');
                     var cfgEl = document.getElementById('sx-bulb-glow-config');
                     var cfg = cfgEl ? JSON.parse(cfgEl.textContent || '{}') : { top: [], tree: [] };
-                    var workerSrc = '(' + snowAndGlowWorkerMain.toString() + ')();';
-                    snowWorker = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: 'application/javascript' })));
+                    var workerSrc = 'var sxChristmasMath = (' + window.sxChristmasMath.toString() + ');\n(' + snowAndGlowWorkerMain.toString() + ')();';
+                    var blobUrl = URL.createObjectURL(new Blob([workerSrc], { type: 'application/javascript' }));
+                    snowWorker = new Worker(blobUrl);
+                    setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 10000);
                     var offSnow = snowCanvas.transferControlToOffscreen();
                     var offTop = topGlowEl && topGlowEl.transferControlToOffscreen ? topGlowEl.transferControlToOffscreen() : null;
                     var offTree = treeGlowEl && treeGlowEl.transferControlToOffscreen ? treeGlowEl.transferControlToOffscreen() : null;
@@ -1325,22 +1435,41 @@ function buildCapDataUri(w, rL, rR, seed) {
                         snow: offSnow,
                         topGlow: offTop,
                         treeGlow: offTree,
-                        topBulbs: cfg.top,
-                        treeBulbs: cfg.tree
+                        topBulbs: layout.topBulbs,
+                        treeBulbs: layout.treeBulbs
                     }, layout), transferList);
                     snowUseWorker = true;
-                    snowWorker.onerror = function () {
-                        // Worker 脚本异步异常（如个别安全插件拦截 blob Worker）：回收并切换主线程兜底，避免画布静默空白
-                        try { snowWorker.terminate(); } catch (e2) {}
+                    var workerRef = snowWorker;
+                    workerRef.addEventListener('message', function (e) {
+                        var d = e.data;
+                        if (d && d.type === 'sx-frames' && typeof d.frames === 'number' && d.frames > workerFramesSynced) {
+                            workerFramesSynced = Math.floor(d.frames);
+                        }
+                    });
+                    workerRef.onerror = function (ev) {
+                        // 已切换过或旧实例的迟到错误忽略，防重复初始化兜底
+                        if (snowWorker !== workerRef) return;
+                        if (ev && ev.preventDefault) ev.preventDefault();
+                        // 先停循环并复位 snowRunning，否则 startSnowLoop 会因 snowRunning=true 直接 return
+                        if (snowRaf) { window.cancelAnimationFrame(snowRaf); snowRaf = 0; }
+                        snowRunning = false;
+                        snowUseWorker = false;
                         snowWorker = null;
+                        try { workerRef.terminate(); } catch (e3) {}
+                        // 已 transfer 的 canvas 不能再在主线程取 2d context，克隆替换雪画布并隐藏冻结的光晕画布，走 CSS 伪元素灯晕兜底
                         activateFallbackSnow(true);
                         syncSnowLoop();
                     };
                     observeGlowContainers();
                     return;
                 } catch (e) {
+                    if (snowWorker) {
+                        try { snowWorker.terminate(); } catch (e4) {}
+                    }
                     snowWorker = null;
                     snowUseWorker = false;
+                    activateFallbackSnow(true);
+                    return;
                 }
             }
             activateFallbackSnow(false);
@@ -1450,19 +1579,18 @@ function buildCapDataUri(w, rL, rR, seed) {
             var ms = now - snowLastTime;
             snowLastTime = now;
             var framesPassed = Math.min(Math.max(ms / 16.667, 0.1), 4);
-            snowFrameCount++;
+            fallbackFramesTotal++;
             drawFallbackFrame(framesPassed);
             snowRaf = window.requestAnimationFrame(snowFallbackLoop);
         }
 
+        // 单调递增总绘制帧数：Worker 模式用 Worker 同步回来的实际绘制帧数，兜底模式用主线程实际帧数；切走再切回不清零
         function currentSnowFrames() {
-            return snowRunning ? snowFramesBase + Math.max(0, Math.floor((performance.now() - snowStartedAt) / 16.667)) : snowFramesBase;
+            return Math.max(0, Math.floor(workerFramesSynced + fallbackFramesTotal));
         }
 
         function startSnowLoop() {
             if (snowRunning || !snowCanvas || !isChristmas() || reducedMotion.matches || document.hidden) return;
-            snowFramesBase = 0;
-            snowStartedAt = performance.now();
             snowFlakeCount = window.innerWidth < 768 ? 32 : 54;
             if (snowUseWorker && snowWorker) {
                 snowRunning = true;
@@ -1479,7 +1607,6 @@ function buildCapDataUri(w, rL, rR, seed) {
         function stopSnowLoop() {
             if (snowRaf) window.cancelAnimationFrame(snowRaf);
             snowRaf = 0;
-            snowFramesBase = currentSnowFrames();
             snowRunning = false;
             if (snowUseWorker && snowWorker) snowWorker.postMessage({ type: 'stop' });
             else if (snowCtx && snowCanvas) {

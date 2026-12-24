@@ -230,8 +230,8 @@ html.christmas {
         inset: 0;
     }
 
-    // 灯泡本体保持静态纯色核心（底亮度 0.38），呼吸光晕与提亮核心由同 Worker 驱动的两层 OffscreenCanvas 叠加绘制；
-    // 避免 48 个灯泡动画 box-shadow 触发每帧主线程大面积重绘，也避免大量独立 opacity 图层被浏览器合并回主线程绘制。
+    // 灯泡位置锚点保留（CSS 0 占位供 fallback 使用），正常 Worker 模式下核心与 box-shadow 光晕由同一张高分辨率精灵在光晕画布精确合成（group opacity 0.38+0.62k），
+    // 避免 CSS 静态底灯与画布核心叠加导致亮度偏高；切兜底时 .sx-fallback-lights 恢复灯泡本体与伪元素光晕。
     .sx-tlight {
         position: absolute;
         width: 3.4px;
@@ -239,7 +239,7 @@ html.christmas {
         border-radius: 50%;
         transform: translate(-50%, -50%);
         background-image: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.9), transparent 65%);
-        opacity: 0.38;
+        opacity: 0;
         box-shadow: none;
     }
 
@@ -406,7 +406,7 @@ html.christmas {
         border-radius: 50%;
         transform: translate(-50%, 0);
         background-image: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.92), transparent 62%);
-        opacity: 0.38;
+        opacity: 0;
         box-shadow: none;
     }
 
@@ -420,7 +420,12 @@ html.christmas {
         pointer-events: none;
     }
 
-    // 兜底（极老旧浏览器不支持 OffscreenCanvas / Worker）：仅用合成器 opacity 伪元素呼吸
+    // 兜底（极老旧浏览器不支持 OffscreenCanvas / Worker 或 Worker 异步异常）：隐藏冻结的离屏画布，灯泡本体与伪元素光晕接管
+    .sx-fallback-lights .sx-top-glow-canvas,
+    .sx-fallback-lights .sx-tree-glow-canvas {
+        visibility: hidden;
+    }
+
     .sx-fallback-lights .sx-lbulb,
     .sx-fallback-lights .sx-tlight {
         opacity: 1;
@@ -804,7 +809,7 @@ html.christmas {
         }
 
         .sx-lbulb {
-            opacity: 0.38;
+            opacity: 0;
         }
 
         .sx-corner--bl {
