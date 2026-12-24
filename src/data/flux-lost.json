@@ -18,5 +18,25 @@
     "feed_url": "http://www.sksren.com/feed",
     "error": "由于网络错误，Miniflux 无法访问此网站：Get \"https://www.sksren.com/feed\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)。",
     "last_entry_at": "2026-05-16T09:48:55.000Z"
+  },
+  {
+    "id": 212,
+    "title": "Frevia's Blog!",
+    "site_url": "https://www.frevia.me",
+    "reason": "error",
+    "first_seen_at": "2026-12-24T09:41:09.755Z",
+    "feed_url": "https://www.frevia.me/rss.xml",
+    "error": "由于网络错误，Miniflux 无法访问此网站：Get \"https://www.frevia.me/rss.xml\": EOF。",
+    "last_entry_at": "2026-12-07T13:42:51.000Z"
+  },
+  {
+    "id": 145,
+    "title": "Tony He",
+    "site_url": "https://www.ouorz.com",
+    "reason": "error",
+    "first_seen_at": "2026-12-24T09:41:09.755Z",
+    "feed_url": "https://www.ouorz.com/feed",
+    "error": "由于网络错误，Miniflux 无法访问此网站：Get \"https://www.ouorz.com/feed\": EOF。",
+    "last_entry_at": "2026-11-18T00:00:00.000Z"
   }
 ]
