@@ -1,5 +1,22 @@
 [
   {
+    "id": "42473",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E33",
+    "episodeTitle": "程启感染艾滋病",
+    "overview": "程启因艾滋病入院，其姐姐隐瞒病情导致医护人员面临感染风险。方筱然等人全力救治程启。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 10,
+    "lastPlayedAt": 1798123118000,
+    "imageTag": "9cbe1779f5bf19ca0b80b18f35c4b19f_639334787902885765",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42470",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 14,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798120629000,
     "imageTag": "c4b71332685e9179677e5e465f3f11cb_639334787892502001",
     "cover": "/emby-cover/42391.jpg"
