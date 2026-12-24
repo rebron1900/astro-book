@@ -1,11 +1,83 @@
 [
   {
     "id": "2026-12-24",
-    "plays": 61,
-    "trackCount": 61,
-    "artists": 53,
-    "durationSecs": 14603,
+    "plays": 67,
+    "trackCount": 67,
+    "artists": 59,
+    "durationSecs": 16233,
     "tracks": [
+      {
+        "title": "大女人",
+        "artist": "张亚飞",
+        "album": "大女人",
+        "plays": 1,
+        "duration": 246,
+        "lastPlayedAt": 1798109930,
+        "time": "18:58",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/xCiyWf0qqx1AobuNY7FfGg==/7969260279544355.jpg?param=240y240",
+        "hue": 126
+      },
+      {
+        "title": "一个多情又无情的人",
+        "artist": "馬贵人",
+        "album": "双向奔赴才有意义",
+        "plays": 1,
+        "duration": 238,
+        "lastPlayedAt": 1798109710,
+        "time": "18:55",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/FtvG9hb3HUt4UPqK6f7elQ==/109951166599758036.jpg?param=240y240",
+        "hue": 113
+      },
+      {
+        "title": "痕迹",
+        "artist": "Kibee",
+        "album": "遐想世界",
+        "plays": 1,
+        "duration": 182,
+        "lastPlayedAt": 1798109549,
+        "time": "18:52",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/E3GBFZ_0SIkHhHzsLVajKw==/109951169541485660.jpg?param=240y240",
+        "hue": 336
+      },
+      {
+        "title": "Ghost of a Rose",
+        "artist": "Blackmore's Night",
+        "album": "Ghost of a Rose",
+        "plays": 1,
+        "duration": 345,
+        "lastPlayedAt": 1798109212,
+        "time": "18:46",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/RsBufaoKbQC9PLeuQDnx7g==/109951165971424662.jpg?param=240y240",
+        "hue": 242
+      },
+      {
+        "title": "Nonstop Pop 2012",
+        "artist": "Isosine",
+        "album": "Mashup Manifesto III",
+        "plays": 1,
+        "duration": 368,
+        "lastPlayedAt": 1798108848,
+        "time": "18:40",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/UlsKZoX9nM4B4nNHUwxVNA==/2381542185826650.jpg?param=240y240",
+        "hue": 11
+      },
+      {
+        "title": "Gimme More",
+        "artist": "Britney Spears",
+        "album": "Shiny Digi",
+        "plays": 1,
+        "duration": 251,
+        "lastPlayedAt": 1798108610,
+        "time": "18:36",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/XVnvbK2BOeJkXq9iiStJ-w==/109951170192933526.jpg?param=240y240",
+        "hue": 177
+      },
       {
         "title": "Crazy Kids",
         "artist": "Kesha",
