@@ -1,5 +1,50 @@
 [
   {
+    "id": "2026-12-24",
+    "plays": 3,
+    "trackCount": 3,
+    "artists": 3,
+    "durationSecs": 929,
+    "tracks": [
+      {
+        "title": "不摇滚 (feat. 告五人)",
+        "artist": "八三夭 / 告五人",
+        "album": "[ 人生就是用来XX的 ] 2021 线上生日趴",
+        "plays": 1,
+        "duration": 291,
+        "lastPlayedAt": 1798088746,
+        "time": "13:05",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/NnNgJbwl3PeVcCyQVpoijA==/109951166459446375.jpg?param=240y240",
+        "hue": 315
+      },
+      {
+        "title": "The Rain",
+        "artist": "久石譲",
+        "album": "Kikujiro (Original Motion Picture Soundtrack)",
+        "plays": 1,
+        "duration": 338,
+        "lastPlayedAt": 1798088409,
+        "time": "13:00",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/ycootwX35fhkj2Dk5MDrDA==/109951171490166821.jpg?param=240y240",
+        "hue": 137
+      },
+      {
+        "title": "趁早",
+        "artist": "张宇",
+        "album": "一声所爱 大地飞歌 第十一期",
+        "plays": 1,
+        "duration": 300,
+        "lastPlayedAt": 1798088109,
+        "time": "12:55",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/vQ2vWe55dc2Yt7bfpyvSpw==/5508553255245022.jpg?param=240y240",
+        "hue": 217
+      }
+    ]
+  },
+  {
     "id": "2026-12-23",
     "plays": 5,
     "trackCount": 5,
