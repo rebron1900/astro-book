@@ -144,6 +144,13 @@ function normalizePhotosParams(raw) {
     }
     const ids = normalizeStringList(raw.ids);
     if (ids.length) params.ids = ids;
+    if (raw.caption !== undefined && raw.caption !== null) {
+        const caption = String(raw.caption).replace(/\s+/g, ' ').trim();
+        if (caption) {
+            if (caption.length > 500) throw new Error('photos 短代码 caption 长度不能超过 500 字');
+            params.caption = caption;
+        }
+    }
     return params;
 }
 
@@ -166,9 +173,10 @@ function renderShortcode(lang, body) {
         case 'photos': {
             const params = normalizePhotosParams(parseKvBlock(body, 'photos'));
             if (params.ids && params.ids.length) {
-                // 静态 ids 锁定：不再混入筛选条件
+                // 静态 ids 锁定：不再混入筛选条件，但保留介绍 caption
                 const locked = { ids: params.ids };
                 if (params.limit) locked.limit = params.limit;
+                if (params.caption) locked.caption = params.caption;
                 return `<blog-photos data-params="${escapeAttr(JSON.stringify(locked))}"></blog-photos>`;
             }
             return `<blog-photos data-params="${escapeAttr(JSON.stringify(params))}"></blog-photos>`;

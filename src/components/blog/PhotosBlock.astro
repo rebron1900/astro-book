@@ -1,15 +1,18 @@
 ---
 /**
- * ```photos 短代码：合并单张摄影作品与动态/锁定相册。
+ * ```photos 短代码：胶片横卷（双端同设计，底部缩略图画廊保留）。
  * - 服务端用 /photos/ 同一套公开筛选口径筛出照片切片（缺省 limit=12，上限 500）
  * - 静态 `ids` 锁定必须全部是公开照片；引用非公开/不存在照片 → 构建期直接报错（fail-closed）
- * - limit 只接受正整数；NaN/负数/0 一律回落到默认 12（防异常切片）
- * - 点击图片走沉浸灯箱（photo-lightbox.ts），与文章普通图片的 medium-zoom 互不冲突
+ * - 舞台固定高度（宽容器 400px / 窄容器 300px），横/竖/全景切换不跳动；主图 contain 零裁切
+ * - 点击主图打开博客普通灯箱（lightbox.ts 的 openLightbox），加载 data-photo-hd 原图；不走相册沉浸灯箱
+ * - 介绍用标准 <figcaption> 呈现：短代码参数 `caption` > 代码块后斜体行折叠出的 `data-caption`；未填不显示
+ * - 底部胶片画廊末尾「查看全部」模糊照片跳转块仅在动态筛选仍有未展示照片时出现；计数在 EXIF 信息之后
  */
-import { publicAlbums, publicPhotos, photoRatings } from '../../api/stores/photos';
+import { publicPhotos, photoRatings } from '../../api/stores/photos';
 import { matchesPhotoFilters, sortPhotos, type PhotoFilterState } from '../../lib/photos/filter';
 import { normalizePhotoLimit, resolvePhotoSlice } from '../../lib/blog/cache-key';
 import { parsePhotosParams } from '../../lib/blog/block-props';
+import { decodeHtmlAttr } from '../../lib/blog/block-tags';
 import '../../styles/pages/photos.scss';
 
 const props = Astro.props as Record<string, string | undefined>;
@@ -17,6 +20,8 @@ const params = parsePhotosParams(props['data-params']);
 
 const staticIds = Array.isArray(params.ids) && params.ids.length > 0;
 let photos;
+let totalCount = 0;
+let hasMore = false;
 if (staticIds) {
     const publicIds = new Set(publicPhotos.map((photo) => photo.id));
     const missing = params.ids.filter((id: string) => !publicIds.has(id));
@@ -24,6 +29,7 @@ if (staticIds) {
         throw new Error(`photos 短代码引用了非公开或不存在的照片：${missing.join(', ')}`);
     }
     photos = resolvePhotoSlice({ ids: params.ids, limit: params.limit });
+    totalCount = params.ids.length;
 } else {
     const filters: PhotoFilterState = {
         search: String(params.search ?? ''),
@@ -40,11 +46,15 @@ if (staticIds) {
     const sorted = sortPhotos(filtered, params.sort === 'oldest' ? 'oldest' : 'newest');
     const limit = normalizePhotoLimit(params.limit) ?? 12;
     photos = sorted.slice(0, limit);
+    totalCount = sorted.length;
+    hasMore = totalCount > photos.length;
 }
 
-const albumTitles = Object.fromEntries(publicAlbums.map((album) => [album.slug, album.title]));
+const rawParamCaption = typeof params.caption === 'string' ? params.caption.trim() : '';
+const italicCaption = decodeHtmlAttr(props['data-caption']).trim();
+const caption = rawParamCaption || italicCaption;
+
 const listJson = JSON.stringify(photos).replace(/</g, '\\u003c');
-const titlesJson = JSON.stringify(albumTitles).replace(/</g, '\\u003c');
 
 const query = new URLSearchParams();
 for (const key of ['search', 'album', 'year', 'camera', 'lens', 'focal', 'rating'] as const) {
@@ -54,46 +64,156 @@ if (Array.isArray(params.tags) && params.tags.length) query.set('tags', params.t
 if (params.tagMode) query.set('tagMode', String(params.tagMode));
 if (params.sort && params.sort !== 'newest') query.set('sort', String(params.sort));
 const allHref = `/photos/${query.toString() ? `?${query.toString()}` : ''}`;
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const datePart = (photo: (typeof photos)[number] | undefined) => {
+    const raw = photo?.dateTaken ? String(photo.dateTaken) : '';
+    return raw.length >= 10 ? raw.slice(5, 10) : '';
+};
+const exifPart = (photo: (typeof photos)[number] | undefined) => {
+    return [
+        photo?.exif?.focalLength ? String(photo.exif.focalLength) : '',
+        photo?.exif?.fNumber ? `f/${photo.exif.fNumber}` : ''
+    ].filter(Boolean).join(' · ');
+};
+const joinParts = (...parts: string[]) => parts.filter(Boolean).join(' · ');
+const first = photos[0];
+const last = photos[photos.length - 1];
 ---
 
-<section class="blog-photos" data-blog-photos data-embed-card data-static={staticIds ? 'true' : undefined}>
+<figure class="blog-photos" data-blog-photos data-embed-card data-static={staticIds ? 'true' : undefined}>
     <script type="application/json" data-blog-photos-list set:html={listJson}></script>
-    <script type="application/json" data-blog-album-titles set:html={titlesJson}></script>
     {
-        photos.length > 0 ? (
-            <div class="blog-photos-grid">
-                {photos.map((photo, index) => (
-                    <button
-                        type="button"
-                        class="blog-photo-item"
-                        data-photo-index={index}
-                        aria-label={`打开照片 ${photo.title || index + 1}`}
-                        style={photo.dominantColor ? `background-color:${photo.dominantColor}` : undefined}
-                    >
-                        <img
-                            src={photo.thumbUrl}
-                            alt={photo.title || photo.caption || '照片'}
-                            loading="lazy"
-                            decoding="async"
-                            width={photo.width}
-                            height={photo.height}
-                        />
-                    </button>
-                ))}
-            </div>
+        photos.length > 0 && first ? (
+            <>
+                <div
+                    class="blog-photos-stage"
+                    role="button"
+                    tabindex="0"
+                    aria-label={`用博客灯箱查看大图（共 ${photos.length} 张），回车打开，左右方向键切换`}
+                    data-reel-stage
+                >
+                    <img class="blog-photos-amb" src={first.thumbUrl} alt="" aria-hidden="true" data-lb-ignore data-reel-amb />
+                    <img
+                        class="blog-photos-main"
+                        src={first.thumbUrl}
+                        data-photo-hd={first.originalUrl}
+                        alt={first.title || first.caption || '照片'}
+                        width={first.width || undefined}
+                        height={first.height || undefined}
+                        draggable="false"
+                        data-reel-main
+                    />
+                    {photos.length > 1 && (
+                        <>
+                            <button type="button" class="blog-photos-nav blog-photos-nav--prev" aria-label="上一张" data-reel-prev>‹</button>
+                            <button type="button" class="blog-photos-nav blog-photos-nav--next" aria-label="下一张" data-reel-next>›</button>
+                        </>
+                    )}
+                </div>
+                <div class="blog-photos-bar">
+                    <span class="blog-photos-title" data-reel-title>{first.title || first.caption || ''}</span>
+                    <span class="blog-photos-meta">
+                        <span data-reel-headline>{joinParts(datePart(first), exifPart(first))}</span><span data-reel-count>{joinParts(datePart(first), exifPart(first)) ? ` · ${pad2(1)} / ${pad2(photos.length)}` : `${pad2(1)} / ${pad2(photos.length)}`}</span>
+                    </span>
+                </div>
+                <div class="blog-photos-strip" role="tablist" aria-label="照片胶片条" data-reel-strip>
+                    {photos.map((photo, index) => (
+                        <button
+                            type="button"
+                            role="tab"
+                            class:list={['blog-photos-thumb', { 'is-active': index === 0 }]}
+                            aria-selected={index === 0 ? 'true' : 'false'}
+                            data-photo-index={index}
+                            title={photo.title || `第 ${index + 1} 张`}
+                        >
+                            <img src={photo.thumbUrl} alt={photo.title || `第 ${index + 1} 张`} loading="lazy" decoding="async" draggable="false" data-lb-ignore />
+                        </button>
+                    ))}
+                    {hasMore && (
+                        <a class="blog-photos-more" href={allHref} aria-label={`查看全部照片（共 ${totalCount} 张）`} data-reel-more>
+                            <img src={(last ?? first).thumbUrl} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false" data-lb-ignore />
+                            <span class="blog-photos-more-label">查看全部 →</span>
+                        </a>
+                    )}
+                </div>
+                {caption && <figcaption class="blog-photos-caption">{caption}</figcaption>}
+            </>
         ) : (
             <p class="blog-photos-empty">没有符合条件的照片。</p>
         )
     }
-    <div class="blog-photos-foot">
-        <span class="blog-photos-count">共 {photos.length} 张</span>
-        {!staticIds && <a class="blog-photos-all" href={allHref}>查看全部 →</a>}
-    </div>
-</section>
+</figure>
 
 <script>
     import { onPageLoad } from '../../lib/client/mount';
-    import { openPhotoLightbox } from '../../lib/client/photo-lightbox';
+    import { openLightbox } from '../../lib/client/lightbox';
+
+    const pad2 = (n: number) => String(n).padStart(2, '0');
+    const dateText = (photo: any) => {
+        const raw = photo?.dateTaken ? String(photo.dateTaken) : '';
+        return raw.length >= 10 ? raw.slice(5, 10) : '';
+    };
+    const exifText = (photo: any) => [
+        photo?.exif?.focalLength ? String(photo.exif.focalLength) : '',
+        photo?.exif?.fNumber ? `f/${photo.exif.fNumber}` : ''
+    ].filter(Boolean).join(' · ');
+    const joinParts = (...parts: string[]) => parts.filter(Boolean).join(' · ');
+
+    function centerThumb(strip: HTMLElement, thumb: HTMLElement | undefined, smooth = true) {
+        if (!thumb) return;
+        const stripRect = strip.getBoundingClientRect();
+        const thumbRect = thumb.getBoundingClientRect();
+        const left = thumbRect.left - stripRect.left + strip.scrollLeft - (strip.clientWidth - thumbRect.width) / 2;
+        strip.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
+    }
+
+    function bindStripScroll(track: HTMLElement) {
+        track.addEventListener('wheel', (event: WheelEvent) => {
+            const delta = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+            if (!delta) return;
+            const maxScroll = track.scrollWidth - track.clientWidth;
+            if (maxScroll <= 1) return;
+            if ((delta < 0 && track.scrollLeft <= 0) || (delta > 0 && track.scrollLeft >= maxScroll - 1)) return;
+            event.preventDefault();
+            track.scrollLeft += delta;
+        }, { passive: false });
+
+        let down = false;
+        let startX = 0;
+        let startScroll = 0;
+        let dragged = false;
+        track.addEventListener('pointerdown', (event) => {
+            if (event.button !== 0 || event.pointerType !== 'mouse') return;
+            down = true;
+            dragged = false;
+            startX = event.clientX;
+            startScroll = track.scrollLeft;
+        });
+        track.addEventListener('pointermove', (event) => {
+            if (!down) return;
+            const dx = event.clientX - startX;
+            if (Math.abs(dx) > 5) {
+                dragged = true;
+                track.classList.add('is-dragging');
+                track.scrollLeft = startScroll - dx;
+            }
+        });
+        const endDrag = () => {
+            down = false;
+            track.classList.remove('is-dragging');
+            setTimeout(() => { dragged = false; }, 0);
+        };
+        track.addEventListener('pointerup', endDrag);
+        track.addEventListener('pointercancel', endDrag);
+        track.addEventListener('pointerleave', endDrag);
+        track.addEventListener('click', (event) => {
+            if (dragged) {
+                event.stopPropagation();
+                event.preventDefault();
+            }
+        }, true);
+    }
 
     onPageLoad(() => {
         const blocks = Array.from(document.querySelectorAll<HTMLElement>('[data-blog-photos]'));
@@ -101,27 +221,113 @@ const allHref = `/photos/${query.toString() ? `?${query.toString()}` : ''}`;
             if (block.dataset.bound === 'true') continue;
             block.dataset.bound = 'true';
             let list: any[] = [];
-            let albumTitles: Record<string, string> = {};
             try {
                 list = JSON.parse(block.querySelector<HTMLScriptElement>('[data-blog-photos-list]')?.textContent || '[]');
-                albumTitles = JSON.parse(block.querySelector<HTMLScriptElement>('[data-blog-album-titles]')?.textContent || '{}');
             } catch {
                 list = [];
             }
             if (!Array.isArray(list) || !list.length) continue;
-            block.querySelectorAll<HTMLButtonElement>('[data-photo-index]').forEach((button) => {
-                button.addEventListener('click', (event) => {
-                    event.preventDefault();
-                    const index = Number(button.dataset.photoIndex || 0);
-                    openPhotoLightbox(list, Number.isFinite(index) ? index : 0, albumTitles, {
-                        onAlbumSelect: (slug: string) => {
-                            window.location.href = `/photos/?album=${encodeURIComponent(slug)}`;
-                        },
-                        onTagSelect: (tag: string) => {
-                            window.location.href = `/photos/?tags=${encodeURIComponent(tag)}`;
-                        }
-                    });
+
+            const stage = block.querySelector<HTMLElement>('[data-reel-stage]');
+            const amb = block.querySelector<HTMLImageElement>('[data-reel-amb]');
+            const main = block.querySelector<HTMLImageElement>('[data-reel-main]');
+            const titleEl = block.querySelector<HTMLElement>('[data-reel-title]');
+            const headlineEl = block.querySelector<HTMLElement>('[data-reel-headline]');
+            const countEl = block.querySelector<HTMLElement>('[data-reel-count]');
+            const strip = block.querySelector<HTMLElement>('[data-reel-strip]');
+            const thumbs = Array.from(block.querySelectorAll<HTMLButtonElement>('[data-photo-index]'));
+            if (!stage || !amb || !main || !strip) continue;
+
+            let current = 0;
+            const show = (next: number, smooth = true) => {
+                current = ((next % list.length) + list.length) % list.length;
+                const photo = list[current];
+                if (amb.getAttribute('src') !== photo.thumbUrl) amb.src = photo.thumbUrl;
+                main.src = photo.thumbUrl;
+                if (photo.originalUrl) main.setAttribute('data-photo-hd', photo.originalUrl);
+                else main.removeAttribute('data-photo-hd');
+                main.alt = photo.title || photo.caption || '照片';
+                if (titleEl) titleEl.textContent = photo.title || photo.caption || '';
+                const info = joinParts(dateText(photo), exifText(photo));
+                if (headlineEl) headlineEl.textContent = info;
+                if (countEl) countEl.textContent = info ? ` · ${pad2(current + 1)} / ${pad2(list.length)}` : `${pad2(current + 1)} / ${pad2(list.length)}`;
+                thumbs.forEach((thumb, k) => {
+                    thumb.classList.toggle('is-active', k === current);
+                    thumb.setAttribute('aria-selected', String(k === current));
                 });
+                centerThumb(strip, thumbs[current], smooth);
+            };
+
+            const openCurrentLightbox = () => {
+                openLightbox(main, { groupSelector: '.blog-photos-main' });
+            };
+
+            bindStripScroll(strip);
+            thumbs.forEach((thumb, k) => thumb.addEventListener('click', () => show(k)));
+            block.querySelector<HTMLElement>('[data-reel-prev]')?.addEventListener('click', (event) => {
+                event.stopPropagation();
+                show(current - 1);
+            });
+            block.querySelector<HTMLElement>('[data-reel-next]')?.addEventListener('click', (event) => {
+                event.stopPropagation();
+                show(current + 1);
+            });
+
+            let px = 0;
+            let py = 0;
+            let pressing = false;
+            let swiped = false;
+            stage.addEventListener('pointerdown', (event) => {
+                if ((event.target as HTMLElement | null)?.closest('[data-reel-prev], [data-reel-next]')) return;
+                pressing = true;
+                swiped = false;
+                px = event.clientX;
+                py = event.clientY;
+            });
+            stage.addEventListener('pointermove', (event) => {
+                if (!pressing) return;
+                const dx = event.clientX - px;
+                const dy = event.clientY - py;
+                if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                    swiped = true;
+                    main.style.transform = `translateX(${Math.max(-46, Math.min(46, dx * 0.36))}px)`;
+                }
+            });
+            const endStagePointer = (event?: PointerEvent) => {
+                if (!pressing) return;
+                pressing = false;
+                main.style.transform = '';
+                if (event && swiped) {
+                    const dx = event.clientX - px;
+                    const dy = event.clientY - py;
+                    if (Math.abs(dx) > 48 && Math.abs(dy) < 90) show(current + (dx < 0 ? 1 : -1));
+                }
+            };
+            stage.addEventListener('pointerup', (event) => endStagePointer(event));
+            stage.addEventListener('pointercancel', () => endStagePointer());
+
+            stage.addEventListener('click', (event) => {
+                if (swiped) {
+                    swiped = false;
+                    return;
+                }
+                if ((event.target as HTMLElement | null)?.closest('[data-reel-prev], [data-reel-next]')) return;
+                openCurrentLightbox();
+            });
+            stage.addEventListener('keydown', (event) => {
+                if (event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    show(current - 1);
+                } else if (event.key === 'ArrowRight') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    show(current + 1);
+                } else if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    openCurrentLightbox();
+                }
             });
         }
     });

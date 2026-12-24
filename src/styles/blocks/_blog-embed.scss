@@ -122,61 +122,317 @@
     }
 }
 
+/* 动态相册：胶片横卷（双端同一结构，底部缩略图画廊保留）
+   - 主图舞台固定高度（容器 >34rem 为 400px，≤34rem 为 300px），切横/竖/全景图不跳动
+   - 主图 contain 零裁切 + 模糊氛围底；无比例角标等覆盖物
+   - 点击主图/回车打开相册页同款 openPhotoLightbox */
 .blog-photos {
-    margin: 1.5rem 0;
+    container-type: inline-size;
+    margin: 1.35rem 0;
+    padding: 0.72rem;
+    border: 1px solid var(--gray-200, #e5e7eb);
+    border-radius: 14px;
+    background: var(--bg-secondary, rgba(127, 127, 127, 0.04));
 }
 
-.blog-photos-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
-    gap: 0.6rem;
+/* 相册介绍：沿用站内 figcaption（与 blog-gallery-caption 同一档） */
+.blog-photos-caption,
+.markdown .blog-photos > .blog-photos-caption {
+    margin: 0.5rem 0 0;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-style: normal;
+    color: var(--text-muted);
 }
 
-.blog-photo-item {
+.blog-photos-stage {
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 400px;
+    margin: 0;
     padding: 0;
     border: 0;
     border-radius: 10px;
     overflow: hidden;
-    background: var(--gray-200, #e5e7eb);
+    background: #101216;
     cursor: zoom-in;
-    aspect-ratio: 4 / 3;
+    touch-action: pan-y;
+    outline: none;
 }
 
-.blog-photo-item img {
-    width: 100%;
-    height: 100%;
+.blog-photos-stage:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-link, #2563eb);
+}
+
+.blog-photos-amb {
+    position: absolute;
+    inset: -32px;
+    z-index: 0;
+    width: calc(100% + 64px);
+    max-width: none;
+    height: calc(100% + 64px);
+    max-height: none;
+    margin: 0;
     object-fit: cover;
+    filter: blur(32px) brightness(0.52) saturate(1.15);
+    pointer-events: none;
+    user-select: none;
+}
+
+.blog-photos-main {
+    position: relative;
+    z-index: 1;
     display: block;
-    transition: transform 0.35s var(--ease-out);
+    width: auto;
+    height: auto;
+    max-width: calc(100% - 1rem);
+    max-height: calc(100% - 1rem);
+    margin: 0;
+    border-radius: 2px;
+    object-fit: contain;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    user-select: none;
+    -webkit-user-drag: none;
+    transition: transform 0.18s ease-out;
 }
 
-.blog-photo-item:hover img {
-    transform: scale(1.035);
+.blog-photos-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 50%;
+    background: rgba(14, 16, 20, 0.45);
+    color: #fff;
+    font-size: 1.15rem;
+    line-height: 1;
+    transform: translateY(-50%);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+    backdrop-filter: blur(8px);
 }
 
-.blog-photos-foot {
+.blog-photos-stage:hover .blog-photos-nav,
+.blog-photos-stage:focus-within .blog-photos-nav {
+    opacity: 1;
+}
+
+.blog-photos-nav:hover {
+    background: rgba(14, 16, 20, 0.68);
+}
+
+.blog-photos-nav--prev {
+    left: 10px;
+}
+
+.blog-photos-nav--next {
+    right: 10px;
+}
+
+.blog-photos-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.7rem;
+    min-width: 0;
+    margin-top: 0.52rem;
+    padding: 0 0.12rem;
+}
+
+.blog-photos-title {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text-color, inherit);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.blog-photos-meta {
+    flex: 0 0 auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.66rem;
+    line-height: 1.5;
+    color: var(--text-muted, #6b7280);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.blog-photos-strip {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin-top: 0.6rem;
-    font-size: 0.82rem;
-    color: var(--text-muted, #6b7280);
+    gap: 0.36rem;
+    margin-top: 0.5rem;
+    padding: 0.42rem 0.12rem;
+    border-top: 1px solid var(--gray-200, #e5e7eb);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    cursor: grab;
 }
 
-.blog-photos-all {
-    color: var(--color-link, #2563eb);
+.blog-photos-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.blog-photos-strip.is-dragging {
+    cursor: grabbing;
+}
+
+/* 缩略图宽度由实际 <img> 高度反推，按钮背景透明 → 两侧绝不露黑边（含 EXIF 旋转图） */
+.blog-photos-thumb {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: 54px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    background: transparent;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    cursor: pointer;
+    opacity: 0.48;
+    transition: opacity 0.18s, outline-color 0.18s;
+}
+
+.blog-photos-thumb img {
+    display: block;
+    width: auto;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+/* 胶片画廊末尾的「查看全部」模糊照片跳转块 */
+.blog-photos-more {
+    position: relative;
+    flex: 0 0 auto;
+    display: block;
+    width: 96px;
+    height: 54px;
+    margin: 0;
+    padding: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #14171d;
     text-decoration: none;
 }
 
-.blog-photos-all:hover {
-    text-decoration: underline;
+.blog-photos-more img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    object-fit: cover;
+    filter: blur(5px) brightness(0.62);
+    transform: scale(1.18);
+    pointer-events: none;
+}
+
+.blog-photos-more-label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: rgba(255, 255, 255, 0.96);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    background: rgba(16, 18, 22, 0.2);
+    transition: background 0.18s;
+}
+
+.blog-photos-more:hover .blog-photos-more-label {
+    background: rgba(16, 18, 22, 0.05);
+}
+
+.blog-photos-thumb:hover {
+    opacity: 0.85;
+}
+
+.blog-photos-thumb.is-active {
+    opacity: 1;
+    outline-color: var(--color-link, #2563eb);
 }
 
 .blog-photos-empty {
     margin: 0;
     color: var(--text-muted, #6b7280);
     font-size: 0.9rem;
+}
+
+@container (max-width: 34rem) {
+    .blog-photos {
+        padding: 0.52rem;
+        border-radius: 12px;
+    }
+
+    .blog-photos-stage {
+        height: 300px;
+    }
+
+    .blog-photos-nav {
+        display: none;
+    }
+
+    .blog-photos-title {
+        font-size: 0.79rem;
+    }
+
+    .blog-photos-meta {
+        font-size: 0.61rem;
+    }
+
+    .blog-photos-meta-extra {
+        display: none;
+    }
+
+    .blog-photos-strip {
+        gap: 0.3rem;
+        margin-top: 0.44rem;
+        padding: 0.35rem 0.1rem;
+    }
+
+    .blog-photos-thumb,
+    .blog-photos-more {
+        height: 42px;
+    }
+
+    .blog-photos-more {
+        width: 84px;
+        border-radius: 3px;
+    }
+
+    .blog-photos-more-label {
+        font-size: 0.62rem;
+    }
 }
 
 .blog-embed-card {

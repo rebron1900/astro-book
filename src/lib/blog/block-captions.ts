@@ -8,7 +8,8 @@
  */
 import { decodeHtmlAttr } from './block-tags';
 
-const GALLERY_WITH_CAPTION_RE = /(<blog-gallery\b([^>]*)>)([\s\S]*?<\/blog-gallery>)\s*<p><em>([\s\S]*?)<\/em><\/p>/g;
+// group 4 禁止跨越相邻的 <blog-gallery>/<blog-photos> 边界：否则前一块后未紧跟图注时，会回溯吞到后一块的闭合标签，把图注错挂到前一块。
+const GALLERY_WITH_CAPTION_RE = /(<blog-(gallery|photos)\b([^>]*)>)((?:(?!<\/?blog-(?:gallery|photos)\b)[\s\S])*?<\/blog-\2>)\s*<p><em>([\s\S]*?)<\/em><\/p>/g;
 const WIDE_FIGURE_WITH_CAPTION_RE = /(<figure class="kg-card kg-image-card kg-width-wide">[\s\S]*?)<\/figure>\s*<p><em>([\s\S]*?)<\/em><\/p>/g;
 const SINGLE_IMG_WITH_CAPTION_RE = /<p>\s*(<img\b[^>]*>)\s*<\/p>\s*<p><em>([\s\S]*?)<\/em><\/p>/g;
 const CODE_WITH_CAPTION_RE = /(<pre\b[\s\S]*?<\/pre>)\s*<p><em>([\s\S]*?)<\/em><\/p>/g;
@@ -30,7 +31,7 @@ export function cleanCaptionText(raw: string): string {
 export function attachBlockCaptions(html: string): string {
     if (!html) return '';
 
-    let out = html.replace(GALLERY_WITH_CAPTION_RE, (whole, openTag: string, attrs: string, rest: string, emBody: string) => {
+    let out = html.replace(GALLERY_WITH_CAPTION_RE, (whole, openTag: string, _tagName: string, attrs: string, rest: string, emBody: string) => {
         if (/\bdata-caption\s*=/.test(attrs)) return whole;
         // 含内嵌标签时保守跳过，避免把带链接/代码的段落压成纯文本属性
         if (/<[^>]+>/.test(emBody)) return whole;
