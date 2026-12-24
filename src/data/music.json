@@ -1,11 +1,59 @@
 [
   {
     "id": "2026-12-24",
-    "plays": 3,
-    "trackCount": 3,
-    "artists": 3,
-    "durationSecs": 929,
+    "plays": 7,
+    "trackCount": 7,
+    "artists": 7,
+    "durationSecs": 1798,
     "tracks": [
+      {
+        "title": "人间",
+        "artist": "王菲",
+        "album": "王菲",
+        "plays": 1,
+        "duration": 285,
+        "lastPlayedAt": 1798093714,
+        "time": "14:28",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/mAqSihl3TPc70vaaEtJMdw==/109951172128566941.jpg?param=240y240",
+        "hue": 253
+      },
+      {
+        "title": "全家福",
+        "artist": "功夫胖KUNGFU-PEN",
+        "album": "全家福",
+        "plays": 1,
+        "duration": 213,
+        "lastPlayedAt": 1798093506,
+        "time": "14:25",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/HSngyd8I35RMNs3_FaS2-Q==/109951172746863944.jpg?param=240y240",
+        "hue": 1
+      },
+      {
+        "title": "在那银色月光下",
+        "artist": "蔡琴",
+        "album": "银色月光下",
+        "plays": 1,
+        "duration": 189,
+        "lastPlayedAt": 1798093328,
+        "time": "14:22",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/ilxHd4hiCNJgltsd_Ja4Ig==/79164837200740.jpg?param=240y240",
+        "hue": 146
+      },
+      {
+        "title": "Why Are There Boundaries",
+        "artist": "FKJ",
+        "album": "French Kiwi Juice",
+        "plays": 1,
+        "duration": 182,
+        "lastPlayedAt": 1798089032,
+        "time": "13:10",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/hjEbMiJDJqgM9yxFACiztg==/109951164389284166.jpg?param=240y240",
+        "hue": 117
+      },
       {
         "title": "不摇滚 (feat. 告五人)",
         "artist": "八三夭 / 告五人",
