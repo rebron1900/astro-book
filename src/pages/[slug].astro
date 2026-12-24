@@ -5,6 +5,7 @@ import { articleCacheKey } from '../lib/blog/cache-key';
 
 import tocGen from '../lib/toc';
 import { spaceHtml, spaceText } from '../lib/pangu';
+import { plainExcerpt } from '../lib/plain-excerpt';
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostMeta from '../components/ui/PostMeta.astro';
@@ -113,7 +114,7 @@ const articleHtml = post.html ? spaceHtml(post.html) : post.html;
 <BaseLayout post={post}>
     <Head slot="head" post={post} site={settings} title={post?.title + ' | ' + settings?.title + ' - ' + settings?.description} />
 
-    <Header slot="header" title={post.title} subtitle={post.excerpt} />
+    <Header slot="header" title={post.title} subtitle={plainExcerpt(post.excerpt, 120)} />
 
     <Menu slot="menu" title=`${post.title}` />
     <article slot="content" class="markdown book-article">

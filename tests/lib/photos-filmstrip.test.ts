@@ -111,11 +111,35 @@ describe('胶片横卷固定舞台高度与灯箱一致性守卫', () => {
         expect(thumbRule).not.toContain('background: #14171d');
     });
 
-    it('计数位于 EXIF 信息之后，介绍为 figcaption', () => {
+    it('计数位于 EXIF 信息之后，介绍为卡片框外的 figcaption', () => {
         expect(component.indexOf('data-reel-headline')).toBeLessThan(component.indexOf('data-reel-count'));
         expect(component).not.toContain('blog-photos-head');
         expect(component).toContain('<figcaption class="blog-photos-caption">');
-        expect(scssBlock).toContain('.markdown .blog-photos > .blog-photos-caption');
+        expect(scssBlock).toContain('.markdown .blog-photos-figure > .blog-photos-caption');
+        expect(scssBlock).not.toContain('.markdown .blog-photos > .blog-photos-caption');
+    });
+
+    it('结构：无框外层 figure 包住卡片 div，figcaption 在卡片 div 之外且在卡片之后', () => {
+        const figureOpen = component.indexOf('<figure class="blog-photos-figure"');
+        const cardOpen = component.indexOf('<div class="blog-photos" data-blog-photos data-embed-card');
+        const captionIdx = component.indexOf('{caption && <figcaption class="blog-photos-caption">');
+        const figureClose = component.lastIndexOf('</figure>');
+        expect(figureOpen).toBeGreaterThanOrEqual(0);
+        expect(cardOpen).toBeGreaterThan(figureOpen);
+        expect(captionIdx).toBeGreaterThan(cardOpen);
+        expect(figureClose).toBeGreaterThan(captionIdx);
+        // figcaption 前面最后一个闭合标签是内层卡片 div 的 </div>，证明它在卡片 div 外面
+        expect(component.lastIndexOf('</div>', captionIdx)).toBeGreaterThan(component.lastIndexOf('<div', captionIdx));
+        // 卡片 div 内部不再包含 figcaption
+        const cardInner = component.slice(cardOpen, component.lastIndexOf('</div>', captionIdx));
+        expect(cardInner).not.toContain('<figcaption');
+        // 外层 figure 自身不带卡片框样式，margin 归外层避免双重间距
+        expect(scssBlock).toContain('.blog-photos-figure');
+        const outerRule = scssBlock.slice(scssBlock.indexOf('.blog-photos-figure,'), scssBlock.indexOf('.blog-photos-stage {'));
+        expect(outerRule).toContain('margin: 1.35rem 0');
+        expect(outerRule).toContain('border: 0');
+        expect(outerRule).toContain('.blog-photos {');
+        expect(outerRule).toContain('margin: 0');
     });
 
     it('「查看全部」仅在动态筛选未展示全部结果时出现；静态 ids 或全部展示完则不渲染', () => {

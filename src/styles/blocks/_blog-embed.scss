@@ -123,22 +123,31 @@
 }
 
 /* 动态相册：胶片横卷（双端同一结构，底部缩略图画廊保留）
+   - 外层 figure 无框（仅容器查询上下文与上下间距），内层 .blog-photos 才是带边框底色的卡片本体
    - 主图舞台固定高度（容器 >34rem 为 400px，≤34rem 为 300px），切横/竖/全景图不跳动
    - 主图 contain 零裁切 + 模糊氛围底；无比例角标等覆盖物
-   - 点击主图/回车打开相册页同款 openPhotoLightbox */
-.blog-photos {
+   - 点击主图/回车打开博客普通灯箱 openLightbox */
+.blog-photos-figure,
+.markdown .blog-photos-figure {
     container-type: inline-size;
     margin: 1.35rem 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.blog-photos {
+    margin: 0;
     padding: 0.72rem;
     border: 1px solid var(--gray-200, #e5e7eb);
     border-radius: 14px;
     background: var(--bg-secondary, rgba(127, 127, 127, 0.04));
 }
 
-/* 相册介绍：沿用站内 figcaption（与 blog-gallery-caption 同一档） */
+/* 相册介绍：卡片框外的底部 figcaption（与 blog-gallery-caption 同一档） */
 .blog-photos-caption,
-.markdown .blog-photos > .blog-photos-caption {
-    margin: 0.5rem 0 0;
+.markdown .blog-photos-figure > .blog-photos-caption {
+    margin: 0.45rem 0 0;
     text-align: center;
     font-size: 0.75rem;
     line-height: 1.5;
@@ -307,8 +316,9 @@
     border-radius: 4px;
     overflow: hidden;
     background: transparent;
+    /* 内描边（负 offset）画在按钮内容上层：不会被横向滚动容器 overflow 裁掉，也不与舞台左缘错位 */
     outline: 2px solid transparent;
-    outline-offset: 2px;
+    outline-offset: -2px;
     cursor: pointer;
     opacity: 0.48;
     transition: opacity 0.18s, outline-color 0.18s;
@@ -493,6 +503,18 @@
     line-height: 1.72;
 }
 
+/* 随记卡内图片画廊不是正文插图：.markdown figure 的 1rem 上下外边距（卡片内外多出 16px）
+   以及 .markdown img 的 1px 透明边框 / 4px 圆角会渗进来，这里还原成时间线原版的 0 */
+.markdown .blog-embed-card .memo-photo {
+    margin: 0;
+}
+
+.markdown .blog-embed-card .memo-photo img {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+}
+
 .markdown .blog-embed-card .memo-content.markdown h1,
 .markdown .blog-embed-card .memo-content.markdown h2,
 .markdown .blog-embed-card .memo-content.markdown h3 {
@@ -674,63 +696,141 @@
     width: 100%;
 }
 
-/* Obsidian callout（sync-blog 渲染为 .callout） */
-.callout {
-    border-left: 4px solid var(--color-link, #2563eb);
-    border-radius: 8px;
-    padding: 0.8rem 1rem;
-    margin: 1.25rem 0;
-    background: rgba(37, 99, 235, 0.06);
+/* ==========================================================================
+   Obsidian callout（blog-sync 渲染为 .callout）：
+   - 折 A：带 +/- 的 <details class="callout"> 走博客原生 <details> 灰边框框，无彩色左边线
+   - 非折叠 <div class="callout">：标准 Obsidian 提示色 + 博客 color-mix 透明混色规则
+     （8% 透明底色；边线与标题色混入正文色/灰色，深浅主题都不刺眼、可读）
+   选择器用 details.callout 与 div.callout 拆开，折叠与非折叠互不串样式；均限定在 .markdown 内。
+   ========================================================================== */
+.markdown .callout {
+    margin: 1.2rem 0;
 }
 
-.callout-title {
-    font-weight: 600;
-    margin-bottom: 0.35rem;
-}
-
-/* 可折叠 callout（> [!faq]- / > [!note]+）：原生 details + summary */
-details.callout > summary.callout-title {
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-bottom: 0;
-}
-
-details.callout[open] > summary.callout-title {
-    margin-bottom: 0.35rem;
-}
-
-details.callout > summary.callout-title::-webkit-details-marker {
-    display: none;
-}
-
-details.callout > summary.callout-title::before {
-    content: '▸';
-    flex: none;
-    font-size: 0.85em;
-    line-height: 1;
-    opacity: 0.7;
-}
-
-details.callout[open] > summary.callout-title::before {
-    content: '▾';
-}
-
-.callout-body > :first-child {
+.markdown .callout .callout-body > :first-child {
     margin-top: 0;
 }
 
-.callout-body > :last-child {
+.markdown .callout .callout-body > :last-child {
     margin-bottom: 0;
 }
 
-/* Ghost 灰卡（> [!note]）与红卡（> [!warning]）：特异性 (0,3,0) 高于 _custom.scss 的 .markdown .callout-* (0,2,0) */
-.markdown.book-article .callout-note {
-    --callout-accent: #7c8b9a;
+/* ---- 折 A：博客原生 details 灰边框框（对齐 _markdown.scss details 的 padding / 负 margin） ---- */
+.markdown details.callout {
+    padding: 1rem;
+    border: 1px solid var(--gray-200, #e9ecef);
+    border-inline-start: 1px solid var(--gray-200, #e9ecef);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--body-font-color, inherit);
 }
 
-.markdown.book-article .callout-warning {
-    --callout-accent: #d12e2e;
+.markdown details.callout > summary.callout-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: -1rem;
+    padding: 1rem;
+    list-style: none;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 600;
+    line-height: var(--lh-snug, 1.4);
+    color: var(--body-font-color, inherit);
+}
+
+.markdown details.callout[open] > summary.callout-title {
+    margin-bottom: 0;
+}
+
+.markdown details.callout > summary.callout-title::-webkit-details-marker {
+    display: none;
+}
+
+.markdown details.callout > summary.callout-title::marker {
+    content: '';
+}
+
+.markdown details.callout > summary.callout-title::before {
+    content: '▸';
+    flex: none;
+    font-size: 0.85em;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--text-muted, #6b7280);
+}
+
+.markdown details.callout[open] > summary.callout-title::before {
+    content: '▾';
+}
+
+/* ---- 非折叠提示块（仅 div.callout）：标准色细左边线 + 博客透明混色极淡底 ---- */
+.markdown div.callout {
+    padding: 0.72rem 1rem;
+    border: 0;
+    border-inline-start: 3px solid var(--callout-bar, color-mix(in srgb, var(--callout-color, #9e9e9e) 68%, var(--gray-500, #adb5bd)));
+    border-radius: 6px;
+    background: var(--callout-bg, color-mix(in srgb, var(--callout-color, #9e9e9e) 8%, transparent));
+    color: var(--body-font-color, inherit);
+}
+
+.markdown div.callout > .callout-title {
+    margin: 0 0 0.3rem;
+    padding: 0;
+    font-size: 0.95em;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--callout-title, color-mix(in srgb, var(--callout-color, #9e9e9e) 68%, var(--body-font-color, #1a1d21)));
+}
+
+/* 标准 Obsidian 色板：note 蓝 / info·abstract 亮蓝青 / tip 青绿 / success 绿 /
+   question 琥珀黄 / warning 橙 / failure·danger·bug 红 / example·important 紫 / quote 灰。
+   统一只定义标准基色 --callout-color，边线/底色/标题色由上方博客 color-mix 规则生成。 */
+.markdown div.callout.callout-note {
+    --callout-color: #086ddd;
+}
+
+.markdown div.callout.callout-info {
+    --callout-color: #00b0ff;
+}
+
+.markdown div.callout.callout-tip {
+    --callout-color: #00bfbc;
+}
+
+.markdown div.callout.callout-success {
+    --callout-color: #08b94e;
+}
+
+.markdown div.callout.callout-question {
+    --callout-color: #e0ac00;
+}
+
+.markdown div.callout.callout-warning {
+    --callout-color: #e99700;
+}
+
+.markdown div.callout.callout-failure,
+.markdown div.callout.callout-danger,
+.markdown div.callout.callout-bug {
+    --callout-color: #e93147;
+}
+
+.markdown div.callout.callout-example {
+    --callout-color: #7852ee;
+}
+
+.markdown div.callout.callout-quote {
+    --callout-color: #9e9e9e;
+}
+
+/* data-callout 保留原始类型时细分：abstract/summary/tldr 用标准亮青蓝，important 用标准紫（GFM important） */
+.markdown div.callout[data-callout='abstract'],
+.markdown div.callout[data-callout='summary'],
+.markdown div.callout[data-callout='tldr'] {
+    --callout-color: #00b0ff;
+}
+
+.markdown div.callout[data-callout='important'] {
+    --callout-color: #7852ee;
 }

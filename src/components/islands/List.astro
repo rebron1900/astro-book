@@ -8,6 +8,7 @@ import type { HealthRating } from '../../lib/health';
 import { cnClockLabel, isDateOnlyEntry, timelineTimeLabel } from '../../lib/timeline';
 import type { TimelineCounts } from '../../lib/timeline';
 import { spaceText } from '../../lib/pangu';
+import { plainExcerpt } from '../../lib/plain-excerpt';
 import { BookHeart, BookOpenText, Clapperboard, Footprints, LibraryBig, MessageCircle } from '@lucide/astro';
 import PostMeta from '../ui/PostMeta.astro';
 import LedgerMemo from './LedgerMemo.astro';
@@ -251,8 +252,7 @@ function fullDate(time: number) {
 }
 
 function excerptText(value: string | null | undefined, max = 150) {
-    const text = (value ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-    const shown = text.length <= max ? text : `${text.slice(0, max)}…`;
+    const shown = plainExcerpt(value, max);
     return spaceText(shown);
 }
 ---
@@ -468,14 +468,14 @@ function excerptText(value: string | null | undefined, max = 150) {
     <div class="post-list">
         {entries.map((entry) => {
             const post = entry.data as PostItem;
-            const excerpt = (post.excerpt ?? '').replace(/<[^>]+>/g, '').trim();
+            const excerpt = plainExcerpt(post.excerpt, 150);
             return (
                 <article class="markdown book-post">
                     <h2 class="book-title">
                         <a href={normalizeSlug(post.slug)}>{spaceText(post.title)}</a>
                     </h2>
                     <PostMeta post={post} />
-                    {excerpt && <p>{spaceText(excerpt.substring(0, 150))}{excerpt.length > 150 ? '…' : ''}</p>}
+                    {excerpt && <p>{spaceText(excerpt)}</p>}
                 </article>
             );
         })}

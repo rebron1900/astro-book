@@ -16,6 +16,9 @@ import {
     emptyReactionEntry,
     mergeServerCounts,
     parseMineStore,
+    reactionEmojiMeta,
+    reactionMinCardWidth,
+    reactionStatsModel,
     serializeMineStore,
     setReactionCount,
     toggleReaction,
@@ -67,7 +70,11 @@ function writeMineStore(entries: Map<string, ReactionEntry>): void {
 }
 
 function emojiMeta(id: string): ReactionEmoji {
-    return REACTION_EMOJIS.find((item) => item.id === id) ?? { id, emoji: '✨', label: id, tint: '#6366f1' };
+    return reactionEmojiMeta(id);
+}
+
+function mobileStatsMode(): boolean {
+    return window.matchMedia('(max-width: 600px)').matches;
 }
 
 function reduceMotion(): boolean {
@@ -98,6 +105,7 @@ export function initReactions(): (() => void) | void {
     document.body.appendChild(popover);
 
     let open: PopoverTarget | null = null;
+    let lastViewportWidth = window.innerWidth;
 
     const seqOf = (rid: string): number => seq.get(rid) ?? 0;
 
@@ -170,6 +178,7 @@ export function initReactions(): (() => void) | void {
                 ? (active.closest<HTMLElement>('[data-rx-pill]')?.dataset.emojiId ?? null)
                 : null;
         pills.replaceChildren(...dockReactionIds(entry, flat).map((id) => buildPill(rid, id, entry, changed)));
+        syncCardMinWidth(dock, flat);
         const heartCount = String(Math.max(0, Math.floor(Number(entry.counts.heart) || 0)));
         document.querySelectorAll<HTMLElement>(`[data-rx-heart-count="${rid}"]`).forEach((node) => {
             node.textContent = heartCount;
@@ -181,6 +190,23 @@ export function initReactions(): (() => void) | void {
         }
     }
 
+    function syncCardMinWidth(dock: HTMLElement, flat = dock.dataset.rxFlat === 'true'): void {
+        if (flat || dock.classList.contains('rx-dock--inline')) return;
+        const card = dock.closest<HTMLElement>('.rx-card');
+        if (!card) return;
+        const pills = dock.querySelector<HTMLElement>('.rx-pills');
+        // offsetWidth 取布局宽度，不受新胶囊入场 scale 动画影响
+        const px = reactionMinCardWidth(pills?.offsetWidth ?? 0, mobileStatsMode());
+        const value = px > 0 ? `min(${px}px, 100%)` : '';
+        if (card.style.minInlineSize !== value) card.style.minInlineSize = value;
+        const bubble = card.querySelector<HTMLElement>(':scope > .memo-block');
+        if (bubble && bubble.style.minInlineSize !== value) bubble.style.minInlineSize = value;
+    }
+
+    function syncAllCardMinWidths(): void {
+        document.querySelectorAll<HTMLElement>('.rx-dock[data-rx-dock]').forEach((dock) => syncCardMinWidth(dock));
+    }
+
     function renderAllDocks(): void {
         document.querySelectorAll<HTMLElement>('.rx-dock[data-rx-dock]').forEach((dock) => {
             const rid = dock.dataset.rxDock;
@@ -190,6 +216,62 @@ export function initReactions(): (() => void) | void {
 
     function renderPopoverContent(rid: string): void {
         const entry = ensureEntry(rid);
+        const statsMode = mobileStatsMode();
+        popover.classList.toggle('is-stats', statsMode);
+        popover.setAttribute('aria-label', statsMode ? '表情反应统计' : '选择反应');
+
+        if (statsMode) {
+            const stats = reactionStatsModel(entry);
+
+            const head = document.createElement('div');
+            head.className = 'rx-stats-head';
+            const title = document.createElement('span');
+            title.className = 'rx-stats-title';
+            title.textContent = '表情反应';
+            const total = document.createElement('span');
+            total.className = 'rx-stats-total';
+            total.textContent = stats.total > 0 ? `共 ${stats.total} 次` : '还没有反应';
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'rx-stats-close';
+            closeBtn.dataset.rxClose = 'true';
+            closeBtn.setAttribute('aria-label', '关闭反应统计');
+            closeBtn.textContent = '×';
+            head.append(title, total, closeBtn);
+
+            const grid = document.createElement('div');
+            grid.className = 'rx-stats-grid';
+            grid.append(
+                ...stats.items.map((item) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = `rx-stat${item.mine ? ' is-mine' : ''}`;
+                    button.style.setProperty('--rx-tint', item.tint);
+                    button.dataset.rxOpt = item.id;
+                    button.setAttribute('aria-pressed', String(item.mine));
+                    button.setAttribute('aria-label', `${item.label}，当前 ${item.count} 次`);
+
+                    const emojiSpan = document.createElement('span');
+                    emojiSpan.className = 'rx-stat-e';
+                    emojiSpan.textContent = item.emoji;
+
+                    const textSpan = document.createElement('span');
+                    textSpan.className = 'rx-stat-text';
+                    textSpan.textContent = `${item.count}人${item.label}`;
+
+                    button.append(emojiSpan, textSpan);
+                    return button;
+                })
+            );
+
+            const tip = document.createElement('div');
+            tip.className = 'rx-stats-tip';
+            tip.textContent = '点表情可发表或取消反应';
+
+            popover.replaceChildren(head, grid, tip);
+            return;
+        }
+
         popover.replaceChildren(
             ...REACTION_EMOJIS.map((meta) => {
                 const mine = Boolean(entry.mine[meta.id]);
@@ -217,9 +299,11 @@ export function initReactions(): (() => void) | void {
         const height = popover.offsetHeight || 40;
         const gap = 8;
         const placeTop = rect.top - height - gap >= 12;
-        const top = placeTop ? rect.top - height - gap : rect.bottom + gap;
+        const rawTop = placeTop ? rect.top - height - gap : rect.bottom + gap;
+        const maxTop = Math.max(12, window.innerHeight - height - 12);
+        const top = Math.min(Math.max(rawTop, 12), maxTop);
         let left = rect.right - width + 6;
-        const maxLeft = window.innerWidth - width - 12;
+        const maxLeft = Math.max(12, window.innerWidth - width - 12);
         if (left > maxLeft) left = maxLeft;
         if (left < 12) left = 12;
         popover.dataset.placement = placeTop ? 'top' : 'bottom';
@@ -234,7 +318,9 @@ export function initReactions(): (() => void) | void {
         popover.inert = true;
         popover.setAttribute('aria-hidden', 'true');
         target.setAttribute('aria-expanded', 'false');
-        target.closest('.rx-card')?.classList.remove('is-picker-open');
+        const card = target.closest('.rx-card');
+        card?.classList.remove('is-picker-open');
+        if (!focusBack) card?.classList.remove('is-rx-active');
         open = null;
         if (focusBack && target.isConnected) target.focus();
     }
@@ -248,13 +334,14 @@ export function initReactions(): (() => void) | void {
         open = { rid, trigger };
         trigger.setAttribute('aria-expanded', 'true');
         trigger.closest('.rx-card')?.classList.add('is-picker-open');
+        if (mobileStatsMode()) trigger.closest('.rx-card')?.classList.add('is-rx-active');
         renderPopoverContent(rid);
         popover.inert = false;
         popover.removeAttribute('aria-hidden');
         popover.classList.add('is-open');
         positionPopover();
         // 键盘用户：面板挂在 body 末尾，Tab 不会自然走到这里，打开后直接把焦点送进第一项
-        popover.querySelector<HTMLButtonElement>('.rx-opt')?.focus({ preventScroll: true });
+        popover.querySelector<HTMLButtonElement>('[data-rx-opt]')?.focus({ preventScroll: true });
     }
 
     /* ---------------------------- 粒子 ---------------------------- */
@@ -374,9 +461,32 @@ export function initReactions(): (() => void) | void {
 
     /* ---------------------------- 事件 ---------------------------- */
 
+    function clearCardActivation(except?: Element | null): void {
+        document.querySelectorAll<HTMLElement>('.rx-card.is-rx-active').forEach((node) => {
+            if (!except || node !== except) node.classList.remove('is-rx-active');
+        });
+    }
+
     function onClick(event: MouseEvent): void {
         const target = event.target instanceof Element ? event.target : null;
         if (!target) return;
+
+        // 手机端「激活卡片」：点卡片非交互区域切换激活（露出 ☺+），点别处或别的卡片取消激活。
+        if (mobileStatsMode()) {
+            const card = target.closest<HTMLElement>('.rx-card');
+            if (card && !target.closest('.rx-dock--inline') && !target.closest('.rx-popover')) {
+                if (target.closest('[data-rx-trigger]')) {
+                    clearCardActivation(card);
+                    card.classList.add('is-rx-active');
+                } else if (!target.closest('a, button, input, textarea, select, summary, label')) {
+                    const next = !card.classList.contains('is-rx-active');
+                    clearCardActivation();
+                    card.classList.toggle('is-rx-active', next);
+                }
+            } else if (!target.closest('.rx-popover')) {
+                clearCardActivation();
+            }
+        }
 
         const trigger = target.closest<HTMLButtonElement>('[data-rx-trigger]');
         if (trigger) {
@@ -392,6 +502,12 @@ export function initReactions(): (() => void) | void {
             const rid = pill.dataset.rxPill;
             const emojiId = pill.dataset.emojiId;
             if (rid && emojiId) void toggle(rid, emojiId, pill);
+            return;
+        }
+
+        if (target.closest('[data-rx-close]')) {
+            event.preventDefault();
+            closePopover();
             return;
         }
 
@@ -415,18 +531,32 @@ export function initReactions(): (() => void) | void {
             return;
         }
         if (!open) return;
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-        const options = [...popover.querySelectorAll<HTMLButtonElement>('.rx-opt')];
+        const isHorizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+        const isVertical = popover.classList.contains('is-stats') && (event.key === 'ArrowUp' || event.key === 'ArrowDown');
+        if (!isHorizontal && !isVertical) return;
+        const options = [...popover.querySelectorAll<HTMLButtonElement>('[data-rx-opt]')];
         if (!options.length) return;
         const current = options.indexOf(document.activeElement as HTMLButtonElement);
-        const step = event.key === 'ArrowRight' ? 1 : -1;
-        const nextIndex = current < 0 ? (step > 0 ? 0 : options.length - 1) : (current + step + options.length) % options.length;
+        const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+        const stride = isVertical ? 3 : 1;
+        const nextIndex =
+            current < 0
+                ? (step > 0 ? 0 : options.length - 1)
+                : (current + step * stride + options.length * 2) % options.length;
         event.preventDefault();
         options[nextIndex].focus();
     }
 
     function onScrollOrResize(): void {
-        if (open) positionPopover();
+        if (window.innerWidth !== lastViewportWidth) {
+            lastViewportWidth = window.innerWidth;
+            syncAllCardMinWidths();
+        }
+        if (!open) return;
+        if (open.trigger.isConnected && popover.classList.contains('is-stats') !== mobileStatsMode()) {
+            renderPopoverContent(open.rid);
+        }
+        positionPopover();
     }
 
     function bindNewDocks(): void {
@@ -451,6 +581,7 @@ export function initReactions(): (() => void) | void {
     window.addEventListener('timeline:updated', onTimelineUpdated);
 
     bindNewDocks();
+    document.fonts?.ready.then(() => syncAllCardMinWidths()).catch(() => {});
 
     const cleanup = () => {
         document.removeEventListener('click', onClick);

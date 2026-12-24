@@ -261,6 +261,47 @@ export function dockReactionIds(entry: ReactionEntry, flat = false): string[] {
     return flat ? [...REACTION_EMOJI_IDS] : visibleReactionIds(entry);
 }
 
+export function reactionEmojiMeta(id: string): ReactionEmoji {
+    return REACTION_EMOJIS.find((item) => item.id === id) ?? { id, emoji: '✨', label: id, tint: '#6366f1' };
+}
+
+export interface ReactionStatItem extends ReactionEmoji {
+    count: number;
+    mine: boolean;
+}
+
+/**
+ * 手机端「点按钮看统计」小窗的数据模型：
+ * 固定列出 6 个默认表情的计数（0 也显示，方便点开直接选），再附上其它有计数的额外表情；
+ * total 只累加非负整数计数，不把 0 或脏数据算进去。
+ */
+export function reactionStatsModel(entry: ReactionEntry): { total: number; items: ReactionStatItem[] } {
+    const ids = [
+        ...REACTION_EMOJI_IDS,
+        ...Object.keys(entry.counts).filter((id) => !REACTION_EMOJI_IDS.includes(id) && sanitizeCount(entry.counts[id]) > 0)
+    ];
+    const items = ids.map((id) => ({
+        ...reactionEmojiMeta(id),
+        count: sanitizeCount(entry.counts[id]),
+        mine: Boolean(entry.mine[id])
+    }));
+    const total = items.reduce((sum, item) => sum + item.count, 0);
+    return { total, items };
+}
+
+/**
+ * 窄气泡由骑线胶囊撑开所需的最小宽度（px）。
+ * 胶囊保持骑线绝对定位：右缘距卡片右边 10px；桌面端预留悬停展开的「☺+」（22px + 4px 间距），
+ * 使悬停时胶囊左移也不会越出气泡左缘；左侧再留 12px 余量。
+ * 无胶囊时不额外撑宽桌面卡片；手机端卡面只显示「☺+」，预留 40px 即可。
+ */
+export function reactionMinCardWidth(pillsWidth: number, isMobile: boolean): number {
+    if (isMobile) return 40;
+    const width = Number.isFinite(pillsWidth) ? Math.ceil(pillsWidth) : 0;
+    if (width <= 0) return 0;
+    return width + 26 + 10 + 12;
+}
+
 /** 批量查询切块（默认 40 个 rid 一组）。 */
 export function chunkRids(rids: readonly string[], size = REACTION_BATCH_SIZE): string[][] {
     const limit = Math.max(1, Math.floor(size));

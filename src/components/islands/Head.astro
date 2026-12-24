@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import { settings } from '../../config/site';
 import { normalizeSlug, normalizeData } from '../../lib/utils/help';
+import { plainExcerpt } from '../../lib/plain-excerpt';
 
 const { post, title, og_url: ogUrl } = Astro.props;
 
@@ -13,7 +14,7 @@ let og_title: string,
 if (post) {
     og_title = post.title;
     og_url = import.meta.env.SITE + normalizeSlug(post.slug);
-    og_desc = (post.excerpt ?? '').replace(/[\r\n]+/g, '').substring(0, 100);
+    og_desc = plainExcerpt(post.excerpt, 100).replace(/…$/, '');
     og_img = encodeURI(
         `https://og.190102.xyz/api/og?title=${encodeURIComponent(og_title)}&desc=${encodeURIComponent(og_desc)}&date=${normalizeData(post?.published_at)}`
     );

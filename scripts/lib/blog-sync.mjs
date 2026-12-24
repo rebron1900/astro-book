@@ -335,20 +335,59 @@ export function renderObsidianBody(markdown) {
     return transformWideImages(restorePlaceholders(html, out, '__SC_'));
 }
 
-/** 从 Markdown 正文生成默认摘要（去短代码块/标记/链接语法，截取前 120 字）。 */
-export function deriveExcerpt(markdown, maxLength = 120) {
-    const text = String(markdown ?? '')
-        .replace(/^---[\s\S]*?---\s*/m, '')
-        .replace(/```[\s\S]*?```/g, ' ')
+/** Markdown / Obsidian 源文或摘要压成纯文本（与 src/lib/plain-excerpt.ts 规则一致，单测守卫）。 */
+export function plainExcerptText(value) {
+    const decodeEntities = (input) => String(input)
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+        .replace(/&amp;/gi, '&');
+
+    let text = String(value ?? '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+        .replace(/^---\n[\s\S]*?\n---(?:\n|$)/, '')
+        .replace(/^[ \t]*```[^\n]*\n[\s\S]*?^[ \t]*```[ \t]*$/gm, ' ')
+        .replace(/^[ \t]*~~~[^\n]*\n[\s\S]*?^[ \t]*~~~[ \t]*$/gm, ' ')
+        .replace(/^[ \t]*(?:```|~~~)[\s\S]*$/gm, ' ')
         .replace(/<!--[\s\S]*?-->/g, ' ')
-        .replace(/!\[\[?[^\]]*\]?\]\([^)]*\)/g, ' ')
+        .replace(/%%[\s\S]*?%%/g, ' ')
+        .replace(/^\[\^[^\]]+\]:.*$/gm, ' ')
+        .replace(/!\[\[[^\]]*\]\]/g, ' ')
         .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+        .replace(/!\[[^\]]*\]\[[^\]]*\]/g, ' ')
+        .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_m, target, alias) => {
+            if (alias && alias.trim()) return alias;
+            const parts = target.split('#')[0].split('/').filter(Boolean);
+            const leaf = parts[parts.length - 1] || '';
+            return leaf.replace(/\.md$/i, '');
+        })
         .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-        .replace(/^>\s?/gm, '')
-        .replace(/[#>*_`~\-]+/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    return text.length <= maxLength ? text : `${text.slice(0, maxLength)}…`;
+        .replace(/\[([^\]]+)\]\[[^\]]*\]/g, '$1')
+        .replace(/^[ \t]*(?:>[ \t]*)+\[!([A-Za-z][\w-]*)\][+-]?[ \t]*(.*)$/gm, '$2')
+        .replace(/\[!([A-Za-z][\w-]*)\][+-]?(?=\s|$)/g, ' ')
+        .replace(/^[ \t]*(?:>[ \t]*)+/gm, '');
+
+    text = decodeEntities(text.replace(/<[^>]+>/g, ' '))
+        .replace(/^[ \t]{0,3}#{1,6}[ \t]+/gm, '')
+        .replace(/^[ \t]*(?:[-+*]|\d+\.)[ \t]+/gm, '')
+        .replace(/^[ \t]*(?:[-*_][ \t]*){3,}$/gm, ' ')
+        .replace(/^[ \t|:+-]+$/gm, ' ')
+        .replace(/\|/g, ' ')
+        .replace(/~~([\s\S]*?)~~/g, '$1')
+        .replace(/==([\s\S]*?)==/g, '$1')
+        .replace(/(\*\*|__)([\s\S]*?)\1/g, '$2')
+        .replace(/(\*|_)([^\s*_][^*_]*?)\1/g, '$2')
+        .replace(/[`~*]/g, '');
+
+    return text.replace(/\s+/g, ' ').trim();
+}
+
+/** 从 Markdown 正文生成默认摘要（去短代码块/callout 标记/链接与格式语法，截取前 120 字）。 */
+export function deriveExcerpt(markdown, maxLength = 120) {
+    const text = plainExcerptText(markdown);
+    return text.length <= maxLength ? text : `${text.slice(0, maxLength).trimEnd()}…`;
 }
 
 function estimateReadingTime(markdown) {
@@ -402,8 +441,8 @@ export function parseNoteFile(raw, options) {
     }
 
     const html = renderObsidianBody(body);
-    const excerptRaw = data.excerpt ?? data.description ?? '';
-    const excerpt = String(excerptRaw).length > 0 ? String(excerptRaw) : deriveExcerpt(body);
+    const excerptRaw = plainExcerptText(data.excerpt ?? data.description ?? '');
+    const excerpt = excerptRaw.length > 0 ? excerptRaw : deriveExcerpt(body);
     const publishedAt = normalizeDateValue(data.published_at ?? data.date ?? data.created_at) || null;
     const createdAt = normalizeDateValue(data.created_at ?? data.date ?? data.published_at) || publishedAt;
     const updatedAt = normalizeDateValue(data.updated_at ?? data.published_at ?? data.date) || createdAt;

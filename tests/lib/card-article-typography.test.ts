@@ -57,6 +57,8 @@ const SCOPED_RULES: Array<{ selector: string; expects: RegExp[] }> = [
     { selector: '.markdown .blog-embed-card .kicker', expects: [/font-size:\s*0\.75rem/] },
     { selector: '.markdown .blog-embed-card .rating', expects: [/line-height:\s*1\.15/] },
     { selector: '.markdown .blog-embed-card .memo-content.markdown', expects: [/line-height:\s*1\.72/] },
+    { selector: '.markdown .blog-embed-card .memo-photo', expects: [/margin:\s*0/] },
+    { selector: '.markdown .blog-embed-card .memo-photo img', expects: [/margin:\s*0/, /border:\s*0/, /border-radius:\s*0/] },
     { selector: '.markdown .blog-embed-card .ledger-post p', expects: [/margin:\s*0\.5rem 0 0/, /font-size:\s*0\.875rem/] },
     { selector: '.markdown .blog-embed-card .reading-card .reading-titleline', expects: [/font-size:\s*1\.5rem/, /line-height:\s*1\.15/] },
 ];

@@ -15,6 +15,8 @@ import {
     neodbRid,
     parseMineStore,
     postRid,
+    reactionMinCardWidth,
+    reactionStatsModel,
     readingBookKey,
     readingRid,
     ridFor,
@@ -218,5 +220,42 @@ describe('封面进度环几何', () => {
             expect(point.y).toBeGreaterThanOrEqual(-0.01);
             expect(point.y).toBeLessThanOrEqual(98.01);
         }
+    });
+});
+
+describe('手机端 Reaction 统计小窗模型', () => {
+    it('空条目也列出全部 6 个默认表情，计数为 0、总数为 0', () => {
+        const stats = reactionStatsModel(emptyReactionEntry());
+        expect(stats.total).toBe(0);
+        expect(stats.items.map((item) => item.id)).toEqual([...REACTION_EMOJI_IDS]);
+        expect(stats.items.every((item) => item.count === 0 && !item.mine)).toBe(true);
+        expect(stats.items[0]).toMatchObject({ emoji: '❤️', label: '喜欢' });
+    });
+
+    it('汇总各表情次数与我的反应状态，额外有计数的表情附在后面且计入总数', () => {
+        const entry: ReactionEntry = {
+            counts: { heart: 12, thumbs: 8, fire: 25, mineBad: 0, mind: 3, bad: -2, nan: Number.NaN },
+            mine: { thumbs: true, fire: true }
+        };
+        const stats = reactionStatsModel(entry);
+        expect(stats.items.map((item) => item.id)).toEqual([...REACTION_EMOJI_IDS, 'mind']);
+        expect(stats.total).toBe(12 + 8 + 25 + 3);
+        expect(stats.items.find((item) => item.id === 'thumbs')).toMatchObject({ count: 8, mine: true });
+        expect(stats.items.find((item) => item.id === 'heart')).toMatchObject({ count: 12, mine: false });
+        expect(stats.items.find((item) => item.id === 'joy')).toMatchObject({ count: 0 });
+    });
+});
+
+describe('骑线胶囊撑宽窄气泡最小宽度', () => {
+    it('桌面端按胶囊宽度预留悬停 ☺+、右内缩 10px 与左余量 12px', () => {
+        expect(reactionMinCardWidth(32, false)).toBe(80);
+        expect(reactionMinCardWidth(143.2, false)).toBe(144 + 48);
+        expect(reactionMinCardWidth(262, false)).toBe(310);
+    });
+
+    it('桌面 0 胶囊不额外撑宽，手机端只预留激活态 ☺+ 所需宽度', () => {
+        expect(reactionMinCardWidth(0, false)).toBe(0);
+        expect(reactionMinCardWidth(Number.NaN, false)).toBe(0);
+        expect(reactionMinCardWidth(260, true)).toBe(40);
     });
 });

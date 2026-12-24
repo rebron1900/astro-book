@@ -6,6 +6,7 @@
  * - 舞台固定高度（宽容器 400px / 窄容器 300px），横/竖/全景切换不跳动；主图 contain 零裁切
  * - 点击主图打开博客普通灯箱（lightbox.ts 的 openLightbox），加载 data-photo-hd 原图；不走相册沉浸灯箱
  * - 介绍用标准 <figcaption> 呈现：短代码参数 `caption` > 代码块后斜体行折叠出的 `data-caption`；未填不显示
+ *   外层无框 figure 包住卡片 div，figcaption 作为卡片外底部图注（与 gallery 一致），不放在卡片框内
  * - 底部胶片画廊末尾「查看全部」模糊照片跳转块仅在动态筛选仍有未展示照片时出现；计数在 EXIF 信息之后
  */
 import { publicPhotos, photoRatings } from '../../api/stores/photos';
@@ -81,68 +82,70 @@ const first = photos[0];
 const last = photos[photos.length - 1];
 ---
 
-<figure class="blog-photos" data-blog-photos data-embed-card data-static={staticIds ? 'true' : undefined}>
-    <script type="application/json" data-blog-photos-list set:html={listJson}></script>
-    {
-        photos.length > 0 && first ? (
-            <>
-                <div
-                    class="blog-photos-stage"
-                    role="button"
-                    tabindex="0"
-                    aria-label={`用博客灯箱查看大图（共 ${photos.length} 张），回车打开，左右方向键切换`}
-                    data-reel-stage
-                >
-                    <img class="blog-photos-amb" src={first.thumbUrl} alt="" aria-hidden="true" data-lb-ignore data-reel-amb />
-                    <img
-                        class="blog-photos-main"
-                        src={first.thumbUrl}
-                        data-photo-hd={first.originalUrl}
-                        alt={first.title || first.caption || '照片'}
-                        width={first.width || undefined}
-                        height={first.height || undefined}
-                        draggable="false"
-                        data-reel-main
-                    />
-                    {photos.length > 1 && (
-                        <>
-                            <button type="button" class="blog-photos-nav blog-photos-nav--prev" aria-label="上一张" data-reel-prev>‹</button>
-                            <button type="button" class="blog-photos-nav blog-photos-nav--next" aria-label="下一张" data-reel-next>›</button>
-                        </>
-                    )}
-                </div>
-                <div class="blog-photos-bar">
-                    <span class="blog-photos-title" data-reel-title>{first.title || first.caption || ''}</span>
-                    <span class="blog-photos-meta">
-                        <span data-reel-headline>{joinParts(datePart(first), exifPart(first))}</span><span data-reel-count>{joinParts(datePart(first), exifPart(first)) ? ` · ${pad2(1)} / ${pad2(photos.length)}` : `${pad2(1)} / ${pad2(photos.length)}`}</span>
-                    </span>
-                </div>
-                <div class="blog-photos-strip" role="tablist" aria-label="照片胶片条" data-reel-strip>
-                    {photos.map((photo, index) => (
-                        <button
-                            type="button"
-                            role="tab"
-                            class:list={['blog-photos-thumb', { 'is-active': index === 0 }]}
-                            aria-selected={index === 0 ? 'true' : 'false'}
-                            data-photo-index={index}
-                            title={photo.title || `第 ${index + 1} 张`}
-                        >
-                            <img src={photo.thumbUrl} alt={photo.title || `第 ${index + 1} 张`} loading="lazy" decoding="async" draggable="false" data-lb-ignore />
-                        </button>
-                    ))}
-                    {hasMore && (
-                        <a class="blog-photos-more" href={allHref} aria-label={`查看全部照片（共 ${totalCount} 张）`} data-reel-more>
-                            <img src={(last ?? first).thumbUrl} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false" data-lb-ignore />
-                            <span class="blog-photos-more-label">查看全部 →</span>
-                        </a>
-                    )}
-                </div>
-                {caption && <figcaption class="blog-photos-caption">{caption}</figcaption>}
-            </>
-        ) : (
-            <p class="blog-photos-empty">没有符合条件的照片。</p>
-        )
-    }
+<figure class="blog-photos-figure" data-shortcode="photos">
+    <div class="blog-photos" data-blog-photos data-embed-card data-static={staticIds ? 'true' : undefined}>
+        <script type="application/json" data-blog-photos-list set:html={listJson}></script>
+        {
+            photos.length > 0 && first ? (
+                <>
+                    <div
+                        class="blog-photos-stage"
+                        role="button"
+                        tabindex="0"
+                        aria-label={`用博客灯箱查看大图（共 ${photos.length} 张），回车打开，左右方向键切换`}
+                        data-reel-stage
+                    >
+                        <img class="blog-photos-amb" src={first.thumbUrl} alt="" aria-hidden="true" data-lb-ignore data-reel-amb />
+                        <img
+                            class="blog-photos-main"
+                            src={first.thumbUrl}
+                            data-photo-hd={first.originalUrl}
+                            alt={first.title || first.caption || '照片'}
+                            width={first.width || undefined}
+                            height={first.height || undefined}
+                            draggable="false"
+                            data-reel-main
+                        />
+                        {photos.length > 1 && (
+                            <>
+                                <button type="button" class="blog-photos-nav blog-photos-nav--prev" aria-label="上一张" data-reel-prev>‹</button>
+                                <button type="button" class="blog-photos-nav blog-photos-nav--next" aria-label="下一张" data-reel-next>›</button>
+                            </>
+                        )}
+                    </div>
+                    <div class="blog-photos-bar">
+                        <span class="blog-photos-title" data-reel-title>{first.title || first.caption || ''}</span>
+                        <span class="blog-photos-meta">
+                            <span data-reel-headline>{joinParts(datePart(first), exifPart(first))}</span><span data-reel-count>{joinParts(datePart(first), exifPart(first)) ? ` · ${pad2(1)} / ${pad2(photos.length)}` : `${pad2(1)} / ${pad2(photos.length)}`}</span>
+                        </span>
+                    </div>
+                    <div class="blog-photos-strip" role="tablist" aria-label="照片胶片条" data-reel-strip>
+                        {photos.map((photo, index) => (
+                            <button
+                                type="button"
+                                role="tab"
+                                class:list={['blog-photos-thumb', { 'is-active': index === 0 }]}
+                                aria-selected={index === 0 ? 'true' : 'false'}
+                                data-photo-index={index}
+                                title={photo.title || `第 ${index + 1} 张`}
+                            >
+                                <img src={photo.thumbUrl} alt={photo.title || `第 ${index + 1} 张`} loading="lazy" decoding="async" draggable="false" data-lb-ignore />
+                            </button>
+                        ))}
+                        {hasMore && (
+                            <a class="blog-photos-more" href={allHref} aria-label={`查看全部照片（共 ${totalCount} 张）`} data-reel-more>
+                                <img src={(last ?? first).thumbUrl} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false" data-lb-ignore />
+                                <span class="blog-photos-more-label">查看全部 →</span>
+                            </a>
+                        )}
+                    </div>
+                </>
+            ) : (
+                <p class="blog-photos-empty">没有符合条件的照片。</p>
+            )
+        }
+    </div>
+    {caption && <figcaption class="blog-photos-caption">{caption}</figcaption>}
 </figure>
 
 <script>
