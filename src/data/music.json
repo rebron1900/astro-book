@@ -1,11 +1,23 @@
 [
   {
     "id": "2026-12-24",
-    "plays": 76,
-    "trackCount": 76,
+    "plays": 77,
+    "trackCount": 77,
     "artists": 66,
-    "durationSecs": 18071,
+    "durationSecs": 18304,
     "tracks": [
+      {
+        "title": "玫瑰",
+        "artist": "王梓丞",
+        "album": "玫瑰",
+        "plays": 1,
+        "duration": 233,
+        "lastPlayedAt": 1798118607,
+        "time": "21:23",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/nivoP1GdycjI07-8X-6mZQ==/109951165653608995.jpg?param=240y240",
+        "hue": 39
+      },
       {
         "title": "小情人",
         "artist": "曾雪雅",
