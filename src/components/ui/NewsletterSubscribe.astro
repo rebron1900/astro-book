@@ -1,0 +1,219 @@
+---
+/**
+ * 电子报订阅组件（1900 的灯泡店，由 amber.pub 提供订阅接口）。
+ *
+ * 定稿方案 V24（1 + C + C）：
+ * - inline：文章底部圆角卡片，顶部三色斜纹封箱边、纯色 color-mix 背景，整卡 hover 触发按钮通电亮灯 + 灯泡轻晃与光线四射；
+ * - sidebar：首页右栏顶部同款卡片入口，单行两端对齐按钮不换行、hover 不上浮，点击打开原生 <dialog> 弹窗表单。
+ */
+import { X } from '@lucide/astro';
+
+interface Props {
+    variant?: 'inline' | 'sidebar';
+    /** 同一页面出现多份同形态组件时用于生成唯一 id（桌面侧栏 / 移动抽屉）。 */
+    uid?: string;
+}
+
+const { variant = 'inline', uid = variant } = Astro.props as Props;
+const emailId = `nl-email-${uid}`;
+const titleId = `nl-title-${uid}`;
+const dialogId = `nl-dialog-${uid}`;
+---
+
+{
+    variant === 'inline' ? (
+        <section class="nl nl--inline" data-newsletter data-variant="inline" aria-labelledby={titleId}>
+            <div class="nl-inline-copy">
+                <p class="nl-title" id={titleId}>
+                    你是本店的老顾客吗？
+                </p>
+                <p class="nl-desc">平时店里安静，等新灯泡烧制好、通电验过光，就按地址给你发一颗过去。</p>
+            </div>
+
+            <form class="nl-form nl-form--inline" data-newsletter-form>
+                <div class="nl-field">
+                    <label class="nl-sr-only" for={emailId}>
+                        邮箱地址
+                    </label>
+                    <input
+                        class="nl-input"
+                        id={emailId}
+                        name="email"
+                        type="email"
+                        required
+                        autocomplete="email"
+                        placeholder="登记收件邮箱"
+                    />
+                    <input
+                        class="nl-hp"
+                        name="website"
+                        type="text"
+                        tabindex="-1"
+                        autocomplete="off"
+                        aria-hidden="true"
+                    />
+                    <button class="nl-btn" type="submit">
+                        <svg
+                            class="nl-bulb"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <g class="nl-bulb-rays">
+                                <path d="M12 -0.6v2.6" />
+                                <path d="M2.6 2.8l1.9 1.9" />
+                                <path d="M21.4 2.8l-1.9 1.9" />
+                                <path d="M-0.5 10.5h2.6" />
+                                <path d="M21.9 10.5h2.6" />
+                            </g>
+                            <path
+                                class="nl-bulb-core"
+                                d="M14.6 15.2c.2-.9.6-1.5 1.3-2.2.9-.8 1.3-1.9 1.3-3a5.2 5.2 0 1 0-10.4 0c0 1.1.4 2.2 1.3 3 .7.7 1.1 1.3 1.3 2.2Z"
+                            />
+                            <path d="M9.5 18.2h5" />
+                            <path d="M10.4 21.4h3.2" />
+                        </svg>
+                        <span>订购灯泡</span>
+                    </button>
+                </div>
+                <p class="nl-msg" data-msg role="status" aria-live="polite" />
+            </form>
+        </section>
+        <p class="nl-credit nl-credit--inline">
+            <a href="https://amber.pub" target="_blank" rel="noopener noreferrer">
+                <img
+                    src="https://amber.pub/amber-logo.png"
+                    alt="amber.pub"
+                    width="14"
+                    height="14"
+                    loading="lazy"
+                    decoding="async"
+                />
+                <span>由 amber.pub 提供寄件服务</span>
+            </a>
+        </p>
+    ) : (
+        <section class="nl nl--sidebar" data-newsletter data-variant="sidebar" aria-labelledby={titleId}>
+            <button class="nl-trigger" type="button" data-nl-open aria-haspopup="dialog" aria-controls={dialogId}>
+                <span class="nl-trigger-copy">
+                    <strong class="nl-trigger-title">收颗新灯泡</strong>
+                    <span class="nl-trigger-sub">留个地址，出厂寄给你</span>
+                </span>
+                <span class="nl-trigger-cta" aria-hidden="true">
+                    <svg
+                        class="nl-bulb"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <g class="nl-bulb-rays">
+                            <path d="M12 -0.6v2.6" />
+                            <path d="M2.6 2.8l1.9 1.9" />
+                            <path d="M21.4 2.8l-1.9 1.9" />
+                            <path d="M-0.5 10.5h2.6" />
+                            <path d="M21.9 10.5h2.6" />
+                        </g>
+                        <path
+                            class="nl-bulb-core"
+                            d="M14.6 15.2c.2-.9.6-1.5 1.3-2.2.9-.8 1.3-1.9 1.3-3a5.2 5.2 0 1 0-10.4 0c0 1.1.4 2.2 1.3 3 .7.7 1.1 1.3 1.3 2.2Z"
+                        />
+                        <path d="M9.5 18.2h5" />
+                        <path d="M10.4 21.4h3.2" />
+                    </svg>
+                    <span>订购</span>
+                </span>
+            </button>
+
+            <dialog class="nl-dialog" id={dialogId} aria-labelledby={titleId}>
+                <div class="nl-dialog-body">
+                    <button class="nl-close" type="button" data-nl-close aria-label="关闭订阅窗口">
+                        <X size={16} stroke-width={1.9} aria-hidden="true" />
+                    </button>
+
+                    <p class="nl-title" id={titleId}>
+                        你是本店的老顾客吗？
+                    </p>
+                    <p class="nl-desc">平时店里安静，等新灯泡烧制好、通电验过光，就按地址给你发一颗过去。</p>
+
+                    <form class="nl-form nl-form--dialog" data-newsletter-form>
+                        <label class="nl-sr-only" for={emailId}>
+                            邮箱地址
+                        </label>
+                        <input
+                            class="nl-input"
+                            id={emailId}
+                            name="email"
+                            type="email"
+                            required
+                            autocomplete="email"
+                            placeholder="登记收件邮箱"
+                        />
+                        <input
+                            class="nl-hp"
+                            name="website"
+                            type="text"
+                            tabindex="-1"
+                            autocomplete="off"
+                            aria-hidden="true"
+                        />
+                        <button class="nl-btn" type="submit">
+                            <svg
+                                class="nl-bulb"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.9"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <g class="nl-bulb-rays">
+                                    <path d="M12 -0.6v2.6" />
+                                    <path d="M2.6 2.8l1.9 1.9" />
+                                    <path d="M21.4 2.8l-1.9 1.9" />
+                                    <path d="M-0.5 10.5h2.6" />
+                                    <path d="M21.9 10.5h2.6" />
+                                </g>
+                                <path
+                                    class="nl-bulb-core"
+                                    d="M14.6 15.2c.2-.9.6-1.5 1.3-2.2.9-.8 1.3-1.9 1.3-3a5.2 5.2 0 1 0-10.4 0c0 1.1.4 2.2 1.3 3 .7.7 1.1 1.3 1.3 2.2Z"
+                                />
+                                <path d="M9.5 18.2h5" />
+                                <path d="M10.4 21.4h3.2" />
+                            </svg>
+                            <span>订购灯泡</span>
+                        </button>
+                    </form>
+                    <p class="nl-msg" data-msg role="status" aria-live="polite" />
+                    <p class="nl-credit nl-credit--dialog">
+                        <a href="https://amber.pub" target="_blank" rel="noopener noreferrer">
+                            <img
+                                src="https://amber.pub/amber-logo.png"
+                                alt="amber.pub"
+                                width="14"
+                                height="14"
+                                loading="lazy"
+                                decoding="async"
+                            />
+                            <span>由 amber.pub 提供寄件服务</span>
+                        </a>
+                    </p>
+                </div>
+            </dialog>
+        </section>
+    )
+}
+
+<script>
+    import { onPageLoad } from '../../lib/client/mount';
+    import { initNewsletter } from '../../lib/client/newsletter';
+
+    onPageLoad(() => initNewsletter());
+</script>

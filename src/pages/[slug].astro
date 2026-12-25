@@ -24,6 +24,7 @@ import RemotePicture from '../components/ui/RemotePicture.astro';
 import Columns from '../components/shortcode/Columns.astro';
 import Details from '../components/shortcode/Details.astro';
 import Footer from '../components/layout/Footer.astro';
+import NewsletterSubscribe from '../components/ui/NewsletterSubscribe.astro';
 import IFrameSlot from '../components/ui/IFrameSlot.astro';
 import Link from '../components/shortcode/Link.astro';
 import OGCard from '../components/shortcode/OGCard.astro';
@@ -135,6 +136,7 @@ const articleHtml = post.html ? spaceHtml(post.html) : post.html;
     <Comments postID={post.id} slug={post.type === 'post' ? post.slug : undefined} slot="comments" />
 
     <Footer slot="footer" post={post} />
+    {post.type === 'post' && <NewsletterSubscribe slot="footer" variant="inline" uid="article" />}
 
     <Relitu slot="relitu" />
 

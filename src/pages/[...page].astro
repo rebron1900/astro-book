@@ -15,6 +15,7 @@ import Relitu from '../components/islands/Relitu.astro';
 import TocTagloop from '../components/islands/TocTagloop.astro';
 import Header from '../components/layout/Header.astro';
 import Top from '../components/ui/Top.astro';
+import NewsletterSubscribe from '../components/ui/NewsletterSubscribe.astro';
 import Menu from '../components/layout/Menu.astro';
 
 export async function getStaticPaths() {
@@ -73,6 +74,7 @@ const timelineTotals = countTimeline(timelineVisible);
     <Pagination slot="pagination" page={page} />
 
     <Fragment slot="toc">
+        <NewsletterSubscribe variant="sidebar" uid="sidebar-desktop" />
         <Relitu />
         <TocTagloop />
         <Top />
@@ -80,6 +82,7 @@ const timelineTotals = countTimeline(timelineVisible);
 
     <Fragment slot="h-toc">
         <aside class="hidden clearfix">
+            <NewsletterSubscribe variant="sidebar" uid="sidebar-mobile" />
             <Relitu />
             <TocTagloop />
             <Top />
