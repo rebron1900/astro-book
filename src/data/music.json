@@ -1,5 +1,50 @@
 [
   {
+    "id": "2026-12-25",
+    "plays": 3,
+    "trackCount": 3,
+    "artists": 3,
+    "durationSecs": 657,
+    "tracks": [
+      {
+        "title": "NA NA",
+        "artist": "厉娜",
+        "album": "2006超级女声长沙唱区×10强",
+        "plays": 1,
+        "duration": 235,
+        "lastPlayedAt": 1798179991,
+        "time": "14:26",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/_cXEPgKQegfdgMey_gSrxg==/93458488373139.jpg?param=240y240",
+        "hue": 67
+      },
+      {
+        "title": "故事很短",
+        "artist": "茉莉",
+        "album": "故事很短",
+        "plays": 1,
+        "duration": 238,
+        "lastPlayedAt": 1798179756,
+        "time": "14:22",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/1AfVHNbsYOaoCxgBLLJ35g==/109951172189595142.jpg?param=240y240",
+        "hue": 331
+      },
+      {
+        "title": "生来就有",
+        "artist": "WilB da water",
+        "album": "生来就有",
+        "plays": 1,
+        "duration": 184,
+        "lastPlayedAt": 1798179459,
+        "time": "14:17",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/er8DD4ie0E5O_DWIRzfKLQ==/109951171301335062.jpg?param=240y240",
+        "hue": 294
+      }
+    ]
+  },
+  {
     "id": "2026-12-24",
     "plays": 77,
     "trackCount": 77,
