@@ -1,8 +1,7 @@
 /**
  * Emby 观看记录 → 时间线「阅读与影视」卡片数据（纯映射 + 一个取数函数）。
  *
- * 本轮只跑 fixtures/emby-sample.json（不联网）；函数签名和字段映射按 Emby 4.10 真实结构写，
- * API key 到位后把 fixture 换成 `fetchEmbyTimelineFromEnv()` 即可，不用改卡片。
+ * 函数签名和字段映射按 Emby 4.10 真实结构写，由 `scripts/sync-emby.mjs` / `scripts/lib/sources/emby.mjs` 驱动。
  *
  * 取数口径（Emby 官方接口）：
  * - `GET /Users/{userId}/Items?Recursive=true&IncludeItemTypes=Movie,Episode&SortBy=DatePlayed&SortOrder=Descending`

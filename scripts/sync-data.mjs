@@ -20,10 +20,8 @@
  * 只有轨迹（地图折线）走增量缓存——复用上一版 activities.json 里已有的 polyline，
  * 缺失时才请求 /activity/{id}/map。`--full` 会让轨迹也全部重拉。
  */
-import { readFileSync, writeFileSync, mkdirSync, unlinkSync, statSync } from 'node:fs';
-import { existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isIngestSource, listIngestSources, sources as ingestRegistry } from './lib/ingest/registry.mjs';
@@ -69,31 +67,6 @@ async function loadSiteConfig() {
 }
 
 // ---------- 工具 ----------
-async function fetchJson(url, options = {}, timeoutMs = 20000) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-        const res = await fetch(url, { ...options, signal: controller.signal });
-        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText} for ${url}`);
-        return await res.json();
-    } finally {
-        clearTimeout(timer);
-    }
-}
-
-// 直连订阅源时使用的 UA（部分站点会拦截默认的 Node UA）。
-// 读取已有 JSON 作为本次同步的状态/缓存；缺失或损坏时返回 fallback。
-function readJson(filename, fallback) {
-    const filepath = path.join(DATA_DIR, filename);
-    if (!existsSync(filepath)) return fallback;
-    try {
-        return JSON.parse(readFileSync(filepath, 'utf8'));
-    } catch (e) {
-        console.warn(`[cache] 读取 ${filename} 失败，将从空状态开始: ${e.message}`);
-        return fallback;
-    }
-}
-
 // 写入 JSON（带增量比较，不变则不写；默认空数组不覆盖已有非空数据）
 async function writeJson(filename, data, options = {}) {
     const filepath = path.join(DATA_DIR, filename);

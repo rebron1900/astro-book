@@ -1,5 +1,4 @@
 ---
-// @ts-nocheck
 import { Markdown } from 'astro-remote';
 import CodeSlot from './CodeSlot.astro';
 import IFrameSlot from '../ui/IFrameSlot.astro';
@@ -18,11 +17,16 @@ import {
 import ReactionCard from './ReactionCard.astro';
 import { memoRid } from '../../lib/reactions';
 
+interface MemoResource {
+    type?: string;
+    externalLink?: string;
+    [key: string]: unknown;
+}
+
 const { memo } = Astro.props;
 const rid = memoRid(memo.id);
-const resources = memo.resourceList ?? [];
-/** @type {Array<any>} */
-const visibleResources = resources.slice(0, MEMO_MAX_RESOURCES);
+const resources: MemoResource[] = memo.resourceList ?? [];
+const visibleResources: MemoResource[] = resources.slice(0, MEMO_MAX_RESOURCES);
 const spacedContent = memo.content ? spaceHtml(memo.content) : memo.content;
 
 const hasText = hasMemoText(spacedContent);
@@ -30,9 +34,10 @@ const hasMedia = visibleResources.length > 0;
 const isImgOnly = !hasText && hasMedia;
 const isShortText = isShortMemoText(spacedContent, hasMedia);
 
-const mediaEntries = visibleResources.map((resource) => ({
+const imageMetaMap = imageMeta as unknown as Record<string, { width: number; height: number } | undefined>;
+const mediaEntries = visibleResources.map((resource: MemoResource) => ({
     type: resource?.type,
-    size: getMemoImageSize(resource, imageMeta)
+    size: getMemoImageSize(resource, imageMetaMap)
 }));
 const gallery = computePhotoGalleryLayout(mediaEntries, isImgOnly);
 const blockClasses = [
@@ -77,7 +82,7 @@ const blockClasses = [
                 data-layout={gallery.layout}
                 data-img-only={isImgOnly ? 'true' : undefined}
             >
-                {visibleResources.map((resource, index) => {
+                {visibleResources.map((resource: MemoResource, index: number) => {
                     const itemLayout = gallery.items[index];
                     const itemSize = mediaEntries[index].size;
                     const photoClasses = [
@@ -97,7 +102,7 @@ const blockClasses = [
                     >
                         {resource.type === 'image' && (
                             <RemotePicture
-                                src={resource.externalLink}
+                                src={resource.externalLink ?? ''}
                                 alt={`${memo.creatorName} 的动态图片 ${index + 1}`}
                                 classNames="memo-photo-image"
                                 sizes={itemLayout.sizes}

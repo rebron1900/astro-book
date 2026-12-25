@@ -18,14 +18,12 @@ import {
     gardenConfigProblems,
     isAllowedDynamicNote,
     sha1,
-    stableJson,
     tagPageKeysOf
 } from '../src/lib/garden/core.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(ROOT, gardenConfig.outputDir);
 const CONTENT_DIR = path.join(OUT_DIR, 'content');
-const ASSET_DIR = path.join(ROOT, gardenConfig.publicAssetDir);
 const PUBLISHED_FILE = path.join(ROOT, gardenConfig.publishedManifest);
 
 const failures = [];

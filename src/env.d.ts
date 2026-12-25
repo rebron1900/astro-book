@@ -16,20 +16,6 @@ declare module '@mapbox/geojson-extent/geojson-extent' {
     export default geojsonExtent;
 }
 
-declare module 'html-parse-stringify' {
-    interface AstNode {
-        type?: string;
-        content?: string;
-        name?: string;
-        children?: AstNode[];
-    }
-    const HTML: {
-        parse(html: string): AstNode[];
-        stringify(ast: AstNode[]): string;
-    };
-    export default HTML;
-}
-
 interface ImportMetaEnv {
     readonly GHOST_API_URL: string;
     readonly GHOST_API_KEY: string;

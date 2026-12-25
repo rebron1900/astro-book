@@ -1,5 +1,4 @@
 import Fuse from 'fuse.js';
-import cocoMessage from './coco-message';
 import { isGardenPath } from './garden/path';
 
 interface SearchPage {

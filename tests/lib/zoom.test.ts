@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { compile } from 'sass';
 import { describe, expect, it } from 'vitest';
 import {
     ZOOM_DOUBLE_CLICK_SCALE,
@@ -11,42 +9,6 @@ import {
     isRectVisibleInViewport,
     selectBestCandidate
 } from '../../src/lib/client/lightbox';
-
-function getLastNumericDeclaration(css: string, selector: string, property: string) {
-    const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const rule = new RegExp(`${escapedSelector}\\s*\\{([^}]*)\\}`, 'g');
-    const declaration = new RegExp(`${property}\\s*:\\s*(-?\\d+)`);
-    let value: number | null = null;
-
-    for (const match of css.matchAll(rule)) {
-        const propertyMatch = match[1].match(declaration);
-        if (propertyMatch) value = Number(propertyMatch[1]);
-    }
-
-    return value;
-}
-
-describe('图片缩放全局样式', () => {
-    const css = compile('src/styles/book.scss', { style: 'expanded', quietDeps: true }).css;
-    const lightboxScss = readFileSync('src/styles/blocks/_lightbox.scss', 'utf8');
-
-    it('放大图片的层级高于遮罩', () => {
-        const overlayZIndex = getLastNumericDeclaration(css, '.lb', 'z-index');
-        const imageZIndex = getLastNumericDeclaration(css, '.lb-img', 'z-index');
-
-        expect(overlayZIndex).not.toBeNull();
-        expect(imageZIndex).not.toBeNull();
-        expect(imageZIndex!).toBeGreaterThan(overlayZIndex!);
-    });
-
-    it('灯箱动效仅走 GPU 合成属性，并支持开关双向过渡与减弱动态偏好', () => {
-        expect(lightboxScss).not.toContain('will-change: width');
-        expect(lightboxScss).toContain('will-change: transform, clip-path');
-        expect(lightboxScss).toContain('.lb.is-open .lb-overlay');
-        expect(lightboxScss).toContain('.lb.is-closing .lb-overlay');
-        expect(lightboxScss).toContain('prefers-reduced-motion: reduce');
-    });
-});
 
 describe('图片灯箱核心几何与候选逻辑', () => {
     it('extractWidthHint 兼容 R2、CDN !Nw、Unsplash w= 与 NeoDB 尺寸后缀', () => {

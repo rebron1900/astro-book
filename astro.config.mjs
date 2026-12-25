@@ -1,7 +1,6 @@
 import { defineConfig } from 'astro/config';
 import solidJs from '@astrojs/solid-js';
 import sitemap from '@astrojs/sitemap';
-import { execSync } from 'node:child_process';
 import { satteri } from '@astrojs/markdown-satteri';
 import { satteriCallouts } from './src/lib/markdown/satteri-callouts.mjs';
 import { satteriLinkClasses } from './src/lib/markdown/satteri-links.mjs';
@@ -32,10 +31,9 @@ export default defineConfig({
         }
     },
     integrations: [
-        // 原型预览页只给内部看：不进 sitemap（页面本身也带 noindex）
+        // 后台与私有相册页不进 sitemap（页面本身也带 noindex）
         sitemap({
             filter: (page) =>
-                !page.includes('/timeline/preview-') &&
                 !page.includes('/photos/admin') &&
                 !page.includes('/photos/private')
         }),

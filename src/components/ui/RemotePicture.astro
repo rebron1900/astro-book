@@ -11,8 +11,8 @@ export interface Props {
     sizes?: string;
     /** 首屏 LCP 图（文章头图等）：不懒加载，并提示浏览器优先拉取 */
     priority?: boolean;
+    referrerpolicy?: astroHTML.JSX.ImgHTMLAttributes['referrerpolicy'];
 }
-const encode = (s: string) => encodeURI(s);
 type Size = { width: number; height: number };
 
 // 方案 B：图片尺寸由 sync-data 预取到 src/data/image-meta.json，构建零网络

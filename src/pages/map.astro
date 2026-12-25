@@ -11,13 +11,6 @@ import Header from '../components/layout/Header.astro';
 import Menu from '../components/layout/Menu.astro';
 import PageIntro from '../components/ui/PageIntro.astro';
 import ContentMarkup from '../components/blog/ContentMarkup.astro';
-import CodeSlot from '../components/islands/CodeSlot.astro';
-import IFrameSlot from '../components/ui/IFrameSlot.astro';
-import RemotePicture from '../components/ui/RemotePicture.astro';
-import Columns from '../components/shortcode/Columns.astro';
-import Details from '../components/shortcode/Details.astro';
-import Link from '../components/shortcode/Link.astro';
-import OGCard from '../components/shortcode/OGCard.astro';
 import geojsonData from '../data/geojson.json';
 
 const page = pages.find((post) => post.slug == 'map') ?? fallbackPage('map');

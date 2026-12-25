@@ -34,7 +34,6 @@ import {
     publishModeOf,
     replaceOutsideCode,
     rewriteMarkdownImages,
-    routeIdOf,
     sha1,
     shouldPublishPath,
     stableJson,

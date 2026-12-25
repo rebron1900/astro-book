@@ -13,7 +13,7 @@
  *   node scripts/sync-book-covers.mjs --force    # 全部重取（忽略磁盘上已有的 webp）
  *   node scripts/sync-book-covers.mjs --dry-run  # 只打印匹配结果
  */
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
