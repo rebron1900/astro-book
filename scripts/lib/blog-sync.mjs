@@ -12,6 +12,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { marked } from 'marked';
+import { encodeWikiAnchor, linkKeysForPath, normalizeWikiKey, replaceWikiLinks } from './wikilink.mjs';
 
 export const SHORTCODE_LANGS = new Set(['gallery', 'photos', 'card', 'bookmark', 'embed', 'video']);
 export const CARD_KINDS = new Set(['post', 'memo', 'neodb', 'strava', 'reading', 'media', 'health', 'music']);
@@ -317,20 +318,37 @@ function transformWideImages(html) {
 
 function renderMarkdownInternal(markdown, placeholderPrefix = '__SC_') {
     const out = [];
-    const lines = String(markdown ?? '').replace(/\r\n/g, '\n').split('\n');
-    const prepared = extractBlocks(markdown, lines, placeholderPrefix, out);
+    const source = String(markdown ?? '').replace(/\r\n/g, '\n');
+    const lines = source.split('\n');
+    const prepared = extractBlocks(source, lines, placeholderPrefix, out);
     const html = marked.parse(prepared, { gfm: true, breaks: false, async: false });
     return transformWideImages(restorePlaceholders(html, out, placeholderPrefix));
 }
 
-/** Markdown（含 Obsidian 短代码/callout）→ HTML。 */
-export function renderObsidianBody(markdown) {
+/**
+ * Markdown（含 Obsidian 短代码/callout）→ HTML。
+ * options.resolveWikiLink(link) 返回 `{ href, title? }` 时把 wiki 链接转成站内链接；
+ * 返回 null 时降级为别名/末尾段（代码与 <script> 等保护区的处理见 wikilink.mjs）。
+ */
+export function renderObsidianBody(markdown, options = {}) {
+    const { resolveWikiLink } = options;
+    let source = String(markdown ?? '').replace(/\r\n/g, '\n');
+    if (typeof resolveWikiLink === 'function') {
+        source = replaceWikiLinks(source, (link, ctx) => {
+            const hit = resolveWikiLink(link, ctx);
+            if (!hit) return link.fallback;
+            const label = String(link.alias || link.label || hit.title || hit.slug || hit.id || '');
+            const safeLabel = label.replace(/([\[\]])/g, '\\$1');
+            const anchor = link.anchor ? `#${encodeWikiAnchor(link.anchor)}` : '';
+            return `[${safeLabel}](${hit.href}${anchor})`;
+        });
+    }
     // 递归 callout body 时用不断递增的前缀（__SC_CALLOUT<n>_），避免嵌套 callout 的占位符重名。
     calloutSeq = 0;
     const out = [];
-    const lines = String(markdown ?? '').replace(/\r\n/g, '\n').split('\n');
+    const lines = source.split('\n');
     // extractBlocks 内部处理 callout 时会调用带 __SC_CALLOUT_ 前缀的递归渲染
-    const prepared = extractBlocks(markdown, lines, '__SC_', out);
+    const prepared = extractBlocks(source, lines, '__SC_', out);
     const html = marked.parse(prepared, { gfm: true, breaks: false, async: false });
     return transformWideImages(restorePlaceholders(html, out, '__SC_'));
 }
@@ -395,9 +413,8 @@ function estimateReadingTime(markdown) {
     return Math.max(1, Math.round(plain.length / 300));
 }
 
-/** 解析一篇 Markdown 文件为站点 Post/Page 形状。 */
-export function parseNoteFile(raw, options) {
-    const { filePath, type = 'post', tagSlugs = {}, fallbackAuthor = null } = options || {};
+/** 只读 frontmatter 头：title / slug / draft 状态 / 别名。 */
+function readNoteHeader(raw, filePath) {
     const { data, body } = parseFrontmatter(raw);
     const title = String(data.title ?? data.name ?? '').trim() || path.basename(filePath || 'untitled', '.md');
     const slug = String(data.slug ?? '').trim();
@@ -413,6 +430,22 @@ export function parseNoteFile(raw, options) {
     const hiddenStatus = ['draft', 'private', 'unpublished', 'archived'].includes(status);
     const published = data.published === false ? false : true;
     const isDraft = draft || hiddenStatus || !published;
+    const aliases = normalizeStringList(data.aliases);
+    return {
+        data,
+        body,
+        title,
+        slug,
+        isDraft,
+        status: hiddenStatus ? status : draft ? 'draft' : status || 'published',
+        aliases
+    };
+}
+
+/** 解析一篇 Markdown 文件为站点 Post/Page 形状。 */
+export function parseNoteFile(raw, options) {
+    const { filePath, type = 'post', tagSlugs = {}, fallbackAuthor = null, resolveWikiLink } = options || {};
+    const { data, body, title, slug, isDraft, status } = readNoteHeader(raw, filePath);
 
     const tags = normalizeStringList(data.tags);
     const places = normalizeStringList(data.places);
@@ -440,7 +473,7 @@ export function parseNoteFile(raw, options) {
         tagObjects.push(buildTag('#page-fullwidth', normalizeTagSlug('#page-fullwidth', tagSlugs), 'internal'));
     }
 
-    const html = renderObsidianBody(body);
+    const html = renderObsidianBody(body, { resolveWikiLink });
     const excerptRaw = plainExcerptText(data.excerpt ?? data.description ?? '');
     const excerpt = excerptRaw.length > 0 ? excerptRaw : deriveExcerpt(body);
     const publishedAt = normalizeDateValue(data.published_at ?? data.date ?? data.created_at) || null;
@@ -451,7 +484,7 @@ export function parseNoteFile(raw, options) {
 
     return {
         isDraft,
-        status: hiddenStatus ? status : draft ? 'draft' : status || 'published',
+        status,
         post: {
             id: String(data.ghost_id ?? data.id ?? `obsidian:${slug}`),
             slug,
@@ -492,6 +525,109 @@ function locateBlogRoot(vaultDir) {
     return vaultDir;
 }
 
+/** 博客目录下的公开文章/页面入口（YYYY/*.md 与 _pages/*.md）。 */
+function listBlogEntries(blogRoot) {
+    const entries = [];
+    const skippedFiles = [];
+    if (!existsSync(blogRoot)) throw new Error(`找不到 Vault 博客目录：${blogRoot}`);
+    // 年份目录 YYYY/*.md
+    for (const name of readdirSync(blogRoot).sort()) {
+        if (name.startsWith('_') || name.startsWith('.')) continue;
+        const full = path.join(blogRoot, name);
+        if (!statSync(full).isDirectory()) continue;
+        if (!/^\d{4}$/.test(name)) {
+            skippedFiles.push({ path: name, reason: '非 YYYY 年份目录' });
+            continue;
+        }
+        for (const file of listMarkdownFiles(full)) entries.push({ file, type: 'post' });
+    }
+    // _pages/*.md
+    const pagesDir = path.join(blogRoot, '_pages');
+    for (const file of listMarkdownFiles(pagesDir)) entries.push({ file, type: 'page' });
+    return { entries, skippedFiles };
+}
+
+/**
+ * 已发布博客的链接键表（路径 / 文件名 / 标题 / 别名 / slug → 目标）。
+ * 只包含公开文章与页面；草稿不登记，调用方据此把链接降级为纯文本且不记录出链。
+ */
+function buildBlogLinkTargets(records, blogRoot, vaultDir) {
+    const targets = new Map();
+    const add = (raw, target) => {
+        const key = normalizeWikiKey(raw);
+        if (key && !targets.has(key)) targets.set(key, target);
+    };
+    const secondary = [];
+    // 第一轮只登记路径，避免不同年份的同名文件互相抢键
+    for (const record of records) {
+        const target = { slug: record.header.slug, title: record.header.title, kind: record.type };
+        const relRoot = path.relative(blogRoot, record.file).replace(/\\/g, '/');
+        const relVault = path.relative(vaultDir, record.file).replace(/\\/g, '/');
+        for (const rel of [relRoot, relVault]) {
+            for (const key of linkKeysForPath(rel)) add(key, target);
+        }
+        secondary.push({ record, target });
+    }
+    // 第二轮再补 slug / 标题 / 别名（冲突时保留路径优先）
+    for (const { record, target } of secondary) {
+        add(record.header.slug, target);
+        add(record.header.title, target);
+        for (const alias of record.header.aliases) add(alias, target);
+    }
+    return targets;
+}
+
+/** `.garden/link-map.json` 的公开键表 → 花园目标（只认 link-map 里已存在的已发布笔记）。 */
+function buildGardenLinkTargets(linkMap, route = '/garden') {
+    const targets = new Map();
+    const notes = linkMap?.notes ?? [];
+    const byId = new Map(notes.map((note) => [note.id, note]));
+    for (const [key, id] of Object.entries(linkMap?.keys ?? {})) {
+        const note = byId.get(id);
+        if (!note) continue;
+        const normalized = normalizeWikiKey(key);
+        if (!normalized || targets.has(normalized)) continue;
+        targets.set(normalized, {
+            kind: 'garden',
+            id,
+            title: String(note.title ?? '').trim() || id,
+            href: id === 'index' ? `${route}/` : `${route}/${id}/`
+        });
+    }
+    return targets;
+}
+
+/**
+ * 花园同步用：从 Vault 的 `55-Blog/` 收集已发布博客的公开链接键表。
+ * 单篇坏文件/草稿直接跳过，不阻断花园同步；返回的只有 slug/title/type，不含未发布信息。
+ */
+export function collectPublishedBlogLinks(vaultDir) {
+    const links = new Map();
+    try {
+        const blogRoot = locateBlogRoot(vaultDir);
+        if (!existsSync(blogRoot)) return links;
+        const { entries } = listBlogEntries(blogRoot);
+        const records = [];
+        const seen = new Set();
+        for (const { file, type } of entries) {
+            try {
+                const raw = readFileSync(file, 'utf8');
+                const header = readNoteHeader(raw, path.relative(blogRoot, file));
+                if (header.isDraft || !header.slug) continue;
+                if (seen.has(header.slug)) continue;
+                seen.add(header.slug);
+                records.push({ file, type, header });
+            } catch {
+                /* 单篇坏文件不阻断花园同步 */
+            }
+        }
+        for (const [key, target] of buildBlogLinkTargets(records, blogRoot, vaultDir)) links.set(key, target);
+    } catch {
+        /* 没有博客目录时按空表处理 */
+    }
+    return links;
+}
+
 /** 把 Post 压成 Ghost Tag.posts 里那种裁剪版（给标签页用）。 */
 function trimPostForTag(post) {
     return {
@@ -518,55 +654,77 @@ function timeOf(post) {
 
 /**
  * 读取 Vault 并生成与 ghost.json 对齐的博客快照。
- * @param {{ vaultDir: string, tagSlugs?: Record<string,string>, includeDrafts?: boolean }} options
+ * @param {{ vaultDir: string, tagSlugs?: Record<string,string>, tagRegistry?: Record<string,any>, includeDrafts?: boolean, gardenLinkMap?: any, gardenRoute?: string }} options
  */
 export function buildBlogSnapshot(options) {
-    const { vaultDir, tagSlugs = {}, tagRegistry = {}, includeDrafts = false } = options;
+    const { vaultDir, tagSlugs = {}, tagRegistry = {}, includeDrafts = false, gardenLinkMap = null, gardenRoute = '/garden' } = options;
     const blogRoot = locateBlogRoot(vaultDir);
-    const report = { blogRoot, posts: 0, pages: 0, skippedDrafts: [], skippedFiles: [], warnings: [], tagSlugsMissing: [] };
+    const report = { blogRoot, posts: 0, pages: 0, skippedDrafts: [], skippedFiles: [], warnings: [], tagSlugsMissing: [], links: { blog: 0, garden: 0 } };
 
-    const entries = [];
-    // 年份目录 YYYY/*.md
-    if (existsSync(blogRoot)) {
-        for (const name of readdirSync(blogRoot).sort()) {
-            if (name.startsWith('_') || name.startsWith('.')) continue;
-            const full = path.join(blogRoot, name);
-            if (!statSync(full).isDirectory()) continue;
-            if (!/^\d{4}$/.test(name)) {
-                report.skippedFiles.push({ path: name, reason: '非 YYYY 年份目录' });
-                continue;
-            }
-            for (const file of listMarkdownFiles(full)) entries.push({ file, type: 'post' });
+    const { entries, skippedFiles } = listBlogEntries(blogRoot);
+    report.skippedFiles.push(...skippedFiles);
+
+    // 第一轮：读头信息、过滤草稿并校验 slug 唯一，同时建立公开博客链接键表
+    const seenSlugs = new Map();
+    const records = [];
+    for (const { file, type } of entries) {
+        const raw = readFileSync(file, 'utf8');
+        const relPath = path.relative(blogRoot, file);
+        let header;
+        try {
+            header = readNoteHeader(raw, relPath);
+        } catch (error) {
+            throw new Error(`解析失败 ${relPath}：${error.message}`);
         }
-        // _pages/*.md
-        const pagesDir = path.join(blogRoot, '_pages');
-        for (const file of listMarkdownFiles(pagesDir)) entries.push({ file, type: 'page' });
-    } else {
-        throw new Error(`找不到 Vault 博客目录：${blogRoot}`);
+        if (header.isDraft && !includeDrafts) {
+            report.skippedDrafts.push({ slug: header.slug, path: relPath, status: header.status });
+            continue;
+        }
+        if (seenSlugs.has(header.slug)) {
+            throw new Error(`slug 唯一性校验失败（强校验）："${header.slug}" 同时出现在 ${seenSlugs.get(header.slug)} 与 ${relPath}`);
+        }
+        seenSlugs.set(header.slug, relPath);
+        records.push({ file, type, raw, header, relPath });
     }
 
-    const seenSlugs = new Map();
+    const blogTargets = buildBlogLinkTargets(records, blogRoot, vaultDir);
+    const gardenTargets = buildGardenLinkTargets(gardenLinkMap, gardenRoute);
     const posts = [];
     const pages = [];
 
-    for (const { file, type } of entries) {
-        const raw = readFileSync(file, 'utf8');
+    // 第二轮：带链接解析渲染正文，并把解析成功的公开出链记到 post.outbound
+    for (const record of records) {
+        const outbound = { garden: new Set(), blog: new Set() };
+        const resolveWikiLink = (link) => {
+            const key = normalizeWikiKey(link.target);
+            if (!key) return null;
+            const blogHit = blogTargets.get(key);
+            if (blogHit) {
+                if (blogHit.slug !== record.header.slug) outbound.blog.add(blogHit.slug);
+                return { kind: 'blog', href: `/${blogHit.slug}/`, slug: blogHit.slug, title: blogHit.title };
+            }
+            const gardenHit = gardenTargets.get(key);
+            if (gardenHit) {
+                outbound.garden.add(gardenHit.id);
+                return { kind: 'garden', href: gardenHit.href, id: gardenHit.id, title: gardenHit.title };
+            }
+            return null;
+        };
         let parsed;
         try {
-            parsed = parseNoteFile(raw, { filePath: path.relative(blogRoot, file), type, tagSlugs });
+            parsed = parseNoteFile(record.raw, {
+                filePath: record.relPath,
+                type: record.type,
+                tagSlugs,
+                resolveWikiLink
+            });
         } catch (error) {
-            throw new Error(`解析失败 ${path.relative(blogRoot, file)}：${error.message}`);
+            throw new Error(`解析失败 ${record.relPath}：${error.message}`);
         }
-        if (parsed.isDraft && !includeDrafts) {
-            report.skippedDrafts.push({ slug: parsed.post.slug, path: path.relative(blogRoot, file), status: parsed.status });
-            continue;
-        }
-        const slug = parsed.post.slug;
-        if (seenSlugs.has(slug)) {
-            throw new Error(`slug 唯一性校验失败（强校验）："${slug}" 同时出现在 ${seenSlugs.get(slug)} 与 ${path.relative(blogRoot, file)}`);
-        }
-        seenSlugs.set(slug, path.relative(blogRoot, file));
-        if (type === 'page') pages.push(parsed.post);
+        parsed.post.outbound = { garden: [...outbound.garden].sort(), blog: [...outbound.blog].sort() };
+        report.links.garden += outbound.garden.size;
+        report.links.blog += outbound.blog.size;
+        if (record.type === 'page') pages.push(parsed.post);
         else posts.push(parsed.post);
     }
 

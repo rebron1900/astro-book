@@ -5,6 +5,7 @@ import os from 'node:os';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
     buildBlogSnapshot,
+    collectPublishedBlogLinks,
     deriveExcerpt,
     parseFrontmatter,
     parseNoteFile,
@@ -157,12 +158,90 @@ describe('sync-blog CLI 隐私 fail-closed', () => {
     });
 });
 
+describe('sync-blog：wikilink 出链解析与跨区记录', () => {
+    it('解析博客/花园链接与别名锚点，未发布目标降级，代码与 script 不误伤', () => {
+        const vault = makeVault({
+            '55-Blog/2026/a.md': [
+                '---',
+                'slug: a',
+                'title: A',
+                '---',
+                '',
+                '正文 [[55-Blog/2026/b|B 文]] 与 [[2026/b#小节]] 与 [[AliasB]]。',
+                '',
+                '花园 [[22-Knowledge/note]]，未发布 [[55-Blog/未发布/私密路径|可读别名]]。',
+                '',
+                '```js',
+                'const fence = [[fence-link]];',
+                '```',
+                '',
+                '<script>const marker = [[xL, baseY]];</script>',
+                '',
+                '> [!note] 提示',
+                '> 嵌套 [[b#段落]]'
+            ].join('\n'),
+            '55-Blog/2026/b.md': '---\nslug: b\ntitle: B\naliases: [AliasB]\n---\n\nB 正文',
+            '55-Blog/2026/draft.md': '---\nslug: secret-draft\ntitle: 秘密草稿\ndraft: true\n---\n秘密正文',
+            '55-Blog/_pages/about.md': '---\nslug: about\ntitle: 关于\n---\n关于 [[a]]'
+        });
+        const gardenLinkMap = {
+            notes: [{ id: '22-knowledge/note', title: '花园笔记' }],
+            keys: { '22-knowledge/note': '22-knowledge/note' }
+        };
+        const { snapshot, report } = buildBlogSnapshot({ vaultDir: vault, gardenLinkMap });
+        const postA = snapshot.posts.find((p: any) => p.slug === 'a') as any;
+        expect(postA).toBeTruthy();
+        expect(postA.html).toContain('<a href="/b/">B 文</a>');
+        expect(postA.html).toContain('<a href="/b/#%E5%B0%8F%E8%8A%82">b</a>');
+        expect(postA.html).toContain('<a href="/b/">AliasB</a>');
+        expect(postA.html).toContain('<a href="/garden/22-knowledge/note/">note</a>');
+        expect(postA.html).toContain('<a href="/b/#%E6%AE%B5%E8%90%BD">b</a>');
+        // 未发布目标只留别名，路径不泄漏
+        expect(postA.html).toContain('可读别名');
+        expect(postA.html).not.toContain('55-Blog/未发布');
+        expect(postA.html).not.toContain('私密路径');
+        // 代码区与 <script> 原样保留
+        expect(postA.html).toContain('const fence = [[fence-link]];');
+        expect(postA.html).toContain('const marker = [[xL, baseY]];');
+        expect(postA.outbound).toEqual({ garden: ['22-knowledge/note'], blog: ['b'] });
+        expect(report.skippedDrafts.map((item: any) => item.slug)).toEqual(['secret-draft']);
+        expect(snapshot.posts.map((p: any) => p.slug)).not.toContain('secret-draft');
+
+        // 花园同步使用的公开博客键表：包含已发布路径/标题/别名，不含草稿
+        const blogKeys = collectPublishedBlogLinks(vault);
+        expect(blogKeys.get('55-blog/2026/b')?.slug).toBe('b');
+        expect(blogKeys.get('aliasb')?.slug).toBe('b');
+        expect(blogKeys.get('55-blog/_pages/about')?.kind).toBe('page');
+        expect(blogKeys.has('55-blog/2026/draft')).toBe(false);
+        expect(blogKeys.has('secret-draft')).toBe(false);
+    });
+
+    it('collectPublishedBlogLinks 过滤空 slug，不登记空键', () => {
+        const vault = makeVault({
+            '55-Blog/2026/ok.md': '---\nslug: ok\ntitle: 正常\n---\n正文',
+            '55-Blog/2026/no-slug.md': '---\ntitle: 漏填 slug\n---\n正文'
+        });
+        const blogKeys = collectPublishedBlogLinks(vault);
+        expect(blogKeys.get('55-blog/2026/ok')?.slug).toBe('ok');
+        const slugs = [...new Set([...blogKeys.values()].map((target: any) => target.slug))];
+        expect(slugs).toEqual(['ok']);
+        expect(slugs.every((slug: string) => slug.length > 0)).toBe(true);
+    });
+});
+
 describe('BLOG_SOURCE 开关', () => {
     it('默认 ghost，支持 obsidian，其它值抛错', () => {
         expect(resolveBlogSource({})).toBe('ghost');
         expect(resolveBlogSource({ BLOG_SOURCE: 'GHOST' })).toBe('ghost');
         expect(resolveBlogSource({ BLOG_SOURCE: 'obsidian' })).toBe('obsidian');
         expect(() => resolveBlogSource({ BLOG_SOURCE: 'other' })).toThrow();
+    });
+
+    it('anchor 含空格或括号时做 URL 编码，不断链', () => {
+        const html = renderObsidianBody('[[Target#a b)c|标签]]', {
+            resolveWikiLink: () => ({ href: '/target/', title: 'Target' })
+        });
+        expect(html).toContain('href="/target/#a%20b%29c"');
     });
 });
 

@@ -1,0 +1,49 @@
+---
+/**
+ * 博客右栏的反向链接区块（与花园右栏同一套视觉节奏）。
+ * 没有入链时整块不渲染，不占右栏位置。
+ */
+import type { BacklinkEntry } from '../../lib/garden/backlinks';
+
+interface Props {
+    entries?: BacklinkEntry[];
+}
+
+const { entries = [] } = Astro.props as Props;
+---
+
+{
+    entries.length > 0 && (
+        <section class="garden-backlinks blog-backlinks" aria-label="反向链接">
+            <strong>反向链接</strong>
+            <ul>
+                {entries.map((entry) => (
+                    <li>
+                        <a href={entry.href}>{entry.title}</a>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    )
+}
+
+<style>
+    .garden-backlinks {
+        margin-top: 1.5em;
+    }
+
+    .garden-backlinks ul {
+        margin: 0.4em 0 0;
+        padding-inline-start: 0;
+        list-style: none;
+    }
+
+    .garden-backlinks li {
+        margin: 0.25em 0;
+        line-height: 1.35;
+    }
+
+    .garden-backlinks li a {
+        word-break: break-word;
+    }
+</style>

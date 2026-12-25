@@ -36,12 +36,16 @@ function main() {
     const tagSlugs = existsSync(tagSlugsPath) ? JSON.parse(readFileSync(tagSlugsPath, 'utf8')) : {};
     const registryPath = path.join(ROOT, 'src', 'config', 'tag-registry.json');
     const tagRegistry = existsSync(registryPath) ? JSON.parse(readFileSync(registryPath, 'utf8')) : {};
+    // 花园的公开键表（`.garden/link-map.json` 只含已发布笔记）；尚未同步花园时优雅降级为空
+    const gardenLinkMapPath = path.join(ROOT, '.garden', 'link-map.json');
+    const gardenLinkMap = existsSync(gardenLinkMapPath) ? JSON.parse(readFileSync(gardenLinkMapPath, 'utf8')) : null;
 
     const { snapshot, report } = buildBlogSnapshot({
         vaultDir,
         tagSlugs,
         tagRegistry,
-        includeDrafts: args.includes('--include-drafts')
+        includeDrafts: args.includes('--include-drafts'),
+        gardenLinkMap
     });
 
     // 构建期 fail-closed 隐私校验：文章引用的照片/卡片必须是公开数据；不通过时不写产物
@@ -67,7 +71,8 @@ function main() {
 
     console.log(
         `[sync-blog] ${path.relative(ROOT, outFile)}：posts=${snapshot.posts.length} pages=${snapshot.pages.length} ` +
-            `tags=${snapshot.tags.length}（公开 ${report.publicTags}）跳过草稿=${report.skippedDrafts.length} 引用校验=通过`
+            `tags=${snapshot.tags.length}（公开 ${report.publicTags}）跳过草稿=${report.skippedDrafts.length} ` +
+            `出链=${report.links.blog}（博客）/ ${report.links.garden}（花园）引用校验=通过`
     );
 }
 

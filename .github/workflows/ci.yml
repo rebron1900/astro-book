@@ -332,7 +332,9 @@ jobs:
                       .garden/link-map.json
                       .garden/manifest.json
                       public/garden
-                  key: garden-sync-${{ runner.os }}-${{ steps.garden_head.outputs.sha }}-${{ hashFiles('scripts/sync-garden.mjs', 'scripts/check-garden.mjs', 'src/config/garden.ts', 'src/lib/garden/**') }}
+                  # 跨区反链：花园同步也读博客公开键表、博客快照读 .garden/link-map.json，
+                  # 所以两侧 cache key 共用同一组同步逻辑哈希，任一改动两侧一起重同步。
+                  key: garden-sync-${{ runner.os }}-${{ steps.garden_head.outputs.sha }}-${{ hashFiles('scripts/sync-garden.mjs', 'scripts/check-garden.mjs', 'scripts/sync-blog.mjs', 'scripts/lib/blog-sync.mjs', 'scripts/lib/wikilink.mjs', 'scripts/lib/blog-integrity.mjs', 'scripts/lib/block-tags.mjs', 'scripts/lib/cards-index.mjs', 'src/config/garden.ts', 'src/lib/garden/**', 'src/config/tag-slugs.json', 'src/config/tag-registry.json') }}
 
             # 博客快照（方案 A）：每次构建前从只读 Vault 生成，不提交 src/data/blog-obsidian.json。
             # 只缓存脱敏产物与报告；Vault 原始目录永不进缓存。
@@ -345,7 +347,7 @@ jobs:
                   path: |
                       src/data/blog-obsidian.json
                       .blog-migration-out/reports/blog-sync-report.json
-                  key: blog-sync-${{ runner.os }}-${{ steps.garden_head.outputs.sha }}-${{ hashFiles('scripts/sync-blog.mjs', 'scripts/lib/blog-sync.mjs', 'scripts/lib/blog-integrity.mjs', 'scripts/lib/block-tags.mjs', 'scripts/lib/cards-index.mjs', 'src/config/tag-slugs.json', 'src/config/tag-registry.json') }}
+                  key: blog-sync-${{ runner.os }}-${{ steps.garden_head.outputs.sha }}-${{ hashFiles('scripts/sync-garden.mjs', 'scripts/check-garden.mjs', 'scripts/sync-blog.mjs', 'scripts/lib/blog-sync.mjs', 'scripts/lib/wikilink.mjs', 'scripts/lib/blog-integrity.mjs', 'scripts/lib/block-tags.mjs', 'scripts/lib/cards-index.mjs', 'src/config/garden.ts', 'src/lib/garden/**', 'src/config/tag-slugs.json', 'src/config/tag-registry.json') }}
 
             # 只读读取私有笔记；失败时只报阶段，不把仓库日志/笔记路径输出到公开日志。
             # 放在 node_modules 缓存恢复之后，原始 vault 不进入任何缓存或 artifact。

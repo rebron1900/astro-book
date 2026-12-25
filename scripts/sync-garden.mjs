@@ -32,7 +32,6 @@ import {
     normalizeKey,
     normalizeTags,
     publishModeOf,
-    replaceOutsideCode,
     rewriteMarkdownImages,
     sha1,
     shouldPublishPath,
@@ -40,6 +39,8 @@ import {
     stripObsidianComments,
     tagPageKeysOf
 } from '../src/lib/garden/core.ts';
+import { collectPublishedBlogLinks } from './lib/blog-sync.mjs';
+import { encodeWikiAnchor, normalizeWikiKey, replaceWikiLinks } from './lib/wikilink.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(ROOT, gardenConfig.outputDir);
@@ -269,7 +270,8 @@ async function main() {
         return mirrorAssetHit(hit);
     };
 
-    // 5) 正文：一次遍历改写链接（附件 → 镜像 URL、笔记 → 站内路由、其余记为坏链）
+    // 5) 正文：一次遍历改写链接（附件 → 镜像 URL、笔记 → 站内路由、博客 → /slug/、其余记为坏链）
+    const blogLinkTargets = collectPublishedBlogLinks(vaultDir);
     const notes = [];
     let unresolvedTotal = 0;
     let inlineTagLinks = 0;
@@ -280,32 +282,39 @@ async function main() {
         const item = idByPath.get(relPath);
         let unresolved = 0;
         const outboundIds = new Set();
+        const outboundBlog = new Set();
         // 代码区（围栏/行内代码）里的链接照样解析——Obsidian 的 `image-layout-f` 围栏里放的是真图片；
-        // 区别只在「解析不到时」：代码区保持原文，别把 `[[menu.main]]` 这种示例改成纯文本
-        let rewritten = replaceOutsideCode(body, (segment, inCode) => segment.replace(/(!?)\[\[([^\]]+)\]\]/g, (whole, bang, inner) => {
-            const [targetPart, ...rest] = inner.split('|');
-            const target = targetPart.split('#')[0].trim();
-            const anchor = targetPart.includes('#') ? `#${targetPart.split('#')[1]}` : '';
-            const label = rest.join('|').trim();
+        // 区别只在「解析不到时」：代码区保持原文，别把 `[[menu.main]]` 这种示例改成纯文本。
+        // `<script>` / `<pre>` 等 HTML 保护区整段跳过（如 `[[xL, baseY]]`）。
+        let rewritten = replaceWikiLinks(body, (link, { embed, whole, region }) => {
+            const target = link.target;
+            const anchor = link.anchor ? `#${encodeWikiAnchor(link.anchor)}` : '';
+            const label = link.alias || link.label;
 
             const asset = resolveAsset(target);
-            if (asset) return bang === '!' ? `![${label || asset.label}](${asset.url})` : `[${label || asset.label}](${asset.url})`;
+            if (asset) return embed ? `![${link.alias || asset.label}](${asset.url})` : `[${link.alias || asset.label}](${asset.url})`;
 
-            const id = keys.get(normalizeKey(target));
+            const id = keys.get(normalizeWikiKey(target));
             if (id) {
                 outboundIds.add(id);
                 return `[${label || target.split('/').pop()}](${gardenConfig.route}/${id}/${anchor})`;
             }
 
+            const blog = blogLinkTargets.get(normalizeWikiKey(target));
+            if (blog) {
+                outboundBlog.add(blog.slug);
+                return `[${label || blog.title}](${`/${blog.slug}/${anchor}`})`;
+            }
+
             unresolved += 1;
-            if (unpublishedKeys.has(normalizeKey(target))) brokenUnpublished += 1;
+            if (unpublishedKeys.has(normalizeWikiKey(target))) brokenUnpublished += 1;
             else brokenMissing += 1;
             // 解析不到就退成纯文本（别名优先），别把 `[[路径|别名]]` 原样漏到页面上。
             // 绝大多数命中是「目标笔记没发布」（66-Project、00-inBox 这类被排除的目录），
             // 读者该看到的是那句话本身，而不是一串 Markdown 源码。
             // 代码区例外：那里是示例，保持原文。
-            return inCode ? whole : label || target.split('/').pop() || target;
-        }));
+            return region === 'text' ? label || target.split('/').pop() || target : whole;
+        }, { regions: ['text', 'fence', 'inline-code'] });
         unresolvedTotal += unresolved;
 
         // 旧域硬编码链接 → 站内小写路由
@@ -341,7 +350,8 @@ async function main() {
             date: data.date ? String(data.date) : null,
             hash: sha1([rewritten, title, aliases.join('\n'), tags.join('\n')].join('\u0000')),
             body: rewritten,
-            outbound: outboundIds
+            outbound: outboundIds,
+            outboundBlog
         });
     }
 
@@ -354,6 +364,7 @@ async function main() {
     }
     const orphans = notes.filter((note) => !inbound.has(note.id) && note.outbound.size === 0).map((note) => note.id);
     const linkCount = notes.reduce((sum, note) => sum + note.outbound.size, 0);
+    const blogLinkCount = notes.reduce((sum, note) => sum + note.outboundBlog.size, 0);
 
     // 6) 写镜像
     await rm(CONTENT_DIR, { recursive: true, force: true });
@@ -392,7 +403,7 @@ async function main() {
         schemaVersion: 1,
         contentDigest,
         // links 供页面构建期算反链（Quartz 的 Backlinks 就是全量扫 links 元数据）
-        notes: notes.map(({ id, idCased, relPath, title, aliases, tags, date, hash, outbound }) => ({
+        notes: notes.map(({ id, idCased, relPath, title, aliases, tags, date, hash, outbound, outboundBlog }) => ({
             id,
             idCased,
             relPath,
@@ -401,7 +412,8 @@ async function main() {
             tags,
             date,
             hash,
-            links: [...outbound].sort()
+            links: [...outbound].sort(),
+            blogLinks: [...outboundBlog].sort()
         })),
         keys: Object.fromEntries([...keys.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1))),
         folders,
@@ -418,6 +430,7 @@ async function main() {
         orphanCount: orphans.length,
         files: notes.map((note) => ({ id: note.id, sha256: sha1(note.body) })),
         linkCount,
+        blogLinkCount,
         assets: assetPaths
     };
     await writeFile(path.join(OUT_DIR, 'link-map.json'), stableJson(linkMap), 'utf8');
@@ -462,7 +475,7 @@ async function main() {
     console.log(`[garden] 附件：复制 ${assetStats.copied} 个、超限跳过 ${assetStats.skippedLarge} 个、同名多份 ${assetStats.ambiguous} 次`);
     console.log(`[garden] 正文图片：改写 ${mdImageResolved} 处、解析不到降级为文字 ${mdImageMissing} 处（${missingImageTargets.length} 篇）`);
     console.log(`[garden] 行内 #tag 转链接 ${inlineTagLinks} 处`);
-    console.log(`[garden] 站内链接 ${linkCount} 条；坏链 ${unresolvedTotal} 条 = 指向未发布笔记 ${brokenUnpublished} + 真的解析不到 ${brokenMissing}；孤立点 ${orphans.length} 篇；大小写冲突 ${conflictNotes.length} 篇（${conflictNotes.map((item) => item.id).join(', ')}）`);
+    console.log(`[garden] 站内链接 ${linkCount} 条（博客链接 ${blogLinkCount} 条）；坏链 ${unresolvedTotal} 条 = 指向未发布笔记 ${brokenUnpublished} + 真的解析不到 ${brokenMissing}；孤立点 ${orphans.length} 篇；大小写冲突 ${conflictNotes.length} 篇（${conflictNotes.map((item) => item.id).join(', ')}）`);
     console.log(`[garden] 大小写合并标签 ${tagGroups.filter((tag) => tag.variants.length > 1).length} 组：${tagGroups.filter((tag) => tag.variants.length > 1).map((tag) => tag.key).join(', ')}`);
     console.log(`[garden] contentDigest ${contentDigest.slice(0, 12)}`);
     console.log(`[garden] 目录：${[...byTop.entries()].sort((a, b) => b[1] - a[1]).map(([dir, count]) => `${dir} ${count}`).join(' · ')}`);

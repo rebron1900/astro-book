@@ -4,10 +4,10 @@
  *
  * 结构与博客右栏的 `Toc` 组件保持一致（`#TableOfContents > ul > li > strong`），
  * 这样 `.book-toc` 现成的字号、链接色、滚动高亮（`a.active`）都不必重写。
- * 反链数据在构建期从 `.garden/link-map.json` 反转得到，样式只借站内列表节奏。
+ * 反链数据在构建期从 `.garden/link-map.json` 与博客快照反转得到（花园内部 + 博客→花园），
+ * 样式只借站内列表节奏。
  */
 import { backlinksOf } from '../../lib/garden/backlinks';
-import { gardenHrefOf } from '../../lib/garden/path';
 import GardenGraphPanel from './GardenGraphPanel.astro';
 import Top from '../ui/Top.astro';
 
@@ -57,7 +57,7 @@ const showToc = tocLinks >= 2;
             <ul>
                 {backlinks.map((entry) => (
                     <li>
-                        <a href={gardenHrefOf(entry.id)}>{entry.title}</a>
+                        <a href={entry.href}>{entry.title}</a>
                     </li>
                 ))}
             </ul>

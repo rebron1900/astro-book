@@ -2,6 +2,7 @@
 import { settings } from '../config/site';
 import { pages, postsAll } from '../api/stores/ghost-store';
 import { articleCacheKey } from '../lib/blog/cache-key';
+import { blogBacklinksOf } from '../lib/blog/backlinks';
 
 import tocGen from '../lib/toc';
 import { spaceHtml, spaceText } from '../lib/pangu';
@@ -22,46 +23,52 @@ import ContentMarkup from '../components/blog/ContentMarkup.astro';
 import Footer from '../components/layout/Footer.astro';
 import NewsletterSubscribe from '../components/ui/NewsletterSubscribe.astro';
 import ScrollReveal from '../components/islands/ScrollReveal.astro';
+import Backlinks from '../components/blog/Backlinks.astro';
 
 export async function getStaticPaths() {
     const posts = postsAll.concat(pages);
     const postCount = posts.length;
-    return posts.map((post, index) => ({
-        params: { slug: post.slug },
-        props: {
-            post,
-            type: post.type,
-            nextPost: index + 1 !== postCount ? posts[index + 1] : null,
-            prevPost: index !== 0 ? posts[index - 1] : null
-        },
-        // cacheKey 只需覆盖「本页输出」：自身内容（updated_at 由 Ghost 在每次编辑时刷新，
-        // 改 title / html / feature_image 都会变）与上下篇链接（prev/next slug）。
-        // 不再把数组下标放进来：插入一篇新文章时只有相邻两页需要重渲染，而不是全部。
-        // 另外整个 ghost.json 会作为模块内容进入路由的 dependencyHash，
-        // 万一数据手工改过而 updated_at 没变，也仍会触发重渲染。
-        cacheKey: articleCacheKey({
-            slug: post.slug,
-            title: post.title,
-            html: post.html ?? '',
-            updated_at: post.updated_at ?? post.created_at ?? '',
-            prevSlug: index !== 0 ? posts[index - 1].slug : '',
-            nextSlug: index + 1 !== postCount ? posts[index + 1].slug : '',
-            // 影响页面输出的 frontmatter 字段：头图/摘要/标签/发布时间/全宽标记等
-            meta: {
-                feature_image: post.feature_image ?? null,
-                feature_image_alt: post.feature_image_alt ?? null,
-                feature_image_caption: post.feature_image_caption ?? null,
-                excerpt: post.excerpt ?? null,
-                tags: (post.tags ?? []).map((tag: any) => (typeof tag === 'string' ? tag : tag?.name ?? '')),
-                published_at: post.published_at ?? null,
-                type: post.type ?? 'post',
-                fullwidth: (post as any).fullwidth ?? null
-            }
-        })
-    }));
+    return posts.map((post, index) => {
+        const backlinks = blogBacklinksOf(post.slug);
+        return {
+            params: { slug: post.slug },
+            props: {
+                post,
+                type: post.type,
+                backlinks,
+                nextPost: index + 1 !== postCount ? posts[index + 1] : null,
+                prevPost: index !== 0 ? posts[index - 1] : null
+            },
+            // cacheKey 只需覆盖「本页输出」：自身内容（updated_at 由 Ghost 在每次编辑时刷新，
+            // 改 title / html / feature_image 都会变）与上下篇链接（prev/next slug）。
+            // 不再把数组下标放进来：插入一篇新文章时只有相邻两页需要重渲染，而不是全部。
+            // 另外整个 ghost.json 会作为模块内容进入路由的 dependencyHash，
+            // 万一数据手工改过而 updated_at 没变，也仍会触发重渲染。
+            cacheKey: articleCacheKey({
+                slug: post.slug,
+                title: post.title,
+                html: post.html ?? '',
+                updated_at: post.updated_at ?? post.created_at ?? '',
+                prevSlug: index !== 0 ? posts[index - 1].slug : '',
+                nextSlug: index + 1 !== postCount ? posts[index + 1].slug : '',
+                // 影响页面输出的 frontmatter 字段：头图/摘要/标签/发布时间/全宽标记等
+                meta: {
+                    feature_image: post.feature_image ?? null,
+                    feature_image_alt: post.feature_image_alt ?? null,
+                    feature_image_caption: post.feature_image_caption ?? null,
+                    excerpt: post.excerpt ?? null,
+                    tags: (post.tags ?? []).map((tag: any) => (typeof tag === 'string' ? tag : tag?.name ?? '')),
+                    published_at: post.published_at ?? null,
+                    type: post.type ?? 'post',
+                    fullwidth: (post as any).fullwidth ?? null,
+                    backlinks: backlinks.map((entry) => `${entry.kind}:${entry.id}:${entry.title}:${entry.href}`)
+                }
+            })
+        };
+    });
 }
 
-const { post, prevPost, nextPost } = Astro.props;
+const { post, prevPost, nextPost, backlinks = [] } = Astro.props;
 
 // var ast = parse(post?.html);
 // let fatherList = '';
@@ -137,6 +144,7 @@ const articleHtml = post.html ? spaceHtml(post.html) : post.html;
         {!tocHtml && <TocTagloop />}
 
         <Toc html={tocHtml} isToc={tocHtml && true} />
+        <Backlinks entries={backlinks} />
         <Top />
     </Fragment>
 
@@ -146,6 +154,7 @@ const articleHtml = post.html ? spaceHtml(post.html) : post.html;
             {!tocHtml && <TocTagloop />}
 
             <Toc html={tocHtml} isToc={tocHtml && true} />
+            <Backlinks entries={backlinks} />
             <Top />
         </aside>
     </Fragment>

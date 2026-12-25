@@ -8,6 +8,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { isObsidianBlogSource } from '../blog/source';
 
 export interface GardenMeta {
     id: string;
@@ -24,9 +25,11 @@ interface LinkMapNote {
     date?: string | null;
     relPath?: string;
     links?: string[];
+    blogLinks?: string[];
 }
 
 const LINK_MAP = path.join(process.cwd(), '.garden', 'link-map.json');
+const BLOG_SNAPSHOT = path.join(process.cwd(), 'src', 'data', 'blog-obsidian.json');
 let cached: Map<string, GardenMeta> | null = null;
 let cachedDigest: string | null = null;
 
@@ -57,7 +60,7 @@ export function gardenMetaOf(id: string): GardenMeta | undefined {
 }
 
 /**
- * link-map 的内容指纹（id / 标题 / 标签 / 日期 / 出链，按 id 排序后哈希）。
+ * link-map 的内容指纹（id / 标题 / 标签 / 日期 / 出链 / 博客链接，以及博客→花园入链）。
  *
  * 花园页的可见内容不止正文：标题、标签来自 link-map，反向链接与关系图面板
  * 也由全站 link-map 决定（图面板的截断还依赖全局度数）。这些都不进 Astro 的
@@ -77,10 +80,31 @@ export function getGardenLinkMapDigest(): string {
                 title: note.title ?? '',
                 tags: note.tags ?? [],
                 date: note.date ?? null,
-                links: note.links ?? []
+                links: note.links ?? [],
+                blogLinks: note.blogLinks ?? []
             }))
             .sort((a, b) => a.id.localeCompare(b.id));
-        cachedDigest = createHash('sha1').update(JSON.stringify(notes)).digest('hex').slice(0, 20);
+        // 博客→花园的入链也决定花园页的反链区块，必须一起纳入指纹；
+        // 仅在 BLOG_SOURCE=obsidian 时读快照，避免本地残留旧 blog-obsidian.json 切回 ghost 时出现幽灵反链。
+        let blogGardenLinks: Array<{ slug: string; title: string; garden: string[] }> = [];
+        if (isObsidianBlogSource()) {
+            try {
+                const snapshot = JSON.parse(readFileSync(BLOG_SNAPSHOT, 'utf8')) as {
+                    posts?: Array<{ slug?: string; title?: string; outbound?: { garden?: string[] } }>;
+                    pages?: Array<{ slug?: string; title?: string; outbound?: { garden?: string[] } }>;
+                };
+                blogGardenLinks = [...(snapshot.posts ?? []), ...(snapshot.pages ?? [])]
+                    .map((entry) => ({
+                        slug: String(entry.slug ?? ''),
+                        title: String(entry.title ?? ''),
+                        garden: entry.outbound?.garden ?? []
+                    }))
+                    .sort((a, b) => a.slug.localeCompare(b.slug));
+            } catch {
+                blogGardenLinks = [];
+            }
+        }
+        cachedDigest = createHash('sha1').update(JSON.stringify({ notes, blog: blogGardenLinks })).digest('hex').slice(0, 20);
     } catch {
         // 没有 link-map（本地未同步花园）时退化为固定值，不影响无花园数据的构建
         cachedDigest = 'no-link-map';
