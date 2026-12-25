@@ -30,6 +30,59 @@ function escapeAttr(value) {
     return escapeHtml(value);
 }
 
+/** 解码标题内文本的常见 HTML 实体，用于生成锚点 id。 */
+function decodeHeadingText(value) {
+    return String(value ?? '')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+        .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)));
+}
+
+/**
+ * 标题文本 → 与 Ghost 一致的锚点 id：
+ * 小写、去掉 ASCII 标点（保留 - _）、空白折叠为 -、整段 encodeURIComponent。
+ * 中文与全角标点保留并编码（如「观影系统从硬盘转为115网盘」→ %E8%A7%82…）。
+ */
+export function headingSlug(value) {
+    const text = decodeHeadingText(value)
+        .toLowerCase()
+        .replace(/[!"#$%&'()*+,./:;<=>?@[\\\]^`{|}~]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    return text ? encodeURIComponent(text) : '';
+}
+
+/**
+ * 给渲染后的 h1–h6 补 id（已有 id 的保留），重复标题按 Ghost 规则追加 -1 / -2。
+ * 没有 id 的标题会让 tocGen 产出 href="#" 的空锚点，导致右侧 TOC 无法跳转。
+ */
+function assignHeadingIds(html) {
+    const used = new Set();
+    const headingRe = /<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/gi;
+    return String(html ?? '').replace(headingRe, (match, level, attrs, inner) => {
+        const idMatch = String(attrs).match(/\bid\s*=\s*("([^"]*)"|'([^']*)')/i);
+        if (idMatch) {
+            const existing = idMatch[2] ?? idMatch[3] ?? '';
+            if (existing) used.add(existing);
+            return match;
+        }
+        const base = headingSlug(inner);
+        if (!base) return match;
+        let id = base;
+        let n = 1;
+        while (used.has(id)) id = `${base}-${n++}`;
+        used.add(id);
+        return `<h${level}${attrs} id="${id}">${inner}</h${level}>`;
+    });
+}
+
 /** 解析 frontmatter（--- … ---）。YAML 字符串日期原样保留；Date 对象转 ISO。 */
 export function parseFrontmatter(raw) {
     const source = String(raw ?? '').replace(/^\uFEFF/, '');
@@ -350,7 +403,7 @@ export function renderObsidianBody(markdown, options = {}) {
     // extractBlocks 内部处理 callout 时会调用带 __SC_CALLOUT_ 前缀的递归渲染
     const prepared = extractBlocks(source, lines, '__SC_', out);
     const html = marked.parse(prepared, { gfm: true, breaks: false, async: false });
-    return transformWideImages(restorePlaceholders(html, out, '__SC_'));
+    return assignHeadingIds(transformWideImages(restorePlaceholders(html, out, '__SC_')));
 }
 
 /** Markdown / Obsidian 源文或摘要压成纯文本（与 src/lib/plain-excerpt.ts 规则一致，单测守卫）。 */

@@ -12,6 +12,7 @@ import {
     renderObsidianBody
 } from '../../scripts/lib/blog-sync.mjs';
 import { resolveBlogSource } from '../../src/lib/blog/source';
+import tocGen from '../../src/lib/toc';
 
 const temps: string[] = [];
 afterEach(() => {
@@ -226,6 +227,46 @@ describe('sync-blog：wikilink 出链解析与跨区记录', () => {
         const slugs = [...new Set([...blogKeys.values()].map((target: any) => target.slug))];
         expect(slugs).toEqual(['ok']);
         expect(slugs.every((slug: string) => slug.length > 0)).toBe(true);
+    });
+});
+
+describe('sync-blog：标题锚点 id 与 TOC 对齐', () => {
+    it('为 h2–h4 生成与 Ghost 一致的编码 id，重复标题追加 -1', () => {
+        const html = renderObsidianBody(
+            [
+                '## 观影系统从硬盘转为115网盘',
+                '',
+                '### 资源获取部分',
+                '',
+                '### Strm和刮削部分',
+                '',
+                '#### 周一：有氧运动 + 腿部肌肉训练',
+                '',
+                '## 出发',
+                '',
+                '## 出发'
+            ].join('\n')
+        );
+        expect(html).toContain('id="%E8%A7%82%E5%BD%B1%E7%B3%BB%E7%BB%9F%E4%BB%8E%E7%A1%AC%E7%9B%98%E8%BD%AC%E4%B8%BA115%E7%BD%91%E7%9B%98"');
+        expect(html).toContain('id="strm%E5%92%8C%E5%88%AE%E5%89%8A%E9%83%A8%E5%88%86"');
+        expect(html).toContain('id="%E5%91%A8%E4%B8%80%EF%BC%9A%E6%9C%89%E6%B0%A7%E8%BF%90%E5%8A%A8-%E8%85%BF%E9%83%A8%E8%82%8C%E8%82%89%E8%AE%AD%E7%BB%83"');
+        expect(html).toContain('id="%E5%87%BA%E5%8F%91"');
+        expect(html).toContain('id="%E5%87%BA%E5%8F%91-1"');
+    });
+
+    it('保留已有 id，且不给代码块内的标题文字加 id', () => {
+        const html = renderObsidianBody(['<h2 id="custom">已有</h2>', '', '## 普通', '', '```html', '<h3>代码里的标题</h3>', '```'].join('\n'));
+        expect(html).toContain('<h2 id="custom">已有</h2>');
+        expect(html).toContain('<h2 id="%E6%99%AE%E9%80%9A">普通</h2>');
+        expect(html).not.toContain('id="%E4%BB%A3%E7%A0%81%E9%87%8C%E7%9A%84%E6%A0%87%E9%A2%98"');
+    });
+
+    it('tocGen 从带 id 的正文生成可用锚点，不再出现 href="#"', () => {
+        const html = renderObsidianBody('## 第一节\n\n### 小节 A\n\n## 第二节');
+        const toc = tocGen(html);
+        expect(toc).toContain('href="#%E7%AC%AC%E4%B8%80%E8%8A%82"');
+        expect(toc).toContain('href="#%E5%B0%8F%E8%8A%82-a"');
+        expect(toc).not.toContain('href="#"');
     });
 });
 
