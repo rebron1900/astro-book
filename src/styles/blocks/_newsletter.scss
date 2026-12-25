@@ -22,6 +22,9 @@
     --nl-bulb-lit-ring: rgba(255, 204, 70, 0.30);
 
     --nl-bg: var(--gray-100);
+    --nl-radius: var(--radius-lg, 0.75rem);
+    --nl-radius-lg: var(--radius-xl, 1rem);
+    --nl-radius-dialog: var(--radius-xl, 1rem);
     --nl-dialog-bg: var(--body-background, #ffffff);
     --nl-border: color-mix(in srgb, var(--body-font-color) 12%, transparent);
     --nl-border-hover: color-mix(in srgb, var(--nl-bulb) 45%, transparent);
@@ -281,7 +284,7 @@
     margin-block: 1.35rem 0.35rem;
     padding: calc(var(--nl-stripe-h) + 1rem) 1.3rem 1.15rem;
     border: 1px solid var(--nl-border);
-    border-radius: 1rem;
+    border-radius: var(--nl-radius-lg);
     background: var(--nl-bg);
     overflow: hidden;
     transition: border-color var(--motion-fast, 160ms) var(--ease-out, ease);
@@ -396,7 +399,7 @@
         inline-size: 100%;
         padding: calc(var(--nl-stripe-h) + 0.68rem) 0.78rem 0.72rem;
         border: 1px solid var(--nl-border);
-        border-radius: 0.9rem;
+        border-radius: var(--nl-radius);
         background: var(--nl-bg);
         color: var(--nl-title-fg);
         font: inherit;
@@ -513,7 +516,7 @@
     inline-size: min(92vw, 25.75rem);
     max-block-size: calc(100dvh - 2rem);
     border: 1px solid var(--nl-border);
-    border-radius: 1.1rem;
+    border-radius: var(--nl-radius-dialog);
     background: var(--nl-dialog-bg);
     color: var(--nl-title-fg);
     box-shadow:
