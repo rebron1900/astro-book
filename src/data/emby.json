@@ -1,5 +1,22 @@
 [
   {
+    "id": "42472",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E35",
+    "episodeTitle": "姜一宁为救程启受伤",
+    "overview": "姜一宁在救治程启时受伤，方筱然和赵喻亮也面临感染风险。程启陷入自责，姜一宁劝他勇敢面对。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 12,
+    "lastPlayedAt": 1798177969000,
+    "imageTag": "8a99cfbf51a043ddb4fb09d2e116fa05_639334787923950279",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42471",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 13,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798175422000,
     "imageTag": "bff7fac4c31edb2b63b5d322697aab89_639334787913358280",
     "cover": "/emby-cover/42391.jpg"
