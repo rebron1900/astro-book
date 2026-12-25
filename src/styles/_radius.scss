@@ -1,0 +1,183 @@
+// 全站圆角系统（Radius Design Tokens & Continuous Corners）
+//
+// 依据与取舍：
+// 1. 原生 CSS `corner-shape: squircle` 实现 G2 连续曲率（iOS 风格连续圆角），
+//    Chrome / Edge 139+、Safari / iOS 27.3+ 原生支持；不支持该属性的浏览器会忽略声明，
+//    自动回落到原有 `border-radius` 普通圆角——无需 clip-path / SVG / JS hack，
+//    border、box-shadow、outline 焦点环与 overflow:hidden 裁切都原生贴合。
+// 2. `corner-shape` 不是继承属性，且在 Chromium 中 `round` 的计算值为 `superellipse(1)`、
+//    `squircle` 的计算值为 `superellipse(2)`。因此这里用「全局默认 squircle + 明确 round 排除清单」，
+//    不必改动存量约 497 处 `border-radius` 声明，计算像素半径 100% 保持不变。
+// 3. 排除项一律保持 `corner-shape: round`：正圆头像/圆点/spinner/圆形图标按钮、地图标记、
+//    圣诞装饰层 `.sx-layer` 全子树、Tippy 箭头与 hint 小三角等。
+//    注意：带 `::-webkit-*` / `::-moz-*` 等厂商伪元素的规则不并入公共选择器列表（避免整条规则被忽略），
+//    它们本就不匹配 `*` / `*::before` / `*::after`，天然保持默认 round。
+// 4. 新增组件请优先使用下方 `--radius-*` 令牌；页面级样式拿不到 Sass 变量，统一用 CSS 自定义属性。
+
+:root {
+    /* ---------- 圆角半径令牌阶梯（按存量值分布归纳，仅作统一标尺，不强制改写存量计算值） ---------- */
+    --radius-none: 0;
+    --radius-2xs: 0.125rem; /* 2px：极细标签、迷你徽章 */
+    --radius-xs: 0.25rem; /* 4px：全站 $border-radius 基准、代码块、行内 code */
+    --radius-sm: 0.375rem; /* 6px：小按钮、输入框、小卡片 */
+    --radius-md: 0.5rem; /* 8px：常用按钮、下拉菜单、提示框 */
+    --radius-lg: 0.75rem; /* 12px：卡片、弹窗、浮层 */
+    --radius-xl: 1rem; /* 16px：大卡片、Modal */
+    --radius-2xl: 1.25rem; /* 20px：特大圆角容器 */
+    --radius-pill: 999px; /* 胶囊按钮 / chips / 分段控件 */
+    --radius-circle: 50%; /* 正圆（必须配合 corner-shape: round） */
+
+    /* ---------- 语义别名（供新组件与后续逐步迁移复用） ---------- */
+    --radius-card: var(--radius-md);
+    --radius-control: var(--radius-xs);
+    --radius-button: var(--radius-sm);
+    --radius-input: var(--radius-sm);
+    --radius-modal: var(--radius-xl);
+    --radius-tooltip: var(--radius-sm);
+
+    /* ---------- 连续圆角开关 / 曲率变量：改回 `round` 即可一键全站退回普通圆角 ---------- */
+    --corner-shape: squircle;
+}
+
+// 默认：所有元素及其 ::before / ::after 伪元素启用连续圆角（对 border-radius: 0 的元素无视觉影响）。
+// 用 var(--corner-shape, squircle) 保证本地覆写 --corner-shape: round 的容器子树也能一键切回普通圆角。
+*,
+*::before,
+*::after {
+    corner-shape: var(--corner-shape, squircle);
+}
+
+// ==================== round 排除清单（全部为普通合法选择器，特异度高于上面的 * 默认规则） ====================
+
+// 1. 正圆与百分比半径元素（含圆形头像、地图标记圆点、loading 旋转环、Artalk 加载图标与头像、百分比滑块圆钮等）
+.bk-btn,
+.marker,
+.img-post.marker,
+.ex-fp-halo,
+.ex-fp-point,
+.tside-form-pin,
+.tside-wormhole-dot,
+.tside-wormhole-pulse,
+.tside-wormhole-streaks,
+.tside-wormhole-vortex,
+.lb-nav,
+.lb-spinner,
+.blog-photos-nav,
+.memo-photo-nav,
+.memo-photo-chip,
+.book-search-spinner,
+.kg-video-large-play-icon,
+.music-mini-src i,
+.music-rest-dots i,
+.tside-hshares-meta i,
+.tside-mshare-meta i,
+.tside-wave-pill i,
+.ex-ov-legend i,
+.ex-cal-tip-list i,
+.ex-stats-sport-dot,
+.ex-stats-item-dot,
+.ex-stats-line-dot,
+.ex-stats-cal-ring,
+.act-tabs-input,
+.mapboxgl-user-location-dot,
+.mapboxgl-user-location-accuracy-circle,
+.threads-avatar img,
+.loader,
+.adm-spinner,
+.atk-loading-icon,
+.atk-avatar,
+.atk-avatar img,
+#activitypub .comment-user-avatar img,
+[style*='border-radius:50%'],
+[style*='border-radius: 50%'],
+[style*='border-radius:100%'],
+[style*='border-radius: 100%'] {
+    corner-shape: round;
+}
+
+// 2. 固定正方的胶囊半径圆形图标按钮 / 圆形小徽章（border-radius: 999px/12px/8px 但宽高相等的正圆底；多位数徽标变宽时仍为 round 胶囊）
+.canvas-filter-btn,
+.canvas-login-btn,
+.canvas-zoom-step,
+.canvas-credit-toggle,
+.canvas-back-mobile,
+.canvas-clear,
+.canvas-rail-dot,
+.ex-fp-modal-close,
+.ex-map-card .ex-map-play,
+.ex-map-replay-control,
+.pce-filter-close,
+.photo-map-cluster,
+.plb-glass,
+.plb-live-btn,
+.plb-nav,
+.plb-share-close,
+.plb-star-btn,
+.plb-zoom-step,
+.rx-opt,
+.rx-stats-close,
+.coco-msg-icon,
+.rx-trigger,
+.canvas-hud-btn,
+.tag-count,
+.pce-filter-count,
+.ex-fp-filter-badge,
+.mapboxgl-ctrl-attrib-button,
+.atk-unread-badge {
+    corner-shape: round;
+}
+
+// 3. 圣诞装饰层：.sx-layer 为 display: contents 不占盒，必须连同其子元素与伪元素整棵子树锁 round；
+//    粒子与彩纸在宿主容器缺失时兜底挂到 document.body，类名直接列出兜底；雪橇热区 .sx-sleigh-hit 也在子树内。
+.sx-layer,
+.sx-layer *,
+.sx-particle,
+.sx-confetti {
+    corner-shape: round;
+}
+
+// 4. 气泡箭头 / 下拉小三角等容器本体
+.tippy-arrow,
+.tippy-arrow *,
+.atk-arrow,
+.atk-arrow-down-icon {
+    corner-shape: round;
+}
+
+// 5. 上述正圆元素与气泡容器的 ::before 伪元素（圆点、圆环、小三角，特异度 (0,1,1) 高于 *::before）
+.marker::before,
+.marker::after,
+.img-post.marker::before,
+.img-post.marker::after,
+.tside-wormhole-vortex::before,
+.tside-wormhole-vortex::after,
+.lb-spinner::before,
+.lb-spinner::after,
+.ex-stats-cal-ring::before,
+.ex-stats-cal-ring::after,
+.ex-fp-chip::before,
+.ex-fp-chip::after,
+.mapboxgl-user-location-dot::before,
+.mapboxgl-user-location-dot::after,
+.plb-live-btn::before,
+.plb-live-btn::after,
+.canvas-credit-toggle::before,
+.canvas-credit-toggle::after,
+.tippy-arrow::before,
+.tippy-arrow::after,
+.atk-arrow::before,
+.atk-arrow::after,
+.atk-arrow-down-icon::before,
+.atk-arrow-down-icon::after,
+[class*='hint--']::before,
+.rd-tip-date time::before,
+.sx-layer::before,
+.sx-layer *::before {
+    corner-shape: round;
+}
+
+// 6. 上述排除容器的 ::after 伪元素（圣诞雪盖 ::after 本身无 border-radius，顺带锁定避免任何边缘影响）
+.sx-layer::after,
+.sx-layer *::after {
+    corner-shape: round;
+}
