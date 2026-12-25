@@ -596,6 +596,11 @@ body[dir='rtl'] .book-menu {
     #menu-control,
     #toc-control {
         display: inline;
+        /* 固定在视口内：默认 absolute 落在文档 y=0，点 label 时浏览器聚焦复选框
+           会把它滚进视口，页面被直接拉回顶部 */
+        position: fixed;
+        top: 0;
+        left: 0;
     }
 
     .book-menu {
