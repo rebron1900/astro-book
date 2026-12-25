@@ -124,10 +124,24 @@ export function extractCardData(html: string, url: string, base?: string): CardD
     clone.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
 
     const metaEl = article.querySelector('.garden-note-meta');
-    const meta = (metaEl?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const meta = metaText(metaEl);
     const content = clone.innerHTML.trim();
 
     return { title: title || url, html: content, meta: meta || undefined };
+};
+
+/**
+ * `.garden-note-meta` 常是 flex + gap 排布的多个 span（日期 / 阅读时长 / 标签），
+ * 浏览器渲染时靠 CSS gap 分隔，但 textContent 会把它们粘成一个字符串。
+ * 预览卡片里是纯文本，按子块重新补空格，避免日期和图标/时长挤在一起。
+ */
+const metaText = (metaEl: Element | null): string => {
+    if (!metaEl) return '';
+    const parts = Array.from(metaEl.childNodes)
+        .map((node) => (node.textContent ?? '').replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+    const raw = parts.length > 1 ? parts.join(' ') : (metaEl.textContent ?? '');
+    return raw.replace(/\s+/g, ' ').trim();
 };
 
 const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string) => {
@@ -158,6 +172,30 @@ const renderCard = (data: CardData, href: string): HTMLElement => {
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** 内联元素的有效行片段；跨行链接的 getBoundingClientRect 会横跨整段，必须按行取。 */
+const visibleRects = (link: Element): DOMRect[] => {
+    if (typeof link.getClientRects !== 'function') return [];
+    return Array.from(link.getClientRects()).filter((rect) => rect.width > 0 && rect.height > 0);
+};
+
+/** 找出离指针最近的那一行片段，作为弹窗锚点 */
+const pickFragmentIndex = (link: Element, x: number, y: number): number => {
+    const rects = visibleRects(link);
+    if (rects.length <= 1) return 0;
+    let best = 0;
+    let bestDistance = Number.POSITIVE_INFINITY;
+    rects.forEach((rect, index) => {
+        const dx = x < rect.left ? rect.left - x : x > rect.right ? x - rect.right : 0;
+        const dy = y < rect.top ? rect.top - y : y > rect.bottom ? y - rect.bottom : 0;
+        const distance = dx * dx + dy * dy;
+        if (distance < bestDistance) {
+            bestDistance = distance;
+            best = index;
+        }
+    });
+    return best;
+};
+
 /** 挂载委托实例，返回清理函数（交给 onPageLoad 在页面切换时调用） */
 function mount(): void | (() => void) {
     // 花园页与博客文章页都要能悬停预览；博客文章是根路径 slug，无法只看 pathname，
@@ -185,24 +223,51 @@ function mount(): void | (() => void) {
     // 立刻销毁会让内容看得见却点不进去
     const pendingDestroy = new Set<number>();
 
+    // 记录最近一次指针位置：内联链接跨行时要按指针所在的那一行定位弹窗
+    const pointer = { x: 0, y: 0 };
+    const trackPointer = (event: PointerEvent) => {
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+    };
+    document.addEventListener('pointermove', trackPointer, { passive: true, capture: true });
+    document.addEventListener('pointerover', trackPointer, { passive: true, capture: true });
+
+    // 每个链接选中的行片段索引（链接隐藏/销毁时清掉）
+    const fragmentIndex = new WeakMap<Element, number>();
+
     const parent = delegate(document.body, {
         // 只对正文里的站内链生效：左栏/面包屑/反链列表不弹
         target: POPOVER_TARGET_SELECTOR,
         // 卡片必须挂在 body 上：tippy 在 interactive + 默认 appendTo 时会把 popper
         // 塞进链接的父节点（`.book-article` 里面），卡片标题就会再次命中 target 套娃
         appendTo: () => document.body,
-        delay: [140, 0],
+        // hide 延迟给足 180ms：鼠标从窄小的内联文字移进卡片需要跨过间隙，0ms 会瞬间收起
+        delay: [140, 180],
         duration: prefersReducedMotion() ? 0 : [120, 80],
-        animation: prefersReducedMotion() ? false : 'shift-away-subtle',
+        // 用纯透明度淡入淡出：shift-away 在隐藏时会先位移，容易把刚要移入的卡片挪走
+        animation: prefersReducedMotion() ? false : 'fade',
         placement: 'top',
-        followCursor: 'horizontal',
         maxWidth: 460,
         // 触屏直接跟链接走，不弹一块需要滚动的长预览
         touch: false,
         interactive: true,
-        interactiveBorder: 10,
+        interactiveBorder: 12,
         content: ' ',
+        onCreate(instance) {
+            const link = instance.reference as HTMLAnchorElement;
+            // 不用 tippy 的 inlinePositioning：它在 top/bottom 下仍会返回跨行合并后的包围盒，
+            // 两行折行的内联链接依旧会把弹窗居中到整段宽度。这里直接返回指针所在行片段。
+            instance.setProps({
+                getReferenceClientRect: () => {
+                    const rects = visibleRects(link);
+                    if (!rects.length) return link.getBoundingClientRect();
+                    const index = fragmentIndex.get(link) ?? 0;
+                    return rects[Math.min(index, rects.length - 1)];
+                }
+            });
+        },
         onHidden(instance) {
+            fragmentIndex.delete(instance.reference);
             const timer = window.setTimeout(() => {
                 pendingDestroy.delete(timer);
                 instance.destroy();
@@ -215,6 +280,7 @@ function mount(): void | (() => void) {
                 instance.destroy();
                 return;
             }
+            fragmentIndex.set(link, pickFragmentIndex(link, pointer.x, pointer.y));
             // 我们自己有卡片了，原生 title 只会叠出第二个小黑框
             link.removeAttribute('title');
 
@@ -248,6 +314,8 @@ function mount(): void | (() => void) {
         controller.abort();
         pendingDestroy.forEach((timer) => window.clearTimeout(timer));
         pendingDestroy.clear();
+        document.removeEventListener('pointermove', trackPointer, true);
+        document.removeEventListener('pointerover', trackPointer, true);
         document.removeEventListener('keydown', onKeydown);
         parent.destroy();
     };

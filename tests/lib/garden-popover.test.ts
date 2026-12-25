@@ -89,6 +89,18 @@ describe('garden-popover：正文提取', () => {
         expect(data!.html).not.toContain('<h1 class="book-title page-title">博客标题</h1>');
     });
 
+    it('meta 的多个 flex 子块之间补空格，避免日期与时长粘在一起', () => {
+        const html = [
+            '<html><body><article class="markdown book-article garden-note">',
+            '<h1 class="book-title page-title">笔记</h1>',
+            '<p>正文</p>',
+            '<p class="garden-note-meta"><span>2017-08-30</span><span>📖 4 min</span><span>#流水账</span></p>',
+            '</article></body></html>'
+        ].join('');
+        const data = extractCardData(html, 'https://example.com/garden/note/', BASE);
+        expect(data!.meta).toBe('2017-08-30 📖 4 min #流水账');
+    });
+
     it('非文章页（没有 .book-article）返回 null，不会弹出空预览卡', () => {
         const html = '<html><head><title>列表 | Site</title></head><body><main><h1>文章列表</h1><a class="link-internal" href="/a/">A</a></main></body></html>';
         expect(extractCardData(html, 'https://example.com/archive/', BASE)).toBeNull();

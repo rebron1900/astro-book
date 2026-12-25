@@ -1063,6 +1063,8 @@ h3.card-title {
         margin-top: 0.3em;
         color: var(--gray-600);
         font-size: 0.9em;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
     }
 
     &.garden-popover-loading {
