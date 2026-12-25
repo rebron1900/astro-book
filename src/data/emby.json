@@ -10,8 +10,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 12,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798208580000,
     "imageTag": "4c228dd8268e98d8558d4af58f6cb005_639334787984382502",
     "cover": "/emby-cover/42391.jpg"
