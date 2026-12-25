@@ -7,6 +7,7 @@ import { blogBacklinksOf } from '../lib/blog/backlinks';
 import tocGen from '../lib/toc';
 import { spaceHtml, spaceText } from '../lib/pangu';
 import { plainExcerpt } from '../lib/plain-excerpt';
+import { estimateReadingMinutes, formatArticleDate } from '../lib/article-meta';
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostMeta from '../components/ui/PostMeta.astro';
@@ -15,7 +16,6 @@ import Pagination from '../components/ui/Pagination.astro';
 import Comments from '../components/islands/Comments.astro';
 import Toc from '../components/islands/Toc.astro';
 import Relitu from '../components/islands/Relitu.astro';
-import TocTagloop from '../components/islands/TocTagloop.astro';
 import Header from '../components/layout/Header.astro';
 import Top from '../components/ui/Top.astro';
 import Menu from '../components/layout/Menu.astro';
@@ -110,6 +110,8 @@ const { post, prevPost, nextPost, backlinks = [] } = Astro.props;
 
 const tocHtml = tocGen(post.html);
 const articleHtml = post.html ? spaceHtml(post.html) : post.html;
+const articleDate = formatArticleDate(post.published_at ?? post.created_at);
+const readingMinutes = estimateReadingMinutes(post.html);
 ---
 
 <BaseLayout post={post}>
@@ -141,19 +143,15 @@ const articleHtml = post.html ? spaceHtml(post.html) : post.html;
     <Relitu slot="relitu" />
 
     <Fragment slot="toc">
-        {!tocHtml && <TocTagloop />}
-
-        <Toc html={tocHtml} isToc={tocHtml && true} />
+        <Toc html={tocHtml} isToc={tocHtml && true} date={articleDate} readingMinutes={readingMinutes} />
         <Backlinks entries={backlinks} />
         <Top />
     </Fragment>
 
     <Fragment slot="h-toc">
         <aside class="hidden clearfix">
-            {/* 与电脑端右栏完全一致：有 TOC 就只放 TOC；没有 TOC 时才补标签列表 */}
-            {!tocHtml && <TocTagloop />}
-
-            <Toc html={tocHtml} isToc={tocHtml && true} />
+            {/* 与电脑端右栏完全一致：阅读进度 + 本文章节；没有 TOC 时只保留进度与评论锚点，不再塞标签列表 */}
+            <Toc html={tocHtml} isToc={tocHtml && true} date={articleDate} readingMinutes={readingMinutes} />
             <Backlinks entries={backlinks} />
             <Top />
         </aside>
