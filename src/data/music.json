@@ -1,5 +1,86 @@
 [
   {
+    "id": "2026-12-26",
+    "plays": 6,
+    "trackCount": 6,
+    "artists": 6,
+    "durationSecs": 1532,
+    "tracks": [
+      {
+        "title": "无名之辈",
+        "artist": "陈雪燃",
+        "album": "亲爱的，热爱的 影视原声带",
+        "plays": 1,
+        "duration": 262,
+        "lastPlayedAt": 1798242143,
+        "time": "07:42",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/wRrT0pLk_6gFODEwo-A-wg==/109951164217552025.jpg?param=240y240",
+        "hue": 103
+      },
+      {
+        "title": "我的天空",
+        "artist": "南征北战NZBZ",
+        "album": "青春派 电影原声带",
+        "plays": 1,
+        "duration": 233,
+        "lastPlayedAt": 1798241911,
+        "time": "07:38",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/v0LaYOX44ZiJjC1bzZbKOg==/109951163884032084.jpg?param=240y240",
+        "hue": 299
+      },
+      {
+        "title": "打起手鼓唱起歌",
+        "artist": "莫文蔚",
+        "album": "莫后年代 莫文蔚20周年世纪典藏",
+        "plays": 1,
+        "duration": 245,
+        "lastPlayedAt": 1798241667,
+        "time": "07:34",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/lAn76HMjRiiWJawCZ0kCNA==/109951165884867482.jpg?param=240y240",
+        "hue": 352
+      },
+      {
+        "title": "起风了",
+        "artist": "冯沁苑(买辣椒也用券)",
+        "album": "起风了",
+        "plays": 1,
+        "duration": 325,
+        "lastPlayedAt": 1798241353,
+        "time": "07:29",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/diGAyEmpymX8G7JcnElncQ==/109951163699673355.jpg?param=240y240",
+        "hue": 177
+      },
+      {
+        "title": "没有理由",
+        "artist": "永彬Ryan.B / 周延英（英子-effie）",
+        "album": "没有理由",
+        "plays": 1,
+        "duration": 215,
+        "lastPlayedAt": 1798241150,
+        "time": "07:25",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/VAux0wpbTJz6timFFHVgLQ==/109951163237307291.jpg?param=240y240",
+        "hue": 239
+      },
+      {
+        "title": "夜空中最亮的星",
+        "artist": "逃跑计划",
+        "album": "世界",
+        "plays": 1,
+        "duration": 252,
+        "lastPlayedAt": 1798240898,
+        "time": "07:21",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/625-tE8OzdM-rWO37PgqlQ==/109951168111472442.jpg?param=240y240",
+        "hue": 209
+      }
+    ]
+  },
+  {
     "id": "2026-12-25",
     "plays": 30,
     "trackCount": 30,
