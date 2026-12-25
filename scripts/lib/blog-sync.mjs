@@ -338,9 +338,9 @@ export function renderObsidianBody(markdown, options = {}) {
             const hit = resolveWikiLink(link, ctx);
             if (!hit) return link.fallback;
             const label = String(link.alias || link.label || hit.title || hit.slug || hit.id || '');
-            const safeLabel = label.replace(/([\[\]])/g, '\\$1');
             const anchor = link.anchor ? `#${encodeWikiAnchor(link.anchor)}` : '';
-            return `[${safeLabel}](${hit.href}${anchor})`;
+            // 站内链用 inline HTML 才能带 `link-internal` 样式类（与花园正文一致）；正文与 href 都转义
+            return `<a class="link-internal" href="${escapeAttr(`${hit.href}${anchor}`)}">${escapeHtml(label)}</a>`;
         });
     }
     // 递归 callout body 时用不断递增的前缀（__SC_CALLOUT<n>_），避免嵌套 callout 的占位符重名。

@@ -910,7 +910,8 @@ h3.card-title {
 /* 花园正文链接：站内链（笔记互链、站内页面）用「高亮底纹 + 无下划线」，
    站外链保留下划线并在末尾加 ↗。和 Quartz 的 internal / external 区分同一思路，
    这里只借语义、配色仍用站点的链接色。 */
-.garden-note .garden-note-body {
+.garden-note .garden-note-body,
+.book-article {
     a.link-internal {
         padding: 0.05em 0.18em;
         border-radius: 3px;
@@ -930,7 +931,10 @@ h3.card-title {
             background: none;
         }
     }
+}
 
+/* 站外链的样式只在花园正文生效；博客存量外链外观保持原样 */
+.garden-note .garden-note-body {
     a.link-external {
         text-decoration: underline;
         text-decoration-thickness: 1px;

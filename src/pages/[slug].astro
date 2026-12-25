@@ -159,3 +159,10 @@ const articleHtml = post.html ? spaceHtml(post.html) : post.html;
         </aside>
     </Fragment>
 </BaseLayout>
+
+<script>
+    import { bindGardenPopover } from '../lib/client/garden-popover';
+
+    // 文章页内的站内链悬停预览（花园 / 博客文章互通）
+    bindGardenPopover();
+</script>

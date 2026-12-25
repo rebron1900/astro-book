@@ -191,11 +191,11 @@ describe('sync-blog：wikilink 出链解析与跨区记录', () => {
         const { snapshot, report } = buildBlogSnapshot({ vaultDir: vault, gardenLinkMap });
         const postA = snapshot.posts.find((p: any) => p.slug === 'a') as any;
         expect(postA).toBeTruthy();
-        expect(postA.html).toContain('<a href="/b/">B 文</a>');
-        expect(postA.html).toContain('<a href="/b/#%E5%B0%8F%E8%8A%82">b</a>');
-        expect(postA.html).toContain('<a href="/b/">AliasB</a>');
-        expect(postA.html).toContain('<a href="/garden/22-knowledge/note/">note</a>');
-        expect(postA.html).toContain('<a href="/b/#%E6%AE%B5%E8%90%BD">b</a>');
+        expect(postA.html).toContain('<a class="link-internal" href="/b/">B 文</a>');
+        expect(postA.html).toContain('<a class="link-internal" href="/b/#%E5%B0%8F%E8%8A%82">b</a>');
+        expect(postA.html).toContain('<a class="link-internal" href="/b/">AliasB</a>');
+        expect(postA.html).toContain('<a class="link-internal" href="/garden/22-knowledge/note/">note</a>');
+        expect(postA.html).toContain('<a class="link-internal" href="/b/#%E6%AE%B5%E8%90%BD">b</a>');
         // 未发布目标只留别名，路径不泄漏
         expect(postA.html).toContain('可读别名');
         expect(postA.html).not.toContain('55-Blog/未发布');
@@ -241,7 +241,19 @@ describe('BLOG_SOURCE 开关', () => {
         const html = renderObsidianBody('[[Target#a b)c|标签]]', {
             resolveWikiLink: () => ({ href: '/target/', title: 'Target' })
         });
+        expect(html).toContain('class="link-internal"');
         expect(html).toContain('href="/target/#a%20b%29c"');
+    });
+
+    it('wikilink 输出统一带 link-internal，普通外链与图片链接不受影响', () => {
+        const html = renderObsidianBody(['[[Target|站内]]', '', '[外链](https://example.com/a)', '', '![图](https://cdn.example/i.png)'].join('\n'), {
+            resolveWikiLink: () => ({ href: '/target/', title: 'Target' })
+        });
+        expect(html).toContain('<a class="link-internal" href="/target/">站内</a>');
+        expect(html).toContain('<a href="https://example.com/a">外链</a>');
+        expect(html).not.toContain('link-external');
+        expect(html).not.toContain('↗');
+        expect(html).toContain('<img src="https://cdn.example/i.png" alt="图">');
     });
 });
 
