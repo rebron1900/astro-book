@@ -36,18 +36,19 @@ const { postID, slug, showFediverse = true } = Astro.props as { postID?: string;
     import loadInteractions, { cleanupActivityPubInteractions } from '../../lib/activitypub';
     import { ARTALK_SERVER, ARTALK_SITE } from '../../lib/artalk';
     import { normalizePageKey } from '../../lib/site-stats';
+    import { buildGolinkUrl, isHttpTarget } from '../../lib/golink';
 
     const commentinfo = { type: 'artalk', name: ARTALK_SITE, server: ARTALK_SERVER, el: '.at-comments' };
 
     const isExternalLink = (url: string): boolean => {
+        if (!isHttpTarget(url)) return false; // mailto:/tel: 等不包进 golink
         try {
-            const parsedUrl = new URL(url); // 可能抛异常
-            const blogHostname = location.hostname; // 当前站点的主机名
+            const parsedUrl = new URL(url);
+            const blogHostname = location.hostname;
 
-            // 判断是否为站内链接（含 www 子域）
-            return parsedUrl.hostname === blogHostname || parsedUrl.hostname === `www.${blogHostname}`;
+            // 站内链接（含 www 子域）不包
+            return !(parsedUrl.hostname === blogHostname || parsedUrl.hostname === `www.${blogHostname}`);
         } catch {
-            // 解析失败 → 不是合法 URL，直接返回 false
             return false;
         }
     };
@@ -89,7 +90,8 @@ const { postID, slug, showFediverse = true } = Astro.props as { postID?: string;
 
         artalk.on('list-loaded', () => {
             document.querySelectorAll<HTMLAnchorElement>('.atk-comment a').forEach((i) => {
-                i.href = isExternalLink(i.href) ? i.href : `/golink?target=${btoa(encodeURIComponent(i.href))}`;
+                const href = i.getAttribute('href');
+                if (href && isExternalLink(href)) i.href = buildGolinkUrl(href);
             });
         });
     });

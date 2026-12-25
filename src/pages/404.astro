@@ -16,7 +16,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </style>
 
 <BaseLayout>
-    <Head slot="head" site={settings} title={settings?.title + ' | ' + settings?.description} />
+    <Head slot="head" site={settings} title={`404 | ${settings?.title ?? ''}`} />
     <Fragment slot="content">
         <main class="flex justify-center not-found">
             <div>
@@ -26,8 +26,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                     <a href="/">回去首页</a>
                     <span aria-hidden="true"> · </span>
                     <a href="/garden/">去花园逛逛</a>
+                    <span aria-hidden="true"> · </span>
+                    <a href="/" data-safe-back>返回上一页</a>
                 </h3>
             </div>
         </main>
     </Fragment>
 </BaseLayout>
+
+<script>
+    import { bindSafeBack } from '../lib/client/safe-back';
+    import { onPageLoad } from '../lib/client/mount';
+
+    onPageLoad(() => bindSafeBack(document.querySelector<HTMLAnchorElement>('[data-safe-back]')));
+</script>

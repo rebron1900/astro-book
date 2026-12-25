@@ -13,6 +13,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         opacity: 0.25;
         font-size: 40vmin;
     }
+    .btn-action a.is-disabled {
+        pointer-events: none;
+        opacity: 0.45;
+        filter: grayscale(1);
+    }
 </style>
 
 <BaseLayout>
@@ -22,7 +27,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <div class="markdown">
                 <h2 class="book-title">即将离开 {settings?.title} 前往</h2>
                 <blockquote class="book-hint warning">
-                    <a id="redirect-link" target="_blank" href=""></a>
+                    <a id="redirect-link" target="_blank" rel="noopener noreferrer" href=""></a>
                 </blockquote>
                 <div class="kg-card kg-callout-card kg-callout-card-red">
                     <div class="kg-callout-text">
@@ -36,43 +41,41 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                     </div>
                 </div>
                 <div class="btn-action flex flex-wrap justify-center">
-                    <a href="javascript:window.history.back()" class="book-btn info"> 算了算了 </a>
+                    <a href="/" class="book-btn info" data-safe-back> 算了算了 </a>
                     <a id="direct-link" href="" class="book-btn danger"> 点击跳转 </a>
                 </div>
             </div>
         </main>
-
-        <script is:inline>
-            const golink = () => {
-                const params = new URLSearchParams(window.location.search);
-                const encodedTarget = params.get('target');
-                const redirectLink = document.getElementById('redirect-link');
-                const directLink = document.getElementById('direct-link');
-                if (!redirectLink || !directLink) return;
-
-                let decodedTarget = '';
-                try {
-                    if (encodedTarget) {
-                        decodedTarget = decodeURIComponent(atob(encodedTarget));
-                    }
-                } catch {
-                    decodedTarget = ''; // 非法 Base64/URI，忽略
-                }
-
-                if (decodedTarget) {
-                    directLink.href = decodedTarget;
-                    redirectLink.textContent = decodedTarget;
-                    redirectLink.href = decodedTarget;
-                } else {
-                    redirectLink.textContent = '';
-                }
-            };
-
-            golink();
-
-            document.addEventListener('astro:after-swap', () => {
-                golink();
-            });
-        </script>
     </Fragment>
 </BaseLayout>
+
+<script>
+    import { decodeGolinkTarget } from '../lib/golink';
+    import { bindSafeBack } from '../lib/client/safe-back';
+    import { onPageLoad } from '../lib/client/mount';
+
+    onPageLoad(() => {
+        const params = new URLSearchParams(window.location.search);
+        const decodedTarget = decodeGolinkTarget(params.get('target'));
+        const redirectLink = document.getElementById('redirect-link') as HTMLAnchorElement | null;
+        const directLink = document.getElementById('direct-link') as HTMLAnchorElement | null;
+
+        if (redirectLink && directLink) {
+            if (decodedTarget) {
+                redirectLink.textContent = decodedTarget;
+                redirectLink.href = decodedTarget;
+                directLink.href = decodedTarget;
+                directLink.classList.remove('is-disabled');
+                directLink.removeAttribute('aria-disabled');
+            } else {
+                redirectLink.textContent = '链接无效或不受支持的地址';
+                redirectLink.removeAttribute('href');
+                directLink.removeAttribute('href');
+                directLink.classList.add('is-disabled');
+                directLink.setAttribute('aria-disabled', 'true');
+            }
+        }
+
+        return bindSafeBack(document.querySelector<HTMLAnchorElement>('[data-safe-back]'));
+    });
+</script>

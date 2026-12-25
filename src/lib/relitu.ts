@@ -8,6 +8,7 @@
  * 悬浮时再在浏览器里拼出提示 HTML（见 lib/client/relitu.ts）。
  */
 import { normalizeSlug } from './utils/help';
+import { buildGolinkUrl } from './golink';
 
 export type RelituKind = 'post' | 'memo' | 'neodb' | 'reading' | 'strava' | 'media' | 'health' | 'music';
 
@@ -142,7 +143,7 @@ function entryTitle(entry: RelituEntryLike) {
 function goLink(value: unknown) {
     const href = String(value ?? '#');
     if (!/^https?:\/\//i.test(href)) return href;
-    return `/golink?target=${btoa(encodeURIComponent(href))}`;
+    return buildGolinkUrl(href);
 }
 
 function entryHref(entry: RelituEntryLike) {

@@ -3,6 +3,7 @@ const { title: rawTitle, target, href: rawHref, class: className } = Astro.props
 
 import config from '../../config';
 import { decodeHtmlAttr } from '../../lib/blog/block-tags';
+import { buildGolinkUrl, isHttpTarget } from '../../lib/golink';
 
 // astro-remote 透传的属性仍是转义文本，先解码一次（否则 golink 目标会带 &amp;）
 const href = decodeHtmlAttr(rawHref);
@@ -14,6 +15,9 @@ const isExternalLink = (url: string) => {
 
     // 内部路径直接返回 false
     if (url.startsWith('/')) return false;
+
+    // mailto: / tel: 直接放行，不包进 golink
+    if (/^(mailto|tel):/i.test(url)) return false;
 
     try {
         // 使用 blogURL 作为基准解析相对路径
@@ -33,12 +37,8 @@ const isExternalLink = (url: string) => {
     }
 };
 
-function utoa(str: string) {
-    return btoa(unescape(encodeURIComponent(str)));
-}
-
-// 如果是外链，则生成新的链接
-const finalHref = isExternalLink(href) ? `/golink?target=${utoa(href)}` : href;
+// 只有外部 http(s) 链接才包进 golink；mailto:/tel: 等原样输出
+const finalHref = isExternalLink(href) && isHttpTarget(href) ? buildGolinkUrl(href) : href;
 ---
 
 <a href={finalHref} class={className} target={target} title={title}><slot /></a>

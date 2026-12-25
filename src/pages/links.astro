@@ -5,6 +5,7 @@ import { pages } from '../api/stores/ghost-store';
 import { flux, fluxLost } from '../api/stores/flux-store';
 import type { FluxEntry } from '../api/types';
 import { normalizeData } from '../lib/utils/help';
+import { buildGolinkUrl } from '../lib/golink';
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Head from '../components/islands/Head.astro';
@@ -32,7 +33,7 @@ const entries = [...flux].sort((a, b) => entryTime(b) - entryTime(a));
 
 function goLink(url: string | undefined) {
     if (!url) return '#';
-    return `/golink?target=${btoa(encodeURIComponent(url))}`;
+    return buildGolinkUrl(url);
 }
 
 function entryUrl(item: FluxEntry) {

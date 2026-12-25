@@ -3,6 +3,7 @@ import NeodbCategoryIcon from '../ui/NeodbCategoryIcon.astro';
 import ReactionCard from './ReactionCard.astro';
 import { neodbRid } from '../../lib/reactions';
 import { spaceText } from '../../lib/pangu';
+import { buildGolinkUrl } from '../../lib/golink';
 
 const { mark } = Astro.props;
 const rid = neodbRid(mark);
@@ -16,7 +17,7 @@ const hasRating = rating > 0;
 /** 自己的短评优先；没有就回退到作品简介（同步时补进 item.brief），卡片不至于只剩一个标题 */
 const comment = typeof mark.comment_text === 'string' ? mark.comment_text.trim() : '';
 const brief = typeof mark.item.brief === 'string' ? mark.item.brief.trim() : '';
-const href = `/golink?target=${btoa(encodeURIComponent(mark.item.id ?? `https://neodb.social${mark.item.url}`))}`;
+const href = buildGolinkUrl(mark.item.id ?? `https://neodb.social${mark.item.url}`);
 
 /**
  * NeoDB 官方缩略图：把 `.<窗>x<高>_q85_autocrop_crop-scale.<原扩展名>` **追加**在完整 URL 末尾。
