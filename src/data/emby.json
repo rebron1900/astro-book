@@ -1,5 +1,22 @@
 [
   {
+    "id": "42476",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E37",
+    "episodeTitle": "白及因职务犯罪被捕",
+    "overview": "医院调查逐渐揭开白及的问题，白及最终因职务犯罪被捕。周筱风也重新思考自己的职业道路。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 12,
+    "lastPlayedAt": 1798208580000,
+    "imageTag": "4c228dd8268e98d8558d4af58f6cb005_639334787984382502",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42475",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 13,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798206092000,
     "imageTag": "51091eb454214417e1522450fdd9b500_639334787973381970",
     "cover": "/emby-cover/42391.jpg"
