@@ -144,8 +144,27 @@
         }
     }
 
+    /* 所有段落的基础样式：嵌套容器（引用/提示卡/列表/表格/图注/卡片）默认不缩进、保持 1rem 段距 */
     p {
         word-wrap: break-word;
+        text-indent: 0;
+        margin-block: 1rem;
+    }
+
+    /* 正文顶层段落：首行缩进 1rem + 加宽段距 2rem（仅文章正文，避免首页随记/列表摘要被缩进） */
+    &.book-article > p {
+        text-indent: 1rem;
+        margin-block: 2rem;
+    }
+
+    /* 纯媒体段落不缩进，保持原段距（图片/视频按列宽居中，避免被 text-indent 推偏） */
+    &.book-article > p:has(> img:only-child),
+    &.book-article > p:has(> a:only-child > img:only-child),
+    &.book-article > p:has(> picture:only-child),
+    &.book-article > p:has(> video:only-child),
+    &.book-article > p:has(> iframe:only-child),
+    &.book-article > p:has(> svg:only-child) {
+        text-indent: 0;
         margin-block: 1rem;
     }
 
