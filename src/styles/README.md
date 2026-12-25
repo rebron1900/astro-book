@@ -8,8 +8,6 @@
 
 - `_defaults.scss` / `_variables.scss` / `themes/`：设计令牌、主题变量
 - `_typography.scss`：全站文字排版令牌（字体栈、字号阶梯、行高、字重、字距）。页面级 / 共享块 / 组件样式直接用 `var(--fs-*)`、`var(--lh-*)`、`var(--font-*)`，不要再手写字体栈或 11px 以下的中文字号。
-- `_radius.scss`：全站圆角令牌与曲率策略（`--radius-2xs`~`--radius-pill`/`--radius-circle` 阶梯与语义别名、`--corner-shape: squircle` 开关、默认连续圆角与 `round` 排除清单）。原生 `corner-shape: squircle` 在不支持的浏览器自动回落普通圆角；**不要改动存量 `border-radius` 数值**，圆形头像/圆点/正圆图标按钮、`.sx-layer` 圣诞子树、`.tippy-arrow` 与 hint 小三角必须留在 `round` 排除清单里；新排除项不要混入 `::-webkit-*`/`::-moz-*` 厂商伪元素（会把整条选择器列表作废），也不要依赖 `corner-shape` 继承（它不继承）。
-  - **正圆维护边界**：百分比圆角由「手写类清单（第 1/5 组）+ 内联属性选择器（`[style*='border-radius:50%']` / `[style*='border-radius: 50%']` / `[style*='border-radius:100%']` / `[style*='border-radius: 100%']`）」共同兜底。手写类清单覆盖不了未来新增的未登记 CSS 类：新增带 `border-radius: 50%` / `100%` 的 CSS 类正圆（或等宽高 `999px`/`12px`/`8px` 等固定圆钮、计数圆徽标）时，必须同步把该类登记到 `_radius.scss` 的 `round` 排除清单及 `tests/lib/continuous-corners.test.ts` 的 `requiredRound`（或用内联样式命中上述属性兜底）；非正方形胶囊、进度条保持 squircle 无需登记。
 - `normalize.css` / `_main.scss` / `_markdown.scss` / `_shortcodes.scss`：基础重置、排版、文章正文
 - `_fonts.scss` / `plugins/`：字体、第三方样式与覆盖（tippy、ghost、medium-zoom 等）
 - `_custom.scss`：主题自有样式（书页框架、侧栏热力图、友邻/活动等**跨页面**的部分已陆续拆出，见下）

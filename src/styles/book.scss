@@ -4,8 +4,6 @@
 @import 'themes/auto';
 // 全站文字排版令牌：主题变量之后、基础排版之前定义，四层样式都能复用
 @import 'typography';
-// 全站圆角令牌与连续圆角策略（原生 corner-shape + round 排除清单）
-@import 'radius';
 @import 'normalize';
 @import 'utils';
 @import 'main';
