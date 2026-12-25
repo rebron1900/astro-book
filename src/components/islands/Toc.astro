@@ -1,30 +1,8 @@
 ---
-const { isToc, html, date = '', readingMinutes = 0 } = Astro.props;
+const { isToc, html } = Astro.props;
 ---
 
 <nav id="TableOfContents">
-    <section class="toc-progress" aria-label="阅读进度" data-toc-progress>
-        <div class="toc-progress-meta">
-            <span>阅读进度</span>
-            <span class="toc-progress-pct" data-toc-progress-pct>0%</span>
-        </div>
-        <div
-            class="toc-progress-track"
-            role="progressbar"
-            aria-label="阅读进度"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="0"
-            data-toc-progress-track
-        >
-            <span class="toc-progress-fill" data-toc-progress-fill></span>
-        </div>
-        <div class="toc-progress-meta toc-progress-sub">
-            <span>{date}</span>
-            {readingMinutes > 0 && <span>{readingMinutes} min</span>}
-        </div>
-    </section>
-
     <ul>
         {
             isToc && (

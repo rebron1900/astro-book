@@ -2,7 +2,7 @@
    文章详情页右栏：顶部阅读进度区块（阅读进度 / 百分比 / 1.5px 进度条 / 日期 / 阅读时长）
    右栏目录本身回退使用原站样式，本文件只负责进度区块。
    - 字体继承侧栏，字号 var(--fs-xs)（12px），行高 var(--lh-snug)；
-   - 激活/强调字重 var(--fw-medium)（500），不给中文用 600/700 合成粗体；
+   - 「阅读进度」标签 var(--fw-bold)；百分比 var(--fw-medium)；
    - 四套主题令牌：light / onojyun / dark（含 christmas 等暗色主题）。
    ========================================================================== */
 
@@ -37,6 +37,11 @@
         line-height: var(--lh-snug);
         letter-spacing: 0.04em;
         color: var(--toc-muted);
+    }
+
+    .toc-progress-label {
+        font-weight: var(--fw-bold);
+        color: var(--toc-ink);
     }
 
     .toc-progress-pct {

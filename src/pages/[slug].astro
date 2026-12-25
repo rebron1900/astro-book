@@ -17,6 +17,7 @@ import Comments from '../components/islands/Comments.astro';
 import Toc from '../components/islands/Toc.astro';
 import Relitu from '../components/islands/Relitu.astro';
 import TocTagloop from '../components/islands/TocTagloop.astro';
+import ReadingProgress from '../components/islands/ReadingProgress.astro';
 import Header from '../components/layout/Header.astro';
 import Top from '../components/ui/Top.astro';
 import Menu from '../components/layout/Menu.astro';
@@ -144,19 +145,21 @@ const readingMinutes = estimateReadingMinutes(post.html);
     <Relitu slot="relitu" />
 
     <Fragment slot="toc">
+        <ReadingProgress date={articleDate} readingMinutes={readingMinutes} />
         {!tocHtml && <TocTagloop />}
 
-        <Toc html={tocHtml} isToc={tocHtml && true} date={articleDate} readingMinutes={readingMinutes} />
+        <Toc html={tocHtml} isToc={tocHtml && true} />
         <Backlinks entries={backlinks} />
         <Top />
     </Fragment>
 
     <Fragment slot="h-toc">
         <aside class="hidden clearfix">
-            {/* 与电脑端右栏完全一致：有 TOC 就只放 TOC；没有 TOC 时才补标签列表 */}
+            {/* 与电脑端右栏完全一致：阅读进度置顶；有 TOC 就只放 TOC；没有 TOC 时才补标签列表 */}
+            <ReadingProgress date={articleDate} readingMinutes={readingMinutes} />
             {!tocHtml && <TocTagloop />}
 
-            <Toc html={tocHtml} isToc={tocHtml && true} date={articleDate} readingMinutes={readingMinutes} />
+            <Toc html={tocHtml} isToc={tocHtml && true} />
             <Backlinks entries={backlinks} />
             <Top />
         </aside>
