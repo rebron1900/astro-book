@@ -2,7 +2,7 @@
 const { isToc, html, date = '', readingMinutes = 0 } = Astro.props;
 ---
 
-<nav id="TableOfContents" class="book-toc-rail">
+<nav id="TableOfContents">
     <section class="toc-progress" aria-label="阅读进度" data-toc-progress>
         <div class="toc-progress-meta">
             <span>阅读进度</span>
@@ -25,18 +25,20 @@ const { isToc, html, date = '', readingMinutes = 0 } = Astro.props;
         </div>
     </section>
 
-    {
-        isToc && (
-            <section class="toc-chapters" aria-label="本文章节">
-                <div class="toc-label">本文章节</div>
-                <div class="toc-track" data-toc-track>
+    <ul>
+        {
+            isToc && (
+                <li>
+                    <strong>TOC</strong>
                     <Fragment set:html={html} />
-                </div>
-            </section>
-        )
-    }
+                </li>
+            )
+        }
 
-    <div class="toc-join">
-        <a href="#join-comments">加入评论</a>
-    </div>
+        <li>
+            <strong>
+                <a href="#join-comments">加入评论</a>
+            </strong>
+        </li>
+    </ul>
 </nav>

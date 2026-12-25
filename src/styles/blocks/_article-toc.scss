@@ -1,40 +1,31 @@
 /* ==========================================================================
-   文章详情页右侧栏（阅读进度 + 本文章节）
-   结构按 1900 确认：阅读进度置顶 → 本文章节（TOC）；无 TOC 时不展示标签。
-   字体与字号跟随侧栏排版规范（docs/specs/typography-design-system.md）：
-   - 继承站点侧栏字体：默认 --font-sans，莫比乌斯主题随 body 走 --font-serif；
-   - 元信息 / 标题 / TOC 统一 --fs-xs（12px，硬下限），行高 --lh-snug；
-   - 导航激活态字重 --fw-medium（500），不用 600/700 给中文合成粗体。
-   仅作用于带 .book-toc-rail 的 Toc，不影响花园 / 活动 / 相册等其它页面右栏。
+   文章详情页右栏：顶部阅读进度区块（阅读进度 / 百分比 / 1.5px 进度条 / 日期 / 阅读时长）
+   右栏目录本身回退使用原站样式，本文件只负责进度区块。
+   - 字体继承侧栏，字号 var(--fs-xs)（12px），行高 var(--lh-snug)；
+   - 激活/强调字重 var(--fw-medium)（500），不给中文用 600/700 合成粗体；
+   - 四套主题令牌：light / onojyun / dark（含 christmas 等暗色主题）。
    ========================================================================== */
 
-@mixin toc-rail-dark-tokens {
+@mixin toc-progress-dark-tokens {
     --toc-ink: #e8e6e1;
     --toc-muted: rgba(232, 230, 225, 0.58);
-    --toc-faint: rgba(232, 230, 225, 0.32);
     --toc-line: rgba(255, 255, 255, 0.11);
     --toc-accent: #e5934c;
 }
 
-#TableOfContents.book-toc-rail {
+.toc-progress {
     --toc-ink: #1f1e1c;
     --toc-muted: rgba(31, 30, 28, 0.56);
-    --toc-faint: rgba(31, 30, 28, 0.32);
     --toc-line: rgba(31, 30, 28, 0.11);
     --toc-accent: #c96f2d;
 
     display: flex;
     flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.8rem;
     font-family: inherit;
     font-size: var(--fs-xs);
     line-height: var(--lh-snug);
-
-    .toc-progress {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        margin-bottom: 2.2rem;
-    }
 
     .toc-progress-meta {
         display: flex;
@@ -50,7 +41,7 @@
 
     .toc-progress-pct {
         font-variant-numeric: tabular-nums;
-        font-weight: var(--fw-semibold);
+        font-weight: var(--fw-medium);
         color: var(--toc-ink);
     }
 
@@ -70,134 +61,26 @@
         background: var(--toc-accent);
         transition: width 0.12s linear;
     }
-
-    .toc-chapters {
-        min-inline-size: 0;
-    }
-
-    .toc-label {
-        margin: 0 0 0.7rem;
-        font-family: inherit;
-        font-size: var(--fs-xs);
-        font-weight: var(--fw-medium);
-        line-height: var(--lh-snug);
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--toc-faint);
-    }
-
-    .toc-track ul {
-        display: flex;
-        flex-direction: column;
-        gap: 0.48rem;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .toc-track > ul {
-        padding-inline-start: 0.9rem;
-        border-inline-start: 1px solid var(--toc-line);
-    }
-
-    .toc-track li {
-        margin: 0;
-        padding: 0;
-    }
-
-    .toc-track a {
-        position: relative;
-        display: block;
-        padding-left: 0;
-        font-family: inherit;
-        font-size: var(--fs-xs);
-        font-weight: var(--fw-normal);
-        line-height: var(--lh-snug);
-        color: var(--toc-muted);
-        text-decoration: none;
-        overflow-wrap: anywhere;
-        transition: color 0.16s ease;
-    }
-
-    .toc-track li li a {
-        padding-left: 0.75rem;
-        opacity: 0.86;
-    }
-
-    .toc-track a:hover {
-        color: var(--toc-ink);
-    }
-
-    /* 压掉旧版右栏目录的蓝色粗竖条与 ::before 占位 */
-    .toc-track a::before {
-        content: none;
-        opacity: 0;
-        inline-size: 0;
-        block-size: 0;
-        background: transparent;
-        transform: none;
-    }
-
-    .toc-track a.active,
-    .toc-track li.active > a {
-        color: var(--toc-ink);
-        font-weight: var(--fw-medium);
-    }
-
-    .toc-track a.active::before {
-        content: '';
-        position: absolute;
-        left: -0.95rem;
-        top: 0.45em;
-        inline-size: 2px;
-        block-size: 0.95em;
-        border-radius: 999px;
-        background: var(--toc-accent);
-        opacity: 1;
-        transform: none;
-    }
-
-    .toc-join {
-        margin-top: 1.6rem;
-        padding-top: 0.9rem;
-        border-top: 1px solid var(--toc-line);
-    }
-
-    .toc-join a {
-        display: inline-block;
-        font-family: inherit;
-        font-size: var(--fs-xs);
-        line-height: var(--lh-snug);
-        letter-spacing: 0.02em;
-        color: var(--toc-muted);
-        text-decoration: none;
-        transition: color 0.16s ease;
-    }
-
-    .toc-join a:hover {
-        color: var(--toc-ink);
-    }
 }
 
-html.onojyun #TableOfContents.book-toc-rail {
+html.onojyun .toc-progress {
     --toc-ink: #2f281f;
     --toc-muted: rgba(47, 40, 31, 0.58);
-    --toc-faint: rgba(47, 40, 31, 0.34);
     --toc-line: rgba(94, 76, 51, 0.16);
     --toc-accent: #b85d22;
 }
 
-html.dark #TableOfContents.book-toc-rail,
-html.christmas #TableOfContents.book-toc-rail,
-html.yayu #TableOfContents.book-toc-rail,
-html.yuhang #TableOfContents.book-toc-rail,
-html.herblue #TableOfContents.book-toc-rail,
-html.dbushell #TableOfContents.book-toc-rail {
-    @include toc-rail-dark-tokens;
+html.dark .toc-progress,
+html.christmas .toc-progress,
+html.yayu .toc-progress,
+html.yuhang .toc-progress,
+html.herblue .toc-progress,
+html.dbushell .toc-progress {
+    @include toc-progress-dark-tokens;
 }
 
 @media (prefers-color-scheme: dark) {
-    html.auto #TableOfContents.book-toc-rail {
-        @include toc-rail-dark-tokens;
+    html.auto .toc-progress {
+        @include toc-progress-dark-tokens;
     }
 }
