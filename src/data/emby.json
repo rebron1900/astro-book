@@ -1,5 +1,22 @@
 [
   {
+    "id": "42394",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E02",
+    "episodeTitle": "欧阳妲现身东立医院",
+    "overview": "和雪妹的手术方案面临风险，周筱风请母亲方竹清出山。与此同时，前女友欧阳妲作为医疗器械代表再次出现。",
+    "minutes": 46,
+    "rating": 8,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 14,
+    "lastPlayedAt": 1798288860000,
+    "imageTag": "f55d38b7933c328410c2480d861c4ba3_639334787126494536",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42393",
     "type": "episode",
     "title": "问心",
@@ -10,9 +27,9 @@
     "rating": 8,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 45,
-    "lastPlayedAt": 1798264476000,
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1798287042000,
     "imageTag": "7fb992f29564a040cf7b55893e164a89_639334787117076400",
     "cover": "/emby-cover/42391.jpg"
   },
