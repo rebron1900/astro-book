@@ -135,11 +135,13 @@ describe('全站卡片精修系统（12px 圆角 · A 柔亮纸卡 · B2 6px 印
         expect(ratingRule).toContain('var(--badge-rating-ink');
     });
 
-    it('随记卡片保留气泡尾巴，改用实色纸面 + 真实 border 无缝衔接，无 inset 截断线', () => {
+    it('随记卡片保留气泡尾巴，四角统一 12px 圆角并改用实色纸面 + 真实 border 无缝衔接，无 inset 截断线', () => {
         const memoRule = ruleBody(timelineCss, '.memo-block') ?? '';
         expect(memoRule).toContain('--bubble-bg: var(--surface-card)');
         expect(memoRule).toContain('--memo-border-color: var(--surface-card-border)');
         expect(memoRule).toContain('border: 1px solid var(--memo-border-color)');
+        expect(memoRule).toContain('border-radius: var(--radius-card)');
+        expect(memoRule).not.toContain('var(--radius-thumb) var(--radius-card)');
         expect(memoRule).not.toContain('inset 0 0 0 1px');
 
         const tailRule = ruleBody(timelineCss, '.memo-block::before') ?? '';
@@ -148,6 +150,9 @@ describe('全站卡片精修系统（12px 圆角 · A 柔亮纸卡 · B2 6px 印
         expect(tailRule).toContain('border-left: 1px solid var(--memo-border-color)');
         expect(tailRule).toContain('border-bottom: 1px solid var(--memo-border-color)');
         expect(tailRule).toContain('transform: rotate(45deg)');
+        const topMatch = tailRule.match(/top:\s*([0-9.]+)rem/);
+        expect(topMatch, '.memo-block::before 应定义 rem 级 top 偏移').not.toBeNull();
+        expect(Number(topMatch?.[1])).toBeGreaterThanOrEqual(0.94);
 
         const textWrapRule = ruleBody(timelineCss, '.memo-text-wrap') ?? '';
         expect(textWrapRule).toContain('z-index: 2');

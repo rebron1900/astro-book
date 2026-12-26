@@ -440,7 +440,7 @@
     gap: 0.625rem;
     padding: 0.65rem 0.85rem 0.72rem;
     border: 1px solid var(--memo-border-color);
-    border-radius: var(--radius-thumb) var(--radius-card) var(--radius-card) var(--radius-card);
+    border-radius: var(--radius-card);
     background: var(--bubble-bg);
     box-shadow: var(--surface-card-shadow);
 }
@@ -449,7 +449,7 @@
     content: '';
     position: absolute;
     z-index: 1;
-    top: 0.72rem;
+    top: 1rem;
     left: -5px;
     box-sizing: border-box;
     inline-size: 9px;
