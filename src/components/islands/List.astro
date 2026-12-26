@@ -463,8 +463,12 @@ function excerptText(value: string | null | undefined, max = 150) {
                                     {entry.data.id} 全天
                                 </time>
                             ) : entry.kind === 'strava-month' ? (
-                                <time class="card-time" datetime={entry.data.publishDate} title={`基于 ${entry.data.label}运动记录生成的月度汇总（次月 1 日）`}>
-                                    {entry.data.publishDate} 全天
+                                <time
+                                    class="card-time"
+                                    datetime={new Date(entry.time).toISOString()}
+                                    title={`基于 ${entry.data.label}运动记录生成的月度汇总（月末 23:00）`}
+                                >
+                                    {entry.data.publishDate} {cnClockLabel(entry.time)}
                                 </time>
                             ) : (
                                 <time class="card-time" datetime={new Date(entry.time).toISOString()} title={fullDate(entry.time)}>

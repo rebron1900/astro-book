@@ -57,7 +57,7 @@ export type TimelineEntry =
     | { kind: 'health'; time: number; data: HealthDay }
     // 音乐：ListenBrainz 一天一条（kind: 'music'），data 是当天聚合后的歌单
     | { kind: 'music'; time: number; data: MusicDay }
-    // 月度运动汇总：每月 1 号（北京时间）生成上月汇总；kind 单独一类，不计入单次运动计数
+    // 月度运动汇总：每月最后一天 23:00（北京时间）生成当月汇总；kind 单独一类，不计入单次运动计数
     | { kind: 'strava-month'; time: number; data: ExerciseMonthSummary };
 
 export const timeline: TimelineEntry[] = buildTimeline([
@@ -79,7 +79,7 @@ export const timeline: TimelineEntry[] = buildTimeline([
     ...healthDays.filter(hasDailyHealth).map((day) => ({ kind: 'health' as const, time: healthDayTime(day.id), data: day })),
     // 音乐：ListenBrainz 一天一条，按北京时间当天 00:00 入时间线（与健康一样是日期型条目）
     ...musicDays.map((day) => ({ kind: 'music' as const, time: musicDayTime(day.id), data: day })),
-    // 月度运动汇总：只对已结束且有记录的月份生成，次月 1 日 00:00（北京时间）入时间线
+    // 月度运动汇总：每月最后一天 23:00（北京时间）生成当月汇总，仅对到达该时刻且有记录的月份入时间线
     ...monthlySummaries(activityRecords).map((summary) => ({
         kind: 'strava-month' as const,
         time: summary.publishedAt,

@@ -6,11 +6,19 @@ import {
     formatMonthDuration,
     formatMonthDurationShort,
     formatRecordValue,
+    monthEndDate,
+    monthEndPublishTime,
     monthlySummaries,
-    nextMonthStartTime,
     summarizeExerciseMonth
 } from '../../src/lib/exercise-monthly';
-import { countTimeline, isDateOnlyEntry, timelineEntryId, timelineForKind } from '../../src/lib/timeline';
+import {
+    buildTimeline,
+    countTimeline,
+    isDateOnlyEntry,
+    timelineEntryId,
+    timelineForKind,
+    timelineTimeLabel
+} from '../../src/lib/timeline';
 import type { TimelineEntry } from '../../src/api/store';
 
 const record = (overrides: Partial<ExerciseRecord> & Pick<ExerciseRecord, 'id' | 'date' | 'sport' | 'seconds'>): ExerciseRecord => {
@@ -52,8 +60,35 @@ describe('exercise-monthly 月度聚合', () => {
         expect(summary.sports.map((s) => s.key)).toEqual(['ride', 'run', 'walk']);
         expect(summary.sports[1]).toMatchObject({ key: 'run', count: 2, distance: 8200, seconds: 3000, elevation: 100 });
         expect(summary.longest?.id).toBe('b');
-        expect(summary.publishDate).toBe('2026-11-01');
-        expect(summary.publishedAt).toBe(nextMonthStartTime('2026-10'));
+        expect(summary.publishDate).toBe('2026-10-31');
+        expect(summary.publishedAt).toBe(monthEndPublishTime('2026-10'));
+        expect(summary.publishedAt).toBe(new Date('2026-10-31T23:00:00+08:00').getTime());
+    });
+
+    it('月末日期与 23:00 时刻：覆盖 31 天、30 天、平年 2 月与闰年 2 月', () => {
+        expect(monthEndDate('2026-10')).toBe('2026-10-31');
+        expect(monthEndDate('2026-12')).toBe('2026-12-31');
+        expect(monthEndDate('2026-11')).toBe('2026-11-30');
+        expect(monthEndDate('2026-02')).toBe('2026-02-28');
+        expect(monthEndDate('2024-02')).toBe('2024-02-29');
+
+        expect(monthEndPublishTime('2026-10')).toBe(new Date('2026-10-31T23:00:00+08:00').getTime());
+        expect(monthEndPublishTime('2026-12')).toBe(new Date('2026-12-31T23:00:00+08:00').getTime());
+        expect(monthEndPublishTime('2026-11')).toBe(new Date('2026-11-30T23:00:00+08:00').getTime());
+        expect(monthEndPublishTime('2026-02')).toBe(new Date('2026-02-28T23:00:00+08:00').getTime());
+        expect(monthEndPublishTime('2024-02')).toBe(new Date('2024-02-29T23:00:00+08:00').getTime());
+
+        const leapFeb = summarizeExerciseMonth('2024-02', [
+            record({ id: 'leap', date: '2024-02-15', sport: 'run', seconds: 1500, distance: 4000 })
+        ])!;
+        expect(leapFeb.publishDate).toBe('2024-02-29');
+        expect(leapFeb.publishedAt).toBe(new Date('2024-02-29T23:00:00+08:00').getTime());
+
+        const commonFeb = summarizeExerciseMonth('2026-02', [
+            record({ id: 'common', date: '2026-02-15', sport: 'run', seconds: 1500, distance: 4000 })
+        ])!;
+        expect(commonFeb.publishDate).toBe('2026-02-28');
+        expect(commonFeb.publishedAt).toBe(new Date('2026-02-28T23:00:00+08:00').getTime());
     });
 
     it('超过 3 种运动时，前 3 格以外的类型合并成「其他」', () => {
@@ -82,38 +117,45 @@ describe('exercise-monthly 月度聚合', () => {
         expect(summary.gridSports).toHaveLength(1);
     });
 
-    it('空月返回 null；未结束月份不生成；次月 1 日 00:00 起才生成上月汇总', () => {
+    it('空月返回 null；当月最后一天 22:59:59 不生成，23:00:00 起生成当月汇总', () => {
         const records = [
             record({ id: 'n', date: '2026-11-10', sport: 'run', seconds: 1800, distance: 5000 }),
+            record({ id: 'n-late', date: '2026-11-30', time: '23:30', sport: 'walk', seconds: 900, distance: 1200 }),
             record({ id: 'd', date: '2026-12-05', sport: 'run', seconds: 1800, distance: 5000 })
         ];
         expect(summarizeExerciseMonth('2026-09', records)).toBeNull();
 
-        // 2026-12-01 之前：11 月还没结束（11 月汇总应在 12-01 00:00 出现）
-        const before = new Date('2026-11-30T23:59:59+08:00').getTime();
+        // 2026-11-30 22:59:59：尚未到达月末 23:00，不生成 11 月汇总
+        const before = new Date('2026-11-30T22:59:59+08:00').getTime();
         expect(monthlySummaries(records, before).map((s) => s.month)).toEqual([]);
 
-        // 2026-12-01 当天：生成 11 月，不生成未结束的 12 月
-        const onDec1 = new Date('2026-12-01T00:00:00+08:00').getTime();
-        expect(monthlySummaries(records, onDec1).map((s) => s.month)).toEqual(['2026-11']);
+        // 2026-11-30 23:00:00：生成 11 月（含全月记录），不生成未到月末的 12 月
+        const onNovEnd = new Date('2026-11-30T23:00:00+08:00').getTime();
+        const atNovEnd = monthlySummaries(records, onNovEnd);
+        expect(atNovEnd.map((s) => s.month)).toEqual(['2026-11']);
+        expect(atNovEnd[0].publishDate).toBe('2026-11-30');
+        expect(atNovEnd[0].count).toBe(2);
 
-        // 2026-12-26：仍只有 11 月
+        // 2026-12-26：仍只有 11 月，未到 12 月底不生成 12 月
         const dec26 = new Date('2026-12-26T08:00:00+08:00').getTime();
         expect(monthlySummaries(records, dec26).map((s) => s.month)).toEqual(['2026-11']);
     });
 
-    it('真实数据：2026-11 稀疏月可聚合，未结束的 2026-12 在 12 月 26 日不生成', () => {
+    it('真实数据：2026-11 稀疏月归属 2026-11-30 23:00，未到月末的 2026-12 在 12 月 26 日不生成', () => {
         const now = new Date('2026-12-26T08:00:00+08:00').getTime();
         const summaries = monthlySummaries(activityRecords, now);
         const byMonth = new Map(summaries.map((s) => [s.month, s]));
         expect(byMonth.has('2026-12')).toBe(false);
         const nov = byMonth.get('2026-11')!;
         expect(nov).toBeDefined();
+        expect(nov.publishDate).toBe('2026-11-30');
+        expect(nov.publishedAt).toBe(new Date('2026-11-30T23:00:00+08:00').getTime());
         expect(nov.count).toBe(1);
         expect(nov.distance).toBe(22847);
         expect(nov.avgHr).toBe(159);
         expect(nov.sports[0]).toMatchObject({ key: 'ride', label: '骑行' });
         const sep = byMonth.get('2026-09')!;
+        expect(sep.publishDate).toBe('2026-09-30');
         expect(sep.count).toBe(11);
         expect(sep.sports.length).toBeGreaterThanOrEqual(2);
     });
@@ -132,26 +174,35 @@ describe('exercise-monthly 月度聚合', () => {
 });
 
 describe('月度汇总接入时间线', () => {
+    const novSummary = summarizeExerciseMonth('2026-11', activityRecords)!;
     const monthly: TimelineEntry = {
         kind: 'strava-month',
-        time: new Date('2026-12-01T00:00:00+08:00').getTime(),
-        data: summarizeExerciseMonth('2026-11', activityRecords)!
+        time: novSummary.publishedAt,
+        data: novSummary
     };
-    const single: TimelineEntry = {
+    const singleSameDay: TimelineEntry = {
         kind: 'strava',
-        time: new Date('2026-11-28T14:17:00+08:00').getTime(),
-        data: {} as any
+        time: new Date('2026-11-30T14:00:00+08:00').getTime(),
+        data: { id: 'same-day-run' } as any
     };
 
-    it('运动栏目包含月度汇总卡，但以月份作为独立 id', () => {
-        const items = timelineForKind([single, monthly], 'strava');
+    it('运动栏目包含月度汇总卡，以月份为独立 id，且按精确时刻 23:00 展示', () => {
+        const items = timelineForKind([singleSameDay, monthly], 'strava');
         expect(items.map((entry) => entry.kind)).toEqual(['strava', 'strava-month']);
         expect(timelineEntryId(monthly)).toBe('2026-11');
-        expect(isDateOnlyEntry(monthly)).toBe(true);
+        expect(isDateOnlyEntry(monthly)).toBe(false);
+        expect(timelineTimeLabel(monthly)).toBe('23:00');
+    });
+
+    it('同日（2026-11-30）下月度汇总（23:00）排在当天 14:00 单次运动之前（降序收口在月末顶部）', () => {
+        const built = buildTimeline([singleSameDay, monthly], {
+            now: new Date('2026-12-01T00:00:00+08:00').getTime()
+        });
+        expect(built.map((entry) => entry.kind)).toEqual(['strava-month', 'strava']);
     });
 
     it('月度汇总卡不计入单次运动数（strava 计数只统计单次记录）', () => {
-        const counts = countTimeline([single, monthly]);
+        const counts = countTimeline([singleSameDay, monthly]);
         expect(counts.strava).toBe(1);
         expect(counts.all).toBe(2);
     });

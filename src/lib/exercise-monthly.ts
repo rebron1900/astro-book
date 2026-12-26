@@ -1,8 +1,9 @@
 /**
- * 月度运动汇总：每月 1 号（北京时间）生成上一自然月的汇总数据。
+ * 月度运动汇总：每月最后一天 23:00（北京时间）生成当月汇总数据。
  *
  * 数据源：activity-records.json（ExerciseRecord，已剔除轨迹，见 lib/activity-records.ts）。
- * 仅对「已结束的完整月份」生成：次月 1 日 00:00（北京时间）之前不生成当月汇总；
+ * 仅在当月最后一天 23:00（北京时间）起生成当月汇总，此前不生成；
+ * 若 23:00 后又有新记录，下次构建仍会聚合当月全部记录。
  * 0 次运动的空月直接跳过。时间线用 kind: 'strava-month' 承载，不计入单次运动计数。
  */
 import type { ExerciseRecord, SportKey } from './exercise';
@@ -28,9 +29,9 @@ export interface ExerciseMonthSummary {
     monthNumber: number;
     /** 2026 年 11 月 */
     label: string;
-    /** 汇总卡出现日期：次月 1 日 YYYY-MM-01 */
+    /** 汇总卡出现日期：当月最后一天 YYYY-MM-DD */
     publishDate: string;
-    /** 汇总卡出现时刻：次月 1 日 00:00（北京时间）的 epoch 毫秒 */
+    /** 汇总卡出现时刻：当月最后一天 23:00（北京时间）的 epoch 毫秒 */
     publishedAt: number;
     count: number;
     activeDays: number;
@@ -59,19 +60,16 @@ function pad2(value: number): string {
     return String(value).padStart(2, '0');
 }
 
-/** 次月 1 日 00:00（北京时间）的 epoch 毫秒 */
-export function nextMonthStartTime(month: string): number {
+/** 自然月最后一天 YYYY-MM-DD（自动适配 28/29/30/31 天与闰年） */
+export function monthEndDate(month: string): string {
     const [year, monthNumber] = month.split('-').map(Number);
-    const nextYear = monthNumber === 12 ? year + 1 : year;
-    const nextMonth = monthNumber === 12 ? 1 : monthNumber + 1;
-    return new Date(`${nextYear}-${pad2(nextMonth)}-01T00:00:00+08:00`).getTime();
+    const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+    return `${year}-${pad2(monthNumber)}-${pad2(lastDay)}`;
 }
 
-export function nextMonthDate(month: string): string {
-    const [year, monthNumber] = month.split('-').map(Number);
-    const nextYear = monthNumber === 12 ? year + 1 : year;
-    const nextMonth = monthNumber === 12 ? 1 : monthNumber + 1;
-    return `${nextYear}-${pad2(nextMonth)}-01`;
+/** 当月最后一天 23:00（北京时间）的 epoch 毫秒 */
+export function monthEndPublishTime(month: string): number {
+    return new Date(`${monthEndDate(month)}T23:00:00+08:00`).getTime();
 }
 
 function sportOrderIndex(key: SportKey): number {
@@ -162,8 +160,8 @@ export function summarizeExerciseMonth(month: string, records: ExerciseRecord[])
         year,
         monthNumber,
         label: `${year} 年 ${monthNumber} 月`,
-        publishDate: nextMonthDate(month),
-        publishedAt: nextMonthStartTime(month),
+        publishDate: monthEndDate(month),
+        publishedAt: monthEndPublishTime(month),
         count: sortedRecords.length,
         activeDays: days.size,
         distance,
@@ -180,8 +178,8 @@ export function summarizeExerciseMonth(month: string, records: ExerciseRecord[])
 }
 
 /**
- * 生成所有已结束且有记录月份的汇总，按月倒序。
- * 判定：次月 1 日 00:00（北京时间）<= now 才算已结束。
+ * 生成所有到达月末汇总时刻且有记录月份的汇总，按月倒序。
+ * 判定：当月最后一天 23:00（北京时间）<= now 才生成。
  */
 export function monthlySummaries(records: ExerciseRecord[], now: number = Date.now()): ExerciseMonthSummary[] {
     const byMonth = new Map<string, ExerciseRecord[]>();
@@ -191,7 +189,7 @@ export function monthlySummaries(records: ExerciseRecord[], now: number = Date.n
         byMonth.set(record.month, list);
     }
     return [...byMonth.entries()]
-        .filter(([month]) => nextMonthStartTime(month) <= now)
+        .filter(([month]) => monthEndPublishTime(month) <= now)
         .map(([month, list]) => summarizeExerciseMonth(month, list))
         .filter((summary): summary is ExerciseMonthSummary => summary !== null)
         .sort((a, b) => b.month.localeCompare(a.month));

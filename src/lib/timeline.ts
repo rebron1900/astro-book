@@ -111,7 +111,7 @@ export function timelineKey(entry: TimelineEntry): string {
 
 /** 只有日期、没有具体时刻的条目（当日健康、当日音乐，以及旧版纯日期的阅读记录）：同一天内排在最后面。 */
 export function isDateOnlyEntry(entry: TimelineEntry): boolean {
-    if (entry.kind === 'health' || entry.kind === 'music' || entry.kind === 'strava-month') return true;
+    if (entry.kind === 'health' || entry.kind === 'music') return true;
     if (entry.kind === 'reading') {
         return typeof entry.data.lastReadAt !== 'number' || !Number.isFinite(entry.data.lastReadAt);
     }
