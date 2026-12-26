@@ -1,5 +1,8 @@
 ---
+import { buildFilamentPath } from '../../lib/client/toc';
+
 const { date = '', readingMinutes = 0 } = Astro.props;
+const filamentPath = buildFilamentPath();
 ---
 
 <section class="toc-progress" aria-label="阅读进度" data-toc-progress>
@@ -8,15 +11,90 @@ const { date = '', readingMinutes = 0 } = Astro.props;
         <span class="toc-progress-pct" data-toc-progress-pct>0%</span>
     </div>
     <div
-        class="toc-progress-track"
+        class="toc-progress-track v2-wrap is-zero"
         role="progressbar"
         aria-label="阅读进度"
         aria-valuemin="0"
         aria-valuemax="100"
         aria-valuenow="0"
         data-toc-progress-track
+        data-toc-progress-v2
     >
-        <span class="toc-progress-fill" data-toc-progress-fill></span>
+        <svg class="v2-svg" viewBox="0 0 224 26" aria-hidden="true">
+            <path
+                class="v2-base-path"
+                d={filamentPath}
+                fill="none"
+                stroke="var(--lamp-line)"
+                stroke-width="1.3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                opacity="0.62"
+            ></path>
+            <path
+                class="v2-hot-path"
+                d={filamentPath}
+                pathLength="100"
+                stroke-dasharray="100 100"
+                stroke-dashoffset="100"
+                fill="none"
+                stroke="var(--lamp-accent)"
+                stroke-width="1.45"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            ></path>
+            <circle cx="3" cy="13" r="2" fill="var(--lamp-accent)"></circle>
+            <circle class="v2-spark-halo" cx="5" cy="13" r="2.6" fill="var(--lamp-accent)" opacity="0"></circle>
+            <circle
+                class="v2-spark"
+                cx="5"
+                cy="13"
+                r="1.7"
+                fill="var(--lamp-core)"
+                stroke="var(--lamp-accent)"
+                stroke-width="0.9"
+                opacity="0"
+            ></circle>
+            {/* 外层只负责静态定位与缩放，严禁挂 CSS transform 动画；内层 .v2-bulb-anim 在局部坐标系原地缩放 */}
+            <g class="v2-bulb-group" transform="translate(200, 1) scale(0.92)">
+                <g class="v2-bulb-anim">
+                    <g class="v2-rays" opacity="0" stroke="var(--lamp-accent)" stroke-width="1.3" stroke-linecap="round">
+                        <line x1="12" y1="-0.5" x2="12" y2="-3.4"></line>
+                        <line x1="4.7" y1="2.2" x2="2.8" y2="0.2"></line>
+                        <line x1="19.3" y1="2.2" x2="21.2" y2="0.2"></line>
+                        <line x1="1.8" y1="9.2" x2="-1.0" y2="9.2"></line>
+                        <line x1="22.2" y1="9.2" x2="25.0" y2="9.2"></line>
+                    </g>
+                    <circle class="v2-halo-svg" cx="12" cy="9.5" r="13" fill="var(--lamp-accent)" opacity="0"></circle>
+                    <path
+                        class="b-glass"
+                        d="M12 2.8a6.2 6.2 0 0 0-3.8 11.1c.7.6 1.2 1.4 1.3 2.3h5c.1-.9.6-1.7 1.3-2.3A6.2 6.2 0 0 0 12 2.8Z"
+                        fill="transparent"
+                        stroke="var(--lamp-line)"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    ></path>
+                    <path
+                        class="b-fil"
+                        d="M9.9 13.6V9.6l1.05 1.3 1.05-1.5 1.05 1.5 1.05-1.3v4"
+                        fill="none"
+                        stroke="var(--lamp-line)"
+                        stroke-width="1.1"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    ></path>
+                    <path
+                        class="b-base"
+                        d="M9.5 18.8h5M10.4 21.4h3.2"
+                        fill="none"
+                        stroke="var(--lamp-line)"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                    ></path>
+                </g>
+            </g>
+        </svg>
     </div>
     <div class="toc-progress-meta toc-progress-sub">
         <span>{date}</span>

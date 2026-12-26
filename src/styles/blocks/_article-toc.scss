@@ -1,9 +1,10 @@
 /* ==========================================================================
-   文章详情页右栏：顶部阅读进度区块（阅读进度 / 百分比 / 1.5px 进度条 / 日期 / 阅读时长）
-   右栏目录本身回退使用原站样式，本文件只负责进度区块。
-   - 字体继承侧栏，字号 var(--fs-xs)（12px），行高 var(--lh-snug)；
-   - 「阅读进度」标签 var(--fw-bold)；百分比 var(--fw-medium)；
-   - 四套主题令牌：light / onojyun / dark（含 christmas 等暗色主题）。
+   文章详情页右栏：顶部阅读进度区块（V2 · 一笔画钨丝接通）
+   右栏目录本身沿用原站样式，本文件只负责阅读进度区块。
+   - 复用 _defaults.scss 的 --lamp-line / --lamp-accent，保持与正文 v7 HR #04 灯泡同源；
+   - 无外框卡片融入右栏，严禁给带底色盒子加 drop-shadow；
+   - 外层 .v2-bulb-group 只做静态定位，内层 .v2-bulb-anim 围绕局部 (12px, 11px) 原地缩放，
+     防止 CSS transform 覆盖 SVG translate(200, 1) 导致 100% 动画期间闪回起点。
    ========================================================================== */
 
 @mixin toc-progress-dark-tokens {
@@ -11,6 +12,46 @@
     --toc-muted: rgba(232, 230, 225, 0.58);
     --toc-line: rgba(255, 255, 255, 0.11);
     --toc-accent: #e5934c;
+    --lamp-hot: #ffbe73;
+    --lamp-core: #fff6dc;
+    --bulb-socket: #8b95a5;
+    --glass-tint: rgba(247, 157, 75, 0.18);
+    --glass-tint-hi: rgba(255, 198, 128, 0.3);
+    --glow-mult: 0.72;
+}
+
+@keyframes v2Ignite {
+    0% {
+        transform: scale(1);
+    }
+    35% {
+        transform: scale(1.16);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes v2Pulse {
+    0%,
+    100% {
+        opacity: 0.78;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes v2HeatBreath {
+    0%,
+    100% {
+        r: 2.1;
+        opacity: 0.92;
+    }
+    50% {
+        r: 2.9;
+        opacity: 0.52;
+    }
 }
 
 .toc-progress {
@@ -18,10 +59,16 @@
     --toc-muted: rgba(31, 30, 28, 0.56);
     --toc-line: rgba(31, 30, 28, 0.11);
     --toc-accent: #c96f2d;
+    --lamp-hot: #e86919;
+    --lamp-core: #fff3d6;
+    --bulb-socket: #7c8794;
+    --glass-tint: rgba(245, 134, 52, 0.15);
+    --glass-tint-hi: rgba(245, 134, 52, 0.28);
+    --glow-mult: 0.42;
 
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.25rem;
     margin-bottom: 1.8rem;
     font-family: inherit;
     font-size: var(--fs-xs);
@@ -50,21 +97,48 @@
         color: var(--toc-ink);
     }
 
-    .toc-progress-track {
-        inline-size: 100%;
-        block-size: 1.5px;
-        border-radius: 999px;
-        background: var(--toc-line);
-        overflow: hidden;
+    .toc-progress-sub {
+        font-variant-numeric: tabular-nums;
     }
 
-    .toc-progress-fill {
+    .toc-progress-track,
+    .v2-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        inline-size: 100%;
+        block-size: 26px;
+        margin: 2px 0 1px;
+        background: transparent;
+        overflow: visible;
+    }
+
+    /* 显式压过 _main.scss 里 `.book-toc svg { width: 1em; height: 1em; }` */
+    .v2-svg {
         display: block;
-        inline-size: 0%;
-        block-size: 100%;
-        border-radius: inherit;
-        background: var(--toc-accent);
-        transition: width 0.12s linear;
+        width: 100%;
+        height: 26px;
+        overflow: visible;
+    }
+
+    .v2-halo-svg {
+        opacity: calc(var(--v2-halo-base, 0) * var(--glow-mult, 0.42));
+    }
+
+    .v2-bulb-anim {
+        transform-origin: 12px 11px;
+    }
+
+    .v2-wrap.is-full .v2-bulb-anim {
+        animation: v2Ignite 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .v2-wrap.is-full .v2-rays {
+        animation: v2Pulse 2.4s ease-in-out infinite;
+    }
+
+    .v2-wrap.is-spark-active:not(.is-zero):not(.is-full) .v2-spark-halo {
+        animation: v2HeatBreath 1.4s ease-in-out infinite;
     }
 }
 
@@ -73,19 +147,76 @@ html.onojyun .toc-progress {
     --toc-muted: rgba(47, 40, 31, 0.58);
     --toc-line: rgba(94, 76, 51, 0.16);
     --toc-accent: #b85d22;
+    --lamp-hot: #c25711;
+    --lamp-core: #fff0cc;
+    --bulb-socket: #877660;
+    --glass-tint: rgba(217, 115, 36, 0.16);
+    --glass-tint-hi: rgba(217, 115, 36, 0.3);
+    --glow-mult: 0.36;
 }
 
 html.dark .toc-progress,
 html.christmas .toc-progress,
-html.yayu .toc-progress,
 html.yuhang .toc-progress,
-html.herblue .toc-progress,
 html.dbushell .toc-progress {
     @include toc-progress-dark-tokens;
 }
 
+html.yayu .toc-progress {
+    @include toc-progress-dark-tokens;
+    --toc-ink: #e3cc94;
+    --toc-muted: rgba(227, 204, 148, 0.58);
+    --toc-line: rgba(227, 204, 148, 0.15);
+    --toc-accent: #e0a23a;
+    --lamp-hot: #f6c462;
+    --lamp-core: #fff4cf;
+    --bulb-socket: #b09d74;
+    --glass-tint: rgba(224, 162, 58, 0.18);
+    --glass-tint-hi: rgba(246, 196, 98, 0.3);
+    --glow-mult: 0.65;
+}
+
+html.herblue .toc-progress {
+    @include toc-progress-dark-tokens;
+    --toc-ink: #c7d3ec;
+    --toc-muted: rgba(166, 180, 210, 0.58);
+    --toc-line: rgba(166, 180, 210, 0.15);
+    --toc-accent: #f79d4b;
+    --lamp-hot: #ffc382;
+    --lamp-core: #fff6dc;
+    --bulb-socket: #7c89ab;
+    --glass-tint: rgba(247, 157, 75, 0.18);
+    --glass-tint-hi: rgba(255, 204, 138, 0.32);
+    --glow-mult: 0.8;
+}
+
 @media (prefers-color-scheme: dark) {
-    html.auto .toc-progress {
+    html.auto .toc-progress,
+    html:not(.light):not(.onojyun):not(.dark):not(.christmas):not(.yayu):not(.yuhang):not(.herblue):not(.dbushell)
+        .toc-progress {
         @include toc-progress-dark-tokens;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toc-progress {
+        .v2-wrap.is-full .v2-bulb-anim,
+        .v2-wrap.is-full .v2-rays,
+        .v2-wrap.is-spark-active:not(.is-zero):not(.is-full) .v2-spark-halo {
+            animation: none;
+        }
+    }
+}
+
+/* 移动端抽屉宽度约 272px，按 224:26 等比铺满，使左右端与标题/百分比齐边 */
+.book-header aside .toc-progress {
+    .toc-progress-track,
+    .v2-wrap {
+        block-size: auto;
+    }
+
+    .v2-svg {
+        height: auto;
+        aspect-ratio: 224 / 26;
     }
 }
