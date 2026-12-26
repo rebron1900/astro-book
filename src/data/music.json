@@ -1,11 +1,59 @@
 [
   {
     "id": "2026-12-26",
-    "plays": 9,
-    "trackCount": 9,
-    "artists": 9,
-    "durationSecs": 2238,
+    "plays": 13,
+    "trackCount": 13,
+    "artists": 13,
+    "durationSecs": 3073,
     "tracks": [
+      {
+        "title": "绿光",
+        "artist": "孙燕姿",
+        "album": "",
+        "plays": 1,
+        "duration": 191,
+        "lastPlayedAt": 1798260447,
+        "time": "12:47",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/em2jwX9Z-pz3E9fHtojtvg==/109951166887388958.jpg?param=240y240",
+        "hue": 263
+      },
+      {
+        "title": "隐形的翅膀",
+        "artist": "张韶涵",
+        "album": "",
+        "plays": 1,
+        "duration": 224,
+        "lastPlayedAt": 1798260224,
+        "time": "12:43",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/PrZEpCYof9sbGKid2Djq6g==/109951167430264389.jpg?param=240y240",
+        "hue": 148
+      },
+      {
+        "title": "APT.",
+        "artist": "ROSÉ / Bruno Mars",
+        "album": "",
+        "plays": 1,
+        "duration": 169,
+        "lastPlayedAt": 1798260055,
+        "time": "12:40",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/t47xJ6AwOv9qOQ51PZoiPw==/109951170052324935.jpg?param=240y240",
+        "hue": 284
+      },
+      {
+        "title": "攀登 (Live)",
+        "artist": "潘玮柏 / G.E.M.邓紫棋 / 艾热 AIR",
+        "album": "",
+        "plays": 1,
+        "duration": 251,
+        "lastPlayedAt": 1798259804,
+        "time": "12:36",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/WlkSXIjLZcenMU1g0anGeg==/109951163589728383.jpg?param=240y240",
+        "hue": 162
+      },
       {
         "title": "画",
         "artist": "赵雷",
