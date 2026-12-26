@@ -1,11 +1,83 @@
 [
   {
     "id": "2026-12-26",
-    "plays": 37,
-    "trackCount": 37,
-    "artists": 35,
-    "durationSecs": 8322,
+    "plays": 43,
+    "trackCount": 43,
+    "artists": 39,
+    "durationSecs": 9495,
     "tracks": [
+      {
+        "title": "我会等 (Live版)",
+        "artist": "黄子弘凡 / 张远 / 路滨琪",
+        "album": "",
+        "plays": 1,
+        "duration": 211,
+        "lastPlayedAt": 1798281213,
+        "time": "18:33",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/LHhB_nK6j1WG9dSQ51uK0w==/109951171259680660.jpg?param=240y240",
+        "hue": 333
+      },
+      {
+        "title": "Sleeping In (Acoustic)",
+        "artist": "Phil Good",
+        "album": "",
+        "plays": 1,
+        "duration": 170,
+        "lastPlayedAt": 1798281044,
+        "time": "18:30",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/zQ5vrCrNONf5pr-Sv3sbmw==/109951170729570968.jpg?param=240y240",
+        "hue": 174
+      },
+      {
+        "title": "Dehors",
+        "artist": "JORDANN",
+        "album": "",
+        "plays": 1,
+        "duration": 195,
+        "lastPlayedAt": 1798280851,
+        "time": "18:27",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/7IM_iRaCe2Pe9TU7PMTdqQ==/109951169635570073.jpg?param=240y240",
+        "hue": 31
+      },
+      {
+        "title": "小美满",
+        "artist": "周深",
+        "album": "",
+        "plays": 1,
+        "duration": 214,
+        "lastPlayedAt": 1798280639,
+        "time": "18:23",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/ve0l1aPRUBPP7e4x2Oz5DA==/109951169318479430.jpg?param=240y240",
+        "hue": 19
+      },
+      {
+        "title": "快乐小狗 (ENFP)",
+        "artist": "EnjiA (魏恩佳)",
+        "album": "",
+        "plays": 1,
+        "duration": 187,
+        "lastPlayedAt": 1798280453,
+        "time": "18:20",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/EYteo5qsk2yIuUr1bfVGaA==/109951169537206067.jpg?param=240y240",
+        "hue": 350
+      },
+      {
+        "title": "Dehors（中法合唱版）",
+        "artist": "曾舜晞 / JORDANN",
+        "album": "",
+        "plays": 1,
+        "duration": 196,
+        "lastPlayedAt": 1798280258,
+        "time": "18:17",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/PwwgQoOeILQbWi4O2kqhJg==/109951169775041084.jpg?param=240y240",
+        "hue": 194
+      },
       {
         "title": "孤勇者",
         "artist": "陈奕迅",
