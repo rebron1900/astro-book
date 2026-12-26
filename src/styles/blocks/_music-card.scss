@@ -1,6 +1,7 @@
 /* ==========================================================================
    时间线「音乐」卡片（今日歌单）
-   外壳、彩条、6 格网格与全断点移动端适配统一对齐月度运动统计卡 _exercise-month-card.scss。
+   外壳、彩条与桌面端 6 格网格对齐月度运动统计卡 _exercise-month-card.scss；
+   移动端（<= 40rem）曲目列表收为单列且最多展示前 3 首。
    ========================================================================== */
 
 .music-card {
@@ -73,7 +74,7 @@
     border-radius: 2px;
 }
 
-/* 6 格紧凑曲目表（桌面 3 列 / 移动 2 列 / 超窄 1 列） */
+/* 紧凑曲目表（桌面 3 列最多 6 首 / 移动单列最多 3 首） */
 .music-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -311,7 +312,7 @@
     font-size: 0.6rem;
 }
 
-/* 移动端：网格改 2 列，封面跨两行、副信息独占第二行，对齐 .em-grid / .em-row */
+/* 移动端：曲目列表改为单列且最多显示前 3 首，行内保持横向 flex 留足歌名宽度 */
 @media (max-width: 40rem) {
     .music-card {
         padding: 0.65rem 0.7rem 0.6rem;
@@ -327,51 +328,37 @@
     }
 
     .music-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 2px 0.4rem;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
     }
 
-    /* 2 列时每格只有约 130px：标题行放曲名 + 数值，副信息独占第二行防截断 */
+    .music-row:nth-child(n + 4) {
+        display: none;
+    }
+
+    /* 单列下回归简洁横向 flex：左封面、中歌名+副信息两行省略、右等宽指标 */
     .music-row {
-        display: grid;
-        grid-template-columns: 1.45rem minmax(0, 1fr) auto;
-        grid-template-areas:
-            'thumb title metric'
-            'thumb sub sub';
-        align-items: center;
-        column-gap: 0.3rem;
-        row-gap: 0;
+        gap: 0.45rem;
         min-block-size: 2.35rem;
-        margin: 0 -0.2rem;
-        padding: 0.28rem 0.2rem;
+        margin: 0 -0.25rem;
+        padding: 0.28rem 0.25rem;
     }
 
     .music-row .mc-cover {
-        grid-area: thumb;
-        --mc-size: 1.45rem;
-        border-radius: 0.3rem;
-    }
-
-    .music-row-text {
-        display: contents;
+        --mc-size: 1.65rem;
+        border-radius: var(--radius-thumb);
     }
 
     .music-row-text b {
-        grid-area: title;
-        min-inline-size: 0;
-        font-size: 0.76rem;
+        font-size: 0.78rem;
     }
 
     .music-row-text span {
-        grid-area: sub;
-        min-inline-size: 0;
-        font-size: 0.65rem;
+        font-size: 0.68rem;
     }
 
     .music-row-metric {
-        grid-area: metric;
-        align-self: center;
-        font-size: 0.66rem;
+        font-size: 0.7rem;
     }
 
     .music-rest {
@@ -409,7 +396,7 @@
     }
 }
 
-/* 小屏手机：保持完整结构（全宽摘要 → 细彩条 → 2 列 6 格 → 底部明细按钮），与运动总结卡一致 */
+/* 小屏手机：保持完整结构（全宽摘要 → 细彩条 → 单列前 3 首 → 底部明细按钮） */
 @media (max-width: 30rem) {
     .music-feat-text {
         font-size: 0.76rem;
@@ -437,14 +424,10 @@
     }
 }
 
-/* 超窄屏（320px 一类）：6 格收成单列，曲名和数值都留足宽度 */
+/* 超窄屏（320px 一类）：收紧卡片左右边距并加高行热区，曲名和数值留足宽度 */
 @media (max-width: 22rem) {
     .music-card {
         padding-inline: 0.55rem;
-    }
-
-    .music-grid {
-        grid-template-columns: minmax(0, 1fr);
     }
 
     .music-row {

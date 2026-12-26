@@ -108,6 +108,7 @@ describe('音乐卡片结构、交互与移动端适配（对齐运动总结卡�
         const listAstro = readFileSync('src/components/islands/List.astro', 'utf8');
         expect(listAstro).not.toContain('手机上改为左侧单张封面');
         expect(listAstro).not.toContain('点按封面看完整清单');
+        expect(listAstro).toContain('桌面展示前 6 首、移动端展示前 3 首');
     });
 
     it('music-card.ts 清理小屏封面弹窗，补齐视口防溢出与无限滚动自动绑定', () => {
@@ -125,22 +126,31 @@ describe('音乐卡片结构、交互与移动端适配（对齐运动总结卡�
         expect(client).toContain('[data-timeline-list]');
     });
 
-    it('_music-card.scss 清理叠放样式、≤30rem 不再隐藏网格与按钮、全断点对齐运动总结卡', () => {
+    it('_music-card.scss 桌面 3 列 6 首不变，≤40rem 单列且隐藏第 4 条及以后（最多 3 条）', () => {
         expect(scss).not.toContain('.music-stack');
         expect(scss).toContain('.music-card:hover');
         expect(scss).toContain('.music-ratio');
         expect(scss).toContain('.music-row-metric');
-        expect(scss).toContain("grid-template-areas:\n            'thumb title metric'\n            'thumb sub sub';");
-        expect(scss).toMatch(/@media\s*\(max-height:\s*40rem\)[\s\S]*\.music-rest-list/);
-        expect(scss).toMatch(/@media\s*\(max-width:\s*22rem\)[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+        expect(scss).toMatch(/\.music-grid\s*\{[\s\S]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+
+        const media40 = scss.slice(scss.indexOf('@media (max-width: 40rem)'), scss.indexOf('@media (max-width: 30rem)'));
+        expect(media40).toMatch(/\.music-grid\s*\{[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+        expect(media40).toMatch(/\.music-row:nth-child\(n\s*\+\s*4\)\s*\{[\s\S]*display:\s*none;/);
+        expect(media40).not.toContain('grid-template-areas');
+        expect(media40).not.toContain('display: contents');
+        expect(media40).toMatch(/\.music-row\s*\{[\s\S]*min-block-size:\s*2\.35rem;/);
 
         const media30 = scss.slice(scss.indexOf('@media (max-width: 30rem)'), scss.indexOf('@media (max-height: 40rem)'));
         expect(media30).not.toContain('display: none');
         expect(media30).not.toContain('.music-grid');
         expect(media30).not.toContain('.music-rest');
 
+        expect(scss).toMatch(/@media\s*\(max-height:\s*40rem\)[\s\S]*\.music-rest-list/);
+        expect(scss).toMatch(/@media\s*\(max-width:\s*22rem\)[\s\S]*\.music-row\s*\{[\s\S]*min-block-size:\s*2\.45rem;/);
+
         const compiled = compile('src/styles/pages/timeline.scss', { style: 'expanded', quietDeps: true }).css;
         expect(compiled).toContain('.music-ratio');
+        expect(compiled).toMatch(/\.music-row:nth-child\(n\s*\+\s*4\)/);
         expect(compiled).not.toContain('.music-stack');
         expect(compiled).not.toContain('.em-stack');
     });
