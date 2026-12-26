@@ -246,5 +246,9 @@ describe('全站卡片精修系统（12px 圆角 · A 柔亮纸卡 · B2 6px 印
         const postCardHtml = listAstro.slice(postCardStart, postCardEnd);
         expect(postCardHtml).not.toContain('post-thumb');
         expect(postCardHtml).not.toContain('<img');
+
+        // 文章卡片 padding 与其他时间线主卡片（strava / health / music）保持同一档
+        const postRule = ruleBody(timelineCss, '.ledger-post') ?? '';
+        expect(postRule).toContain('padding: 0.8rem 0.9rem 0.85rem');
     });
 });

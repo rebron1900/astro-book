@@ -239,7 +239,7 @@
     position: relative;
     overflow: hidden;
     max-block-size: 11rem;
-    padding: 1rem 1.25rem 0.9rem;
+    padding: 0.8rem 0.9rem 0.85rem;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-card);
     corner-shape: squircle;
@@ -399,6 +399,9 @@
 @media (max-width: 34rem) {
     .ledger-row {
         --ledger-row-gap: 1.4rem;
+    }
+    .ledger-post {
+        padding: 0.65rem 0.75rem 0.7rem;
     }
     .ledger-post.has-thumb {
         padding-inline-end: calc(7rem + 0.75rem);

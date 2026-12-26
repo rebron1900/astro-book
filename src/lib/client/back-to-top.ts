@@ -1,7 +1,7 @@
 /**
  * 全局竖排圆形悬浮工具栏（回到顶部 + 加入评论）：
- * - 三栏页面（有可见 `.book-toc` 右侧栏）：自动计算中栏与右栏接缝 X，正骑接缝居中；
- * - 全宽 / 无侧栏页或移动端：自动切回右边缘留白停靠（移动端避开底部 TabBar）；
+ * - 三栏页面（有可见 `.book-toc` 右侧栏且视口右侧有留白）：停靠右侧栏外侧（toc.right + 16px）；
+ * - 窄桌面（右侧栏贴边）、全宽 / 无侧栏页或移动端：自动切回视口右边缘留白停靠（移动端避开底部 TabBar）；
  * - 按页面状态显示按钮：仅当页面存在 `#join-comments` 时显示评论钮；向下滚动后显示 TOP 钮并驱动外圈阅读进度环。
  *
  * 事件委托挂在 document 上只绑一次，兼容 ClientRouter 换页。
@@ -10,6 +10,9 @@
 const RING_RADIUS = 12.6;
 const RING_CIRC = 2 * Math.PI * RING_RADIUS;
 const SCROLL_SHOW_THRESHOLD = 120;
+const RAIL_SIZE = 28;
+const RAIL_OUTSIDE_GAP = 16;
+const VIEWPORT_EDGE_PAD = 12;
 
 let installed = false;
 
@@ -41,13 +44,18 @@ export function syncFloatingRailPosition() {
         window.getComputedStyle(toc!).display !== 'none';
 
     if (tocVisible && toc) {
-        const seamX = Math.round(toc.getBoundingClientRect().left);
-        rail.dataset.mode = 'seam';
-        rail.style.left = `${seamX}px`;
-    } else {
-        rail.dataset.mode = 'edge';
-        rail.style.left = '';
+        const tocRight = Math.round(toc.getBoundingClientRect().right);
+        const idealLeft = tocRight + RAIL_OUTSIDE_GAP;
+        const maxLeft = (window.innerWidth || 0) - RAIL_SIZE - VIEWPORT_EDGE_PAD;
+        if (maxLeft >= idealLeft) {
+            rail.dataset.mode = 'outside';
+            rail.style.left = `${idealLeft}px`;
+            return;
+        }
     }
+
+    rail.dataset.mode = 'edge';
+    rail.style.left = '';
 }
 
 export function syncFloatingRailState() {

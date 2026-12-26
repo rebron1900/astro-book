@@ -1,7 +1,7 @@
 /* ==========================================================================
    全局竖排圆形悬浮工具栏（28×28px 独立正圆按钮，无外层矩形框）
-   - 三栏页（data-mode="seam"）：圆心正骑中栏（.book-page）与右侧栏（.book-toc）接缝
-   - 全宽 / 无右侧栏页（data-mode="edge"）：停靠视口右侧并保留呼吸边距
+   - 三栏宽屏页（data-mode="outside"）：停靠右侧栏（.book-toc）外侧并留 16px 呼吸间距
+   - 窄桌面 / 全宽 / 无右侧栏页（data-mode="edge"）：停靠视口右侧并保留呼吸边距
    - 移动端（≤ $mobile-breakpoint）：停靠右下角，避开底部 TabBar
    ========================================================================== */
 
@@ -26,12 +26,12 @@
     transition: opacity var(--motion-fast, 160ms) ease;
 }
 
-.floating-rail[data-mode='seam'] {
-    transform: translateX(-50%);
+.floating-rail[data-mode='outside'] {
+    inset-inline-end: auto;
 }
 
 .floating-rail[data-mode='edge'] {
-    inset-inline-end: 1.5rem;
+    inset-inline-end: 1rem;
 }
 
 .floating-rail[data-empty='true'] {
@@ -206,7 +206,7 @@ html.christmas .floating-rail {
 @media screen and (max-width: $mobile-breakpoint) {
     .floating-rail,
     .floating-rail[data-mode='edge'],
-    .floating-rail[data-mode='seam'] {
+    .floating-rail[data-mode='outside'] {
         inset-inline-start: auto !important;
         inset-inline-end: 0.75rem;
         inset-block-end: calc(var(--bk-tab-space, 0px) + 0.75rem);

@@ -27,11 +27,13 @@ function makeBtn(attrs: Record<string, string> = {}) {
 function setupDom(options: {
     hasToc?: boolean;
     tocLeft?: number;
+    tocRight?: number;
     tocDisplay?: string;
     tocWidth?: number;
     hasComments?: boolean;
     scrollY?: number;
     scrollHeight?: number;
+    innerWidth?: number;
     innerHeight?: number;
 }) {
     const topBtn = makeBtn();
@@ -45,11 +47,14 @@ function setupDom(options: {
             return null;
         }
     };
+    const tocWidth = options.tocWidth ?? 256;
+    const tocLeft = options.tocLeft ?? 1024;
+    const tocRight = options.tocRight ?? tocLeft + tocWidth;
     const toc = options.hasToc
         ? {
-              offsetWidth: options.tocWidth ?? 256,
+              offsetWidth: tocWidth,
               classList: { contains: () => false },
-              getBoundingClientRect: () => ({ left: options.tocLeft ?? 1024 })
+              getBoundingClientRect: () => ({ left: tocLeft, right: tocRight })
           }
         : null;
     const pageEl = { offsetWidth: 720 };
@@ -75,6 +80,7 @@ function setupDom(options: {
     };
     const win = {
         scrollY: options.scrollY ?? 0,
+        innerWidth: options.innerWidth ?? 1440,
         innerHeight: options.innerHeight ?? 900,
         scrollTo: vi.fn(),
         getComputedStyle: () => ({ display: options.tocDisplay ?? 'block' }),
@@ -97,7 +103,7 @@ afterEach(() => {
 });
 
 describe('全局竖排圆形悬浮工具栏（FloatingRail）', () => {
-    it('样式与结构锁死 28px 独立正圆按钮、三栏接缝与全宽/移动断点规则', () => {
+    it('样式与结构锁死 28px 独立正圆按钮、右侧栏外侧与全宽/移动断点规则', () => {
         const astro = readFileSync('src/components/layout/FloatingRail.astro', 'utf8');
         const scss = readFileSync('src/styles/blocks/_floating-rail.scss', 'utf8');
         const layout = readFileSync('src/layouts/BaseLayout.astro', 'utf8');
@@ -112,8 +118,8 @@ describe('全局竖排圆形悬浮工具栏（FloatingRail）', () => {
         expect(scss).toContain('--frail-size: 28px');
         expect(scss).toContain("--frail-gap: 8px");
         expect(scss).toContain("border-radius: 50%");
-        expect(scss).toContain(".floating-rail[data-mode='seam']");
-        expect(scss).toContain('transform: translateX(-50%)');
+        expect(scss).toContain(".floating-rail[data-mode='outside']");
+        expect(scss).not.toContain(".floating-rail[data-mode='seam']");
         expect(scss).toContain(".floating-rail[data-mode='edge']");
         expect(scss).toContain('max-width: $mobile-breakpoint');
         expect(scss).toContain('--bk-tab-space');
@@ -121,11 +127,18 @@ describe('全局竖排圆形悬浮工具栏（FloatingRail）', () => {
         expect(printScss).toContain('.floating-rail');
     });
 
-    it('三栏页面正骑 .book-toc 左接缝；全宽/无侧栏页面切换至右侧边距模式', () => {
-        const threeCol = setupDom({ hasToc: true, tocLeft: 1024.4 });
+    it('三栏宽屏停靠 .book-toc 右侧外沿 +16px；窄桌面/全宽/无侧栏切至视口右侧边距模式', () => {
+        // 1440px 视口，.book-toc 右缘 1360px -> 外侧 1376px，距右缘还有 36px 足够放下 28px 按钮
+        const wideThreeCol = setupDom({ hasToc: true, tocRight: 1360.4, innerWidth: 1440 });
         syncFloatingRailPosition();
-        expect(threeCol.rail.dataset.mode).toBe('seam');
-        expect(threeCol.rail.style.left).toBe('1024px');
+        expect(wideThreeCol.rail.dataset.mode).toBe('outside');
+        expect(wideThreeCol.rail.style.left).toBe('1376px');
+
+        // 1280px 窄桌面，.book-toc 贴近视口右缘 -> 回退 edge 模式，不超出视口
+        const tightThreeCol = setupDom({ hasToc: true, tocRight: 1280, innerWidth: 1280 });
+        syncFloatingRailPosition();
+        expect(tightThreeCol.rail.dataset.mode).toBe('edge');
+        expect(tightThreeCol.rail.style.left).toBe('');
 
         const fullWidth = setupDom({ hasToc: false });
         syncFloatingRailPosition();
