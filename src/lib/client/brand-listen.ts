@@ -10,6 +10,7 @@ import {
     buildBrandListenCard,
     buildBrandListenEmptyCard,
     updateBrandListenProgress,
+    updateBrandListenShape,
     type MusicTipData
 } from './music-player';
 
@@ -173,24 +174,26 @@ export function initBrandListen(): (() => void) | void {
     if (!icons.length) return;
 
     const cached = readCache();
-    const state: { track: MusicTipData | null; startedAt: number } = cached
-        ? { track: cached.track, startedAt: cached.startedAt }
-        : { track: null, startedAt: 0 };
+    const state: { track: MusicTipData | null; startedAt: number; arrowX: number } = cached
+        ? { track: cached.track, startedAt: cached.startedAt, arrowX: 0 }
+        : { track: null, startedAt: 0, arrowX: 0 };
     const instances: Instance[] = [];
     const activeCards = new WeakMap<Instance, HTMLElement>();
     let currentKey = '';
 
     const renderInto = (inst: Instance) => {
         if (!state.track) {
-            const emptyCard = buildBrandListenEmptyCard();
+            const emptyCard = buildBrandListenEmptyCard({ arrowX: state.arrowX });
             activeCards.delete(inst);
             inst.setContent(emptyCard);
+            updateBrandListenShape(emptyCard);
             return emptyCard;
         }
         const elapsed = Math.max(0, (Date.now() - state.startedAt) / 1000);
-        const card = buildBrandListenCard({ ...state.track, elapsed });
+        const card = buildBrandListenCard({ ...state.track, elapsed }, { arrowX: state.arrowX });
         activeCards.set(inst, card);
         inst.setContent(card);
+        updateBrandListenShape(card);
         return card;
     };
 
@@ -220,32 +223,52 @@ export function initBrandListen(): (() => void) | void {
                 typeof window === 'undefined' ||
                 !Number.isFinite(window.innerWidth)
             ) {
-                return [0, 10];
+                state.arrowX = 143;
+                return [0, 2];
             }
             const brandRect = document.querySelector('.book-brand')?.getBoundingClientRect();
             const refRect = icon.getBoundingClientRect();
-            const cardWidth = Math.min(288, window.innerWidth * 0.92);
+            const cardWidth = Math.min(286, window.innerWidth * 0.92);
             const desiredLeft = brandRect ? brandRect.left : refRect.left;
             const maxLeft = Math.max(12, window.innerWidth - cardWidth - 12);
             const targetLeft = Math.min(Math.max(12, desiredLeft), maxLeft);
-            return [targetLeft - refRect.left, 10];
+            // 箭头在卡片自身顶部，尖端指向徽标中心；左对齐后它落在卡面偏右处。
+            const arrowCenter = refRect.left + refRect.width / 2;
+            state.arrowX = Math.min(Math.max(22, arrowCenter - targetLeft), cardWidth - 22);
+            return [targetLeft - refRect.left, 2];
         };
         const created = tippy(icon, {
             theme: 'brand-listen',
             placement: 'bottom-start',
-            arrow: true,
+            // 箭头由卡片自身的 SVG 裁切路径绘制，与模糊封面共享同一形状与背景层
+            arrow: false,
             maxWidth: 'min(18.5rem, 92vw)',
             interactive: false,
             appendTo: () => document.body,
             offset: alignOffset(),
             delay: [100, 40],
             content: () => {
-                if (!state.track) return buildBrandListenEmptyCard();
+                if (!state.track) return buildBrandListenEmptyCard({ arrowX: state.arrowX });
                 const elapsed = Math.max(0, (Date.now() - state.startedAt) / 1000);
-                return buildBrandListenCard({ ...state.track, elapsed });
+                return buildBrandListenCard({ ...state.track, elapsed }, { arrowX: state.arrowX });
             },
             onShow: (inst) => {
-                renderInto(inst);
+                const card = renderInto(inst);
+                // 卡片挂载进 popper 后按真实尺寸再算一次裁切路径（含箭头位置）
+                const settle = () => {
+                    if (inst.state.isDestroyed) return;
+                    if (typeof card.getBoundingClientRect === 'function' && typeof icon.getBoundingClientRect === 'function') {
+                        const cardRect = card.getBoundingClientRect();
+                        const refRect = icon.getBoundingClientRect();
+                        if (cardRect.width > 0 && refRect.width > 0) {
+                            const ax = refRect.left + refRect.width / 2 - cardRect.left;
+                            card.dataset.arrowX = String(Math.min(Math.max(22, ax), cardRect.width - 22));
+                        }
+                    }
+                    updateBrandListenShape(card);
+                };
+                if (typeof requestAnimationFrame === 'function') requestAnimationFrame(settle);
+                else settle();
             }
         });
         if (created) instances.push(created);

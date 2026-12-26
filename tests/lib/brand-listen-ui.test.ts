@@ -118,21 +118,26 @@ describe('左上角听歌状态（C1 音符循环前进 + 模糊封面浮卡）'
         const player = readFileSync('src/lib/client/music-player.ts', 'utf8');
 
         expect(client).toContain("theme: 'brand-listen'");
-        expect(client).toContain('arrow: true');
+        // 箭头由卡片自身的 SVG 裁切路径绘制，不再使用 tippy 原生箭头
+        expect(client).toContain('arrow: false');
         expect(client).toContain('alignOffset');
 
         expect(scss).toContain(".tippy-box[data-theme~='brand-listen']");
-        expect(scss).toContain('.tippy-arrow::before');
-        // 浮卡背景与箭头统一走标准卡片表面色，不再随封面主色染色
-        expect(scss).toContain('--bl-arrow-color: var(--surface-card)');
-        expect(scss).not.toContain('--bl-arrow-tint');
-        expect(client).not.toContain('--bl-arrow-tint');
-        expect(scss).toContain('background: var(--surface-card)');
-        expect(scss).toContain('mask-image: radial-gradient');
-        // 背景层统一裁边：四边渐隐回纯 --surface-card，箭头与卡边像素同色
+        expect(scss).not.toContain('.tippy-arrow::before');
+        expect(scss).not.toContain('--bl-edge-mask');
+        expect(scss).not.toContain('mask-composite: intersect');
+        // SVG 裁切窗口：模糊封面整幅铺满同一形状（含箭头），无需渐隐补丁
+        expect(scss).toContain('.bl-clipped');
+        expect(scss).toContain('filter: var(--bl-shadow)');
+        expect(scss).toContain('.bl-clip-svg');
+        expect(scss).not.toContain('mask-image: radial-gradient');
         expect(scss).toContain('.bl-backdrop');
-        expect(scss).toContain('--bl-edge-mask');
-        expect(scss).toContain('mask-composite: intersect');
+        expect(scss).toContain('background: var(--surface-card)');
+        expect(player).toContain('createBrandListenShell');
+        expect(player).toContain("clipped.className = 'bl-clipped'");
+        expect(player).toContain('clipPathUnits');
+        expect(player).toContain("userSpaceOnUse");
+        expect(player).toContain("clipped.style.setProperty('clip-path'");
         expect(player).toContain("backdrop.className = 'bl-backdrop'");
         expect(scss).toContain('transform: scale(1.22)');
         expect(scss).toContain('filter: blur(22px) saturate(1.55)');

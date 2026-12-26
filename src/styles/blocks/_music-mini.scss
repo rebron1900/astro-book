@@ -221,54 +221,37 @@
 
 /* ==========================================================================
    左上角博主听歌状态浮卡（tippy theme: brand-listen）
-   - 卡片背景色统一为标准主题卡片表面（--surface-card），箭头同色，任何曲目 / 主题下都与卡边完全一致；
-   - 封面图放大 1.22× + 22px 模糊平铺卡面，边缘渐隐回卡片表面色；
+   - 浮动窗口（圆角卡面 + 顶部指向箭头）由一条 SVG 路径统一裁切（.bl-clipped），
+     模糊封面在同一个形状里整幅铺满，箭头与卡边取自同一背景层，没有任何色差或渐隐补丁；
+   - 封面图放大 1.22× + 22px 模糊整幅铺底，叠加自适应磨砂遮罩保障文字清晰；
    - 52px 封面与右侧曲名 / 艺人·专辑 / 主题色细进度条上下等高齐平；无底部分割线。
    ========================================================================== */
 
 .tippy-box[data-theme~='brand-listen'] {
-    --bl-arrow-color: var(--surface-card);
+    --bl-shadow:
+        drop-shadow(0 14px 26px rgb(0 0 0 / 0.16)) drop-shadow(0 2px 6px rgb(0 0 0 / 0.08));
 
-    border-radius: var(--radius-card, 12px) !important;
-    corner-shape: squircle;
-    background-color: var(--surface-card) !important;
-    box-shadow:
-        0 16px 38px rgb(0 0 0 / 0.18),
-        0 2px 6px rgb(0 0 0 / 0.08) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
 }
 
 .tippy-box[data-theme~='brand-listen'] .tippy-content {
     padding: 0;
-    border-radius: calc(var(--radius-card, 12px) - 1px);
-    corner-shape: squircle;
-    overflow: hidden;
-}
-
-.tippy-box[data-theme~='brand-listen'][data-placement^='bottom'] > .tippy-arrow::before {
-    border-bottom-color: var(--bl-arrow-color) !important;
-}
-.tippy-box[data-theme~='brand-listen'][data-placement^='top'] > .tippy-arrow::before {
-    border-top-color: var(--bl-arrow-color) !important;
-}
-.tippy-box[data-theme~='brand-listen'][data-placement^='left'] > .tippy-arrow::before {
-    border-left-color: var(--bl-arrow-color) !important;
-}
-.tippy-box[data-theme~='brand-listen'][data-placement^='right'] > .tippy-arrow::before {
-    border-right-color: var(--bl-arrow-color) !important;
+    overflow: visible;
 }
 
 html.dark .tippy-box[data-theme~='brand-listen'],
 html.christmas .tippy-box[data-theme~='brand-listen'] {
-    box-shadow:
-        0 20px 46px rgb(0 0 0 / 0.56),
-        0 2px 8px rgb(0 0 0 / 0.36) !important;
+    --bl-shadow:
+        drop-shadow(0 18px 34px rgb(0 0 0 / 0.5)) drop-shadow(0 2px 8px rgb(0 0 0 / 0.3));
 }
 
 @media (prefers-color-scheme: dark) {
     html.auto .tippy-box[data-theme~='brand-listen'] {
-        box-shadow:
-            0 20px 46px rgb(0 0 0 / 0.56),
-            0 2px 8px rgb(0 0 0 / 0.36) !important;
+        --bl-shadow:
+            drop-shadow(0 18px 34px rgb(0 0 0 / 0.5)) drop-shadow(0 2px 8px rgb(0 0 0 / 0.3));
     }
 }
 
@@ -276,26 +259,6 @@ html.christmas .tippy-box[data-theme~='brand-listen'] {
     --bl-online: #28995f;
     --bl-chip-bg: rgb(255 255 255 / 0.56);
     --bl-track-bg: color-mix(in srgb, var(--body-font-color) 14%, transparent);
-    /* 四边统一渐隐：最外 4px 完全透明（纯 --surface-card），16px 处过渡到完整封面层 */
-    --bl-edge-mask:
-        linear-gradient(
-            to right,
-            transparent 0,
-            transparent 4px,
-            #000 16px,
-            #000 calc(100% - 16px),
-            #000 calc(100% - 4px),
-            transparent 100%
-        ),
-        linear-gradient(
-            to bottom,
-            transparent 0,
-            transparent 4px,
-            #000 16px,
-            #000 calc(100% - 16px),
-            #000 calc(100% - 4px),
-            transparent 100%
-        );
     --bl-scrim: linear-gradient(
         155deg,
         color-mix(in srgb, var(--body-background) 72%, transparent) 0%,
@@ -303,11 +266,11 @@ html.christmas .tippy-box[data-theme~='brand-listen'] {
     );
 
     position: relative;
+    display: block;
     inline-size: 286px;
     max-inline-size: 100%;
-    overflow: hidden;
-    background: var(--surface-card);
     color: var(--body-font-color);
+    filter: var(--bl-shadow);
 }
 
 html.dark .brand-listen-card,
@@ -343,7 +306,7 @@ html.christmas .brand-listen-card {
     display: flex;
     flex-direction: column;
     gap: 3px;
-    padding: 11px 14px;
+    padding: 21px 14px 11px;
     font-size: 0.78125rem;
     color: var(--text-muted);
 }
@@ -354,16 +317,28 @@ html.christmas .brand-listen-card {
     font-weight: 650;
 }
 
-/* 背景层（模糊封面 + 磨砂遮罩）统一裁边：箭头接触的卡边像素恒等于 --surface-card */
+/* SVG 裁切路径定义（含箭头），由脚本按卡片实际尺寸写入 d */
+.bl-clip-svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* 唯一被 SVG 路径裁切的窗口：背景层（模糊封面 + 磨砂遮罩）与文字都在这个形状里 */
+.bl-clipped {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface-card);
+}
+
 .bl-backdrop {
     position: absolute;
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    -webkit-mask-image: var(--bl-edge-mask);
-    mask-image: var(--bl-edge-mask);
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
 }
 
 .bl-bg {
@@ -372,11 +347,7 @@ html.christmas .brand-listen-card {
     background: linear-gradient(135deg, var(--bl-c1, var(--color-link)), var(--bl-c2, var(--gray-400)));
     transform: scale(1.22);
     filter: blur(22px) saturate(1.55);
-    opacity: 0.9;
     pointer-events: none;
-    /* 边缘渐隐回标准卡片表面色，箭头色 == 卡边色 */
-    -webkit-mask-image: radial-gradient(115% 120% at 34% 26%, #000 0%, rgb(0 0 0 / 0.75) 42%, transparent 82%);
-    mask-image: radial-gradient(115% 120% at 34% 26%, #000 0%, rgb(0 0 0 / 0.75) 42%, transparent 82%);
 }
 
 .bl-bg-img {
@@ -398,7 +369,7 @@ html.christmas .brand-listen-card {
 .bl-inner {
     position: relative;
     z-index: 1;
-    padding: 12px 13px 13px;
+    padding: 22px 13px 13px;
 }
 
 .bl-head {

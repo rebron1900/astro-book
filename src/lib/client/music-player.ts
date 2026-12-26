@@ -163,10 +163,90 @@ function createHeadphonesSvg(): SVGSVGElement {
     return svg;
 }
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+let brandListenClipSeq = 0;
+
+export interface BrandListenCardOptions {
+    /** 指向徽标中心的箭头 X（相对卡片左沿，px）；缺省居中。 */
+    arrowX?: number;
+}
+
+/** 圆角卡片 + 顶部指向箭头合成一条 SVG 路径（卡面与箭头同属一个形状）。 */
+export function brandListenShapePath(width: number, height: number, arrowX: number): string {
+    const r = 12;
+    const ay = 10;
+    const aw = 10;
+    const w = Math.max(width, r * 2);
+    const h = Math.max(height, ay + r * 2);
+    const ax = Math.max(r + aw, Math.min(w - r - aw, arrowX));
+    return [
+        `M ${r} ${ay}`,
+        `L ${ax - aw} ${ay}`,
+        `L ${ax} 0`,
+        `L ${ax + aw} ${ay}`,
+        `L ${w - r} ${ay}`,
+        `Q ${w} ${ay} ${w} ${ay + r}`,
+        `L ${w} ${h - r}`,
+        `Q ${w} ${h} ${w - r} ${h}`,
+        `L ${r} ${h}`,
+        `Q 0 ${h} 0 ${h - r}`,
+        `L 0 ${ay + r}`,
+        `Q 0 ${ay} ${r} ${ay}`,
+        'Z'
+    ].join(' ');
+}
+
+/** 按卡片实际尺寸重算 SVG 裁切路径（含箭头），卡片与箭头因此共享同一模糊封面背景。 */
+export function updateBrandListenShape(card: HTMLElement): void {
+    const clip = card.querySelector<SVGClipPathElement>('.bl-clip-path');
+    const path = card.querySelector<SVGPathElement>('.bl-clip-path-d');
+    if (!clip || !path) return;
+    const w = Math.round(card.offsetWidth) || 286;
+    const h = Math.round(card.offsetHeight) || 112;
+    const raw = Number(card.dataset.arrowX);
+    const ax = Number.isFinite(raw) && raw > 0 ? raw : w / 2;
+    path.setAttribute('d', brandListenShapePath(w, h, ax));
+    const frame = card.querySelector<SVGSVGElement>('.bl-clip-svg');
+    if (frame) {
+        frame.setAttribute('width', String(w));
+        frame.setAttribute('height', String(h));
+    }
+}
+
+function createBrandListenShell(card: HTMLElement, opts?: BrandListenCardOptions): HTMLElement {
+    const clipId = `bl-clip-${++brandListenClipSeq}`;
+    card.dataset.clipId = clipId;
+    if (typeof opts?.arrowX === 'number') card.dataset.arrowX = String(opts.arrowX);
+
+    const frame = document.createElementNS(SVG_NS, 'svg');
+    frame.setAttribute('class', 'bl-clip-svg');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.setAttribute('focusable', 'false');
+    const defs = document.createElementNS(SVG_NS, 'defs');
+    const clipPath = document.createElementNS(SVG_NS, 'clipPath');
+    clipPath.setAttribute('id', clipId);
+    clipPath.setAttribute('clipPathUnits', 'userSpaceOnUse');
+    clipPath.setAttribute('class', 'bl-clip-path');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('class', 'bl-clip-path-d');
+    clipPath.appendChild(path);
+    defs.appendChild(clipPath);
+    frame.appendChild(defs);
+
+    const clipped = document.createElement('div');
+    clipped.className = 'bl-clipped';
+    clipped.style.setProperty('clip-path', `url(#${clipId})`);
+
+    card.append(frame, clipped);
+    updateBrandListenShape(card);
+    return clipped;
+}
+
 /** 左上角听歌状态停播态浮卡 */
-export function buildBrandListenEmptyCard(): HTMLElement {
+export function buildBrandListenEmptyCard(opts?: BrandListenCardOptions): HTMLElement {
     const card = document.createElement('div');
     card.className = 'brand-listen-card brand-listen-card--empty';
+    const clipped = createBrandListenShell(card, opts);
     const inner = document.createElement('div');
     inner.className = 'bl-empty';
     const title = document.createElement('strong');
@@ -174,7 +254,7 @@ export function buildBrandListenEmptyCard(): HTMLElement {
     const sub = document.createElement('span');
     sub.textContent = '点击查看最近的听歌记录 →';
     inner.append(title, sub);
-    card.appendChild(inner);
+    clipped.appendChild(inner);
     return card;
 }
 
@@ -184,7 +264,7 @@ export function buildBrandListenEmptyCard(): HTMLElement {
  * - 顶行明确主语「1900 此刻正在听」+ 耳机来源胶囊，不附多余底栏与分割线；
  * - 主体左侧 52px 连续圆角封面，右侧曲名 / 艺人·专辑 / 主题色细进度条与封面等高齐平。
  */
-export function buildBrandListenCard(track: MusicTipData): HTMLElement {
+export function buildBrandListenCard(track: MusicTipData, opts?: BrandListenCardOptions): HTMLElement {
     const { c1, c2 } = musicCoverColors(track.hue);
     const card = document.createElement('div');
     card.className = 'brand-listen-card';
@@ -267,14 +347,14 @@ export function buildBrandListenCard(track: MusicTipData): HTMLElement {
     meta.append(title, sub, progress);
     body.append(cover, meta);
     inner.append(head, body);
-    // 把模糊封面与磨砂遮罩放进同一背景层统一做四边渐隐：
-    // 卡片四边（含箭头落点所在的上边缘）永远收敛为纯 --surface-card，
-    // 这样实心 --surface-card 的 tippy 箭头与卡边像素级同色，不再被封面染色差异打断。
+    // 整个浮卡（圆角卡面 + 顶部箭头）由一条 SVG 路径裁切，模糊封面在其后整幅铺满：
+    // 卡边与箭头是同一形状、同一背景层，天然同色，不再需要边缘渐隐或单独给箭头填色。
     const backdrop = document.createElement('div');
     backdrop.className = 'bl-backdrop';
     backdrop.setAttribute('aria-hidden', 'true');
     backdrop.append(bg, scrim);
-    card.append(backdrop, inner);
+    const clipped = createBrandListenShell(card, opts);
+    clipped.append(backdrop, inner);
 
     updateBrandListenProgress(card, track.elapsed ?? 0, track.duration || 210);
     return card;
