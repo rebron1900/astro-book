@@ -100,3 +100,10 @@ const excerptOf = (value: unknown, max = 150) => plainExcerpt(value, max);
     )}
     {fallback && <noscript><p class="blog-card-fallback">{fallback}</p></noscript>}
 </div>
+
+<script>
+    import { onPageLoad } from '../../lib/client/mount';
+    import { initCardFlips } from '../../lib/client/card-flip';
+
+    onPageLoad(initCardFlips);
+</script>

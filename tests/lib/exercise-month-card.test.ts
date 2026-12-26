@@ -1,34 +1,68 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-describe('月度运动卡明细浮层（对齐听歌卡 tippy hover）', () => {
-    const astro = readFileSync('src/components/islands/LedgerExerciseMonth.astro', 'utf8');
-    const client = readFileSync('src/lib/client/exercise-month-card.ts', 'utf8');
-    const scss = readFileSync('src/styles/blocks/_exercise-month-card.scss', 'utf8');
+describe('时间线卡片 3D 上下翻转（rotateX + 方案②动态伸缩高）', () => {
+    const exercise = readFileSync('src/components/islands/LedgerExerciseMonth.astro', 'utf8');
+    const emby = readFileSync('src/components/islands/LedgerEmbyGroup.astro', 'utf8');
+    const health = readFileSync('src/components/islands/HealthCard.astro', 'utf8');
+    const client = readFileSync('src/lib/client/card-flip.ts', 'utf8');
+    const scss = readFileSync('src/styles/blocks/_flip-card.scss', 'utf8');
+    const timelineScss = readFileSync('src/styles/pages/timeline.scss', 'utf8');
 
-    it('模板改为 <template> 且不再有页面内联展开面板', () => {
-        expect(astro).toContain('<template data-em-detail-template>');
-        expect(astro).toContain('data-em-rest');
-        expect(astro).not.toContain('data-em-detail hidden');
-        expect(astro).not.toContain('aria-expanded');
+    it('三张推荐卡都改用 flip-card 正反面结构，不再保留旧 tippy/内联面板', () => {
+        for (const source of [exercise, emby, health]) {
+            expect(source).toContain('data-flip-card');
+            expect(source).toContain('data-flip-inner');
+            expect(source).toContain('flip-front');
+            expect(source).toContain('flip-back');
+            expect(source).toContain('data-flip-scroll');
+            expect(source).toContain('data-flip-back');
+        }
+        expect(exercise).not.toContain('data-em-detail-template');
+        expect(exercise).not.toContain('data-em-rest');
+        expect(emby).not.toContain('emby-episode-template');
+        expect(emby).not.toContain('data-emby-episode');
+        expect(health).not.toContain('data-health-tip');
+        expect(exercise).not.toContain('tippy');
+        expect(emby).not.toContain('tippy');
+        expect(health).not.toContain('tippy');
     });
 
-    it('直接调用 tippy，不占用全局 80 条回收池', () => {
-        expect(client).toMatch(/import tippy from 'tippy\.js'/);
-        expect(client).not.toMatch(/import[^;]*createTippy/);
-        expect(client).not.toContain('createTippy(');
-        expect(client).toContain('theme: \'auto\'');
-        expect(client).toContain('placement: \'top-start\'');
-        expect(client).toContain("maxWidth: 'min(21rem, 92vw)'");
-        expect(client).toContain('interactive: true');
-        expect(client).toContain('trigger: \'mouseenter focus click\'');
-        expect(client).toContain('delay: [DEFAULT_DELAY[0], 60]');
+    it('旧的三套 tippy 客户端脚本已清理，改由 card-flip.ts 统一挂载', () => {
+        expect(existsSync('src/lib/client/exercise-month-card.ts')).toBe(false);
+        expect(existsSync('src/lib/client/emby-group.ts')).toBe(false);
+        expect(existsSync('src/lib/client/health-tips.ts')).toBe(false);
+        expect(existsSync('src/lib/client/card-flip.ts')).toBe(true);
+        const list = readFileSync('src/components/islands/List.astro', 'utf8');
+        expect(list).toContain('initCardFlips');
+        expect(list).not.toContain('initExerciseMonthCards');
+        expect(list).not.toContain('initEmbyGroups');
+        expect(list).not.toContain('initHealthTips');
+    });
+
+    it('翻转样式：rotateX(180deg)、preserve-3d、backface-visibility 与减弱动态降级', () => {
+        expect(scss).toContain('perspective: 1100px');
+        expect(scss).toContain('transform-style: preserve-3d');
+        expect(scss).toContain('backface-visibility: hidden');
+        expect(scss).toContain('-webkit-backface-visibility: hidden');
+        expect(scss).toContain('rotateX(180deg)');
+        expect(scss).toContain('height 0.36s');
+        expect(scss).toContain('prefers-reduced-motion: reduce');
+        expect(timelineScss).toContain("@import '../blocks/flip-card'");
+    });
+
+    it('客户端：方案②动态量高、上限 min(300px, 65vh)、防重绑定与无限加载补绑', () => {
+        expect(client).toContain('MAX_BACK_HEIGHT = 300');
+        expect(client).toContain('BACK_HEIGHT_RATIO = 0.65');
+        expect(client).toContain('measureBackHeight');
+        expect(client).toContain('inner.style.height');
+        expect(client).toContain("dataset.flipBound");
         expect(client).toContain('MutationObserver');
-        expect(client).toContain('emBound');
-    });
-
-    it('浮层面板样式适配 body 下的 tippy，并保留可滚动限高', () => {
-        expect(scss).toContain('.em-detail-panel');
-        expect(scss).toMatch(/\.em-detail-list\s*\{[^}]*max-block-size:\s*min\(17rem,\s*55vh\)/);
+        expect(client).toContain('aria-pressed');
+        expect(client).toContain('Enter');
+        expect(client).toContain('Escape');
+        expect(client).toContain("pointerType !== 'mouse'");
+        expect(client).toContain('data-flip-scroll');
+        expect(client).not.toContain("from 'tippy.js'");
     });
 });

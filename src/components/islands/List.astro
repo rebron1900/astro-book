@@ -504,19 +504,15 @@ function excerptText(value: string | null | undefined, max = 150) {
     import { initTimeline } from '../../lib/client/timeline';
     import { initReadingTips } from '../../lib/client/reading-tips';
     import { initReadingTruncation } from '../../lib/client/reading-truncation';
-    import { initEmbyGroups } from '../../lib/client/emby-group';
-    import { initHealthTips } from '../../lib/client/health-tips';
     import { initMusicCards } from '../../lib/client/music-card';
-    import { initExerciseMonthCards } from '../../lib/client/exercise-month-card';
+    import { initCardFlips } from '../../lib/client/card-flip';
     import { initReactions } from '../../lib/client/reactions';
 
     onPageLoad(initTimeline);
     onPageLoad(initReadingTips);
     onPageLoad(initReadingTruncation);
-    onPageLoad(initEmbyGroups);
-    onPageLoad(initHealthTips);
     onPageLoad(initMusicCards);
-    onPageLoad(initExerciseMonthCards);
+    onPageLoad(initCardFlips);
     onPageLoad(initReactions);
 </script>
 

@@ -40,6 +40,11 @@ function attach(el: Host): void {
         interactive: false,
         delay: [320, 0],
         onShow(instance) {
+            // 已翻到背面的卡片不再弹正面截断提示（触屏聚焦可能晚于翻面）
+            if (el.closest('[data-flip-card]')?.classList.contains('is-flipped')) {
+                instance.hide();
+                return;
+            }
             // 文本可能在字体加载后变化，每次显示前同步一次
             instance.setContent(el.textContent ?? '');
         }

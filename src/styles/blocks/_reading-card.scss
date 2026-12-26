@@ -105,7 +105,8 @@
     min-inline-size: 0;
 }
 
-.reading-card-shell > .reading-card {
+.reading-card-shell > .reading-card,
+.reading-card-shell .flip-card .reading-card {
     inline-size: 100%;
     overflow: hidden;
 }
@@ -354,56 +355,24 @@
     font-size: 0.75rem;
 }
 
-/* ---------- 剧集聚合卡：卡片堆叠 + 集数清单 tooltip ---------- */
+/* ---------- 剧集聚合卡：正反面 3D 翻转 + 集数清单 ---------- */
 
-/* 聚合卡下已无单独前缀元素：集数与区间同处一个 rd-stat 里 */
-
-/* 集数区间：聚合卡唯一的面板触发点，用虚线下划线提示可悬停。 */
+/* 集数区间只是卡片上的静态信息，悬停浮层已由整卡翻转替代 */
 .reading-card .emby-episode-range {
-    cursor: help;
-    text-decoration: underline dotted;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
-    text-decoration-color: color-mix(in srgb, var(--gray-500) 55%, transparent);
-}
-
-.reading-card .emby-episode-range:hover {
     color: var(--gray-700);
+    font-variant-numeric: tabular-nums;
 }
 
-.reading-card .emby-episode-range:focus-visible {
-    outline: 2px solid var(--color-link);
-    outline-offset: 2px;
-    border-radius: 0.15rem;
+.emby-flip-hint {
+    margin: 0.3rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    line-height: 1.35;
 }
 
-/* 聚合卡保留全站统一的 hover：蓝边框 + 阴影 + 上移 1px（与单集卡、阅读卡一致）；
-   集数面板仍由 tippy 负责，只在集数区间上触发。 */
-
-/* ---------- 集数清单 tooltip（每集第二行一条进度条） ---------- */
-.tippy-box[data-theme~='emby-episodes'] {
-    max-inline-size: min(30rem, 92vw);
-    font-size: 0.75rem;
-}
-
-.tippy-box[data-theme~='emby-episodes'] .tippy-content {
-    max-block-size: min(24rem, 60vh);
-    padding: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    white-space: normal;
-}
-
-.emby-episode-panel {
-    min-inline-size: 16rem;
-    padding: 0.65rem 0.75rem;
-}
-
+/* ---------- 背面集数清单（每集第二行一条进度条） ---------- */
 .emby-episode-head {
-    margin: 0 0 0.45rem;
-    color: var(--gray-600);
-    font-size: 0.75rem;
-    font-weight: 650;
+    margin: 0 0 0.35rem;
 }
 
 .emby-episode-list {
