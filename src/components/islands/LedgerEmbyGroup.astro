@@ -2,7 +2,7 @@
 /**
  * 时间线「剧集聚合」卡片：同一天、同一部剧看了 2 集以上时合成一张平铺卡。
  *
- * - 不做堆叠装饰；悬停/键盘聚焦/手机点按后整张卡上下 3D 翻转，背面列出当天每集和进度（第二行进度条）；
+ * - 不做堆叠装饰；悬停/聚焦时用 tippy 列出当天每集和进度（第二行进度条）；
  * - 当天只看了一集仍走 LedgerEmby 单集卡；
  * - 卡片只保留这一组的汇总信息：集数、剧名、集数范围、简介、评分；
  * - 多集卡不显示进度条，进度属于单集卡和 Emby 本身的观看记录。
@@ -70,17 +70,6 @@ const stateLabel = `${latest.title}，${entries.length} 集，最后一条 ${lat
 
 <div class="reading-card-shell rx-card rd-cover-mode" data-rid={rid}>
 <div
-    class="flip-card flip-card--emby"
-    data-flip-card
-    data-flip-kind="emby-group"
-    role="button"
-    tabindex="0"
-    aria-pressed="false"
-    aria-label={`${stateLabel}，查看每集进度`}
->
-<div class="flip-inner" data-flip-inner>
-<div class="flip-face flip-front">
-<div
     class="reading-card neodb-card emby-card emby-group"
     data-emby-state={watch.state}
     data-episode-count={entries.length}
@@ -117,17 +106,12 @@ const stateLabel = `${latest.title}，${entries.length} 集，最后一条 ${lat
             <span class="entry-title" title={latest.title}>{spaceText(latest.title)}</span>
         </h2>
         {overview && <p class="reading-desc">{spaceText(overview)}</p>}
-        <p class="emby-flip-hint" aria-hidden="true">悬停 / 点按看每集进度</p>
     </div>
-</div>
-</div>
 
-<div class="flip-face flip-back emby-flip-back" data-flip-back aria-hidden="true">
-    <div class="flip-back-head emby-episode-head">
-        <b>{spaceText(latest.title)} · 共 {entries.length} 集</b>
-        <span>{subtitle}</span>
-    </div>
-            <ul class="flip-back-scroll emby-episode-list" data-flip-scroll>
+    <template class="emby-episode-template">
+        <div class="emby-episode-panel">
+            <p class="emby-episode-head">{spaceText(latest.title)} · 共 {entries.length} 集</p>
+            <ul class="emby-episode-list">
                 {episodeOrder.map((entry) => {
                     const state = embyCardState(entry);
                     const stateText =
@@ -146,9 +130,8 @@ const stateLabel = `${latest.title}，${entries.length} 集，最后一条 ${lat
                     );
                 })}
             </ul>
-            <div class="flip-back-foot" aria-hidden="true">上下滑动看全部</div>
-</div>
-</div>
+        </div>
+    </template>
 </div>
 <ReactionDock rid={rid} />
 </div>

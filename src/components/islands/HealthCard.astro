@@ -21,25 +21,12 @@ const rid = healthRid(day.id);
 const stats = dayStats(day);
 const title = rating?.title ?? dayTitle(day);
 const displayTitle = spaceText(title);
-// rating.detail 形如「78 分 · 睡眠 30/30 · 步数 25/25」：首段是总分，其余逐项拆到背面列表
-const detailItems = rating ? rating.detail.split(' · ').slice(1) : [];
 ---
 
 <ReactionCard rid={rid}>
-<div
-    class:list={['flip-card', 'flip-card--health', { 'is-static': !rating }]}
-    data-flip-card={rating ? '' : undefined}
-    data-flip-kind={rating ? 'health' : undefined}
-    role={rating ? 'button' : undefined}
-    tabindex={rating ? 0 : undefined}
-    aria-pressed={rating ? 'false' : undefined}
-    aria-label={rating ? `${displayTitle}，${rating.score} 分，查看评级细则` : undefined}
->
-    <div class="flip-inner" data-flip-inner>
-        <div class="flip-face flip-front">
 <div class="strava-card health-card" data-health-date={day.id}>
     {rating && (
-        <span class:list={['health-badge', `level-${rating.level}`]} aria-label={`${rating.score} 分，${rating.title}`}>
+        <span class:list={['health-badge', `level-${rating.level}`]} data-health-tip={rating.detail} data-health-tip-title={rating.title} aria-label={`${rating.score} 分，${rating.title}`}>
             {/* 星标和阅读卡的划线图标同一套几何：跟着字号的 0.85em，stroke 继承，只做装饰 */}
             <svg class="card-badge-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#mi-score"></use></svg>
             <span class="health-badge-score">{rating.score}</span>
@@ -66,26 +53,6 @@ const detailItems = rating ? rating.detail.split(' · ').slice(1) : [];
                 ))
             }
         </dl>
-        {rating && <p class="health-flip-hint" aria-hidden="true">悬停 / 点按看评级细则</p>}
-    </div>
-</div>
-        </div>
-
-        {rating && (
-            <div class="flip-face flip-back health-flip-back" data-flip-back aria-hidden="true">
-                <div class="flip-back-head">
-                    <b>健康评级 · {rating.title}</b>
-                    <span>{rating.score} 分</span>
-                </div>
-                <div class="flip-back-scroll" data-flip-scroll>
-                    <ul class="health-tip-list">
-                        {detailItems.map((item) => <li>{item}</li>)}
-                    </ul>
-                    <p class="health-tip-note">{rating.note}</p>
-                </div>
-                <div class="flip-back-foot" aria-hidden="true">上下滑动看全部</div>
-            </div>
-        )}
     </div>
 </div>
 </ReactionCard>

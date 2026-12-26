@@ -28,6 +28,7 @@
   z-index: 2;
   background: color-mix(in srgb, var(--badge-color) 13%, transparent);
   color: var(--badge-color);
+  cursor: help;
 }
 
 /* 五级各自一色：分数一眼能分档，但只在这么小的面积上用色 */
@@ -47,43 +48,23 @@
   --badge-color: #b91c1c;
 }
 
-/* 翻转背面：评级细则逐项得分，比一整行中点串起来好读 */
+/* 分数角标的 tippy 面板：标题 + 总分一行，其余各项得分逐行，比一整行中点串起来好读 */
+.health-tip-head {
+  margin: 0;
+  color: var(--body-font-color);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
 .health-tip-list {
   display: grid;
-  gap: 0.2rem;
-  margin: 0;
+  gap: 0.15rem;
+  margin: 0.3rem 0 0;
   padding: 0;
   list-style: none;
   color: var(--gray-700);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-}
-
-.health-tip-list li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-block: 0.18rem;
-  border-block-end: 1px dashed color-mix(in srgb, var(--body-font-color) 9%, transparent);
-}
-
-.health-tip-list li:last-child {
-  border-block-end: 0;
-}
-
-.health-tip-note {
-  margin: 0.4rem 0 0;
-  color: var(--text-muted);
-  font-size: 0.6875rem;
-  line-height: 1.45;
-}
-
-.health-flip-hint {
-  margin: 0.5rem 0 0;
-  color: var(--text-muted);
-  font-size: 0.6875rem;
-  line-height: 1.35;
 }
 
 /* 右上角被角标占了，标题行右侧留出它的位置（图标 + 两位分数 ≈ 2.4rem，再多留半格） */

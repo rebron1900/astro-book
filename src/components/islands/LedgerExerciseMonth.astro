@@ -2,9 +2,9 @@
 /**
  * 月度运动统计卡片（方案 B：项目聚合 + 月度指标）。
  * 外壳与节奏对齐听歌卡 LedgerMusic.astro：左侧叠放主力运动徽章 + 右侧汇总，
- * 中间一条按运动时长占比的细彩条，6 格 = 前 3 格运动类型汇总 + 3 格关键指标。
- * 悬停 / 键盘聚焦 / 手机点按后整张卡上下 3D 翻转（rotateX），背面显示可滚动的
- * 完整月度运动清单（交互见 lib/client/card-flip.ts，样式见 blocks/_flip-card.scss）。
+ * 中间一条按运动时长占比的细彩条，6 格 = 前 3 格运动类型汇总 + 3 格关键指标，
+ * 底部入口悬停 / 聚焦 / 点按由 tippy 弹出可滚动完整运动清单（模板见下，
+ * 交互见 lib/client/exercise-month-card.ts，对齐听歌卡 music-card.ts）。
  */
 import type { ExerciseMonthSummary, MonthlySportSummary } from '../../lib/exercise-monthly';
 import {
@@ -60,17 +60,6 @@ function cellTitle(sport: MonthlySportSummary) {
 }
 ---
 
-<div
-    class="flip-card flip-card--exercise"
-    data-flip-card
-    data-flip-kind="exercise-month"
-    role="button"
-    tabindex="0"
-    aria-pressed="false"
-    aria-label={`${summary.label}运动月度总结，查看全部 ${summary.count} 次运动明细`}
->
-    <div class="flip-inner" data-flip-inner>
-        <div class="flip-face flip-front">
 <div class="exercise-month-card" data-exercise-month-card data-month={summary.month} aria-label={`${summary.label}运动月度总结`}>
     <div class="em-feat">
         <div class="em-stack" aria-hidden="true">
@@ -145,20 +134,24 @@ function cellTitle(sport: MonthlySportSummary) {
         </div>
     </div>
 
-    <span class="em-toggle" aria-hidden="true">
-        <span class="em-dots"><i /><i /><i /></span>
+    <button
+        type="button"
+        class="em-toggle"
+        data-em-rest
+        aria-label={`查看 ${summary.label}全部 ${summary.count} 次运动明细`}
+    >
+        <span class="em-dots" aria-hidden="true"><i /><i /><i /></span>
         <span>查看全部 <b>{summary.count}</b> 次运动明细</span>
-        <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
-    </span>
-</div>
-        </div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+    </button>
 
-        <div class="flip-face flip-back em-detail-panel" data-flip-back aria-hidden="true">
-            <div class="flip-back-head em-detail-head">
+    <template data-em-detail-template>
+        <div class="em-detail-panel">
+            <div class="em-detail-head">
                 <b>{summary.label}运动清单</b>
                 <span>共 {summary.count} 次 · {distanceLabel}</span>
             </div>
-            <div class="flip-back-scroll em-detail-list" data-flip-scroll>
+            <div class="em-detail-list">
                 {summary.records.map((record) => (
                     <div class="em-detail-item">
                         <span class="em-dot" style={`background:${SPORT_META[record.sport]?.color ?? 'var(--gray-400)'}`} data-sport={record.sport} aria-hidden="true" />
@@ -170,7 +163,6 @@ function cellTitle(sport: MonthlySportSummary) {
                     </div>
                 ))}
             </div>
-            <div class="flip-back-foot" aria-hidden="true">上下滑动看全部</div>
         </div>
-    </div>
+    </template>
 </div>
