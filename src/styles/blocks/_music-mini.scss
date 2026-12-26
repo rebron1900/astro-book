@@ -258,7 +258,8 @@ html.christmas .tippy-box[data-theme~='brand-listen'] {
 
 .brand-listen-card {
     --bl-online: #28995f;
-    --bl-chip-bg: rgb(255 255 255 / 0.56);
+    /* 来源徽标底色用主题卡片表面色，深色/浅色主题下都自动与文字保持高对比。 */
+    --bl-chip-bg: color-mix(in srgb, var(--surface-card) 88%, transparent);
     --bl-track-bg: color-mix(in srgb, var(--body-font-color) 14%, transparent);
     --bl-scrim: linear-gradient(
         155deg,
@@ -275,9 +276,9 @@ html.christmas .tippy-box[data-theme~='brand-listen'] {
 }
 
 html.dark .brand-listen-card,
-html.christmas .brand-listen-card {
+html.christmas .brand-listen-card,
+html[data-theme-type='dark'] .brand-listen-card {
     --bl-online: #45c486;
-    --bl-chip-bg: rgb(255 255 255 / 0.12);
     --bl-track-bg: rgb(255 255 255 / 0.18);
     --bl-scrim: linear-gradient(
         155deg,
@@ -289,7 +290,6 @@ html.christmas .brand-listen-card {
 @media (prefers-color-scheme: dark) {
     html.auto .brand-listen-card {
         --bl-online: #45c486;
-        --bl-chip-bg: rgb(255 255 255 / 0.12);
         --bl-track-bg: rgb(255 255 255 / 0.18);
         --bl-scrim: linear-gradient(
             155deg,
@@ -433,8 +433,9 @@ html.christmas .brand-listen-card {
     border: 1px solid color-mix(in srgb, var(--body-font-color) 11%, transparent);
     border-radius: 999px;
     background: var(--bl-chip-bg);
-    color: var(--text-muted);
+    color: var(--body-font-color);
     font-size: 0.65625rem;
+    font-weight: 550;
     line-height: 1.3;
 }
 
