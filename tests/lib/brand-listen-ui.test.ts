@@ -118,9 +118,16 @@ describe('左上角听歌状态（C1 音符循环前进 + 模糊封面浮卡）'
 
         expect(client).toContain("theme: 'brand-listen'");
         expect(client).toContain('arrow: true');
+        expect(client).toContain('alignOffset');
 
         expect(scss).toContain(".tippy-box[data-theme~='brand-listen']");
         expect(scss).toContain('.tippy-arrow::before');
+        // 浮卡背景与箭头统一走标准卡片表面色，不再随封面主色染色
+        expect(scss).toContain('--bl-arrow-color: var(--surface-card)');
+        expect(scss).not.toContain('--bl-arrow-tint');
+        expect(client).not.toContain('--bl-arrow-tint');
+        expect(scss).toContain('background: var(--surface-card)');
+        expect(scss).toContain('mask-image: radial-gradient');
         expect(scss).toContain('transform: scale(1.22)');
         expect(scss).toContain('filter: blur(22px) saturate(1.55)');
         expect(scss).toContain('block-size: 52px');

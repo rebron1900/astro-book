@@ -6,7 +6,6 @@
  */
 import tippy from 'tippy.js';
 import type { Instance } from 'tippy.js';
-import { musicCoverColors } from '../music';
 import {
     buildBrandListenCard,
     buildBrandListenEmptyCard,
@@ -182,17 +181,13 @@ export function initBrandListen(): (() => void) | void {
     let currentKey = '';
 
     const renderInto = (inst: Instance) => {
-        const box = inst.popper?.querySelector<HTMLElement>('.tippy-box');
         if (!state.track) {
-            box?.style.removeProperty('--bl-arrow-tint');
             const emptyCard = buildBrandListenEmptyCard();
             activeCards.delete(inst);
             inst.setContent(emptyCard);
             return emptyCard;
         }
         const elapsed = Math.max(0, (Date.now() - state.startedAt) / 1000);
-        const { c1 } = musicCoverColors(state.track.hue);
-        box?.style.setProperty('--bl-arrow-tint', c1);
         const card = buildBrandListenCard({ ...state.track, elapsed });
         activeCards.set(inst, card);
         inst.setContent(card);
@@ -216,6 +211,25 @@ export function initBrandListen(): (() => void) | void {
         // 直接创建，不走 createTippy 的共享上限池：长列表页面（如首页 4298 条）
         // 会创建大量 tippy，共享池超 80 个时会回收最早的实例，把常驻的 brand 徽标销毁，
         // 导致除音乐分类页外悬停都不弹浮卡。生命周期由下方 cleanup 负责。
+        // 卡片整体向左对齐站点 brand 左沿（箭头仍指向徽标中心，落在卡片偏右处），
+        // 不再从徽标左侧起贴着右半屏展开；小屏时钳制在视口左右 12px 内。
+        const alignOffset = (): [number, number] => {
+            if (
+                typeof document.querySelector !== 'function' ||
+                typeof icon.getBoundingClientRect !== 'function' ||
+                typeof window === 'undefined' ||
+                !Number.isFinite(window.innerWidth)
+            ) {
+                return [0, 10];
+            }
+            const brandRect = document.querySelector('.book-brand')?.getBoundingClientRect();
+            const refRect = icon.getBoundingClientRect();
+            const cardWidth = Math.min(288, window.innerWidth * 0.92);
+            const desiredLeft = brandRect ? brandRect.left : refRect.left;
+            const maxLeft = Math.max(12, window.innerWidth - cardWidth - 12);
+            const targetLeft = Math.min(Math.max(12, desiredLeft), maxLeft);
+            return [targetLeft - refRect.left, 10];
+        };
         const created = tippy(icon, {
             theme: 'brand-listen',
             placement: 'bottom-start',
@@ -223,7 +237,7 @@ export function initBrandListen(): (() => void) | void {
             maxWidth: 'min(18.5rem, 92vw)',
             interactive: false,
             appendTo: () => document.body,
-            offset: [0, 10],
+            offset: alignOffset(),
             delay: [100, 40],
             content: () => {
                 if (!state.track) return buildBrandListenEmptyCard();

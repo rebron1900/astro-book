@@ -221,17 +221,17 @@
 
 /* ==========================================================================
    左上角博主听歌状态浮卡（tippy theme: brand-listen）
-   - 带原生指向箭头，并按当前曲目主色轻度染色，与放大模糊封面背景自然衔接；
-   - 封面图放大 1.22× + 22px 模糊铺满整卡背景，叠加三主题自适应磨砂遮罩；
+   - 卡片背景色统一为标准主题卡片表面（--surface-card），箭头同色，任何曲目 / 主题下都与卡边完全一致；
+   - 封面图放大 1.22× + 22px 模糊平铺卡面，边缘渐隐回卡片表面色；
    - 52px 封面与右侧曲名 / 艺人·专辑 / 主题色细进度条上下等高齐平；无底部分割线。
    ========================================================================== */
 
 .tippy-box[data-theme~='brand-listen'] {
-    --bl-arrow-color: color-mix(in srgb, var(--body-background) 82%, var(--bl-arrow-tint, var(--body-background)));
+    --bl-arrow-color: var(--surface-card);
 
     border-radius: var(--radius-card, 12px) !important;
     corner-shape: squircle;
-    background-color: var(--body-background) !important;
+    background-color: var(--surface-card) !important;
     box-shadow:
         0 16px 38px rgb(0 0 0 / 0.18),
         0 2px 6px rgb(0 0 0 / 0.08) !important;
@@ -259,7 +259,6 @@
 
 html.dark .tippy-box[data-theme~='brand-listen'],
 html.christmas .tippy-box[data-theme~='brand-listen'] {
-    --bl-arrow-color: color-mix(in srgb, var(--body-background) 76%, var(--bl-arrow-tint, var(--body-background)));
     box-shadow:
         0 20px 46px rgb(0 0 0 / 0.56),
         0 2px 8px rgb(0 0 0 / 0.36) !important;
@@ -267,7 +266,6 @@ html.christmas .tippy-box[data-theme~='brand-listen'] {
 
 @media (prefers-color-scheme: dark) {
     html.auto .tippy-box[data-theme~='brand-listen'] {
-        --bl-arrow-color: color-mix(in srgb, var(--body-background) 76%, var(--bl-arrow-tint, var(--body-background)));
         box-shadow:
             0 20px 46px rgb(0 0 0 / 0.56),
             0 2px 8px rgb(0 0 0 / 0.36) !important;
@@ -288,6 +286,7 @@ html.christmas .tippy-box[data-theme~='brand-listen'] {
     inline-size: 286px;
     max-inline-size: 100%;
     overflow: hidden;
+    background: var(--surface-card);
     color: var(--body-font-color);
 }
 
@@ -343,6 +342,9 @@ html.christmas .brand-listen-card {
     filter: blur(22px) saturate(1.55);
     opacity: 0.9;
     pointer-events: none;
+    /* 边缘渐隐回标准卡片表面色，箭头色 == 卡边色 */
+    -webkit-mask-image: radial-gradient(115% 120% at 34% 26%, #000 0%, rgb(0 0 0 / 0.75) 42%, transparent 82%);
+    mask-image: radial-gradient(115% 120% at 34% 26%, #000 0%, rgb(0 0 0 / 0.75) 42%, transparent 82%);
 }
 
 .bl-bg-img {
