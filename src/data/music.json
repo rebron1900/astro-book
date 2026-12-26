@@ -1,11 +1,50 @@
 [
   {
     "id": "2026-12-26",
-    "plays": 50,
-    "trackCount": 50,
-    "artists": 46,
-    "durationSecs": 11353,
+    "plays": 53,
+    "trackCount": 53,
+    "artists": 48,
+    "durationSecs": 12139,
     "tracks": [
+      {
+        "title": "成都",
+        "artist": "赵雷",
+        "album": "成都",
+        "plays": 1,
+        "duration": 328,
+        "lastPlayedAt": 1798284677,
+        "time": "19:31",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/57o5J3oaf1srPog40IU1Aw==/109951174184968965.jpg?param=240y240",
+        "genre": "民谣",
+        "hue": 123
+      },
+      {
+        "title": "心许百年",
+        "artist": "王天戈",
+        "album": "心许百年",
+        "plays": 1,
+        "duration": 211,
+        "lastPlayedAt": 1798284463,
+        "time": "19:27",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/6dmNTvkR3nzB3VzMneaBWQ==/109951168129300804.jpg?param=240y240",
+        "genre": null,
+        "hue": 39
+      },
+      {
+        "title": "风吹麦浪",
+        "artist": "李健",
+        "album": "想念你",
+        "plays": 1,
+        "duration": 247,
+        "lastPlayedAt": 1798284199,
+        "time": "19:23",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/AFbJ1KzfXApdFO9owHCEfA==/109951163432573502.jpg?param=240y240",
+        "genre": null,
+        "hue": 208
+      },
       {
         "title": "带我走",
         "artist": "杨丞琳",
@@ -549,7 +588,7 @@
         "time": "07:54",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/44C9adoo__2BAcbQxL28iA==/109951174184418317.jpg?param=240y240",
-        "genre": null,
+        "genre": "民谣",
         "hue": 261
       },
       {
@@ -1386,7 +1425,7 @@
         "time": "18:01",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/u444uRMPk7cYUZCNEdDs0g==/109951168980031067.jpg?param=240y240",
-        "genre": null,
+        "genre": "电子",
         "hue": 273
       },
       {
@@ -1672,7 +1711,7 @@
         "time": "16:47",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/m0rtU05tXp5J0aQuDx3hrA==/109951174144367775.jpg?param=240y240",
-        "genre": null,
+        "genre": "电子",
         "hue": 157
       },
       {
@@ -2023,7 +2062,7 @@
         "time": "13:10",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/hjEbMiJDJqgM9yxFACiztg==/109951164389284166.jpg?param=240y240",
-        "genre": null,
+        "genre": "电子",
         "hue": 117
       },
       {
@@ -2700,7 +2739,7 @@
         "time": "15:24",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/BIlNOa7QqYmHZVxTXKfZCw==/109951172240217804.jpg?param=240y240",
-        "genre": null,
+        "genre": "韩流",
         "hue": 161
       },
       {
@@ -3719,7 +3758,7 @@
         "time": "13:22",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/e9Yh_SIgH8FkmgIVsCXfCA==/109951173428498606.jpg?param=240y240",
-        "genre": null,
+        "genre": "粤语流行",
         "hue": 191
       },
       {
@@ -3784,7 +3823,7 @@
         "time": "09:39",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Si7JfurIvCjNjvdCNR-A3g==/2531075768638413.jpg?param=240y240",
-        "genre": null,
+        "genre": "摇滚",
         "hue": 126
       },
       {
@@ -3823,7 +3862,7 @@
         "time": "09:31",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/AwTJ9_xMfL1lWrjJ9F08ZQ==/109951170416940191.jpg?param=240y240",
-        "genre": null,
+        "genre": "电子",
         "hue": 345
       },
       {
@@ -4634,7 +4673,7 @@
         "time": "17:45",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/49HtQWsgLmOALEW728-FnA==/109951166270377474.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 279
       },
       {
@@ -4972,7 +5011,7 @@
         "time": "15:57",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/JmeLbT0Z3dkRGoP-G3Xh1w==/18604836255326600.jpg?param=240y240",
-        "genre": "说唱",
+        "genre": "R&B",
         "hue": 119
       },
       {
