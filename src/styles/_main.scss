@@ -1136,19 +1136,19 @@ html {
             padding-inline-start: 0.6rem;
         }
 
-        a:not(.toc-cat-link) {
+        a:not(.toc-cat-link):not(.nl-credit-link) {
             display: block;
             padding: 0.5rem 0.6rem;
             border-radius: 0.6rem;
             -webkit-tap-highlight-color: transparent;
         }
 
-        a:not(.toc-cat-link):active {
+        a:not(.toc-cat-link):not(.nl-credit-link):active {
             background: color-mix(in srgb, var(--gray-700) 12%, transparent);
         }
 
-        a:not(.toc-cat-link).active,
-        li:not(.toc-cat-group):not(.toc-cat-subitem).active > a:not(.toc-cat-link) {
+        a:not(.toc-cat-link):not(.nl-credit-link).active,
+        li:not(.toc-cat-group):not(.toc-cat-subitem).active > a:not(.toc-cat-link):not(.nl-credit-link) {
             background: color-mix(in srgb, var(--color-link) 10%, transparent);
         }
     }

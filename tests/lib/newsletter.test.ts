@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { parseHTML } from 'linkedom';
 
@@ -205,5 +206,15 @@ describe('initNewsletter 表单交互', () => {
         expect(open).toBe(true);
         cleanup();
         expect(open).toBe(false);
+    });
+
+    it('弹窗底部 amber.pub 署名链接保持单行不被移动端抽屉链接规则覆盖为块级', () => {
+        const component = readFileSync('src/components/ui/NewsletterSubscribe.astro', 'utf8');
+        const mainScss = readFileSync('src/styles/_main.scss', 'utf8');
+        const nlScss = readFileSync('src/styles/blocks/_newsletter.scss', 'utf8');
+
+        expect(component).toContain('class="nl-credit-link"');
+        expect(mainScss).toContain('a:not(.toc-cat-link):not(.nl-credit-link)');
+        expect(nlScss).toMatch(/\.nl-credit--dialog[\s\S]*display:\s*inline-flex;[\s\S]*flex-wrap:\s*nowrap;[\s\S]*white-space:\s*nowrap;/);
     });
 });
