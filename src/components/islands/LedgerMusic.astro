@@ -1,14 +1,13 @@
 ---
 /**
  * 时间线「音乐」卡（今日歌单）：
- * 顶部专辑封面叠放 + 当日汇总；3 列紧凑曲目表，默认展示 6 首（2 行）。
- * 小屏（≤30rem）改为影视卡式布局：左侧单张封面，右侧汇总摘要，不展示曲目行，
- * 不显示卡片底部的入口，悬停 / 聚焦 / 点按封面看完整清单。
- * 桌面端超出的部分收进「还有 N 首」，悬停 / 聚焦 / 点击由 tippy 弹出可滚动完整清单；
- * 悬停 / 聚焦任意曲目行或封面，由 tippy 弹出 mini 播放器（见 lib/client/music-card.ts）。
+ * 外壳与节奏对齐月度运动统计卡 LedgerExerciseMonth.astro：
+ * 顶部全宽两行汇总 + 5px 按歌手收听时长占比细彩条 + 6 格紧凑曲目表（桌面 3 列 / 移动 2 列 / 超窄 1 列），
+ * 底部原生按钮悬停 / 聚焦 / 点按由 tippy 弹出可滚动完整曲目清单；
+ * 悬停 / 聚焦 / 触屏点按任意曲目行，由 tippy 弹出 mini 播放器（见 lib/client/music-card.ts）。
  */
 import type { MusicDay } from '../../lib/music';
-import { formatClock, musicCoverColors, musicDaySummary } from '../../lib/music';
+import { formatClock, musicCoverColors, musicDaySummary, musicRatioSegments } from '../../lib/music';
 import { spaceText } from '../../lib/pangu';
 
 const { day } = Astro.props as { day: MusicDay };
@@ -17,26 +16,27 @@ const summary = musicDaySummary(day);
 const top = summary.top;
 // 曲名里的空格用不换行空格，窄屏换行时不会把《Not Friendly》从中间拆开
 const topTitle = top ? spaceText(top.title).replace(/\s+/g, '\u00a0') : undefined;
-// 封面叠放：取不同专辑封面（最多 5 张），桌面端只露前 3 张，小屏只露第 1 张
-const feat: MusicDay['tracks'] = [];
-const seenCovers = new Set<string>();
-for (const track of day.tracks) {
-    const key = track.cover ?? `hue:${track.hue}:${track.album}:${track.artist}`;
-    if (seenCovers.has(key)) continue;
-    seenCovers.add(key);
-    feat.push(track);
-    if (feat.length === 5) break;
-}
 const visibleTracks = day.tracks.slice(0, VISIBLE_LIMIT);
-const restTracks = day.tracks.slice(VISIBLE_LIMIT);
-// 小屏左侧只保留一张封面，其余封面仅用于桌面叠放
 const panelTracks = day.tracks;
-const restCountWide = restTracks.length;
+const ratioSegments = musicRatioSegments(day.tracks);
+const ratioLabel = ratioSegments.map((seg) => `${spaceText(seg.label)} ${seg.percent}%`).join('，');
 
 function fallbackStyle(hue: number) {
     const { c1, c2 } = musicCoverColors(hue);
     return `--c1:${c1};--c2:${c2}`;
 }
+
+function trackMetric(track: MusicDay['tracks'][number]): { text: string; aria: string } | null {
+    if (track.plays > 1) {
+        return { text: `×${track.plays}`, aria: `今天播放 ${track.plays} 次` };
+    }
+    if (track.duration > 0) {
+        const clock = formatClock(track.duration);
+        return { text: clock, aria: `时长 ${clock}` };
+    }
+    return null;
+}
+
 function tipAttrs(track: MusicDay['tracks'][number]) {
     return {
         'data-music-tip': '',
@@ -55,58 +55,68 @@ function tipAttrs(track: MusicDay['tracks'][number]) {
 
 <div class={`music-card${day.tracks.length === 0 ? ' music-card--empty' : ''}`} data-music-card data-music-date={day.id}>
     <div class="music-feat">
-        <div class="music-stack" data-music-stack>
-            {feat.map((track) => (
-                <div class="mc-cover" style={fallbackStyle(track.hue)} data-letter={track.title.trim().slice(0, 1).toUpperCase()} {...tipAttrs(track)}>
-                    {track.cover && <img src={track.cover} loading="lazy" decoding="async" alt="" onerror="this.remove()" />}
-                </div>
-            ))}
-        </div>
         {top ? (
             <p class="music-feat-text">
-                <span>今天听了 <b>{day.trackCount} 首</b>，共 <b class="music-feat-duration">{summary.durationLabel}</b>；</span>
-                <span>最常回放的是 <b>{spaceText(top.artist)}</b> 的《{topTitle}》 ×{top.plays}。</span>
+                <span>
+                    今天听了 <b class="music-nowrap">{day.trackCount} 首</b>，<span class="music-nowrap">共 <b>{summary.durationLabel}</b></span>{summary.plays > day.trackCount ? <>、<b class="music-nowrap">{summary.plays} 次播放</b></> : ''}；
+                </span>
+                <span>
+                    最常回放的是 <b>{spaceText(top.artist)}</b> 的《{topTitle}》 <span class="music-nowrap">×{top.plays}</span>。
+                </span>
             </p>
         ) : (
             <p class="music-feat-text">今天没有收听记录。</p>
         )}
     </div>
 
-    <div class="music-grid">
-        {visibleTracks.map((track) => (
-            <div class="music-row" {...tipAttrs(track)} tabindex="0">
-                <div class="mc-cover" style={fallbackStyle(track.hue)} data-letter={track.title.trim().slice(0, 1).toUpperCase()}>
-                    {track.cover && <img src={track.cover} loading="lazy" decoding="async" alt="" onerror="this.remove()" />}
-                </div>
-                <div class="music-row-text">
-                    <b>{spaceText(track.title)}</b>
-                    <span>{spaceText(track.artist)} · {track.time}</span>
-                </div>
-                {track.plays > 1 && <span class="music-row-plays" aria-label={`今天播放 ${track.plays} 次`}>×{track.plays}</span>}
-            </div>
-        ))}
-    </div>
+    {ratioSegments.length > 0 && (
+        <div class="music-ratio" role="img" aria-label={`收听时长占比：${ratioLabel}`}>
+            {ratioSegments.map((seg) => (
+                <i style={`flex:${Math.max(1, Math.round(seg.weight))} 1 0;background:${seg.color}`} title={`${spaceText(seg.label)} ${seg.percent}%`} />
+            ))}
+        </div>
+    )}
+
+    {visibleTracks.length > 0 && (
+        <div class="music-grid">
+            {visibleTracks.map((track) => {
+                const metric = trackMetric(track);
+                return (
+                    <div class="music-row" {...tipAttrs(track)} tabindex="0">
+                        <div class="mc-cover" style={fallbackStyle(track.hue)} data-letter={track.title.trim().slice(0, 1).toUpperCase()}>
+                            {track.cover && <img src={track.cover} loading="lazy" decoding="async" alt="" onerror="this.remove()" />}
+                        </div>
+                        <div class="music-row-text">
+                            <b>{spaceText(track.title)}</b>
+                            <span>{spaceText(track.artist)} · {track.time}</span>
+                        </div>
+                        {metric && (
+                            <span class="music-row-metric" aria-label={metric.aria}>{metric.text}</span>
+                        )}
+                    </div>
+                );
+            })}
+        </div>
+    )}
 
     {day.tracks.length > 0 && (
         <>
-            {restCountWide > 0 && (
-                <span
-                    class="music-rest"
-                    role="button"
-                    tabindex="0"
-                    data-music-rest
-                    aria-label="查看今日歌单完整清单"
-                >
-                    <span class="music-rest-dots" aria-hidden="true"><i /><i /><i /></span>
-                    <span class="music-rest-count">还有 <b>{restCountWide}</b> 首</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                </span>
-            )}
+            <button
+                type="button"
+                class="music-rest"
+                data-music-rest
+                aria-label={`查看今日全部 ${day.tracks.length} 首曲目明细`}
+            >
+                <span class="music-rest-dots" aria-hidden="true"><i /><i /><i /></span>
+                <span>查看全部 <b>{day.tracks.length}</b> 首曲目明细</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+
             <template data-music-rest-template>
                 <div class="music-rest-panel">
                     <div class="music-rest-head">
                         <b>今日歌单</b>
-                        <span>共 {day.tracks.length} 首</span>
+                        <span>共 {day.tracks.length} 首 · {summary.durationLabel}</span>
                     </div>
                     <div class="music-rest-list">
                         {panelTracks.map((track) => (

@@ -25,78 +25,8 @@
 }
 
 .em-feat {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
     margin-block-end: 0.65rem;
     min-inline-size: 0;
-}
-
-.em-stack {
-    display: flex;
-    flex: none;
-}
-
-.em-cover {
-    --em-size: 2.85rem;
-    position: relative;
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    inline-size: var(--em-size);
-    block-size: var(--em-size);
-    overflow: hidden;
-    border-radius: var(--radius-media);
-    corner-shape: squircle;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--em-color, #64748b) 78%, #fff), var(--em-color, #64748b));
-    box-shadow:
-        0 2px 6px rgb(0 0 0 / 0.18),
-        0 0 0 2px var(--surface-card);
-    color: #fff;
-    font-weight: 700;
-}
-
-.em-cover svg {
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.em-cover small {
-    margin-block-start: 2px;
-    font-size: 0.58rem;
-    font-weight: 600;
-    line-height: 1;
-    white-space: nowrap;
-    opacity: 0.92;
-}
-
-.em-stack .em-cover + .em-cover {
-    margin-inline-start: -0.9rem;
-}
-
-.em-stack .em-cover:nth-child(1) {
-    z-index: 3;
-    transform: rotate(-4deg);
-}
-
-.em-stack .em-cover:nth-child(2) {
-    z-index: 2;
-}
-
-.em-stack .em-cover:nth-child(3) {
-    z-index: 1;
-    transform: rotate(4deg);
-}
-
-.em-stack .em-cover:nth-child(n + 4) {
-    display: none;
 }
 
 .em-feat-text {
@@ -395,12 +325,7 @@
     }
 
     .em-feat {
-        gap: 0.55rem;
         margin-block-end: 0.5rem;
-    }
-
-    .em-cover {
-        --em-size: 2.75rem;
     }
 
     .em-feat-text {
@@ -497,33 +422,8 @@
     }
 }
 
-/* 小屏手机：左侧只保留主力项目单张徽章，右侧汇总不被挤压 */
+/* 小屏手机：全宽两行汇总层级清晰，无左侧挤压 */
 @media (max-width: 30rem) {
-    .em-feat {
-        display: grid;
-        grid-template-columns: 3.6rem minmax(0, 1fr);
-        align-items: start;
-        gap: 0.7rem;
-    }
-
-    .em-stack {
-        align-self: start;
-        justify-self: start;
-    }
-
-    .em-cover {
-        --em-size: 3.6rem;
-        border-radius: var(--radius-thumb);
-    }
-
-    .em-stack .em-cover:first-child {
-        transform: none;
-    }
-
-    .em-stack .em-cover:nth-child(n + 2) {
-        display: none;
-    }
-
     .em-feat-text {
         font-size: 0.76rem;
         line-height: 1.55;
@@ -554,15 +454,6 @@
 @media (max-width: 22rem) {
     .exercise-month-card {
         padding-inline: 0.55rem;
-    }
-
-    .em-feat {
-        grid-template-columns: 3.2rem minmax(0, 1fr);
-        gap: 0.55rem;
-    }
-
-    .em-cover {
-        --em-size: 3.2rem;
     }
 
     .em-grid {

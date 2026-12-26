@@ -1,7 +1,7 @@
 ---
 /**
  * 月度运动统计卡片（方案 B：项目聚合 + 月度指标）。
- * 外壳与节奏对齐听歌卡 LedgerMusic.astro：左侧叠放主力运动徽章 + 右侧汇总，
+ * 外壳与节奏对齐听歌卡 LedgerMusic.astro：顶部全宽两行汇总文案，
  * 中间一条按运动时长占比的细彩条，6 格 = 前 3 格运动类型汇总 + 3 格关键指标，
  * 底部入口悬停 / 聚焦 / 点按由 tippy 弹出可滚动完整运动清单（模板见下，
  * 交互见 lib/client/exercise-month-card.ts，对齐听歌卡 music-card.ts）。
@@ -34,7 +34,6 @@ const SPORT_ICON_IDS: Record<SportKey, string> = {
     other: '#ci-dumbbell'
 };
 
-const topSports = summary.sports.slice(0, 3);
 const topSport = summary.sports[0];
 const longest = summary.longest;
 const longestDate = longest ? formatMonthDay(longest.date) : '';
@@ -62,14 +61,6 @@ function cellTitle(sport: MonthlySportSummary) {
 
 <div class="exercise-month-card" data-exercise-month-card data-month={summary.month} aria-label={`${summary.label}运动月度总结`}>
     <div class="em-feat">
-        <div class="em-stack" aria-hidden="true">
-            {topSports.map((sport) => (
-                <div class:list={['em-cover', `em-sport-${sport.key}`]} style={coverStyle(sport)} title={cellTitle(sport)}>
-                    <svg viewBox="0 0 24 24"><use href={sportIcon(sport.key)} /></svg>
-                    <small>{sport.label}</small>
-                </div>
-            ))}
-        </div>
         <p class="em-feat-text">
             <span>
                 <span class="em-nowrap">{summary.label}</span>运动 <b>{summary.count} 次</b>，<span class="em-nowrap">总里程 <b>{distanceLabel}</b></span>、<b class="em-nowrap">{durationLabel}</b>；

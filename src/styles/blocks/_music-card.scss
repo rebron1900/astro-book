@@ -1,6 +1,6 @@
 /* ==========================================================================
    时间线「音乐」卡片（今日歌单）
-   3 列紧凑曲目表，默认展示 6 首；超出部分收进「还有 N 首」，悬停 tippy 看完整清单。
+   外壳、彩条、6 格网格与全断点移动端适配统一对齐月度运动统计卡 _exercise-month-card.scss。
    ========================================================================== */
 
 .music-card {
@@ -11,43 +11,26 @@
     corner-shape: squircle;
     background: var(--surface-card);
     box-shadow: var(--surface-card-shadow);
+    transition:
+        transform var(--motion-fast, 140ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+        border-color var(--motion-fast, 140ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+        box-shadow var(--motion-fast, 140ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.music-card:hover,
+.music-card:focus-within {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--color-link) 34%, var(--surface-card-border));
+    box-shadow: 0 5px 18px rgb(0 0 0 / 0.06);
 }
 
 .music-feat {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
     margin-block-end: 0.65rem;
+    min-inline-size: 0;
 }
 
-.music-stack {
-    display: flex;
-    flex: none;
-}
-
-.music-stack .mc-cover {
-    --mc-size: 2.85rem;
-    border-radius: var(--radius-media);
-    corner-shape: squircle;
-    box-shadow:
-        0 2px 6px rgb(0 0 0 / 0.18),
-        0 0 0 2px var(--surface-card);
-}
-
-.music-stack .mc-cover + .mc-cover {
-    margin-inline-start: -0.9rem;
-}
-
-.music-stack .mc-cover:nth-child(1) {
-    transform: rotate(-4deg);
-}
-.music-stack .mc-cover:nth-child(3) {
-    transform: rotate(4deg);
-}
-
-/* 桌面端只露前 3 张；多出来的专辑封面留给小屏叠放 */
-.music-stack .mc-cover:nth-child(n + 4) {
-    display: none;
+.music-card--empty .music-feat {
+    margin-block-end: 0;
 }
 
 .music-feat-text {
@@ -55,23 +38,42 @@
     min-inline-size: 0;
     color: var(--gray-700);
     font-size: var(--fs-sm);
-    line-height: 1.6;
+    line-height: 1.55;
 }
 
-.music-feat-text span {
+.music-feat-text > span {
     display: block;
 }
 
 .music-feat-text b {
     color: var(--body-font-color);
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
 }
 
-.music-feat-duration {
+.music-nowrap {
     white-space: nowrap;
 }
 
+/* 收听时长占比细彩条（按歌手聚合） */
+.music-ratio {
+    display: flex;
+    gap: 2px;
+    block-size: 5px;
+    margin: 0.1rem 0 0.55rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--gray-200);
+}
 
+.music-ratio i {
+    display: block;
+    block-size: 100%;
+    min-inline-size: 6px;
+    border-radius: 2px;
+}
+
+/* 6 格紧凑曲目表（桌面 3 列 / 移动 2 列 / 超窄 1 列） */
 .music-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -84,7 +86,7 @@
     gap: 0.45rem;
     min-inline-size: 0;
     margin: 0 -0.3rem;
-    padding: 0.26rem 0.3rem;
+    padding: 0.28rem 0.3rem;
     border-radius: 0.45rem;
     cursor: pointer;
     transition: background-color 120ms ease-out;
@@ -110,35 +112,38 @@
     min-inline-size: 0;
 }
 
-.music-row-text b {
+.music-row-text b,
+.music-row-text span {
     display: block;
     overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.music-row-text b {
     color: var(--body-font-color);
     font-size: var(--fs-sm);
     font-weight: 600;
     line-height: 1.35;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .music-row-text span {
-    display: block;
-    overflow: hidden;
     color: var(--text-muted);
-    font-size: var(--fs-xs);
+    font-size: 0.7rem;
     line-height: 1.35;
-    text-overflow: ellipsis;
+}
+
+.music-row-metric {
+    flex: none;
+    color: var(--gray-700);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
-.music-row-plays {
-    flex: none;
-    color: var(--gray-700);
-    font-size: var(--fs-xs);
-    font-variant-numeric: tabular-nums;
-}
-
-/* 「还有 N 首」触发器 */
+/* 底部展开按钮（原生 button，样式对齐 .em-toggle） */
 .music-rest {
     display: inline-flex;
     align-items: center;
@@ -146,8 +151,11 @@
     margin-block-start: 0.5rem;
     margin-inline-start: -0.3rem;
     padding: 0.22rem 0.45rem;
+    border: 0;
     border-radius: 0.45rem;
+    background: transparent;
     color: var(--color-link);
+    font: inherit;
     font-size: var(--fs-xs);
     line-height: 1.4;
     cursor: pointer;
@@ -192,6 +200,7 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     opacity: 0.75;
+    transition: transform 150ms ease;
 }
 
 /* tippy 里的完整清单（append 到 body，样式随页面加载） */
@@ -202,9 +211,10 @@
 
 .music-rest-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.6rem;
+    gap: 0.15rem 0.6rem;
     margin-block-end: 0.35rem;
     padding-block-end: 0.35rem;
     border-block-end: 1px solid color-mix(in srgb, var(--body-font-color) 10%, transparent);
@@ -218,6 +228,8 @@
 .music-rest-head span {
     color: var(--text-muted);
     font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .music-rest-list {
@@ -261,25 +273,25 @@
     min-inline-size: 0;
 }
 
-.music-rest-text b {
+.music-rest-text b,
+.music-rest-text span {
     display: block;
     overflow: hidden;
-    color: var(--body-font-color);
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.35;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+.music-rest-text b {
+    color: var(--body-font-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
 .music-rest-text span {
-    display: block;
-    overflow: hidden;
     color: var(--text-muted);
     font-size: 0.6875rem;
     line-height: 1.35;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .music-rest-meta {
@@ -288,40 +300,25 @@
     flex-direction: column;
     align-items: flex-end;
     color: var(--text-muted);
+    font-family: var(--font-mono);
     font-size: 0.625rem;
     line-height: 1.35;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .music-rest-meta small {
     font-size: 0.6rem;
 }
 
-/* 移动端：窄屏下 3 列会把曲名截成两三个字，改为 2 列并加大点按区域 */
+/* 移动端：网格改 2 列，封面跨两行、副信息独占第二行，对齐 .em-grid / .em-row */
 @media (max-width: 40rem) {
     .music-card {
         padding: 0.65rem 0.7rem 0.6rem;
     }
 
     .music-feat {
-        gap: 0.55rem;
         margin-block-end: 0.5rem;
-    }
-
-    .music-stack .mc-cover {
-        --mc-size: 2.8rem;
-    }
-
-    .music-stack .mc-cover + .mc-cover {
-        margin-inline-start: -0.9rem;
-    }
-
-    .music-stack .mc-cover:nth-child(1) {
-        transform: rotate(-7deg);
-    }
-
-    .music-stack .mc-cover:nth-child(3) {
-        transform: rotate(7deg);
     }
 
     .music-feat-text {
@@ -334,24 +331,47 @@
         gap: 2px 0.4rem;
     }
 
+    /* 2 列时每格只有约 130px：标题行放曲名 + 数值，副信息独占第二行防截断 */
     .music-row {
-        gap: 0.4rem;
-        min-block-size: 2.5rem;
-        margin: 0 -0.25rem;
-        padding: 0.34rem 0.25rem;
+        display: grid;
+        grid-template-columns: 1.45rem minmax(0, 1fr) auto;
+        grid-template-areas:
+            'thumb title metric'
+            'thumb sub sub';
+        align-items: center;
+        column-gap: 0.3rem;
+        row-gap: 0;
+        min-block-size: 2.35rem;
+        margin: 0 -0.2rem;
+        padding: 0.28rem 0.2rem;
     }
 
     .music-row .mc-cover {
-        --mc-size: 2.2rem;
+        grid-area: thumb;
+        --mc-size: 1.45rem;
+        border-radius: 0.3rem;
+    }
+
+    .music-row-text {
+        display: contents;
     }
 
     .music-row-text b {
-        font-size: 0.78125rem;
+        grid-area: title;
+        min-inline-size: 0;
+        font-size: 0.76rem;
     }
 
-    .music-row-text span,
-    .music-row-plays {
-        font-size: 0.6875rem;
+    .music-row-text span {
+        grid-area: sub;
+        min-inline-size: 0;
+        font-size: 0.65rem;
+    }
+
+    .music-row-metric {
+        grid-area: metric;
+        align-self: center;
+        font-size: 0.66rem;
     }
 
     .music-rest {
@@ -367,104 +387,71 @@
 
     .music-rest-item {
         gap: 0.45rem;
-        min-block-size: 2.5rem;
-        padding: 0.34rem 0.15rem;
+        min-block-size: 2.3rem;
+        padding: 0.3rem 0.15rem;
     }
 
     .music-rest-item .mc-cover {
-        --mc-size: 2rem;
+        --mc-size: 1.85rem;
     }
 
     .music-rest-text b {
-        font-size: 0.78125rem;
+        font-size: 0.78rem;
     }
 
-    .music-rest-text span {
-        font-size: 0.6875rem;
-    }
-
+    .music-rest-text span,
     .music-rest-meta {
-        font-size: 0.6875rem;
+        font-size: 0.68rem;
     }
 
     .music-rest-meta small {
-        font-size: 0.65625rem;
+        font-size: 0.64rem;
     }
 }
 
-/* 小屏手机：改为影视卡式布局——左侧单张封面，右侧汇总摘要；
-   底部曲目行与入口全部收起，悬停 / 聚焦 / 点按封面弹出完整清单 */
+/* 小屏手机：保持完整结构（全宽摘要 → 细彩条 → 2 列 6 格 → 底部明细按钮），与运动总结卡一致 */
 @media (max-width: 30rem) {
-    .music-feat {
-        display: grid;
-        grid-template-columns: 3.8rem minmax(0, 1fr);
-        align-items: start;
-        gap: 0.85rem;
-        /* 曲目网格与底部入口在这一档都已隐藏，不再留底部间距，避免卡片下内边距偏大 */
-        margin-block-end: 0;
-    }
-
-    .music-stack {
-        align-self: start;
-        justify-self: start;
-        border-radius: var(--radius-thumb);
-        cursor: pointer;
-    }
-
-    .music-stack:focus-visible {
-        outline: 2px solid var(--color-link);
-        outline-offset: 2px;
-    }
-
     .music-feat-text {
-        inline-size: auto;
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         line-height: 1.55;
     }
 
-    .music-feat-text span:first-child {
+    .music-feat-text > span:first-child {
         color: var(--text-muted);
         font-size: 0.72rem;
     }
 
-    .music-feat-text span + span {
+    .music-feat-text > span + span {
         margin-block-start: 0.15rem;
     }
 
-    .music-stack .mc-cover {
-        --mc-size: 3.8rem;
-        border-radius: var(--radius-thumb);
-    }
-
-    .music-stack .mc-cover:first-child {
-        transform: none;
-    }
-
-    .music-stack .mc-cover:nth-child(n + 2) {
-        display: none;
-    }
-
-    .music-grid {
-        display: none;
-    }
-
-    /* 卡片底部不再保留入口：改由封面触发完整清单 */
-    .music-rest {
-        display: none;
+    .music-ratio {
+        margin-block-end: 0.5rem;
     }
 }
 
+/* 矮屏（如 320×568）：缩小浮层清单可视高度，保证弹出时不超出视口 */
+@media (max-height: 40rem) {
+    .music-rest-list {
+        max-block-size: min(10.5rem, 38vh);
+    }
+}
+
+/* 超窄屏（320px 一类）：6 格收成单列，曲名和数值都留足宽度 */
 @media (max-width: 22rem) {
     .music-card {
         padding-inline: 0.55rem;
     }
 
-    .music-feat {
-        grid-template-columns: 3.4rem minmax(0, 1fr);
-        gap: 0.65rem;
+    .music-grid {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .music-stack .mc-cover {
-        --mc-size: 3.4rem;
+    .music-row {
+        min-block-size: 2.45rem;
+    }
+
+    .music-rest-head {
+        gap: 0.15rem 0.4rem;
     }
 }
