@@ -1,5 +1,22 @@
 [
   {
+    "id": "42395",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E03",
+    "episodeTitle": "周筱风通报处分母亲",
+    "overview": "胎儿抢救失败，和雪妹生下一名早产儿。周筱风主动承担责任并公开通报，方竹清也接受医疗流程上的处罚。",
+    "minutes": 46,
+    "rating": 8,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 12,
+    "lastPlayedAt": 1798291426000,
+    "imageTag": "aa8ccc48db4de76ec3da8abfde28c570_639334787136103251",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42394",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": 8,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 14,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798288860000,
     "imageTag": "f55d38b7933c328410c2480d861c4ba3_639334787126494536",
     "cover": "/emby-cover/42391.jpg"
