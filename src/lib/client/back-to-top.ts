@@ -13,6 +13,8 @@ const SCROLL_SHOW_THRESHOLD = 120;
 const RAIL_SIZE = 28;
 const RAIL_OUTSIDE_GAP = 16;
 const VIEWPORT_EDGE_PAD = 12;
+const TREE_CLEARANCE_X = 8;
+const TREE_CLEARANCE_Y = 12;
 
 let installed = false;
 
@@ -35,6 +37,7 @@ export function syncFloatingRailPosition() {
     const { rail } = getRailElements();
     if (!rail) return;
 
+    const viewportWidth = document.documentElement?.clientWidth || window.innerWidth || 0;
     const toc = document.querySelector<HTMLElement>('.book-toc');
     const pageEl = document.querySelector<HTMLElement>('.book-page');
     const tocVisible =
@@ -43,19 +46,45 @@ export function syncFloatingRailPosition() {
         toc!.offsetWidth > 0 &&
         window.getComputedStyle(toc!).display !== 'none';
 
+    let railLeft = Math.max(0, viewportWidth - 16 - RAIL_SIZE);
+    let railRight = railLeft + RAIL_SIZE;
+
     if (tocVisible && toc) {
         const tocRight = Math.round(toc.getBoundingClientRect().right);
         const idealLeft = tocRight + RAIL_OUTSIDE_GAP;
-        const maxLeft = (window.innerWidth || 0) - RAIL_SIZE - VIEWPORT_EDGE_PAD;
+        const maxLeft = viewportWidth - RAIL_SIZE - VIEWPORT_EDGE_PAD;
         if (maxLeft >= idealLeft) {
             rail.dataset.mode = 'outside';
             rail.style.left = `${idealLeft}px`;
-            return;
+            railLeft = idealLeft;
+            railRight = idealLeft + RAIL_SIZE;
+        } else {
+            rail.dataset.mode = 'edge';
+            rail.style.left = '';
+        }
+    } else {
+        rail.dataset.mode = 'edge';
+        rail.style.left = '';
+    }
+
+    // 圣诞夜主题右下角有装饰圣诞树（.sx-tree）：若水平区间与树身重叠，自动抬升到树顶上方，避免被树遮挡
+    const tree = document.querySelector<HTMLElement>('.sx-tree');
+    if (tree) {
+        const treeStyle = window.getComputedStyle(tree);
+        if (treeStyle.display !== 'none' && treeStyle.visibility !== 'hidden') {
+            const tr = tree.getBoundingClientRect();
+            if (tr.width > 0 && tr.height > 0) {
+                const overlapsX = railRight > tr.left - TREE_CLEARANCE_X && railLeft < tr.right + TREE_CLEARANCE_X;
+                if (overlapsX) {
+                    const liftBottom = Math.ceil((window.innerHeight || 0) - tr.top) + TREE_CLEARANCE_Y;
+                    rail.style.setProperty('--frail-bottom', `${liftBottom}px`);
+                    return;
+                }
+            }
         }
     }
 
-    rail.dataset.mode = 'edge';
-    rail.style.left = '';
+    rail.style.removeProperty('--frail-bottom');
 }
 
 export function syncFloatingRailState() {
@@ -128,7 +157,23 @@ export default function initBackToTop() {
         document.addEventListener('click', onClick);
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onResize, { passive: true });
+        window.addEventListener('load', () => syncFloatingRailPosition(), { once: true });
+        if (typeof MutationObserver !== 'undefined' && document.documentElement) {
+            const themeObserver = new MutationObserver(() => {
+                requestAnimationFrame(() => syncFloatingRailPosition());
+            });
+            themeObserver.observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['class', 'data-theme']
+            });
+        }
         installed = true;
+    }
+
+    // 圣诞树图片若尚未解码完成，解码后再校准一次避让高度
+    const treeImg = document.querySelector<HTMLImageElement>('.sx-tree-img');
+    if (treeImg && !treeImg.complete) {
+        treeImg.addEventListener('load', () => syncFloatingRailPosition(), { once: true });
     }
 
     // 首次进入（含 ClientRouter 导航后）同步位置与显隐状态

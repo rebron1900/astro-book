@@ -30,6 +30,8 @@ function setupDom(options: {
     tocRight?: number;
     tocDisplay?: string;
     tocWidth?: number;
+    treeRect?: { left: number; right: number; top: number; bottom: number; width: number; height: number } | null;
+    treeDisplay?: string;
     hasComments?: boolean;
     scrollY?: number;
     scrollHeight?: number;
@@ -38,9 +40,15 @@ function setupDom(options: {
 }) {
     const topBtn = makeBtn();
     const commentBtn = makeBtn();
+    const cssVars = new Map<string, string>();
     const rail = {
         dataset: { mode: 'edge', empty: 'true' } as Record<string, string>,
-        style: { left: '' } as Record<string, string>,
+        style: {
+            left: '',
+            setProperty: (k: string, v: string) => cssVars.set(k, v),
+            removeProperty: (k: string) => cssVars.delete(k),
+            getPropertyValue: (k: string) => cssVars.get(k) ?? ''
+        },
         querySelector: (sel: string) => {
             if (sel === '[data-scroll-to-top]') return topBtn;
             if (sel === '[data-jump-comments]') return commentBtn;
@@ -57,12 +65,18 @@ function setupDom(options: {
               getBoundingClientRect: () => ({ left: tocLeft, right: tocRight })
           }
         : null;
+    const tree = options.treeRect
+        ? {
+              getBoundingClientRect: () => options.treeRect!
+          }
+        : null;
     const pageEl = { offsetWidth: 720 };
     const commentAnchor = options.hasComments ? { scrollIntoView: vi.fn() } : null;
 
     const listeners: Record<string, Array<(e: any) => void>> = {};
     const doc = {
         documentElement: {
+            clientWidth: options.innerWidth ?? 1440,
             scrollTop: options.scrollY ?? 0,
             scrollHeight: options.scrollHeight ?? 2400
         },
@@ -71,6 +85,7 @@ function setupDom(options: {
             if (sel === '[data-floating-rail]') return rail;
             if (sel === '.book-toc') return toc;
             if (sel === '.book-page') return pageEl;
+            if (sel === '.sx-tree') return tree;
             return null;
         },
         getElementById: (id: string) => (id === 'join-comments' ? commentAnchor : null),
@@ -83,7 +98,10 @@ function setupDom(options: {
         innerWidth: options.innerWidth ?? 1440,
         innerHeight: options.innerHeight ?? 900,
         scrollTo: vi.fn(),
-        getComputedStyle: () => ({ display: options.tocDisplay ?? 'block' }),
+        getComputedStyle: (el: any) => {
+            if (el === tree) return { display: options.treeDisplay ?? 'block', visibility: 'visible' };
+            return { display: options.tocDisplay ?? 'block', visibility: 'visible' };
+        },
         addEventListener: vi.fn(),
         setTimeout: vi.fn(() => 1)
     };
@@ -149,6 +167,30 @@ describe('全局竖排圆形悬浮工具栏（FloatingRail）', () => {
         syncFloatingRailPosition();
         expect(hiddenToc.rail.dataset.mode).toBe('edge');
         expect(hiddenToc.rail.style.left).toBe('');
+    });
+
+    it('圣诞树与悬浮工具栏水平重叠时自动抬升至树顶上方，不重叠时保持原位', () => {
+        // 1440×900：rail 在 1376..1404，圣诞树在 1285..1423（top=712） -> 重叠，抬升到 (900-712)+12 = 200px
+        const overlapped = setupDom({
+            hasToc: true,
+            tocRight: 1360,
+            innerWidth: 1440,
+            innerHeight: 900,
+            treeRect: { left: 1285, right: 1423, top: 712, bottom: 891, width: 138, height: 179 }
+        });
+        syncFloatingRailPosition();
+        expect(overlapped.rail.style.getPropertyValue('--frail-bottom')).toBe('200px');
+
+        // 1920×1080：rail 在 1616..1644，圣诞树在 1759..1897 -> 不重叠，不抬升
+        const clear = setupDom({
+            hasToc: true,
+            tocRight: 1600,
+            innerWidth: 1920,
+            innerHeight: 1080,
+            treeRect: { left: 1759, right: 1897, top: 892, bottom: 1071, width: 138, height: 179 }
+        });
+        syncFloatingRailPosition();
+        expect(clear.rail.style.getPropertyValue('--frail-bottom')).toBe('');
     });
 
     it('按滚动位置与 #join-comments 存在性动态显隐按钮并更新进度环', () => {
