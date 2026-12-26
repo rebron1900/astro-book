@@ -356,6 +356,7 @@ export const contracts = {
                     time: 'string',
                     src: 'string',
                     cover: 'string|null',
+                    genre: 'string|null',
                     hue: 'number'
                 }
             }

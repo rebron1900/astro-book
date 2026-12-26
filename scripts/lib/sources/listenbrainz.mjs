@@ -19,6 +19,8 @@ const MBID_RE = /^[0-9a-fA-F-]{36}$/;
 const DEFAULT_USER = 'rebron1900';
 const COVER_LOOKUP_LIMIT = 150;
 const COVER_LOOKUP_CONCURRENCY = 3;
+const GENRE_LOOKUP_LIMIT = 40;
+const GENRE_LOOKUP_GAP_MS = 3100;
 const NETEASE_UA = 'Mozilla/5.0 (compatible; astro-book/1.0; +https://1900.live)';
 const NETEASE_REFERER = 'https://music.163.com/';
 
@@ -182,6 +184,276 @@ async function lookupITunesCover(track, ctx) {
     return pickITunesCover(track, json?.results);
 }
 
+/** 曲风原名 → 中文展示名（未收录的保留原名）。 */
+const GENRE_LABELS = {
+    Mandopop: '华语流行',
+    'C-Pop': '华语流行',
+    Chinese: '华语流行',
+    'Cantopop/HK-Pop': '粤语流行',
+    'Hong Kong/Taiwan Pop': '港台流行',
+    'Hip-Hop/Rap': '说唱',
+    'Hip Hop/Rap': '说唱',
+    'Hip-Hop': '说唱',
+    Rap: '说唱',
+    'Chinese Hip-Hop': '说唱',
+    'Alternative Rap': '说唱',
+    Trap: '说唱',
+    Pop: '流行',
+    'K-Pop': '韩流',
+    'J-Pop': '日系流行',
+    'T-Pop': '流行',
+    'Asian Pop': '亚洲流行',
+    'Adult Contemporary': '成人抒情',
+    Rock: '摇滚',
+    'Chinese Rock': '摇滚',
+    'Pop/Rock': '流行摇滚',
+    'Hard Rock': '硬摇滚',
+    'Soft Rock': '轻摇滚',
+    'Indie Rock': '独立摇滚',
+    'Folk-Rock': '民谣摇滚',
+    Britpop: '英伦摇滚',
+    'Post-Punk': '后朋克',
+    Punk: '朋克',
+    Psychedelic: '迷幻摇滚',
+    'Prog-Rock/Art Rock': '前卫摇滚',
+    Alternative: '另类',
+    'Indie Pop': '独立流行',
+    'Dream Pop': '梦幻流行',
+    Shoegaze: '自赏',
+    'Indie Folk': '独立民谣',
+    Folk: '民谣',
+    'Alternative Folk': '民谣',
+    'American Folk': '民谣',
+    'Traditional Folk': '民谣',
+    'Chinese Folk': '民谣',
+    'Taiwanese Folk': '民谣',
+    'Chinese Regional Folk': '民谣',
+    Acoustic: '原声民谣',
+    'Singer/Songwriter': '唱作人',
+    Electronic: '电子',
+    Electronica: '电子',
+    Dance: '电子',
+    Techno: '电子',
+    House: '电子',
+    Trance: '电子',
+    Downtempo: '电子',
+    Electro: '电子',
+    'IDM/Experimental': '实验电子',
+    Ambient: '氛围',
+    'Lo-Fi': 'Lo-Fi',
+    'R&B/Soul': 'R&B',
+    'Contemporary R&B': 'R&B',
+    'Quiet Storm': 'R&B',
+    'R&B': 'R&B',
+    Soul: 'R&B',
+    Soundtrack: '原声',
+    'Original Score': '原声',
+    'TV Soundtrack': '原声',
+    'Film Scores': '原声',
+    'Films/Games': '原声',
+    Classical: '古典',
+    'Classical Crossover': '跨界古典',
+    Orchestral: '管弦乐',
+    Jazz: '爵士',
+    Country: '乡村',
+    Metal: '金属',
+    Latino: '拉丁',
+    'Urbano latino': '拉丁',
+    'French Pop': '法语流行',
+    Worldwide: '世界音乐',
+    World: '世界音乐',
+    Traditional: '传统音乐',
+    Reggae: '雷鬼',
+    Blues: '蓝调',
+    Anime: '动漫',
+    Instrumental: '器乐',
+    Vocal: '人声',
+    'Easy Listening': '轻音乐',
+    'New Age': '新世纪',
+    "Children's Music": '儿歌',
+    'Asian Music': '亚洲音乐',
+    Holiday: '节日',
+    Christmas: '节日',
+    Comedy: '喜剧',
+    'Spoken Word': '有声'
+};
+
+export function genreLabel(raw) {
+    const key = String(raw || '').trim();
+    if (!key) return '';
+    return GENRE_LABELS[key] || key;
+}
+
+function artistTokens(artist) {
+    const full = normalizeMatch(artist);
+    const tokens = new Set();
+    if (full) tokens.add(full);
+    // 拆出中文段（>=2 字）和拉丁/数字段（>=3 字符），兼容「GAI周延」「布瑞吉Bridge」「功夫胖KUNGFU-PEN」
+    for (const match of String(artist || '').matchAll(/[\u4e00-\u9fff]{2,}|[A-Za-z0-9]{3,}/g)) {
+        const tok = normalizeMatch(match[0]);
+        if (tok.length >= 2) tokens.add(tok);
+    }
+    return [...tokens];
+}
+
+function pickTopGenre(items) {
+    const counts = new Map();
+    for (const item of items) {
+        const genre = String(item?.primaryGenreName || '').trim();
+        if (!genre) continue;
+        counts.set(genre, (counts.get(genre) ?? 0) + 1);
+    }
+    if (!counts.size) return '';
+    // 有具体曲风时忽略泛化的 Music
+    if (counts.size > 1) counts.delete('Music');
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
+}
+
+/**
+ * 在 iTunes 歌曲搜索结果里筛出同一艺人的条目，按出现最多的曲风作为该艺人曲风。
+ * 1) 优先按艺人名（含中英双语分段）或已知曲名精确匹配；
+ * 2) 兼容 iTunes US 将中文艺人译作英文/繁体（如 李宗盛 → Jonathan Lee、痛仰乐队 → Miserable Faith）：
+ *    若返回结果由同一个 artistId 主导（>=2 首且占结果 >=40%，或总结果 <=3 且同属一人），则取该艺人的主曲风。
+ */
+export function pickITunesGenre(artist, results, trackTitles = []) {
+    if (!Array.isArray(results) || !results.length) return '';
+    const tokens = artistTokens(artist);
+    const wantedTitles = (Array.isArray(trackTitles) ? trackTitles : [])
+        .map(normalizeMatch)
+        .filter((t) => t.length >= 2);
+    if (!tokens.length && !wantedTitles.length) return '';
+
+    const matched = [];
+    for (const item of results) {
+        const name = normalizeMatch(item?.artistName);
+        const artistHit = name && tokens.some((tok) => name.includes(tok) || tok.includes(name));
+        const tName = normalizeMatch(item?.trackName);
+        const titleHit = tName && wantedTitles.some((wt) => tName === wt || tName.includes(wt) || wt.includes(tName));
+        if (artistHit || titleHit) matched.push(item);
+    }
+    if (matched.length) return pickTopGenre(matched);
+
+    // 兜底：同 artistId 聚合占比足够高时，说明 iTunes 已将搜索词解析为对应外文/繁体艺人
+    const byArtistId = new Map();
+    for (const item of results) {
+        const id = item?.artistId;
+        if (!id) continue;
+        const list = byArtistId.get(id) ?? [];
+        list.push(item);
+        byArtistId.set(id, list);
+    }
+    const groups = [...byArtistId.values()].sort((a, b) => b.length - a.length);
+    const dominant = groups[0];
+    if (dominant && ((dominant.length >= 2 && dominant.length / results.length >= 0.4) || (results.length <= 3 && dominant.length === results.length))) {
+        return pickTopGenre(dominant);
+    }
+    return '';
+}
+
+async function lookupITunesGenre(artist, trackTitles, ctx) {
+    const term = encodeURIComponent(artist);
+    const url = `https://itunes.apple.com/search?term=${term}&entity=song&limit=25&country=US`;
+    const json = await ctx.fetchJson(url, { headers: { Accept: 'application/json' } }, 12000);
+    return pickITunesGenre(artist, json?.results, trackTitles);
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** 读取上一次 music.json 里解析好的曲风缓存：单艺人 → 曲风，以及曲目键 → 曲风。 */
+function loadKnownGenres() {
+    const byArtist = new Map();
+    const byTrack = new Map();
+    try {
+        const file = path.join(process.cwd(), 'src', 'data', 'music.json');
+        if (!existsSync(file)) return { byArtist, byTrack };
+        const days = JSON.parse(readFileSync(file, 'utf8'));
+        if (!Array.isArray(days)) return { byArtist, byTrack };
+        for (const day of days) {
+            for (const track of day?.tracks || []) {
+                if (!track?.genre) continue;
+                byTrack.set(`${track.title}\u0000${track.artist}`, track.genre);
+                const artists = splitArtistNames(track.artist);
+                if (artists.length === 1) byArtist.set(artists[0], track.genre);
+            }
+        }
+    } catch {
+        // 旧数据读不到就当空缓存
+    }
+    return { byArtist, byTrack };
+}
+
+function splitArtistNames(artist) {
+    return String(artist || '')
+        .split(/\s*\/\s*/)
+        .map((name) => name.trim())
+        .filter(Boolean);
+}
+
+/** 给缺曲风的曲目按艺人补曲风（iTunes Search API，复用旧数据缓存，单条失败静默跳过，连续限流提前收手）。 */
+export async function enrichGenres(days, ctx) {
+    const { byArtist: known, byTrack } = loadKnownGenres();
+    const artistPlays = new Map();
+    const artistTitles = new Map();
+    for (const day of days) {
+        for (const track of day.tracks || []) {
+            for (const artist of splitArtistNames(track.artist)) {
+                artistPlays.set(artist, (artistPlays.get(artist) ?? 0) + (track.plays || 1));
+                const titles = artistTitles.get(artist) ?? new Set();
+                if (track.title) titles.add(track.title);
+                artistTitles.set(artist, titles);
+            }
+        }
+    }
+    const pending = [...artistPlays.entries()]
+        .filter(([artist]) => !known.has(artist))
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .map(([artist]) => artist);
+    const limit = Math.max(1, Number(ctx.env?.LISTENBRAINZ_GENRE_LIMIT) || GENRE_LOOKUP_LIMIT);
+    const gapMs = Math.max(0, Number(ctx.env?.LISTENBRAINZ_GENRE_GAP_MS ?? GENRE_LOOKUP_GAP_MS));
+    const jobs = pending.slice(0, limit);
+    let resolved = 0;
+    let failed = 0;
+    let consecutiveErrors = 0;
+    for (let i = 0; i < jobs.length; i += 1) {
+        const artist = jobs[i];
+        try {
+            const raw = await lookupITunesGenre(artist, [...(artistTitles.get(artist) ?? [])], ctx);
+            consecutiveErrors = 0;
+            if (raw) {
+                known.set(artist, genreLabel(raw));
+                resolved += 1;
+            } else {
+                failed += 1;
+            }
+        } catch {
+            failed += 1;
+            consecutiveErrors += 1;
+            if (consecutiveErrors >= 3) {
+                ctx.log(`[listenbrainz] 曲风查询连续报错 ${consecutiveErrors} 次（可能触发限流），提前结束本轮`);
+                break;
+            }
+        }
+        if ((i + 1) % 20 === 0) {
+            ctx.log(`[listenbrainz] 曲风进度 ${i + 1}/${jobs.length}（命中 ${resolved}，未命中/失败 ${failed}）`);
+        }
+        if (i < jobs.length - 1 && gapMs > 0) await sleep(gapMs);
+    }
+    let tagged = 0;
+    for (const day of days) {
+        for (const track of day.tracks || []) {
+            const artists = splitArtistNames(track.artist);
+            const trackKey = `${track.title}\u0000${track.artist}`;
+            const label = artists.map((artist) => known.get(artist)).find(Boolean) || byTrack.get(trackKey) || track.genre || '';
+            track.genre = label || null;
+            if (label) tagged += 1;
+        }
+    }
+    ctx.log(
+        `[listenbrainz] 曲风：命中 ${resolved}，未命中/失败 ${failed}${pending.length > limit ? `，剩余 ${pending.length - limit} 位艺人下次补` : ''}，曲目已标注 ${tagged}`
+    );
+    return { resolved, failed, total: pending.length, tagged };
+}
+
 /** 读取上一次 music.json 里已经解析好的封面，按「曲名|艺人|专辑」复用。 */
 function loadKnownCovers() {
     const known = new Map();
@@ -288,6 +560,7 @@ export function aggregateDays(listens) {
                 time: m.time,
                 src: m.src,
                 cover: m.cover,
+                genre: null,
                 hue: m.hue
             };
             day._byKey.set(m.key, track);
@@ -354,6 +627,9 @@ export async function collect(ctx) {
     ctx.log(`[listenbrainz] @${user} ${listens.length} 条收听 → ${days.length} 天（${days[days.length - 1].id} → ${days[0].id}）`);
     if (ctx.env.LISTENBRAINZ_RESOLVE_COVERS !== '0' && process.env.NODE_ENV !== 'test') {
         await enrichCovers(days, ctx);
+    }
+    if (ctx.env.LISTENBRAINZ_RESOLVE_GENRES !== '0' && process.env.NODE_ENV !== 'test') {
+        await enrichGenres(days, ctx);
     }
     return { outputs: [{ dataset: 'listenbrainz.music', data: days, complete: true }] };
 }

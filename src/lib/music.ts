@@ -18,6 +18,8 @@ export interface MusicTrack {
     time: string;
     src: string;
     cover: string | null;
+    /** 曲风（由同步脚本按艺人补齐，可为空） */
+    genre?: string | null;
     /** 兜底渐变封面的色相 0–359 */
     hue: number;
 }

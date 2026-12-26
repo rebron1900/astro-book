@@ -2207,19 +2207,23 @@
 }
 
 .tside-hbars.tside-hbars--artists,
-.tside-hbars.tside-hbars--sources {
+.tside-hbars.tside-hbars--genres {
     gap: 0.3rem;
     margin-block-start: 0;
 }
 
 .tside-hbars--artists li,
-.tside-hbars--sources li {
+.tside-hbars--genres li {
     grid-template-columns: minmax(0, 4.6rem) minmax(0, 1fr) auto;
     gap: 0.4rem;
 }
 
-.tside-hbars--artists .tside-hbar-label {
+.tside-hbars--artists .tside-hbar-label,
+.tside-hbars--genres .tside-hbar-label {
     color: var(--gray-700);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .tside-mtracks {
@@ -2259,4 +2263,13 @@
 
 .tside-mtracks .tside-hbar-track {
     margin-block-start: 0.16rem;
+}
+
+.book-toc .book-toc-content:has(.tside[data-kind='music']) {
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
 }

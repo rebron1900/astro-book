@@ -21,7 +21,7 @@ import type {
     MusicPeriodBar,
     MusicRecentItem,
     MusicSidebarModel,
-    MusicSourceChip,
+    MusicGenreBar,
     MusicTrackBar,
     PostSidebarModel,
     ReadingSidebarModel,
@@ -52,7 +52,7 @@ export type {
     MusicPeriodBar,
     MusicRecentItem,
     MusicSidebarModel,
-    MusicSourceChip,
+    MusicGenreBar,
     MusicTrackBar,
     PostSidebarModel,
     ReadingSidebarModel,
@@ -1339,7 +1339,8 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
                 .filter(Boolean);
             return names.length ? names : ['未知艺人'];
         };
-        const sourceCounts = new Map<string, number>();
+        const genreCounts = new Map<string, number>();
+        let genreListens = 0;
         const albumSet = new Set<string>();
         const periods: MusicPeriodBar[] = [
             { label: '凌晨', range: '00–06', count: 0, pct: 0, sharePct: 0 },
@@ -1384,8 +1385,11 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
                     artistPlays.set(name, (artistPlays.get(name) ?? 0) + plays);
                 }
                 if (track.album) albumSet.add(track.album);
-                const src = track.src || 'ListenBrainz';
-                sourceCounts.set(src, (sourceCounts.get(src) ?? 0) + plays);
+                const genre = typeof track.genre === 'string' ? track.genre.trim() : '';
+                if (genre) {
+                    genreCounts.set(genre, (genreCounts.get(genre) ?? 0) + plays);
+                    genreListens += plays;
+                }
 
                 let hour = Number(track.time?.slice(0, 2));
                 if (Number.isFinite(track.lastPlayedAt) && track.lastPlayedAt > 0) {
@@ -1424,7 +1428,7 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
 
         const artistSorted = [...artistPlays.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hans-CN'));
         const maxArtistPlays = artistSorted[0]?.[1] || 1;
-        const topArtists: MusicArtistBar[] = artistSorted.slice(0, 8).map(([label, count]) => ({
+        const topArtists: MusicArtistBar[] = artistSorted.slice(0, 15).map(([label, count]) => ({
             label,
             count,
             pct: Math.max(8, Math.round((count / maxArtistPlays) * 100))
@@ -1432,7 +1436,7 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
 
         const trackSorted = [...trackMap.values()].sort((a, b) => b.plays - a.plays || b.lastPlayedAt - a.lastPlayedAt);
         const maxTrackPlays = trackSorted[0]?.plays || 1;
-        const topTracks: MusicTrackBar[] = trackSorted.slice(0, 8).map((track) => ({
+        const topTracks: MusicTrackBar[] = trackSorted.slice(0, 15).map((track) => ({
             title: track.title,
             artist: track.artist,
             plays: track.plays,
@@ -1440,13 +1444,13 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             pct: Math.max(8, Math.round((track.plays / maxTrackPlays) * 100))
         }));
 
-        const sources: MusicSourceChip[] = [...sourceCounts.entries()]
-            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-            .slice(0, 8)
-            .map(([name, count]) => ({
-                name,
+        const genres: MusicGenreBar[] = [...genreCounts.entries()]
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hans-CN'))
+            .slice(0, 15)
+            .map(([label, count]) => ({
+                label,
                 count,
-                pct: listens > 0 ? Math.round((count / listens) * 100) : 0
+                pct: genreListens > 0 ? Math.round((count / genreListens) * 100) : 0
             }));
 
         const recent: MusicRecentItem[] = [...recentAll]
@@ -1471,7 +1475,7 @@ export function buildTimelineSidebarModel(kind: string, entries: TimelineEntry[]
             hourBars,
             topArtists,
             topTracks,
-            sources,
+            genres,
             recent
         };
     }

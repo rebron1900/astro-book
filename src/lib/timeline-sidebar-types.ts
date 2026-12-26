@@ -228,8 +228,8 @@ export interface MusicTrackBar {
     pct: number;
 }
 
-export interface MusicSourceChip {
-    name: string;
+export interface MusicGenreBar {
+    label: string;
     count: number;
     pct: number;
 }
@@ -257,7 +257,7 @@ export interface MusicSidebarModel {
     hourBars: MusicHourBar[];
     topArtists: MusicArtistBar[];
     topTracks: MusicTrackBar[];
-    sources: MusicSourceChip[];
+    genres: MusicGenreBar[];
     recent: MusicRecentItem[];
 }
 

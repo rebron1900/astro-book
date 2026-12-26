@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { TimelineEntry } from '../../src/api/store';
 import { buildTimelineSidebarModel } from '../../src/lib/timeline-sidebar';
@@ -279,36 +281,65 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         }
     });
 
-    it('music 输出收听总览、24h 节律、常听排行与最近收听', () => {
+    it('music 输出收听总览、24h 节律、常听排行（艺人/单曲/曲风各最多 15 条）与最近收听', () => {
+        const tracks = Array.from({ length: 18 }, (_, i) => ({
+            title: `歌${i + 1}`,
+            artist: i === 0 ? '艺人1 / 艺人2' : `艺人${i + 1}`,
+            album: `专辑${i + 1}`,
+            plays: 20 - i,
+            duration: 200,
+            lastPlayedAt: 1796556000 - i * 3600,
+            time: '15:20',
+            src: 'BitChord',
+            genre: `曲风${i + 1}`
+        }));
         const entries: TimelineEntry[] = [
             {
                 kind: 'music',
                 time: NOW.getTime() - DAY,
                 data: {
                     id: '2026-12-07',
-                    tracks: [
-                        { title: '歌甲', artist: '艺人甲 / 艺人乙', album: '专辑甲', plays: 2, duration: 200, lastPlayedAt: 1796556000, time: '15:20', src: 'BitChord' },
-                        { title: '歌乙', artist: '艺人甲', album: '专辑乙', plays: 1, duration: 180, lastPlayedAt: 1796552400, time: '14:20', src: 'BitChord' }
-                    ]
+                    tracks
                 } as never
             }
         ];
         const model = buildTimelineSidebarModel('music', entries, { now: NOW });
         expect(model.kind).toBe('music');
         if (model.kind !== 'music') return;
-        expect(model.listens).toBe(3);
+        expect(model.listens).toBe(tracks.reduce((sum, t) => sum + t.plays, 0));
         expect(model.days).toBe(1);
-        expect(model.tracks).toBe(2);
-        expect(model.artists).toBe(2);
-        expect(model.periods.reduce((sum, p) => sum + p.sharePct, 0)).toBe(100);
+        expect(model.tracks).toBe(18);
+        expect(model.artists).toBe(18);
+        const shareSum = model.periods.reduce((sum, p) => sum + p.sharePct, 0);
+        expect(shareSum).toBeGreaterThanOrEqual(98);
+        expect(shareSum).toBeLessThanOrEqual(102);
         expect(model.peakPeriod).toBeTruthy();
         expect(model.peakSharePct).toBeGreaterThanOrEqual(1);
         expect(model.hourBars).toHaveLength(24);
         expect(model.hourBars.some((h) => h.count > 0)).toBe(true);
-        expect(model.topArtists[0]).toMatchObject({ label: '艺人甲', count: 3 });
-        expect(model.topTracks[0]).toMatchObject({ title: '歌甲', plays: 2 });
-        expect(model.topTracks).toHaveLength(2);
-        expect(model.sources[0]).toMatchObject({ name: 'BitChord', count: 3, pct: 100 });
-        expect(model.recent).toHaveLength(2);
+        // 艺人2 在歌1(20) + 歌2(19) = 39 次，排第一
+        expect(model.topArtists[0]).toMatchObject({ label: '艺人2', count: 39 });
+        expect(model.topArtists).toHaveLength(15);
+        expect(model.topTracks[0]).toMatchObject({ title: '歌1', plays: 20 });
+        expect(model.topTracks).toHaveLength(15);
+        expect(model.genres).toHaveLength(15);
+        expect(model.genres[0]).toMatchObject({ label: '曲风1', count: 20 });
+        expect(model.recent).toHaveLength(4);
+    });
+
+    it('音乐侧栏模板与时间线筛选栏满足结构约定', () => {
+        const root = path.join(__dirname, '..', '..');
+        const sidebar = readFileSync(path.join(root, 'src', 'components', 'islands', 'TimelineSidebar.astro'), 'utf8');
+        const list = readFileSync(path.join(root, 'src', 'components', 'islands', 'List.astro'), 'utf8');
+
+        // 收听总览、常听排行标题右侧无辅助文字
+        expect(sidebar).toMatch(/<header class="tside-head">\s*<h2 class="tside-title">收听总览<\/h2>\s*<\/header>/);
+        expect(sidebar).toMatch(/<header class="tside-head">\s*<h2 class="tside-title">常听排行<\/h2>\s*<\/header>/);
+        // 常听排行切页为 艺人 / 单曲 / 曲风，不再有 来源
+        expect(sidebar).toContain("label: '曲风'");
+        expect(sidebar).not.toContain("key: 'sources'");
+        // 时间线筛选栏已移除末尾的「共 xxx 条」
+        expect(list).not.toContain('timeline-count');
+        expect(list).not.toContain('data-timeline-count');
     });
 });

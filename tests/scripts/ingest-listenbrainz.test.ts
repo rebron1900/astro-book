@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { validateDataset } from '../../scripts/lib/ingest/validate.mjs';
-import { aggregateDays, collect, mapListen, meta, pickITunesCover, pickNeteaseCover, sourceName } from '../../scripts/lib/sources/listenbrainz.mjs';
+import { aggregateDays, collect, genreLabel, mapListen, meta, pickITunesCover, pickITunesGenre, pickNeteaseCover, sourceName } from '../../scripts/lib/sources/listenbrainz.mjs';
 import { formatClock, formatTotalDuration, musicCoverColors, musicDaySummary } from '../../src/lib/music';
 
 const quiet = Object.assign(() => {}, { warn() {}, error() {} });
@@ -129,6 +129,38 @@ describe('ListenBrainz 来源：网易云封面匹配', () => {
             ])
         ).toBe('https://x/right/400x400bb.jpg');
         expect(pickITunesCover(track, [{ trackName: '别的歌', artistName: 'GAI', artworkUrl100: 'https://x/a/100x100bb.jpg' }])).toBeNull();
+    });
+    it('iTunes 曲风匹配：支持中英双语艺人名与外文译名兜底，并翻译为中文曲风', () => {
+        expect(
+            pickITunesGenre('GAI周延', [
+                { artistId: 1, artistName: 'GAI', trackName: '朝天门', primaryGenreName: 'Chinese Hip-Hop' },
+                { artistId: 1, artistName: 'GAI', trackName: '长河', primaryGenreName: 'Chinese Hip-Hop' },
+                { artistId: 2, artistName: 'Other', trackName: 'X', primaryGenreName: 'Rock' }
+            ])
+        ).toBe('Chinese Hip-Hop');
+        expect(genreLabel('Chinese Hip-Hop')).toBe('说唱');
+        expect(genreLabel('Mandopop')).toBe('华语流行');
+        // 外文译名（李宗盛 → Jonathan Lee）通过已知曲名或主 artistId 命中
+        expect(
+            pickITunesGenre(
+                '李宗盛',
+                [
+                    { artistId: 100, artistName: 'Jonathan Lee', trackName: '山丘', primaryGenreName: 'Mandopop' },
+                    { artistId: 100, artistName: 'Jonathan Lee', trackName: '凡人歌', primaryGenreName: 'Mandopop' },
+                    { artistId: 100, artistName: 'Jonathan Lee', trackName: '鬼迷心窍', primaryGenreName: 'Mandopop' }
+                ],
+                ['山丘']
+            )
+        ).toBe('Mandopop');
+        // 离散杂项不乱猜
+        expect(
+            pickITunesGenre('无名氏', [
+                { artistId: 1, artistName: 'A', trackName: 'X', primaryGenreName: 'Rock' },
+                { artistId: 2, artistName: 'B', trackName: 'Y', primaryGenreName: 'Pop' },
+                { artistId: 3, artistName: 'C', trackName: 'Z', primaryGenreName: 'Jazz' },
+                { artistId: 4, artistName: 'D', trackName: 'W', primaryGenreName: 'Folk' }
+            ])
+        ).toBe('');
     });
 });
 

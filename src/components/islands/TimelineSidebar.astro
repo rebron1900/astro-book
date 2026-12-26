@@ -940,7 +940,6 @@ const model = buildTimelineSidebarModel(kind, items, {
                 <section class="tside-section" aria-label="收听总览">
                     <header class="tside-head">
                         <h2 class="tside-title">收听总览</h2>
-                        <span class="tside-meta">{model.listens} 次播放</span>
                     </header>
                     <dl class="tside-inline-stats tside-inline-stats--quad">
                         <div>
@@ -1013,17 +1012,16 @@ const model = buildTimelineSidebarModel(kind, items, {
                     </section>
                 )}
 
-                {(model.topArtists.length > 0 || model.topTracks.length > 0 || model.sources.length > 0) && (
+                {(model.topArtists.length > 0 || model.topTracks.length > 0 || model.genres.length > 0) && (
                     <section class="tside-section tside-mprefs" aria-label="常听排行" data-music-prefs data-pref="artists">
                         <header class="tside-head">
                             <h2 class="tside-title">常听排行</h2>
-                            <span class="tside-meta">按播放次数</span>
                         </header>
                         {(() => {
                             const tabs = [
                                 ...(model.topArtists.length > 0 ? [{ key: 'artists', label: '艺人' }] : []),
                                 ...(model.topTracks.length > 0 ? [{ key: 'tracks', label: '单曲' }] : []),
-                                ...(model.sources.length > 0 ? [{ key: 'sources', label: '来源' }] : [])
+                                ...(model.genres.length > 0 ? [{ key: 'genres', label: '曲风' }] : [])
                             ];
                             const firstKey = tabs[0]?.key ?? 'artists';
                             return (
@@ -1084,15 +1082,17 @@ const model = buildTimelineSidebarModel(kind, items, {
                                         </ul>
                                     </div>
 
-                                    <div class="tside-mpref-panel" data-pref-panel="sources" hidden={firstKey !== 'sources'}>
-                                        <ul class="tside-hbars tside-hbars--sources">
-                                            {model.sources.map((source) => (
-                                                <li title={`${source.name} · ${source.count} 次（${source.pct}%）`}>
-                                                    <span class="tside-hbar-label">{source.name}</span>
-                                                    <span class="tside-hbar-track">
-                                                        <span class="tside-hbar-fill" style={`--w: ${Math.max(8, source.pct)}%`} />
+                                    <div class="tside-mpref-panel" data-pref-panel="genres" hidden={firstKey !== 'genres'}>
+                                        <ul class="tside-hbars tside-hbars--genres" aria-label="喜欢听的曲风">
+                                            {model.genres.map((genre) => (
+                                                <li title={`${genre.label} · ${genre.count} 次（${genre.pct}%）`}>
+                                                    <span class="tside-hbar-label" title={genre.label}>
+                                                        {genre.label}
                                                     </span>
-                                                    <span class="tside-hbar-val">{source.pct}%</span>
+                                                    <span class="tside-hbar-track">
+                                                        <span class="tside-hbar-fill" style={`--w: ${Math.max(8, genre.pct)}%`} />
+                                                    </span>
+                                                    <span class="tside-hbar-val">{genre.pct > 0 ? `${genre.pct}%` : '<1%'}</span>
                                                 </li>
                                             ))}
                                         </ul>
@@ -1660,7 +1660,7 @@ const model = buildTimelineSidebarModel(kind, items, {
             });
         }
 
-        // 音乐页：常听排行切换（艺人 / 单曲 / 来源）
+        // 音乐页：常听排行切换（艺人 / 单曲 / 曲风）
         document.querySelectorAll<HTMLElement>('[data-music-prefs]').forEach((section) => {
             if (section.dataset.bound) return;
             section.dataset.bound = '1';

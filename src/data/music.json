@@ -16,7 +16,8 @@
         "time": "18:33",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/LHhB_nK6j1WG9dSQ51uK0w==/109951171259680660.jpg?param=240y240",
-        "hue": 333
+        "hue": 333,
+        "genre": "华语流行"
       },
       {
         "title": "Sleeping In (Acoustic)",
@@ -28,7 +29,8 @@
         "time": "18:30",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/zQ5vrCrNONf5pr-Sv3sbmw==/109951170729570968.jpg?param=240y240",
-        "hue": 174
+        "hue": 174,
+        "genre": "流行"
       },
       {
         "title": "Dehors",
@@ -40,7 +42,8 @@
         "time": "18:27",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/7IM_iRaCe2Pe9TU7PMTdqQ==/109951169635570073.jpg?param=240y240",
-        "hue": 31
+        "hue": 31,
+        "genre": "独立流行"
       },
       {
         "title": "小美满",
@@ -52,7 +55,8 @@
         "time": "18:23",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/ve0l1aPRUBPP7e4x2Oz5DA==/109951169318479430.jpg?param=240y240",
-        "hue": 19
+        "hue": 19,
+        "genre": "华语流行"
       },
       {
         "title": "快乐小狗 (ENFP)",
@@ -64,7 +68,8 @@
         "time": "18:20",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/EYteo5qsk2yIuUr1bfVGaA==/109951169537206067.jpg?param=240y240",
-        "hue": 350
+        "hue": 350,
+        "genre": "流行"
       },
       {
         "title": "Dehors（中法合唱版）",
@@ -76,7 +81,8 @@
         "time": "18:17",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/PwwgQoOeILQbWi4O2kqhJg==/109951169775041084.jpg?param=240y240",
-        "hue": 194
+        "hue": 194,
+        "genre": "华语流行"
       },
       {
         "title": "孤勇者",
@@ -88,6 +94,7 @@
         "time": "18:13",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/HXfXIIBCk5w96MiY1Wdsqw==/109951171836610847.jpg?param=240y240",
+        "genre": null,
         "hue": 266
       },
       {
@@ -100,6 +107,7 @@
         "time": "18:09",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/0Bevft_iOIB9iYg7l5b2TQ==/109951174340131099.jpg?param=240y240",
+        "genre": null,
         "hue": 124
       },
       {
@@ -112,6 +120,7 @@
         "time": "18:04",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/W2mKDaDQegJg0ic0GOd2KQ==/109951169169063268.jpg?param=240y240",
+        "genre": "华语流行",
         "hue": 181
       },
       {
@@ -124,6 +133,7 @@
         "time": "18:01",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/fd_oAmORbPWfKxj1vEUDfg==/109951165002669062.jpg?param=240y240",
+        "genre": null,
         "hue": 174
       },
       {
@@ -136,6 +146,7 @@
         "time": "17:57",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/9n-p5COnBifNJOiM_Ab5QA==/109951168231677318.jpg?param=240y240",
+        "genre": "流行",
         "hue": 156
       },
       {
@@ -148,6 +159,7 @@
         "time": "17:54",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/wYuFxK1i_5jqs58xXQ-Jfg==/109951167350445378.jpg?param=240y240",
+        "genre": null,
         "hue": 301
       },
       {
@@ -160,6 +172,7 @@
         "time": "17:50",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/P11c_X9qdAMT7yXYIMahQw==/109951164840856331.jpg?param=240y240",
+        "genre": "华语流行",
         "hue": 301
       },
       {
@@ -172,6 +185,7 @@
         "time": "17:47",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/4rsgIkzdzdAAGJPLqhJ6GQ==/109951168698660336.jpg?param=240y240",
+        "genre": null,
         "hue": 338
       },
       {
@@ -184,6 +198,7 @@
         "time": "17:44",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/5zWxjZ0zWxZqmuv0LgKh_g==/109951173203195076.jpg?param=240y240",
+        "genre": null,
         "hue": 309
       },
       {
@@ -196,6 +211,7 @@
         "time": "17:40",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/W_5XiCv3rGS1-J7EXpHSCQ==/18885211718782327.jpg?param=240y240",
+        "genre": "华语流行",
         "hue": 28
       },
       {
@@ -208,6 +224,7 @@
         "time": "17:35",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/tujGmilZzfthd7HhVOl2Pw==/109951167320353104.jpg?param=240y240",
+        "genre": null,
         "hue": 188
       },
       {
@@ -220,6 +237,7 @@
         "time": "17:32",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/KX5Hmb0RF2-IUmki218YwA==/109951165984835871.jpg?param=240y240",
+        "genre": null,
         "hue": 281
       },
       {
@@ -232,6 +250,7 @@
         "time": "17:28",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/Yu--DIhsQSoei6XQTrSUNA==/109951163200168756.jpg?param=240y240",
+        "genre": null,
         "hue": 304
       },
       {
@@ -244,6 +263,7 @@
         "time": "17:26",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/oUVDr1IzpP6CuFFv66V6LA==/109951173696381093.jpg?param=240y240",
+        "genre": null,
         "hue": 320
       },
       {
@@ -256,6 +276,7 @@
         "time": "17:10",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/vKdjFbqJTHofBq7uEYLKRw==/2535473814614183.jpg?param=240y240",
+        "genre": null,
         "hue": 349
       },
       {
@@ -268,6 +289,7 @@
         "time": "17:06",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/iLJ6LyZahitpaWCnWXlurA==/109951166006702103.jpg?param=240y240",
+        "genre": null,
         "hue": 19
       },
       {
@@ -280,6 +302,7 @@
         "time": "17:02",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/MEe-5bgx3KC9b5qSyjlyug==/109951165976410043.jpg?param=240y240",
+        "genre": null,
         "hue": 359
       },
       {
@@ -292,6 +315,7 @@
         "time": "17:00",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/4_ODlwICycwkKBmtDdPhEg==/92358976750471.jpg?param=240y240",
+        "genre": null,
         "hue": 316
       },
       {
@@ -304,6 +328,7 @@
         "time": "16:57",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/4riboo3M7VuJj6We6Sc1xw==/109951171845374025.jpg?param=240y240",
+        "genre": null,
         "hue": 245
       },
       {
@@ -316,6 +341,7 @@
         "time": "16:54",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ni76UI81A1T0ea_3nCnDIA==/109951165020151553.jpg?param=240y240",
+        "genre": null,
         "hue": 88
       },
       {
@@ -328,6 +354,7 @@
         "time": "16:51",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/jJOaqlez9x5VofjgB7B_Bw==/109951166195459631.jpg?param=240y240",
+        "genre": "华语流行",
         "hue": 307
       },
       {
@@ -340,6 +367,7 @@
         "time": "16:47",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/sek4ONERhGbxp4oIKcGNMQ==/109951171415599135.jpg?param=240y240",
+        "genre": "华语流行",
         "hue": 251
       },
       {
@@ -352,6 +380,7 @@
         "time": "16:40",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/O83DC93tu1FBnwb9tv-3Bg==/109951163624609260.jpg?param=240y240",
+        "genre": null,
         "hue": 192
       },
       {
@@ -364,6 +393,7 @@
         "time": "12:50",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/5TTqb3sID_G-u2YOS2P0aA==/109951171536245206.jpg?param=240y240",
+        "genre": "华语流行",
         "hue": 146
       },
       {
@@ -376,7 +406,8 @@
         "time": "12:47",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/em2jwX9Z-pz3E9fHtojtvg==/109951166887388958.jpg?param=240y240",
-        "hue": 263
+        "hue": 263,
+        "genre": "华语流行"
       },
       {
         "title": "隐形的翅膀",
@@ -388,7 +419,8 @@
         "time": "12:43",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/PrZEpCYof9sbGKid2Djq6g==/109951167430264389.jpg?param=240y240",
-        "hue": 148
+        "hue": 148,
+        "genre": "华语流行"
       },
       {
         "title": "APT.",
@@ -400,7 +432,8 @@
         "time": "12:40",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/t47xJ6AwOv9qOQ51PZoiPw==/109951170052324935.jpg?param=240y240",
-        "hue": 284
+        "hue": 284,
+        "genre": "流行"
       },
       {
         "title": "攀登 (Live)",
@@ -412,7 +445,8 @@
         "time": "12:36",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/WlkSXIjLZcenMU1g0anGeg==/109951163589728383.jpg?param=240y240",
-        "hue": 162
+        "hue": 162,
+        "genre": "华语流行"
       },
       {
         "title": "画",
@@ -424,7 +458,8 @@
         "time": "07:54",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/44C9adoo__2BAcbQxL28iA==/109951174184418317.jpg?param=240y240",
-        "hue": 261
+        "hue": 261,
+        "genre": null
       },
       {
         "title": "我不是你的宋冬野",
@@ -436,7 +471,8 @@
         "time": "07:51",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/2UACErCMf46FEdsLK_cx1g==/109951165309573774.jpg?param=240y240",
-        "hue": 255
+        "hue": 255,
+        "genre": null
       },
       {
         "title": "最爱",
@@ -448,7 +484,8 @@
         "time": "07:46",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/bGlGKwzQ-khugm7a8x5byg==/109951165144456989.jpg?param=240y240",
-        "hue": 111
+        "hue": 111,
+        "genre": null
       },
       {
         "title": "无名之辈",
@@ -460,7 +497,8 @@
         "time": "07:42",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/wRrT0pLk_6gFODEwo-A-wg==/109951164217552025.jpg?param=240y240",
-        "hue": 103
+        "hue": 103,
+        "genre": null
       },
       {
         "title": "我的天空",
@@ -472,7 +510,8 @@
         "time": "07:38",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/v0LaYOX44ZiJjC1bzZbKOg==/109951163884032084.jpg?param=240y240",
-        "hue": 299
+        "hue": 299,
+        "genre": null
       },
       {
         "title": "打起手鼓唱起歌",
@@ -484,7 +523,8 @@
         "time": "07:34",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/lAn76HMjRiiWJawCZ0kCNA==/109951165884867482.jpg?param=240y240",
-        "hue": 352
+        "hue": 352,
+        "genre": "原声"
       },
       {
         "title": "起风了",
@@ -496,7 +536,8 @@
         "time": "07:29",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/diGAyEmpymX8G7JcnElncQ==/109951163699673355.jpg?param=240y240",
-        "hue": 177
+        "hue": 177,
+        "genre": null
       },
       {
         "title": "没有理由",
@@ -508,7 +549,8 @@
         "time": "07:25",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/VAux0wpbTJz6timFFHVgLQ==/109951163237307291.jpg?param=240y240",
-        "hue": 239
+        "hue": 239,
+        "genre": null
       },
       {
         "title": "夜空中最亮的星",
@@ -520,7 +562,8 @@
         "time": "07:21",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/625-tE8OzdM-rWO37PgqlQ==/109951168111472442.jpg?param=240y240",
-        "hue": 209
+        "hue": 209,
+        "genre": "华语流行"
       }
     ]
   },
@@ -541,7 +584,8 @@
         "time": "20:39",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
-        "hue": 124
+        "hue": 124,
+        "genre": "说唱"
       },
       {
         "title": "诺言 (Live版)",
@@ -553,7 +597,8 @@
         "time": "20:34",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/3WAbIv9_Eibo6Y0vJMKVOg==/109951169703000693.jpg?param=240y240",
-        "hue": 249
+        "hue": 249,
+        "genre": "华语流行"
       },
       {
         "title": "吊二两",
@@ -565,7 +610,8 @@
         "time": "20:30",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
-        "hue": 220
+        "hue": 220,
+        "genre": "说唱"
       },
       {
         "title": "差不多先生+Brother Man+爱就爱了+单身公寓+沧海一声笑+哥哥在哪？ (Live)",
@@ -577,7 +623,8 @@
         "time": "20:24",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/_P0SkRBK-BGkU73tdtTkXA==/109951166280381667.jpg?param=240y240",
-        "hue": 350
+        "hue": 350,
+        "genre": "说唱"
       },
       {
         "title": "爱如潮水 (Live)",
@@ -589,7 +636,8 @@
         "time": "20:20",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/Ih4_BnVOTXj-67zHrG0UFg==/109951163056900338.jpg?param=240y240",
-        "hue": 83
+        "hue": 83,
+        "genre": "说唱"
       },
       {
         "title": "哪吒",
@@ -601,7 +649,8 @@
         "time": "20:17",
         "src": "BitChord",
         "cover": null,
-        "hue": 35
+        "hue": 35,
+        "genre": "说唱"
       },
       {
         "title": "重庆忠勇",
@@ -613,7 +662,8 @@
         "time": "20:14",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/VC5HWva27JZtL1MBICPq3Q==/109951172702508944.jpg?param=240y240",
-        "hue": 115
+        "hue": 115,
+        "genre": "说唱"
       },
       {
         "title": "蒙着眼睛走",
@@ -625,7 +675,8 @@
         "time": "20:10",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/hRJqo2tDoyQDSHxe7FrmhA==/109951165844976614.jpg?param=240y240",
-        "hue": 278
+        "hue": 278,
+        "genre": "说唱"
       },
       {
         "title": "飘絮 (live)",
@@ -637,7 +688,8 @@
         "time": "20:06",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/V4KY5kl5q2wxYUvvLvznUQ==/109951169767212696.jpg?param=240y240",
-        "hue": 35
+        "hue": 35,
+        "genre": "说唱"
       },
       {
         "title": "沧海一声笑",
@@ -649,7 +701,8 @@
         "time": "20:01",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/0JspHT1OOu7O6ypxRiA3tQ==/109951165289413899.jpg?param=240y240",
-        "hue": 135
+        "hue": 135,
+        "genre": "说唱"
       },
       {
         "title": "G-BLOCK CYPHER",
@@ -661,7 +714,8 @@
         "time": "19:57",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
-        "hue": 221
+        "hue": 221,
+        "genre": "说唱"
       },
       {
         "title": "烈火战马",
@@ -673,7 +727,8 @@
         "time": "19:54",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/EW1mBqZgqmK29Gwdnp-I8w==/109951170676688154.jpg?param=240y240",
-        "hue": 162
+        "hue": 162,
+        "genre": "说唱"
       },
       {
         "title": "故湘，风",
@@ -685,7 +740,8 @@
         "time": "19:48",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/12v6HNoMdYrB0cY9-czJUg==/109951172148613528.jpg?param=240y240",
-        "hue": 120
+        "hue": 120,
+        "genre": "说唱"
       },
       {
         "title": "我们的歌",
@@ -697,7 +753,8 @@
         "time": "19:43",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
-        "hue": 28
+        "hue": 28,
+        "genre": "说唱"
       },
       {
         "title": "白鸽 (live)",
@@ -709,7 +766,8 @@
         "time": "19:37",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/zkfKGi2qr-75lPy48dlYLg==/109951171300378953.jpg?param=240y240",
-        "hue": 346
+        "hue": 346,
+        "genre": "说唱"
       },
       {
         "title": "华夏",
@@ -721,7 +779,8 @@
         "time": "19:34",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/6EoxQkvA2YG6srPVPifVHQ==/109951164021726067.jpg?param=240y240",
-        "hue": 252
+        "hue": 252,
+        "genre": "说唱"
       },
       {
         "title": "龍",
@@ -733,7 +792,8 @@
         "time": "19:31",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
-        "hue": 313
+        "hue": 313,
+        "genre": "说唱"
       },
       {
         "title": "好运来",
@@ -745,7 +805,8 @@
         "time": "19:28",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/IojpGkx0-6D40fkkLxoPwg==/109951163033686189.jpg?param=240y240",
-        "hue": 177
+        "hue": 177,
+        "genre": "说唱"
       },
       {
         "title": "钢铁丛林  (LIVE版)",
@@ -757,7 +818,8 @@
         "time": "19:24",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Y11X-jGoF6R0foX_inBN_A==/109951168667649935.jpg?param=240y240",
-        "hue": 301
+        "hue": 301,
+        "genre": "说唱"
       },
       {
         "title": "你要如何我们就如何",
@@ -769,7 +831,8 @@
         "time": "19:19",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/pbZt4gUmcXjrW_tx_qRV7A==/109951166366107095.jpg?param=240y240",
-        "hue": 124
+        "hue": 124,
+        "genre": "说唱"
       },
       {
         "title": "站台",
@@ -781,7 +844,8 @@
         "time": "19:15",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
-        "hue": 253
+        "hue": 253,
+        "genre": "说唱"
       },
       {
         "title": "烈火战马+空城计+重庆魂 (Live)",
@@ -793,7 +857,8 @@
         "time": "19:09",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/NJf-GE3JeTimrsOvh05Flg==/109951165309368718.jpg?param=240y240",
-        "hue": 139
+        "hue": 139,
+        "genre": "说唱"
       },
       {
         "title": "垃圾话",
@@ -805,7 +870,8 @@
         "time": "19:05",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/q1u0ciwzsBCkPgNHiymh_Q==/109951163415945993.jpg?param=240y240",
-        "hue": 121
+        "hue": 121,
+        "genre": "说唱"
       },
       {
         "title": "天明",
@@ -817,7 +883,8 @@
         "time": "19:02",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/5_3jpy3HgiY04JjWiek_og==/109951166903367064.jpg?param=240y240",
-        "hue": 136
+        "hue": 136,
+        "genre": "说唱"
       },
       {
         "title": "故湘，风 (live │ 典藏)",
@@ -829,7 +896,8 @@
         "time": "18:57",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/IYZV5n-Kju9GoILXu3WwAQ==/109951171477267191.jpg?param=240y240",
-        "hue": 136
+        "hue": 136,
+        "genre": "说唱"
       },
       {
         "title": "一百零八 (Live)",
@@ -841,7 +909,8 @@
         "time": "18:54",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/IvN5RstqwRINaqTBtHUD6A==/109951168208178145.jpg?param=240y240",
-        "hue": 167
+        "hue": 167,
+        "genre": "说唱"
       },
       {
         "title": "蒙着眼睛走+虎山行(LIVE版)",
@@ -853,7 +922,8 @@
         "time": "18:52",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/iVhmk4XU77Vl5k92EyLiCg==/109951167588379188.jpg?param=240y240",
-        "hue": 280
+        "hue": 280,
+        "genre": "说唱"
       },
       {
         "title": "NA NA",
@@ -865,7 +935,8 @@
         "time": "14:26",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/_cXEPgKQegfdgMey_gSrxg==/93458488373139.jpg?param=240y240",
-        "hue": 67
+        "hue": 67,
+        "genre": null
       },
       {
         "title": "故事很短",
@@ -877,7 +948,8 @@
         "time": "14:22",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/1AfVHNbsYOaoCxgBLLJ35g==/109951172189595142.jpg?param=240y240",
-        "hue": 331
+        "hue": 331,
+        "genre": null
       },
       {
         "title": "生来就有",
@@ -889,7 +961,8 @@
         "time": "14:17",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/er8DD4ie0E5O_DWIRzfKLQ==/109951171301335062.jpg?param=240y240",
-        "hue": 294
+        "hue": 294,
+        "genre": null
       }
     ]
   },
@@ -910,7 +983,8 @@
         "time": "21:23",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/nivoP1GdycjI07-8X-6mZQ==/109951165653608995.jpg?param=240y240",
-        "hue": 39
+        "hue": 39,
+        "genre": "器乐"
       },
       {
         "title": "小情人",
@@ -922,7 +996,8 @@
         "time": "21:11",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Bkcw22JJm2N3jRi930drFQ==/109951165622015089.jpg?param=240y240",
-        "hue": 237
+        "hue": 237,
+        "genre": null
       },
       {
         "title": "如果我不曾拥有",
@@ -934,7 +1009,8 @@
         "time": "21:07",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/E3GBFZ_0SIkHhHzsLVajKw==/109951169541485660.jpg?param=240y240",
-        "hue": 312
+        "hue": 312,
+        "genre": "华语流行"
       },
       {
         "title": "thorny",
@@ -946,7 +1022,8 @@
         "time": "21:05",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/GIKemNVHanwh-VzolAruVg==/7696581396499967.jpg?param=240y240",
-        "hue": 338
+        "hue": 338,
+        "genre": null
       },
       {
         "title": "All Night [Radio Edit]",
@@ -958,7 +1035,8 @@
         "time": "21:03",
         "src": "BitChord",
         "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/6b/ce/28/6bce2887-cb07-4c45-940e-1c7ad3b7cc5a/075679942456.jpg/400x400bb.jpg",
-        "hue": 81
+        "hue": 81,
+        "genre": null
       },
       {
         "title": "Luxurious",
@@ -970,7 +1048,8 @@
         "time": "19:16",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/RTighssi1VfP5HidZxv2Kg==/109951166456228662.jpg?param=240y240",
-        "hue": 179
+        "hue": 179,
+        "genre": null
       },
       {
         "title": "Alwaysbemybaby",
@@ -982,7 +1061,8 @@
         "time": "19:13",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/raOkl2lZYtPy1P_VPFNj6Q==/109951169175457290.jpg?param=240y240",
-        "hue": 153
+        "hue": 153,
+        "genre": null
       },
       {
         "title": "The Lost",
@@ -994,7 +1074,8 @@
         "time": "19:10",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/G4qlZYU1OjUb4gXNT3z4iw==/109951173518932485.jpg?param=240y240",
-        "hue": 356
+        "hue": 356,
+        "genre": null
       },
       {
         "title": "那年夏天",
@@ -1006,7 +1087,8 @@
         "time": "19:06",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/_cXEPgKQegfdgMey_gSrxg==/93458488373139.jpg?param=240y240",
-        "hue": 141
+        "hue": 141,
+        "genre": "华语流行"
       },
       {
         "title": "一生所爱国语版",
@@ -1018,7 +1100,8 @@
         "time": "19:02",
         "src": "BitChord",
         "cover": null,
-        "hue": 274
+        "hue": 274,
+        "genre": "器乐"
       },
       {
         "title": "大女人",
@@ -1030,7 +1113,8 @@
         "time": "18:58",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/xCiyWf0qqx1AobuNY7FfGg==/7969260279544355.jpg?param=240y240",
-        "hue": 126
+        "hue": 126,
+        "genre": null
       },
       {
         "title": "一个多情又无情的人",
@@ -1042,7 +1126,8 @@
         "time": "18:55",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/FtvG9hb3HUt4UPqK6f7elQ==/109951166599758036.jpg?param=240y240",
-        "hue": 113
+        "hue": 113,
+        "genre": null
       },
       {
         "title": "痕迹",
@@ -1054,7 +1139,8 @@
         "time": "18:52",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/E3GBFZ_0SIkHhHzsLVajKw==/109951169541485660.jpg?param=240y240",
-        "hue": 336
+        "hue": 336,
+        "genre": "华语流行"
       },
       {
         "title": "Ghost of a Rose",
@@ -1066,7 +1152,8 @@
         "time": "18:46",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/RsBufaoKbQC9PLeuQDnx7g==/109951165971424662.jpg?param=240y240",
-        "hue": 242
+        "hue": 242,
+        "genre": null
       },
       {
         "title": "Nonstop Pop 2012",
@@ -1078,7 +1165,8 @@
         "time": "18:40",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/UlsKZoX9nM4B4nNHUwxVNA==/2381542185826650.jpg?param=240y240",
-        "hue": 11
+        "hue": 11,
+        "genre": null
       },
       {
         "title": "Gimme More",
@@ -1090,7 +1178,8 @@
         "time": "18:36",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/XVnvbK2BOeJkXq9iiStJ-w==/109951170192933526.jpg?param=240y240",
-        "hue": 177
+        "hue": 177,
+        "genre": null
       },
       {
         "title": "Crazy Kids",
@@ -1102,7 +1191,8 @@
         "time": "18:33",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/vA3_1B5AYNSbbabO-J_AVA==/109951163855708821.jpg?param=240y240",
-        "hue": 34
+        "hue": 34,
+        "genre": null
       },
       {
         "title": "Davy Jones",
@@ -1114,7 +1204,8 @@
         "time": "18:29",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/SG3XrCZWLkR_7kWyF3LQAA==/109951167945048022.jpg?param=240y240",
-        "hue": 194
+        "hue": 194,
+        "genre": "法语流行"
       },
       {
         "title": "淡淡的歌",
@@ -1126,7 +1217,8 @@
         "time": "18:26",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/LjOcp0ajc-fnPlyh4G6k4w==/109951162904481803.jpg?param=240y240",
-        "hue": 26
+        "hue": 26,
+        "genre": "华语流行"
       },
       {
         "title": "我是真的爱上你",
@@ -1138,7 +1230,8 @@
         "time": "18:21",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/qfSzqJCEhoX41RvWO12okQ==/109951171867642021.jpg?param=240y240",
-        "hue": 13
+        "hue": 13,
+        "genre": null
       },
       {
         "title": "沉默以对",
@@ -1150,7 +1243,8 @@
         "time": "18:16",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/CRjzaVH9hXh_TiyWSbmVDQ==/109951171897909230.jpg?param=240y240",
-        "hue": 355
+        "hue": 355,
+        "genre": "流行"
       },
       {
         "title": "十三",
@@ -1162,7 +1256,8 @@
         "time": "18:11",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/5sMkhVdWEyLtazCanxVcrg==/109951163250541556.jpg?param=240y240",
-        "hue": 7
+        "hue": 7,
+        "genre": null
       },
       {
         "title": "蝴蝶星云",
@@ -1174,7 +1269,8 @@
         "time": "18:07",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/v652e2Cl4-QdpOtr0U4Lhw==/109951169165114596.jpg?param=240y240",
-        "hue": 212
+        "hue": 212,
+        "genre": "华语流行"
       },
       {
         "title": "Overboard",
@@ -1186,7 +1282,8 @@
         "time": "18:04",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Wdhbah0LKKQiGt3d_ZXfYA==/109951172067225474.jpg?param=240y240",
-        "hue": 160
+        "hue": 160,
+        "genre": "流行"
       },
       {
         "title": "Lost",
@@ -1198,7 +1295,8 @@
         "time": "18:01",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/u444uRMPk7cYUZCNEdDs0g==/109951168980031067.jpg?param=240y240",
-        "hue": 273
+        "hue": 273,
+        "genre": null
       },
       {
         "title": "Body Shots",
@@ -1210,7 +1308,8 @@
         "time": "17:57",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/F5eYHgeKTgYNZXaRToxg_A==/109951169658061559.jpg?param=240y240",
-        "hue": 318
+        "hue": 318,
+        "genre": null
       },
       {
         "title": "I Stay Up All Night",
@@ -1222,7 +1321,8 @@
         "time": "17:54",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/Kr5bRpkXb6QH6mU1zi422g==/109951165351256766.jpg?param=240y240",
-        "hue": 175
+        "hue": 175,
+        "genre": "流行"
       },
       {
         "title": "Santiano",
@@ -1234,7 +1334,8 @@
         "time": "17:51",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/i6oqrDhZsJsFaST3r2f1pg==/109951167772791589.jpg?param=240y240",
-        "hue": 152
+        "hue": 152,
+        "genre": "法语流行"
       },
       {
         "title": "明年依然好时节",
@@ -1246,7 +1347,8 @@
         "time": "17:49",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/4WCa9RLCxIRPYG8AHGmtFQ==/67070209310523.jpg?param=240y240",
-        "hue": 224
+        "hue": 224,
+        "genre": "华语流行"
       },
       {
         "title": "如果可以早一点",
@@ -1258,7 +1360,8 @@
         "time": "17:45",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/B4FkwkfWl608VUcLSX_trQ==/79164837216142.jpg?param=240y240",
-        "hue": 166
+        "hue": 166,
+        "genre": null
       },
       {
         "title": "慢慢",
@@ -1270,7 +1373,8 @@
         "time": "17:41",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ShNsrZ_A7GBbb1xYYxNLMg==/109951163859893750.jpg?param=240y240",
-        "hue": 102
+        "hue": 102,
+        "genre": "流行"
       },
       {
         "title": "沉浮",
@@ -1282,7 +1386,8 @@
         "time": "17:37",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/N53P_oAUdqeO11gFWwT0Dw==/109951171960271942.jpg?param=240y240",
-        "hue": 123
+        "hue": 123,
+        "genre": "华语流行"
       },
       {
         "title": "例外",
@@ -1294,7 +1399,8 @@
         "time": "17:33",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/jYz17ViyPEkgHt2B63Ju8A==/109951166531182770.jpg?param=240y240",
-        "hue": 293
+        "hue": 293,
+        "genre": "华语流行"
       },
       {
         "title": "Stars",
@@ -1306,7 +1412,8 @@
         "time": "17:30",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/c7VZvsqQiVfxupKtPlFXNQ==/109951173177793087.jpg?param=240y240",
-        "hue": 111
+        "hue": 111,
+        "genre": "流行"
       },
       {
         "title": "No Roots",
@@ -1318,7 +1425,8 @@
         "time": "17:26",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/6w3ejK366aEXocF8R1vK_A==/109951163406353223.jpg?param=240y240",
-        "hue": 153
+        "hue": 153,
+        "genre": "另类"
       },
       {
         "title": "Don't Push Me Back (LTN Radio Edit)",
@@ -1330,7 +1438,8 @@
         "time": "17:23",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/x7b1QzR1vQChf5yTBSpSgQ==/18301371044882873.jpg?param=240y240",
-        "hue": 293
+        "hue": 293,
+        "genre": null
       },
       {
         "title": "Gravity",
@@ -1342,7 +1451,8 @@
         "time": "17:20",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/iac_tmyJGQCGNeiRkcweig==/109951169026488046.jpg?param=240y240",
-        "hue": 314
+        "hue": 314,
+        "genre": null
       },
       {
         "title": "The Last Shanty",
@@ -1354,7 +1464,8 @@
         "time": "17:18",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/Ph7ejkyKEZHcaAdDPZwzSg==/109951167384182718.jpg?param=240y240",
-        "hue": 277
+        "hue": 277,
+        "genre": "流行"
       },
       {
         "title": "空空",
@@ -1366,7 +1477,8 @@
         "time": "17:14",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/d2H0OYy8yuphfVj06KBfkg==/109951172059151771.jpg?param=240y240",
-        "hue": 102
+        "hue": 102,
+        "genre": "独立流行"
       },
       {
         "title": "我们都一样",
@@ -1378,7 +1490,8 @@
         "time": "17:10",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/67tNxQ-A6_PtrokYOjKcnQ==/131941395338809.jpg?param=240y240",
-        "hue": 177
+        "hue": 177,
+        "genre": null
       },
       {
         "title": "自如",
@@ -1390,7 +1503,8 @@
         "time": "17:06",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/xYv2nh-gIAMLBCRuAyE_yw==/109951169891984670.jpg?param=240y240",
-        "hue": 270
+        "hue": 270,
+        "genre": "流行"
       },
       {
         "title": "还是想念你",
@@ -1402,7 +1516,8 @@
         "time": "17:02",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/jY5z9xXh7sWs1azdns7xXw==/109951171960270990.jpg?param=240y240",
-        "hue": 47
+        "hue": 47,
+        "genre": "华语流行"
       },
       {
         "title": "接受",
@@ -1414,7 +1529,8 @@
         "time": "16:57",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/WBuvfwag9OtDbU-f4mbM5A==/109951163237131764.jpg?param=240y240",
-        "hue": 239
+        "hue": 239,
+        "genre": null
       },
       {
         "title": "Tale of The Shadow",
@@ -1426,7 +1542,8 @@
         "time": "16:54",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/sdk9X4frqA7JhJDXzNFeqA==/109951172573256594.jpg?param=240y240",
-        "hue": 120
+        "hue": 120,
+        "genre": "流行"
       },
       {
         "title": "GQ",
@@ -1438,7 +1555,8 @@
         "time": "16:52",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/dMWLKIfPcX5xOkRPtts4iw==/109951163291357023.jpg?param=240y240",
-        "hue": 208
+        "hue": 208,
+        "genre": null
       },
       {
         "title": "We Will Rock You",
@@ -1450,7 +1568,8 @@
         "time": "16:50",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ksUaCQPsv1Iw25eHIfQpgQ==/109951174489960568.jpg?param=240y240",
-        "hue": 246
+        "hue": 246,
+        "genre": "摇滚"
       },
       {
         "title": "Wrap Me in Plastic",
@@ -1462,7 +1581,8 @@
         "time": "16:47",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/m0rtU05tXp5J0aQuDx3hrA==/109951174144367775.jpg?param=240y240",
-        "hue": 157
+        "hue": 157,
+        "genre": null
       },
       {
         "title": "Drunken Sailor",
@@ -1474,7 +1594,8 @@
         "time": "16:45",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/DOAZBQW1UYJkJpUCJGXSMQ==/109951167900481733.jpg?param=240y240",
-        "hue": 42
+        "hue": 42,
+        "genre": "流行"
       },
       {
         "title": "果实",
@@ -1486,7 +1607,8 @@
         "time": "16:41",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/xY0p9Pe3MsReVHuZWvOrwg==/109951171336553135.jpg?param=240y240",
-        "hue": 152
+        "hue": 152,
+        "genre": "独立流行"
       },
       {
         "title": "不如我们就做一对温暖的朋友吧",
@@ -1498,7 +1620,8 @@
         "time": "16:36",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/0k4ACeAhgnLGMxIXAJvvtQ==/109951166491221436.jpg?param=240y240",
-        "hue": 98
+        "hue": 98,
+        "genre": null
       },
       {
         "title": "平行世界",
@@ -1510,7 +1633,8 @@
         "time": "16:33",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/MwlU6WrRR3q5FYAS5nem6g==/109951170639465144.jpg?param=240y240",
-        "hue": 154
+        "hue": 154,
+        "genre": null
       },
       {
         "title": "命运与现实",
@@ -1522,7 +1646,8 @@
         "time": "16:30",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/iZJsQIkXYE5uUpMf4nzlRg==/109951166102816928.jpg?param=240y240",
-        "hue": 142
+        "hue": 142,
+        "genre": null
       },
       {
         "title": "掉了",
@@ -1534,7 +1659,8 @@
         "time": "16:26",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/KZ0VfIoFYsxpjz9sTQuLVQ==/17687843556430013.jpg?param=240y240",
-        "hue": 4
+        "hue": 4,
+        "genre": "华语流行"
       },
       {
         "title": "Drinkin",
@@ -1546,7 +1672,8 @@
         "time": "16:24",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/wGtLQsFJdKZKMbatQpOPGg==/109951168538590696.jpg?param=240y240",
-        "hue": 157
+        "hue": 157,
+        "genre": null
       },
       {
         "title": "阳光下的星星",
@@ -1558,7 +1685,8 @@
         "time": "16:19",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/qx1f3oMS-vPSrfdvYZMl8A==/109951167193041941.jpg?param=240y240",
-        "hue": 222
+        "hue": 222,
+        "genre": null
       },
       {
         "title": "Tramp Like You",
@@ -1570,7 +1698,8 @@
         "time": "16:14",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/RKnyQQXBtbetE6UmHBbFlg==/109951167861890067.jpg?param=240y240",
-        "hue": 323
+        "hue": 323,
+        "genre": null
       },
       {
         "title": "黑街",
@@ -1582,7 +1711,8 @@
         "time": "16:10",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/TeoPnAtNwpoAIEZKt-BJ6w==/59373627916983.jpg?param=240y240",
-        "hue": 308
+        "hue": 308,
+        "genre": null
       },
       {
         "title": "和气生财",
@@ -1594,7 +1724,8 @@
         "time": "16:08",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/FylQ3JzOvgEMpM2Y8sX7og==/109951170772355816.jpg?param=240y240",
-        "hue": 263
+        "hue": 263,
+        "genre": null
       },
       {
         "title": "鬼迷心窍",
@@ -1606,7 +1737,8 @@
         "time": "16:04",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/IAwSl111T76JC8O42QHKyw==/109951169614561249.jpg?param=240y240",
-        "hue": 323
+        "hue": 323,
+        "genre": "华语流行"
       },
       {
         "title": "九月(海子)",
@@ -1618,7 +1750,8 @@
         "time": "15:58",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/OnlzvzMEKnand5H0WPGl7g==/93458488378228.jpg?param=240y240",
-        "hue": 304
+        "hue": 304,
+        "genre": null
       },
       {
         "title": "闻战",
@@ -1630,7 +1763,8 @@
         "time": "15:53",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/tTo6LjFZLQLUFxYRnluF-g==/35184372100892.jpg?param=240y240",
-        "hue": 262
+        "hue": 262,
+        "genre": null
       },
       {
         "title": "大梦",
@@ -1642,7 +1776,8 @@
         "time": "15:44",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/pFDtZRRfEHl6WoUVF7R-bw==/109951168273328232.jpg?param=240y240",
-        "hue": 123
+        "hue": 123,
+        "genre": null
       },
       {
         "title": "难念的经",
@@ -1654,7 +1789,8 @@
         "time": "15:39",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/kwahKngiu5K4s2hktASbsw==/109951165792137374.jpg?param=240y240",
-        "hue": 163
+        "hue": 163,
+        "genre": null
       },
       {
         "title": "篇章",
@@ -1666,7 +1802,8 @@
         "time": "15:35",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/p3fCnhBOFHf1e7Ram6cmRw==/109951167430846268.jpg?param=240y240",
-        "hue": 189
+        "hue": 189,
+        "genre": "华语流行"
       },
       {
         "title": "今生戴花 世世漂亮",
@@ -1678,7 +1815,8 @@
         "time": "15:32",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/eTK0Mq_t-UGp19YtklTfmg==/109951171898301750.jpg?param=240y240",
-        "hue": 101
+        "hue": 101,
+        "genre": null
       },
       {
         "title": "茉莉",
@@ -1690,7 +1828,8 @@
         "time": "15:28",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
-        "hue": 109
+        "hue": 109,
+        "genre": "说唱"
       },
       {
         "title": "泪海",
@@ -1702,7 +1841,8 @@
         "time": "15:23",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/3wMy91NV7EorVQQRi3-1oA==/1415071467712372.jpg?param=240y240",
-        "hue": 186
+        "hue": 186,
+        "genre": null
       },
       {
         "title": "归来",
@@ -1714,7 +1854,8 @@
         "time": "15:19",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/lhWDv1F3xlBqpY7alvZlhA==/1398578802072566.jpg?param=240y240",
-        "hue": 133
+        "hue": 133,
+        "genre": null
       },
       {
         "title": "牵丝戏",
@@ -1726,7 +1867,8 @@
         "time": "14:36",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Nd86SOcyCxU5Qu7jdZn_MQ==/7725168696876736.jpg?param=240y240",
-        "hue": 236
+        "hue": 236,
+        "genre": "华语流行"
       },
       {
         "title": "山海不说话（我路过山 山不说话）",
@@ -1738,7 +1880,8 @@
         "time": "14:33",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/UyjTXkpDk2lBw-uha0lp5A==/109951174082641753.jpg?param=240y240",
-        "hue": 85
+        "hue": 85,
+        "genre": null
       },
       {
         "title": "人间",
@@ -1750,7 +1893,8 @@
         "time": "14:28",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/mAqSihl3TPc70vaaEtJMdw==/109951172128566941.jpg?param=240y240",
-        "hue": 253
+        "hue": 253,
+        "genre": "华语流行"
       },
       {
         "title": "全家福",
@@ -1762,7 +1906,8 @@
         "time": "14:25",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/HSngyd8I35RMNs3_FaS2-Q==/109951172746863944.jpg?param=240y240",
-        "hue": 1
+        "hue": 1,
+        "genre": "说唱"
       },
       {
         "title": "在那银色月光下",
@@ -1774,7 +1919,8 @@
         "time": "14:22",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ilxHd4hiCNJgltsd_Ja4Ig==/79164837200740.jpg?param=240y240",
-        "hue": 146
+        "hue": 146,
+        "genre": null
       },
       {
         "title": "Why Are There Boundaries",
@@ -1786,7 +1932,8 @@
         "time": "13:10",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/hjEbMiJDJqgM9yxFACiztg==/109951164389284166.jpg?param=240y240",
-        "hue": 117
+        "hue": 117,
+        "genre": null
       },
       {
         "title": "不摇滚 (feat. 告五人)",
@@ -1798,7 +1945,8 @@
         "time": "13:05",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/NnNgJbwl3PeVcCyQVpoijA==/109951166459446375.jpg?param=240y240",
-        "hue": 315
+        "hue": 315,
+        "genre": "华语流行"
       },
       {
         "title": "The Rain",
@@ -1810,7 +1958,8 @@
         "time": "13:00",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ycootwX35fhkj2Dk5MDrDA==/109951171490166821.jpg?param=240y240",
-        "hue": 137
+        "hue": 137,
+        "genre": "原声"
       },
       {
         "title": "趁早",
@@ -1822,7 +1971,8 @@
         "time": "12:55",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/vQ2vWe55dc2Yt7bfpyvSpw==/5508553255245022.jpg?param=240y240",
-        "hue": 217
+        "hue": 217,
+        "genre": null
       }
     ]
   },
@@ -1843,7 +1993,8 @@
         "time": "18:54",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/juNsoqiQ_5cLqF_PVQs07g==/109951174400198593.jpg?param=240y240",
-        "hue": 31
+        "hue": 31,
+        "genre": null
       },
       {
         "title": "记·念",
@@ -1855,7 +2006,8 @@
         "time": "18:50",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/LWmhB3XX8szN3V9TU-A5UA==/3390893862255408.jpg?param=240y240",
-        "hue": 192
+        "hue": 192,
+        "genre": null
       },
       {
         "title": "太聪明",
@@ -1867,7 +2019,8 @@
         "time": "18:46",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/Mvv6oyi8XjVfAIk0Lg76aA==/109951165876268707.jpg?param=240y240",
-        "hue": 54
+        "hue": 54,
+        "genre": null
       },
       {
         "title": "Wellerman",
@@ -1879,7 +2032,8 @@
         "time": "18:43",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/YmoD1Z42fQ7NzVq5_DlNgg==/109951165648346559.jpg?param=240y240",
-        "hue": 208
+        "hue": 208,
+        "genre": "流行"
       },
       {
         "title": "人质",
@@ -1891,7 +2045,8 @@
         "time": "18:40",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/KZ0VfIoFYsxpjz9sTQuLVQ==/17687843556430013.jpg?param=240y240",
-        "hue": 67
+        "hue": 67,
+        "genre": "华语流行"
       }
     ]
   },
@@ -1912,7 +2067,8 @@
         "time": "19:42",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/FrdA0b8airf7grM8Qy8bvg==/109951163463590967.jpg?param=240y240",
-        "hue": 280
+        "hue": 280,
+        "genre": null
       },
       {
         "title": "凑热闹",
@@ -1924,7 +2080,8 @@
         "time": "19:38",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/F4PaoO9YZTRv-WQqEXCryw==/109951169200438951.jpg?param=240y240",
-        "hue": 120
+        "hue": 120,
+        "genre": "华语流行"
       },
       {
         "title": "拍拍灰",
@@ -1936,7 +2093,8 @@
         "time": "19:35",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/4riboo3M7VuJj6We6Sc1xw==/109951171845374025.jpg?param=240y240",
-        "hue": 245
+        "hue": 245,
+        "genre": null
       },
       {
         "title": "尚好的青春",
@@ -1948,7 +2106,8 @@
         "time": "19:31",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/IpXZzvX4xgseWGfZhXHCyQ==/109951163115291601.jpg?param=240y240",
-        "hue": 137
+        "hue": 137,
+        "genre": "华语流行"
       }
     ]
   },
@@ -1969,7 +2128,8 @@
         "time": "19:12",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/xH5uX9f5ymnPgPD5E25myA==/109951164081863001.jpg?param=240y240",
-        "hue": 83
+        "hue": 83,
+        "genre": "华语流行"
       },
       {
         "title": "烂奇迹(不小心惹了上帝)",
@@ -1981,7 +2141,8 @@
         "time": "19:08",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/A4aN82FvfwUOOmjtxd1Wng==/109951174502249973.jpg?param=240y240",
-        "hue": 188
+        "hue": 188,
+        "genre": "华语流行"
       },
       {
         "title": "LEFT RIGHT",
@@ -1993,7 +2154,8 @@
         "time": "19:05",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/9n-p5COnBifNJOiM_Ab5QA==/109951168231677318.jpg?param=240y240",
-        "hue": 156
+        "hue": 156,
+        "genre": "流行"
       },
       {
         "title": "快乐的扑满",
@@ -2005,7 +2167,8 @@
         "time": "19:02",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/KX5Hmb0RF2-IUmki218YwA==/109951165984835871.jpg?param=240y240",
-        "hue": 281
+        "hue": 281,
+        "genre": null
       },
       {
         "title": "给你一瓶魔法药水",
@@ -2017,7 +2180,8 @@
         "time": "18:58",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/W2mKDaDQegJg0ic0GOd2KQ==/109951169169063268.jpg?param=240y240",
-        "hue": 181
+        "hue": 181,
+        "genre": "华语流行"
       },
       {
         "title": "Body Like a Back Road",
@@ -2029,7 +2193,8 @@
         "time": "19:52",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/yZrPTjfo1lOpIlrLSQg-ag==/18808245906487270.jpg?param=240y240",
-        "hue": 11
+        "hue": 11,
+        "genre": null
       },
       {
         "title": "香水百合",
@@ -2041,7 +2206,8 @@
         "time": "19:36",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/PrZEpCYof9sbGKid2Djq6g==/109951167430264389.jpg?param=240y240",
-        "hue": 34
+        "hue": 34,
+        "genre": "华语流行"
       },
       {
         "title": "攀登 (Live)",
@@ -2053,7 +2219,8 @@
         "time": "19:32",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/WlkSXIjLZcenMU1g0anGeg==/109951163589728383.jpg?param=240y240",
-        "hue": 162
+        "hue": 162,
+        "genre": "华语流行"
       },
       {
         "title": "APT.",
@@ -2065,7 +2232,8 @@
         "time": "19:29",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/t47xJ6AwOv9qOQ51PZoiPw==/109951170052324935.jpg?param=240y240",
-        "hue": 284
+        "hue": 284,
+        "genre": "流行"
       },
       {
         "title": "One Spot",
@@ -2077,7 +2245,8 @@
         "time": "19:24",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/T1PrTVs-knCMgHE7lYRihg==/109951171315108947.jpg?param=240y240",
-        "hue": 67
+        "hue": 67,
+        "genre": null
       },
       {
         "title": "焚心以火 INTO THE FLAME",
@@ -2089,7 +2258,8 @@
         "time": "19:17",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Gyqe-qE6c_0BBLVZG8VZVA==/109951163078884549.jpg?param=240y240",
-        "hue": 284
+        "hue": 284,
+        "genre": "华语流行"
       },
       {
         "title": "在草地上肆意奔跑",
@@ -2101,7 +2271,8 @@
         "time": "18:55",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/4rsgIkzdzdAAGJPLqhJ6GQ==/109951168698660336.jpg?param=240y240",
-        "hue": 338
+        "hue": 338,
+        "genre": null
       },
       {
         "title": "凭曲题序等故人",
@@ -2113,7 +2284,8 @@
         "time": "18:53",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/_7FxtrqEMUrN3SCuOYIvTQ==/109951172899625945.jpg?param=240y240",
-        "hue": 160
+        "hue": 160,
+        "genre": null
       },
       {
         "title": "阴天 (Live)",
@@ -2125,7 +2297,8 @@
         "time": "17:24",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/-UKSkbwPem9KVVUX4n5exQ==/109951168160543092.jpg?param=240y240",
-        "hue": 190
+        "hue": 190,
+        "genre": "华语流行"
       },
       {
         "title": "我是真的爱你",
@@ -2137,7 +2310,8 @@
         "time": "17:19",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/k7yLo_IEO-1-34IlBAy8Qg==/109951173981297699.jpg?param=240y240",
-        "hue": 352
+        "hue": 352,
+        "genre": "华语流行"
       },
       {
         "title": "不必在乎我是谁 (Live)",
@@ -2149,7 +2323,8 @@
         "time": "17:15",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/nj6HPKN2X9yBFdunFJaVHw==/109951168146545865.jpg?param=240y240",
-        "hue": 354
+        "hue": 354,
+        "genre": "华语流行"
       },
       {
         "title": "当爱已成往事",
@@ -2161,7 +2336,8 @@
         "time": "17:10",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/3aWnUgsew-caCeOvHs3E8g==/109951171866642503.jpg?param=240y240",
-        "hue": 301
+        "hue": 301,
+        "genre": "华语流行"
       },
       {
         "title": "别怕我伤心+听见有人叫你宝贝+爱情少尉+爱如潮水 (Live)",
@@ -2173,7 +2349,8 @@
         "time": "17:03",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/nj6HPKN2X9yBFdunFJaVHw==/109951168146545865.jpg?param=240y240",
-        "hue": 300
+        "hue": 300,
+        "genre": "华语流行"
       },
       {
         "title": "新写的旧歌",
@@ -2185,7 +2362,8 @@
         "time": "16:56",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/2nLg8wabngiU3cm0vQCu_g==/109951168162284904.jpg?param=240y240",
-        "hue": 282
+        "hue": 282,
+        "genre": "华语流行"
       },
       {
         "title": "我是一只小小鸟 (Live)",
@@ -2197,7 +2375,8 @@
         "time": "16:47",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/-UKSkbwPem9KVVUX4n5exQ==/109951168160543092.jpg?param=240y240",
-        "hue": 172
+        "hue": 172,
+        "genre": "华语流行"
       },
       {
         "title": "我终于失去了你 (Live)",
@@ -2209,7 +2388,8 @@
         "time": "16:42",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/-UKSkbwPem9KVVUX4n5exQ==/109951168160543092.jpg?param=240y240",
-        "hue": 288
+        "hue": 288,
+        "genre": "华语流行"
       },
       {
         "title": "问 (Live)",
@@ -2221,7 +2401,8 @@
         "time": "16:39",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/nj6HPKN2X9yBFdunFJaVHw==/109951168146545865.jpg?param=240y240",
-        "hue": 165
+        "hue": 165,
+        "genre": "华语流行"
       },
       {
         "title": "漂洋过海来看你",
@@ -2233,7 +2414,8 @@
         "time": "16:34",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/cpoUinrExafBHL5Nv5iDHQ==/109951166361218466.jpg?param=240y240",
-        "hue": 83
+        "hue": 83,
+        "genre": "华语流行"
       },
       {
         "title": "飘洋过海来看你 (Live)",
@@ -2245,7 +2427,8 @@
         "time": "16:30",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/nj6HPKN2X9yBFdunFJaVHw==/109951168146545865.jpg?param=240y240",
-        "hue": 4
+        "hue": 4,
+        "genre": "华语流行"
       },
       {
         "title": "爱的代价",
@@ -2257,7 +2440,8 @@
         "time": "16:26",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/k7yLo_IEO-1-34IlBAy8Qg==/109951173981297699.jpg?param=240y240",
-        "hue": 13
+        "hue": 13,
+        "genre": "华语流行"
       },
       {
         "title": "凡人歌",
@@ -2269,7 +2453,8 @@
         "time": "16:22",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/DjFHDgJxYgByciKsCH3Tlg==/109951169614579889.jpg?param=240y240",
-        "hue": 35
+        "hue": 35,
+        "genre": "华语流行"
       },
       {
         "title": "鬼迷心窍",
@@ -2281,7 +2466,8 @@
         "time": "16:18",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/DjFHDgJxYgByciKsCH3Tlg==/109951169614579889.jpg?param=240y240",
-        "hue": 323
+        "hue": 323,
+        "genre": "华语流行"
       },
       {
         "title": "晚婚 (Live)",
@@ -2293,7 +2479,8 @@
         "time": "16:13",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/nj6HPKN2X9yBFdunFJaVHw==/109951168146545865.jpg?param=240y240",
-        "hue": 49
+        "hue": 49,
+        "genre": "华语流行"
       },
       {
         "title": "当爱已成往事",
@@ -2305,7 +2492,8 @@
         "time": "16:08",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/k7yLo_IEO-1-34IlBAy8Qg==/109951173981297699.jpg?param=240y240",
-        "hue": 221
+        "hue": 221,
+        "genre": "华语流行"
       },
       {
         "title": "给自己的歌",
@@ -2317,7 +2505,8 @@
         "time": "16:03",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/CZQlP4Qgy2jbk22BKyDkUA==/120946279068589.jpg?param=240y240",
-        "hue": 318
+        "hue": 318,
+        "genre": "华语流行"
       },
       {
         "title": "山丘",
@@ -2329,7 +2518,8 @@
         "time": "15:57",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/0tEzUaiiWOb3gOgQaYKATg==/109951163023734669.jpg?param=240y240",
-        "hue": 315
+        "hue": 315,
+        "genre": "华语流行"
       },
       {
         "title": "凑热闹",
@@ -2341,7 +2531,8 @@
         "time": "15:50",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/F4PaoO9YZTRv-WQqEXCryw==/109951169200438951.jpg?param=240y240",
-        "hue": 120
+        "hue": 120,
+        "genre": "华语流行"
       },
       {
         "title": "연애의 조건 (LOVE OPTIONS)",
@@ -2353,7 +2544,8 @@
         "time": "15:47",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/qQzg5t51Hqbv_oiyNcGT9Q==/109951174317388290.jpg?param=240y240",
-        "hue": 197
+        "hue": 197,
+        "genre": null
       },
       {
         "title": "快乐崇拜",
@@ -2365,7 +2557,8 @@
         "time": "15:43",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/xnU4hzOFNtOGk4pbMRCYIw==/109951169280793265.jpg?param=240y240",
-        "hue": 347
+        "hue": 347,
+        "genre": "华语流行"
       },
       {
         "title": "乌梅子酱",
@@ -2377,7 +2570,8 @@
         "time": "15:39",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/dvBE3I5IYmDTmZq9SyKoRA==/109951168159576909.jpg?param=240y240",
-        "hue": 326
+        "hue": 326,
+        "genre": "华语流行"
       },
       {
         "title": "达拉崩吧 (Live)",
@@ -2389,7 +2583,8 @@
         "time": "15:35",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/P11c_X9qdAMT7yXYIMahQw==/109951164840856331.jpg?param=240y240",
-        "hue": 301
+        "hue": 301,
+        "genre": "华语流行"
       },
       {
         "title": "尚好的青春",
@@ -2401,7 +2596,8 @@
         "time": "15:27",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/IpXZzvX4xgseWGfZhXHCyQ==/109951163115291601.jpg?param=240y240",
-        "hue": 137
+        "hue": 137,
+        "genre": "华语流行"
       },
       {
         "title": "Cupid",
@@ -2413,7 +2609,8 @@
         "time": "15:24",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/BIlNOa7QqYmHZVxTXKfZCw==/109951172240217804.jpg?param=240y240",
-        "hue": 161
+        "hue": 161,
+        "genre": null
       },
       {
         "title": "Kiss Kiss Shy Shy",
@@ -2425,7 +2622,8 @@
         "time": "15:19",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/JENnjQdq3Vq6X0KwFLuCrA==/109951170460815606.jpg?param=240y240",
-        "hue": 33
+        "hue": 33,
+        "genre": null
       },
       {
         "title": "小跳蛙",
@@ -2437,7 +2635,8 @@
         "time": "15:16",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/2I1wZYy1p5Om2xgXHFR-Lg==/109951168993933389.jpg?param=240y240",
-        "hue": 83
+        "hue": 83,
+        "genre": null
       },
       {
         "title": "New Boy",
@@ -2449,7 +2648,8 @@
         "time": "15:08",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/KkrcSwKbRsd8GuaOHILlxA==/109951166077317301.jpg?param=240y240",
-        "hue": 209
+        "hue": 209,
+        "genre": "华语流行"
       },
       {
         "title": "我表示理解",
@@ -2461,7 +2661,8 @@
         "time": "15:00",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/AcJG1LnBXed-8pDGSqyQgw==/109951174466947960.jpg?param=240y240",
-        "hue": 153
+        "hue": 153,
+        "genre": null
       },
       {
         "title": "别叫我达芬奇 (Punk Version)",
@@ -2473,7 +2674,8 @@
         "time": "14:56",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/n80snc4TNgZRwA7iJcTDng==/109951165959508975.jpg?param=240y240",
-        "hue": 96
+        "hue": 96,
+        "genre": null
       },
       {
         "title": "带我去找夜生活",
@@ -2485,7 +2687,8 @@
         "time": "14:51",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/lmCtt6-3fOPSdA1uwGCY5Q==/109951164567402626.jpg?param=240y240",
-        "hue": 358
+        "hue": 358,
+        "genre": "华语流行"
       },
       {
         "title": "Dehors",
@@ -2497,7 +2700,8 @@
         "time": "14:43",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/7IM_iRaCe2Pe9TU7PMTdqQ==/109951169635570073.jpg?param=240y240",
-        "hue": 31
+        "hue": 31,
+        "genre": null
       },
       {
         "title": "我好喜欢我自己(女版)",
@@ -2509,7 +2713,8 @@
         "time": "14:40",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/oUVDr1IzpP6CuFFv66V6LA==/109951173696381093.jpg?param=240y240",
-        "hue": 320
+        "hue": 320,
+        "genre": null
       },
       {
         "title": "我在人民广场吃炸鸡",
@@ -2521,7 +2726,8 @@
         "time": "14:36",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/JG9uzVO4iVcy03gB1mb-AA==/109951172945794256.jpg?param=240y240",
-        "hue": 170
+        "hue": 170,
+        "genre": "华语流行"
       },
       {
         "title": "25°C",
@@ -2533,7 +2739,8 @@
         "time": "14:33",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/k-KDP3flnuAwHJdsIIV-Vw==/109951174311873351.jpg?param=240y240",
-        "hue": 343
+        "hue": 343,
+        "genre": "华语流行"
       },
       {
         "title": "有点甜",
@@ -2545,7 +2752,8 @@
         "time": "14:29",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/KUUrg-bbybCdG_EwDSnNFA==/109951164176658680.jpg?param=240y240",
-        "hue": 96
+        "hue": 96,
+        "genre": "华语流行"
       },
       {
         "title": "在木星",
@@ -2557,7 +2765,8 @@
         "time": "14:25",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/W_5XiCv3rGS1-J7EXpHSCQ==/18885211718782327.jpg?param=240y240",
-        "hue": 28
+        "hue": 28,
+        "genre": "华语流行"
       },
       {
         "title": "今日晴",
@@ -2569,7 +2778,8 @@
         "time": "14:21",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/x5WWGvZoSOOftNoI11o0kA==/109951170318436608.jpg?param=240y240",
-        "hue": 336
+        "hue": 336,
+        "genre": null
       },
       {
         "title": "The Fate of Ophelia",
@@ -2581,7 +2791,8 @@
         "time": "14:17",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/kgSrl1121l_8KNc77j8Qkw==/109951172077792684.jpg?param=240y240",
-        "hue": 256
+        "hue": 256,
+        "genre": "流行"
       },
       {
         "title": "小熊",
@@ -2593,7 +2804,8 @@
         "time": "14:14",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/oVzAwLO_rt1dpg0PVJGeKg==/109951174257598135.jpg?param=240y240",
-        "hue": 314
+        "hue": 314,
+        "genre": null
       },
       {
         "title": "用尽我的一切奔向你",
@@ -2605,7 +2817,8 @@
         "time": "14:09",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/htpftbNRkgXtT9Wqga4jNQ==/109951174425054816.jpg?param=240y240",
-        "hue": 43
+        "hue": 43,
+        "genre": "华语流行"
       }
     ]
   },
@@ -2626,7 +2839,8 @@
         "time": "18:35",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/ExUvmuPTIFIzJEnRWiSGCg==/109951170290705851.jpg?param=240y240",
-        "hue": 124
+        "hue": 124,
+        "genre": "粤语流行"
       },
       {
         "title": "咻蹦蹦",
@@ -2638,7 +2852,8 @@
         "time": "18:32",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/-CByYO2mP5KUkdVIXuzk4w==/109951168705437252.jpg?param=240y240",
-        "hue": 352
+        "hue": 352,
+        "genre": null
       },
       {
         "title": "人人开开心心",
@@ -2650,7 +2865,8 @@
         "time": "18:31",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/K2RVmgrL1VdlvcYWROrRvw==/1760318116079060.jpg?param=240y240",
-        "hue": 203
+        "hue": 203,
+        "genre": null
       },
       {
         "title": "我是如此相信",
@@ -2662,7 +2878,8 @@
         "time": "18:27",
         "src": "BitChord",
         "cover": null,
-        "hue": 253
+        "hue": 253,
+        "genre": null
       },
       {
         "title": "The Fate of Ophelia",
@@ -2674,7 +2891,8 @@
         "time": "18:23",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/kgSrl1121l_8KNc77j8Qkw==/109951172077792684.jpg?param=240y240",
-        "hue": 256
+        "hue": 256,
+        "genre": "流行"
       },
       {
         "title": "达拉崩吧 (Live)",
@@ -2686,7 +2904,8 @@
         "time": "18:19",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/P11c_X9qdAMT7yXYIMahQw==/109951164840856331.jpg?param=240y240",
-        "hue": 301
+        "hue": 301,
+        "genre": "华语流行"
       },
       {
         "title": "Sugar Sugar",
@@ -2698,7 +2917,8 @@
         "time": "18:16",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/wckWXa-KF-zYig4EbArzbA==/109951164715372765.jpg?param=240y240",
-        "hue": 270
+        "hue": 270,
+        "genre": null
       },
       {
         "title": "攀登 (Live)",
@@ -2710,7 +2930,8 @@
         "time": "18:12",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/WlkSXIjLZcenMU1g0anGeg==/109951163589728383.jpg?param=240y240",
-        "hue": 162
+        "hue": 162,
+        "genre": "华语流行"
       },
       {
         "title": "边走边唱",
@@ -2722,7 +2943,8 @@
         "time": "18:07",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/cpoUinrExafBHL5Nv5iDHQ==/109951166361218466.jpg?param=240y240",
-        "hue": 219
+        "hue": 219,
+        "genre": "华语流行"
       },
       {
         "title": "焚心以火 INTO THE FLAME",
@@ -2734,7 +2956,8 @@
         "time": "18:03",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Gyqe-qE6c_0BBLVZG8VZVA==/109951163078884549.jpg?param=240y240",
-        "hue": 284
+        "hue": 284,
+        "genre": "华语流行"
       },
       {
         "title": "绿光",
@@ -2746,7 +2969,8 @@
         "time": "18:00",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/em2jwX9Z-pz3E9fHtojtvg==/109951166887388958.jpg?param=240y240",
-        "hue": 263
+        "hue": 263,
+        "genre": "华语流行"
       },
       {
         "title": "New Boy",
@@ -2758,7 +2982,8 @@
         "time": "17:56",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/KkrcSwKbRsd8GuaOHILlxA==/109951166077317301.jpg?param=240y240",
-        "hue": 209
+        "hue": 209,
+        "genre": "华语流行"
       },
       {
         "title": "有点甜",
@@ -2770,7 +2995,8 @@
         "time": "17:51",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/KUUrg-bbybCdG_EwDSnNFA==/109951164176658680.jpg?param=240y240",
-        "hue": 96
+        "hue": 96,
+        "genre": "华语流行"
       },
       {
         "title": "带我去找夜生活",
@@ -2782,7 +3008,8 @@
         "time": "17:46",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/lmCtt6-3fOPSdA1uwGCY5Q==/109951164567402626.jpg?param=240y240",
-        "hue": 358
+        "hue": 358,
+        "genre": "华语流行"
       },
       {
         "title": "Don't Stop Me Now",
@@ -2794,7 +3021,8 @@
         "time": "17:42",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/4ruFgACHvMwbO2vuI23_Aw==/109951174489911841.jpg?param=240y240",
-        "hue": 162
+        "hue": 162,
+        "genre": "摇滚"
       },
       {
         "title": "尚好的青春",
@@ -2806,7 +3034,8 @@
         "time": "17:38",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/IpXZzvX4xgseWGfZhXHCyQ==/109951163115291601.jpg?param=240y240",
-        "hue": 137
+        "hue": 137,
+        "genre": "华语流行"
       },
       {
         "title": "Seven Lonely Days",
@@ -2818,7 +3047,8 @@
         "time": "17:36",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/eU7TUoJ3ADhXjJGjqW3NLw==/109951164992254047.jpg?param=240y240",
-        "hue": 292
+        "hue": 292,
+        "genre": null
       },
       {
         "title": "快乐崇拜",
@@ -2830,7 +3060,8 @@
         "time": "17:32",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/xnU4hzOFNtOGk4pbMRCYIw==/109951169280793265.jpg?param=240y240",
-        "hue": 347
+        "hue": 347,
+        "genre": "华语流行"
       },
       {
         "title": "心如刀割",
@@ -2842,7 +3073,8 @@
         "time": "17:27",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/evh6-XDUtpkhGz-hnS_1jw==/109951171993687237.jpg?param=240y240",
-        "hue": 84
+        "hue": 84,
+        "genre": "粤语流行"
       },
       {
         "title": "在木星",
@@ -2854,7 +3086,8 @@
         "time": "17:23",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/W_5XiCv3rGS1-J7EXpHSCQ==/18885211718782327.jpg?param=240y240",
-        "hue": 28
+        "hue": 28,
+        "genre": "华语流行"
       },
       {
         "title": "我在人民广场吃炸鸡",
@@ -2866,7 +3099,8 @@
         "time": "17:18",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/JG9uzVO4iVcy03gB1mb-AA==/109951172945794256.jpg?param=240y240",
-        "hue": 170
+        "hue": 170,
+        "genre": "华语流行"
       },
       {
         "title": "25°C",
@@ -2878,7 +3112,8 @@
         "time": "17:15",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/k-KDP3flnuAwHJdsIIV-Vw==/109951174311873351.jpg?param=240y240",
-        "hue": 343
+        "hue": 343,
+        "genre": "华语流行"
       },
       {
         "title": "红色高跟鞋",
@@ -2890,7 +3125,8 @@
         "time": "17:12",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/jJOaqlez9x5VofjgB7B_Bw==/109951166195459631.jpg?param=240y240",
-        "hue": 307
+        "hue": 307,
+        "genre": "华语流行"
       },
       {
         "title": "走卒（微醺女声）",
@@ -2902,7 +3138,8 @@
         "time": "17:06",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/H4jfcoI4a72u5xOKS3CBXA==/109951173913701901.jpg?param=240y240",
-        "hue": 36
+        "hue": 36,
+        "genre": null
       },
       {
         "title": "卡农to me(最重要的是自己开心)",
@@ -2914,7 +3151,8 @@
         "time": "17:02",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/OLE4rkNvZgeXMd5NCH51jw==/109951174190108220.jpg?param=240y240",
-        "hue": 150
+        "hue": 150,
+        "genre": null
       },
       {
         "title": "慌啥子嘛",
@@ -2926,7 +3164,8 @@
         "time": "16:59",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/4t7sE3F8_59UTs1gbLwVdA==/109951174144789308.jpg?param=240y240",
-        "hue": 255
+        "hue": 255,
+        "genre": null
       },
       {
         "title": "继续 Demo",
@@ -2938,7 +3177,8 @@
         "time": "16:36",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ec6Ux7v_0ZprOTX7_ObsJQ==/109951162950713550.jpg?param=240y240",
-        "hue": 268
+        "hue": 268,
+        "genre": "拉丁"
       },
       {
         "title": "闺蜜们好",
@@ -2950,7 +3190,8 @@
         "time": "16:33",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/svdvEZ_8BqKIzqZV_Mqh4Q==/109951174352388150.jpg?param=240y240",
-        "hue": 352
+        "hue": 352,
+        "genre": "说唱"
       },
       {
         "title": "投名状 The Oath",
@@ -2962,7 +3203,8 @@
         "time": "16:20",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/CNIzQmPn8Bt51Y6yINnxtw==/109951164239221668.jpg?param=240y240",
-        "hue": 17
+        "hue": 17,
+        "genre": "说唱"
       },
       {
         "title": "匆匆那年",
@@ -2974,7 +3216,8 @@
         "time": "16:16",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/141vNQkHyx0OCYNiVSD4rw==/109951174425053181.jpg?param=240y240",
-        "hue": 130
+        "hue": 130,
+        "genre": "华语流行"
       },
       {
         "title": "谁明浪子心",
@@ -2986,7 +3229,8 @@
         "time": "14:21",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/StVNF5asM2EsjQQ9pvarVg==/109951172544251370.jpg?param=240y240",
-        "hue": 21
+        "hue": 21,
+        "genre": "华语流行"
       },
       {
         "title": "Sun",
@@ -2998,7 +3242,8 @@
         "time": "14:17",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/qCln8G9RvlEfSvD3DxHcSQ==/109951163046723718.jpg?param=240y240",
-        "hue": 92
+        "hue": 92,
+        "genre": null
       },
       {
         "title": "失恋阵线联盟",
@@ -3010,7 +3255,8 @@
         "time": "14:14",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/X75XxtuPSPJjrb-qLp8yTA==/109951169618034824.jpg?param=240y240",
-        "hue": 202
+        "hue": 202,
+        "genre": null
       },
       {
         "title": "和你有关这一生",
@@ -3022,7 +3268,8 @@
         "time": "14:11",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/P2MmrhVGpZOrDCkky3R-kw==/109951174173768743.jpg?param=240y240",
-        "hue": 88
+        "hue": 88,
+        "genre": null
       },
       {
         "title": "若把你",
@@ -3034,7 +3281,8 @@
         "time": "12:49",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/M877M2-VhWZiLPVFORf9iQ==/109951163401482434.jpg?param=240y240",
-        "hue": 32
+        "hue": 32,
+        "genre": null
       },
       {
         "title": "炁",
@@ -3046,7 +3294,8 @@
         "time": "12:45",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/PNNS8YpMZByF5opmql2qAA==/109951171301730083.jpg?param=240y240",
-        "hue": 198
+        "hue": 198,
+        "genre": "说唱"
       },
       {
         "title": "We No Speak Americano",
@@ -3058,7 +3307,8 @@
         "time": "12:43",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/JPLBX55ZoxY-uJpEM_15IQ==/1663561092837506.jpg?param=240y240",
-        "hue": 301
+        "hue": 301,
+        "genre": null
       },
       {
         "title": "Странный",
@@ -3070,7 +3320,8 @@
         "time": "12:38",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/lvut-e_H525c5KPQGOzJEA==/109951174338498232.jpg?param=240y240",
-        "hue": 254
+        "hue": 254,
+        "genre": null
       },
       {
         "title": "Fade Away",
@@ -3082,7 +3333,8 @@
         "time": "12:35",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/EevKp-7u4E4rBRVlwVoIDA==/109951174434515109.jpg?param=240y240",
-        "hue": 71
+        "hue": 71,
+        "genre": null
       },
       {
         "title": "全面战争模拟器",
@@ -3094,7 +3346,8 @@
         "time": "12:35",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/5K1s2X0t9d4wENI-wmQlsA==/109951174392076873.jpg?param=240y240",
-        "hue": 106
+        "hue": 106,
+        "genre": null
       },
       {
         "title": "像我这样的人",
@@ -3106,7 +3359,8 @@
         "time": "11:12",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/vmCcDvD1H04e9gm97xsCqg==/109951163350929740.jpg?param=240y240",
-        "hue": 117
+        "hue": 117,
+        "genre": "华语流行"
       },
       {
         "title": "孤雏",
@@ -3118,7 +3372,8 @@
         "time": "11:07",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/1plA3qURt0VPElgnaTRg2w==/18302470556355853.jpg?param=240y240",
-        "hue": 344
+        "hue": 344,
+        "genre": "粤语流行"
       },
       {
         "title": "原来你也在这里",
@@ -3130,7 +3385,8 @@
         "time": "11:06",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/qppSA-tF_S0SAkastKDpxA==/109951163626553866.jpg?param=240y240",
-        "hue": 49
+        "hue": 49,
+        "genre": "华语流行"
       }
     ]
   },
@@ -3151,7 +3407,8 @@
         "time": "19:47",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/wSMfGvFzOAYRU_yVIfquAA==/2946691248081599.jpg?param=240y240",
-        "hue": 242
+        "hue": 242,
+        "genre": null
       },
       {
         "title": "把回忆拼好给你",
@@ -3163,7 +3420,8 @@
         "time": "19:40",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/CBx2K_jEN3SNWwYztagPPw==/109951164485969446.jpg?param=240y240",
-        "hue": 217
+        "hue": 217,
+        "genre": null
       },
       {
         "title": "你走以后1.0",
@@ -3175,7 +3433,8 @@
         "time": "19:37",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/n6_HOUCgBfk46D-9OCwyeQ==/109951164049623941.jpg?param=240y240",
-        "hue": 200
+        "hue": 200,
+        "genre": null
       },
       {
         "title": "后来",
@@ -3187,7 +3446,8 @@
         "time": "19:31",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/eBF7bHnJYBUfOFrJ_7SUfw==/109951163351825356.jpg?param=240y240",
-        "hue": 45
+        "hue": 45,
+        "genre": "华语流行"
       },
       {
         "title": "天下",
@@ -3199,7 +3459,8 @@
         "time": "19:27",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/2sgebzI7I7UW7GATOOOfgw==/109951173981889406.jpg?param=240y240",
-        "hue": 346
+        "hue": 346,
+        "genre": null
       },
       {
         "title": "当爱在靠近",
@@ -3211,7 +3472,8 @@
         "time": "19:23",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/ZaPCRIUN5tnUoBzO8xlTvw==/109951169530667832.jpg?param=240y240",
-        "hue": 15
+        "hue": 15,
+        "genre": "华语流行"
       },
       {
         "title": "还是分开",
@@ -3223,7 +3485,8 @@
         "time": "19:19",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/tH5FdakJX47uy8mlM0GMWQ==/19218363741925314.jpg?param=240y240",
-        "hue": 193
+        "hue": 193,
+        "genre": null
       },
       {
         "title": "如果当时",
@@ -3235,7 +3498,8 @@
         "time": "18:53",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Zg4XDfsiRi5vawjSWPP8Ng==/109951172899966259.jpg?param=240y240",
-        "hue": 252
+        "hue": 252,
+        "genre": null
       },
       {
         "title": "回到夏天",
@@ -3247,7 +3511,8 @@
         "time": "18:49",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/6DtmsO-P4jyJPLjnGa8Ytg==/109951165004114065.jpg?param=240y240",
-        "hue": 293
+        "hue": 293,
+        "genre": null
       },
       {
         "title": "下山",
@@ -3259,7 +3524,8 @@
         "time": "18:46",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Aj4X1kpV-C2LLi-e_Xhgvg==/109951164499744148.jpg?param=240y240",
-        "hue": 315
+        "hue": 315,
+        "genre": null
       },
       {
         "title": "匆匆那年",
@@ -3271,7 +3537,8 @@
         "time": "18:42",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/yXyeAl-7m0tqfx4AX7BDSQ==/2542070884980240.jpg?param=240y240",
-        "hue": 130
+        "hue": 130,
+        "genre": "华语流行"
       },
       {
         "title": "南一道街",
@@ -3283,7 +3550,8 @@
         "time": "18:38",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/vmCcDvD1H04e9gm97xsCqg==/109951163350929740.jpg?param=240y240",
-        "hue": 348
+        "hue": 348,
+        "genre": "华语流行"
       },
       {
         "title": "Letting Go",
@@ -3295,7 +3563,8 @@
         "time": "14:49",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/5TTqb3sID_G-u2YOS2P0aA==/109951171536245206.jpg?param=240y240",
-        "hue": 278
+        "hue": 278,
+        "genre": "华语流行"
       },
       {
         "title": "悬溺",
@@ -3307,7 +3576,8 @@
         "time": "14:45",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/CDhYcShQKH2VAMENuCxWWQ==/109951164166513349.jpg?param=240y240",
-        "hue": 101
+        "hue": 101,
+        "genre": null
       },
       {
         "title": "短叹",
@@ -3319,7 +3589,8 @@
         "time": "14:41",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/XSCmc9ZbWcpeizDya2g6JQ==/18598239185572641.jpg?param=240y240",
-        "hue": 137
+        "hue": 137,
+        "genre": "华语流行"
       },
       {
         "title": "小美满",
@@ -3331,7 +3602,8 @@
         "time": "14:38",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ve0l1aPRUBPP7e4x2Oz5DA==/109951169318479430.jpg?param=240y240",
-        "hue": 19
+        "hue": 19,
+        "genre": "华语流行"
       },
       {
         "title": "烟火里的尘埃",
@@ -3343,7 +3615,8 @@
         "time": "14:32",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/_49Xz_x9kTTdEgmYYk6w2w==/6672936069046297.jpg?param=240y240",
-        "hue": 126
+        "hue": 126,
+        "genre": null
       },
       {
         "title": "玻璃",
@@ -3355,7 +3628,8 @@
         "time": "13:22",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/e9Yh_SIgH8FkmgIVsCXfCA==/109951173428498606.jpg?param=240y240",
-        "hue": 191
+        "hue": 191,
+        "genre": null
       },
       {
         "title": "ドラスティックジェネレイト (feat. mami)",
@@ -3367,7 +3641,8 @@
         "time": "13:18",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/4bL6T_JYH2A1WhisD-Tzww==/109951166583448196.jpg?param=240y240",
-        "hue": 322
+        "hue": 322,
+        "genre": null
       },
       {
         "title": "Eventide",
@@ -3379,7 +3654,8 @@
         "time": "13:15",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/ajBycFvRO7Q2nCSqrEFcGg==/109951173547885325.jpg?param=240y240",
-        "hue": 265
+        "hue": 265,
+        "genre": null
       },
       {
         "title": "愿与愁",
@@ -3391,7 +3667,8 @@
         "time": "13:11",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/vtnI8JpimWnZSzkXdmIB3w==/109951168558210782.jpg?param=240y240",
-        "hue": 337
+        "hue": 337,
+        "genre": "华语流行"
       },
       {
         "title": "抱歉清单（I'm Sorry）",
@@ -3403,7 +3680,8 @@
         "time": "12:51",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/fLzXjPenXDT0_Yj-W3fYlQ==/109951167655929210.jpg?param=240y240",
-        "hue": 27
+        "hue": 27,
+        "genre": null
       },
       {
         "title": "Motorcycle Boy",
@@ -3415,7 +3693,8 @@
         "time": "09:39",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Si7JfurIvCjNjvdCNR-A3g==/2531075768638413.jpg?param=240y240",
-        "hue": 126
+        "hue": 126,
+        "genre": null
       },
       {
         "title": "Joe",
@@ -3427,7 +3706,8 @@
         "time": "09:37",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/q3X2djJx7qqeaNCGHfAY5Q==/2543170396538614.jpg?param=240y240",
-        "hue": 73
+        "hue": 73,
+        "genre": "摇滚"
       },
       {
         "title": "Absynthe",
@@ -3439,7 +3719,8 @@
         "time": "09:33",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/3f5TpVR3h0AVW2IrUN2aaw==/1663561092831189.jpg?param=240y240",
-        "hue": 270
+        "hue": 270,
+        "genre": null
       },
       {
         "title": "Stephanie (HNTR Remix)",
@@ -3451,7 +3732,8 @@
         "time": "09:31",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/AwTJ9_xMfL1lWrjJ9F08ZQ==/109951170416940191.jpg?param=240y240",
-        "hue": 345
+        "hue": 345,
+        "genre": null
       },
       {
         "title": "Fountain",
@@ -3463,7 +3745,8 @@
         "time": "09:26",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/q3X2djJx7qqeaNCGHfAY5Q==/2543170396538614.jpg?param=240y240",
-        "hue": 107
+        "hue": 107,
+        "genre": "摇滚"
       },
       {
         "title": "The End",
@@ -3475,7 +3758,8 @@
         "time": "09:24",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/18vSjL9erN4-almFwx9xjg==/109951163409523524.jpg?param=240y240",
-        "hue": 210
+        "hue": 210,
+        "genre": null
       },
       {
         "title": "Calling It",
@@ -3487,7 +3771,8 @@
         "time": "09:21",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/kCCurFMcRciq3PBKyhbXtg==/109951167082810084.jpg?param=240y240",
-        "hue": 4
+        "hue": 4,
+        "genre": null
       },
       {
         "title": "长安月",
@@ -3499,7 +3784,8 @@
         "time": "09:17",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/mxpOEfNSxR78n0Bj0ArMPw==/109951166307630189.jpg?param=240y240",
-        "hue": 293
+        "hue": 293,
+        "genre": null
       },
       {
         "title": "须尽欢",
@@ -3511,7 +3797,8 @@
         "time": "09:16",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/1-T8jjsd7Tydboxl-OAdrA==/109951164512233658.jpg?param=240y240",
-        "hue": 197
+        "hue": 197,
+        "genre": null
       }
     ]
   },
@@ -3532,7 +3819,8 @@
         "time": "12:00",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ZVuQ4Cd0hQm07wj79zIaRg==/109951170270558113.jpg?param=240y240",
-        "hue": 151
+        "hue": 151,
+        "genre": "华语流行"
       },
       {
         "title": "碎银几两",
@@ -3544,7 +3832,8 @@
         "time": "18:19",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/5lXXNTr5dsPdTC7yb6k2sg==/109951172556748444.jpg?param=240y240",
-        "hue": 111
+        "hue": 111,
+        "genre": null
       },
       {
         "title": "花雨赋诗来(七夕节特别企划)",
@@ -3556,7 +3845,8 @@
         "time": "18:16",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/6KPUXEuS6naEUep-A5ijTw==/109951166277893280.jpg?param=240y240",
-        "hue": 208
+        "hue": 208,
+        "genre": null
       },
       {
         "title": "我要你",
@@ -3568,7 +3858,8 @@
         "time": "18:13",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/WVgQbuftg-lCzwYxXHZQzg==/109951166125928223.jpg?param=240y240",
-        "hue": 22
+        "hue": 22,
+        "genre": "华语流行"
       },
       {
         "title": "等",
@@ -3580,7 +3871,8 @@
         "time": "18:10",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/KVE1Pw1BL--C0SRi7PS3sg==/109951165847541983.jpg?param=240y240",
-        "hue": 306
+        "hue": 306,
+        "genre": null
       },
       {
         "title": "一荤一素",
@@ -3592,7 +3884,8 @@
         "time": "18:06",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/vmCcDvD1H04e9gm97xsCqg==/109951163350929740.jpg?param=240y240",
-        "hue": 299
+        "hue": 299,
+        "genre": "华语流行"
       },
       {
         "title": "丢了你",
@@ -3604,7 +3897,8 @@
         "time": "17:23",
         "src": "BitChord",
         "cover": null,
-        "hue": 254
+        "hue": 254,
+        "genre": null
       },
       {
         "title": "暖",
@@ -3616,7 +3910,8 @@
         "time": "17:19",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/lFahKeHWrBinuX1yQ8D-mQ==/109951163054488830.jpg?param=240y240",
-        "hue": 216
+        "hue": 216,
+        "genre": null
       },
       {
         "title": "声声慢",
@@ -3628,7 +3923,8 @@
         "time": "17:15",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/qMiFV8V6zlOSS9D4FLwFMw==/109951162807427178.jpg?param=240y240",
-        "hue": 268
+        "hue": 268,
+        "genre": null
       },
       {
         "title": "王招君",
@@ -3640,7 +3936,8 @@
         "time": "17:10",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/d_AC9BDLrl98XyLDWrfbWg==/109951169311058334.jpg?param=240y240",
-        "hue": 162
+        "hue": 162,
+        "genre": "华语流行"
       },
       {
         "title": "胡广生",
@@ -3652,7 +3949,8 @@
         "time": "17:06",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/fG0T1hnM9EEmkYSo4Ey97A==/109951163669946483.jpg?param=240y240",
-        "hue": 212
+        "hue": 212,
+        "genre": "华语流行"
       },
       {
         "title": "再见杰克",
@@ -3664,7 +3962,8 @@
         "time": "17:00",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/la_yQfJiPmrDvVlaXbdhLA==/109951169200439396.jpg?param=240y240",
-        "hue": 67
+        "hue": 67,
+        "genre": "华语流行"
       },
       {
         "title": "紫荆花盛开",
@@ -3676,7 +3975,8 @@
         "time": "16:56",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/R7yzr15Ftp4Mf59kTvy_uA==/109951167605022957.jpg?param=240y240",
-        "hue": 190
+        "hue": 190,
+        "genre": "华语流行"
       },
       {
         "title": "一人行",
@@ -3688,7 +3988,8 @@
         "time": "16:53",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/csqn0fgNHO3QDQ5llTjWOg==/109951173183850803.jpg?param=240y240",
-        "hue": 62
+        "hue": 62,
+        "genre": null
       },
       {
         "title": "这是我一生中最勇敢的瞬间",
@@ -3700,7 +4001,8 @@
         "time": "16:49",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ysc2LpByNXmzAfz9rRVwYg==/109951165267741474.jpg?param=240y240",
-        "hue": 246
+        "hue": 246,
+        "genre": "流行"
       },
       {
         "title": "公路之歌",
@@ -3712,7 +4014,8 @@
         "time": "16:45",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/la_yQfJiPmrDvVlaXbdhLA==/109951169200439396.jpg?param=240y240",
-        "hue": 304
+        "hue": 304,
+        "genre": "华语流行"
       },
       {
         "title": "柠檬树 (翻唱)",
@@ -3724,7 +4027,8 @@
         "time": "16:42",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/cpoUinrExafBHL5Nv5iDHQ==/109951166361218466.jpg?param=240y240",
-        "hue": 45
+        "hue": 45,
+        "genre": null
       },
       {
         "title": "走马",
@@ -3736,7 +4040,8 @@
         "time": "12:37",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/VuJFMbXzpAProbJPoXLv7g==/7721870161993398.jpg?param=240y240",
-        "hue": 354
+        "hue": 354,
+        "genre": "独立流行"
       },
       {
         "title": "爱江山更爱美人",
@@ -3748,7 +4053,8 @@
         "time": "12:34",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/xyt6V2Jfg4lHhDhdpkLQqw==/109951164428903785.jpg?param=240y240",
-        "hue": 189
+        "hue": 189,
+        "genre": "华语流行"
       },
       {
         "title": "离别开出花",
@@ -3760,7 +4066,8 @@
         "time": "12:30",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/MgrERz_auwIi5Km64TxwjQ==/109951169154658797.jpg?param=240y240",
-        "hue": 94
+        "hue": 94,
+        "genre": null
       },
       {
         "title": "浪人的…",
@@ -3772,7 +4079,8 @@
         "time": "12:26",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/105P5IVZPNxI7pVGCeWPSA==/109951171491749256.jpg?param=240y240",
-        "hue": 174
+        "hue": 174,
+        "genre": "华语流行"
       },
       {
         "title": "去大理",
@@ -3784,7 +4092,8 @@
         "time": "12:22",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/TIB1eeavn5tmI4aAwfp6xw==/109951165159904823.jpg?param=240y240",
-        "hue": 194
+        "hue": 194,
+        "genre": null
       },
       {
         "title": "生活麻辣烫",
@@ -3796,7 +4105,8 @@
         "time": "12:19",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/JZQhKhRMxBM1BG1G18rAUA==/109951172178072640.jpg?param=240y240",
-        "hue": 210
+        "hue": 210,
+        "genre": null
       },
       {
         "title": "遗憾总是贯穿人生始终",
@@ -3808,7 +4118,8 @@
         "time": "12:16",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/ERu6tiyFQ-rpGSsFMkrCIQ==/109951174155476123.jpg?param=240y240",
-        "hue": 243
+        "hue": 243,
+        "genre": null
       },
       {
         "title": "男孩别哭",
@@ -3820,7 +4131,8 @@
         "time": "12:11",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/2RK3M4OqTibOaqk1Ux6k6Q==/109951172945801102.jpg?param=240y240",
-        "hue": 53
+        "hue": 53,
+        "genre": null
       },
       {
         "title": "Last Dance",
@@ -3832,7 +4144,8 @@
         "time": "12:06",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/2oI02UZgag5rYV1z76OFTQ==/109951170729177304.jpg?param=240y240",
-        "hue": 95
+        "hue": 95,
+        "genre": null
       },
       {
         "title": "夜的钢琴曲五",
@@ -3844,7 +4157,8 @@
         "time": "11:57",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/BUGjlj2O8qY0mmHmVuer6Q==/109951168892676402.jpg?param=240y240",
-        "hue": 164
+        "hue": 164,
+        "genre": null
       },
       {
         "title": "泸沽湖",
@@ -3856,7 +4170,8 @@
         "time": "11:53",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/g-DSeCj_1yXEsgvUy3rSdA==/109951171928923180.jpg?param=240y240",
-        "hue": 350
+        "hue": 350,
+        "genre": null
       },
       {
         "title": "我要你",
@@ -3868,7 +4183,8 @@
         "time": "11:49",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/wPAduRVlyAgMok4kHJlt4A==/109951164929442337.jpg?param=240y240",
-        "hue": 278
+        "hue": 278,
+        "genre": null
       },
       {
         "title": "慢慢喜欢你",
@@ -3880,7 +4196,8 @@
         "time": "11:45",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/VYZejIv5M-K4RsHKkyXQFQ==/109951165958895028.jpg?param=240y240",
-        "hue": 352
+        "hue": 352,
+        "genre": "原声"
       },
       {
         "title": "灰色轨迹",
@@ -3892,7 +4209,8 @@
         "time": "11:40",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/K_p-jhEvCpP7I4Sqd_QfFw==/7954966627607511.jpg?param=240y240",
-        "hue": 20
+        "hue": 20,
+        "genre": null
       },
       {
         "title": "山丘 (Live)",
@@ -3904,7 +4222,8 @@
         "time": "11:34",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/B1ePGczwQUZueJl70TITWQ==/3287539775420245.jpg?param=240y240",
-        "hue": 88
+        "hue": 88,
+        "genre": "华语流行"
       },
       {
         "title": "海屿你",
@@ -3916,7 +4235,8 @@
         "time": "11:29",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/RfguLkQJ8aMVkiIaxdy70Q==/109951170483263672.jpg?param=240y240",
-        "hue": 15
+        "hue": 15,
+        "genre": "华语流行"
       },
       {
         "title": "我只能离开",
@@ -3928,7 +4248,8 @@
         "time": "11:25",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/5GPFbTQU-kW57PGv_7LeBw==/109951164440649436.jpg?param=240y240",
-        "hue": 232
+        "hue": 232,
+        "genre": null
       },
       {
         "title": "你曾是少年",
@@ -3940,7 +4261,8 @@
         "time": "11:22",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/DESI7B-JbCc5lc82W9OApw==/18618030394501261.jpg?param=240y240",
-        "hue": 48
+        "hue": 48,
+        "genre": null
       },
       {
         "title": "总有一天你会出现在我身边",
@@ -3952,7 +4274,8 @@
         "time": "11:18",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/RfUHXkanpxImcaGqFNWBeA==/109951163598901405.jpg?param=240y240",
-        "hue": 108
+        "hue": 108,
+        "genre": "流行"
       },
       {
         "title": "忘了你忘了我",
@@ -3964,7 +4287,8 @@
         "time": "11:13",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/rdT_f0d-d18hfkl2VptGjg==/109951168956484157.jpg?param=240y240",
-        "hue": 164
+        "hue": 164,
+        "genre": "华语流行"
       },
       {
         "title": "这世界那么多人",
@@ -3976,7 +4300,8 @@
         "time": "11:08",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/LOTxqRjFm03VJEOHJbUqMw==/109951165944804127.jpg?param=240y240",
-        "hue": 226
+        "hue": 226,
+        "genre": "原声"
       },
       {
         "title": "如愿",
@@ -3988,7 +4313,8 @@
         "time": "11:03",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/SvTfw8UsSPbt6bk-i0n3IQ==/109951166537609949.jpg?param=240y240",
-        "hue": 186
+        "hue": 186,
+        "genre": "华语流行"
       },
       {
         "title": "给自己的歌",
@@ -4000,7 +4326,8 @@
         "time": "10:59",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/CZQlP4Qgy2jbk22BKyDkUA==/120946279068589.jpg?param=240y240",
-        "hue": 318
+        "hue": 318,
+        "genre": "华语流行"
       },
       {
         "title": "搬家",
@@ -4012,7 +4339,8 @@
         "time": "10:55",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/105P5IVZPNxI7pVGCeWPSA==/109951171491749256.jpg?param=240y240",
-        "hue": 218
+        "hue": 218,
+        "genre": "华语流行"
       },
       {
         "title": "知我",
@@ -4024,7 +4352,8 @@
         "time": "09:16",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/_etyUh1ofScyTMFArsJXWg==/109951164415301539.jpg?param=240y240",
-        "hue": 349
+        "hue": 349,
+        "genre": null
       },
       {
         "title": "花圈",
@@ -4036,7 +4365,8 @@
         "time": "09:05",
         "src": "BitChord",
         "cover": null,
-        "hue": 15
+        "hue": 15,
+        "genre": "说唱"
       },
       {
         "title": "感谢",
@@ -4048,7 +4378,8 @@
         "time": "09:02",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/d_iOuewR2EL8zrzVwWGghQ==/109951166788958302.jpg?param=240y240",
-        "hue": 89
+        "hue": 89,
+        "genre": "说唱"
       },
       {
         "title": "Retro on my way",
@@ -4060,7 +4391,8 @@
         "time": "08:59",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/d_iOuewR2EL8zrzVwWGghQ==/109951166788958302.jpg?param=240y240",
-        "hue": 309
+        "hue": 309,
+        "genre": "说唱"
       },
       {
         "title": "爱如潮水",
@@ -4072,7 +4404,8 @@
         "time": "08:15",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/3KEnCtf_DNhprllGVGRelg==/109951167784456616.jpg?param=240y240",
-        "hue": 126
+        "hue": 126,
+        "genre": null
       },
       {
         "title": "当你孤单你会想起谁",
@@ -4084,7 +4417,8 @@
         "time": "08:11",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/MVnSaRgBJ6Xga_t_mjwGlw==/19047939439853444.jpg?param=240y240",
-        "hue": 3
+        "hue": 3,
+        "genre": null
       }
     ]
   },
@@ -4105,7 +4439,8 @@
         "time": "19:31",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/QoYAmdyE7FL_vc9rwNeS9w==/64871186055842.jpg?param=240y240",
-        "hue": 233
+        "hue": 233,
+        "genre": null
       },
       {
         "title": "Broken heart",
@@ -4117,7 +4452,8 @@
         "time": "19:22",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/91x8fsHx6_9wzrlqtcK6qA==/2485995790424429.jpg?param=240y240",
-        "hue": 198
+        "hue": 198,
+        "genre": "华语流行"
       },
       {
         "title": "有没有人告诉你",
@@ -4129,7 +4465,8 @@
         "time": "18:12",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/7PtKBsXVEiASww1F8DTVkw==/2263894441606697.jpg?param=240y240",
-        "hue": 211
+        "hue": 211,
+        "genre": null
       },
       {
         "title": "那女孩对我说",
@@ -4141,7 +4478,8 @@
         "time": "18:07",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/vFqis4SADFAtatOQoXjc0Q==/109951167283458273.jpg?param=240y240",
-        "hue": 282
+        "hue": 282,
+        "genre": "华语流行"
       },
       {
         "title": "疑心病",
@@ -4153,7 +4491,8 @@
         "time": "18:00",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/L8SZ53Nf5le4JDvG6qVB6g==/1424967072083597.jpg?param=240y240",
-        "hue": 246
+        "hue": 246,
+        "genre": null
       },
       {
         "title": "洒",
@@ -4165,7 +4504,8 @@
         "time": "17:54",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/pTvvZU0m6YeUyMyiR1nkYA==/109951173013221241.jpg?param=240y240",
-        "hue": 33
+        "hue": 33,
+        "genre": "说唱"
       },
       {
         "title": "顺游",
@@ -4177,7 +4517,8 @@
         "time": "17:51",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/m8JnG8oFW3LNcYejVJ4-4Q==/109951173017386758.jpg?param=240y240",
-        "hue": 220
+        "hue": 220,
+        "genre": "拉丁"
       },
       {
         "title": "河流",
@@ -4189,7 +4530,8 @@
         "time": "17:48",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/7pnbJvFcGjKLRHtHL3XiHw==/109951171174945088.jpg?param=240y240",
-        "hue": 39
+        "hue": 39,
+        "genre": null
       },
       {
         "title": "夏妆（feat.michiyo & nineninevlone)",
@@ -4201,7 +4543,8 @@
         "time": "17:45",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/49HtQWsgLmOALEW728-FnA==/109951166270377474.jpg?param=240y240",
-        "hue": 279
+        "hue": 279,
+        "genre": null
       },
       {
         "title": "小人物的梦",
@@ -4213,7 +4556,8 @@
         "time": "17:40",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/QDVctbw_6S8IuO3ZPyO2Rw==/109951168857515106.jpg?param=240y240",
-        "hue": 290
+        "hue": 290,
+        "genre": null
       },
       {
         "title": "坏女孩会让我想念",
@@ -4225,7 +4569,8 @@
         "time": "17:37",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/1oLWJtgz-_bsDN3X1PXPbw==/109951168272402106.jpg?param=240y240",
-        "hue": 168
+        "hue": 168,
+        "genre": null
       },
       {
         "title": "锦上添花FREESTYLE",
@@ -4237,7 +4582,8 @@
         "time": "17:31",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/o0cUWjdtaDlfT0avroe_bg==/109951167125277797.jpg?param=240y240",
-        "hue": 143
+        "hue": 143,
+        "genre": "说唱"
       },
       {
         "title": "有",
@@ -4249,7 +4595,8 @@
         "time": "17:28",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/T40I5mBXk_XCMOjmdmVeOw==/109951169764083071.jpg?param=240y240",
-        "hue": 124
+        "hue": 124,
+        "genre": "说唱"
       },
       {
         "title": "杀死巨人",
@@ -4261,7 +4608,8 @@
         "time": "17:25",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/R6VNYf6ZxEDu8qTOW-hg_A==/109951169691560915.jpg?param=240y240",
-        "hue": 16
+        "hue": 16,
+        "genre": "说唱"
       },
       {
         "title": "重庆忠勇",
@@ -4273,7 +4621,8 @@
         "time": "17:21",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/VC5HWva27JZtL1MBICPq3Q==/109951172702508944.jpg?param=240y240",
-        "hue": 115
+        "hue": 115,
+        "genre": "说唱"
       },
       {
         "title": "高三七亩地 （by JC and MYC)",
@@ -4285,7 +4634,8 @@
         "time": "17:17",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/1ESp9IrjOGz2dXoPKXA7Vg==/109951166932573951.jpg?param=240y240",
-        "hue": 235
+        "hue": 235,
+        "genre": null
       },
       {
         "title": "Not Friendly(LIVE版)",
@@ -4297,7 +4647,8 @@
         "time": "17:13",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/iVhmk4XU77Vl5k92EyLiCg==/109951167588379188.jpg?param=240y240",
-        "hue": 2
+        "hue": 2,
+        "genre": "说唱"
       },
       {
         "title": "我们的歌",
@@ -4309,7 +4660,8 @@
         "time": "17:08",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
-        "hue": 28
+        "hue": 28,
+        "genre": "说唱"
       },
       {
         "title": "街上的",
@@ -4321,7 +4673,8 @@
         "time": "17:05",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
-        "hue": 132
+        "hue": 132,
+        "genre": "说唱"
       },
       {
         "title": "故湘，风",
@@ -4333,7 +4686,8 @@
         "time": "16:59",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/12v6HNoMdYrB0cY9-czJUg==/109951172148613528.jpg?param=240y240",
-        "hue": 120
+        "hue": 120,
+        "genre": "说唱"
       },
       {
         "title": "威远故事",
@@ -4345,7 +4699,8 @@
         "time": "16:55",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/hHP5K6ZpjT4xqUE696QVzQ==/109951167516129418.jpg?param=240y240",
-        "hue": 148
+        "hue": 148,
+        "genre": "说唱"
       },
       {
         "title": "山岚",
@@ -4357,7 +4712,8 @@
         "time": "16:52",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/hHP5K6ZpjT4xqUE696QVzQ==/109951167516129418.jpg?param=240y240",
-        "hue": 276
+        "hue": 276,
+        "genre": "说唱"
       },
       {
         "title": "空城计",
@@ -4369,7 +4725,8 @@
         "time": "16:48",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/FsYpwni1WWfDHOv-PRDW1w==/109951162910489580.jpg?param=240y240",
-        "hue": 275
+        "hue": 275,
+        "genre": "说唱"
       },
       {
         "title": "山歌王",
@@ -4381,7 +4738,8 @@
         "time": "16:44",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/HSngyd8I35RMNs3_FaS2-Q==/109951172746863944.jpg?param=240y240",
-        "hue": 340
+        "hue": 340,
+        "genre": "说唱"
       },
       {
         "title": "兰花草 (Live)",
@@ -4393,7 +4751,8 @@
         "time": "16:40",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/dih9l3GKQeHixmEAqyACsg==/109951165023837885.jpg?param=240y240",
-        "hue": 48
+        "hue": 48,
+        "genre": "说唱"
       },
       {
         "title": "街坊邻居",
@@ -4405,7 +4764,8 @@
         "time": "16:37",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
-        "hue": 288
+        "hue": 288,
+        "genre": "说唱"
       },
       {
         "title": "亢龙有悔",
@@ -4417,7 +4777,8 @@
         "time": "16:32",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/hHP5K6ZpjT4xqUE696QVzQ==/109951167516129418.jpg?param=240y240",
-        "hue": 5
+        "hue": 5,
+        "genre": "说唱"
       },
       {
         "title": "沧海一声笑 (Live)",
@@ -4429,7 +4790,8 @@
         "time": "16:28",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/1FA0ZWQNZoxFGIPMd6DcxA==/109951166557748639.jpg?param=240y240",
-        "hue": 41
+        "hue": 41,
+        "genre": "说唱"
       },
       {
         "title": "炁 (live)",
@@ -4441,7 +4803,8 @@
         "time": "16:24",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ppZSbS5KjDb3ADkfvu8-Ig==/109951170987072577.jpg?param=240y240",
-        "hue": 335
+        "hue": 335,
+        "genre": "说唱"
       },
       {
         "title": "长路漫漫任我闯 (live │ 典藏)",
@@ -4453,7 +4816,8 @@
         "time": "16:18",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ScQ-e8zO4vU4TKSnsZ0mmA==/109951171401645322.jpg?param=240y240",
-        "hue": 218
+        "hue": 218,
+        "genre": "说唱"
       },
       {
         "title": "这就是生活",
@@ -4465,7 +4829,8 @@
         "time": "16:14",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/EW1mBqZgqmK29Gwdnp-I8w==/109951170676688154.jpg?param=240y240",
-        "hue": 232
+        "hue": 232,
+        "genre": "说唱"
       },
       {
         "title": "白鸽 (live │ 典藏)",
@@ -4477,7 +4842,8 @@
         "time": "16:08",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/zkfKGi2qr-75lPy48dlYLg==/109951171300378953.jpg?param=240y240",
-        "hue": 173
+        "hue": 173,
+        "genre": "说唱"
       },
       {
         "title": "蒙着眼睛走+虎山行(LIVE版)",
@@ -4489,7 +4855,8 @@
         "time": "16:06",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/iVhmk4XU77Vl5k92EyLiCg==/109951167588379188.jpg?param=240y240",
-        "hue": 280
+        "hue": 280,
+        "genre": "说唱"
       },
       {
         "title": "爱如潮水 (Live)",
@@ -4501,7 +4868,8 @@
         "time": "16:02",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/Ih4_BnVOTXj-67zHrG0UFg==/109951163056900338.jpg?param=240y240",
-        "hue": 83
+        "hue": 83,
+        "genre": "说唱"
       },
       {
         "title": "江湖流",
@@ -4513,7 +4881,8 @@
         "time": "15:57",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/JmeLbT0Z3dkRGoP-G3Xh1w==/18604836255326600.jpg?param=240y240",
-        "hue": 119
+        "hue": 119,
+        "genre": "说唱"
       },
       {
         "title": "江湖中人",
@@ -4525,7 +4894,8 @@
         "time": "15:54",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/hHP5K6ZpjT4xqUE696QVzQ==/109951167516129418.jpg?param=240y240",
-        "hue": 303
+        "hue": 303,
+        "genre": "说唱"
       },
       {
         "title": "天干物燥 (Live)",
@@ -4537,7 +4907,8 @@
         "time": "15:51",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/xpENag5NyHAXpVNY4buQww==/109951163134571019.jpg?param=240y240",
-        "hue": 243
+        "hue": 243,
+        "genre": "说唱"
       },
       {
         "title": "长河",
@@ -4549,7 +4920,8 @@
         "time": "15:46",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/7OCSKa9v31WR2BUdnl6SFA==/109951163171551262.jpg?param=240y240",
-        "hue": 124
+        "hue": 124,
+        "genre": "说唱"
       },
       {
         "title": "朝天门 (LIVE版)",
@@ -4561,7 +4933,8 @@
         "time": "14:49",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/crKNUUNZOpqOQWzeGn94EA==/109951167797488296.jpg?param=240y240",
-        "hue": 26
+        "hue": 26,
+        "genre": "说唱"
       },
       {
         "title": "垃圾话",
@@ -4573,7 +4946,8 @@
         "time": "14:45",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/q1u0ciwzsBCkPgNHiymh_Q==/109951163415945993.jpg?param=240y240",
-        "hue": 121
+        "hue": 121,
+        "genre": "说唱"
       },
       {
         "title": "仁义茶楼",
@@ -4585,7 +4959,8 @@
         "time": "14:41",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
-        "hue": 201
+        "hue": 201,
+        "genre": "说唱"
       },
       {
         "title": "重庆魂 (Live)",
@@ -4597,7 +4972,8 @@
         "time": "14:38",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/IvN5RstqwRINaqTBtHUD6A==/109951168208178145.jpg?param=240y240",
-        "hue": 247
+        "hue": 247,
+        "genre": "说唱"
       },
       {
         "title": "G-BLOCK CYPHER",
@@ -4609,7 +4985,8 @@
         "time": "14:34",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
-        "hue": 221
+        "hue": 221,
+        "genre": "说唱"
       },
       {
         "title": "温酒斩华雄",
@@ -4621,7 +4998,8 @@
         "time": "14:31",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
-        "hue": 354
+        "hue": 354,
+        "genre": "说唱"
       },
       {
         "title": "南",
@@ -4633,7 +5011,8 @@
         "time": "11:56",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/uxyYBS5jhmi_DN4xDYy3eg==/7872503255697381.jpg?param=240y240",
-        "hue": 45
+        "hue": 45,
+        "genre": null
       },
       {
         "title": "给你的歌",
@@ -4645,7 +5024,8 @@
         "time": "11:51",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/D15VUJhSf_0Z6NqFY62IPQ==/109951166788652850.jpg?param=240y240",
-        "hue": 262
+        "hue": 262,
+        "genre": null
       },
       {
         "title": "路过南京，路过你",
@@ -4657,7 +5037,8 @@
         "time": "11:46",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/GJe0qYiULfPzaretj9HcEA==/109951163020774531.jpg?param=240y240",
-        "hue": 294
+        "hue": 294,
+        "genre": null
       },
       {
         "title": "我的姑娘 她在远方",
@@ -4669,7 +5050,8 @@
         "time": "11:33",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/qGvTuJQFYQ0XU6idZ9viJg==/109951164503444510.jpg?param=240y240",
-        "hue": 136
+        "hue": 136,
+        "genre": "华语流行"
       },
       {
         "title": "我还年轻 我还年轻",
@@ -4681,7 +5063,8 @@
         "time": "11:28",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/Hv7hvn2lx1wt7Zp0R1y5wg==/109951163032704992.jpg?param=240y240",
-        "hue": 167
+        "hue": 167,
+        "genre": null
       },
       {
         "title": "多想在平庸的生活拥抱你",
@@ -4693,7 +5076,8 @@
         "time": "10:58",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/gNbAlXamNjhR2j3aOukNhg==/109951164232796511.jpg?param=240y240",
-        "hue": 98
+        "hue": 98,
+        "genre": "华语流行"
       },
       {
         "title": "红色高跟鞋(吉他版)",
@@ -4705,7 +5089,8 @@
         "time": "10:55",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/TnKpmcPwKVjzzEiFX6f58A==/109951163277582604.jpg?param=240y240",
-        "hue": 50
+        "hue": 50,
+        "genre": null
       },
       {
         "title": "关于南方破碎的理想",
@@ -4717,7 +5102,8 @@
         "time": "10:42",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/ZRfx_CqIvQDCzl5Llt6POQ==/109951162819199299.jpg?param=240y240",
-        "hue": 36
+        "hue": 36,
+        "genre": null
       },
       {
         "title": "世间",
@@ -4729,7 +5115,8 @@
         "time": "10:38",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/_tPdQot4PdYxMCLBvwjyPQ==/18711488883354169.jpg?param=240y240",
-        "hue": 187
+        "hue": 187,
+        "genre": null
       },
       {
         "title": "渔父引",
@@ -4741,7 +5128,8 @@
         "time": "10:34",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/huTSv714cccuUPl-Yoh57w==/109951164953507602.jpg?param=240y240",
-        "hue": 135
+        "hue": 135,
+        "genre": null
       },
       {
         "title": "爱江山更爱美人",
@@ -4753,7 +5141,8 @@
         "time": "10:31",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/xyt6V2Jfg4lHhDhdpkLQqw==/109951164428903785.jpg?param=240y240",
-        "hue": 189
+        "hue": 189,
+        "genre": "华语流行"
       },
       {
         "title": "京途",
@@ -4765,7 +5154,8 @@
         "time": "10:28",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/gOht4EeY3d1BP60SCaqhhw==/109951164339809250.jpg?param=240y240",
-        "hue": 247
+        "hue": 247,
+        "genre": "华语流行"
       },
       {
         "title": "留君遥",
@@ -4777,7 +5167,8 @@
         "time": "10:23",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Yh2swZRmjecUeEaRcJSVnQ==/109951166903318936.jpg?param=240y240",
-        "hue": 124
+        "hue": 124,
+        "genre": null
       },
       {
         "title": "山丘 (Live)",
@@ -4789,7 +5180,8 @@
         "time": "10:17",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/B1ePGczwQUZueJl70TITWQ==/3287539775420245.jpg?param=240y240",
-        "hue": 88
+        "hue": 88,
+        "genre": "华语流行"
       },
       {
         "title": "米店（周一呆猫）",
@@ -4801,7 +5193,8 @@
         "time": "10:13",
         "src": "BitChord",
         "cover": null,
-        "hue": 84
+        "hue": 84,
+        "genre": "华语流行"
       },
       {
         "title": "芳华",
@@ -4813,7 +5206,8 @@
         "time": "10:10",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/DK1_4sP_339o5rowMdPXdw==/109951164071024476.jpg?param=240y240",
-        "hue": 212
+        "hue": 212,
+        "genre": null
       },
       {
         "title": "情深缘浅",
@@ -4825,7 +5219,8 @@
         "time": "10:06",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/diXiM1n6EqT6iJBGFzb1YQ==/109951164592184372.jpg?param=240y240",
-        "hue": 15
+        "hue": 15,
+        "genre": null
       },
       {
         "title": "情难枕",
@@ -4837,7 +5232,8 @@
         "time": "10:03",
         "src": "BitChord",
         "cover": null,
-        "hue": 181
+        "hue": 181,
+        "genre": "华语流行"
       },
       {
         "title": "我愿",
@@ -4849,7 +5245,8 @@
         "time": "10:00",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/LSABk4kFpxAAgRCAJR3lfg==/109951164005597173.jpg?param=240y240",
-        "hue": 161
+        "hue": 161,
+        "genre": "华语流行"
       },
       {
         "title": "那时的我们",
@@ -4861,7 +5258,8 @@
         "time": "09:16",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ydu1FjrAUGRGqINCF3zpjg==/109951165276650148.jpg?param=240y240",
-        "hue": 15
+        "hue": 15,
+        "genre": null
       },
       {
         "title": "极速恋爱",
@@ -4873,7 +5271,8 @@
         "time": "08:59",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/xT9bR_1OhG7Eby7OApfYSw==/109951174459914283.jpg?param=240y240",
-        "hue": 110
+        "hue": 110,
+        "genre": null
       },
       {
         "title": "only in my dreams",
@@ -4885,7 +5284,8 @@
         "time": "08:55",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/wUce0FhgyWxQ8CUMBNPPig==/109951166273493167.jpg?param=240y240",
-        "hue": 303
+        "hue": 303,
+        "genre": null
       },
       {
         "title": "谎话连篇(i need u hug me you know)",
@@ -4897,7 +5297,8 @@
         "time": "08:52",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ygdmRFkIIHXqwEOVwBBbpA==/109951174400495396.jpg?param=240y240",
-        "hue": 27
+        "hue": 27,
+        "genre": null
       },
       {
         "title": "酒千盅 憾无穷",
@@ -4909,7 +5310,8 @@
         "time": "08:44",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/o9igZmpZV08S6LoyB2k6xA==/109951174339509821.jpg?param=240y240",
-        "hue": 210
+        "hue": 210,
+        "genre": null
       },
       {
         "title": "Summer",
@@ -4921,7 +5323,8 @@
         "time": "00:12",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/mRQX2v6Ha_uhzMsri8GS6Q==/109951166519120083.jpg?param=240y240",
-        "hue": 85
+        "hue": 85,
+        "genre": "原声"
       },
       {
         "title": "路小雨 | Lu Xiao Yu (from \"Secret\")",
@@ -4933,7 +5336,8 @@
         "time": "00:11",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/mGtFpXeWJHiWsQ_wG5vAfQ==/109951164895070351.jpg?param=240y240",
-        "hue": 190
+        "hue": 190,
+        "genre": null
       }
     ]
   },
@@ -4954,7 +5358,8 @@
         "time": "17:44",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/HeGrAKPiZhKkONiFDxZvmw==/109951164384346866.jpg?param=240y240",
-        "hue": 18
+        "hue": 18,
+        "genre": "华语流行"
       },
       {
         "title": "Not Friendly",
@@ -4966,7 +5371,8 @@
         "time": "15:19",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/hHP5K6ZpjT4xqUE696QVzQ==/109951167516129418.jpg?param=240y240",
-        "hue": 291
+        "hue": 291,
+        "genre": "说唱"
       },
       {
         "title": "山野煮雨",
@@ -4978,7 +5384,8 @@
         "time": "23:55",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/mt0xvPhfsM39BcmqjRBSxA==/109951170507436818.jpg?param=240y240",
-        "hue": 200
+        "hue": 200,
+        "genre": null
       },
       {
         "title": "逃向春天",
@@ -4990,7 +5397,8 @@
         "time": "23:52",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/c5L3cDpqOXV3-QZzxKfPCg==/109951170586448192.jpg?param=240y240",
-        "hue": 244
+        "hue": 244,
+        "genre": null
       },
       {
         "title": "green to blue (Sped Up)",
@@ -5002,7 +5410,8 @@
         "time": "23:50",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/2PzKnSbNd25nfG4VwEm_cQ==/109951168768491513.jpg?param=240y240",
-        "hue": 159
+        "hue": 159,
+        "genre": null
       },
       {
         "title": "摩洛哥雨季",
@@ -5014,7 +5423,8 @@
         "time": "23:49",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/BRatoFkAsjiBjdgcHk1KSA==/109951173043358731.jpg?param=240y240",
-        "hue": 275
+        "hue": 275,
+        "genre": null
       },
       {
         "title": "Call of Silence",
@@ -5026,7 +5436,8 @@
         "time": "23:44",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/8wHLAnH0ITSpLoamjn_nGg==/109951174016901013.jpg?param=240y240",
-        "hue": 193
+        "hue": 193,
+        "genre": null
       },
       {
         "title": "Ghiblian Magic",
@@ -5038,7 +5449,8 @@
         "time": "23:38",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/RSFrTCIM7OSgzACTVuTh6A==/18538865557709239.jpg?param=240y240",
-        "hue": 320
+        "hue": 320,
+        "genre": null
       },
       {
         "title": "天空之境",
@@ -5050,7 +5462,8 @@
         "time": "23:36",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/SdgiXyEH0Im0bYLcpQ4c_A==/109951174351065354.jpg?param=240y240",
-        "hue": 211
+        "hue": 211,
+        "genre": null
       },
       {
         "title": "夜车",
@@ -5062,7 +5475,8 @@
         "time": "23:31",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/s7Cn8bl21KY7kGiBWMdaFg==/109951163105666561.jpg?param=240y240",
-        "hue": 173
+        "hue": 173,
+        "genre": null
       },
       {
         "title": "天后",
@@ -5074,7 +5488,8 @@
         "time": "23:24",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/9bixN-Dz9JypluBt16YyfA==/109951167343255542.jpg?param=240y240",
-        "hue": 75
+        "hue": 75,
+        "genre": null
       },
       {
         "title": "华夏",
@@ -5086,7 +5501,8 @@
         "time": "23:21",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/6EoxQkvA2YG6srPVPifVHQ==/109951164021726067.jpg?param=240y240",
-        "hue": 252
+        "hue": 252,
+        "genre": "说唱"
       },
       {
         "title": "浮萍",
@@ -5098,7 +5514,8 @@
         "time": "23:16",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
-        "hue": 238
+        "hue": 238,
+        "genre": "说唱"
       },
       {
         "title": "于是",
@@ -5110,7 +5527,8 @@
         "time": "23:15",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/PEGvmO3OqgGOkx4m9qxAJA==/109951163478499713.jpg?param=240y240",
-        "hue": 145
+        "hue": 145,
+        "genre": null
       },
       {
         "title": "红",
@@ -5122,7 +5540,8 @@
         "time": "23:09",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/G-inyKjA-jO5MuOuV3g7Pg==/109951167027986653.jpg?param=240y240",
-        "hue": 355
+        "hue": 355,
+        "genre": null
       },
       {
         "title": "我不难过",
@@ -5134,7 +5553,8 @@
         "time": "23:02",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/9Pon0leKB55fxFAnj5J86w==/109951174398121064.jpg?param=240y240",
-        "hue": 169
+        "hue": 169,
+        "genre": "华语流行"
       },
       {
         "title": "问爱 (Live)",
@@ -5146,7 +5566,8 @@
         "time": "22:36",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/gsC98aHFTOS0Jn2QMdp-dw==/109951173580334778.jpg?param=240y240",
-        "hue": 55
+        "hue": 55,
+        "genre": null
       },
       {
         "title": "无人知晓的我",
@@ -5158,7 +5579,8 @@
         "time": "22:32",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/GEL0ZMEsTEqzBRrsWw-cAQ==/109951166488485354.jpg?param=240y240",
-        "hue": 292
+        "hue": 292,
+        "genre": null
       },
       {
         "title": "一样的月光",
@@ -5170,7 +5592,8 @@
         "time": "22:26",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/b1hZLgWA9ihXkivZeqo81g==/109951168296446353.jpg?param=240y240",
-        "hue": 316
+        "hue": 316,
+        "genre": null
       },
       {
         "title": "兰花草",
@@ -5182,7 +5605,8 @@
         "time": "18:37",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/EW1mBqZgqmK29Gwdnp-I8w==/109951170676688154.jpg?param=240y240",
-        "hue": 219
+        "hue": 219,
+        "genre": "说唱"
       },
       {
         "title": "从前以后PT.2",
@@ -5194,7 +5618,8 @@
         "time": "18:33",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/rh5oAjHCpAWgpNRLhJWhew==/109951170717990055.jpg?param=240y240",
-        "hue": 350
+        "hue": 350,
+        "genre": "说唱"
       },
       {
         "title": "六爻",
@@ -5206,7 +5631,8 @@
         "time": "18:30",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/58N079jvKRzZtQDCzAkKxg==/109951169885496931.jpg?param=240y240",
-        "hue": 272
+        "hue": 272,
+        "genre": null
       },
       {
         "title": "来我敬你",
@@ -5218,7 +5644,8 @@
         "time": "18:27",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/pTvvZU0m6YeUyMyiR1nkYA==/109951173013221241.jpg?param=240y240",
-        "hue": 321
+        "hue": 321,
+        "genre": "说唱"
       },
       {
         "title": "在你的身边",
@@ -5230,7 +5657,8 @@
         "time": "18:23",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/AYNBdRxJ8EdZo4xFjp7b4Q==/109951163191178425.jpg?param=240y240",
-        "hue": 329
+        "hue": 329,
+        "genre": null
       },
       {
         "title": "表态 (Live)",
@@ -5242,7 +5670,8 @@
         "time": "18:15",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/3eHXkPmhIVl7x0Ej0ifsiw==/109951164051408989.jpg?param=240y240",
-        "hue": 83
+        "hue": 83,
+        "genre": "华语流行"
       },
       {
         "title": "我不能说",
@@ -5254,7 +5683,8 @@
         "time": "18:11",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/UHuPC5D5vDOjPukDVVbRow==/109951172945924121.jpg?param=240y240",
-        "hue": 211
+        "hue": 211,
+        "genre": "流行"
       },
       {
         "title": "西湖",
@@ -5266,7 +5696,8 @@
         "time": "18:07",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/la_yQfJiPmrDvVlaXbdhLA==/109951169200439396.jpg?param=240y240",
-        "hue": 301
+        "hue": 301,
+        "genre": "华语流行"
       },
       {
         "title": "海屿你",
@@ -5278,7 +5709,8 @@
         "time": "18:02",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/RfguLkQJ8aMVkiIaxdy70Q==/109951170483263672.jpg?param=240y240",
-        "hue": 15
+        "hue": 15,
+        "genre": "华语流行"
       },
       {
         "title": "男孩 (Live)",
@@ -5290,7 +5722,8 @@
         "time": "17:57",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/MPhzdLs1oleS5Mh_iNuHLA==/109951166580198690.jpg?param=240y240",
-        "hue": 196
+        "hue": 196,
+        "genre": "华语流行"
       },
       {
         "title": "空空",
@@ -5302,7 +5735,8 @@
         "time": "17:53",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/d2H0OYy8yuphfVj06KBfkg==/109951172059151771.jpg?param=240y240",
-        "hue": 102
+        "hue": 102,
+        "genre": "独立流行"
       },
       {
         "title": "茶花开了",
@@ -5314,7 +5748,8 @@
         "time": "17:49",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/deLBSAVOOSGaXZ8M7nuwhQ==/109951172451774861.jpg?param=240y240",
-        "hue": 210
+        "hue": 210,
+        "genre": null
       },
       {
         "title": "海鸥",
@@ -5326,7 +5761,8 @@
         "time": "17:45",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/VQapQujsheIY43oF8BYYbA==/109951169984510508.jpg?param=240y240",
-        "hue": 353
+        "hue": 353,
+        "genre": "华语流行"
       },
       {
         "title": "因为爱情",
@@ -5338,7 +5774,8 @@
         "time": "17:37",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/0POVOSSjqgVoOUGc5haWBQ==/109951163392311918.jpg?param=240y240",
-        "hue": 130
+        "hue": 130,
+        "genre": "华语流行"
       },
       {
         "title": "偿还",
@@ -5350,7 +5787,8 @@
         "time": "17:32",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/4NoMzpTqzOzhKipDhdPlmA==/109951172586363415.jpg?param=240y240",
-        "hue": 14
+        "hue": 14,
+        "genre": "华语流行"
       },
       {
         "title": "匆匆那年",
@@ -5362,7 +5800,8 @@
         "time": "17:28",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/141vNQkHyx0OCYNiVSD4rw==/109951174425053181.jpg?param=240y240",
-        "hue": 130
+        "hue": 130,
+        "genre": "华语流行"
       },
       {
         "title": "季候风",
@@ -5374,7 +5813,8 @@
         "time": "17:23",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Ns735c7hrZkDp3zislDHGw==/109951174180194772.jpg?param=240y240",
-        "hue": 311
+        "hue": 311,
+        "genre": "华语流行"
       },
       {
         "title": "小河淌水1952",
@@ -5386,7 +5826,8 @@
         "time": "17:16",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/cK3Rm-WaJwNw9pOWg7DX-A==/109951167750223899.jpg?param=240y240",
-        "hue": 51
+        "hue": 51,
+        "genre": null
       },
       {
         "title": "我要你看穿我不是杀了我",
@@ -5398,7 +5839,8 @@
         "time": "17:13",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/FCXyQyEQ4PK1iLY3My1Lfg==/109951172378639167.jpg?param=240y240",
-        "hue": 164
+        "hue": 164,
+        "genre": null
       },
       {
         "title": "玫瑰",
@@ -5410,7 +5852,8 @@
         "time": "17:09",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/eEIu-ks4vcNwz3Y8Hps2Aw==/109951172945825527.jpg?param=240y240",
-        "hue": 59
+        "hue": 59,
+        "genre": "流行"
       },
       {
         "title": "不无非",
@@ -5422,7 +5865,8 @@
         "time": "17:05",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Ba4TE9NJfT15ez7ZqpTjSA==/109951174440698680.jpg?param=240y240",
-        "hue": 154
+        "hue": 154,
+        "genre": "华语流行"
       },
       {
         "title": "尘埃",
@@ -5434,7 +5878,8 @@
         "time": "16:38",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/Ba4TE9NJfT15ez7ZqpTjSA==/109951174440698680.jpg?param=240y240",
-        "hue": 92
+        "hue": 92,
+        "genre": "华语流行"
       },
       {
         "title": "如剑",
@@ -5446,7 +5891,8 @@
         "time": "16:30",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
-        "hue": 80
+        "hue": 80,
+        "genre": "华语流行"
       },
       {
         "title": "蒙着眼睛走 (Live)",
@@ -5458,7 +5904,8 @@
         "time": "16:08",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/2Mo0x1vkzygeXSY721Bx0Q==/109951164968006199.jpg?param=240y240",
-        "hue": 54
+        "hue": 54,
+        "genre": "说唱"
       },
       {
         "title": "仁义茶楼",
@@ -5470,7 +5917,8 @@
         "time": "16:04",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
-        "hue": 201
+        "hue": 201,
+        "genre": "说唱"
       },
       {
         "title": "威远故事",
@@ -5482,7 +5930,8 @@
         "time": "16:00",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/hHP5K6ZpjT4xqUE696QVzQ==/109951167516129418.jpg?param=240y240",
-        "hue": 148
+        "hue": 148,
+        "genre": "说唱"
       },
       {
         "title": "传奇",
@@ -5494,7 +5943,8 @@
         "time": "15:39",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/hHP5K6ZpjT4xqUE696QVzQ==/109951167516129418.jpg?param=240y240",
-        "hue": 246
+        "hue": 246,
+        "genre": "说唱"
       },
       {
         "title": "一夜",
@@ -5506,7 +5956,8 @@
         "time": "15:36",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
-        "hue": 87
+        "hue": 87,
+        "genre": "华语流行"
       },
       {
         "title": "RAPSTAR (Live)",
@@ -5518,7 +5969,8 @@
         "time": "15:30",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/zWiIkzXmmN9PsDiBq9X-tg==/109951171964744646.jpg?param=240y240",
-        "hue": 245
+        "hue": 245,
+        "genre": "华语流行"
       },
       {
         "title": "圆周率",
@@ -5530,7 +5982,8 @@
         "time": "15:27",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/stDNY_-LsCMG9fKaCt8rdw==/109951163595950737.jpg?param=240y240",
-        "hue": 302
+        "hue": 302,
+        "genre": "说唱"
       },
       {
         "title": "愚人码头",
@@ -5542,7 +5995,8 @@
         "time": "15:22",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
-        "hue": 340
+        "hue": 340,
+        "genre": "华语流行"
       },
       {
         "title": "长路漫漫任我闯 (live │ 典藏)",
@@ -5554,7 +6008,8 @@
         "time": "15:13",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/ScQ-e8zO4vU4TKSnsZ0mmA==/109951171401645322.jpg?param=240y240",
-        "hue": 218
+        "hue": 218,
+        "genre": "说唱"
       },
       {
         "title": "钟楼",
@@ -5566,7 +6021,8 @@
         "time": "15:09",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/aZ2PZfKhELIHTVynAvDFVA==/109951171818265854.jpg?param=240y240",
-        "hue": 130
+        "hue": 130,
+        "genre": "说唱"
       },
       {
         "title": "没对 (Live)",
@@ -5578,7 +6034,8 @@
         "time": "15:01",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/hJjeihXKB_Bl9U_gf-U0pQ==/109951165031356304.jpg?param=240y240",
-        "hue": 38
+        "hue": 38,
+        "genre": "说唱"
       },
       {
         "title": "烈火战马 (Live)",
@@ -5590,7 +6047,8 @@
         "time": "14:58",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/H5zSCd7No52fSTjt15vZww==/109951164925532790.jpg?param=240y240",
-        "hue": 277
+        "hue": 277,
+        "genre": "说唱"
       },
       {
         "title": "萤火虫",
@@ -5602,7 +6060,8 @@
         "time": "14:57",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/a_k9dIRkOTpw-lKi4R3tqg==/109951163167371186.jpg?param=240y240",
-        "hue": 295
+        "hue": 295,
+        "genre": "说唱"
       },
       {
         "title": "一百零八 (Live)",
@@ -5614,7 +6073,8 @@
         "time": "13:21",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/IvN5RstqwRINaqTBtHUD6A==/109951168208178145.jpg?param=240y240",
-        "hue": 167
+        "hue": 167,
+        "genre": "说唱"
       },
       {
         "title": "如意 (LIVE版)",
@@ -5626,7 +6086,8 @@
         "time": "13:17",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/hz-fErHMHMNOdoj29xml8A==/109951168594565790.jpg?param=240y240",
-        "hue": 205
+        "hue": 205,
+        "genre": "说唱"
       },
       {
         "title": "不劳不获",
@@ -5638,7 +6099,8 @@
         "time": "13:13",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/RRBpQQzFim3JAnA_M1i_-w==/109951167713469210.jpg?param=240y240",
-        "hue": 276
+        "hue": 276,
+        "genre": "说唱"
       },
       {
         "title": "没对",
@@ -5650,7 +6112,8 @@
         "time": "13:09",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/EW1mBqZgqmK29Gwdnp-I8w==/109951170676688154.jpg?param=240y240",
-        "hue": 133
+        "hue": 133,
+        "genre": "说唱"
       },
       {
         "title": "Richard Mille Life",
@@ -5662,7 +6125,8 @@
         "time": "13:07",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/hHP5K6ZpjT4xqUE696QVzQ==/109951167516129418.jpg?param=240y240",
-        "hue": 195
+        "hue": 195,
+        "genre": "说唱"
       },
       {
         "title": "老板",
@@ -5674,7 +6138,8 @@
         "time": "13:03",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Xf7g6Q9FUJ0IowHLduGWvg==/109951169721286296.jpg?param=240y240",
-        "hue": 240
+        "hue": 240,
+        "genre": "说唱"
       },
       {
         "title": "明知山",
@@ -5686,7 +6151,8 @@
         "time": "12:28",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/3-MykNgGoVGwUyX7jgwbSg==/109951172596671183.jpg?param=240y240",
-        "hue": 73
+        "hue": 73,
+        "genre": "华语流行"
       },
       {
         "title": "爱如潮水 (Live)",
@@ -5698,7 +6164,8 @@
         "time": "12:24",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/yYpbmV08Fk9PhTyWLk-cBA==/109951163607992920.jpg?param=240y240",
-        "hue": 83
+        "hue": 83,
+        "genre": "说唱"
       },
       {
         "title": "用情 (Live版)",
@@ -5710,7 +6177,8 @@
         "time": "12:19",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/PG4kgTtiYG64vQ9SG_SJQA==/109951168721332038.jpg?param=240y240",
-        "hue": 315
+        "hue": 315,
+        "genre": "说唱"
       },
       {
         "title": "苦行僧 (Live)",
@@ -5722,7 +6190,8 @@
         "time": "12:17",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/Z8utglb5H1oyyR0M4-3vIA==/109951168208173747.jpg?param=240y240",
-        "hue": 295
+        "hue": 295,
+        "genre": "说唱"
       },
       {
         "title": "招财进宝",
@@ -5734,7 +6203,8 @@
         "time": "12:13",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
-        "hue": 4
+        "hue": 4,
+        "genre": "说唱"
       },
       {
         "title": "烈火战马",
@@ -5746,7 +6216,8 @@
         "time": "12:09",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/EW1mBqZgqmK29Gwdnp-I8w==/109951170676688154.jpg?param=240y240",
-        "hue": 162
+        "hue": 162,
+        "genre": "说唱"
       },
       {
         "title": "龍",
@@ -5758,7 +6229,8 @@
         "time": "12:05",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
-        "hue": 313
+        "hue": 313,
+        "genre": "说唱"
       },
       {
         "title": "温酒斩华雄",
@@ -5770,7 +6242,8 @@
         "time": "11:41",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
-        "hue": 354
+        "hue": 354,
+        "genre": "说唱"
       },
       {
         "title": "人海",
@@ -5782,7 +6255,8 @@
         "time": "11:36",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
-        "hue": 310
+        "hue": 310,
+        "genre": "华语流行"
       },
       {
         "title": "白鸽 (live │ 典藏)",
@@ -5794,7 +6268,8 @@
         "time": "11:36",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/zkfKGi2qr-75lPy48dlYLg==/109951171300378953.jpg?param=240y240",
-        "hue": 173
+        "hue": 173,
+        "genre": "说唱"
       },
       {
         "title": "垃圾话",
@@ -5806,7 +6281,8 @@
         "time": "11:26",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/q1u0ciwzsBCkPgNHiymh_Q==/109951163415945993.jpg?param=240y240",
-        "hue": 121
+        "hue": 121,
+        "genre": "说唱"
       },
       {
         "title": "玉兰",
@@ -5818,7 +6294,8 @@
         "time": "11:22",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/HSngyd8I35RMNs3_FaS2-Q==/109951172746863944.jpg?param=240y240",
-        "hue": 43
+        "hue": 43,
+        "genre": "说唱"
       },
       {
         "title": "天明",
@@ -5830,7 +6307,8 @@
         "time": "11:19",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/5_3jpy3HgiY04JjWiek_og==/109951166903367064.jpg?param=240y240",
-        "hue": 136
+        "hue": 136,
+        "genre": "说唱"
       },
       {
         "title": "这就是生活",
@@ -5842,7 +6320,8 @@
         "time": "11:15",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/EW1mBqZgqmK29Gwdnp-I8w==/109951170676688154.jpg?param=240y240",
-        "hue": 232
+        "hue": 232,
+        "genre": "说唱"
       },
       {
         "title": "不让我的眼泪陪我过夜 (Live)",
@@ -5854,7 +6333,8 @@
         "time": "11:10",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/KK4KNA8egvmXJYd85ckGpw==/109951165416303138.jpg?param=240y240",
-        "hue": 73
+        "hue": 73,
+        "genre": "说唱"
       },
       {
         "title": "街坊邻居",
@@ -5866,7 +6346,8 @@
         "time": "11:06",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/d7iJmjUiLNG2YgyeFKg8og==/109951169597725394.jpg?param=240y240",
-        "hue": 288
+        "hue": 288,
+        "genre": "说唱"
       },
       {
         "title": "三国恋 (Live版)",
@@ -5878,7 +6359,8 @@
         "time": "11:02",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/4CH5UGoUznqVVMM3k69-QA==/109951168622343007.jpg?param=240y240",
-        "hue": 287
+        "hue": 287,
+        "genre": "说唱"
       },
       {
         "title": "朝天门 (LIVE版)",
@@ -5890,7 +6372,8 @@
         "time": "10:57",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/crKNUUNZOpqOQWzeGn94EA==/109951167797488296.jpg?param=240y240",
-        "hue": 26
+        "hue": 26,
+        "genre": "说唱"
       },
       {
         "title": "诺言 (Live版)",
@@ -5902,7 +6385,8 @@
         "time": "10:52",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/3WAbIv9_Eibo6Y0vJMKVOg==/109951169703000693.jpg?param=240y240",
-        "hue": 249
+        "hue": 249,
+        "genre": "华语流行"
       },
       {
         "title": "白鸽 (live)",
@@ -5914,7 +6398,8 @@
         "time": "10:47",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/zkfKGi2qr-75lPy48dlYLg==/109951171300378953.jpg?param=240y240",
-        "hue": 346
+        "hue": 346,
+        "genre": "说唱"
       },
       {
         "title": "忘了你忘了我",
@@ -5926,7 +6411,8 @@
         "time": "10:22",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/rdT_f0d-d18hfkl2VptGjg==/109951168956484157.jpg?param=240y240",
-        "hue": 164
+        "hue": 164,
+        "genre": "华语流行"
       }
     ]
   }

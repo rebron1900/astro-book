@@ -292,9 +292,6 @@ function excerptText(value: string | null | undefined, max = 150) {
                     <a class:list={['filter-chip', { 'is-active': activeKind === 'music' }]} href={filterHref('music')} aria-current={activeKind === 'music' ? 'page' : undefined}>音乐 <span data-count="music" data-total={timelineTotals.music}>{timelineTotals.music}</span></a>
                 </div>
             )}
-            <p class="timeline-count" data-timeline-count data-active-kind={activeKind} aria-live="polite">
-                共 {filterNav ? (filterNav.find((item) => item.active)?.count ?? filterNav[0]?.count ?? 0) : timelineTotals[activeKind as keyof typeof timelineTotals]} 条
-            </p>
         </div>
         )}
 

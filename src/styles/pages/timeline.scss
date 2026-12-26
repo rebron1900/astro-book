@@ -66,13 +66,6 @@
     margin-block: 0 1.25rem;
 }
 
-.timeline-count {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 0.6875rem;
-    white-space: nowrap;
-}
-
 .timeline-empty {
     margin: 1.5rem 0;
     color: var(--text-muted);
@@ -158,10 +151,6 @@
     }
 
     .filter-chip {
-        flex: none;
-    }
-
-    .timeline-count {
         flex: none;
     }
 }
