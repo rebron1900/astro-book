@@ -115,6 +115,7 @@ describe('左上角听歌状态（C1 音符循环前进 + 模糊封面浮卡）'
     it('_music-mini.scss 锁死带箭头浮卡、放大模糊封面背景、52px 等高对齐与主题色进度条', () => {
         const scss = readFileSync('src/styles/blocks/_music-mini.scss', 'utf8');
         const client = readFileSync('src/lib/client/brand-listen.ts', 'utf8');
+        const player = readFileSync('src/lib/client/music-player.ts', 'utf8');
 
         expect(client).toContain("theme: 'brand-listen'");
         expect(client).toContain('arrow: true');
@@ -128,6 +129,11 @@ describe('左上角听歌状态（C1 音符循环前进 + 模糊封面浮卡）'
         expect(client).not.toContain('--bl-arrow-tint');
         expect(scss).toContain('background: var(--surface-card)');
         expect(scss).toContain('mask-image: radial-gradient');
+        // 背景层统一裁边：四边渐隐回纯 --surface-card，箭头与卡边像素同色
+        expect(scss).toContain('.bl-backdrop');
+        expect(scss).toContain('--bl-edge-mask');
+        expect(scss).toContain('mask-composite: intersect');
+        expect(player).toContain("backdrop.className = 'bl-backdrop'");
         expect(scss).toContain('transform: scale(1.22)');
         expect(scss).toContain('filter: blur(22px) saturate(1.55)');
         expect(scss).toContain('block-size: 52px');

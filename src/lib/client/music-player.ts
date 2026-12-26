@@ -267,7 +267,14 @@ export function buildBrandListenCard(track: MusicTipData): HTMLElement {
     meta.append(title, sub, progress);
     body.append(cover, meta);
     inner.append(head, body);
-    card.append(bg, scrim, inner);
+    // 把模糊封面与磨砂遮罩放进同一背景层统一做四边渐隐：
+    // 卡片四边（含箭头落点所在的上边缘）永远收敛为纯 --surface-card，
+    // 这样实心 --surface-card 的 tippy 箭头与卡边像素级同色，不再被封面染色差异打断。
+    const backdrop = document.createElement('div');
+    backdrop.className = 'bl-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+    backdrop.append(bg, scrim);
+    card.append(backdrop, inner);
 
     updateBrandListenProgress(card, track.elapsed ?? 0, track.duration || 210);
     return card;

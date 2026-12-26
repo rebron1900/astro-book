@@ -276,6 +276,26 @@ html.christmas .tippy-box[data-theme~='brand-listen'] {
     --bl-online: #28995f;
     --bl-chip-bg: rgb(255 255 255 / 0.56);
     --bl-track-bg: color-mix(in srgb, var(--body-font-color) 14%, transparent);
+    /* 四边统一渐隐：最外 4px 完全透明（纯 --surface-card），16px 处过渡到完整封面层 */
+    --bl-edge-mask:
+        linear-gradient(
+            to right,
+            transparent 0,
+            transparent 4px,
+            #000 16px,
+            #000 calc(100% - 16px),
+            #000 calc(100% - 4px),
+            transparent 100%
+        ),
+        linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 4px,
+            #000 16px,
+            #000 calc(100% - 16px),
+            #000 calc(100% - 4px),
+            transparent 100%
+        );
     --bl-scrim: linear-gradient(
         155deg,
         color-mix(in srgb, var(--body-background) 72%, transparent) 0%,
@@ -332,6 +352,18 @@ html.christmas .brand-listen-card {
     color: var(--body-font-color);
     font-size: 0.8125rem;
     font-weight: 650;
+}
+
+/* 背景层（模糊封面 + 磨砂遮罩）统一裁边：箭头接触的卡边像素恒等于 --surface-card */
+.bl-backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: var(--bl-edge-mask);
+    mask-image: var(--bl-edge-mask);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
 }
 
 .bl-bg {
