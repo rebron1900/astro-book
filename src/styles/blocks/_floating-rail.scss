@@ -15,7 +15,7 @@
         0 1px 2px rgb(0 0 0 / 0.06);
 
     position: fixed;
-    inset-block-end: var(--frail-bottom, 2.25rem);
+    inset-block-end: 2.25rem;
     z-index: 94;
     display: flex;
     flex-direction: column;
@@ -23,9 +23,7 @@
     gap: var(--frail-gap);
     inline-size: var(--frail-size);
     pointer-events: none;
-    transition:
-        opacity var(--motion-fast, 160ms) ease,
-        inset-block-end var(--motion-fast, 160ms) ease;
+    transition: opacity var(--motion-fast, 160ms) ease;
 }
 
 .floating-rail[data-mode='outside'] {
@@ -211,7 +209,7 @@ html.christmas .floating-rail {
     .floating-rail[data-mode='outside'] {
         inset-inline-start: auto !important;
         inset-inline-end: 0.75rem;
-        inset-block-end: var(--frail-bottom, calc(var(--bk-tab-space, 0px) + 0.75rem));
+        inset-block-end: calc(var(--bk-tab-space, 0px) + 0.75rem);
         transform: none !important;
     }
 

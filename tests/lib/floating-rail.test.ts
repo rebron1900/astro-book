@@ -136,6 +136,9 @@ describe('全局竖排圆形悬浮工具栏（FloatingRail）', () => {
         expect(scss).toContain('--frail-size: 28px');
         expect(scss).toContain("--frail-gap: 8px");
         expect(scss).toContain("border-radius: 50%");
+        expect(scss).toContain('inset-block-end: 2.25rem;');
+        expect(scss).toContain('inset-block-end: calc(var(--bk-tab-space, 0px) + 0.75rem);');
+        expect(scss).not.toContain('--frail-bottom');
         expect(scss).toContain(".floating-rail[data-mode='outside']");
         expect(scss).not.toContain(".floating-rail[data-mode='seam']");
         expect(scss).toContain(".floating-rail[data-mode='edge']");
@@ -169,9 +172,17 @@ describe('全局竖排圆形悬浮工具栏（FloatingRail）', () => {
         expect(hiddenToc.rail.style.left).toBe('');
     });
 
-    it('圣诞树与悬浮工具栏水平重叠时自动抬升至树顶上方，不重叠时保持原位', () => {
-        // 1440×900：rail 在 1376..1404，圣诞树在 1285..1423（top=712） -> 重叠，抬升到 (900-712)+12 = 200px
-        const overlapped = setupDom({
+    it('存在圣诞树（.sx-tree）时不改写悬浮工具栏坐标，仅通过 z-index 覆盖在圣诞树之上', () => {
+        const plainDesktop = setupDom({
+            hasToc: true,
+            tocRight: 1360,
+            innerWidth: 1440,
+            innerHeight: 900,
+            treeRect: null
+        });
+        syncFloatingRailPosition();
+
+        const christmasDesktop = setupDom({
             hasToc: true,
             tocRight: 1360,
             innerWidth: 1440,
@@ -179,18 +190,43 @@ describe('全局竖排圆形悬浮工具栏（FloatingRail）', () => {
             treeRect: { left: 1285, right: 1423, top: 712, bottom: 891, width: 138, height: 179 }
         });
         syncFloatingRailPosition();
-        expect(overlapped.rail.style.getPropertyValue('--frail-bottom')).toBe('200px');
 
-        // 1920×1080：rail 在 1616..1644，圣诞树在 1759..1897 -> 不重叠，不抬升
-        const clear = setupDom({
-            hasToc: true,
-            tocRight: 1600,
-            innerWidth: 1920,
-            innerHeight: 1080,
-            treeRect: { left: 1759, right: 1897, top: 892, bottom: 1071, width: 138, height: 179 }
+        expect(christmasDesktop.rail.dataset.mode).toBe(plainDesktop.rail.dataset.mode);
+        expect(christmasDesktop.rail.style.left).toBe(plainDesktop.rail.style.left);
+        expect(christmasDesktop.rail.style.getPropertyValue('--frail-bottom')).toBe('');
+
+        const christmasMobile = setupDom({
+            hasToc: false,
+            innerWidth: 375,
+            innerHeight: 812,
+            treeRect: { left: 279, right: 355, top: 640, bottom: 738, width: 76, height: 98 }
         });
         syncFloatingRailPosition();
-        expect(clear.rail.style.getPropertyValue('--frail-bottom')).toBe('');
+
+        expect(christmasMobile.rail.dataset.mode).toBe('edge');
+        expect(christmasMobile.rail.style.left).toBe('');
+        expect(christmasMobile.rail.style.getPropertyValue('--frail-bottom')).toBe('');
+
+        // 校验 .floating-rail 层级高于桌面与移动端 .sx-tree，且 .sx-tree 不拦截点击
+        const railScss = readFileSync('src/styles/blocks/_floating-rail.scss', 'utf8');
+        const christmasScss = readFileSync('src/styles/seasonal/_christmas.scss', 'utf8');
+
+        const railZMatch = railScss.match(/\.floating-rail\s*\{[\s\S]*?z-index:\s*(\d+)/);
+        expect(railZMatch).not.toBeNull();
+        const railZ = Number(railZMatch![1]);
+        expect(railZ).toBe(94);
+
+        const treeBlocks = [...christmasScss.matchAll(/\.sx-tree\s*\{([\s\S]*?)\}/g)].map((m) => m[1]);
+        expect(treeBlocks.length).toBeGreaterThanOrEqual(2);
+        const treeZs = treeBlocks
+            .map((block) => block.match(/^\s*z-index:\s*(\d+)\s*;/m)?.[1])
+            .filter((v): v is string => Boolean(v))
+            .map(Number);
+        expect(treeZs).toEqual(expect.arrayContaining([46, 56]));
+        for (const treeZ of treeZs) {
+            expect(railZ).toBeGreaterThan(treeZ);
+        }
+        expect(treeBlocks[0]).toContain('pointer-events: none;');
     });
 
     it('按滚动位置与 #join-comments 存在性动态显隐按钮并更新进度环', () => {
