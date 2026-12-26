@@ -1,11 +1,47 @@
 [
   {
     "id": "2026-12-26",
-    "plays": 6,
-    "trackCount": 6,
-    "artists": 6,
-    "durationSecs": 1532,
+    "plays": 9,
+    "trackCount": 9,
+    "artists": 9,
+    "durationSecs": 2238,
     "tracks": [
+      {
+        "title": "画",
+        "artist": "赵雷",
+        "album": "赵小雷",
+        "plays": 1,
+        "duration": 228,
+        "lastPlayedAt": 1798242877,
+        "time": "07:54",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/44C9adoo__2BAcbQxL28iA==/109951174184418317.jpg?param=240y240",
+        "hue": 261
+      },
+      {
+        "title": "我不是你的宋冬野",
+        "artist": "刘大壮",
+        "album": "我不是你的宋冬野",
+        "plays": 1,
+        "duration": 212,
+        "lastPlayedAt": 1798242666,
+        "time": "07:51",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/2UACErCMf46FEdsLK_cx1g==/109951165309573774.jpg?param=240y240",
+        "hue": 255
+      },
+      {
+        "title": "最爱",
+        "artist": "周慧敏",
+        "album": "最爱",
+        "plays": 1,
+        "duration": 266,
+        "lastPlayedAt": 1798242401,
+        "time": "07:46",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/bGlGKwzQ-khugm7a8x5byg==/109951165144456989.jpg?param=240y240",
+        "hue": 111
+      },
       {
         "title": "无名之辈",
         "artist": "陈雪燃",
