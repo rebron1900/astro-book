@@ -200,120 +200,231 @@ const model = buildTimelineSidebarModel(kind, items, {
         )
     }
 
-    {/* ===================== 3. 阅读：书房汇总 · 案头书架 · 随机书摘 · 久读排行 ===================== */}
+    {/* ===================== 3. 阅读：阅读脉搏 · 状态环 · 书房极值 · 近 12 月双柱 · 3-Tab 书架书摘 ===================== */}
     {
         model.kind === 'reading' && (
             <>
-                <section class="tside-section" aria-label="书房汇总">
+                <section class="tside-section" aria-label="阅读状态">
                     <header class="tside-head">
-                        <h2 class="tside-title">书房汇总</h2>
-                        <span class="tside-meta">{model.stats.highlights} 条划线</span>
+                        <h2 class="tside-title">阅读状态</h2>
                     </header>
-                    <dl class="tside-inline-stats tside-inline-stats--quad">
-                        <div>
-                            <dt>累计时长</dt>
-                            <dd>{model.stats.hours}</dd>
-                        </div>
-                        <div>
-                            <dt>阅读天数</dt>
-                            <dd>{model.stats.days}</dd>
-                        </div>
-                        <div>
-                            <dt>读过书目</dt>
-                            <dd>{model.stats.books}</dd>
-                        </div>
+                    <div class="tside-hhero">
                         <div
-                            class:list={[{ 'is-tip-host': model.finishedTitles.length > 0 }]}
-                            data-reading-tip={
-                                model.finishedTitles.length > 0
-                                    ? `已读完：${model.finishedTitles.map((t) => `《${t}》`).join('、')}`
-                                    : undefined
-                            }
+                            class="tside-hring is-tip-host"
+                            tabindex="0"
+                            data-reading-tip={model.ring.tip}
+                            aria-label={model.ring.tip}
                         >
-                            <dt>已读完</dt>
-                            <dd>{model.stats.finished}</dd>
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <circle class="tside-hring-track" cx="32" cy="32" r="25" />
+                                <circle
+                                    class="tside-hring-fill"
+                                    cx="32"
+                                    cy="32"
+                                    r="25"
+                                    stroke-dasharray="157.08"
+                                    stroke-dashoffset={(157.08 * (1 - model.ring.ratio)).toFixed(2)}
+                                />
+                            </svg>
+                            <span class="tside-hring-val">{model.stats.hours}</span>
                         </div>
-                    </dl>
+                        <div class="tside-hhero-body">
+                            <div class="tside-hhero-top">
+                                <strong class="tside-hhero-title">
+                                    {model.stats.days} 天 · {model.stats.books} 本书
+                                </strong>
+                            </div>
+                            <p class="tside-hhero-note">
+                                日均约 {model.stats.avgMinsPerDay} 分钟 · {model.stats.highlights} 条划线
+                            </p>
+                            <p
+                                class:list={['tside-hhero-sub', { 'is-tip-host': model.finishedTitles.length > 0 }]}
+                                data-reading-tip={
+                                    model.finishedTitles.length > 0
+                                        ? `已读完：${model.finishedTitles.map((t) => `《${t}》`).join('、')}`
+                                        : undefined
+                                }
+                            >
+                                已读完 {model.stats.finished} 本
+                                {model.stats.neoBooks > 0 && ` · NeoDB 藏书 ${model.stats.neoBooks} 本`}
+                            </p>
+                        </div>
+                    </div>
                 </section>
 
-                <section class="tside-section" aria-label="案头在读">
+                {model.extremes.length > 0 && (
+                    <section class="tside-section" aria-label="书房极值">
+                        <header class="tside-head">
+                            <h2 class="tside-title">书房极值</h2>
+                        </header>
+                        <dl class="tside-pr-grid">
+                            {model.extremes.map((rec) => (
+                                <div
+                                    class:list={['tside-pr-item', { 'is-tip-host': Boolean(rec.tip) }]}
+                                    data-reading-tip={rec.tip}
+                                    title={rec.tip}
+                                >
+                                    <dt>{rec.label}</dt>
+                                    <dd>{rec.value}</dd>
+                                    <span class="tside-pr-note">{rec.note}</span>
+                                </div>
+                            ))}
+                        </dl>
+                    </section>
+                )}
+
+                <section class="tside-section" aria-label="近 12 个月阅读时长与划线">
                     <header class="tside-head">
-                        <h2 class="tside-title">案头书架</h2>
-                        <span class="tside-meta">近期在读</span>
+                        <h2 class="tside-title">近 12 个月</h2>
                     </header>
-                    <ul class="tside-shelf">
-                        {model.shelf.map((book) => (
-                            <li class="tside-book" title={`${book.title}${book.author ? ` · ${book.author}` : ''}`}>
-                                <div class="tside-book-top">
-                                    <span class="tside-book-title">{book.title}</span>
-                                    <span class="tside-book-pct">{book.progress}%</span>
-                                </div>
-                                <div class="tside-book-sub">
-                                    {book.author && <span class="tside-book-author">{book.author}</span>}
-                                    <span class="tside-book-hours">{book.hoursLabel}</span>
-                                </div>
-                                <span class="tside-book-track">
-                                    <span class="tside-book-fill" style={`--w: ${book.progress}%`} />
+                    <div class="tside-vbars tside-vbars--dual">
+                        {model.monthBars.map((bar) => (
+                            <div class="tside-vbar-col" data-reading-tip={bar.tip} tabindex="0" aria-label={bar.tip}>
+                                <span class="tside-vbar-pair">
+                                    <span class="tside-vbar-track">
+                                        <span class="tside-vbar-fill tside-vbar-fill--hours" style={`--h: ${bar.hoursPct}%`} />
+                                    </span>
+                                    <span class="tside-vbar-track">
+                                        <span class="tside-vbar-fill tside-vbar-fill--hl" style={`--h: ${bar.highlightsPct}%`} />
+                                    </span>
                                 </span>
-                            </li>
+                                <span class="tside-vbar-label">{bar.label}</span>
+                            </div>
                         ))}
-                    </ul>
+                    </div>
+                    <div class="tside-vbars-foot" aria-hidden="true">
+                        <span class="tside-vbars-legend-item">
+                            <i class="is-hours" />
+                            时长
+                        </span>
+                        <span class="tside-vbars-legend-item">
+                            <i class="is-highlights" />
+                            划线
+                        </span>
+                    </div>
                 </section>
 
-                {model.excerpts.length > 0 && (
-                    <section class="tside-section" aria-label="随机书摘" data-reading-excerpts>
-                        <header class="tside-head">
-                            <h2 class="tside-title">随手一摘</h2>
-                            {model.excerpts.length > 2 ? (
-                                <button type="button" class="tside-flip-btn" data-reading-excerpt-shuffle aria-label="换一批随机书摘">
-                                    <RefreshCw size={10} aria-hidden="true" />
-                                    <span>换一批</span>
-                                </button>
-                            ) : (
-                                <span class="tside-meta">{model.stats.highlights} 条划线</span>
-                            )}
-                        </header>
-                        <div class="tside-bookmarks">
-                            {model.excerpts.slice(0, 2).map((item) => (
-                                <figure class="tside-bookmark" data-reading-excerpt-card>
-                                    <blockquote
-                                        data-reading-excerpt-quote
-                                        data-excerpt-content={item.content}
-                                        data-excerpt-book={item.bookTitle}
-                                        data-excerpt-chapter={item.chapter ?? ''}
-                                        data-excerpt-date={item.date}
+                {(model.shelf.length > 0 || model.topBooks.length > 0 || model.excerpts.length > 0) &&
+                    (() => {
+                        const readingTabs = [
+                            ...(model.shelf.length > 0 ? [{ key: 'shelf', label: '在读' }] : []),
+                            ...(model.topBooks.length > 0 ? [{ key: 'top', label: '久读' }] : []),
+                            ...(model.excerpts.length > 0 ? [{ key: 'excerpts', label: '书摘' }] : [])
+                        ];
+                        const defaultTab = readingTabs[0]?.key ?? 'shelf';
+                        return (
+                            <section
+                                class="tside-section tside-rprefs"
+                                aria-label="书架与书摘"
+                                data-reading-prefs
+                                data-pref={defaultTab}
+                            >
+                                {readingTabs.length > 1 && (
+                                    <div
+                                        class="tside-vtabs"
+                                        role="tablist"
+                                        aria-label="书架与书摘"
+                                        data-reading-tabs
+                                        style={`--tab-count: ${readingTabs.length}; --tab-idx: 0;`}
                                     >
-                                        “{item.content}”
-                                    </blockquote>
-                                    <figcaption data-reading-excerpt-book>——《{item.bookTitle}》</figcaption>
-                                </figure>
-                            ))}
-                        </div>
-                        <script type="application/json" is:inline data-reading-excerpt-pool set:html={JSON.stringify(model.excerpts)} />
-                    </section>
-                )}
-
-                {model.topBooks.length > 0 && (
-                    <section class="tside-section" aria-label="投入最久的书">
-                        <header class="tside-head">
-                            <h2 class="tside-title">久读排行</h2>
-                            <span class="tside-meta">累计时长</span>
-                        </header>
-                        <ul class="tside-spine-bars">
-                            {model.topBooks.map((book) => (
-                                <li title={`${book.title} · ${book.hoursLabel}（${book.days} 天）`}>
-                                    <div class="tside-spine-top">
-                                        <span class="tside-spine-title">{book.title}</span>
-                                        <span class="tside-spine-val">{book.hoursLabel}</span>
+                                        <span class="tside-vtabs-thumb" aria-hidden="true" />
+                                        {readingTabs.map((tab, idx) => (
+                                            <button
+                                                type="button"
+                                                role="tab"
+                                                aria-selected={idx === 0 ? 'true' : 'false'}
+                                                class:list={['tside-vtab', { 'is-active': idx === 0 }]}
+                                                data-reading-tab={tab.key}
+                                            >
+                                                {tab.label}
+                                            </button>
+                                        ))}
                                     </div>
-                                    <span class="tside-hbar-track">
-                                        <span class="tside-hbar-fill" style={`--w: ${book.pct}%`} />
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                    </section>
-                )}
+                                )}
+
+                                {model.shelf.length > 0 && (
+                                    <div class="tside-mpref-panel" data-pref-panel="shelf" hidden={defaultTab !== 'shelf'}>
+                                        <ul class="tside-spine-bars">
+                                            {model.shelf.map((book) => (
+                                                <li class="is-tip-host" data-reading-tip={book.tip}>
+                                                    <div class="tside-spine-top">
+                                                        <span class="tside-spine-title">{book.title}</span>
+                                                        <span class="tside-spine-val">{book.progress}%</span>
+                                                    </div>
+                                                    <span class="tside-hbar-track">
+                                                        <span class="tside-hbar-fill" style={`--w: ${book.progress}%`} />
+                                                    </span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+
+                                {model.topBooks.length > 0 && (
+                                    <div class="tside-mpref-panel" data-pref-panel="top" hidden={defaultTab !== 'top'}>
+                                        <ul class="tside-spine-bars">
+                                            {model.topBooks.map((book) => (
+                                                <li class="is-tip-host" data-reading-tip={book.tip}>
+                                                    <div class="tside-spine-top">
+                                                        <span class="tside-spine-title">{book.title}</span>
+                                                        <span class="tside-spine-val">{book.hoursLabel}</span>
+                                                    </div>
+                                                    <span class="tside-hbar-track">
+                                                        <span class="tside-hbar-fill" style={`--w: ${book.pct}%`} />
+                                                    </span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+
+                                {model.excerpts.length > 0 && (
+                                    <div
+                                        class="tside-mpref-panel"
+                                        data-pref-panel="excerpts"
+                                        data-reading-excerpts
+                                        hidden={defaultTab !== 'excerpts'}
+                                    >
+                                        <div class="tside-bookmarks">
+                                            {model.excerpts.slice(0, 2).map((item) => (
+                                                <figure class="tside-bookmark" data-reading-excerpt-card>
+                                                    <blockquote
+                                                        data-reading-excerpt-quote
+                                                        data-excerpt-content={item.content}
+                                                        data-excerpt-book={item.bookTitle}
+                                                        data-excerpt-chapter={item.chapter ?? ''}
+                                                        data-excerpt-date={item.date}
+                                                    >
+                                                        “{item.content}”
+                                                    </blockquote>
+                                                    <figcaption data-reading-excerpt-book>——《{item.bookTitle}》</figcaption>
+                                                </figure>
+                                            ))}
+                                        </div>
+                                        {model.excerpts.length > 2 && (
+                                            <div class="tside-bookmarks-foot">
+                                                <button
+                                                    type="button"
+                                                    class="tside-flip-btn"
+                                                    data-reading-excerpt-shuffle
+                                                    aria-label="换一批随机书摘"
+                                                >
+                                                    <RefreshCw size={10} aria-hidden="true" />
+                                                    <span>换一批</span>
+                                                </button>
+                                            </div>
+                                        )}
+                                        <script
+                                            type="application/json"
+                                            is:inline
+                                            data-reading-excerpt-pool
+                                            set:html={JSON.stringify(model.excerpts)}
+                                        />
+                                    </div>
+                                )}
+                            </section>
+                        );
+                    })()}
             </>
         )
     }
@@ -1263,11 +1374,12 @@ const model = buildTimelineSidebarModel(kind, items, {
             }
         });
 
-        // 阅读页：已读完书单 Tippy 提示
+        // 阅读页：状态环 / 书房极值 / 近 12 月柱 / 书架 Tippy 提示
         if (document.querySelector('[data-reading-tip]')) {
             createTippy('[data-reading-tip]', {
                 theme: 'auto',
                 placement: 'top',
+                delay: [0, 0],
                 maxWidth: 260,
                 appendTo: () => document.body,
                 content: (ref: Element) => (ref as HTMLElement).dataset.readingTip ?? ''
@@ -1275,6 +1387,7 @@ const model = buildTimelineSidebarModel(kind, items, {
         }
 
         // 阅读页：随手一摘（随机抽取 + 过长书摘 Tippy 原文浮层）
+        const syncAllReadingExcerpts = new Set<() => void>();
         document.querySelectorAll<HTMLElement>('[data-reading-excerpts]').forEach((section) => {
             const poolEl = section.querySelector<HTMLScriptElement>('script[data-reading-excerpt-pool]');
             const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-reading-excerpt-card]'));
@@ -1304,6 +1417,7 @@ const model = buildTimelineSidebarModel(kind, items, {
             };
 
             const syncExcerptTooltips = () => {
+                if (section.hidden) return;
                 cards.forEach((card) => {
                     const quote = card.querySelector<TippyHost>('[data-reading-excerpt-quote]');
                     if (!quote) return;
@@ -1333,6 +1447,7 @@ const model = buildTimelineSidebarModel(kind, items, {
                     }
                 });
             };
+            syncAllReadingExcerpts.add(syncExcerptTooltips);
 
             const pickBatch = (excludeCurrent: boolean): ExcerptEntry[] => {
                 const fresh = excludeCurrent ? pool.filter((item) => !currentContents.has(item.content)) : pool;
@@ -1402,6 +1517,42 @@ const model = buildTimelineSidebarModel(kind, items, {
                     applyBatch(pickBatch(true));
                 });
             }
+        });
+
+        // 阅读页：书架与书摘 3-Tab 弹簧切换（切到书摘面板后重算截断与 Tippy）
+        document.querySelectorAll<HTMLElement>('[data-reading-prefs]').forEach((section) => {
+            if (section.dataset.bound) return;
+            section.dataset.bound = '1';
+
+            const tabList = section.querySelector<HTMLElement>('[data-reading-tabs]');
+            const tabBtns = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-reading-tab]'));
+            const panels = Array.from(section.querySelectorAll<HTMLElement>('[data-pref-panel]'));
+            if (!tabBtns.length || !panels.length) return;
+
+            const selectTab = (key: string) => {
+                section.dataset.pref = key;
+                const idx = tabBtns.findIndex((b) => b.dataset.readingTab === key);
+                if (tabList && idx >= 0) tabList.style.setProperty('--tab-idx', String(idx));
+                tabBtns.forEach((b) => {
+                    const on = b.dataset.readingTab === key;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+                panels.forEach((p) => {
+                    p.hidden = p.dataset.prefPanel !== key;
+                });
+                if (key === 'excerpts') {
+                    requestAnimationFrame(() => {
+                        syncAllReadingExcerpts.forEach((fn) => fn());
+                    });
+                }
+            };
+
+            tabBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (btn.dataset.readingTab) selectTab(btn.dataset.readingTab);
+                });
+            });
         });
 
         // 健康页：28 天状态矩阵 / 分布条 / CTL-ATL Tippy 提示

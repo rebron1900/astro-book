@@ -102,13 +102,68 @@ export interface MemoSidebarModel {
     onThisDay: Array<{ text: string; dateLabel: string; hasPhoto: boolean }>;
 }
 
+export interface ReadingRingStatus {
+    year: number;
+    yearDays: number;
+    ratio: number;
+    tip: string;
+}
+
+export interface ReadingExtreme {
+    label: string;
+    value: string;
+    note: string;
+    tip?: string;
+}
+
+export interface ReadingMonthBar {
+    key: string;
+    label: string;
+    seconds: number;
+    hoursLabel: string;
+    days: number;
+    highlights: number;
+    hoursPct: number;
+    highlightsPct: number;
+    tip: string;
+}
+
+export interface ReadingShelfItem {
+    title: string;
+    author?: string;
+    progress: number;
+    hoursLabel: string;
+    highlights: number;
+    tip: string;
+}
+
+export interface ReadingTopBook {
+    title: string;
+    hoursLabel: string;
+    days: number;
+    progress?: number;
+    pct: number;
+    tip: string;
+}
+
 export interface ReadingSidebarModel {
     kind: 'reading';
-    shelf: Array<{ title: string; author?: string; progress: number; hoursLabel: string }>;
+    ring: ReadingRingStatus;
+    extremes: ReadingExtreme[];
+    monthBars: ReadingMonthBar[];
+    shelf: ReadingShelfItem[];
     excerpts: Array<{ content: string; bookTitle: string; chapter?: string; date: string }>;
-    topBooks: Array<{ title: string; hoursLabel: string; days: number; pct: number }>;
+    topBooks: ReadingTopBook[];
     finishedTitles: string[];
-    stats: { books: number; finished: number; hours: string; days: number; highlights: number };
+    stats: {
+        books: number;
+        finished: number;
+        hours: string;
+        days: number;
+        avgMinsPerDay: number;
+        highlights: number;
+        neoBooks: number;
+    };
 }
 
 export interface MediaHourSlot {

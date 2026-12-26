@@ -3,7 +3,7 @@
    每个分类采用贴合自身内容气质的专属版式，内容丰满度自然撑起 1080p 视口：
    - post:    书斋版记 + 历年细柱 + 权重标签云 + 最近长文 + 旧书翻阅
    - memo:    9×7 手账热力图 + 24h 出没柱 + 星期节律 + 年度足迹 + 碎片底栏
-   - reading: 真书封案头书架 + 双实体书签划线 + 久读排行 + 已合卷 + 书房汇总
+   - reading: 阅读脉搏：状态环 + 书房极值 2×2 + 近 12 月双色柱 + 3-Tab 书架/书摘
    - media:   3×3 迷你海报墙 + 影/剧分段占比 + 长情剧单 + 高分片单
    - strava:  大号里程碑 Hero + 近12月柱 + PR 最佳纪录 + 项目胶囊 + 最近动静 + 看板入口
    - health:  身体状态环 + 28天节律矩阵 + 交互体征示波器 + 体能平衡仪 + 身体极值
@@ -29,7 +29,7 @@
 }
 .tside[data-kind='reading'] {
     gap: 1.4rem;
-    --tside-accent: var(--hint-color-info, #3b82f6);
+    --tside-accent: #0d9488;
 }
 .tside[data-kind='media'] {
     gap: 1.4rem;
@@ -197,6 +197,23 @@
     background: color-mix(in srgb, var(--color-link) 62%, transparent);
 }
 
+.tside-vbars-legend-item i.is-hours {
+    background: color-mix(in srgb, var(--tside-accent, var(--color-link)) 82%, transparent);
+}
+
+.tside-vbars-legend-item i.is-highlights {
+    background: color-mix(in srgb, var(--color-link) 62%, transparent);
+}
+
+.tside-vbars-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-block-start: 0.34rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+}
+
 .tside-vbars--dual {
     gap: 4px;
 }
@@ -244,6 +261,16 @@
     background: color-mix(in srgb, var(--color-link) 62%, transparent);
 }
 
+.tside-vbar-fill--hours {
+    border-radius: 1.5px 1.5px 0 0;
+    background: color-mix(in srgb, var(--tside-accent, var(--color-link)) 82%, transparent);
+}
+
+.tside-vbar-fill--hl {
+    border-radius: 1.5px 1.5px 0 0;
+    background: color-mix(in srgb, var(--color-link) 62%, transparent);
+}
+
 .tside-vbar-label {
     min-block-size: 0.75rem;
     color: var(--text-muted);
@@ -251,6 +278,14 @@
     font-variant-numeric: tabular-nums;
     line-height: 1;
     white-space: nowrap;
+}
+
+.tside-vbars--dual .tside-vbar-col:first-child .tside-vbar-label {
+    align-self: flex-start;
+}
+
+.tside-vbars--dual .tside-vbar-col:last-child .tside-vbar-label {
+    align-self: flex-end;
 }
 
 .tside-hbars {
@@ -824,90 +859,65 @@
     overflow: hidden;
 }
 
-/* ---------- 3. 阅读：案头书架 + 双书签 + 久读排行 ---------- */
+/* ---------- 3. 阅读：阅读脉搏（状态环 + 书房极值 + 近 12 月双柱 + 3-Tab 书架书摘） ---------- */
 
-.tside-shelf {
-    display: grid;
-    gap: 0.7rem;
-    margin: 0.6rem 0 0;
-    padding: 0;
-    list-style: none;
+.tside[data-kind='reading'] .tside-hhero {
+    gap: 0.58rem;
+    --ring-color: var(--tside-accent);
 }
 
-.tside-book {
-    display: flex;
-    flex-direction: column;
-    gap: 0.14rem;
-    min-inline-size: 0;
-}
-
-.tside-book-top,
-.tside-book-sub {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    min-inline-size: 0;
-}
-
-.tside-book-title {
-    flex: 1 1 auto;
-    min-inline-size: 0;
-    color: var(--body-font-color);
-    font-size: var(--tside-fs-body);
-    font-weight: 500;
-    line-height: 1.32;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.tside-book-pct {
-    flex-shrink: 0;
-    color: var(--text-muted);
+.tside[data-kind='reading'] .tside-hhero-sub {
     font-size: 0.6875rem;
-    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.tside-book-author {
-    flex: 1 1 auto;
-    min-inline-size: 0;
-    color: var(--text-muted);
-    font-size: var(--tside-fs-meta);
+.tside[data-kind='reading'] .tside-hring.is-tip-host,
+.tside[data-kind='reading'] .tside-hhero-sub.is-tip-host,
+.tside[data-kind='reading'] .tside-pr-item.is-tip-host {
+    cursor: help;
+}
+
+.tside[data-kind='reading'] .tside-hring:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--tside-accent) 55%, transparent);
+    outline-offset: 2px;
+    border-radius: 50%;
+}
+
+.tside[data-kind='reading'] .tside-hring-val {
+    font-size: 0.78rem;
+}
+
+.tside[data-kind='reading'] .tside-pr-note {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.tside-book-hours {
-    flex-shrink: 0;
-    margin-inline-start: auto;
-    color: var(--text-muted);
-    font-size: var(--tside-fs-meta);
-    font-variant-numeric: tabular-nums;
+.tside-rprefs > .tside-vtabs:first-child {
+    margin-block-start: 0;
 }
 
-.tside-book-track {
-    display: block;
-    inline-size: 100%;
-    block-size: 3px;
-    margin-block-start: 0.18rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--body-font-color) 10%, transparent);
-    overflow: hidden;
+.tside-rprefs .tside-mpref-panel {
+    margin-block-start: 0.58rem;
 }
 
-.tside-book-fill {
-    display: block;
-    block-size: 100%;
-    inline-size: var(--w, 0%);
-    border-radius: inherit;
-    background: var(--tside-accent);
+.tside-rprefs .tside-spine-bars,
+.tside-rprefs .tside-bookmarks {
+    margin-block-start: 0;
 }
 
 .tside-bookmarks {
     display: grid;
     gap: 0.7rem;
     margin-block-start: 0.55rem;
+}
+
+.tside-bookmarks-foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: 0.48rem;
 }
 
 .tside-bookmark {

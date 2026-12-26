@@ -86,21 +86,21 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         expect(model.onThisDay[0]).toMatchObject({ dateLabel: '2025.12.08' });
     });
 
-    it('reading 输出案头书架与完整书摘池', () => {
+    it('reading 输出阅读脉搏：状态环、书房极值、近 12 月双柱、NeoDB 书目均分与 3-Tab 书架书摘', () => {
         const longQuote =
             '在设计人生时，最有效的一个方法就是设计多种人生计划并持续迭代。现在，请你想象一下，然后写出三种截然不同的五年计划，看看哪一种最让你兴奋、最有能量，也最贴近你真实的内在价值观。';
         const entries: TimelineEntry[] = [
             {
                 kind: 'reading',
-                time: NOW.getTime() - DAY,
+                time: Date.parse('2026-12-07T21:00:00+08:00'), // 2026-12-07 周一
                 data: {
                     date: '2026-12-07',
-                    seconds: 1800,
+                    seconds: 3600,
                     books: [
                         {
                             title: '人生设计课',
                             author: '比尔',
-                            seconds: 1800,
+                            seconds: 3600,
                             progress: 53,
                             highlights: [
                                 { chapter: '第一章', content: longQuote, readerNote: '', date: '2026-12-07' },
@@ -109,16 +109,188 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
                         }
                     ]
                 } as never
+            },
+            {
+                kind: 'reading',
+                time: Date.parse('2026-11-02T21:00:00+08:00'), // 2026-11-02 周一
+                data: {
+                    date: '2026-11-02',
+                    seconds: 7200,
+                    books: [
+                        {
+                            title: '北方的空地',
+                            author: '杨柳松',
+                            seconds: 7200,
+                            progress: 100,
+                            highlights: [
+                                { chapter: '楔子', content: '荒原上的风让人听见自己真实的呼吸声。', readerNote: '', date: '2026-11-02' }
+                            ]
+                        }
+                    ]
+                } as never
+            },
+            {
+                kind: 'reading',
+                time: Date.parse('2025-10-15T20:00:00+08:00'), // 2025-10-15 周三（跨年，不在近 12 月内）
+                data: {
+                    date: '2025-10-15',
+                    seconds: 1800,
+                    books: [
+                        {
+                            title: '生死疲劳',
+                            author: '莫言',
+                            seconds: 1800,
+                            progress: 36,
+                            highlights: []
+                        }
+                    ]
+                } as never
+            }
+        ];
+        const model = buildTimelineSidebarModel('reading', entries, {
+            now: NOW,
+            reading: {
+                generatedAt: NOW.toISOString(),
+                source: 'modureader-webdav',
+                totals: { seconds: 12600, days: 3, books: 3 },
+                books: [
+                    { title: '北方的空地', author: '杨柳松', seconds: 7200, days: 1, progress: 100 },
+                    { title: '人生设计课', author: '比尔', seconds: 3600, days: 1, progress: 53 },
+                    { title: '生死疲劳', author: '莫言', seconds: 1800, days: 1, progress: 36 }
+                ],
+                days: [],
+                warnings: []
+            },
+            neodbMarks: [
+                {
+                    post_id: 1,
+                    shelf: 'complete',
+                    comment_text: '好书',
+                    rating_grade: 9,
+                    created_time: '2026-06-01T10:00:00Z',
+                    item: { id: 'b1', title: 'Book 1', category: 'book', cover_image_url: '', url: '/book/1', uuid: '1', localized_title: [] }
+                },
+                {
+                    post_id: 2,
+                    shelf: 'complete',
+                    comment_text: null,
+                    rating_grade: 7,
+                    created_time: '2026-05-01T10:00:00Z',
+                    item: { id: 'b2', title: 'Book 2', category: 'book', cover_image_url: '', url: '/book/2', uuid: '2', localized_title: [] }
+                },
+                {
+                    post_id: 3,
+                    shelf: 'complete',
+                    comment_text: null,
+                    rating_grade: null,
+                    created_time: '2026-04-01T10:00:00Z',
+                    item: { id: 'b3', title: 'Book 3', category: 'book', cover_image_url: '', url: '/book/3', uuid: '3', localized_title: [] }
+                },
+                {
+                    // 非 book 类型必须被过滤，不计入书目数量与均分
+                    post_id: 4,
+                    shelf: 'complete',
+                    comment_text: null,
+                    rating_grade: 2,
+                    created_time: '2026-04-01T10:00:00Z',
+                    item: { id: 'm1', title: 'Movie 1', category: 'movie', cover_image_url: '', url: '/movie/1', uuid: '4', localized_title: [] }
+                }
+            ] as never
+        });
+        expect(model.kind).toBe('reading');
+        if (model.kind !== 'reading') return;
+
+        // 1) 状态环与总览统计
+        expect(model.ring).toMatchObject({
+            year: 2026,
+            yearDays: 2,
+            ratio: 0.02,
+            tip: '2026 年活跃 2 天（全期 3 天）'
+        });
+        expect(model.stats).toMatchObject({
+            books: 3,
+            finished: 1,
+            hours: '3.5h',
+            days: 3,
+            avgMinsPerDay: 70,
+            highlights: 3,
+            neoBooks: 3
+        });
+        expect(model.finishedTitles).toEqual(['北方的空地']);
+
+        // 2) 书房极值 2×2（仅统计 category === 'book' 的打分均分：(9+7)/2 = 8.0）
+        expect(model.extremes).toEqual([
+            { label: '单月最高', value: '2.0h', note: '2026.11 · 1 天' },
+            { label: '投入最久', value: '2.0h', note: '《北方的空地》', tip: '《北方的空地》· 2.0h（1 天）' },
+            { label: '最爱周几', value: '周一', note: '累计 3.0h · 2 天' },
+            { label: '个人均分', value: '8.0 分', note: 'NeoDB 2 本打分' }
+        ]);
+
+        // 3) 近 12 个月双指标柱（2026-01 .. 2026-12）
+        expect(model.monthBars).toHaveLength(12);
+        expect(model.monthBars[0]?.key).toBe('2026-01');
+        expect(model.monthBars[11]).toMatchObject({
+            key: '2026-12',
+            label: '12月',
+            seconds: 3600,
+            days: 1,
+            highlights: 2,
+            hoursPct: 50,
+            highlightsPct: 100,
+            tip: '2026.12 · 1.0h（1 天）· 2 条划线'
+        });
+        expect(model.monthBars[10]).toMatchObject({
+            key: '2026-11',
+            seconds: 7200,
+            days: 1,
+            highlights: 1,
+            hoursPct: 100,
+            highlightsPct: 50,
+            tip: '2026.11 · 2.0h（1 天）· 1 条划线'
+        });
+
+        // 4) 在读 / 久读 / 书摘
+        expect(model.shelf[0]).toMatchObject({
+            title: '人生设计课',
+            progress: 53,
+            highlights: 2
+        });
+        expect(model.shelf[0]?.tip).toContain('比尔');
+        expect(model.shelf[0]?.tip).toContain('2 条划线');
+        expect(model.topBooks[0]).toMatchObject({
+            title: '北方的空地',
+            hoursLabel: '2.0h',
+            pct: 100
+        });
+        expect(model.topBooks[0]?.tip).toContain('已读完');
+        expect(model.excerpts).toHaveLength(3);
+        expect(model.excerpts[0]?.bookTitle).toBe('人生设计课');
+        expect(model.excerpts[0]?.content).toBe(longQuote);
+    });
+
+    it('reading 当年无阅读记录时环形仪按全期天数兜底，无打分书目时不输出个人均分', () => {
+        const entries: TimelineEntry[] = [
+            {
+                kind: 'reading',
+                time: Date.parse('2025-08-10T20:00:00+08:00'),
+                data: {
+                    date: '2025-08-10',
+                    seconds: 1800,
+                    books: [{ title: '旧年读物', seconds: 1800, progress: 40, highlights: [] }]
+                } as never
             }
         ];
         const model = buildTimelineSidebarModel('reading', entries, { now: NOW });
         expect(model.kind).toBe('reading');
         if (model.kind !== 'reading') return;
-        expect(model.shelf[0]).toMatchObject({ title: '人生设计课', progress: 53 });
-        expect(model.shelf[0]).not.toHaveProperty('coverKey');
-        expect(model.excerpts).toHaveLength(2);
-        expect(model.excerpts[0]?.bookTitle).toBe('人生设计课');
-        expect(model.excerpts[0]?.content).toBe(longQuote);
+        expect(model.ring).toMatchObject({
+            year: 2026,
+            yearDays: 0,
+            ratio: 0.01,
+            tip: '2026 年暂无记录（全期 1 天）'
+        });
+        expect(model.extremes.map((e) => e.label)).toEqual(['单月最高', '投入最久', '最爱周几']);
+        expect(model.stats.neoBooks).toBe(0);
     });
 
     it('media 输出放映总览、随机放映片池、24 小时观影时段与双视角榜单', () => {
@@ -341,5 +513,28 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
         // 时间线筛选栏已移除末尾的「共 xxx 条」
         expect(list).not.toContain('timeline-count');
         expect(list).not.toContain('data-timeline-count');
+    });
+
+    it('阅读侧栏模板与样式满足方案 D 约定（所有栏目标题右侧无文本、青黛强调色、已清理旧书架样式）', () => {
+        const root = path.join(__dirname, '..', '..');
+        const sidebar = readFileSync(path.join(root, 'src', 'components', 'islands', 'TimelineSidebar.astro'), 'utf8');
+        const scss = readFileSync(path.join(root, 'src', 'styles', 'blocks', '_timeline-sidebar.scss'), 'utf8');
+
+        const startIdx = sidebar.indexOf("model.kind === 'reading'");
+        const endIdx = sidebar.indexOf("model.kind === 'media'");
+        expect(startIdx).toBeGreaterThan(-1);
+        expect(endIdx).toBeGreaterThan(startIdx);
+        const readingBlock = sidebar.slice(startIdx, endIdx);
+
+        const heads = [...readingBlock.matchAll(/<header class="tside-head">([\s\S]*?)<\/header>/g)];
+        expect(heads).toHaveLength(3);
+        for (const [, inner] of heads) {
+            expect(inner.trim()).toMatch(/^<h2 class="tside-title">[^<]+<\/h2>$/);
+        }
+        expect(readingBlock).toContain('aria-label="书架与书摘"');
+        expect(readingBlock).not.toContain('悬停查看各月时长与划线');
+        expect(scss).toMatch(/\.tside\[data-kind='reading'\][\s\S]*?--tside-accent:\s*#0d9488;/);
+        expect(scss).not.toContain('.tside-shelf');
+        expect(scss).not.toContain('.tside-book-');
     });
 });
