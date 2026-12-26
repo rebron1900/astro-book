@@ -142,3 +142,144 @@ export function buildMiniPlayer(track: MusicTipData, options: { progress?: boole
     root.appendChild(body);
     return root;
 }
+
+function createHeadphonesSvg(): SVGSVGElement {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('bl-src-ico');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute(
+        'd',
+        'M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3'
+    );
+    svg.appendChild(path);
+    return svg;
+}
+
+/** 左上角听歌状态停播态浮卡 */
+export function buildBrandListenEmptyCard(): HTMLElement {
+    const card = document.createElement('div');
+    card.className = 'brand-listen-card brand-listen-card--empty';
+    const inner = document.createElement('div');
+    inner.className = 'bl-empty';
+    const title = document.createElement('strong');
+    title.textContent = '1900 此刻没有在听歌';
+    const sub = document.createElement('span');
+    sub.textContent = '点击查看最近的听歌记录 →';
+    inner.append(title, sub);
+    card.appendChild(inner);
+    return card;
+}
+
+/**
+ * 左上角博主在听状态浮卡（C1 定稿）：
+ * - 专辑封面放大并高斯模糊铺满背景（无封面时退回柔和渐变），叠加自适应磨砂遮罩；
+ * - 顶行明确主语「1900 此刻正在听」+ 耳机来源胶囊，不附多余底栏与分割线；
+ * - 主体左侧 52px 连续圆角封面，右侧曲名 / 艺人·专辑 / 主题色细进度条与封面等高齐平。
+ */
+export function buildBrandListenCard(track: MusicTipData): HTMLElement {
+    const { c1, c2 } = musicCoverColors(track.hue);
+    const card = document.createElement('div');
+    card.className = 'brand-listen-card';
+    card.style.setProperty('--bl-c1', c1);
+    card.style.setProperty('--bl-c2', c2);
+
+    const bg = document.createElement('div');
+    bg.className = 'bl-bg';
+    bg.setAttribute('aria-hidden', 'true');
+    if (track.cover) {
+        const bgImg = document.createElement('img');
+        bgImg.className = 'bl-bg-img';
+        bgImg.src = track.cover;
+        bgImg.alt = '';
+        bgImg.decoding = 'async';
+        bgImg.addEventListener('error', () => bgImg.remove(), { once: true });
+        bg.appendChild(bgImg);
+    }
+
+    const scrim = document.createElement('div');
+    scrim.className = 'bl-scrim';
+    scrim.setAttribute('aria-hidden', 'true');
+
+    const inner = document.createElement('div');
+    inner.className = 'bl-inner';
+
+    const head = document.createElement('div');
+    head.className = 'bl-head';
+
+    const who = document.createElement('span');
+    who.className = 'bl-who';
+    const avatar = document.createElement('span');
+    avatar.className = 'bl-avatar';
+    const avatarImg = document.createElement('img');
+    avatarImg.src = '/logo.svg';
+    avatarImg.alt = '';
+    avatarImg.decoding = 'async';
+    avatar.appendChild(avatarImg);
+    const whoText = document.createElement('span');
+    whoText.textContent = '1900 此刻正在听';
+    who.append(avatar, whoText);
+
+    const src = document.createElement('span');
+    src.className = 'bl-src';
+    src.appendChild(createHeadphonesSvg());
+    const srcText = document.createElement('span');
+    srcText.textContent = track.src || 'ListenBrainz';
+    src.appendChild(srcText);
+
+    head.append(who, src);
+
+    const body = document.createElement('div');
+    body.className = 'bl-body';
+
+    const cover = buildMusicCover(track, '52px');
+    cover.classList.add('bl-cover');
+
+    const meta = document.createElement('div');
+    meta.className = 'bl-meta';
+
+    const title = document.createElement('div');
+    title.className = 'bl-title';
+    title.textContent = track.title;
+
+    const sub = document.createElement('div');
+    sub.className = 'bl-sub';
+    sub.textContent = track.album ? `${track.artist} · ${track.album}` : track.artist;
+
+    const progress = document.createElement('div');
+    progress.className = 'bl-progress';
+    const bar = document.createElement('div');
+    bar.className = 'bl-bar';
+    const fill = document.createElement('i');
+    fill.className = 'bl-bar-fill';
+    bar.appendChild(fill);
+    const time = document.createElement('span');
+    time.className = 'bl-time';
+    progress.append(bar, time);
+
+    meta.append(title, sub, progress);
+    body.append(cover, meta);
+    inner.append(head, body);
+    card.append(bg, scrim, inner);
+
+    updateBrandListenProgress(card, track.elapsed ?? 0, track.duration || 210);
+    return card;
+}
+
+/** 原地更新进度条与时间码，避免每秒重绘 DOM 导致模糊封面闪烁 */
+export function updateBrandListenProgress(card: HTMLElement, elapsedSec: number, durationSec: number): void {
+    const duration = Math.max(1, durationSec || 0);
+    const elapsed = Math.max(0, Math.min(duration, elapsedSec || 0));
+    const pct = Math.max(4, Math.min(100, Math.round((elapsed / duration) * 100)));
+    const fill = card.querySelector<HTMLElement>('.bl-bar-fill');
+    if (fill) fill.style.width = `${pct}%`;
+    const time = card.querySelector<HTMLElement>('.bl-time');
+    if (time) time.textContent = `${formatClock(elapsed)} / ${formatClock(duration)}`;
+}

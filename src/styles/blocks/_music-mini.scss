@@ -218,3 +218,304 @@
         transform: scaleY(0.8);
     }
 }
+
+/* ==========================================================================
+   左上角博主听歌状态浮卡（tippy theme: brand-listen）
+   - 带原生指向箭头，并按当前曲目主色轻度染色，与放大模糊封面背景自然衔接；
+   - 封面图放大 1.22× + 22px 模糊铺满整卡背景，叠加三主题自适应磨砂遮罩；
+   - 52px 封面与右侧曲名 / 艺人·专辑 / 主题色细进度条上下等高齐平；无底部分割线。
+   ========================================================================== */
+
+.tippy-box[data-theme~='brand-listen'] {
+    --bl-arrow-color: color-mix(in srgb, var(--body-background) 82%, var(--bl-arrow-tint, var(--body-background)));
+
+    border-radius: var(--radius-card, 12px) !important;
+    corner-shape: squircle;
+    background-color: var(--body-background) !important;
+    box-shadow:
+        0 16px 38px rgb(0 0 0 / 0.18),
+        0 2px 6px rgb(0 0 0 / 0.08) !important;
+}
+
+.tippy-box[data-theme~='brand-listen'] .tippy-content {
+    padding: 0;
+    border-radius: calc(var(--radius-card, 12px) - 1px);
+    corner-shape: squircle;
+    overflow: hidden;
+}
+
+.tippy-box[data-theme~='brand-listen'][data-placement^='bottom'] > .tippy-arrow::before {
+    border-bottom-color: var(--bl-arrow-color) !important;
+}
+.tippy-box[data-theme~='brand-listen'][data-placement^='top'] > .tippy-arrow::before {
+    border-top-color: var(--bl-arrow-color) !important;
+}
+.tippy-box[data-theme~='brand-listen'][data-placement^='left'] > .tippy-arrow::before {
+    border-left-color: var(--bl-arrow-color) !important;
+}
+.tippy-box[data-theme~='brand-listen'][data-placement^='right'] > .tippy-arrow::before {
+    border-right-color: var(--bl-arrow-color) !important;
+}
+
+html.dark .tippy-box[data-theme~='brand-listen'],
+html.christmas .tippy-box[data-theme~='brand-listen'] {
+    --bl-arrow-color: color-mix(in srgb, var(--body-background) 76%, var(--bl-arrow-tint, var(--body-background)));
+    box-shadow:
+        0 20px 46px rgb(0 0 0 / 0.56),
+        0 2px 8px rgb(0 0 0 / 0.36) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+    html.auto .tippy-box[data-theme~='brand-listen'] {
+        --bl-arrow-color: color-mix(in srgb, var(--body-background) 76%, var(--bl-arrow-tint, var(--body-background)));
+        box-shadow:
+            0 20px 46px rgb(0 0 0 / 0.56),
+            0 2px 8px rgb(0 0 0 / 0.36) !important;
+    }
+}
+
+.brand-listen-card {
+    --bl-online: #28995f;
+    --bl-chip-bg: rgb(255 255 255 / 0.56);
+    --bl-track-bg: color-mix(in srgb, var(--body-font-color) 14%, transparent);
+    --bl-scrim: linear-gradient(
+        155deg,
+        color-mix(in srgb, var(--body-background) 72%, transparent) 0%,
+        color-mix(in srgb, var(--body-background) 82%, transparent) 100%
+    );
+
+    position: relative;
+    inline-size: 286px;
+    max-inline-size: 100%;
+    overflow: hidden;
+    color: var(--body-font-color);
+}
+
+html.dark .brand-listen-card,
+html.christmas .brand-listen-card {
+    --bl-online: #45c486;
+    --bl-chip-bg: rgb(255 255 255 / 0.12);
+    --bl-track-bg: rgb(255 255 255 / 0.18);
+    --bl-scrim: linear-gradient(
+        155deg,
+        color-mix(in srgb, var(--body-background) 62%, transparent) 0%,
+        color-mix(in srgb, var(--body-background) 76%, transparent) 100%
+    );
+}
+
+@media (prefers-color-scheme: dark) {
+    html.auto .brand-listen-card {
+        --bl-online: #45c486;
+        --bl-chip-bg: rgb(255 255 255 / 0.12);
+        --bl-track-bg: rgb(255 255 255 / 0.18);
+        --bl-scrim: linear-gradient(
+            155deg,
+            color-mix(in srgb, var(--body-background) 62%, transparent) 0%,
+            color-mix(in srgb, var(--body-background) 76%, transparent) 100%
+        );
+    }
+}
+
+.brand-listen-card--empty {
+    inline-size: auto;
+}
+
+.bl-empty {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 11px 14px;
+    font-size: 0.78125rem;
+    color: var(--text-muted);
+}
+
+.bl-empty strong {
+    color: var(--body-font-color);
+    font-size: 0.8125rem;
+    font-weight: 650;
+}
+
+.bl-bg {
+    position: absolute;
+    inset: -24px;
+    background: linear-gradient(135deg, var(--bl-c1, var(--color-link)), var(--bl-c2, var(--gray-400)));
+    transform: scale(1.22);
+    filter: blur(22px) saturate(1.55);
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+.bl-bg-img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+
+.bl-scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--bl-scrim);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+}
+
+.bl-inner {
+    position: relative;
+    z-index: 1;
+    padding: 12px 13px 13px;
+}
+
+.bl-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-block-end: 10px;
+}
+
+.bl-who {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-inline-size: 0;
+    font-size: 0.75rem;
+    font-weight: 650;
+    line-height: 1.2;
+    color: var(--body-font-color);
+}
+
+.bl-avatar {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 19px;
+    block-size: 19px;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.16);
+}
+
+.bl-avatar img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.bl-avatar::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: -2px;
+    inset-block-end: -2px;
+    inline-size: 7px;
+    block-size: 7px;
+    border: 1.5px solid var(--body-background);
+    border-radius: 50%;
+    background: var(--bl-online);
+}
+
+.bl-src {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border: 1px solid color-mix(in srgb, var(--body-font-color) 11%, transparent);
+    border-radius: 999px;
+    background: var(--bl-chip-bg);
+    color: var(--text-muted);
+    font-size: 0.65625rem;
+    line-height: 1.3;
+}
+
+.bl-src-ico {
+    display: block;
+    flex: none;
+    inline-size: 11px;
+    block-size: 11px;
+}
+
+.bl-body {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.bl-cover.mc-cover {
+    border-radius: var(--radius-media, 8px);
+    corner-shape: squircle;
+    box-shadow:
+        0 6px 16px rgb(0 0 0 / 0.22),
+        0 0 0 1px rgb(255 255 255 / 0.22);
+}
+
+.bl-meta {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    min-inline-size: 0;
+    block-size: 52px;
+    padding-block: 1px;
+}
+
+.bl-title {
+    overflow: hidden;
+    color: var(--body-font-color);
+    font-size: 0.84375rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bl-sub {
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 0.71875rem;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bl-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-inline-size: 0;
+    line-height: 1;
+}
+
+.bl-bar {
+    flex: 1;
+    block-size: 2.5px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--bl-track-bg);
+}
+
+.bl-bar-fill {
+    display: block;
+    block-size: 100%;
+    border-radius: 999px;
+    background: var(--color-link);
+    transition: width 300ms linear;
+}
+
+.bl-time {
+    flex: none;
+    color: var(--text-muted);
+    font-size: 0.65625rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bl-bar-fill {
+        transition: none;
+    }
+}

@@ -1191,8 +1191,14 @@ html {
 }
 
 /* ---------- brand 听歌徽标：状态统一挂在 <html> 的 brand-listening 类上，
-   这样整页加载和 ClientRouter 换页都能在首次绘制前确定显示哪个图标，不会闪回 check。 ---------- */
+   这样整页加载和 ClientRouter 换页都能在首次绘制前确定显示哪个图标，不会闪回 check。
+   在听态展示 4 种不同彩色音符在渐隐微窗内舒缓向左循环前进。 ---------- */
 .book-brand .brand-badge {
+    --brand-note-1: #dc684e;
+    --brand-note-2: #d89631;
+    --brand-note-3: #3e967d;
+    --brand-note-4: #6c78c8;
+
     position: relative;
     display: inline-flex;
     flex: none;
@@ -1204,15 +1210,39 @@ html {
     vertical-align: middle;
 }
 
-.book-brand .brand-badge .brand-check,
-.book-brand .brand-badge .brand-music-icon {
+html.dark .book-brand .brand-badge {
+    --brand-note-1: #ff8569;
+    --brand-note-2: #f4be5e;
+    --brand-note-3: #57c4a5;
+    --brand-note-4: #8d9af0;
+}
+
+html.christmas .book-brand .brand-badge {
+    --brand-note-1: #ef7464;
+    --brand-note-2: #f2c464;
+    --brand-note-3: #5cc48e;
+    --brand-note-4: #8cb8e8;
+}
+
+@media (prefers-color-scheme: dark) {
+    html.auto .book-brand .brand-badge {
+        --brand-note-1: #ff8569;
+        --brand-note-2: #f4be5e;
+        --brand-note-3: #57c4a5;
+        --brand-note-4: #8d9af0;
+    }
+}
+
+html.brand-listening .book-brand .brand-badge {
+    inline-size: auto;
+    block-size: 22px;
+}
+
+.book-brand .brand-badge .brand-check {
     display: block;
     inline-size: 100%;
     block-size: 100%;
     margin: 0;
-}
-
-.book-brand .brand-badge .brand-check {
     fill: var(--color-hover-link);
     stroke: var(--body-background);
 }
@@ -1223,11 +1253,17 @@ html {
     flex: none;
     align-items: center;
     justify-content: center;
-    inline-size: 100%;
-    block-size: 100%;
+    block-size: 22px;
+    padding-inline: 3px;
+    border-radius: 999px;
     color: var(--color-link);
     text-decoration: none;
     cursor: pointer;
+    transition: background-color 160ms ease;
+
+    &:hover {
+        background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
+    }
 }
 
 html.brand-listening .book-brand .brand-badge .brand-check {
@@ -1238,98 +1274,87 @@ html.brand-listening .book-brand .brand-badge .brand-listen {
     display: inline-flex;
 }
 
-.book-brand .brand-badge .brand-listen .brand-music-icon {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.1;
+.brand-listen .brand-note-march {
+    position: relative;
+    display: flex;
+    align-items: center;
+    inline-size: 36px;
+    block-size: 18px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
 
-html.brand-listening .brand-badge .brand-listen .brand-music-icon {
-    animation: brand-icon-wobble 1.8s ease-in-out infinite;
+.brand-listen .brand-note-track {
+    display: inline-flex;
+    align-items: center;
+    inline-size: max-content;
+    will-change: transform;
 }
 
-.brand-listen .brand-notes {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
+html.brand-listening .brand-listen .brand-note-track {
+    animation: brand-note-march-left 3.4s linear infinite;
+}
+
+.brand-listen .brand-note-unit {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 14px;
+    block-size: 16px;
+}
+
+.brand-listen .brand-note-unit svg {
+    display: block;
+    inline-size: 11px;
+    block-size: 11px;
     overflow: visible;
 }
 
-.brand-listen .brand-note {
-    position: absolute;
-    z-index: 2;
-    inset-inline-start: 50%;
-    inset-block-start: 50%;
-    color: var(--color-link);
-    font-size: 0.6875rem;
-    font-weight: 700;
-    line-height: 1;
-    opacity: 0;
-    transform: translate(-50%, -50%);
-    will-change: transform, opacity;
+html.brand-listening .brand-listen .brand-note-unit {
+    animation: brand-note-bob 1.5s ease-in-out infinite;
 }
 
-html.brand-listening .brand-listen .brand-note {
-    animation: brand-note-rise 2.4s cubic-bezier(0.3, 0.6, 0.4, 1) infinite;
+.brand-listen .brand-note-unit:nth-child(4n + 1) {
+    color: var(--brand-note-1);
+    animation-delay: 0ms;
+}
+.brand-listen .brand-note-unit:nth-child(4n + 2) {
+    color: var(--brand-note-2);
+    animation-delay: -380ms;
+}
+.brand-listen .brand-note-unit:nth-child(4n + 3) {
+    color: var(--brand-note-3);
+    animation-delay: -760ms;
+}
+.brand-listen .brand-note-unit:nth-child(4n + 4) {
+    color: var(--brand-note-4);
+    animation-delay: -1140ms;
 }
 
-html.brand-listening .brand-listen .brand-note:nth-child(1) {
-    --note-sw: 7px;
-    --note-sw2: -5px;
-    animation-delay: 0s;
-}
-html.brand-listening .brand-listen .brand-note:nth-child(2) {
-    --note-sw: -7px;
-    --note-sw2: 4px;
-    animation-delay: 0.8s;
-}
-html.brand-listening .brand-listen .brand-note:nth-child(3) {
-    --note-sw: 5px;
-    --note-sw2: -3px;
-    animation-delay: 1.6s;
-}
-
-@keyframes brand-note-rise {
+@keyframes brand-note-march-left {
     0% {
-        opacity: 0;
-        transform: translate(-50%, -40%) rotate(0deg) scale(0.7);
-    }
-    14% {
-        opacity: 1;
-        transform: translate(calc(-50% + var(--note-sw) * 0.4), -100%) rotate(-8deg) scale(1);
-    }
-    45% {
-        opacity: 1;
-        transform: translate(calc(-50% + var(--note-sw)), -190%) rotate(8deg) scale(1);
-    }
-    80% {
-        opacity: 0.65;
-        transform: translate(calc(-50% + var(--note-sw2)), -280%) rotate(-6deg) scale(0.95);
+        transform: translateX(0%);
     }
     100% {
-        opacity: 0;
-        transform: translate(calc(-50% + var(--note-sw2)), -350%) rotate(4deg) scale(0.85);
+        transform: translateX(-50%);
     }
 }
 
-@keyframes brand-icon-wobble {
+@keyframes brand-note-bob {
     0%,
     100% {
-        transform: rotate(-4deg);
+        transform: translateY(1.2px) rotate(-5deg);
     }
     50% {
-        transform: rotate(4deg);
+        transform: translateY(-1.8px) rotate(5deg);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    html.brand-listening .brand-listen .brand-note {
-        animation: none;
-        opacity: 0.85;
-        transform: translate(-50%, -120%);
-    }
-
-    .brand-listen .brand-music-icon {
+    html.brand-listening .brand-listen .brand-note-track,
+    html.brand-listening .brand-listen .brand-note-unit {
         animation: none;
     }
 }

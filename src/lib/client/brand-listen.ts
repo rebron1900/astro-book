@@ -1,11 +1,18 @@
 /**
- * 站点 brand 的听歌图标：轮询 ListenBrainz playing-now，
- * 在播时给 <html> 加 brand-listening（切换图标并触发音符上飘动画），悬停弹出 tippy mini 播放器。
+ * 站点 brand 的听歌状态：轮询 ListenBrainz playing-now，
+ * 在播时给 <html> 加 brand-listening（切换为 4 种不同彩色音符向左舒缓循环前进），
+ * 悬停弹出带箭头与放大模糊封面背景的博主在听浮卡。
  * 只读公开接口，不需要 API Key；页面切换时停止轮询并中止请求。
  */
 import tippy from 'tippy.js';
 import type { Instance } from 'tippy.js';
-import { buildEmptyMiniPlayer, buildMiniPlayer, type MusicTipData } from './music-player';
+import { musicCoverColors } from '../music';
+import {
+    buildBrandListenCard,
+    buildBrandListenEmptyCard,
+    updateBrandListenProgress,
+    type MusicTipData
+} from './music-player';
 
 const POLL_MS = 15000;
 // 上游偶发长时间无响应：单次请求最多等 8s，超时即中止并沿用上一首状态。
@@ -171,46 +178,63 @@ export function initBrandListen(): (() => void) | void {
         ? { track: cached.track, startedAt: cached.startedAt }
         : { track: null, startedAt: 0 };
     const instances: Instance[] = [];
+    const activeCards = new WeakMap<Instance, HTMLElement>();
     let currentKey = '';
 
-    const buildCurrent = () => {
-        if (!state.track) return buildEmptyMiniPlayer();
+    const renderInto = (inst: Instance) => {
+        const box = inst.popper?.querySelector<HTMLElement>('.tippy-box');
+        if (!state.track) {
+            box?.style.removeProperty('--bl-arrow-tint');
+            const emptyCard = buildBrandListenEmptyCard();
+            activeCards.delete(inst);
+            inst.setContent(emptyCard);
+            return emptyCard;
+        }
         const elapsed = Math.max(0, (Date.now() - state.startedAt) / 1000);
-        return buildMiniPlayer({ ...state.track, elapsed });
+        const { c1 } = musicCoverColors(state.track.hue);
+        box?.style.setProperty('--bl-arrow-tint', c1);
+        const card = buildBrandListenCard({ ...state.track, elapsed });
+        activeCards.set(inst, card);
+        inst.setContent(card);
+        return card;
     };
 
     const sync = () => {
         const playing = Boolean(state.track);
         document.documentElement.classList.toggle(ROOT_CLASS, playing);
         icons.forEach((icon) => {
-            icon.setAttribute('aria-label', playing ? `正在听 ${state.track!.artist} - ${state.track!.title}，查看音乐时间线` : '查看音乐时间线');
+            icon.setAttribute(
+                'aria-label',
+                playing ? `1900 此刻正在听 ${state.track!.artist} - ${state.track!.title}，查看音乐时间线` : '查看音乐时间线'
+            );
         });
     };
 
     icons.forEach((icon) => {
         if (icon.dataset.brandListenBound === '1') return;
         icon.dataset.brandListenBound = '1';
-        const contentFor = () => {
-            if (!state.track) return buildEmptyMiniPlayer();
-            const elapsed = Math.max(0, (Date.now() - state.startedAt) / 1000);
-            return buildMiniPlayer({ ...state.track, elapsed });
-        };
         // 直接创建，不走 createTippy 的共享上限池：长列表页面（如首页 4298 条）
         // 会创建大量 tippy，共享池超 80 个时会回收最早的实例，把常驻的 brand 徽标销毁，
-        // 导致除音乐分类页外悬停都不弹 mini 播放器。生命周期由下方 cleanup 负责。
+        // 导致除音乐分类页外悬停都不弹浮卡。生命周期由下方 cleanup 负责。
         const created = tippy(icon, {
-            theme: 'auto',
+            theme: 'brand-listen',
             placement: 'bottom-start',
-            maxWidth: 'min(19rem, 92vw)',
+            arrow: true,
+            maxWidth: 'min(18.5rem, 92vw)',
             interactive: false,
             appendTo: () => document.body,
-            offset: [0, 8],
+            offset: [0, 10],
             delay: [100, 40],
-            content: contentFor,
-            onShow: (inst) => inst.setContent(buildCurrent())
+            content: () => {
+                if (!state.track) return buildBrandListenEmptyCard();
+                const elapsed = Math.max(0, (Date.now() - state.startedAt) / 1000);
+                return buildBrandListenCard({ ...state.track, elapsed });
+            },
+            onShow: (inst) => {
+                renderInto(inst);
+            }
         });
         if (created) instances.push(created);
-
     });
 
     // 先用上一次在播状态立即渲染，页面跳转后不会先闪回 check 图标
@@ -253,7 +277,7 @@ export function initBrandListen(): (() => void) | void {
             writeCache(track, state.startedAt);
             sync();
             instances.forEach((inst) => {
-                if (inst.state.isVisible) inst.setContent(buildCurrent());
+                if (inst.state.isVisible) renderInto(inst);
             });
             if (track && !track.cover && key) {
                 const pendingKey = key;
@@ -262,7 +286,7 @@ export function initBrandListen(): (() => void) | void {
                     state.track = { ...state.track, cover };
                     writeCache(state.track, state.startedAt);
                     instances.forEach((inst) => {
-                        if (inst.state.isVisible) inst.setContent(buildCurrent());
+                        if (inst.state.isVisible) renderInto(inst);
                     });
                 });
             }
@@ -285,7 +309,10 @@ export function initBrandListen(): (() => void) | void {
     const progressTimer = window.setInterval(() => {
         instances.forEach((inst) => {
             if (!inst.state.isVisible || !state.track) return;
-            inst.setContent(buildCurrent());
+            const card = activeCards.get(inst);
+            const elapsed = Math.max(0, (Date.now() - state.startedAt) / 1000);
+            if (card) updateBrandListenProgress(card, elapsed, state.track.duration || 210);
+            else renderInto(inst);
         });
     }, 1000);
     document.addEventListener('visibilitychange', tick);
