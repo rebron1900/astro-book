@@ -18,9 +18,10 @@ import LedgerReading from './LedgerReading.astro';
 import LedgerEmby from './LedgerEmby.astro';
 import LedgerEmbyGroup from './LedgerEmbyGroup.astro';
 import LedgerMusic from './LedgerMusic.astro';
+import LedgerExerciseMonth from './LedgerExerciseMonth.astro';
 import HealthCard from './HealthCard.astro';
 import ReactionCard from './ReactionCard.astro';
-import { musicRid, postRid, stravaRid } from '../../lib/reactions';
+import { musicRid, postRid, stravaMonthRid, stravaRid } from '../../lib/reactions';
 import NeodbCategoryIcon from '../ui/NeodbCategoryIcon.astro';
 import TimelineMonthList from './TimelineMonthList.astro';
 import '../../styles/pages/timeline.scss';
@@ -72,7 +73,7 @@ const isTimelinePage = page.data.some((item) => 'kind' in item);
 
 function isTimelineEntry(raw: RawItem): raw is TimelineEntry {
     const kind = (raw as { kind?: unknown }).kind;
-    return kind === 'post' || kind === 'memo' || kind === 'neodb' || kind === 'strava' || kind === 'reading' || kind === 'media' || kind === 'health' || kind === 'music';
+    return kind === 'post' || kind === 'memo' || kind === 'neodb' || kind === 'strava' || kind === 'reading' || kind === 'media' || kind === 'health' || kind === 'music' || kind === 'strava-month';
 }
 
 function isMemo(raw: RawItem): raw is Memo {
@@ -323,6 +324,12 @@ function excerptText(value: string | null | undefined, max = 150) {
                             {entry.kind === 'memo' && <MessageCircle />}
                             {entry.kind === 'neodb' && (neodbGroup ? <LibraryBig /> : <NeodbCategoryIcon category={entry.data.item.category} />)}
                             {entry.kind === 'strava' && <Footprints />}
+                            {entry.kind === 'strava-month' && (
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                                    <path d="M16 3v4M8 3v4M3 10h18" />
+                                </svg>
+                            )}
                             {/* 阅读用书+心形，和文章的 BookOpenText 区分开 */}
                             {entry.kind === 'reading' && <BookHeart />}
                             {entry.kind === 'media' && <Clapperboard />}
@@ -416,6 +423,11 @@ function excerptText(value: string | null | undefined, max = 150) {
                             )}
                             {/* 运动卡片也走两列网格：一天只有一条记录时不再拉成一整行宽，
                                 和书影音 / 阅读卡片的排版一致（单独一张就占一列） */}
+                            {entry.kind === 'strava-month' && (
+                                <ReactionCard rid={stravaMonthRid(entry.data.month)}>
+                                    <LedgerExerciseMonth summary={entry.data} />
+                                </ReactionCard>
+                            )}
                             {entry.kind === 'strava' && (
                                 <div class:list={['strava-cards', { 'is-group': Boolean(stravaGroup) }]}>
                                     {(stravaGroup ?? [entry]).map((groupEntry) => (
@@ -449,6 +461,10 @@ function excerptText(value: string | null | undefined, max = 150) {
                             ) : entry.kind === 'music' ? (
                                 <time class="card-time" datetime={entry.data.id} title={`${entry.data.id} 当天的 ListenBrainz 收听歌单`}>
                                     {entry.data.id} 全天
+                                </time>
+                            ) : entry.kind === 'strava-month' ? (
+                                <time class="card-time" datetime={entry.data.publishDate} title={`基于 ${entry.data.label}运动记录生成的月度汇总（次月 1 日）`}>
+                                    {entry.data.publishDate} 全天
                                 </time>
                             ) : (
                                 <time class="card-time" datetime={new Date(entry.time).toISOString()} title={fullDate(entry.time)}>
@@ -491,6 +507,7 @@ function excerptText(value: string | null | undefined, max = 150) {
     import { initEmbyGroups } from '../../lib/client/emby-group';
     import { initHealthTips } from '../../lib/client/health-tips';
     import { initMusicCards } from '../../lib/client/music-card';
+    import { initExerciseMonthCards } from '../../lib/client/exercise-month-card';
     import { initReactions } from '../../lib/client/reactions';
 
     onPageLoad(initTimeline);
@@ -499,6 +516,7 @@ function excerptText(value: string | null | undefined, max = 150) {
     onPageLoad(initEmbyGroups);
     onPageLoad(initHealthTips);
     onPageLoad(initMusicCards);
+    onPageLoad(initExerciseMonthCards);
     onPageLoad(initReactions);
 </script>
 

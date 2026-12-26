@@ -1,0 +1,584 @@
+/* ==========================================================================
+   时间线「月度运动统计」卡片（方案 B：项目聚合 + 月度指标）
+   外壳与节奏对齐听歌卡 _music-card.scss；移动端重点防止数值/单位/标签被挤断。
+   ========================================================================== */
+
+.exercise-month-card {
+    min-inline-size: 0;
+    padding: 0.8rem 0.9rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--gray-100);
+    box-shadow: inset 0 0 0 1px var(--gray-200);
+    transition:
+        transform var(--motion-fast, 140ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+        box-shadow var(--motion-fast, 140ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.exercise-month-card:hover,
+.exercise-month-card:focus-within {
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--color-link) 30%, var(--gray-200)),
+        0 5px 18px rgb(0 0 0 / 0.06);
+}
+
+.em-feat {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-block-end: 0.65rem;
+    min-inline-size: 0;
+}
+
+.em-stack {
+    display: flex;
+    flex: none;
+}
+
+.em-cover {
+    --em-size: 2.85rem;
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--em-size);
+    block-size: var(--em-size);
+    overflow: hidden;
+    border-radius: 0.42rem;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--em-color, #64748b) 78%, #fff), var(--em-color, #64748b));
+    box-shadow:
+        0 2px 6px rgb(0 0 0 / 0.18),
+        0 0 0 2px var(--gray-100);
+    color: #fff;
+    font-weight: 700;
+}
+
+.em-cover svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.em-cover small {
+    margin-block-start: 2px;
+    font-size: 0.58rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0.92;
+}
+
+.em-stack .em-cover + .em-cover {
+    margin-inline-start: -0.9rem;
+}
+
+.em-stack .em-cover:nth-child(1) {
+    z-index: 3;
+    transform: rotate(-4deg);
+}
+
+.em-stack .em-cover:nth-child(2) {
+    z-index: 2;
+}
+
+.em-stack .em-cover:nth-child(3) {
+    z-index: 1;
+    transform: rotate(4deg);
+}
+
+.em-stack .em-cover:nth-child(n + 4) {
+    display: none;
+}
+
+.em-feat-text {
+    margin: 0;
+    min-inline-size: 0;
+    color: var(--gray-700);
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+}
+
+.em-feat-text > span {
+    display: block;
+}
+
+.em-feat-text b {
+    color: var(--body-font-color);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.em-nowrap {
+    white-space: nowrap;
+}
+
+/* 运动时长占比细彩条 */
+.em-ratio {
+    display: flex;
+    gap: 2px;
+    block-size: 5px;
+    margin: 0.1rem 0 0.55rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--gray-200);
+}
+
+.em-ratio i {
+    display: block;
+    block-size: 100%;
+    min-inline-size: 6px;
+    border-radius: 2px;
+}
+
+/* 6 格：前 3 格运动类型 + 3 格关键指标 */
+.em-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 0.65rem;
+}
+
+.em-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-inline-size: 0;
+    margin: 0 -0.3rem;
+    padding: 0.28rem 0.3rem;
+    border-radius: 0.45rem;
+    transition: background-color 120ms ease-out;
+}
+
+.em-row:hover {
+    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
+}
+
+.em-thumb {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: 0.35rem;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--em-color, #64748b) 78%, #fff), var(--em-color, #64748b));
+    color: #fff;
+}
+
+.em-thumb svg {
+    inline-size: 0.98rem;
+    block-size: 0.98rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.em-thumb.em-soft {
+    background: color-mix(in srgb, var(--em-tint, var(--gray-600)) 14%, transparent);
+    color: var(--em-tint, var(--gray-700));
+}
+
+.em-row-text {
+    flex: 1;
+    min-inline-size: 0;
+}
+
+.em-row-text b,
+.em-row-text span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.em-row-text b {
+    color: var(--body-font-color);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.em-row-text span {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    line-height: 1.35;
+}
+
+.em-row-metric {
+    flex: none;
+    color: var(--gray-700);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* 底部展开按钮 */
+.em-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-block-start: 0.5rem;
+    margin-inline-start: -0.3rem;
+    padding: 0.22rem 0.45rem;
+    border: 0;
+    border-radius: 0.45rem;
+    background: transparent;
+    color: var(--color-link);
+    font: inherit;
+    font-size: var(--fs-xs);
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+}
+
+.em-toggle:hover,
+.em-toggle:focus-visible {
+    background: color-mix(in srgb, var(--color-link) 10%, transparent);
+}
+
+.em-toggle:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: -2px;
+}
+
+.em-toggle b {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.em-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.em-dots i {
+    inline-size: 3px;
+    block-size: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.7;
+}
+
+.em-toggle svg {
+    inline-size: 0.8rem;
+    block-size: 0.8rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.75;
+    transition: transform 150ms ease;
+}
+
+.em-toggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+}
+
+/* 展开的完整清单 */
+.em-detail {
+    margin-block-start: 0.45rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 0.45rem;
+    background: var(--body-background);
+    box-shadow: inset 0 0 0 1px var(--gray-200);
+}
+
+.em-detail[hidden] {
+    display: none;
+}
+
+.em-detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.15rem 0.6rem;
+    margin-block-end: 0.35rem;
+    padding-block-end: 0.35rem;
+    border-block-end: 1px solid color-mix(in srgb, var(--body-font-color) 10%, transparent);
+}
+
+.em-detail-head b {
+    font-size: 0.8125rem;
+    font-weight: 650;
+}
+
+.em-detail-head span {
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.em-detail-list {
+    max-block-size: min(17rem, 55vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: 4px;
+    scrollbar-color: var(--gray-300) transparent;
+    scrollbar-width: thin;
+}
+
+.em-detail-list::-webkit-scrollbar {
+    inline-size: 5px;
+}
+
+.em-detail-list::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--gray-300);
+}
+
+.em-detail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-inline-size: 0;
+    padding: 0.24rem 0.15rem;
+    border-radius: 0.3rem;
+}
+
+.em-detail-item:hover {
+    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
+}
+
+.em-dot {
+    flex: none;
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 50%;
+}
+
+.em-detail-text {
+    flex: 1;
+    min-inline-size: 0;
+}
+
+.em-detail-text b,
+.em-detail-text span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.em-detail-text b {
+    color: var(--body-font-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.em-detail-text span {
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+}
+
+.em-detail-val {
+    flex: none;
+    color: var(--gray-700);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+}
+
+/* 移动端：网格改 2 列，关键数值与单位不拆行 */
+@media (max-width: 40rem) {
+    .exercise-month-card {
+        padding: 0.65rem 0.7rem 0.6rem;
+    }
+
+    .em-feat {
+        gap: 0.55rem;
+        margin-block-end: 0.5rem;
+    }
+
+    .em-cover {
+        --em-size: 2.75rem;
+    }
+
+    .em-feat-text {
+        font-size: 0.75rem;
+        line-height: 1.55;
+    }
+
+    .em-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2px 0.4rem;
+    }
+
+    /* 2 列时每格只有约 130px：标题行放名称 + 数值，副信息独占第二行，避免说明文字被截断 */
+    .em-row {
+        display: grid;
+        grid-template-columns: 1.45rem minmax(0, 1fr) auto;
+        grid-template-areas:
+            'thumb title metric'
+            'thumb sub sub';
+        align-items: center;
+        column-gap: 0.3rem;
+        row-gap: 0;
+        min-block-size: 2.35rem;
+        margin: 0 -0.2rem;
+        padding: 0.28rem 0.2rem;
+    }
+
+    .em-thumb {
+        grid-area: thumb;
+        inline-size: 1.45rem;
+        block-size: 1.45rem;
+        border-radius: 0.3rem;
+    }
+
+    .em-row-text {
+        display: contents;
+    }
+
+    .em-row-text b {
+        grid-area: title;
+        min-inline-size: 0;
+    }
+
+    .em-row-text span {
+        grid-area: sub;
+        min-inline-size: 0;
+    }
+
+    .em-row-metric {
+        grid-area: metric;
+        align-self: center;
+    }
+
+    .em-thumb svg {
+        inline-size: 0.82rem;
+        block-size: 0.82rem;
+    }
+
+    .em-row-text b {
+        font-size: 0.76rem;
+    }
+
+    .em-row-text span {
+        font-size: 0.65rem;
+    }
+
+    .em-row-metric {
+        font-size: 0.66rem;
+    }
+
+    .em-toggle {
+        min-block-size: 2.25rem;
+        margin-block-start: 0.3rem;
+        padding: 0.4rem 0.45rem;
+        font-size: 0.75rem;
+    }
+
+    .em-detail {
+        padding: 0.5rem 0.55rem;
+    }
+
+    .em-detail-list {
+        max-block-size: min(15rem, 48vh);
+    }
+
+    .em-detail-item {
+        min-block-size: 2.3rem;
+        padding: 0.3rem 0.15rem;
+    }
+
+    .em-detail-text b {
+        font-size: 0.78rem;
+    }
+
+    .em-detail-text span,
+    .em-detail-val {
+        font-size: 0.68rem;
+    }
+}
+
+/* 小屏手机：左侧只保留主力项目单张徽章，右侧汇总不被挤压 */
+@media (max-width: 30rem) {
+    .em-feat {
+        display: grid;
+        grid-template-columns: 3.6rem minmax(0, 1fr);
+        align-items: start;
+        gap: 0.7rem;
+    }
+
+    .em-stack {
+        align-self: start;
+        justify-self: start;
+    }
+
+    .em-cover {
+        --em-size: 3.6rem;
+        border-radius: 0.36rem;
+    }
+
+    .em-stack .em-cover:first-child {
+        transform: none;
+    }
+
+    .em-stack .em-cover:nth-child(n + 2) {
+        display: none;
+    }
+
+    .em-feat-text {
+        font-size: 0.76rem;
+        line-height: 1.55;
+    }
+
+    .em-feat-text > span:first-child {
+        color: var(--text-muted);
+        font-size: 0.72rem;
+    }
+
+    .em-feat-text > span + span {
+        margin-block-start: 0.15rem;
+    }
+
+    .em-ratio {
+        margin-block-end: 0.5rem;
+    }
+}
+
+/* 超窄屏（320px 一类）：6 格收成单列，标签和数值都留足宽度 */
+@media (max-width: 22rem) {
+    .exercise-month-card {
+        padding-inline: 0.55rem;
+    }
+
+    .em-feat {
+        grid-template-columns: 3.2rem minmax(0, 1fr);
+        gap: 0.55rem;
+    }
+
+    .em-cover {
+        --em-size: 3.2rem;
+    }
+
+    .em-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .em-row {
+        min-block-size: 2.45rem;
+    }
+
+    .em-detail {
+        padding-inline: 0.45rem;
+    }
+}

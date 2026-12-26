@@ -7,7 +7,9 @@ import { buildRelituPayload } from '../lib/relitu';
  * 页面里只留空格子（日期 + 条数），提示 HTML 在悬浮时按这份数据现拼。
  */
 export const GET: APIRoute = () => {
-    const body = JSON.stringify(buildRelituPayload(timelineVisible as any));
+    // 月度运动汇总是派生卡片，不计入内容热力图的条数与格子
+    const entries = timelineVisible.filter((entry) => entry.kind !== 'strava-month');
+    const body = JSON.stringify(buildRelituPayload(entries as any));
     return new Response(body, {
         headers: {
             'Content-Type': 'application/json; charset=utf-8',

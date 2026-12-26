@@ -161,7 +161,8 @@
 .ledger-row[data-kind='neodb'] .rail-marker {
     color: color-mix(in srgb, #b37a00 62%, var(--gray-500));
 }
-.ledger-row[data-kind='strava'] .rail-marker {
+.ledger-row[data-kind='strava'] .rail-marker,
+.ledger-row[data-kind='strava-month'] .rail-marker {
     color: color-mix(in srgb, #18794e 62%, var(--gray-500));
 }
 .ledger-row[data-kind='reading'] .rail-marker {
