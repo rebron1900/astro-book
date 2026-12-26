@@ -12,7 +12,7 @@
 .tside {
     display: flex;
     flex-direction: column;
-    gap: 1.05rem;
+    gap: 1.4rem;
     min-inline-size: 0;
     /* 6 个垂类侧栏统一四级字号标尺：标题 > 指标 > 正文 > 辅助 */
     --tside-fs-title: 0.875rem;
@@ -48,12 +48,6 @@
 }
 .tside[data-kind='health'] {
     --tside-accent: #ec4899;
-}
-
-.tside-divider {
-    margin: 0;
-    border: 0;
-    border-block-start: 1px solid var(--gray-200);
 }
 
 .tside-section {

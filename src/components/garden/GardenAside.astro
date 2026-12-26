@@ -38,16 +38,7 @@ const showToc = tocLinks >= 2;
 }
 
 {
-    showToc && (
-        <nav id="TableOfContents">
-            <ul>
-                <li>
-                    <strong>TOC</strong>
-                    <Fragment set:html={tocHtml} />
-                </li>
-            </ul>
-        </nav>
-    )
+    showToc && <Fragment set:html={tocHtml} />
 }
 
 <section class="garden-backlinks" aria-label="反向链接" hidden={!showBacklinks}>

@@ -211,21 +211,15 @@ body:has(.exercise-page) .book-toc .book-toc-content {
 .ex-sidebar {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 1.25rem;
     min-inline-size: 0;
 }
 
 .ex-stats-stack {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 1.25rem;
     min-inline-size: 0;
-}
-
-.ex-stats-divider {
-    margin: 0.1rem 0;
-    border: 0;
-    border-block-start: 1px solid var(--gray-200);
 }
 
 .ex-stats-card {

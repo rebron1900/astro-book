@@ -52,7 +52,6 @@ const model = buildTimelineSidebarModel(kind, items, {
 
                 {model.tagCloud.length > 0 && (
                     <>
-                        <hr class="tside-divider" />
                         <section class="tside-section" aria-label="主题标签">
                             <header class="tside-head">
                                 <h2 class="tside-title">常写主题</h2>
@@ -76,7 +75,6 @@ const model = buildTimelineSidebarModel(kind, items, {
 
                 {model.recentPosts.length > 0 && (
                     <>
-                        <hr class="tside-divider" />
                         <section class="tside-section" aria-label="最近发布">
                             <header class="tside-head">
                                 <h2 class="tside-title">最近发布</h2>
@@ -95,7 +93,6 @@ const model = buildTimelineSidebarModel(kind, items, {
 
                 {model.onThisDay.length > 0 && (
                     <>
-                        <hr class="tside-divider" />
                         <section class="tside-section" aria-label="往年今日">
                             <header class="tside-head">
                                 <h2 class="tside-title">往年今日</h2>
@@ -160,7 +157,6 @@ const model = buildTimelineSidebarModel(kind, items, {
 
                 {model.yearBars.length > 0 && (
                     <>
-                        {model.randomPool.length > 0 && <hr class="tside-divider" />}
                         <section class="tside-section" aria-label="年度足迹">
                             <header class="tside-head">
                                 <h2 class="tside-title">年度足迹</h2>
@@ -185,7 +181,6 @@ const model = buildTimelineSidebarModel(kind, items, {
 
                 {model.onThisDay.length > 0 && (
                     <>
-                        {(model.randomPool.length > 0 || model.yearBars.length > 0) && <hr class="tside-divider" />}
                         <section class="tside-section" aria-label="往年今日">
                             <header class="tside-head">
                                 <h2 class="tside-title">往年今日</h2>
@@ -576,7 +571,6 @@ const model = buildTimelineSidebarModel(kind, items, {
                     </p>
                 </section>
 
-                <hr class="tside-divider" />
 
                 <section class="tside-section" aria-label="近 12 个月里程与运动次数">
                     <header class="tside-head">
@@ -611,7 +605,6 @@ const model = buildTimelineSidebarModel(kind, items, {
 
                 {model.records.length > 0 && (
                     <>
-                        <hr class="tside-divider" />
                         <section class="tside-section" aria-label="个人最佳纪录">
                             <header class="tside-head">
                                 <h2 class="tside-title">个人最佳</h2>
@@ -631,7 +624,6 @@ const model = buildTimelineSidebarModel(kind, items, {
 
                 {model.sports.length > 0 && (
                     <>
-                        <hr class="tside-divider" />
                         <section class="tside-section" aria-label="运动分类">
                             <header class="tside-head">
                                 <h2 class="tside-title">运动分类</h2>
@@ -656,7 +648,6 @@ const model = buildTimelineSidebarModel(kind, items, {
 
                 {model.recentActs.length > 0 && (
                     <>
-                        <hr class="tside-divider" />
                         <section class="tside-section" aria-label="最近运动">
                             <header class="tside-head">
                                 <h2 class="tside-title">最近动静</h2>
@@ -678,7 +669,6 @@ const model = buildTimelineSidebarModel(kind, items, {
                     </>
                 )}
 
-                <hr class="tside-divider" />
 
                 <a class="tside-foot-link" href="/activity/">
                     运动与足迹完整看板 →

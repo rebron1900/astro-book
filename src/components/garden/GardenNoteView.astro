@@ -19,6 +19,7 @@ import { noteTitleOf, type GardenCrumb } from '../../lib/garden/note';
 import { getGardenGraph } from '../../lib/garden/graph-index';
 import { subgraphAround } from '../../lib/garden/graph';
 import { gardenMetaOf } from '../../lib/garden/meta';
+import { renderTocCat } from '../../lib/toc';
 import { settings } from '../../config/site';
 
 interface Props {
@@ -61,45 +62,12 @@ const displayDate =
 
 const noteTags = meta?.tags?.filter((tag) => tag && tag.trim()) ?? [];
 
-/** 右栏 TOC：只取 h2–h4，输出嵌套 `ul > li > a`（与 tocGen 的结构一致） */
-const escapeHtml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const tocHtml = (() => {
-    const items = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 4);
-    if (!items.length) return '';
-    // 用深度栈拼嵌套列表：父 <li> 保持打开，子层 <ul> 放进父 <li> 里
-    // （之前那版在升层时先补 `</li>`，产出 `<li>…</li></li>` 这种错配标签）
-    let html = '';
-    const open: number[] = [];
-    let prev = 0;
-    for (const item of items) {
-        if (prev === 0) {
-            html += '<ul>';
-            open.push(item.depth);
-        } else if (item.depth > prev) {
-            while (open[open.length - 1] < item.depth) {
-                html += '<ul>';
-                open.push(open[open.length - 1] + 1);
-            }
-        } else if (item.depth < prev) {
-            html += '</li>';
-            while (open.length > 1 && open[open.length - 1] > item.depth) {
-                html += '</ul></li>';
-                open.pop();
-            }
-            open[open.length - 1] = item.depth;
-        } else {
-            html += '</li>';
-        }
-        html += `<li><a href="#${item.slug}">${escapeHtml(item.text)}</a>`;
-        prev = item.depth;
-    }
-    html += '</li>';
-    while (open.length > 1) {
-        html += '</ul></li>';
-        open.pop();
-    }
-    return `${html}</ul>`;
-})();
+/** 右栏 TOC：只取 h2–h4，复用博客的书目边栏（编目号 + 子级折号 + 聚焦按钮） */
+const tocHtml = renderTocCat(
+    headings
+        .filter((heading) => heading.depth >= 2 && heading.depth <= 4)
+        .map((heading) => ({ level: heading.depth, id: heading.slug, text: heading.text }))
+);
 
 /** 右栏局部图：当前笔记 1 跳，最多 60 个节点（超出按度数裁剪，不再显示提示文案） */
 const localGraph = subgraphAround(getGardenGraph(), entry.id, 1, 60);

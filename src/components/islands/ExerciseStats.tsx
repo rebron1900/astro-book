@@ -558,7 +558,6 @@ export default function ExerciseStats(props: ExerciseStatsProps) {
                 </Show>
             </section>
 
-            <hr class="ex-stats-divider" />
 
             <section class="ex-stats-card ex-stats-card--overview" aria-label="运动总览">
                 <div class="ex-stats-body">{overviewBody()}</div>

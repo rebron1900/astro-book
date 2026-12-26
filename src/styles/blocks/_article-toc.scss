@@ -54,7 +54,8 @@
     }
 }
 
-.toc-progress {
+.toc-progress,
+.toc-cat {
     --toc-ink: #1f1e1c;
     --toc-muted: rgba(31, 30, 28, 0.56);
     --toc-line: rgba(31, 30, 28, 0.11);
@@ -65,7 +66,9 @@
     --glass-tint: rgba(245, 134, 52, 0.15);
     --glass-tint-hi: rgba(245, 134, 52, 0.28);
     --glow-mult: 0.42;
+}
 
+.toc-progress {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -142,7 +145,8 @@
     }
 }
 
-html.onojyun .toc-progress {
+html.onojyun .toc-progress,
+html.onojyun .toc-cat {
     --toc-ink: #2f281f;
     --toc-muted: rgba(47, 40, 31, 0.58);
     --toc-line: rgba(94, 76, 51, 0.16);
@@ -156,13 +160,18 @@ html.onojyun .toc-progress {
 }
 
 html.dark .toc-progress,
+html.dark .toc-cat,
 html.christmas .toc-progress,
+html.christmas .toc-cat,
 html.yuhang .toc-progress,
-html.dbushell .toc-progress {
+html.yuhang .toc-cat,
+html.dbushell .toc-progress,
+html.dbushell .toc-cat {
     @include toc-progress-dark-tokens;
 }
 
-html.yayu .toc-progress {
+html.yayu .toc-progress,
+html.yayu .toc-cat {
     @include toc-progress-dark-tokens;
     --toc-ink: #e3cc94;
     --toc-muted: rgba(227, 204, 148, 0.58);
@@ -176,7 +185,8 @@ html.yayu .toc-progress {
     --glow-mult: 0.65;
 }
 
-html.herblue .toc-progress {
+html.herblue .toc-progress,
+html.herblue .toc-cat {
     @include toc-progress-dark-tokens;
     --toc-ink: #c7d3ec;
     --toc-muted: rgba(166, 180, 210, 0.58);
@@ -192,8 +202,11 @@ html.herblue .toc-progress {
 
 @media (prefers-color-scheme: dark) {
     html.auto .toc-progress,
+    html.auto .toc-cat,
     html:not(.light):not(.onojyun):not(.dark):not(.christmas):not(.yayu):not(.yuhang):not(.herblue):not(.dbushell)
-        .toc-progress {
+        .toc-progress,
+    html:not(.light):not(.onojyun):not(.dark):not(.christmas):not(.yayu):not(.yuhang):not(.herblue):not(.dbushell)
+        .toc-cat {
         @include toc-progress-dark-tokens;
     }
 }
@@ -218,5 +231,283 @@ html.herblue .toc-progress {
     .v2-svg {
         height: auto;
         aspect-ratio: 224 / 26;
+    }
+}
+
+/* ==========================================================================
+   文章 / 花园右栏：V2 书目边栏 TOC
+   - 等宽编目号 01/02 + 左侧细书脊线 + 流动竖游标；
+   - 右侧极简聚焦图标按钮：常态 / hover / 激活态全程零描边；
+   - 聚焦当前章：非当前章子列表用 grid-template-rows 1fr -> 0fr 零裁切折叠；
+   - 侧栏底部动作区与反链区一律不加横向分割线，只用留白分隔。
+   ========================================================================== */
+
+.toc-cat {
+    margin: 0 0 1.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-snug);
+}
+
+.toc-cat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 10px;
+}
+
+.toc-cat-title {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--toc-ink);
+}
+
+.toc-cat-focus {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 24px;
+    block-size: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-thumb, 6px);
+    background: transparent;
+    color: var(--toc-muted);
+    cursor: pointer;
+    transition:
+        background-color 180ms ease,
+        color 180ms ease;
+}
+
+.toc-cat-focus:hover {
+    color: var(--toc-ink);
+    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
+}
+
+.toc-cat-focus:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+/* 激活态同样零描边，仅用柔雾底与主题色图标 */
+.toc-cat-focus.is-on {
+    border: 0;
+    color: var(--color-link);
+    background: color-mix(in srgb, var(--color-link) 11%, transparent);
+}
+
+.toc-cat .toc-cat-focus-icon {
+    display: block;
+    inline-size: 14px;
+    block-size: 14px;
+    flex: none;
+}
+
+.toc-cat-focus-out {
+    display: none;
+}
+
+.toc-cat-focus.is-on .toc-cat-focus-in {
+    display: none;
+}
+
+.toc-cat-focus.is-on .toc-cat-focus-out {
+    display: block;
+}
+
+.toc-cat-focus[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    inset-inline-end: calc(100% + 8px);
+    top: 50%;
+    z-index: 5;
+    padding: 0.28rem 0.45rem;
+    border-radius: var(--radius-thumb, 6px);
+    background: var(--body-font-color);
+    color: var(--body-background);
+    font-size: 10.5px;
+    line-height: 1.3;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-50%) translateX(2px);
+    transition:
+        opacity 160ms ease,
+        transform 160ms ease,
+        visibility 160ms ease;
+    pointer-events: none;
+}
+
+.toc-cat-focus:hover::after,
+.toc-cat-focus:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%) translateX(0);
+}
+
+.toc-cat-rail-wrap {
+    position: relative;
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid var(--toc-line);
+}
+
+.toc-cat-thumb {
+    position: absolute;
+    inset-inline-start: -1.5px;
+    top: 0;
+    width: 2.5px;
+    height: 20px;
+    border-radius: 2px;
+    background: var(--color-link);
+    opacity: 0;
+    transform: translateY(0);
+    transition:
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 160ms ease;
+    pointer-events: none;
+    will-change: transform, height;
+}
+
+.toc-cat-thumb.is-ready {
+    opacity: 1;
+}
+
+.toc-cat-list,
+.toc-cat-subitems {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.toc-cat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.toc-cat-group {
+    min-inline-size: 0;
+}
+
+.toc-cat .toc-cat-link {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 5px 4px 5px 2px;
+    border-radius: var(--radius-thumb, 6px);
+    color: var(--toc-muted);
+    line-height: 1.45;
+    text-decoration: none;
+    transition:
+        color 160ms ease,
+        background-color 160ms ease;
+}
+
+.toc-cat .toc-cat-link:hover {
+    color: var(--toc-ink);
+    background: color-mix(in srgb, var(--body-font-color) 4%, transparent);
+}
+
+.toc-cat-num {
+    flex-shrink: 0;
+    width: 17px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--toc-muted);
+    transition: color 160ms ease;
+}
+
+.toc-cat-text {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.toc-cat .toc-cat-link.active {
+    color: var(--color-link);
+    font-weight: 600;
+}
+
+.toc-cat .toc-cat-link.active .toc-cat-num,
+.toc-cat .toc-cat-group.is-branch-active > .toc-cat-link .toc-cat-num {
+    color: var(--color-link);
+    font-weight: 700;
+}
+
+.toc-cat .toc-cat-group.is-branch-active > .toc-cat-link {
+    color: var(--toc-ink);
+    font-weight: 600;
+}
+
+.toc-cat .toc-cat-group > .toc-cat-link.active {
+    color: var(--color-link);
+}
+
+.toc-cat-sublist {
+    display: grid;
+    grid-template-rows: 1fr;
+    padding: 0 0 4px 20px;
+    transition:
+        grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        padding-bottom 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toc-cat-subitems {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-block-size: 0;
+    overflow: hidden;
+}
+
+.toc-cat.is-focused .toc-cat-group:not(.is-branch-active) .toc-cat-sublist {
+    grid-template-rows: 0fr;
+    padding-bottom: 0;
+}
+
+.toc-cat .toc-cat-link--sub {
+    padding-block: 3px;
+    font-size: 0.95em;
+}
+
+.toc-cat .toc-cat-link--h4 {
+    padding-inline-start: 12px;
+    font-size: 0.9em;
+}
+
+.toc-cat-dash {
+    flex: none;
+    color: var(--toc-line);
+    font-family: var(--font-mono);
+    line-height: inherit;
+}
+
+.toc-cat-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-snug);
+}
+
+.toc-cat-actions a.toc-cat-comment {
+    color: var(--color-link);
+    text-decoration: none;
+}
+
+.toc-cat-actions a.toc-cat-comment:hover {
+    color: var(--color-hover-link);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toc-cat-thumb,
+    .toc-cat-sublist,
+    .toc-cat-focus,
+    .toc-cat .toc-cat-link {
+        transition: none;
     }
 }
