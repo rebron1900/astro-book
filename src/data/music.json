@@ -1,11 +1,35 @@
 [
   {
     "id": "2026-12-26",
-    "plays": 13,
-    "trackCount": 13,
-    "artists": 13,
-    "durationSecs": 3073,
+    "plays": 15,
+    "trackCount": 15,
+    "artists": 15,
+    "durationSecs": 3537,
     "tracks": [
+      {
+        "title": "无名之辈",
+        "artist": "汪苏泷",
+        "album": "",
+        "plays": 1,
+        "duration": 216,
+        "lastPlayedAt": 1798274437,
+        "time": "16:40",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/O83DC93tu1FBnwb9tv-3Bg==/109951163624609260.jpg?param=240y240",
+        "hue": 192
+      },
+      {
+        "title": "别找我麻烦",
+        "artist": "蔡健雅",
+        "album": "",
+        "plays": 1,
+        "duration": 248,
+        "lastPlayedAt": 1798260640,
+        "time": "12:50",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/5TTqb3sID_G-u2YOS2P0aA==/109951171536245206.jpg?param=240y240",
+        "hue": 146
+      },
       {
         "title": "绿光",
         "artist": "孙燕姿",
