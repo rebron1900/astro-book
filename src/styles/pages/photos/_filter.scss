@@ -11,7 +11,7 @@
     inline-size: min(30rem, calc(100vw - 2rem));
     padding: 0.85rem;
     border: 1px solid color-mix(in srgb, var(--gray-300) 70%, transparent);
-    border-radius: 0.75rem;
+    border-radius: var(--radius-card);
     background: color-mix(in srgb, var(--body-background) 94%, transparent);
     backdrop-filter: blur(20px) saturate(1.5);
     box-shadow: var(--map-stuck-shadow, 0 12px 34px rgb(0 0 0 / 0.16));

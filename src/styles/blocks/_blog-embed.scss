@@ -21,7 +21,7 @@
 .blog-gallery-item {
     min-width: 0;
     overflow: hidden;
-    border-radius: 10px;
+    border-radius: var(--radius-media);
     background: var(--gray-200, #e5e7eb);
 }
 
@@ -48,13 +48,13 @@
     max-width: 100%;
     height: auto;
     /* 显式压过 .markdown img 的 0.25rem 圆角 */
-    border-radius: 10px;
+    border-radius: var(--radius-media);
 }
 
 .blog-gallery-img {
     width: 100%;
     height: auto;
-    border-radius: 10px;
+    border-radius: var(--radius-media);
     display: block;
 }
 
@@ -139,9 +139,10 @@
 .blog-photos {
     margin: 0;
     padding: 0.72rem;
-    border: 1px solid var(--gray-200, #e5e7eb);
-    border-radius: 14px;
-    background: var(--bg-secondary, rgba(127, 127, 127, 0.04));
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
 }
 
 /* 相册介绍：卡片框外的底部 figcaption（与 blog-gallery-caption 同一档） */
@@ -165,7 +166,7 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--radius-media);
     overflow: hidden;
     background: #101216;
     cursor: zoom-in;
@@ -313,7 +314,7 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: 4px;
+    border-radius: var(--radius-thumb);
     overflow: hidden;
     background: transparent;
     /* 内描边（负 offset）画在按钮内容上层：不会被横向滚动容器 overflow 裁掉，也不与舞台左缘错位 */
@@ -343,7 +344,7 @@
     height: 54px;
     margin: 0;
     padding: 0;
-    border-radius: 4px;
+    border-radius: var(--radius-thumb);
     overflow: hidden;
     background: #14171d;
     text-decoration: none;
@@ -401,7 +402,7 @@
 @container (max-width: 34rem) {
     .blog-photos {
         padding: 0.52rem;
-        border-radius: 12px;
+        border-radius: var(--radius-card);
     }
 
     .blog-photos-stage {
@@ -546,11 +547,11 @@
 }
 
 .markdown .blog-embed-card .rating {
-    line-height: 1.15;
+    line-height: 1;
 }
 
 .markdown .blog-embed-card .rating small {
-    font-size: 0.6875rem;
+    font-size: 0.625rem;
     line-height: inherit;
 }
 
@@ -567,7 +568,7 @@
     }
 
     .markdown .blog-embed-card .neodb-card .rating {
-        margin-block-start: 0.15rem;
+        margin-block-start: 0;
         font-size: 0.6875rem;
     }
 
@@ -590,12 +591,13 @@
     display: flex;
     gap: 1rem;
     align-items: stretch;
-    border: 1px solid var(--gray-200, #e5e7eb);
-    border-radius: 12px;
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
     padding: 0.9rem 1rem;
     text-decoration: none;
     color: inherit;
-    background: var(--bg-secondary, rgba(127, 127, 127, 0.04));
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
     margin: 1.35rem 0;
 }
 
@@ -643,7 +645,7 @@
     flex: 0 0 34%;
     max-width: 220px;
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: var(--radius-media);
     background: var(--gray-200, #e5e7eb);
 }
 
@@ -658,7 +660,7 @@
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
-    border-radius: 10px;
+    border-radius: var(--radius-media);
     overflow: hidden;
     background: #000;
 }
@@ -685,7 +687,7 @@
     max-width: 100%;
     max-height: 75vh;
     object-fit: contain;
-    border-radius: 10px;
+    border-radius: var(--radius-media);
     background: #000;
     display: block;
 }

@@ -6,9 +6,10 @@
 .music-card {
     min-inline-size: 0;
     padding: 0.8rem 0.9rem 0.75rem;
-    border-radius: 0.5rem;
-    background: var(--gray-100);
-    box-shadow: inset 0 0 0 1px var(--gray-200);
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
 }
 
 .music-feat {
@@ -25,10 +26,10 @@
 
 .music-stack .mc-cover {
     --mc-size: 2.85rem;
-    border-radius: 0.4rem;
+    border-radius: var(--radius-media);
     box-shadow:
         0 2px 6px rgb(0 0 0 / 0.18),
-        0 0 0 2px var(--gray-100);
+        0 0 0 2px var(--surface-card);
 }
 
 .music-stack .mc-cover + .mc-cover {
@@ -99,7 +100,7 @@
 
 .music-row .mc-cover {
     --mc-size: 1.75rem;
-    border-radius: 0.35rem;
+    border-radius: var(--radius-thumb);
 }
 
 .music-row-text {
@@ -250,7 +251,7 @@
 
 .music-rest-item .mc-cover {
     --mc-size: 1.75rem;
-    border-radius: 0.3rem;
+    border-radius: var(--radius-thumb);
 }
 
 .music-rest-text {
@@ -404,7 +405,7 @@
     .music-stack {
         align-self: start;
         justify-self: start;
-        border-radius: 0.35rem;
+        border-radius: var(--radius-thumb);
         cursor: pointer;
     }
 
@@ -430,7 +431,7 @@
 
     .music-stack .mc-cover {
         --mc-size: 3.8rem;
-        border-radius: 0.3rem;
+        border-radius: var(--radius-thumb);
     }
 
     .music-stack .mc-cover:first-child {

@@ -21,12 +21,12 @@
     --nl-bulb-lit-glow: rgba(240, 174, 38, 0.52);
     --nl-bulb-lit-ring: rgba(255, 204, 70, 0.30);
 
-    --nl-bg: var(--gray-100);
-    --nl-radius: var(--radius-lg, 0.75rem);
-    --nl-radius-lg: var(--radius-xl, 1rem);
-    --nl-radius-dialog: var(--radius-xl, 1rem);
+    --nl-bg: var(--surface-card);
+    --nl-radius: var(--radius-card);
+    --nl-radius-lg: var(--radius-card);
+    --nl-radius-dialog: var(--radius-card);
     --nl-dialog-bg: var(--body-background, #ffffff);
-    --nl-border: color-mix(in srgb, var(--body-font-color) 12%, transparent);
+    --nl-border: var(--surface-card-border);
     --nl-border-hover: color-mix(in srgb, var(--nl-bulb) 45%, transparent);
     --nl-btn-bg: color-mix(in srgb, var(--body-background, #ffffff) 90%, var(--body-font-color) 8%);
     --nl-btn-fg: var(--body-font-color);
@@ -286,6 +286,7 @@
     border: 1px solid var(--nl-border);
     border-radius: var(--nl-radius-lg);
     background: var(--nl-bg);
+    box-shadow: var(--surface-card-shadow);
     overflow: hidden;
     transition: border-color var(--motion-fast, 160ms) var(--ease-out, ease);
 
@@ -401,6 +402,7 @@
         border: 1px solid var(--nl-border);
         border-radius: var(--nl-radius);
         background: var(--nl-bg);
+        box-shadow: var(--surface-card-shadow);
         color: var(--nl-title-fg);
         font: inherit;
         text-align: start;
@@ -754,9 +756,9 @@ html.dark .nl {
     --nl-bulb-lit-border: #f8de8c;
     --nl-bulb-lit-glow: rgba(245, 200, 91, 0.58);
     --nl-bulb-lit-ring: rgba(245, 200, 91, 0.24);
-    --nl-bg: var(--gray-100);
+    --nl-bg: var(--surface-card);
     --nl-dialog-bg: var(--body-background, #181818);
-    --nl-border: color-mix(in srgb, var(--body-font-color) 13%, transparent);
+    --nl-border: var(--surface-card-border);
     --nl-border-hover: color-mix(in srgb, var(--nl-bulb) 44%, transparent);
     --nl-btn-bg: color-mix(in srgb, var(--body-background, #181818) 62%, var(--body-font-color) 10%);
     --nl-btn-fg: var(--body-font-color);
@@ -779,9 +781,9 @@ html.christmas .nl {
     --nl-bulb-lit-border: #f8de8c;
     --nl-bulb-lit-glow: rgba(245, 200, 91, 0.58);
     --nl-bulb-lit-ring: rgba(245, 200, 91, 0.24);
-    --nl-bg: var(--gray-100);
+    --nl-bg: var(--surface-card);
     --nl-dialog-bg: var(--body-background, #0d1b16);
-    --nl-border: color-mix(in srgb, var(--body-font-color) 15%, transparent);
+    --nl-border: var(--surface-card-border);
     --nl-border-hover: color-mix(in srgb, var(--nl-bulb) 46%, transparent);
     --nl-btn-bg: color-mix(in srgb, var(--body-background, #0d1b16) 62%, var(--body-font-color) 10%);
     --nl-btn-fg: #f3efe6;

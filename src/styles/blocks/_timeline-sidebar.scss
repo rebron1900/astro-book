@@ -553,12 +553,13 @@
     position: relative;
     margin-block-start: 0.55rem;
     padding: 0.74rem 0.82rem;
-    border-radius: 10px;
-    border: 1px solid color-mix(in srgb, var(--body-font-color) 11%, transparent);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--surface-card-border);
     background:
         radial-gradient(95% 85% at 92% 8%, color-mix(in srgb, var(--tside-accent) 10%, transparent), transparent 62%),
         radial-gradient(85% 80% at 8% 96%, color-mix(in srgb, var(--color-link) 7%, transparent), transparent 60%),
-        color-mix(in srgb, var(--body-font-color) 2.2%, var(--body-background));
+        var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
     overflow: hidden;
     cursor: pointer;
     user-select: none;
@@ -1394,9 +1395,10 @@
     flex-direction: column;
     gap: 0.16rem;
     padding: 0.52rem 0.65rem;
-    border: 1px solid var(--gray-200);
-    border-radius: 0.45rem;
-    background: color-mix(in srgb, var(--body-font-color) 2.5%, transparent);
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
     color: var(--body-font-color);
     text-decoration: none;
     transition:

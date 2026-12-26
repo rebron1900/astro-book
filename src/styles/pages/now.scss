@@ -146,7 +146,7 @@
                     width: 100%;
                     aspect-ratio: 1;
                     overflow: hidden;
-                    border-radius: 0.25rem;
+                    border-radius: var(--radius-thumb);
                 }
                 .image-container img {
                     width: 100%;
@@ -165,13 +165,13 @@
         }
     }
     .atk-content {
-        border-radius: 0.25rem;
-        border-width: 1px;
+        border-radius: var(--radius-card);
         padding: 0.75rem 1rem;
         max-width: 100%;
         position: relative;
-        border: solid 1px var(--gray-200);
-        background-color: var(--gray-100);
+        border: 1px solid var(--surface-card-border);
+        background-color: var(--surface-card);
+        box-shadow: var(--surface-card-shadow);
 
         p,
         ol,

@@ -12,7 +12,7 @@
     --rx-popover-bg: color-mix(in srgb, var(--rx-surface) 88%, transparent);
     --rx-popover-shadow: 0 10px 28px rgb(0 0 0 / 0.14), 0 2px 6px rgb(0 0 0 / 0.06);
     --rd-ring-track: color-mix(in srgb, var(--body-font-color) 12%, transparent);
-    --rd-card-bg: var(--gray-100);
+    --rd-card-bg: var(--surface-card);
 }
 
 /* ==========================================================================
@@ -75,11 +75,10 @@
 .rx-card.is-picker-open > .strava-card,
 .rx-card.is-picker-open > .reading-card,
 .rx-card.is-picker-open > .neodb-card {
-    --memo-border-color: color-mix(in srgb, var(--color-link) 30%, var(--gray-200));
+    --memo-border-color: color-mix(in srgb, var(--color-link) 34%, var(--surface-card-border));
+    border-color: color-mix(in srgb, var(--color-link) 34%, var(--surface-card-border));
     transform: translateY(-1px);
-    box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--color-link) 30%, var(--gray-200)),
-        0 5px 18px rgb(0 0 0 / 0.06);
+    box-shadow: 0 5px 18px rgb(0 0 0 / 0.06);
 }
 
 .rx-pills {

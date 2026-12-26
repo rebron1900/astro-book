@@ -45,10 +45,10 @@
     flex-direction: column;
     min-inline-size: 0;
     padding: 1rem 1.05rem 0.85rem;
-    border: 1px solid var(--gray-200);
-    border-radius: 0.8rem;
-    background: color-mix(in srgb, var(--body-background) 94%, var(--body-font-color));
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
     text-decoration: none;
     transition:
         border-color var(--motion-fast) var(--ease-out),
@@ -57,7 +57,7 @@
 }
 
 .pv-page .pv-friend-card:hover {
-    border-color: color-mix(in srgb, var(--color-link) 38%, var(--gray-200));
+    border-color: color-mix(in srgb, var(--color-link) 38%, var(--surface-card-border));
     box-shadow: 0 5px 18px rgb(0 0 0 / 0.06);
     transform: translateY(-1px);
 }
@@ -81,7 +81,7 @@
     inline-size: 2rem;
     block-size: 2rem;
     overflow: hidden;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-thumb);
     background: var(--gray-100);
     color: var(--text-muted);
     font-size: 0.8rem;
@@ -276,9 +276,9 @@
     position: relative;
     aspect-ratio: 2 / 3;
     overflow: hidden;
-    border: 1px solid var(--gray-200);
-    border-radius: 0.35rem;
-    background: var(--gray-100);
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-media);
+    background: var(--surface-card);
     box-shadow: 0 5px 14px rgb(0 0 0 / 0.09);
     transition:
         box-shadow var(--motion-fast) var(--ease-out),
@@ -350,7 +350,7 @@
     align-items: baseline;
     gap: 0.15rem;
     margin-block-start: 0.25rem;
-    color: #b37a00;
+    color: var(--badge-rating-ink, #b45309);
     font-size: 0.6875rem;
     font-weight: 600;
 }
@@ -433,9 +433,10 @@
     gap: 0.75rem;
     min-inline-size: 0;
     padding: 0.55rem;
-    border: 1px solid var(--gray-200);
-    border-radius: 0.55rem;
-    background: color-mix(in srgb, var(--body-background) 95%, var(--body-font-color));
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
     text-decoration: none;
     transition:
         transform var(--motion-instant) var(--ease-out),
@@ -444,8 +445,8 @@
 }
 
 .pv-page .pv-collection-item:hover {
-    border-color: color-mix(in srgb, var(--color-link) 36%, var(--gray-200));
-    background: color-mix(in srgb, var(--body-background) 91%, var(--color-link));
+    border-color: color-mix(in srgb, var(--color-link) 36%, var(--surface-card-border));
+    background: color-mix(in srgb, var(--surface-card) 94%, var(--color-link));
 }
 
 .pv-page .pv-collection-item:active {
@@ -456,7 +457,7 @@
     position: relative;
     aspect-ratio: 2 / 3;
     overflow: hidden;
-    border-radius: 0.3rem;
+    border-radius: var(--radius-thumb);
     background: var(--gray-100);
     box-shadow: 0 2px 6px rgb(0 0 0 / 0.08);
 }
@@ -505,7 +506,7 @@
 
 .pv-page .pv-collection-rating {
     margin-block-start: 0.2rem;
-    color: #b37a00;
+    color: var(--badge-rating-ink, #b45309);
     font-size: 0.6875rem;
     font-weight: 600;
 }
@@ -535,9 +536,9 @@
 .pv-page .pv-lost-item {
     min-block-size: 2.1rem;
     padding: 0.45rem 0.55rem;
-    border: 1px solid var(--gray-200);
-    border-radius: 0.45rem;
-    background: color-mix(in srgb, var(--body-background) 95%, var(--body-font-color));
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-media);
+    background: var(--surface-card);
 }
 
 .pv-page .pv-lost-item span {
@@ -701,9 +702,10 @@
     gap: 0.7rem;
     min-inline-size: 0;
     padding: 0.5rem;
-    border: 1px solid var(--gray-200);
-    border-radius: 0.55rem;
-    background: color-mix(in srgb, var(--body-background) 95%, var(--body-font-color));
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
     text-decoration: none;
     transition:
         transform var(--motion-instant) var(--ease-out),
@@ -712,8 +714,8 @@
 }
 
 .pv-page .pv-month-card:hover {
-    border-color: color-mix(in srgb, var(--color-link) 36%, var(--gray-200));
-    background: color-mix(in srgb, var(--body-background) 91%, var(--color-link));
+    border-color: color-mix(in srgb, var(--color-link) 36%, var(--surface-card-border));
+    background: color-mix(in srgb, var(--surface-card) 94%, var(--color-link));
 }
 
 .pv-page .pv-month-card:active {
@@ -724,7 +726,7 @@
     position: relative;
     aspect-ratio: 2 / 3;
     overflow: hidden;
-    border-radius: 0.28rem;
+    border-radius: var(--radius-thumb);
     background: var(--gray-100);
     box-shadow: 0 2px 5px rgb(0 0 0 / 0.08);
 }
@@ -770,7 +772,7 @@
 
 .pv-page .pv-month-rating {
     margin-block-start: 0.2rem;
-    color: #b37a00;
+    color: var(--badge-rating-ink, #b45309);
     font-size: 0.6875rem;
     font-weight: 600;
 }
@@ -810,9 +812,10 @@
     grid-template-columns: 3.8rem minmax(0, 1fr);
     gap: 0.85rem;
     padding: 0.75rem;
-    border-radius: 0.5rem;
-    background: var(--gray-100);
-    box-shadow: inset 0 0 0 1px var(--gray-200);
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
 }
 
 .pv-page .neodb-card .cover {
@@ -821,7 +824,7 @@
     inline-size: 3.8rem;
     aspect-ratio: 2 / 3;
     overflow: hidden;
-    border-radius: 0.25rem;
+    border-radius: var(--radius-thumb);
     background: var(--gray-200);
     color: var(--gray-700);
     font-size: 1.1rem;
@@ -874,26 +877,35 @@
 }
 
 .pv-page .neodb-card .rating {
+    --badge-ink: var(--badge-rating-ink, #b45309);
     position: absolute;
     top: 0.7rem;
     right: 0.8rem;
     z-index: 2;
-    display: flex;
-    align-items: baseline;
-    gap: 0.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    box-sizing: border-box;
+    min-block-size: 21px;
     margin: 0;
-    padding: 0.1rem 0.25rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--gray-100) 82%, transparent);
-    color: #b37a00;
-    font-size: 0.75rem;
-    font-weight: 600;
+    padding: 0 7px;
+    border: 1px solid color-mix(in srgb, var(--badge-ink) 24%, transparent);
+    border-radius: var(--radius-thumb, 6px);
+    background: color-mix(in srgb, var(--badge-ink) 8%, transparent);
+    color: var(--badge-ink);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
 }
 
 .pv-page .neodb-card .rating small {
-    color: var(--text-muted);
-    font-size: 0.6875rem;
-    font-weight: 400;
+    color: color-mix(in srgb, var(--badge-ink) 62%, var(--text-muted));
+    font-size: 0.625rem;
+    font-weight: 500;
 }
 
 .pv-page .neodb-card .excerpt {

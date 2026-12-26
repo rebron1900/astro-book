@@ -40,6 +40,18 @@ html.christmas {
     --hint-color-danger: #e46b75;
     --map-stuck-shadow: 0 1px 3px rgb(0 0 0 / 0.45), 0 16px 38px rgb(0 0 0 / 0.55);
 
+    --surface-card: #13251e;
+    --surface-card-border: rgba(235, 240, 225, 0.13);
+    --surface-card-shadow: none;
+    --surface-card-strava-base: #13251e;
+    --surface-card-strava-pct: 88%;
+    --badge-level-5: #4ade80;
+    --badge-level-4: #2dd4bf;
+    --badge-level-3: #fbbf24;
+    --badge-level-2: #fb923c;
+    --badge-level-1: #f87171;
+    --badge-rating-ink: var(--badge-level-3);
+
     // 原 code-dark 配色内联（避免依赖全局 Sass mixin，保证 ?inline 独立编译纯净无泄漏）
     .astro-code {
         background-color: var(--shiki-dark-bg);

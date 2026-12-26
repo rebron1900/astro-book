@@ -1,33 +1,44 @@
 /* ==========================================================================
-   时间线卡片上的小角标（健康分数、阅读划线数）
-   两处共用同一套几何：同字号、同字重、同圆角 0.25rem（与进度气泡一致），
-   颜色由各自卡片决定。改这里，两处一起变。
+   时间线卡片右上角 B2 小印章角标（健康分数、阅读划线数、书影音评分、无评分、标签计数）
+   统一 6px 光学同心小印章几何（stamp-6px）：min-height 21px、0 7px 内边距、
+   var(--radius-thumb) 圆角、等宽数字、1px 细描边；亮/暗色语义色由 _defaults.scss 供给。
    ========================================================================== */
 
 @mixin card-badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.22em;
-    padding: 0.1rem 0.4rem;
-    border-radius: 0.25rem;
+    gap: 4px;
+    box-sizing: border-box;
+    min-block-size: 21px;
+    padding: 0 7px;
+    border-radius: var(--radius-thumb, 6px);
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    font-weight: 700;
+    font-weight: 650;
     font-variant-numeric: tabular-nums;
-    line-height: 1.35;
+    line-height: 1;
+    white-space: nowrap;
 }
 
-/* 角标里的图标：按字号缩放，和数字的视觉高度对齐。数字只有大写高（11px 字号下 ≈8px），
-   而图标看的是墨迹而不是外框：星标这类墨迹满 20/24 的取 0.85em 正好；引号（TextQuote）
-   墨迹只有 14/24，同样 0.85em 会比数字小一圈，所以阅读卡那边单独放大到 1.1em。
-   stroke 属性跟着 <use> 的 shadow 树继承。 */
+@mixin card-badge-tone($ink-var: var(--badge-ink)) {
+    color: #{$ink-var};
+    background: color-mix(in srgb, #{$ink-var} 8%, transparent);
+    border: 1px solid color-mix(in srgb, #{$ink-var} 24%, transparent);
+}
+
+@mixin card-badge-neutral {
+    color: var(--gray-700);
+    background: color-mix(in srgb, var(--body-font-color) 5.5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--body-font-color) 14%, transparent);
+}
+
+/* 角标里的图标：按字号缩放，和数字视觉中心对齐 */
 @mixin card-badge-icon {
     flex: none;
     inline-size: 0.85em;
     block-size: 0.85em;
-    /* 图标居中在整行行框上，比数字的视觉中心低一点；往上抬 0.06em 才看着齐 */
-    transform: translateY(-0.06em);
+    transform: translateY(-0.04em);
     fill: none;
     stroke: currentColor;
     stroke-width: 2.2;

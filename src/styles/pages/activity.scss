@@ -186,7 +186,7 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-mode--footprint {
     /* 足迹地图固定和悬浮都是 21rem：吸顶不改变高度，只切换阴影 */
     block-size: 21rem;
     margin-block-end: 1.6rem;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-card);
     /* 未吸顶时和运动地图的 .ex-map-card 保持一致：只留细边框，不额外投影 */
     box-shadow: none;
     transition: box-shadow 240ms ease;
@@ -300,25 +300,26 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-mode--footprint {
     block-size: 100%;
     overflow: hidden;
     padding: 1rem 1.25rem 0.9rem;
-    border-radius: 0.5rem;
-    background: var(--body-background);
-    box-shadow: inset 0 0 0 1px var(--gray-200);
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
     transition:
         transform 160ms ease,
+        border-color 160ms ease,
         box-shadow 160ms ease;
 }
 
 /* 博客列表卡片的轻上浮 + 柔和描边 */
 .act-mode--footprint .ex-fp-card:hover,
 .act-mode--footprint .ex-fp-card:focus-within {
+    border-color: color-mix(in srgb, var(--color-link) 34%, var(--surface-card-border));
     transform: translateY(-1px);
-    box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--color-link) 30%, var(--gray-200)),
-        0 5px 18px rgb(0 0 0 / 0.06);
+    box-shadow: 0 5px 18px rgb(0 0 0 / 0.06);
 }
 
 .act-mode--footprint .ex-fp-card.is-active {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-link) 38%, var(--gray-200));
+    border-color: color-mix(in srgb, var(--color-link) 42%, var(--surface-card-border));
 }
 
 .act-mode--footprint .ex-fp-card .ex-fp-body {
@@ -357,7 +358,7 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-mode--footprint {
     inline-size: 100%;
     block-size: 4.2rem;
     aspect-ratio: auto;
-    border-radius: 0.35rem;
+    border-radius: var(--radius-thumb);
     object-fit: cover;
 }
 

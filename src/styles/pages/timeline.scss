@@ -251,8 +251,10 @@
     overflow: hidden;
     max-block-size: 11rem;
     padding: 1rem 1.25rem 0.9rem;
-    border-radius: 0.5rem;
-    box-shadow: inset 0 0 0 1px var(--gray-200);
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
 }
 
 .ledger-post.has-thumb {
@@ -321,6 +323,7 @@
 .timeline-month-list .strava-card {
     transition:
         transform var(--motion-fast) var(--ease-out),
+        border-color var(--motion-fast) var(--ease-out),
         box-shadow var(--motion-fast) var(--ease-out);
 }
 
@@ -338,10 +341,12 @@
     .timeline-load-more,
     .timeline-list .ledger-post,
     .timeline-list .memo-block,
+    .timeline-list .memo-block::before,
     .timeline-list .neodb-card,
     .timeline-list .reading-card,
     .timeline-list .strava-card,
     .timeline-month-list .memo-block,
+    .timeline-month-list .memo-block::before,
     .timeline-month-list .neodb-card,
     .timeline-month-list .reading-card,
     .timeline-month-list .strava-card {
@@ -377,11 +382,10 @@
 .timeline-month-list .neodb-card:focus-within,
 .timeline-month-list .reading-card:focus-within,
 .timeline-month-list .strava-card:focus-within {
-    --memo-border-color: color-mix(in srgb, var(--color-link) 30%, var(--gray-200));
+    --memo-border-color: color-mix(in srgb, var(--color-link) 34%, var(--surface-card-border));
+    border-color: color-mix(in srgb, var(--color-link) 34%, var(--surface-card-border));
     transform: translateY(-1px);
-    box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--color-link) 30%, var(--gray-200)),
-        0 5px 18px rgb(0 0 0 / 0.06);
+    box-shadow: 0 5px 18px rgb(0 0 0 / 0.06);
 }
 
 .card-foot {
@@ -424,8 +428,8 @@
 }
 
 .memo-block {
-    --bubble-bg: color-mix(in srgb, var(--body-font-color) 5.5%, var(--body-background));
-    --memo-border-color: var(--gray-200);
+    --bubble-bg: var(--surface-card);
+    --memo-border-color: var(--surface-card-border);
     --memo-img-outline: color-mix(in srgb, var(--body-font-color) 11%, transparent);
     --memo-img-bg: var(--gray-100);
     position: relative;
@@ -435,27 +439,28 @@
     flex-direction: column;
     gap: 0.625rem;
     padding: 0.65rem 0.85rem 0.72rem;
-    border-radius: 0.85rem 1.1rem 1.1rem 0.85rem;
+    border: 1px solid var(--memo-border-color);
+    border-radius: var(--radius-thumb) var(--radius-card) var(--radius-card) var(--radius-card);
     background: var(--bubble-bg);
-    box-shadow:
-        inset 0 0 0 1px var(--memo-border-color),
-        0 1px 2px rgb(0 0 0 / 0.04);
+    box-shadow: var(--surface-card-shadow);
 }
 
 .memo-block::before {
     content: '';
     position: absolute;
-    z-index: 0;
-    top: 1.05rem;
-    left: -0.38rem;
-    inline-size: 0.65rem;
-    block-size: 0.65rem;
+    z-index: 1;
+    top: 0.72rem;
+    left: -5px;
+    box-sizing: border-box;
+    inline-size: 9px;
+    block-size: 9px;
     background: var(--bubble-bg);
     border-left: 1px solid var(--memo-border-color);
     border-bottom: 1px solid var(--memo-border-color);
-    border-bottom-left-radius: 2px;
+    border-bottom-left-radius: 2.5px;
     transform: rotate(45deg);
     pointer-events: none;
+    transition: border-color var(--motion-fast) var(--ease-out);
 }
 
 .memo-block.short-text {
@@ -464,7 +469,7 @@
 
 .memo-text-wrap {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     min-inline-size: 0;
 }
 
@@ -596,7 +601,7 @@
 /* 媒体画廊（单图自适应分桶 + 多图等高横排条带，无双重 padding） */
 .memo-photo-gallery {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     max-inline-size: 100%;
     min-inline-size: 0;
 }
@@ -725,7 +730,7 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    border-radius: 7px;
+    border-radius: var(--radius-thumb);
     background: var(--memo-img-bg);
     outline: 1px solid var(--memo-img-outline);
     outline-offset: -1px;
@@ -736,7 +741,7 @@
 .memo-photo-stack.is-single > .memo-photo,
 .memo-photo-stack.is-single-video > .memo-photo {
     max-inline-size: 100%;
-    border-radius: 10px;
+    border-radius: var(--radius-media);
 }
 
 .memo-photo-stack.is-strip > .memo-photo {
@@ -862,9 +867,10 @@
     grid-template-columns: 3.8rem minmax(0, 1fr);
     gap: 0.85rem;
     padding: 0.75rem;
-    border-radius: 0.5rem;
-    background: var(--gray-100);
-    box-shadow: inset 0 0 0 1px var(--gray-200);
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
 }
 
 .neodb-cards {
@@ -885,7 +891,7 @@
     inline-size: 3.8rem;
     aspect-ratio: 2 / 3;
     overflow: hidden;
-    border-radius: 0.25rem;
+    border-radius: var(--radius-thumb);
     background: var(--gray-200);
     color: var(--gray-700);
     font-size: 1.1rem;
@@ -946,13 +952,12 @@
     text-overflow: ellipsis;
 }
 .neodb-card .rating {
+    @include card-badge;
+    --badge-ink: var(--badge-rating-ink, #b45309);
+    @include card-badge-tone(var(--badge-ink));
     flex: none;
+    gap: 3px;
     margin: 0;
-    border-radius: 999px;
-    padding: 0.1rem 0.25rem;
-    background: color-mix(in srgb, var(--gray-100) 82%, transparent);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
 }
 
 /* 简介：留在文字栏内（卡片右侧），2 行截断；/douban/ 与时间线共用这套卡片，
@@ -1056,17 +1061,17 @@
     margin-block-start: 0;
 }
 .rating {
-    display: flex;
+    display: inline-flex;
     align-items: baseline;
     gap: 0.15rem;
-    color: #b37a00;
+    color: var(--badge-rating-ink, #b45309);
     font-size: 0.75rem;
     font-weight: 600;
 }
 .rating small {
-    color: var(--text-muted);
-    font-size: 0.6875rem;
-    font-weight: 400;
+    color: color-mix(in srgb, var(--badge-rating-ink, #b45309) 62%, var(--text-muted));
+    font-size: 0.625rem;
+    font-weight: 500;
 }
 
 /* Strava card：外观与运动页时间线共用，见 blocks/_strava-card.scss */
@@ -1135,7 +1140,7 @@
         line-clamp: 3;
     }
     .neodb-card .rating {
-        margin-block-start: 0.15rem;
+        margin-block-start: 0;
         font-size: 0.6875rem;
     }
     .neodb-card .excerpt {

@@ -28,10 +28,10 @@
     flex-direction: column;
     min-inline-size: 0;
     padding: 0.85rem 0.95rem 0.75rem;
-    border: 1px solid var(--gray-200);
-    border-radius: 0.8rem;
-    background: color-mix(in srgb, var(--body-background) 94%, var(--body-font-color));
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
     color: inherit;
     text-decoration: none;
     transition:
@@ -41,7 +41,7 @@
 }
 
 .tags-page .tag-card:hover {
-    border-color: color-mix(in srgb, var(--color-link) 38%, var(--gray-200));
+    border-color: color-mix(in srgb, var(--color-link) 38%, var(--surface-card-border));
     box-shadow: 0 5px 18px rgb(0 0 0 / 0.06);
     transform: translateY(-1px);
 }
@@ -52,7 +52,7 @@
 
 .tags-page .tag-card-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.35rem;
     min-inline-size: 0;
 }
@@ -78,15 +78,24 @@
 }
 
 .tags-page .tag-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: 0 0 auto;
+    box-sizing: border-box;
+    min-block-size: 21px;
     margin-inline-start: auto;
-    padding: 0.08rem 0.38rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
-    color: var(--text-muted);
+    padding: 0 7px;
+    border: 1px solid color-mix(in srgb, var(--body-font-color) 14%, transparent);
+    border-radius: var(--radius-thumb, 6px);
+    background: color-mix(in srgb, var(--body-font-color) 5.5%, transparent);
+    color: var(--gray-700);
+    font-family: var(--font-mono);
     font-size: 0.6875rem;
+    font-weight: 650;
     font-variant-numeric: tabular-nums;
-    line-height: 1.4;
+    line-height: 1;
+    white-space: nowrap;
 }
 
 .tags-page .tag-latest {

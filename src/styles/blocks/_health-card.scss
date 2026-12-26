@@ -5,10 +5,9 @@
    ========================================================================== */
 
 .health-card {
-    /* 2026-11-29 老板口径：底色用站内的标准卡片底色（.neodb-card / .reading-card 那套），
-       不要用主题色染背景；青绿只落在文字、图标和角标上 */
+    /* 底色统一走方案 A 纸面（var(--surface-card)），青绿只落在文字、图标和角标上 */
     --strava-color: #0d9488;
-    background: var(--gray-100);
+    background: var(--surface-card);
 }
 
 .health-card .strava-sport-icon {
@@ -20,32 +19,31 @@
 }
 
 .health-badge {
-  @include card-badge;
-  --badge-color: var(--strava-color);
-  position: absolute;
-  inset-block-start: 0.55rem;
-  inset-inline-end: 0.6rem;
-  z-index: 2;
-  background: color-mix(in srgb, var(--badge-color) 13%, transparent);
-  color: var(--badge-color);
-  cursor: help;
+    @include card-badge;
+    --badge-ink: var(--badge-level-4, #0d9488);
+    @include card-badge-tone(var(--badge-ink));
+    position: absolute;
+    inset-block-start: 0.8rem;
+    inset-inline-end: 0.9rem;
+    z-index: 2;
+    cursor: help;
 }
 
-/* 五级各自一色：分数一眼能分档，但只在这么小的面积上用色 */
+/* 五级各自一色：亮/暗色语义色均由 _defaults.scss 主题令牌提供 */
 .health-badge.level-5 {
-  --badge-color: #16a34a;
+    --badge-ink: var(--badge-level-5, #16a34a);
 }
 .health-badge.level-4 {
-  --badge-color: #0d9488;
+    --badge-ink: var(--badge-level-4, #0d9488);
 }
 .health-badge.level-3 {
-  --badge-color: #b45309;
+    --badge-ink: var(--badge-level-3, #b45309);
 }
 .health-badge.level-2 {
-  --badge-color: #c2410c;
+    --badge-ink: var(--badge-level-2, #c2410c);
 }
 .health-badge.level-1 {
-  --badge-color: #b91c1c;
+    --badge-ink: var(--badge-level-1, #b91c1c);
 }
 
 /* 分数角标的 tippy 面板：标题 + 总分一行，其余各项得分逐行，比一整行中点串起来好读 */
@@ -67,9 +65,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 右上角被角标占了，标题行右侧留出它的位置（图标 + 两位分数 ≈ 2.4rem，再多留半格） */
+/* 右上角留出 B2 小印章宽度（图标 + 两位/三位分数 + 7px 边距 ≈ 3.1rem），避免与长标题重叠 */
 .health-card .strava-title-row {
-  padding-inline-end: 2.7rem;
+    padding-inline-end: 3.4rem;
 }
 
 .health-card-title {

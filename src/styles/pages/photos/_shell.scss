@@ -37,7 +37,7 @@ body:has(.photos-page) .container {
     transform: none !important;
     will-change: auto !important;
     --photo-gap: 10px;
-    --photo-radius: 8px;
+    --photo-radius: var(--radius-media, 8px);
     max-inline-size: none;
     padding: 0 1.6rem 3.5rem 5.15rem;
     margin: 0;

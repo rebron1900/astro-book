@@ -12,15 +12,13 @@
    图标尺寸由 card-badge-icon 给（按字号缩放，和数字视觉高度对齐）。 */
 .reading-card .rd-tip-trigger {
     @include card-badge;
+    @include card-badge-neutral;
     flex: none;
-    min-inline-size: 1.3rem;
-    border: 0;
-    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
-    color: var(--gray-700);
     cursor: pointer;
     transition:
         color 120ms ease-out,
-        background-color 120ms ease-out;
+        background-color 120ms ease-out,
+        border-color 120ms ease-out;
 }
 
 /* 引号图标的墨迹只占外框 14/24，按统一 0.85em 会显得比数字小一圈，单独放到 1.1em，
@@ -40,8 +38,9 @@
 
 .reading-card .rd-tip-trigger:hover,
 .reading-card .rd-tip-trigger:focus-visible {
-    color: var(--color-hover-link);
-    background: color-mix(in srgb, var(--color-link) 12%, transparent);
+    color: var(--color-link);
+    background: color-mix(in srgb, var(--color-link) 10%, transparent);
+    border-color: color-mix(in srgb, var(--color-link) 32%, transparent);
 }
 
 .reading-card .rd-tip-trigger:focus-visible {
@@ -86,14 +85,17 @@
     margin-block-start: 0;
 }
 
-/* 没有评分的剧集：右上角不留空白，直接说明 */
+/* 没有评分的剧集：B2 虚线轻印章，与有评分态几何齐平 */
 .reading-card .emby-no-rating {
+    @include card-badge;
+    flex: none;
     margin-inline-start: auto;
+    border: 1px dashed color-mix(in srgb, var(--body-font-color) 18%, transparent);
+    background: transparent;
     color: var(--text-muted);
-    font-size: 0.75rem;
-    line-height: 1.35;
-    letter-spacing: 0.03em;
-    white-space: nowrap;
+    font-family: inherit;
+    font-weight: 500;
+    letter-spacing: 0.02em;
 }
 
 
