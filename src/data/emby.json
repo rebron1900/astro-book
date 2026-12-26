@@ -1,5 +1,56 @@
 [
   {
+    "id": "42393",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E01",
+    "episodeTitle": "周筱风回东立竞聘主任",
+    "overview": "援黔两年的周筱风带患者返东，途中和雪妹突发心衰。他与林逸重逢，共同完成高难度复合手术。",
+    "minutes": 46,
+    "rating": 8,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 11,
+    "lastPlayedAt": 1798264476000,
+    "imageTag": "7fb992f29564a040cf7b55893e164a89_639334787117076400",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
+    "id": "42440",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E01",
+    "episodeTitle": "王玺之死引发医患争议",
+    "overview": "林逸将突发胸痛的王玺送到医院，却因哥哥病情离开。王玺擅自出院后猝死，林逸质疑周筱风的处理方式。",
+    "minutes": 46,
+    "rating": 8,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1798264443000,
+    "imageTag": "d13d7ccf2571e506ee5b3e6dba6d918b_639334787542009141",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
+    "id": "42477",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S01E38",
+    "episodeTitle": "周筱风申请援黔",
+    "overview": "方竹清遭遇网络质疑，周筱风和方筱然陪伴母亲面对风波。周筱风决定申请援黔，三人的人生也走向新的阶段。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1798261949000,
+    "imageTag": "74babef601c5b99433bd0de2b44baca1_639334787994667735",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42476",
     "type": "episode",
     "title": "问心",
@@ -183,7 +234,7 @@
     "played": false,
     "playedPercent": 89,
     "lastPlayedAt": 1798033927000,
-    "imageTag": "d9ee40a0d49a57574d1a4e59fcff12e4_639334712579592817",
+    "imageTag": "d9ee40a0d49a57574d1a4e59fcff12e4_639338535476016332",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -1636,7 +1687,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795954878000,
-    "imageTag": "7f250a7942220814a8886fc451c3ba13_639334712539342349",
+    "imageTag": "7f250a7942220814a8886fc451c3ba13_639338535305728707",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -2629,7 +2680,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794843147000,
-    "imageTag": "d8792ac2676bea4024ce2dc46b749a42_639334712512108346",
+    "imageTag": "d8792ac2676bea4024ce2dc46b749a42_639338524936584402",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -2646,7 +2697,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1794841385000,
-    "imageTag": "2f9909f921bbb187f27474794b8ea8a7_639334712497719525",
+    "imageTag": "2f9909f921bbb187f27474794b8ea8a7_639338524894462516",
     "cover": "/emby-cover/7795.jpg"
   },
   {
@@ -3236,7 +3287,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793542411000,
-    "imageTag": "b5094dffe6deebe8d942fa6f7c784f16_639334712483681825",
+    "imageTag": "b5094dffe6deebe8d942fa6f7c784f16_639338524850060527",
     "cover": "/emby-cover/7795.jpg"
   },
   {
