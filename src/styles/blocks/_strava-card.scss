@@ -11,6 +11,7 @@
     padding: 0.8rem 0.9rem 0.85rem;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     background: color-mix(in srgb, var(--surface-card-strava-base, var(--surface-card)) var(--surface-card-strava-pct, 91%), var(--strava-color));
     box-shadow: var(--surface-card-shadow);
 }

@@ -548,6 +548,7 @@
     margin-block-start: 0.55rem;
     padding: 0.74rem 0.82rem;
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     border: 1px solid var(--surface-card-border);
     background:
         radial-gradient(95% 85% at 92% 8%, color-mix(in srgb, var(--tside-accent) 10%, transparent), transparent 62%),
@@ -1391,6 +1392,7 @@
     padding: 0.52rem 0.65rem;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     background: var(--surface-card);
     box-shadow: var(--surface-card-shadow);
     color: var(--body-font-color);

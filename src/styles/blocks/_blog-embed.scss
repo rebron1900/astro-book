@@ -22,6 +22,7 @@
     min-width: 0;
     overflow: hidden;
     border-radius: var(--radius-media);
+    corner-shape: squircle;
     background: var(--gray-200, #e5e7eb);
 }
 
@@ -49,12 +50,14 @@
     height: auto;
     /* 显式压过 .markdown img 的 0.25rem 圆角 */
     border-radius: var(--radius-media);
+    corner-shape: squircle;
 }
 
 .blog-gallery-img {
     width: 100%;
     height: auto;
     border-radius: var(--radius-media);
+    corner-shape: squircle;
     display: block;
 }
 
@@ -141,6 +144,7 @@
     padding: 0.72rem;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     background: var(--surface-card);
     box-shadow: var(--surface-card-shadow);
 }
@@ -167,6 +171,7 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-media);
+    corner-shape: squircle;
     overflow: hidden;
     background: #101216;
     cursor: zoom-in;
@@ -403,6 +408,7 @@
     .blog-photos {
         padding: 0.52rem;
         border-radius: var(--radius-card);
+        corner-shape: squircle;
     }
 
     .blog-photos-stage {
@@ -593,6 +599,7 @@
     align-items: stretch;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     padding: 0.9rem 1rem;
     text-decoration: none;
     color: inherit;
@@ -646,6 +653,7 @@
     max-width: 220px;
     overflow: hidden;
     border-radius: var(--radius-media);
+    corner-shape: squircle;
     background: var(--gray-200, #e5e7eb);
 }
 
@@ -661,6 +669,7 @@
     width: 100%;
     aspect-ratio: 16 / 9;
     border-radius: var(--radius-media);
+    corner-shape: squircle;
     overflow: hidden;
     background: #000;
 }
@@ -688,6 +697,7 @@
     max-height: 75vh;
     object-fit: contain;
     border-radius: var(--radius-media);
+    corner-shape: squircle;
     background: #000;
     display: block;
 }

@@ -78,6 +78,7 @@
     overflow: hidden;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     background: var(--surface-card);
 }
 
@@ -1326,7 +1327,8 @@ body.is-fp-modal {
         inset-block-start: var(--bk-sticky-top, 0px);
         block-size: 42svh;
         min-block-size: 15rem;
-        border-radius: 0 0 var(--radius-card) var(--radius-card);
+        border-radius: 0 0 var(--radius-card-round, 12px) var(--radius-card-round, 12px);
+        corner-shape: round;
         /* 往下滚之后悬浮地图缩高，把版面让给时间线；过渡结束后脚本调一次 map.resize() */
         transition: block-size 220ms ease;
     }

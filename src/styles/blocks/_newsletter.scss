@@ -285,6 +285,7 @@
     padding: calc(var(--nl-stripe-h) + 1rem) 1.3rem 1.15rem;
     border: 1px solid var(--nl-border);
     border-radius: var(--nl-radius-lg);
+    corner-shape: squircle;
     background: var(--nl-bg);
     box-shadow: var(--surface-card-shadow);
     overflow: hidden;
@@ -401,6 +402,7 @@
         padding: calc(var(--nl-stripe-h) + 0.68rem) 0.78rem 0.72rem;
         border: 1px solid var(--nl-border);
         border-radius: var(--nl-radius);
+        corner-shape: squircle;
         background: var(--nl-bg);
         box-shadow: var(--surface-card-shadow);
         color: var(--nl-title-fg);
@@ -519,6 +521,7 @@
     max-block-size: calc(100dvh - 2rem);
     border: 1px solid var(--nl-border);
     border-radius: var(--nl-radius-dialog);
+    corner-shape: squircle;
     background: var(--nl-dialog-bg);
     color: var(--nl-title-fg);
     box-shadow:

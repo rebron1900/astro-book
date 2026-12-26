@@ -39,15 +39,72 @@ describe('全站卡片精修系统（12px 圆角 · A 柔亮纸卡 · B2 6px 印
     const tagsScss = readFileSync('src/styles/pages/tags.scss', 'utf8');
     const linksScss = readFileSync('src/styles/pages/links.scss', 'utf8');
     const archivesScss = readFileSync('src/styles/pages/archives.scss', 'utf8');
+    const footprintScss = readFileSync('src/styles/pages/exercise/_footprint.scss', 'utf8');
     const timelineCss = compile('src/styles/pages/timeline.scss', { style: 'expanded', quietDeps: true }).css;
     const bookCss = compile('src/styles/book.scss', { style: 'expanded', quietDeps: true }).css;
+    const exerciseCss = compile('src/styles/pages/exercise.scss', { style: 'expanded', quietDeps: true }).css;
+    const activityCss = compile('src/styles/pages/activity.scss', { style: 'expanded', quietDeps: true }).css;
+    const archivesCss = compile('src/styles/pages/archives.scss', { style: 'expanded', quietDeps: true }).css;
+    const linksCss = compile('src/styles/pages/links.scss', { style: 'expanded', quietDeps: true }).css;
+    const nowCss = compile('src/styles/pages/now.scss', { style: 'expanded', quietDeps: true }).css;
+    const tagsCss = compile('src/styles/pages/tags.scss', { style: 'expanded', quietDeps: true }).css;
+    const photosCss = compile('src/styles/pages/photos.scss', { style: 'expanded', quietDeps: true }).css;
 
-    it('_defaults.scss 定义全局同心圆角令牌（12px / 8px / 6px）并补齐 --radius-lg', () => {
+    it('_defaults.scss 定义全局同心圆角令牌（12px / 8px / 6px）并补齐 --radius-lg 与 squircle 渐进增强', () => {
         expect(defaultsScss).toContain('--radius-card: 12px;');
+        expect(defaultsScss).toContain('--radius-card-round: 12px;');
         expect(defaultsScss).toContain('--radius-media: 8px;');
         expect(defaultsScss).toContain('--radius-thumb: 6px;');
         expect(defaultsScss).toContain('--radius-lg: var(--radius-card);');
+        expect(defaultsScss).toMatch(/@supports\s*\(corner-shape:\s*squircle\)\s*\{[\s\S]*--radius-card:\s*16px;[\s\S]*--radius-media:\s*10px;/);
         expect(bookCss).toContain('--radius-card: 12px;');
+        expect(bookCss).toContain('--radius-card-round: 12px;');
+        expect(bookCss).toMatch(/@supports\s*\(corner-shape:\s*squircle\)\s*\{[\s\S]*--radius-card:\s*16px;[\s\S]*--radius-media:\s*10px;/);
+    });
+
+    it('全站标准主卡片与内嵌媒体启用 corner-shape: squircle', () => {
+        for (const selector of [
+            '.ledger-post',
+            '.neodb-card',
+            '.strava-card',
+            '.exercise-month-card',
+            '.music-card',
+            '.tside-wormhole',
+            '.tside-action'
+        ]) {
+            const body = ruleBody(timelineCss, selector) ?? '';
+            expect(body, `${selector} 应启用 corner-shape: squircle`).toContain('corner-shape: squircle');
+        }
+
+        for (const selector of [
+            '.blog-photos',
+            '.blog-photos-stage',
+            '.blog-bookmark',
+            '.blog-bookmark-thumb',
+            '.nl--inline',
+            '.nl--sidebar .nl-trigger',
+            '.nl-dialog'
+        ]) {
+            const body = ruleBody(bookCss, selector) ?? '';
+            expect(body, `${selector} 应启用 corner-shape: squircle`).toContain('corner-shape: squircle');
+        }
+
+        expect(ruleBody(exerciseCss, '.ex-map-card') ?? '').toContain('corner-shape: squircle');
+        expect(ruleBody(exerciseCss, '.ex-map-hero.is-stuck') ?? '').toContain('corner-shape: squircle');
+        expect(ruleBody(exerciseCss, '.ex-fp-map-wrap') ?? '').toContain('corner-shape: squircle');
+        expect(ruleBody(activityCss, '.act-mode--footprint .ex-fp-map-wrap') ?? '').toContain('corner-shape: squircle');
+        expect(ruleBody(activityCss, '.act-mode--footprint .ex-fp-card') ?? '').toContain('corner-shape: squircle');
+        expect(ruleBody(archivesCss, '.archive-page .archive-card') ?? '').toContain('corner-shape: squircle');
+        expect(ruleBody(linksCss, '.pv-page .pv-friend-card') ?? '').toContain('corner-shape: squircle');
+        expect(ruleBody(linksCss, '.pv-page .pv-media-cover') ?? '').toContain('corner-shape: squircle');
+        expect(ruleBody(linksCss, '.pv-page .pv-collection-item') ?? '').toContain('corner-shape: squircle');
+        expect(ruleBody(linksCss, '.pv-page .pv-month-card') ?? '').toContain('corner-shape: squircle');
+        expect(ruleBody(linksCss, '.pv-page .neodb-card') ?? '').toContain('corner-shape: squircle');
+        expect(ruleBody(tagsCss, '.tags-page .tag-card') ?? '').toContain('corner-shape: squircle');
+        expect(ruleBody(photosCss, '.canvas-empty') ?? '').toContain('corner-shape: squircle');
+        expect(ruleBody(photosCss, '.canvas-fallback-item') ?? '').toContain('corner-shape: squircle');
+        expect(ruleBody(photosCss, '.photo-filter-popover') ?? '').toContain('corner-shape: squircle');
+        expect(nowCss).toContain('corner-shape: squircle');
     });
 
     it('全套 7 主题与圣诞夜主题均定义方案 A 纸面、运动染色基色与 B2 语义角标色', () => {
@@ -135,14 +192,20 @@ describe('全站卡片精修系统（12px 圆角 · A 柔亮纸卡 · B2 6px 印
         expect(ratingRule).toContain('var(--badge-rating-ink');
     });
 
-    it('随记卡片保留气泡尾巴，四角统一 12px 圆角并改用实色纸面 + 真实 border 无缝衔接，无 inset 截断线', () => {
+    it('随记卡片保留气泡尾巴，四角统一 12px 普通圆角（不启用 squircle）并无缝衔接；窄屏吸顶足迹地图保持 12px 仅底角普通圆角', () => {
         const memoRule = ruleBody(timelineCss, '.memo-block') ?? '';
         expect(memoRule).toContain('--bubble-bg: var(--surface-card)');
         expect(memoRule).toContain('--memo-border-color: var(--surface-card-border)');
         expect(memoRule).toContain('border: 1px solid var(--memo-border-color)');
-        expect(memoRule).toContain('border-radius: var(--radius-card)');
+        expect(memoRule).toContain('border-radius: var(--radius-card-round, 12px)');
+        expect(memoRule).not.toContain('corner-shape: squircle');
         expect(memoRule).not.toContain('var(--radius-thumb) var(--radius-card)');
         expect(memoRule).not.toContain('inset 0 0 0 1px');
+
+        const stickyFootprintBlock = footprintScss.slice(footprintScss.indexOf('border-radius: 0 0 var(--radius-card-round'));
+        expect(stickyFootprintBlock).toContain('border-radius: 0 0 var(--radius-card-round, 12px) var(--radius-card-round, 12px);');
+        expect(stickyFootprintBlock).toContain('corner-shape: round;');
+        expect(stickyFootprintBlock.slice(0, 260)).not.toContain('corner-shape: squircle');
 
         const tailRule = ruleBody(timelineCss, '.memo-block::before') ?? '';
         expect(tailRule).toContain('z-index: 1');

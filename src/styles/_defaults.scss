@@ -34,9 +34,18 @@ $hint-colors: (
 // Global card concentric radius tokens
 :root {
     --radius-card: 12px;
+    --radius-card-round: 12px;
     --radius-media: 8px;
     --radius-thumb: 6px;
     --radius-lg: var(--radius-card);
+}
+
+// 原生连续圆角（Squircle）渐进增强：不支持的浏览器自然回退为 12px / 8px 普通圆角
+@supports (corner-shape: squircle) {
+    :root {
+        --radius-card: 16px;
+        --radius-media: 10px;
+    }
 }
 
 // Themes

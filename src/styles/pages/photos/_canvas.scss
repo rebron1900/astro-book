@@ -21,6 +21,7 @@
     padding: 1.4rem 1.6rem;
     border: 1px solid color-mix(in srgb, var(--gray-300) 55%, transparent);
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     background: color-mix(in srgb, var(--body-background) 88%, transparent);
     backdrop-filter: blur(18px);
     box-shadow: 0 18px 44px rgb(0 0 0 / 0.12);
@@ -465,6 +466,7 @@
     overflow: hidden;
     border: 0;
     border-radius: var(--radius-media);
+    corner-shape: squircle;
     background: var(--surface-card);
     box-shadow: 0 8px 22px rgb(0 0 0 / 0.14);
     cursor: pointer;

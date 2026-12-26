@@ -187,6 +187,7 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-mode--footprint {
     block-size: 21rem;
     margin-block-end: 1.6rem;
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     /* 未吸顶时和运动地图的 .ex-map-card 保持一致：只留细边框，不额外投影 */
     box-shadow: none;
     transition: box-shadow 240ms ease;
@@ -302,6 +303,7 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-mode--footprint {
     padding: 1rem 1.25rem 0.9rem;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     background: var(--surface-card);
     box-shadow: var(--surface-card-shadow);
     transition:

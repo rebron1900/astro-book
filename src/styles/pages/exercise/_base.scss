@@ -57,6 +57,7 @@ body:has(.exercise-page) .book-toc .book-toc-content {
     padding-block: 0;
     border: 1px solid color-mix(in srgb, var(--gray-500) 45%, transparent);
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     background: var(--body-background);
     /* 和足迹小地图共用同一枚主题投影：单层 12% 在深色底上等于没有 */
     box-shadow: var(--map-stuck-shadow);
@@ -75,6 +76,7 @@ body:has(.exercise-page) .book-toc .book-toc-content {
     overflow: hidden;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     background: var(--surface-card);
 
     /* 地图上所有浮层（角标 /「全部」/ 播放 / 信息卡 / 提示条 / 重播控件）共用一套玻璃表面 */

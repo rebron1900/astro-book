@@ -8,6 +8,7 @@
     padding: 0.8rem 0.9rem 0.75rem;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     background: var(--surface-card);
     box-shadow: var(--surface-card-shadow);
     transition:
@@ -48,6 +49,7 @@
     block-size: var(--em-size);
     overflow: hidden;
     border-radius: var(--radius-media);
+    corner-shape: squircle;
     background: linear-gradient(135deg, color-mix(in srgb, var(--em-color, #64748b) 78%, #fff), var(--em-color, #64748b));
     box-shadow:
         0 2px 6px rgb(0 0 0 / 0.18),

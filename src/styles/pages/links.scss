@@ -47,6 +47,7 @@
     padding: 1rem 1.05rem 0.85rem;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     background: var(--surface-card);
     box-shadow: var(--surface-card-shadow);
     text-decoration: none;
@@ -278,6 +279,7 @@
     overflow: hidden;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-media);
+    corner-shape: squircle;
     background: var(--surface-card);
     box-shadow: 0 5px 14px rgb(0 0 0 / 0.09);
     transition:
@@ -435,6 +437,7 @@
     padding: 0.55rem;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     background: var(--surface-card);
     box-shadow: var(--surface-card-shadow);
     text-decoration: none;
@@ -538,6 +541,7 @@
     padding: 0.45rem 0.55rem;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-media);
+    corner-shape: squircle;
     background: var(--surface-card);
 }
 
@@ -704,6 +708,7 @@
     padding: 0.5rem;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     background: var(--surface-card);
     box-shadow: var(--surface-card-shadow);
     text-decoration: none;
@@ -814,6 +819,7 @@
     padding: 0.75rem;
     border: 1px solid var(--surface-card-border);
     border-radius: var(--radius-card);
+    corner-shape: squircle;
     background: var(--surface-card);
     box-shadow: var(--surface-card-shadow);
 }
