@@ -1,0 +1,81 @@
+---
+/**
+ * 全局竖排圆形悬浮工具栏（28×28px 独立正圆按钮，无外层矩形框）：
+ * - 三栏页面（有右侧栏 `.book-toc`）：圆心正骑中栏（`.book-page`）与右侧栏接缝；
+ * - 全宽 / 无侧栏页面（`/photos/`、`/links/`、`hideToc` 等）：停靠右侧边缘并保留边距；
+ * - 移动端（≤ $mobile-breakpoint）：停靠右下角并避开底部 TabBar。
+ *
+ * 按钮按页面状态动态显示：
+ * - 回到顶部：页面向下滚动后浮现，外沿带极细阅读进度环；
+ * - 加入评论：仅当页面存在 `#join-comments` 时显示。
+ * 交互与定位同步见 `src/lib/client/back-to-top.ts`。
+ */
+---
+
+<nav class="floating-rail" data-floating-rail data-mode="edge" data-empty="true" aria-label="快捷导航">
+    <button
+        type="button"
+        class="frail-btn frail-btn--top"
+        data-scroll-to-top
+        data-visible="false"
+        tabindex="-1"
+        aria-hidden="true"
+        aria-label="回到顶部"
+    >
+        <svg class="frail-ring" viewBox="0 0 28 28" aria-hidden="true">
+            <circle
+                class="frail-ring-fg"
+                cx="14"
+                cy="14"
+                r="12.6"
+                stroke-dasharray="79.17"
+                stroke-dashoffset="79.17"
+            />
+        </svg>
+        <svg
+            class="frail-ico frail-ico--top"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
+            <g class="frail-arrow-shaft">
+                <path d="M12 18V6" />
+                <path d="M6.8 11.2L12 6l5.2 5.2" />
+            </g>
+            <path class="frail-arrow-trail" d="M9.5 20.5h5" stroke-width="1.6" />
+        </svg>
+        <span class="frail-tip" aria-hidden="true">回到顶部</span>
+    </button>
+
+    <button
+        type="button"
+        class="frail-btn frail-btn--comment"
+        data-jump-comments
+        hidden
+        aria-label="加入评论"
+    >
+        <svg
+            class="frail-ico frail-ico--comment"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
+            <path
+                class="frail-bubble"
+                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+            />
+            <circle class="frail-dot frail-dot--1" cx="9" cy="12" r="1" fill="currentColor" stroke="none" />
+            <circle class="frail-dot frail-dot--2" cx="12.5" cy="12" r="1" fill="currentColor" stroke="none" />
+            <circle class="frail-dot frail-dot--3" cx="16" cy="12" r="1" fill="currentColor" stroke="none" />
+        </svg>
+        <span class="frail-tip" aria-hidden="true">加入评论</span>
+    </button>
+</nav>

@@ -8,7 +8,6 @@ import Comments from '../components/islands/Comments.astro';
 import Relitu from '../components/islands/Relitu.astro';
 import TocTagloop from '../components/islands/TocTagloop.astro';
 import Header from '../components/layout/Header.astro';
-import Top from '../components/ui/Top.astro';
 import Menu from '../components/layout/Menu.astro';
 import ContentMarkup from '../components/blog/ContentMarkup.astro';
 import RemotePicture from '../components/ui/RemotePicture.astro';
@@ -51,14 +50,12 @@ const page = pages.find((post) => post.slug == 'about-now');
     <Fragment slot="toc">
         <Relitu />
         <TocTagloop />
-        <Top />
     </Fragment>
 
     <Fragment slot="h-toc">
         <aside class="hidden clearfix">
             <Relitu />
             <TocTagloop />
-            <Top />
         </aside>
     </Fragment>
 </BaseLayout>

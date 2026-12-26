@@ -12,7 +12,6 @@ import List from '../../../components/islands/List.astro';
 import Pagination from '../../../components/ui/Pagination.astro';
 import TimelineSidebar from '../../../components/islands/TimelineSidebar.astro';
 import Header from '../../../components/layout/Header.astro';
-import Top from '../../../components/ui/Top.astro';
 import Menu from '../../../components/layout/Menu.astro';
 
 export async function getStaticPaths() {
@@ -109,13 +108,11 @@ const timelineTotals = countTimeline(timelineVisible);
 
     <Fragment slot="toc">
         <TimelineSidebar kind={kind} />
-        <Top />
     </Fragment>
 
     <Fragment slot="h-toc">
         <aside class="hidden clearfix">
             <TimelineSidebar kind={kind} />
-            <Top />
         </aside>
     </Fragment>
 </BaseLayout>

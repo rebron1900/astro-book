@@ -5,7 +5,3 @@ const { isToc, html } = Astro.props;
 {
     isToc && html && <Fragment set:html={html} />
 }
-
-<div class="toc-cat-actions">
-    <a class="toc-cat-comment" href="#join-comments">加入评论</a>
-</div>

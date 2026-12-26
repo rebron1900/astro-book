@@ -3,6 +3,7 @@
 import type { Tag } from '@ts-ghost/content-api';
 import { settings } from '../config/site';
 import TabBar from '../components/layout/TabBar.astro';
+import FloatingRail from '../components/layout/FloatingRail.astro';
 import SpatialBackground from '../components/layout/SpatialBackground.astro';
 import SeasonalDecor from '../seasonal/SeasonalDecor.astro';
 import MetricSprite from '../components/ui/MetricSprite.astro';
@@ -76,6 +77,9 @@ const isFullWidth = post && (post.slug === 'photos' || post.slug?.startsWith('ph
 
         {/* 移动端底部导航（常驻 4 个 + 「更多」浮层），桌面端 display:none */}
         <TabBar />
+
+        {/* 全局竖排圆形悬浮工具栏（28px，三栏正骑中/右接缝，全宽与移动端靠右留边距） */}
+        <FloatingRail />
 
         {/* 季节装饰层：内部只在对应 html.<seasonal> 主题激活时显示，跨页 transition:persist 保留动画 */}
         <SeasonalDecor />

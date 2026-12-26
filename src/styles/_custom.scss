@@ -44,14 +44,6 @@
     }
 }
 
-.book-toc-top {
-    margin-top: auto;
-
-    strong {
-        transition: opacity var(--motion-base) var(--ease-out);
-    }
-}
-
 .book-toc-content {
     display: flex;
     flex-direction: column;

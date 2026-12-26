@@ -165,21 +165,26 @@ describe('TOC V2 组件与样式约束', () => {
         expect(mainScss).not.toMatch(/\.book-toc-content\s*\{[\s\S]*?a\.active\s*\{[\s\S]*?&::before/);
     });
 
-    it('博客与花园共用书目 TOC，底部动作区与反链区无任何分割线', () => {
+    it('博客与花园共用书目 TOC，反链区无分割线，TOP 与加入评论统一迁至全局悬浮工具栏', () => {
         expect(tocAstro).toContain('set:html={html}');
-        expect(tocAstro).toContain('加入评论');
+        expect(tocAstro).not.toContain('加入评论');
         expect(tocAstro).not.toContain('TOC</strong>');
         expect(tocAstro).not.toContain('border');
 
         expect(gardenAside).toContain('set:html={tocHtml}');
         expect(gardenAside).not.toContain('<strong>TOC</strong>');
+        expect(gardenAside).not.toContain('garden-comments-jump');
         expect(gardenAside).not.toMatch(/border-(top|block-start)/);
 
         expect(gardenNote).toContain('renderTocCat');
         expect(gardenNote).not.toContain('TOC</strong>');
 
-        const tocActions = block(tocScss, '.toc-cat-actions');
-        expect(tocActions).not.toMatch(/border/);
+        expect(tocScss).not.toContain('.toc-cat-actions');
+        const floatingRail = readFileSync('src/components/layout/FloatingRail.astro', 'utf8');
+        expect(floatingRail).toContain('加入评论');
+        expect(floatingRail).toContain('data-jump-comments');
+        expect(floatingRail).toContain('data-scroll-to-top');
+
         const backlinks = readFileSync('src/components/blog/Backlinks.astro', 'utf8');
         expect(backlinks).not.toMatch(/border-(top|block-start)/);
         expect(backlinks).not.toMatch(/<hr\b/);
@@ -213,8 +218,8 @@ describe('TOC V2 组件与样式约束', () => {
         expect(mainScss).toContain('nav:not(.toc-cat) ul {');
         expect(mainScss).toContain('nav:not(.toc-cat) ul li {');
         expect(mainScss).toContain('nav:not(.toc-cat) ul ul {');
-        expect(mainScss).toContain('a:not(.toc-cat-link) {');
-        expect(mainScss).toContain('a:not(.toc-cat-link).active');
+        expect(mainScss).toContain('a:not(.toc-cat-link):not(.nl-credit-link) {');
+        expect(mainScss).toContain('a:not(.toc-cat-link):not(.nl-credit-link).active');
     });
 });
 

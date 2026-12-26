@@ -9,7 +9,6 @@
  */
 import { backlinksOf } from '../../lib/garden/backlinks';
 import GardenGraphPanel from './GardenGraphPanel.astro';
-import Top from '../ui/Top.astro';
 
 interface Props {
     tocHtml: string;
@@ -20,7 +19,7 @@ interface Props {
     graph?: { nodes: import('../../lib/garden/graph').GardenGraphNode[]; edges: import('../../lib/garden/graph').GardenGraphEdge[] };
 }
 
-const { tocHtml, entryId, showComments = false, showBacklinks = true, graph } = Astro.props as Props;
+const { tocHtml, entryId, showBacklinks = true, graph } = Astro.props as Props;
 const backlinks = backlinksOf(entryId);
 // 目录少于 2 条就不出「TOC」这块：一条的目录还不如不放，读者会以为右栏坏了
 // （waypoint 生成的目录全是 H1，正文里只有 H2–H4 才进 TOC）
@@ -58,26 +57,10 @@ const showToc = tocLinks >= 2;
     }
 </section>
 
-{
-    /* 评论区锚点不是目录条目，单独一条，别塞进 TOC */
-    showComments && (
-        <p class="garden-comments-jump">
-            <a href="#join-comments">加入评论</a>
-        </p>
-    )
-}
-
-<Top />
-
 <style>
     /* 只加间距与空态，字号/颜色沿用 `.book-toc` */
     .garden-backlinks {
         margin-top: 1.5em;
-    }
-
-    .garden-comments-jump {
-        margin: 1.2em 0 0;
-        font-size: 0.95em;
     }
 
     /* 图在最上面，和下面的 TOC 拉开一档，别糊成一块 */

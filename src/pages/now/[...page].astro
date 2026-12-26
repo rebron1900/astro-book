@@ -13,7 +13,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Head from '../../components/islands/Head.astro';
 import Relitu from '../../components/islands/Relitu.astro';
 import Header from '../../components/layout/Header.astro';
-import Top from '../../components/ui/Top.astro';
 import Menu from '../../components/layout/Menu.astro';
 import '../../styles/pages/now.scss';
 import TocTagloop from '../../components/islands/TocTagloop.astro';
@@ -152,14 +151,12 @@ const { page } = Astro.props;
     <Fragment slot="toc">
         <Relitu />
         <TocTagloop />
-        <Top />
     </Fragment>
 
     <Fragment slot="h-toc">
         <aside class="hidden clearfix">
             <Relitu />
             <TocTagloop />
-            <Top />
         </aside>
     </Fragment>
 </BaseLayout>

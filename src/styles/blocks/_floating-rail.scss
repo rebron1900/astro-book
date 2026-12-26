@@ -1,0 +1,290 @@
+/* ==========================================================================
+   全局竖排圆形悬浮工具栏（28×28px 独立正圆按钮，无外层矩形框）
+   - 三栏页（data-mode="seam"）：圆心正骑中栏（.book-page）与右侧栏（.book-toc）接缝
+   - 全宽 / 无右侧栏页（data-mode="edge"）：停靠视口右侧并保留呼吸边距
+   - 移动端（≤ $mobile-breakpoint）：停靠右下角，避开底部 TabBar
+   ========================================================================== */
+
+.floating-rail {
+    --frail-size: 28px;
+    --frail-gap: 8px;
+    --frail-bg: color-mix(in srgb, var(--surface-card, var(--body-background)) 90%, transparent);
+    --frail-border: color-mix(in srgb, var(--body-font-color) 14%, transparent);
+    --frail-shadow:
+        0 4px 12px rgb(0 0 0 / 0.11),
+        0 1px 2px rgb(0 0 0 / 0.06);
+
+    position: fixed;
+    inset-block-end: 2.25rem;
+    z-index: 48;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--frail-gap);
+    inline-size: var(--frail-size);
+    pointer-events: none;
+    transition: opacity var(--motion-fast, 160ms) ease;
+}
+
+.floating-rail[data-mode='seam'] {
+    transform: translateX(-50%);
+}
+
+.floating-rail[data-mode='edge'] {
+    inset-inline-end: 1.5rem;
+}
+
+.floating-rail[data-empty='true'] {
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* 抽屉打开或相册画布模式下隐藏，避免与顶层交互重叠 */
+html.drawer-open .floating-rail,
+html.photos-canvas-active .floating-rail {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.frail-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--frail-size);
+    block-size: var(--frail-size);
+    padding: 0;
+    border: 1px solid var(--frail-border);
+    border-radius: 50%;
+    background: var(--frail-bg);
+    color: var(--text-muted, var(--gray-600));
+    box-shadow: var(--frail-shadow);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        opacity var(--motion-fast, 160ms) ease,
+        transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color var(--motion-fast, 160ms) ease,
+        border-color var(--motion-fast, 160ms) ease,
+        color var(--motion-fast, 160ms) ease,
+        box-shadow var(--motion-fast, 160ms) ease;
+
+    &:hover {
+        border-color: color-mix(in srgb, var(--color-link) 48%, var(--frail-border));
+        background: color-mix(in srgb, var(--color-link) 10%, var(--surface-card, var(--body-background)));
+        color: var(--color-link);
+        transform: translateY(-1.5px);
+        box-shadow:
+            0 7px 16px rgb(0 0 0 / 0.14),
+            0 0 0 2.5px color-mix(in srgb, var(--color-link) 14%, transparent);
+    }
+
+    &:active {
+        transform: scale(0.9);
+        border-color: var(--color-link);
+        background: color-mix(in srgb, var(--color-link) 15%, var(--surface-card, var(--body-background)));
+        color: var(--color-link);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-link);
+        outline-offset: 2px;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.frail-btn--top[data-visible='false'] {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px) scale(0.86);
+}
+
+.frail-ico {
+    display: block;
+    inline-size: 13.5px;
+    block-size: 13.5px;
+    overflow: visible;
+}
+
+.frail-ring {
+    position: absolute;
+    inset: -1px;
+    inline-size: var(--frail-size);
+    block-size: var(--frail-size);
+    transform: rotate(-90deg);
+    pointer-events: none;
+}
+
+.frail-ring-fg {
+    fill: none;
+    stroke: var(--color-link);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    opacity: 0.78;
+    transition: stroke-dashoffset 120ms linear;
+}
+
+.frail-arrow-trail {
+    opacity: 0;
+}
+
+.frail-btn--top:hover .frail-arrow-shaft,
+.frail-btn--top.is-firing .frail-arrow-shaft {
+    animation: frail-arrow-lift 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.frail-btn--top:hover .frail-arrow-trail,
+.frail-btn--top.is-firing .frail-arrow-trail {
+    opacity: 1;
+    animation: frail-trail-pulse 620ms ease-out;
+}
+
+.frail-btn--comment:hover .frail-bubble,
+.frail-btn--comment.is-firing .frail-bubble {
+    transform-origin: center;
+    animation: frail-bubble-pop 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.frail-btn--comment:hover .frail-dot--1,
+.frail-btn--comment.is-firing .frail-dot--1 {
+    animation: frail-dot-hop 650ms ease-in-out 0ms;
+}
+
+.frail-btn--comment:hover .frail-dot--2,
+.frail-btn--comment.is-firing .frail-dot--2 {
+    animation: frail-dot-hop 650ms ease-in-out 120ms;
+}
+
+.frail-btn--comment:hover .frail-dot--3,
+.frail-btn--comment.is-firing .frail-dot--3 {
+    animation: frail-dot-hop 650ms ease-in-out 240ms;
+}
+
+/* 左侧轻量悬停提示标签（桌面端） */
+.frail-tip {
+    position: absolute;
+    inset-inline-end: calc(100% + 9px);
+    inset-block-start: 50%;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--body-font-color) 90%, var(--body-background));
+    color: var(--body-background);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) translateX(4px);
+    transition:
+        opacity 150ms ease,
+        transform 150ms ease;
+}
+
+@media (hover: hover) {
+    .frail-btn:hover .frail-tip {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0);
+    }
+}
+
+html.dark .floating-rail,
+html.christmas .floating-rail {
+    --frail-shadow:
+        0 6px 18px rgb(0 0 0 / 0.42),
+        0 1px 3px rgb(0 0 0 / 0.28);
+}
+
+/* 移动端：统一停靠右下角 TabBar 上方，保留呼吸边距 */
+@media screen and (max-width: $mobile-breakpoint) {
+    .floating-rail,
+    .floating-rail[data-mode='edge'],
+    .floating-rail[data-mode='seam'] {
+        inset-inline-start: auto !important;
+        inset-inline-end: 0.75rem;
+        inset-block-end: calc(var(--bk-tab-space, 0px) + 0.75rem);
+        transform: none !important;
+    }
+
+    .frail-tip {
+        display: none;
+    }
+}
+
+@keyframes frail-arrow-lift {
+    0% {
+        transform: translateY(0);
+    }
+    30% {
+        transform: translateY(2px);
+    }
+    70% {
+        transform: translateY(-3px);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}
+
+@keyframes frail-trail-pulse {
+    0% {
+        opacity: 0;
+        transform: translateY(0);
+    }
+    50% {
+        opacity: 0.9;
+        transform: translateY(2px);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+@keyframes frail-bubble-pop {
+    0% {
+        transform: scale(1);
+    }
+    40% {
+        transform: scale(1.14);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes frail-dot-hop {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    45% {
+        transform: translateY(-2.2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .frail-btn,
+    .frail-ring-fg,
+    .frail-tip {
+        transition: none;
+    }
+
+    .frail-btn--top:hover .frail-arrow-shaft,
+    .frail-btn--top.is-firing .frail-arrow-shaft,
+    .frail-btn--top:hover .frail-arrow-trail,
+    .frail-btn--top.is-firing .frail-arrow-trail,
+    .frail-btn--comment:hover .frail-bubble,
+    .frail-btn--comment.is-firing .frail-bubble,
+    .frail-btn--comment:hover .frail-dot,
+    .frail-btn--comment.is-firing .frail-dot {
+        animation: none;
+    }
+}

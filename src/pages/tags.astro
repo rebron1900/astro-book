@@ -10,7 +10,6 @@ import Comments from '../components/islands/Comments.astro';
 import Relitu from '../components/islands/Relitu.astro';
 import TocTagloop from '../components/islands/TocTagloop.astro';
 import Header from '../components/layout/Header.astro';
-import Top from '../components/ui/Top.astro';
 import Menu from '../components/layout/Menu.astro';
 import PageIntro from '../components/ui/PageIntro.astro';
 import Footer from '../components/layout/Footer.astro';
@@ -102,14 +101,12 @@ const topTagNames = publicTags
     <Fragment slot="toc">
         <Relitu />
         <TocTagloop />
-        <Top />
     </Fragment>
 
     <Fragment slot="h-toc">
         <aside class="hidden clearfix">
             <Relitu />
             <TocTagloop />
-            <Top />
         </aside>
     </Fragment>
 </BaseLayout>

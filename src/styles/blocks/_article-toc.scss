@@ -503,24 +503,6 @@ aside nav.toc-cat ul ul,
     line-height: inherit;
 }
 
-.toc-cat-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: 1.25rem;
-    font-size: var(--fs-xs);
-    line-height: var(--lh-snug);
-}
-
-.toc-cat-actions a.toc-cat-comment {
-    color: var(--color-link);
-    text-decoration: none;
-}
-
-.toc-cat-actions a.toc-cat-comment:hover {
-    color: var(--color-hover-link);
-}
-
 @media (prefers-reduced-motion: reduce) {
     .toc-cat-thumb,
     .toc-cat-sublist,

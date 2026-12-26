@@ -19,7 +19,6 @@ import Relitu from '../components/islands/Relitu.astro';
 import TocTagloop from '../components/islands/TocTagloop.astro';
 import ReadingProgress from '../components/islands/ReadingProgress.astro';
 import Header from '../components/layout/Header.astro';
-import Top from '../components/ui/Top.astro';
 import Menu from '../components/layout/Menu.astro';
 import ContentMarkup from '../components/blog/ContentMarkup.astro';
 import Footer from '../components/layout/Footer.astro';
@@ -150,7 +149,6 @@ const readingMinutes = estimateReadingMinutes(post.html);
 
         <Toc html={tocHtml} isToc={tocHtml && true} />
         <Backlinks entries={backlinks} />
-        <Top />
     </Fragment>
 
     <Fragment slot="h-toc">
@@ -161,7 +159,6 @@ const readingMinutes = estimateReadingMinutes(post.html);
 
             <Toc html={tocHtml} isToc={tocHtml && true} />
             <Backlinks entries={backlinks} />
-            <Top />
         </aside>
     </Fragment>
 </BaseLayout>

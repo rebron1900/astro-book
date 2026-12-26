@@ -14,7 +14,6 @@ import Pagination from '../components/ui/Pagination.astro';
 import Relitu from '../components/islands/Relitu.astro';
 import TocTagloop from '../components/islands/TocTagloop.astro';
 import Header from '../components/layout/Header.astro';
-import Top from '../components/ui/Top.astro';
 import NewsletterSubscribe from '../components/ui/NewsletterSubscribe.astro';
 import Menu from '../components/layout/Menu.astro';
 
@@ -77,7 +76,6 @@ const timelineTotals = countTimeline(timelineVisible);
         <NewsletterSubscribe variant="sidebar" uid="sidebar-desktop" />
         <Relitu />
         <TocTagloop />
-        <Top />
     </Fragment>
 
     <Fragment slot="h-toc">
@@ -85,7 +83,6 @@ const timelineTotals = countTimeline(timelineVisible);
             <NewsletterSubscribe variant="sidebar" uid="sidebar-mobile" />
             <Relitu />
             <TocTagloop />
-            <Top />
         </aside>
     </Fragment>
 </BaseLayout>

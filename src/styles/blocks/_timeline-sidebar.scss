@@ -21,14 +21,6 @@
     --tside-fs-meta: var(--fs-xs);
 }
 
-.tside + .book-toc-top {
-    position: sticky;
-    inset-block-end: 0;
-    z-index: 2;
-    padding-block: 0.65rem 0.2rem;
-    background: linear-gradient(to top, var(--body-background) 72%, transparent);
-}
-
 .tside[data-kind='post'] {
     --tside-accent: var(--color-link);
 }
