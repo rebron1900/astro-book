@@ -152,11 +152,15 @@
 /* 类型色：七种内容一视同仁，同一个配方（色相 62% + gray-500），不再只有
    运动和健康有颜色。要调深浅只改这里的百分比；色值也只在这里定义，
    其它模块（如健康卡）不再单独覆盖 rail-marker 颜色。 */
-.ledger-row[data-kind='post'] .rail-marker {
+.ledger-row[data-kind='post'] .rail-marker,
+.ledger-row[data-kind='post-month'] .rail-marker {
     color: var(--color-link);
 }
 .ledger-row[data-kind='memo'] .rail-marker {
     color: color-mix(in srgb, #6366f1 62%, var(--gray-500));
+}
+.ledger-row[data-kind='memo-month'] .rail-marker {
+    color: color-mix(in srgb, #10b981 68%, var(--gray-500));
 }
 .ledger-row[data-kind='neodb'] .rail-marker {
     color: color-mix(in srgb, #b37a00 62%, var(--gray-500));
@@ -168,11 +172,23 @@
 .ledger-row[data-kind='reading'] .rail-marker {
     color: color-mix(in srgb, #be123c 62%, var(--gray-500));
 }
+.ledger-row[data-kind='reading-month'] .rail-marker {
+    color: color-mix(in srgb, #0d9488 76%, var(--gray-500));
+}
 .ledger-row[data-kind='media'] .rail-marker {
     color: color-mix(in srgb, #7c3aed 62%, var(--gray-500));
 }
+.ledger-row[data-kind='media-month'] .rail-marker {
+    color: color-mix(in srgb, #8b5cf6 68%, var(--gray-500));
+}
 .ledger-row[data-kind='health'] .rail-marker {
     color: color-mix(in srgb, #0d9488 62%, var(--gray-500));
+}
+.ledger-row[data-kind='health-month'] .rail-marker {
+    color: color-mix(in srgb, #ec4899 68%, var(--gray-500));
+}
+.ledger-row[data-kind='music-month'] .rail-marker {
+    color: color-mix(in srgb, #e11d48 68%, var(--gray-500));
 }
 
 .ledger-body {

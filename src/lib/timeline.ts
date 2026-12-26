@@ -15,6 +15,44 @@ import { cnDateKey } from './utils/help';
  * - 「天」统一用 cnDateKey（北京时间），CI 跑 UTC 也不会错位。
  */
 
+/** 全部 7 类月度统计卡 kind（仅在各自对应频道页展示，首页与热力图均不展示/不计数）。 */
+export type MonthlySummaryKind =
+    | 'strava-month'
+    | 'post-month'
+    | 'memo-month'
+    | 'media-month'
+    | 'reading-month'
+    | 'health-month'
+    | 'music-month';
+
+export const MONTHLY_SUMMARY_KINDS: readonly MonthlySummaryKind[] = [
+    'strava-month',
+    'post-month',
+    'memo-month',
+    'media-month',
+    'reading-month',
+    'health-month',
+    'music-month'
+] as const;
+
+const MONTHLY_SUMMARY_KIND_SET = new Set<string>(MONTHLY_SUMMARY_KINDS);
+
+/** 判断是否为月末派生汇总卡（*-month）。 */
+export function isMonthlySummaryKind(kind: string): kind is MonthlySummaryKind {
+    return MONTHLY_SUMMARY_KIND_SET.has(kind);
+}
+
+/** 频道 kind → 对应的月度统计卡 kind。 */
+const CHANNEL_TO_MONTHLY_KIND: Record<string, MonthlySummaryKind> = {
+    post: 'post-month',
+    memo: 'memo-month',
+    strava: 'strava-month',
+    reading: 'reading-month',
+    media: 'media-month',
+    health: 'health-month',
+    music: 'music-month'
+};
+
 /** kind 的固定次序：time 相同时用它保证全序（不依赖数组原始顺序）。 */
 export const KIND_ORDER: Record<TimelineEntry['kind'], number> = {
     post: 0,
@@ -25,7 +63,13 @@ export const KIND_ORDER: Record<TimelineEntry['kind'], number> = {
     media: 5,
     health: 6,
     music: 7,
-    'strava-month': 8
+    'strava-month': 8,
+    'post-month': 9,
+    'memo-month': 10,
+    'media-month': 11,
+    'reading-month': 12,
+    'health-month': 13,
+    'music-month': 14
 };
 
 /** kind → 数据来源；去重键用「来源 + 稳定 id」，不用 kind 单独当来源。 */
@@ -38,7 +82,13 @@ export const KIND_SOURCE: Record<TimelineEntry['kind'], string> = {
     media: 'emby.viewing',
     health: 'intervals.health',
     music: 'listenbrainz.music',
-    'strava-month': 'intervals.monthly'
+    'strava-month': 'intervals.monthly',
+    'post-month': 'ghost.monthly',
+    'memo-month': 'memos.monthly',
+    'media-month': 'emby.monthly',
+    'reading-month': 'reading.monthly',
+    'health-month': 'health.monthly',
+    'music-month': 'music.monthly'
 };
 
 /** 稳定的条目 id：缺 id 时退到该来源天然唯一的字段，绝不用下标/时间戳。
@@ -99,6 +149,12 @@ function rawEntryId(entry: TimelineEntry): string {
             // 健康 / 音乐一天一条，日期就是天然主键
             return String(entry.data.id ?? '');
         case 'strava-month':
+        case 'post-month':
+        case 'memo-month':
+        case 'media-month':
+        case 'reading-month':
+        case 'health-month':
+        case 'music-month':
             // 月度汇总以被汇总的月份为天然主键（如 2026-11）
             return String(entry.data.month ?? '');
     }
@@ -210,12 +266,18 @@ export function buildTimeline(entries: TimelineEntry[], options: BuildTimelineOp
     return deduped.filter((entry) => entry.time <= now + FUTURE_TOLERANCE_MS);
 }
 
-/** 栏目 → 事件集合；/timeline/reading/ 是 reading + media 两个 kind。 */
+/** 首页「全部」时间线条目：剔除所有 *-month 派生月度卡，避免月末连续堆卡刷屏。 */
+export function timelineForHome(entries: TimelineEntry[]): TimelineEntry[] {
+    return entries.filter((entry) => !isMonthlySummaryKind(entry.kind));
+}
+
+/** 栏目 → 事件集合；各频道页包含对应 *-month 月度卡，首页「all」不含任何月度卡。 */
 export function timelineForKind(entries: TimelineEntry[], kind: string): TimelineEntry[] {
-    // 2026-11-29 起「阅读」与「观影」拆成两个栏目：/timeline/reading/ 只有阅读，
-    // /timeline/media/ 只有影视（筛选项文案「观影」）。readingAndMedia 只留给页头总览。
-    // 月度运动汇总卡跟「运动」栏目一起展示，但计数与侧栏仍只统计单次运动（见 countTimeline / timeline-sidebar）
-    if (kind === 'strava') return entries.filter((entry) => entry.kind === 'strava' || entry.kind === 'strava-month');
+    if (kind === 'all') return timelineForHome(entries);
+    const monthlyKind = CHANNEL_TO_MONTHLY_KIND[kind];
+    if (monthlyKind) {
+        return entries.filter((entry) => entry.kind === kind || entry.kind === monthlyKind);
+    }
     return entries.filter((entry) => entry.kind === kind);
 }
 
@@ -233,13 +295,13 @@ export interface TimelineCounts {
     readingAndMedia: number;
 }
 
-/** 计数口径：事件数（不是原始记录数、不是卡片数）。页头与分页 total 都读这里。 */
+/** 计数口径：事件数（不含任何 *-month 派生月度卡），使 counts.all 与首页总条数一致。 */
 export function countTimeline(entries: TimelineEntry[]): TimelineCounts {
     const counts: TimelineCounts = { all: 0, post: 0, memo: 0, neodb: 0, strava: 0, reading: 0, media: 0, health: 0, music: 0, readingAndMedia: 0 };
     for (const entry of entries) {
+        if (isMonthlySummaryKind(entry.kind)) continue;
         counts.all += 1;
-        // 月度运动汇总是派生卡片：只计入总条数（与分页一致），不计入运动等任何单次记录数
-        if (entry.kind !== 'strava-month') counts[entry.kind] += 1;
+        counts[entry.kind] += 1;
     }
     counts.readingAndMedia = counts.reading + counts.media;
     return counts;

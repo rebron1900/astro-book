@@ -20,7 +20,7 @@
 .exercise-month-card:hover,
 .exercise-month-card:focus-within {
     transform: translateY(-1px);
-    border-color: color-mix(in srgb, var(--color-link) 34%, var(--surface-card-border));
+    border-color: color-mix(in srgb, var(--card-accent, var(--color-link)) 38%, var(--surface-card-border));
     box-shadow: 0 5px 18px rgb(0 0 0 / 0.06);
 }
 
@@ -91,6 +91,21 @@
     background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
 }
 
+.em-row-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.em-row-link:hover .em-row-text b,
+.em-row-link:focus-visible .em-row-text b {
+    color: var(--color-link);
+}
+
+.em-row-link:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: -2px;
+}
+
 .em-thumb {
     display: grid;
     flex: none;
@@ -100,6 +115,9 @@
     border-radius: var(--radius-thumb);
     background: linear-gradient(135deg, color-mix(in srgb, var(--em-color, #64748b) 78%, #fff), var(--em-color, #64748b));
     color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
 }
 
 .em-thumb svg {
@@ -273,6 +291,16 @@
     background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
 }
 
+.em-detail-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.em-detail-link:hover .em-detail-text b,
+.em-detail-link:focus-visible .em-detail-text b {
+    color: var(--color-link);
+}
+
 .em-dot {
     flex: none;
     inline-size: 7px;
@@ -358,6 +386,7 @@
         inline-size: 1.45rem;
         block-size: 1.45rem;
         border-radius: 0.3rem;
+        font-size: 0.66rem;
     }
 
     .em-row-text {

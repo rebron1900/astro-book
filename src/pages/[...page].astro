@@ -4,7 +4,7 @@ import { tags } from '../api/stores/ghost-store';
 import { healthRatings } from '../api/stores/health-store';
 import { timelineVisible, TIMELINE_INCLUDE_NEODB } from '../api/stores/timeline-store';
 import type { TimelineEntry } from '../api/stores/timeline-store';
-import { countTimeline, paginateTimeline } from '../lib/timeline';
+import { countTimeline, paginateTimeline, timelineForHome } from '../lib/timeline';
 import { cacheDigest } from '../lib/utils/cache-key';
 
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -19,7 +19,8 @@ import Menu from '../components/layout/Menu.astro';
 
 export async function getStaticPaths() {
     const PAGE_SIZE = 20;
-    const pages = paginateTimeline(timelineVisible, PAGE_SIZE);
+    const homeEntries = timelineForHome(timelineVisible);
+    const pages = paginateTimeline(homeEntries, PAGE_SIZE);
     const urlFor = (n: number) => (n === 1 ? '/' : `/${n}`);
     const siteDigest = cacheDigest({
         title: settings?.title,
@@ -48,7 +49,7 @@ export async function getStaticPaths() {
                     lastPage: pages.length,
                     start,
                     end,
-                    total: timelineVisible.length,
+                    total: homeEntries.length,
                     size: PAGE_SIZE
                 }
             },

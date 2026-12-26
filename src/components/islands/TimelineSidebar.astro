@@ -5,12 +5,13 @@ import { reading } from '../../api/stores/reading-store';
 import { healthRatings } from '../../api/stores/health-store';
 import { neodbMarks } from '../../api/stores/neodb-store';
 import { timelineVisible } from '../../api/stores/timeline-store';
-import { timelineForKind } from '../../lib/timeline';
+import { isMonthlySummaryKind, timelineForKind } from '../../lib/timeline';
 import { buildTimelineSidebarModel } from '../../lib/timeline-sidebar';
 
 const { kind } = Astro.props as { kind: string };
 
-const items = timelineForKind(timelineVisible, kind);
+// 侧栏统计严格只消费真实事件，不受各频道月末派生统计卡影响
+const items = timelineForKind(timelineVisible, kind).filter((entry) => !isMonthlySummaryKind(entry.kind));
 const model = buildTimelineSidebarModel(kind, items, {
     reading,
     tags,

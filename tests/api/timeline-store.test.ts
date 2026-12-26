@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { timeline, timelineVisible } from '../../src/api/store';
-import { compareTimelineEntries, countTimeline, isDateOnlyEntry, paginateTimeline, readingEntryTime, timelineKey } from '../../src/lib/timeline';
+import {
+    compareTimelineEntries,
+    countTimeline,
+    isDateOnlyEntry,
+    isMonthlySummaryKind,
+    paginateTimeline,
+    readingEntryTime,
+    timelineForHome,
+    timelineKey
+} from '../../src/lib/timeline';
 import { healthDayTime } from '../../src/lib/health';
 import { cnDateKey } from '../../src/lib/utils/help';
 import readingData from '../../src/data/reading.json';
@@ -51,10 +60,12 @@ describe('store 时间线规范（真实数据）', () => {
         }
     });
 
-    it('分页不丢条目、同日不跨页，总条数与页头计数同源', () => {
-        const pages = paginateTimeline(timelineVisible, 10);
-        expect(pages.flat()).toHaveLength(timelineVisible.length);
-        expect(countTimeline(timelineVisible).all).toBe(timelineVisible.length);
+    it('首页分页不含任何月度统计卡、同日不跨页，总条数与页头计数同源', () => {
+        const homeEntries = timelineForHome(timelineVisible);
+        expect(homeEntries.some((entry) => isMonthlySummaryKind(entry.kind))).toBe(false);
+        const pages = paginateTimeline(homeEntries, 10);
+        expect(pages.flat()).toHaveLength(homeEntries.length);
+        expect(countTimeline(timelineVisible).all).toBe(homeEntries.length);
         // 「同日不跨页」= 同一天的条目必须全在同一页；一页可以包含连续的两天（页内满 10 条后才换天）
         const pageOfDay = new Map<string, number>();
         pages.forEach((page, index) => {

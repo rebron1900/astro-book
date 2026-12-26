@@ -144,6 +144,11 @@ export function stravaMonthRid(month: string): string {
     return ridFor('strava-month', month);
 }
 
+/** 通用月度统计汇总：<kind>:<YYYY-MM>（如 post-month:2026-11、reading-month:2026-11）。 */
+export function monthSummaryRid(kind: string, month: string): string {
+    return ridFor(kind, month);
+}
+
 /** 健康：health:<day.id>（北京日期）。 */
 export function healthRid(dayId: string): string {
     return ridFor('health', dayId);

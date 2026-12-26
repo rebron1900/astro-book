@@ -5,7 +5,7 @@ import type { ReadingDayBook } from '../../lib/reading';
 import type { Post } from '@ts-ghost/content-api';
 import { normalizeSlug, cnDateKey, cnDayLabel, cnDateParts } from '../../lib/utils/help';
 import type { HealthRating } from '../../lib/health';
-import { cnClockLabel, isDateOnlyEntry, timelineTimeLabel } from '../../lib/timeline';
+import { cnClockLabel, isDateOnlyEntry, isMonthlySummaryKind, timelineTimeLabel } from '../../lib/timeline';
 import type { TimelineCounts } from '../../lib/timeline';
 import { spaceText } from '../../lib/pangu';
 import { plainExcerpt } from '../../lib/plain-excerpt';
@@ -19,9 +19,10 @@ import LedgerEmby from './LedgerEmby.astro';
 import LedgerEmbyGroup from './LedgerEmbyGroup.astro';
 import LedgerMusic from './LedgerMusic.astro';
 import LedgerExerciseMonth from './LedgerExerciseMonth.astro';
+import LedgerTimelineMonth from './LedgerTimelineMonth.astro';
 import HealthCard from './HealthCard.astro';
 import ReactionCard from './ReactionCard.astro';
-import { musicRid, postRid, stravaMonthRid, stravaRid } from '../../lib/reactions';
+import { monthSummaryRid, musicRid, postRid, stravaMonthRid, stravaRid } from '../../lib/reactions';
 import NeodbCategoryIcon from '../ui/NeodbCategoryIcon.astro';
 import TimelineMonthList from './TimelineMonthList.astro';
 import '../../styles/pages/timeline.scss';
@@ -73,7 +74,18 @@ const isTimelinePage = page.data.some((item) => 'kind' in item);
 
 function isTimelineEntry(raw: RawItem): raw is TimelineEntry {
     const kind = (raw as { kind?: unknown }).kind;
-    return kind === 'post' || kind === 'memo' || kind === 'neodb' || kind === 'strava' || kind === 'reading' || kind === 'media' || kind === 'health' || kind === 'music' || kind === 'strava-month';
+    if (typeof kind !== 'string') return false;
+    return (
+        kind === 'post' ||
+        kind === 'memo' ||
+        kind === 'neodb' ||
+        kind === 'strava' ||
+        kind === 'reading' ||
+        kind === 'media' ||
+        kind === 'health' ||
+        kind === 'music' ||
+        isMonthlySummaryKind(kind)
+    );
 }
 
 function isMemo(raw: RawItem): raw is Memo {
@@ -321,7 +333,7 @@ function excerptText(value: string | null | undefined, max = 150) {
                             {entry.kind === 'memo' && <MessageCircle />}
                             {entry.kind === 'neodb' && (neodbGroup ? <LibraryBig /> : <NeodbCategoryIcon category={entry.data.item.category} />)}
                             {entry.kind === 'strava' && <Footprints />}
-                            {entry.kind === 'strava-month' && (
+                            {isMonthlySummaryKind(entry.kind) && (
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="3" y="5" width="18" height="16" rx="2" />
                                     <path d="M16 3v4M8 3v4M3 10h18" />
@@ -425,6 +437,16 @@ function excerptText(value: string | null | undefined, max = 150) {
                                     <LedgerExerciseMonth summary={entry.data} />
                                 </ReactionCard>
                             )}
+                            {(entry.kind === 'post-month' ||
+                                entry.kind === 'memo-month' ||
+                                entry.kind === 'media-month' ||
+                                entry.kind === 'reading-month' ||
+                                entry.kind === 'health-month' ||
+                                entry.kind === 'music-month') && (
+                                <ReactionCard rid={monthSummaryRid(entry.kind, entry.data.month)}>
+                                    <LedgerTimelineMonth summary={entry.data} />
+                                </ReactionCard>
+                            )}
                             {entry.kind === 'strava' && (
                                 <div class:list={['strava-cards', { 'is-group': Boolean(stravaGroup) }]}>
                                     {(stravaGroup ?? [entry]).map((groupEntry) => (
@@ -464,6 +486,19 @@ function excerptText(value: string | null | undefined, max = 150) {
                                     class="card-time"
                                     datetime={new Date(entry.time).toISOString()}
                                     title={`基于 ${entry.data.label}运动记录生成的月度汇总（月末 23:00）`}
+                                >
+                                    {entry.data.publishDate} {cnClockLabel(entry.time)}
+                                </time>
+                            ) : entry.kind === 'post-month' ||
+                              entry.kind === 'memo-month' ||
+                              entry.kind === 'media-month' ||
+                              entry.kind === 'reading-month' ||
+                              entry.kind === 'health-month' ||
+                              entry.kind === 'music-month' ? (
+                                <time
+                                    class="card-time"
+                                    datetime={new Date(entry.time).toISOString()}
+                                    title={entry.data.footTitle}
                                 >
                                     {entry.data.publishDate} {cnClockLabel(entry.time)}
                                 </time>

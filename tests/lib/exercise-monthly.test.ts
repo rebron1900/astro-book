@@ -201,9 +201,9 @@ describe('月度汇总接入时间线', () => {
         expect(built.map((entry) => entry.kind)).toEqual(['strava-month', 'strava']);
     });
 
-    it('月度汇总卡不计入单次运动数（strava 计数只统计单次记录）', () => {
+    it('月度汇总卡不计入单次运动数与首页总条数', () => {
         const counts = countTimeline([singleSameDay, monthly]);
         expect(counts.strava).toBe(1);
-        expect(counts.all).toBe(2);
+        expect(counts.all).toBe(1);
     });
 });

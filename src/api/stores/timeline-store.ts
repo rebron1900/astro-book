@@ -14,6 +14,15 @@ import type { HealthDay } from '../../lib/health';
 import type { MusicDay } from '../../lib/music';
 import type { ExerciseMonthSummary } from '../../lib/exercise-monthly';
 import { monthlySummaries } from '../../lib/exercise-monthly';
+import type { TimelineMonthSummary } from '../../lib/timeline-monthly';
+import {
+    healthMonthlySummaries,
+    mediaMonthlySummaries,
+    memoMonthlySummaries,
+    musicMonthlySummaries,
+    postMonthlySummaries,
+    readingMonthlySummaries
+} from '../../lib/timeline-monthly';
 import { activityRecords } from '../../lib/activity-records';
 import { hasDailyHealth, healthDayTime } from '../../lib/health';
 import { readingEntryTime } from '../../lib/timeline';
@@ -57,8 +66,15 @@ export type TimelineEntry =
     | { kind: 'health'; time: number; data: HealthDay }
     // 音乐：ListenBrainz 一天一条（kind: 'music'），data 是当天聚合后的歌单
     | { kind: 'music'; time: number; data: MusicDay }
-    // 月度运动汇总：每月最后一天 23:00（北京时间）生成当月汇总；kind 单独一类，不计入单次运动计数
-    | { kind: 'strava-month'; time: number; data: ExerciseMonthSummary };
+    // 月度运动汇总：每月最后一天 23:00（北京时间）生成当月汇总；仅在运动频道展示，不计入单次运动计数
+    | { kind: 'strava-month'; time: number; data: ExerciseMonthSummary }
+    // 其余 6 类月末统计卡：统一月末 23:00（北京时间）生成，仅在各自对应频道页展示
+    | { kind: 'post-month'; time: number; data: TimelineMonthSummary }
+    | { kind: 'memo-month'; time: number; data: TimelineMonthSummary }
+    | { kind: 'media-month'; time: number; data: TimelineMonthSummary }
+    | { kind: 'reading-month'; time: number; data: TimelineMonthSummary }
+    | { kind: 'health-month'; time: number; data: TimelineMonthSummary }
+    | { kind: 'music-month'; time: number; data: TimelineMonthSummary };
 
 export const timeline: TimelineEntry[] = buildTimeline([
     ...postsAll.map((p) => ({ kind: 'post' as const, time: new Date(p.published_at ?? p.created_at).getTime(), data: p })),
@@ -79,9 +95,39 @@ export const timeline: TimelineEntry[] = buildTimeline([
     ...healthDays.filter(hasDailyHealth).map((day) => ({ kind: 'health' as const, time: healthDayTime(day.id), data: day })),
     // 音乐：ListenBrainz 一天一条，按北京时间当天 00:00 入时间线（与健康一样是日期型条目）
     ...musicDays.map((day) => ({ kind: 'music' as const, time: musicDayTime(day.id), data: day })),
-    // 月度运动汇总：每月最后一天 23:00（北京时间）生成当月汇总，仅对到达该时刻且有记录的月份入时间线
+    // 全分类月度统计卡：每月最后一天 23:00（北京时间）生成当月汇总，仅对到达该时刻且有记录的月份入时间线
     ...monthlySummaries(activityRecords).map((summary) => ({
         kind: 'strava-month' as const,
+        time: summary.publishedAt,
+        data: summary
+    })),
+    ...postMonthlySummaries(postsAll).map((summary) => ({
+        kind: 'post-month' as const,
+        time: summary.publishedAt,
+        data: summary
+    })),
+    ...memoMonthlySummaries(publicMemos).map((summary) => ({
+        kind: 'memo-month' as const,
+        time: summary.publishedAt,
+        data: summary
+    })),
+    ...mediaMonthlySummaries(embyEntries, neodbMarks).map((summary) => ({
+        kind: 'media-month' as const,
+        time: summary.publishedAt,
+        data: summary
+    })),
+    ...readingMonthlySummaries(readingData.days ?? []).map((summary) => ({
+        kind: 'reading-month' as const,
+        time: summary.publishedAt,
+        data: summary
+    })),
+    ...healthMonthlySummaries(healthDays).map((summary) => ({
+        kind: 'health-month' as const,
+        time: summary.publishedAt,
+        data: summary
+    })),
+    ...musicMonthlySummaries(musicDays).map((summary) => ({
+        kind: 'music-month' as const,
         time: summary.publishedAt,
         data: summary
     }))
