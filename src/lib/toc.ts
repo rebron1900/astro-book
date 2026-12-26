@@ -41,11 +41,13 @@ export function renderTocCat(items: TocHeading[]): string {
     const groupsHtml = groups
         .map((group, index) => {
             const main = `<a class="toc-cat-link" href="#${group.main.id}" data-toc-level="${group.main.level}"><span class="toc-cat-num" aria-hidden="true">${numOf(index)}</span><span class="toc-cat-text">${escapeHtml(group.main.text)}</span></a>`;
+            const minSubLevel = group.subs.length ? Math.min(...group.subs.map((item) => item.level)) : 0;
             const sub = group.subs.length
                 ? `<div class="toc-cat-sublist"><ul class="toc-cat-subitems">${group.subs
                       .map((item) => {
+                          // 仅当本章存在更浅一级子标题（如 H3）时，更深一层（如 H4）才额外缩进
                           const cls =
-                              item.level >= 4
+                              item.level > minSubLevel
                                   ? 'toc-cat-link toc-cat-link--sub toc-cat-link--h4'
                                   : 'toc-cat-link toc-cat-link--sub';
                           return `<li class="toc-cat-subitem"><a class="${cls}" href="#${item.id}" data-toc-level="${item.level}"><span class="toc-cat-dash" aria-hidden="true">—</span><span class="toc-cat-text">${escapeHtml(item.text)}</span></a></li>`;

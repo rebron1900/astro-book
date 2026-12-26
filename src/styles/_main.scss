@@ -1122,33 +1122,33 @@ html {
         }
     }
 
-    /* 目录抽屉里的列表也按同样的行距走 */
+    /* 目录抽屉里的列表也按同样的行距走（排除 V2 书目边栏 `.toc-cat`，避免串台覆盖其紧凑间距与游标） */
     .book-header aside {
-        nav ul {
+        nav:not(.toc-cat) ul {
             padding-inline-start: 0;
         }
 
-        nav ul li {
+        nav:not(.toc-cat) ul li {
             margin: 0.1rem 0;
         }
 
-        nav ul ul {
+        nav:not(.toc-cat) ul ul {
             padding-inline-start: 0.6rem;
         }
 
-        a {
+        a:not(.toc-cat-link) {
             display: block;
             padding: 0.5rem 0.6rem;
             border-radius: 0.6rem;
             -webkit-tap-highlight-color: transparent;
         }
 
-        a:active {
+        a:not(.toc-cat-link):active {
             background: color-mix(in srgb, var(--gray-700) 12%, transparent);
         }
 
-        a.active,
-        li.active > a {
+        a:not(.toc-cat-link).active,
+        li:not(.toc-cat-group):not(.toc-cat-subitem).active > a:not(.toc-cat-link) {
             background: color-mix(in srgb, var(--color-link) 10%, transparent);
         }
     }

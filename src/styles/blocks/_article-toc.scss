@@ -376,38 +376,56 @@ html.herblue .toc-cat {
 }
 
 .toc-cat-list,
-.toc-cat-subitems {
+aside nav.toc-cat ul.toc-cat-list {
     margin: 0;
     padding: 0;
     list-style: none;
-}
-
-.toc-cat-list {
     display: flex;
     flex-direction: column;
     gap: 2px;
 }
 
-.toc-cat-group {
+/* 显式清零 aside nav ul li / .book-header aside nav ul li 的继承外边距，避免 flex 子项叠加空白 */
+aside nav.toc-cat ul li,
+.toc-cat .toc-cat-group,
+.toc-cat .toc-cat-subitem {
+    margin: 0;
+    padding: 0;
+}
+
+.toc-cat .toc-cat-group {
     min-inline-size: 0;
 }
 
-.toc-cat .toc-cat-link {
+.toc-cat a.toc-cat-link {
     display: flex;
     align-items: baseline;
     gap: 6px;
     padding: 5px 4px 5px 2px;
     border-radius: var(--radius-thumb, 6px);
+    background: transparent;
     color: var(--toc-muted);
     line-height: 1.45;
     text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
     transition:
         color 160ms ease,
         background-color 160ms ease;
 }
 
-.toc-cat .toc-cat-link:hover {
+.toc-cat a.toc-cat-link.active {
+    background: transparent;
+    color: var(--color-link);
+    font-weight: 600;
+}
+
+.toc-cat a.toc-cat-link:hover {
     color: var(--toc-ink);
+    background: color-mix(in srgb, var(--body-font-color) 4%, transparent);
+}
+
+.toc-cat a.toc-cat-link.active:hover {
+    color: var(--color-link);
     background: color-mix(in srgb, var(--body-font-color) 4%, transparent);
 }
 
@@ -426,23 +444,18 @@ html.herblue .toc-cat {
     overflow-wrap: anywhere;
 }
 
-.toc-cat .toc-cat-link.active {
-    color: var(--color-link);
-    font-weight: 600;
-}
-
-.toc-cat .toc-cat-link.active .toc-cat-num,
-.toc-cat .toc-cat-group.is-branch-active > .toc-cat-link .toc-cat-num {
+.toc-cat a.toc-cat-link.active .toc-cat-num,
+.toc-cat .toc-cat-group.is-branch-active > a.toc-cat-link .toc-cat-num {
     color: var(--color-link);
     font-weight: 700;
 }
 
-.toc-cat .toc-cat-group.is-branch-active > .toc-cat-link {
+.toc-cat .toc-cat-group.is-branch-active > a.toc-cat-link {
     color: var(--toc-ink);
     font-weight: 600;
 }
 
-.toc-cat .toc-cat-group > .toc-cat-link.active {
+.toc-cat .toc-cat-group > a.toc-cat-link.active {
     color: var(--color-link);
 }
 
@@ -455,7 +468,11 @@ html.herblue .toc-cat {
         padding-bottom 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.toc-cat-subitems {
+aside nav.toc-cat ul ul,
+.toc-cat .toc-cat-subitems {
+    margin: 0;
+    padding: 0;
+    list-style: none;
     display: flex;
     flex-direction: column;
     gap: 1px;
@@ -468,12 +485,13 @@ html.herblue .toc-cat {
     padding-bottom: 0;
 }
 
-.toc-cat .toc-cat-link--sub {
-    padding-block: 3px;
+.toc-cat a.toc-cat-link--sub {
+    padding: 3.5px 4px;
     font-size: 0.95em;
+    line-height: 1.4;
 }
 
-.toc-cat .toc-cat-link--h4 {
+.toc-cat a.toc-cat-link--h4 {
     padding-inline-start: 12px;
     font-size: 0.9em;
 }

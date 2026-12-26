@@ -58,7 +58,7 @@ describe('TOC V2 书目边栏：结构、编号与聚焦按钮', () => {
         expect(html).not.toContain('data-toc-focus');
     });
 
-    it('从 H3 起笔的文章以最高级标题作为顶层章（01 编号不丢）', () => {
+    it('从 H3 起笔的文章以最高级标题作为顶层章（01 编号不丢），直接子项 H4 按普通一级子项渲染', () => {
         const html = renderTocCat([
             { level: 3, id: 'a', text: '一' },
             { level: 4, id: 'a1', text: '一·一' },
@@ -66,7 +66,21 @@ describe('TOC V2 书目边栏：结构、编号与聚焦按钮', () => {
         ]);
         expect(html).toContain('>01</span>');
         expect(html).toContain('>02</span>');
-        expect(html).toContain('toc-cat-link--h4');
+        expect(html).toContain('class="toc-cat-link toc-cat-link--sub" href="#a1"');
+        expect(html).not.toContain('toc-cat-link--h4');
+    });
+
+    it('跳级 H2+H4（无 H3）时 H4 作为首层子项不额外叠加 toc-cat-link--h4；存在 H3+H4 时才缩进 H4', () => {
+        const skipped = renderTocCat([
+            { level: 2, id: 'c1', text: '第一章' },
+            { level: 4, id: 'c1-1', text: '直接 H4' },
+            { level: 2, id: 'c2', text: '第二章' },
+            { level: 3, id: 'c2-1', text: '标准 H3' },
+            { level: 4, id: 'c2-1-1', text: '深层 H4' }
+        ]);
+        expect(skipped).toContain('class="toc-cat-link toc-cat-link--sub" href="#c1-1"');
+        expect(skipped).toContain('class="toc-cat-link toc-cat-link--sub" href="#c2-1"');
+        expect(skipped).toContain('class="toc-cat-link toc-cat-link--sub toc-cat-link--h4" href="#c2-1-1"');
     });
 
     it('tocGen 复用书目结构并继续保持锚点可用', () => {
@@ -169,6 +183,38 @@ describe('TOC V2 组件与样式约束', () => {
         const backlinks = readFileSync('src/components/blog/Backlinks.astro', 'utf8');
         expect(backlinks).not.toMatch(/border-(top|block-start)/);
         expect(backlinks).not.toMatch(/<hr\b/);
+    });
+
+    it('显式清零 .toc-cat-group / .toc-cat-subitem 外边距，隔离移动端抽屉旧规则，锁定紧凑间距', () => {
+        const list = block(tocScss, '.toc-cat-list,');
+        expect(list).toContain('margin: 0');
+        expect(list).toContain('padding: 0');
+        expect(list).toContain('gap: 2px');
+
+        const liReset = block(tocScss, 'aside nav.toc-cat ul li,');
+        expect(liReset).toContain('margin: 0');
+        expect(liReset).toContain('padding: 0');
+        expect(tocScss).toContain('.toc-cat .toc-cat-group');
+        expect(tocScss).toContain('.toc-cat .toc-cat-subitem');
+
+        const subitems = block(tocScss, 'aside nav.toc-cat ul ul,');
+        expect(subitems).toContain('margin: 0');
+        expect(subitems).toContain('padding: 0');
+        expect(subitems).toContain('gap: 1px');
+
+        const subLink = block(tocScss, '.toc-cat a.toc-cat-link--sub {');
+        expect(subLink).toContain('padding: 3.5px 4px');
+        expect(subLink).toContain('line-height: 1.4');
+
+        const activeLink = block(tocScss, '.toc-cat a.toc-cat-link.active {');
+        expect(activeLink).toContain('background: transparent');
+
+        // 移动端抽屉旧列表与链接规则不得串台到 V2 书目边栏
+        expect(mainScss).toContain('nav:not(.toc-cat) ul {');
+        expect(mainScss).toContain('nav:not(.toc-cat) ul li {');
+        expect(mainScss).toContain('nav:not(.toc-cat) ul ul {');
+        expect(mainScss).toContain('a:not(.toc-cat-link) {');
+        expect(mainScss).toContain('a:not(.toc-cat-link).active');
     });
 });
 
