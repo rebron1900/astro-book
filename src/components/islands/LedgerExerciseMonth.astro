@@ -3,7 +3,8 @@
  * 月度运动统计卡片（方案 B：项目聚合 + 月度指标）。
  * 外壳与节奏对齐听歌卡 LedgerMusic.astro：左侧叠放主力运动徽章 + 右侧汇总，
  * 中间一条按运动时长占比的细彩条，6 格 = 前 3 格运动类型汇总 + 3 格关键指标，
- * 底部按钮展开完整运动清单（可滚动面板，见 lib/client/exercise-month-card.ts）。
+ * 底部入口悬停 / 聚焦 / 点按由 tippy 弹出可滚动完整运动清单（模板见下，
+ * 交互见 lib/client/exercise-month-card.ts，对齐听歌卡 music-card.ts）。
  */
 import type { ExerciseMonthSummary, MonthlySportSummary } from '../../lib/exercise-monthly';
 import {
@@ -42,7 +43,6 @@ const longestValue = longest
     : '';
 const distanceLabel = formatMonthDistance(summary.distance);
 const durationLabel = formatMonthDuration(summary.seconds);
-const detailId = `em-detail-${summary.month}`;
 const ratioLabel = summary.sports
     .map((sport) => `${sport.label} ${Math.round((sport.seconds / Math.max(1, summary.seconds)) * 100)}%`)
     .join('，');
@@ -137,9 +137,7 @@ function cellTitle(sport: MonthlySportSummary) {
     <button
         type="button"
         class="em-toggle"
-        data-em-toggle
-        aria-expanded="false"
-        aria-controls={detailId}
+        data-em-rest
         aria-label={`查看 ${summary.label}全部 ${summary.count} 次运动明细`}
     >
         <span class="em-dots" aria-hidden="true"><i /><i /><i /></span>
@@ -147,22 +145,24 @@ function cellTitle(sport: MonthlySportSummary) {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </button>
 
-    <div class="em-detail" id={detailId} data-em-detail hidden>
-        <div class="em-detail-head">
-            <b>{summary.label}运动清单</b>
-            <span>共 {summary.count} 次 · {distanceLabel}</span>
-        </div>
-        <div class="em-detail-list">
-            {summary.records.map((record) => (
-                <div class="em-detail-item">
-                    <span class="em-dot" style={`background:${SPORT_META[record.sport]?.color ?? 'var(--gray-400)'}`} data-sport={record.sport} aria-hidden="true" />
-                    <div class="em-detail-text">
-                        <b>{record.name}</b>
-                        <span>{formatMonthDay(record.date)} {record.time}</span>
+    <template data-em-detail-template>
+        <div class="em-detail-panel">
+            <div class="em-detail-head">
+                <b>{summary.label}运动清单</b>
+                <span>共 {summary.count} 次 · {distanceLabel}</span>
+            </div>
+            <div class="em-detail-list">
+                {summary.records.map((record) => (
+                    <div class="em-detail-item">
+                        <span class="em-dot" style={`background:${SPORT_META[record.sport]?.color ?? 'var(--gray-400)'}`} data-sport={record.sport} aria-hidden="true" />
+                        <div class="em-detail-text">
+                            <b>{record.name}</b>
+                            <span>{formatMonthDay(record.date)} {record.time}</span>
+                        </div>
+                        <span class="em-detail-val">{formatRecordValue(record)}</span>
                     </div>
-                    <span class="em-detail-val">{formatRecordValue(record)}</span>
-                </div>
-            ))}
+                ))}
+            </div>
         </div>
-    </div>
+    </template>
 </div>
