@@ -37,10 +37,30 @@ describe('SeasonalDecor 构建期资源内联与外提按需模块守卫', () =>
         expect(snowCapsSrc.match(/function f2\(/g)).toHaveLength(1);
     });
 
-    it('默认圣诞截止配置保持 2026-12-28 00:00（北京时间）且不改动', async () => {
-        const { DEFAULT_SEASONAL_THEME, DEFAULT_SEASONAL_UNTIL_MS } = await import('../../src/seasonal/config');
-        expect(DEFAULT_SEASONAL_THEME).toBe('christmas');
-        expect(DEFAULT_SEASONAL_UNTIL_MS).toBe(Date.parse('2026-12-28T00:00:00+08:00'));
+    it('当前已节后下线圣诞主题（ACTIVE_SEASONAL_ID = null），但代码与默认窗口配置保留', async () => {
+        const {
+            ACTIVE_SEASONAL_ID,
+            ACTIVE_SEASONAL,
+            SEASONAL_REGISTRY,
+            seasonalThemes,
+            DEFAULT_SEASONAL_THEME,
+            DEFAULT_SEASONAL_UNTIL_MS
+        } = await import('../../src/seasonal/config');
+        const { themes } = await import('../../src/config/theme');
+
+        expect(ACTIVE_SEASONAL_ID).toBeNull();
+        expect(ACTIVE_SEASONAL).toBeNull();
+        expect(seasonalThemes).toEqual([]);
+        expect(DEFAULT_SEASONAL_THEME).toBe('');
+        expect(DEFAULT_SEASONAL_UNTIL_MS).toBe(0);
+        expect(themes.some((t) => t.name === 'christmas')).toBe(false);
+        expect(themes[themes.length - 1]?.name).toBe('auto');
+
+        // 代码与注册表完整保留，方便次年重新启用
+        expect(SEASONAL_REGISTRY.christmas?.theme.name).toBe('christmas');
+        expect(SEASONAL_REGISTRY.christmas?.theme.desc).toBe('圣诞夜');
+        expect(SEASONAL_REGISTRY.christmas?.defaultThemeUntil).toBe('2026-12-28T00:00:00+08:00');
+        expect(existsSync('src/styles/seasonal/_christmas.scss')).toBe(true);
     });
 
     it('灯泡不再使用 box-shadow 关键帧动画，改由光晕画布承载', () => {

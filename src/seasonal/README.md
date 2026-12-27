@@ -1,6 +1,6 @@
 # 季节主题（Seasonal Themes）
 
-当前启用：`christmas`（圣诞夜）。只在 `<html class="christmas">` 下生效。
+当前启用：无（`ACTIVE_SEASONAL_ID = null`，2026-12-28 节后已下线圣诞夜；`christmas` 的样式、组件、素材与 `SEASONAL_REGISTRY` 条目完整保留，次年改回 `'christmas'` 即可复用）。启用时只在 `<html class="christmas">` 下生效。
 
 **限时默认主题（不覆盖访客原设置）**：`config.ts` 里 `defaultTheme: true` + `defaultThemeUntil: '2026-12-28T00:00:00+08:00'`（北京时间 12 月 28 日 00:00 前）。期间所有访客默认看到「圣诞夜」，但只写 `<html>` 的 `class` / `data-theme` / `data-theme-type` / `data-active-theme-label`，**绝不写 `localStorage.theme / name / themetype`**；到期后自动恢复 `localStorage.theme || 'auto'`。访客手动在配色菜单选主题后，当次标签页会话通过 `sessionStorage.seasonalManualTheme` 记住手动选择、跳页不再弹回圣诞；新开标签页会话仍默认圣诞。
 

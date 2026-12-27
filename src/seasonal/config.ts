@@ -34,8 +34,8 @@ export const SEASONAL_REGISTRY: Record<string, SeasonalDefinition> = {
     }
 };
 
-/** 当前启用的季节主题 ID；null = 完全关闭 */
-export const ACTIVE_SEASONAL_ID: string | null = 'christmas';
+/** 当前启用的季节主题 ID；null = 完全关闭（2026-12-28 节后下线圣诞主题，代码与素材保留） */
+export const ACTIVE_SEASONAL_ID: string | null = null;
 
 const entry = ACTIVE_SEASONAL_ID ? (SEASONAL_REGISTRY[ACTIVE_SEASONAL_ID] ?? null) : null;
 

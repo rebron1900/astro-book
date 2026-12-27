@@ -20,7 +20,7 @@
 | 5 | `herblue` | 她的蓝 | `dark` | 同上 |
 | 6 | `onojyun` | **莫比乌斯**（纸色书页风，正文切衬线 `--font-serif`） | `light` | 同上 |
 | 7 | `dbushell` | **香草绿** | `dark` | 同上 |
-| 8（季节展开项） | `christmas` | 圣诞夜（当前由 `...seasonalThemes` 注入） | `dark` | `src/styles/seasonal/_christmas.scss` |
+| 8（季节展开项） | `christmas` | 圣诞夜（**当前已下线**：`ACTIVE_SEASONAL_ID = null`，不由 `...seasonalThemes` 注入；代码与素材保留） | `dark` | `src/styles/seasonal/_christmas.scss` |
 | 最后一项 | `auto` | 自适应 | `auto` | 运行时解析到 `light`/`dark` |
 
 **硬约束：`auto` 必须保持在数组最后一项**（`theme.ts` 注释明确「自适应需保持最后一项，作为缺省兜底」）；季节主题 `seasonalThemes` 展开在 `auto` 之前。配色对比度数值见 `../specs/typography-design-system.md` §4（8 套配色共 40 项实测均 ≥4.5:1 AA）。
@@ -66,6 +66,8 @@
    - `document.hidden` 或系统开启 `prefers-reduced-motion: reduce` 时停止雪/雪橇动画循环；雪橇飞行仅在 `.is-flying` 期间显示并跑 SMIL 动画，平时暂停 `pauseAnimations()`。
 
 ## 4. 限时默认到期 vs 装饰下线（运维必知）
+
+> **当前状态（2026-12-28 起）**：`ACTIVE_SEASONAL_ID = null`，圣诞夜已从配色菜单与默认主题下线、装饰不再渲染，全部代码/素材保留。`Head.astro` 内联脚本与 `src/lib/client/theme.ts` 已加兜底：若 `localStorage.theme` 不在当前可用 `themes` 中（如残留 `christmas`），自动回落 `'auto'` 并同步 `localStorage.name/themetype`、`<html>` 类名与 `data-active-theme-label`。
 
 `src/seasonal/config.ts` 当前设置：
 

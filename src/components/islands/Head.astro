@@ -1,7 +1,13 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import { settings } from '../../config/site';
-import { ACTIVE_SEASONAL, DEFAULT_SEASONAL_THEME, DEFAULT_SEASONAL_UNTIL_MS, SEASONAL_MANUAL_SESSION_KEY } from '../../seasonal/config';
+import {
+    ACTIVE_SEASONAL,
+    DEFAULT_SEASONAL_THEME,
+    DEFAULT_SEASONAL_UNTIL_MS,
+    SEASONAL_MANUAL_SESSION_KEY,
+    SEASONAL_REGISTRY
+} from '../../seasonal/config';
 import { themes } from '../../config/theme';
 import { normalizeSlug, normalizeData } from '../../lib/utils/help';
 import { plainExcerpt } from '../../lib/plain-excerpt';
@@ -78,7 +84,11 @@ if (post) {
         seasonalThemeDesc: ACTIVE_SEASONAL?.theme.desc ?? '',
         defaultSeasonalUntilMs: DEFAULT_SEASONAL_UNTIL_MS,
         seasonalManualKey: SEASONAL_MANUAL_SESSION_KEY,
-        themeTypeMap: Object.fromEntries(themes.map((item) => [item.name, item.type]))
+        themeTypeMap: Object.fromEntries(themes.map((item) => [item.name, item.type])),
+        themeDescMap: Object.fromEntries(themes.map((item) => [item.name, item.desc])),
+        knownThemeClasses: Array.from(
+            new Set([...themes.map((item) => item.name), ...Object.values(SEASONAL_REGISTRY).map((item) => item.theme.name)])
+        )
     }}
 >
     const changeTheme = () => {
@@ -91,10 +101,16 @@ if (post) {
 
         const inDefaultWindow = Boolean(defaultSeasonalTheme) && Date.now() < defaultSeasonalUntilMs;
         const useSeasonalDefault = inDefaultWindow && !manualTheme;
-        const theme = useSeasonalDefault ? defaultSeasonalTheme : localStorage.theme || 'auto';
+        const storedTheme = localStorage.theme || 'auto';
+        // 已下线主题（如节后 christmas）仍残留在 localStorage 时，安全回落到自适应
+        const validStoredTheme = Object.prototype.hasOwnProperty.call(themeTypeMap, storedTheme) ? storedTheme : 'auto';
+        const theme = useSeasonalDefault ? defaultSeasonalTheme : validStoredTheme;
         const root = document.documentElement;
 
         root.setAttribute('data-theme', theme);
+        knownThemeClasses.forEach((name) => {
+            if (name !== theme) root.classList.remove(name);
+        });
         if (theme !== 'auto') {
             root.classList.add(theme);
         } else {
@@ -120,7 +136,7 @@ if (post) {
         }
 
         localStorage.themetype = themeType;
-        localStorage.name = localStorage.name || '自适应';
+        localStorage.name = (themeDescMap && themeDescMap[theme]) || localStorage.name || '自适应';
         if (localStorage.theme !== theme) localStorage.theme = theme;
         root.dataset.activeThemeLabel = localStorage.name;
     };
