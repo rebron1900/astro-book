@@ -1,5 +1,22 @@
 [
   {
+    "id": "42409",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E11",
+    "episodeTitle": "周筱风林逸激烈争吵",
+    "overview": "新院长强调科室绩效与成本控制，周筱风面临管理压力。与此同时，林逸与周筱风因医疗理念再次发生争执。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 14,
+    "lastPlayedAt": 1798388107000,
+    "imageTag": "4ec1cda72e1e4412d8759f5f767f4142_639334787225905571",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42408",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 48,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798385600000,
     "imageTag": "cfe33bcdbba28594aacda7708310c039_639334787216065088",
     "cover": "/emby-cover/42391.jpg"
