@@ -10,8 +10,8 @@
     "rating": 8,
     "seriesRating": 6.7,
     "seriesOverview": "《现在就出发》是由腾讯视频出品，一生向扬联合出品出的户外真人秀 。节目一方面为观众展现了祖国引人入胜的山河风光、自然美景，另一方面展现出嘉宾们与大自然相处的生活观，带领观众一起逃离都市水泥森林，打造秘境里的充电之旅。",
-    "played": false,
-    "playedPercent": 4,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798357677000,
     "imageTag": "008d3ba9d058bc3266c678674c99fa89_639337145881282895",
     "cover": "/emby-cover/42830.jpg"

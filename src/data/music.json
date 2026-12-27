@@ -1,11 +1,50 @@
 [
   {
     "id": "2026-12-27",
-    "plays": 76,
-    "trackCount": 76,
-    "artists": 67,
-    "durationSecs": 17889,
+    "plays": 79,
+    "trackCount": 79,
+    "artists": 69,
+    "durationSecs": 18592,
     "tracks": [
+      {
+        "title": "三个字",
+        "artist": "功夫胖KUNGFU-PEN / 盛宇D-SHINE / GAI周延",
+        "album": "G-BLOCK Mixtape",
+        "plays": 1,
+        "duration": 168,
+        "lastPlayedAt": 1798361280,
+        "time": "16:48",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 249
+      },
+      {
+        "title": "浮萍",
+        "artist": "GAI周延 / 功夫胖KUNGFU-PEN / 盛宇D-SHINE",
+        "album": "G-BLOCK Mixtape",
+        "plays": 1,
+        "duration": 256,
+        "lastPlayedAt": 1798361026,
+        "time": "16:43",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/_aAi9WloeOAgOx96pmwIZQ==/109951171415121736.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 238
+      },
+      {
+        "title": "亢龙有悔",
+        "artist": "GAI周延",
+        "album": "杜康",
+        "plays": 1,
+        "duration": 279,
+        "lastPlayedAt": 1798360743,
+        "time": "16:39",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/hHP5K6ZpjT4xqUE696QVzQ==/109951167516129418.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 5
+      },
       {
         "title": "如剑",
         "artist": "KEY.L刘聪 / GAI周延 / 功夫胖KUNGFU-PEN / 盛宇D-SHINE",
