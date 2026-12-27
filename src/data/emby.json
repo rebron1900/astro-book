@@ -1,5 +1,22 @@
 [
   {
+    "id": "42419",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E21",
+    "episodeTitle": "林逸陷入无尽黑暗",
+    "overview": "小睿最终因病情过重离世，林逸陷入巨大悲痛。周筱风、方筱然陪伴他度过最艰难的时刻。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 13,
+    "lastPlayedAt": 1798413144000,
+    "imageTag": "dad0e2a2f566f97046639b7acd8e39f7_639334787329249217",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42418",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 13,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798410643000,
     "imageTag": "e3452867bd4ae82ecfa123f7d66f9222_639334787320387949",
     "cover": "/emby-cover/42391.jpg"
