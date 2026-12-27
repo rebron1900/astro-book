@@ -1,4 +1,4 @@
-import type { Post, Settings } from '@ts-ghost/content-api';
+import type { Post, Settings } from './ghost-types';
 
 export type { Settings };
 

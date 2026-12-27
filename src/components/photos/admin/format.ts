@@ -2,12 +2,11 @@
  * 管理台的展示格式化（纯函数，可在 Node 里单测）。
  */
 import type { Photo } from './types';
+import { pad2 } from '../../../lib/utils/format';
 
 export function titleFromFilename(name: string): string {
     return name.replace(/\.[a-z0-9]{2,6}$/i, '').replace(/[_-]+/g, ' ').trim() || name;
 }
-
-const pad2 = (value: number): string => String(value).padStart(2, '0');
 
 /** 英文/数字标题转 slug；中文等无 ASCII 时返回空串，由调用方回退。 */
 export function slugifyTitle(value: string): string {

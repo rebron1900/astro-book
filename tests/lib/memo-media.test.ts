@@ -247,7 +247,7 @@ describe('computePhotoGalleryLayout (方案 B 画廊模式)', () => {
 describe('方案 B 模板与样式接线', () => {
     it('仅移除拍立得白底相框，保留倾斜/叠压/悬停回正/右侧让位、气泡统一包裹、折叠 10rem、居中胶囊按钮与翻页圆钮', () => {
         const ledgerMemo = readFileSync(resolve(root, 'src/components/islands/LedgerMemo.astro'), 'utf8');
-        const timelineJs = readFileSync(resolve(root, 'src/lib/client/timeline.ts'), 'utf8');
+        const timelineJs = readFileSync(resolve(root, 'src/lib/client/timeline/photo-stack.ts'), 'utf8');
         const css = compile('src/styles/pages/timeline.scss', { style: 'expanded', quietDeps: true }).css;
 
         expect(ledgerMemo).not.toContain('photoTilt');

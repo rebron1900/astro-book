@@ -1,0 +1,161 @@
+/* ==========================================================================
+   时间线侧栏 · reading 频道样式（由 _timeline-sidebar.scss 按原顺序 @import）
+   ========================================================================== */
+
+/* ---------- 3. 阅读：阅读脉搏（状态环 + 书房极值 + 近 12 月双柱 + 3-Tab 书架书摘） ---------- */
+
+.tside[data-kind='reading'] .tside-hhero {
+    gap: 0.58rem;
+    --ring-color: var(--tside-accent);
+}
+
+.tside[data-kind='reading'] .tside-hhero-sub {
+    font-size: 0.6875rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tside[data-kind='reading'] .tside-hring.is-tip-host,
+.tside[data-kind='reading'] .tside-hhero-sub.is-tip-host,
+.tside[data-kind='reading'] .tside-pr-item.is-tip-host {
+    cursor: help;
+}
+
+.tside[data-kind='reading'] .tside-hring:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--tside-accent) 55%, transparent);
+    outline-offset: 2px;
+    border-radius: 50%;
+}
+
+.tside[data-kind='reading'] .tside-hring-val {
+    font-size: 0.78rem;
+}
+
+.tside[data-kind='reading'] .tside-pr-note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tside-rprefs > .tside-vtabs:first-child {
+    margin-block-start: 0;
+}
+
+.tside-rprefs .tside-mpref-panel {
+    margin-block-start: 0.58rem;
+}
+
+.tside-rprefs .tside-spine-bars,
+.tside-rprefs .tside-bookmarks {
+    margin-block-start: 0;
+}
+
+.tside-bookmarks {
+    display: grid;
+    gap: 0.7rem;
+    margin-block-start: 0.55rem;
+}
+
+.tside-bookmarks-foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: 0.48rem;
+}
+
+.tside-bookmark {
+    margin: 0;
+}
+
+.tside-bookmark blockquote {
+    margin: 0;
+    padding: 0 0 0 0.65rem;
+    border: 0;
+    border-inline-start: 2px solid color-mix(in srgb, var(--tside-accent) 55%, transparent);
+    color: var(--gray-700);
+    font-size: var(--tside-fs-body);
+    line-height: 1.58;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+}
+
+.tside-bookmark blockquote.is-truncated {
+    cursor: help;
+}
+
+.tside-bookmark blockquote.is-truncated:focus-visible {
+    outline: 1.5px solid color-mix(in srgb, var(--tside-accent) 60%, transparent);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+.tside-excerpt-tip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.15rem 0.05rem;
+    line-height: 1.58;
+}
+
+.tside-excerpt-tip-body {
+    color: var(--body-font-color);
+    font-size: 0.76rem;
+    line-height: 1.6;
+    word-break: break-word;
+    max-block-size: 16rem;
+    overflow-y: auto;
+}
+
+.tside-excerpt-tip-meta {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-align: end;
+}
+
+.tside-bookmark figcaption {
+    margin-block-start: 0.26rem;
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+    text-align: end;
+}
+
+.tside-spine-bars {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tside-spine-bars > li {
+    min-inline-size: 0;
+}
+
+.tside-spine-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-block-end: 0.18rem;
+    min-inline-size: 0;
+}
+
+.tside-spine-title {
+    min-inline-size: 0;
+    color: var(--gray-700);
+    font-size: var(--tside-fs-body);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tside-spine-val {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}

@@ -13,12 +13,13 @@
   1. 删掉 `src/seasonal/`、`src/styles/seasonal/`、`public/seasonal/`。
   2. 还原原文件里仅有的几处挂载点（`git diff` 中 `SeasonalDecor` / `DEFAULT_SEASONAL_THEME` / `seasonalThemes` 相关行）：
      - `src/config/theme.ts`（注入配色菜单项）
-     - `src/layouts/BaseLayout.astro`、`FullLayout.astro`（各一行 `<SeasonalDecor />`）
+     - `src/layouts/BaseLayout.astro`（一行 `<SeasonalDecor />`）
      - `src/components/islands/Head.astro`、`src/lib/client/theme.ts`（默认主题解析）与 `src/lib/client/theme-menu.ts`（`SEASONAL_MANUAL_SESSION_KEY` 会话记忆）
      - `src/components/layout/MenuTheme.astro`（`activeThemeLabel` 首屏标签纠正）与 `src/lib/map.ts`、`src/lib/client/photo-map.ts`、`src/lib/client/exercise-map/geometry.ts` 中 `dataset.themeType` 优先判断（各 1~3 行，留着也无副作用）
-  - **注意**：`src/styles/book.scss` 没有被改动！季节样式通过 `SeasonalDecor.astro` 里的 `import seasonalCss from '../styles/seasonal/_index.scss?inline'` 编译后，以 `<style is:inline>` 内联在 `<body>` 的持久层 `.sx-layer` 里。这样做的好处：
-    1. ClientRouter 换页替换 `<head>` 时永远不会丢掉或换成 dev 服务器缓存的旧版 `book.scss`（曾导致「跳页后按钮没雪」）；
-    2. 非圣诞主题下 `.sx-layer { display: none }` 且所有规则都在 `html.christmas` 下，切走主题立即全部消失。
+  - **注意**：`src/styles/book.scss` 没有被改动！季节样式通过 `SeasonalDecor.astro` 里的 `import seasonalCss from '../styles/seasonal/_index.scss?inline'` 编译后，以 `<style is:inline>` 内联在 `<body>` 的持久层 `.sx-layer` 里；季节运行时交互逻辑外提为严格类型的 ES 模块 `src/seasonal/runtime/`（`index.ts`、`sleigh.ts`、`snow-caps.ts`、`santa-egg.ts`、`snow-engine.ts`、`shared.ts`），由 `SeasonalDecor.astro` 中的极简入口经 `onPageLoad` 与 `theme-changed` 按需动态 `import()`。这样做的好处：
+    1. 非圣诞主题访问时**零下载**季节运行时脚本，且全站每页 HTML 不再重复内联 ~67KB 运行时脚本；圣诞主题下跨页共享浏览器强缓存；
+    2. ClientRouter 换页替换 `<head>` 时永远不会丢掉或换成 dev 服务器缓存的旧版 `book.scss`（曾导致「跳页后按钮没雪」）；
+    3. 非圣诞主题下 `.sx-layer { display: none }` 且所有规则都在 `html.christmas` 下，切走主题时同步调用 `deactivateChristmasRuntime()` 停止飘雪/雪橇并清理按钮雪盖与监听。
 
 ## 圣诞主题包含的效果
 
@@ -42,7 +43,7 @@
 7. **圣诞树与彩灯**：`tree.webp` 在右下角，树上 19 颗彩灯由树冠光晕画布承载呼吸闪烁；桌面宽 138px，手机端宽 **76px**（`right:20px`，立在底部工具栏右上沿积雪上、z-index:56），树底嵌进雪丘雪唇线内，根部仅留 3px 羽化去生硬底边，不露缝也不悬空。
 8. **驯鹿雪橇弧线飞行 + 防闪机制**：
    - 素材 `src/seasonal/assets/santa-sleigh.svg` 来自 [juju35/ha-christmas](https://github.com/juju35/ha-christmas)（MIT License，见 `public/seasonal/christmas/LICENSE-ha-christmas.txt`），通过 Vite `?raw` 打包内联（不要用 `readFileSync` 按路径读取，预渲染 bundle 在 `dist/.prerender/chunks` 下会解析错路径导致构建失败），保留驯鹿 SMIL 奔跑腿与红鼻灯动画。
-   - **唯一实例 + 类名门禁 + 按需动画**：全页只有一个 `#sx-sleigh`（内部无任何 `<img>`），默认 CSS `visibility:hidden; opacity:0`，**只有 JS 正在驱动飞行的期间才加 `.is-flying` 显示**（`will-change: transform` 也只在 `.is-flying` 施加）。非飞行态对内部 `<svg>` 调用 `pauseAnimations()` 暂停 12 个 SMIL 驯鹿奔跑/灯闪动画，飞行开始恢复 `unpauseAnimations()`；`.sx-sleigh-bob` 的 `1.6s ease-in-out infinite alternate`（完整往返周期 **3.2s**，上下 -2~3px、本地俯仰 -1.2~1.4deg）通过共享纯函数 `christmas-motion.js` 的 `sleighBobScreen` 直接合成进父层 WAAPI 弧线关键帧（60 关键帧/秒线性插值，`translate3d` + `rotate` + `scale`）：RTL 下屏幕俯仰角增量反号（`scaleX(-1)` 镜像几何）、上下位移相位不变；该工厂以 `.toString()` 自包含序列化同时注入页面内联脚本与 Blob Worker，并由 vitest 直接做行为断言。`document.hidden` 时暂停 SMIL，切走圣诞或开「减少动态效果」时停止飞行并暂停 SMIL。持久层 `transition:persist` key 为 `sx-layer-v7`，配合 `astro:after-swap` / `pageshow` 空闲复位。
+   - **唯一实例 + 类名门禁 + 按需动画**：全页只有一个 `#sx-sleigh`（内部无任何 `<img>`），默认 CSS `visibility:hidden; opacity:0`，**只有 JS 正在驱动飞行的期间才加 `.is-flying` 显示**（`will-change: transform` 也只在 `.is-flying` 施加）。非飞行态对内部 `<svg>` 调用 `pauseAnimations()` 暂停 12 个 SMIL 驯鹿奔跑/灯闪动画，飞行开始恢复 `unpauseAnimations()`；`.sx-sleigh-bob` 的 `1.6s ease-in-out infinite alternate`（完整往返周期 **3.2s**，上下 -2~3px、本地俯仰 -1.2~1.4deg）通过共享纯函数 `christmas-motion.js` 的 `sleighBobScreen` 直接合成进父层 WAAPI 弧线关键帧（60 关键帧/秒线性插值，`translate3d` + `rotate` + `scale`）：RTL 下屏幕俯仰角增量反号（`scaleX(-1)` 镜像几何）、上下位移相位不变；该工厂由客户端运行时直接导入，并以 `.toString()` 自包含序列化注入 Blob Worker，同时由 vitest 直接做行为断言。`document.hidden` 时暂停 SMIL，切走圣诞或开「减少动态效果」时停止飞行并暂停 SMIL。持久层 `transition:persist` key 为 `sx-layer-v7`，配合 `astro:after-swap` / `pageshow` 空闲复位。
    - **排班**：首次进入约 3.5s 来第一趟；平时每 **18–42s** 随机一趟，约 105–140 px/s 沿抛物线弧线划过；系统开「减少动态效果」时不飞。控制台可敲 `__sxSleighRun()` 立即派出一趟。
 
 ## 彩蛋：连点圣诞老人 10 下抽「圣诞夜签」（第 6 下起才给提示）

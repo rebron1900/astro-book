@@ -42,60 +42,59 @@ for (const [file, mod] of Object.entries(coverModules)) {
     if (key) coverByKey.set(key, mod.default.src);
 }
 
-const data = entry.data;
 const excerptOf = (value: unknown, max = 150) => plainExcerpt(value, max);
 ---
 
-<div class="blog-embed-card" data-embed-card data-card-kind={kind} data-card-id={id} data-rid={entry.rid}>
-    {kind === 'post' && (
-        <ReactionCard rid={postRid(String(data.slug))}>
+<div class="blog-embed-card" data-embed-card data-card-kind={entry.kind} data-card-id={id} data-rid={entry.rid}>
+    {entry.kind === 'post' && (
+        <ReactionCard rid={postRid(String(entry.data.slug))}>
             <article class="ledger-post timeline-post-card">
                 <div class="timeline-post-content">
                     <h2 class="book-title">
-                        <a href={`/${data.slug}/`}>{spaceText(String(data.title || data.slug))}</a>
+                        <a href={`/${entry.data.slug}/`}>{spaceText(String(entry.data.title || entry.data.slug))}</a>
                     </h2>
-                    <PostMeta post={data as any} />
-                    {excerptOf(data.excerpt) && <p>{excerptOf(data.excerpt)}</p>}
+                    <PostMeta post={entry.data} />
+                    {excerptOf(entry.data.excerpt) && <p>{excerptOf(entry.data.excerpt)}</p>}
                 </div>
             </article>
         </ReactionCard>
     )}
-    {kind === 'memo' && <LedgerMemo memo={data as any} />}
-    {kind === 'neodb' && (
+    {entry.kind === 'memo' && <LedgerMemo memo={entry.data} />}
+    {entry.kind === 'neodb' && (
         <div class="neodb-cards">
-            <LedgerNeodb mark={data as any} />
+            <LedgerNeodb mark={entry.data} />
         </div>
     )}
-    {kind === 'strava' && (
+    {entry.kind === 'strava' && (
         <div class="strava-cards">
-            <ReactionCard rid={stravaRid(String(data.id))}>
-                <LedgerStrava activity={data as any} metricIcons sketchMaxPoints={32} />
+            <ReactionCard rid={stravaRid(String(entry.data.id))}>
+                <LedgerStrava activity={entry.data} metricIcons sketchMaxPoints={32} />
             </ReactionCard>
         </div>
     )}
-    {kind === 'reading' && (
+    {entry.kind === 'reading' && (
         <div class="neodb-cards reading-cards">
             <LedgerReading
-                book={data.book}
-                date={data.date}
+                book={entry.data.book}
+                date={entry.data.date}
                 index={0}
-                coverUrl={data.book?.cover ? coverByKey.get(data.book.cover) ?? null : null}
+                coverUrl={entry.data.book?.cover ? coverByKey.get(entry.data.book.cover) ?? null : null}
             />
         </div>
     )}
-    {kind === 'media' && (
+    {entry.kind === 'media' && (
         <div class="neodb-cards reading-cards emby-cards">
-            <LedgerEmby entry={data as any} coverUrl={data.cover || null} />
+            <LedgerEmby entry={entry.data} coverUrl={entry.data.cover || null} />
         </div>
     )}
-    {kind === 'health' && (
+    {entry.kind === 'health' && (
         <div class="strava-cards">
-            <HealthCard day={data as any} rating={healthRatings[data.id]} />
+            <HealthCard day={entry.data} rating={healthRatings[entry.data.id]} />
         </div>
     )}
-    {kind === 'music' && (
-        <ReactionCard rid={musicRid(String(data.id))}>
-            <LedgerMusic day={data as any} />
+    {entry.kind === 'music' && (
+        <ReactionCard rid={musicRid(String(entry.data.id))}>
+            <LedgerMusic day={entry.data} />
         </ReactionCard>
     )}
     {fallback && <noscript><p class="blog-card-fallback">{fallback}</p></noscript>}

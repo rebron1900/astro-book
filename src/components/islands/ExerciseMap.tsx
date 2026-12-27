@@ -3,7 +3,7 @@ import type { ExerciseRecord, ExerciseScope } from '../../lib/exercise';
 import { estimateCalories, formatDuration, formatRecordDistance, recordsInScope, scopeLabel } from '../../lib/exercise';
 import { createExerciseMap, type ExerciseMapController, type ExerciseMapStatus } from '../../lib/client/exercise-map';
 import { afterTransition } from '../../lib/client/idle';
-import { ACTIVITY_MODE_EVENT, type ActivityModeDetail } from '../../lib/client/activity';
+import { ACTIVITY_MODE_EVENT, readActivityMode, type ActivityMode, type ActivityModeDetail } from '../../lib/client/activity';
 import MetricIcon from '../ui/MetricIcon';
 
 export interface ExerciseMapProps {
@@ -27,7 +27,7 @@ export interface ExerciseMapProps {
      * 合并页（/activity/）用：只有当前模式等于它时地图才创建。
      * 不传 = 一直激活。
      */
-    activeMode?: 'exercise' | 'footprint';
+    activeMode?: ActivityMode;
 }
 
 const INITIAL_STATUS: ExerciseMapStatus = { message: null, unavailable: false };
@@ -108,12 +108,16 @@ export default function ExerciseMap(props: ExerciseMapProps) {
             controller?.destroy();
             controller = undefined;
             canvas?.replaceChildren();
+            setStatus(INITIAL_STATUS);
+            setReplayable(false);
+            setReplayActive(false);
+            setReplayPlaying(false);
+            setReplayProgress(0);
         };
 
         // 合并页：读一次当前模式，之后跟着广播走
         if (props.activeMode) {
-            const readMode = () => document.querySelector('.activity-page')?.getAttribute('data-activity-mode') ?? 'exercise';
-            setActive(readMode() === props.activeMode);
+            setActive(readActivityMode('exercise') === props.activeMode);
             const onMode = (event: Event) => {
                 const mode = (event as CustomEvent<ActivityModeDetail>).detail?.mode;
                 setActive(mode === props.activeMode);

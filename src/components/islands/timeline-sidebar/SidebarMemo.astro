@@ -1,0 +1,78 @@
+---
+import { RefreshCw } from '@lucide/astro';
+import type { MemoSidebarModel } from '../../../lib/timeline-sidebar-types';
+
+const { model, emitDataPool = true } = Astro.props as { model: MemoSidebarModel; emitDataPool?: boolean };
+---
+
+{model.randomPool.length > 0 && (
+    <section class="tside-section" aria-label="记忆虫洞" data-memo-random>
+        <header class="tside-head">
+            <h2 class="tside-title">记忆虫洞</h2>
+            {model.randomPool.length > 1 && (
+                <button type="button" class="tside-flip-btn" data-memo-flip aria-label="穿越到另一条随机随记">
+                    <RefreshCw size={10} aria-hidden="true" />
+                    <span>穿越</span>
+                </button>
+            )}
+        </header>
+        <div class="tside-wormhole" data-wormhole-card role="button" tabindex="0" aria-label="点击穿越到另一条随记">
+            <span class="tside-wormhole-stars" aria-hidden="true" />
+            <span class="tside-wormhole-stars tside-wormhole-stars--near" aria-hidden="true" />
+            <span class="tside-wormhole-vortex" aria-hidden="true" />
+            <span class="tside-wormhole-streaks" aria-hidden="true" />
+            <span class="tside-wormhole-pulse" aria-hidden="true" />
+            <div class="tside-wormhole-meta">
+                <span class="tside-wormhole-dot" aria-hidden="true" />
+                <span class="tside-wormhole-date" data-memo-date>
+                    {model.randomPool[0].dateLabel}
+                </span>
+                <span class="tside-wormhole-ago" data-memo-ago />
+            </div>
+            <p class="tside-wormhole-text" data-memo-text>
+                {model.randomPool[0].text}
+            </p>
+        </div>
+        {emitDataPool && (
+            <script type="application/json" is:inline data-memo-pool set:html={JSON.stringify(model.randomPool)} />
+        )}
+    </section>
+)}
+
+{model.yearBars.length > 0 && (
+    <section class="tside-section" aria-label="年度足迹">
+        <header class="tside-head">
+            <h2 class="tside-title">年度足迹</h2>
+            <span class="tside-meta">
+                {model.totalMemos} 条 · 约 {model.totalCharsWan} 万字
+            </span>
+        </header>
+        <ul class="tside-hbars">
+            {model.yearBars.map((bar) => (
+                <li title={`${bar.year} 年 · ${bar.count} 条`}>
+                    <span class="tside-hbar-label">{bar.year}</span>
+                    <span class="tside-hbar-track">
+                        <span class="tside-hbar-fill" style={`--w: ${bar.pct}%`} />
+                    </span>
+                    <span class="tside-hbar-val">{bar.count} 条</span>
+                </li>
+            ))}
+        </ul>
+    </section>
+)}
+
+{model.onThisDay.length > 0 && (
+    <section class="tside-section" aria-label="往年今日">
+        <header class="tside-head">
+            <h2 class="tside-title">往年今日</h2>
+        </header>
+        <ul class="tside-memo-old" data-on-this-day="3">
+            {model.onThisDay.map((memo, index) => (
+                <li data-exact="1" hidden={index >= 3}>
+                    <span class="tside-old-year is-exact">{memo.dateLabel}</span>
+                    <p class="tside-memo-old-text">{memo.text}</p>
+                </li>
+            ))}
+        </ul>
+    </section>
+)}

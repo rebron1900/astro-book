@@ -14,6 +14,7 @@ import { matchesPhotoFilters, sortPhotos, type PhotoFilterState } from '../../li
 import { normalizePhotoLimit, resolvePhotoSlice } from '../../lib/blog/cache-key';
 import { parsePhotosParams } from '../../lib/blog/block-props';
 import { decodeHtmlAttr } from '../../lib/blog/block-tags';
+import { pad2 } from '../../lib/utils/format';
 import '../../styles/pages/photos.scss';
 
 const props = Astro.props as Record<string, string | undefined>;
@@ -66,7 +67,6 @@ if (params.tagMode) query.set('tagMode', String(params.tagMode));
 if (params.sort && params.sort !== 'newest') query.set('sort', String(params.sort));
 const allHref = `/photos/${query.toString() ? `?${query.toString()}` : ''}`;
 
-const pad2 = (n: number) => String(n).padStart(2, '0');
 const datePart = (photo: (typeof photos)[number] | undefined) => {
     const raw = photo?.dateTaken ? String(photo.dateTaken) : '';
     return raw.length >= 10 ? raw.slice(5, 10) : '';
@@ -151,13 +151,14 @@ const last = photos[photos.length - 1];
 <script>
     import { onPageLoad } from '../../lib/client/mount';
     import { openLightbox } from '../../lib/client/lightbox';
+    import { pad2 } from '../../lib/utils/format';
+    import type { PhotoItem } from '../../lib/photos/types';
 
-    const pad2 = (n: number) => String(n).padStart(2, '0');
-    const dateText = (photo: any) => {
+    const dateText = (photo: PhotoItem | undefined) => {
         const raw = photo?.dateTaken ? String(photo.dateTaken) : '';
         return raw.length >= 10 ? raw.slice(5, 10) : '';
     };
-    const exifText = (photo: any) => [
+    const exifText = (photo: PhotoItem | undefined) => [
         photo?.exif?.focalLength ? String(photo.exif.focalLength) : '',
         photo?.exif?.fNumber ? `f/${photo.exif.fNumber}` : ''
     ].filter(Boolean).join(' · ');
@@ -223,9 +224,10 @@ const last = photos[photos.length - 1];
         for (const block of blocks) {
             if (block.dataset.bound === 'true') continue;
             block.dataset.bound = 'true';
-            let list: any[] = [];
+            let list: PhotoItem[] = [];
             try {
-                list = JSON.parse(block.querySelector<HTMLScriptElement>('[data-blog-photos-list]')?.textContent || '[]');
+                const parsed: unknown = JSON.parse(block.querySelector<HTMLScriptElement>('[data-blog-photos-list]')?.textContent || '[]');
+                list = Array.isArray(parsed) ? (parsed as PhotoItem[]) : [];
             } catch {
                 list = [];
             }

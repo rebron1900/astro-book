@@ -9,7 +9,8 @@
  * tippy 用 `delegate()`：单个委托父实例，链接被触发时才建子实例，关闭后立刻销毁，
  * 不会在 body 上累积 `[data-tippy-root]`。
  */
-import { delegate, hideAll } from 'tippy.js';
+import { createTippyDelegate, hideAllTippy } from './tippy';
+import { prefersReducedMotion } from './dom';
 import { onPageLoad } from './mount';
 import { isGardenPath } from '../garden/path';
 
@@ -170,8 +171,6 @@ const renderCard = (data: CardData, href: string): HTMLElement => {
     return wrap;
 };
 
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /** 内联元素的有效行片段；跨行链接的 getBoundingClientRect 会横跨整段，必须按行取。 */
 const visibleRects = (link: Element): DOMRect[] => {
     if (typeof link.getClientRects !== 'function') return [];
@@ -235,7 +234,7 @@ function mount(): void | (() => void) {
     // 每个链接选中的行片段索引（链接隐藏/销毁时清掉）
     const fragmentIndex = new WeakMap<Element, number>();
 
-    const parent = delegate(document.body, {
+    const parent = createTippyDelegate(document.body, {
         // 只对正文里的站内链生效：左栏/面包屑/反链列表不弹
         target: POPOVER_TARGET_SELECTOR,
         // 卡片必须挂在 body 上：tippy 在 interactive + 默认 appendTo 时会把 popper
@@ -306,7 +305,7 @@ function mount(): void | (() => void) {
 
     // tippy 6 没有内置 Esc 关闭，自己挂一个（只影响当前页的 tippy）
     const onKeydown = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') hideAll({ duration: 0 });
+        if (event.key === 'Escape') hideAllTippy({ duration: 0 });
     };
     document.addEventListener('keydown', onKeydown);
 

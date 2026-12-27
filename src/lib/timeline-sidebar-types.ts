@@ -1,4 +1,4 @@
-import type { Tag } from '@ts-ghost/content-api';
+import type { Tag } from '../api/ghost-types';
 import type { NeoDBMark } from '../api/types';
 import type { HealthRating } from './health';
 import type { ReadingData } from './reading';

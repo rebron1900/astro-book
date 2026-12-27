@@ -1,17 +1,10 @@
 import { parseHTML } from 'linkedom';
+import { escapeHtml } from './utils/format';
 
 export interface TocHeading {
     level: number;
     id: string;
     text: string;
-}
-
-function escapeHtml(value: string): string {
-    return value
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
 }
 
 /**

@@ -11,7 +11,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Post, Page, Tag } from '@ts-ghost/content-api';
+import type { Post, Page, Tag } from '../ghost-types';
 
 import ghostJson from '../../data/ghost.json';
 import { settings as siteSettings } from '../../config/site';

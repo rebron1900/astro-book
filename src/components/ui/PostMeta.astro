@@ -3,7 +3,7 @@
 import RemotePicture from './RemotePicture.astro';
 import { normalizeSlug, normalizeData } from '../../lib/utils/help';
 import {Calendar,BookOpenCheck,Tags} from "@lucide/astro";
-import type { Post, Tag } from '@ts-ghost/content-api';
+import type { Post, Tag } from '../../api/ghost-types';
 
 interface Props {
     post: Post;

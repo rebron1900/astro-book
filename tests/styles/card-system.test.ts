@@ -42,6 +42,7 @@ describe('全站卡片精修系统（12px 圆角 · A 柔亮纸卡 · B2 6px 印
     const footprintScss = readFileSync('src/styles/pages/exercise/_footprint.scss', 'utf8');
     const timelineCss = compile('src/styles/pages/timeline.scss', { style: 'expanded', quietDeps: true }).css;
     const bookCss = compile('src/styles/book.scss', { style: 'expanded', quietDeps: true }).css;
+    const blogEmbedCss = compile('src/styles/blocks/_blog-embed.scss', { style: 'expanded', quietDeps: true }).css;
     const exerciseCss = compile('src/styles/pages/exercise.scss', { style: 'expanded', quietDeps: true }).css;
     const activityCss = compile('src/styles/pages/activity.scss', { style: 'expanded', quietDeps: true }).css;
     const archivesCss = compile('src/styles/pages/archives.scss', { style: 'expanded', quietDeps: true }).css;
@@ -80,11 +81,13 @@ describe('全站卡片精修系统（12px 圆角 · A 柔亮纸卡 · B2 6px 印
             '.blog-photos',
             '.blog-photos-stage',
             '.blog-bookmark',
-            '.blog-bookmark-thumb',
-            '.nl--inline',
-            '.nl--sidebar .nl-trigger',
-            '.nl-dialog'
+            '.blog-bookmark-thumb'
         ]) {
+            const body = ruleBody(blogEmbedCss, selector) ?? '';
+            expect(body, `${selector} 应启用 corner-shape: squircle`).toContain('corner-shape: squircle');
+        }
+
+        for (const selector of ['.nl--inline', '.nl--sidebar .nl-trigger', '.nl-dialog']) {
             const body = ruleBody(bookCss, selector) ?? '';
             expect(body, `${selector} 应启用 corner-shape: squircle`).toContain('corner-shape: squircle');
         }
@@ -234,7 +237,12 @@ describe('全站卡片精修系统（12px 圆角 · A 柔亮纸卡 · B2 6px 印
             'src/styles/pages/activity.scss',
             'src/styles/pages/exercise.scss',
             'src/styles/pages/now.scss',
-            'src/styles/pages/photos.scss'
+            'src/styles/pages/photos.scss',
+            'src/styles/blocks/_blog-embed.scss',
+            'src/styles/blocks/comments.scss',
+            'src/styles/blocks/garden-popover.scss',
+            'src/styles/blocks/garden-menu.scss',
+            'src/styles/blocks/og-card.scss'
         ]) {
             const compiled = compile(entry, { style: 'expanded', quietDeps: true }).css;
             expect(compiled.length).toBeGreaterThan(0);

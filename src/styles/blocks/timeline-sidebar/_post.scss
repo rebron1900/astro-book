@@ -1,0 +1,150 @@
+/* ==========================================================================
+   时间线侧栏 · post 频道样式（由 _timeline-sidebar.scss 按原顺序 @import）
+   ========================================================================== */
+
+/* ---------- 1. 文章：扉页版记 + 权重标签云 + 目录 + 旧书 ---------- */
+
+.tside-colophon-num {
+    display: flex;
+    align-items: baseline;
+    gap: 0.28rem;
+    line-height: 1.1;
+}
+
+.tside-colophon-num strong {
+    color: var(--body-font-color);
+    font-size: 1.05rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.tside-colophon-num span {
+    color: var(--gray-600);
+    font-size: var(--fs-xs);
+}
+
+.tside-colophon-sub {
+    margin: 0.24rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+}
+
+.tside-tagcloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.34rem;
+    margin-block-start: 0.55rem;
+}
+
+.tside-tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.22rem;
+    padding: 0.14rem 0.44rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--body-font-color) 11%, transparent);
+    background: color-mix(in srgb, var(--body-font-color) 2.5%, transparent);
+    color: var(--gray-700);
+    font-size: 0.75rem;
+    line-height: 1.45;
+    text-decoration: none;
+    transition:
+        border-color 120ms ease,
+        color 120ms ease,
+        background-color 120ms ease;
+}
+
+.tside-tag small {
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.tside-tag:hover {
+    border-color: color-mix(in srgb, var(--color-link) 45%, transparent);
+    color: var(--color-link);
+}
+
+.tside-toc-posts {
+    display: grid;
+    gap: 0.48rem;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tside-toc-posts li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.08rem;
+}
+
+.tside-toc-posts a {
+    color: var(--gray-700);
+    font-size: var(--tside-fs-body);
+    line-height: 1.45;
+    text-decoration: none;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    transition: color 120ms ease;
+}
+
+.tside-toc-posts a:hover {
+    color: var(--color-link);
+}
+
+.tside-toc-post-meta {
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+    font-variant-numeric: tabular-nums;
+}
+
+.tside-old-posts {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tside-old-posts li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.45rem;
+}
+
+.tside-old-posts li[hidden] {
+    display: none;
+}
+
+.tside-old-year {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--tside-fs-meta);
+    font-variant-numeric: tabular-nums;
+}
+
+.tside-old-year.is-exact {
+    color: var(--color-link);
+    font-weight: 600;
+}
+
+.tside-old-posts a {
+    color: var(--gray-700);
+    font-size: var(--tside-fs-body);
+    line-height: 1.4;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tside-old-posts a:hover {
+    color: var(--color-link);
+}

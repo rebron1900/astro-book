@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { TimelineEntry } from '../../src/api/store';
@@ -501,8 +501,14 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
 
     it('音乐侧栏模板与时间线筛选栏满足结构约定', () => {
         const root = path.join(__dirname, '..', '..');
-        const sidebar = readFileSync(path.join(root, 'src', 'components', 'islands', 'TimelineSidebar.astro'), 'utf8');
+        const shell = readFileSync(path.join(root, 'src', 'components', 'islands', 'TimelineSidebar.astro'), 'utf8');
+        const sidebar = readFileSync(
+            path.join(root, 'src', 'components', 'islands', 'timeline-sidebar', 'SidebarMusic.astro'),
+            'utf8'
+        );
         const list = readFileSync(path.join(root, 'src', 'components', 'islands', 'List.astro'), 'utf8');
+
+        expect(shell).toContain('<SidebarMusic model={model} />');
 
         // 收听总览、常听排行标题右侧无辅助文字
         expect(sidebar).toMatch(/<header class="tside-head">\s*<h2 class="tside-title">收听总览<\/h2>\s*<\/header>/);
@@ -517,14 +523,19 @@ describe('buildTimelineSidebarModel（差异化分类侧栏）', () => {
 
     it('阅读侧栏模板与样式满足方案 D 约定（所有栏目标题右侧无文本、青黛强调色、已清理旧书架样式）', () => {
         const root = path.join(__dirname, '..', '..');
-        const sidebar = readFileSync(path.join(root, 'src', 'components', 'islands', 'TimelineSidebar.astro'), 'utf8');
-        const scss = readFileSync(path.join(root, 'src', 'styles', 'blocks', '_timeline-sidebar.scss'), 'utf8');
+        const shell = readFileSync(path.join(root, 'src', 'components', 'islands', 'TimelineSidebar.astro'), 'utf8');
+        const readingBlock = readFileSync(
+            path.join(root, 'src', 'components', 'islands', 'timeline-sidebar', 'SidebarReading.astro'),
+            'utf8'
+        );
+        const scssDir = path.join(root, 'src', 'styles', 'blocks', 'timeline-sidebar');
+        const scss = readdirSync(scssDir)
+            .filter((name) => name.endsWith('.scss'))
+            .sort()
+            .map((name) => readFileSync(path.join(scssDir, name), 'utf8'))
+            .join('\n');
 
-        const startIdx = sidebar.indexOf("model.kind === 'reading'");
-        const endIdx = sidebar.indexOf("model.kind === 'media'");
-        expect(startIdx).toBeGreaterThan(-1);
-        expect(endIdx).toBeGreaterThan(startIdx);
-        const readingBlock = sidebar.slice(startIdx, endIdx);
+        expect(shell).toContain('<SidebarReading model={model} emitDataPool={emitDataPool} />');
 
         const heads = [...readingBlock.matchAll(/<header class="tside-head">([\s\S]*?)<\/header>/g)];
         expect(heads).toHaveLength(3);

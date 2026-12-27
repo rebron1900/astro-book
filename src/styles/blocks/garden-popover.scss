@@ -1,0 +1,171 @@
+/* ==========================================================================
+   花园与文章站内链样式 + 悬停预览卡片（.garden-popover）
+   仅在花园页与文章正文页按需加载
+   ========================================================================== */
+
+/* 花园正文链接：站内链（笔记互链、站内页面）用「高亮底纹 + 无下划线」，
+   站外链保留下划线并在末尾加 ↗。和 Quartz 的 internal / external 区分同一思路，
+   这里只借语义、配色仍用站点的链接色。 */
+.garden-note .garden-note-body,
+.book-article {
+    a.link-internal {
+        padding: 0.05em 0.18em;
+        border-radius: 3px;
+        background: color-mix(in srgb, var(--color-link) 8%, transparent);
+        text-decoration: none;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+
+        &:hover {
+            color: var(--color-hover-link);
+            background: color-mix(in srgb, var(--color-hover-link) 14%, transparent);
+        }
+
+        /* 图片链接不垫底色，否则图外会多一圈方块 */
+        &:has(> img) {
+            padding: 0;
+            background: none;
+        }
+    }
+}
+
+/* 站外链的样式只在花园正文生效；博客存量外链外观保持原样 */
+.garden-note .garden-note-body {
+    a.link-external {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.22em;
+
+        &::after {
+            content: '↗';
+            display: inline-block;
+            margin-inline-start: 0.12em;
+            font-size: 0.78em;
+            line-height: 1;
+            transform: translateY(-0.18em);
+            opacity: 0.55;
+        }
+
+        &:hover::after {
+            opacity: 1;
+        }
+    }
+}
+
+/* 花园站内链预览：卡片外观沿用全局 .tippy-box，这里只管内部排版 */
+.garden-popover {
+    inline-size: min(28rem, calc(100vw - 3rem));
+
+    .garden-popover-title {
+        display: block;
+        margin-bottom: 0.15em;
+        color: var(--color-link);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    /* 目标页正文整体预览：和 Quartz 一样限高滚动，避免一张卡片盖满屏幕 */
+    .garden-popover-body {
+        max-block-size: 18rem;
+        margin: 0.3em -0.2em 0;
+        padding: 0.1em 0.2em 0.2em;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        color: var(--body-font-color);
+        font-size: 0.95em;
+        line-height: 1.65;
+        scrollbar-width: thin;
+
+        &::-webkit-scrollbar {
+            inline-size: 4px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            border-radius: 999px;
+            background: var(--gray-300);
+        }
+
+        :is(h1, h2, h3, h4, h5, h6) {
+            margin: 0.7em 0 0.3em;
+            font-size: 1.02em;
+            line-height: 1.35;
+        }
+
+        /* 目标页正文首个 H1 在真实页面已被页面标题替代，预览里也不再重复 */
+        > h1:first-child {
+            display: none;
+        }
+
+        p {
+            margin: 0.35em 0;
+        }
+
+        a {
+            color: var(--color-link);
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
+        }
+
+        :is(ul, ol) {
+            margin: 0.35em 0;
+            padding-inline-start: 1.2em;
+        }
+
+        li {
+            margin: 0.15em 0;
+        }
+
+        img,
+        video {
+            max-inline-size: 100%;
+            block-size: auto;
+            border-radius: 0.3rem;
+        }
+
+        blockquote {
+            margin: 0.45em 0;
+            padding-inline-start: 0.7em;
+            border-inline-start: 2px solid var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        pre {
+            margin: 0.45em 0;
+            padding: 0.5em 0.6em;
+            overflow-x: auto;
+            font-size: 0.85em;
+        }
+
+        code {
+            font-size: 0.9em;
+        }
+
+        table {
+            display: block;
+            overflow-x: auto;
+        }
+
+        hr {
+            margin: 0.7em 0;
+        }
+
+        .garden-note-meta {
+            display: none;
+        }
+    }
+
+    .garden-popover-meta {
+        margin-top: 0.3em;
+        color: var(--gray-600);
+        font-size: 0.9em;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    &.garden-popover-loading {
+        min-inline-size: 2.5rem;
+        color: var(--gray-600);
+        text-align: center;
+    }
+}

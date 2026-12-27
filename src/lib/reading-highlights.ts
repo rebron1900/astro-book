@@ -15,15 +15,9 @@
  * 颜色不输出色值，改用 CSS 变量类名（见 timeline.scss 的 --rd-hl-accent）。
  */
 import { MAX_HIGHLIGHTS, type ReadingHighlight } from './reading';
+import { escapeHtml } from './utils/format';
 
-export function escapeHtml(input: string): string {
-    return String(input ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
+export { escapeHtml };
 
 /** 正文里的换行保留成段落，空行分段。 */
 function paragraphs(content: string): string {

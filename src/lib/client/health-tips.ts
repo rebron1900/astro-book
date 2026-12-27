@@ -139,14 +139,8 @@ function bootstrap(): void {
         });
     });
 
-    // 只为键盘可达性打标记（不建实例）；换页与新插入的卡片由观察器补
-    const mark = (root: ParentNode = document) => {
-        root.querySelectorAll<HTMLElement>(SELECTOR).forEach((el) => {
-            if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
-        });
-    };
+    // 只为键盘可达性打标记（不建实例）；换页由 initHealthTips（onPageLoad）补，新插入卡片由观察器补
     mark();
-    document.addEventListener('astro:page-load', () => mark());
     document.addEventListener('astro:after-swap', () => mark());
 
     if (typeof MutationObserver === 'undefined') return;
@@ -156,8 +150,15 @@ function bootstrap(): void {
     else document.addEventListener('DOMContentLoaded', start, { once: true });
 }
 
-/** 由 List.astro 通过 onPageLoad 调用；引导器常驻，导航后不需要重新装。 */
+function mark(root: ParentNode = document): void {
+    root.querySelectorAll<HTMLElement>(SELECTOR).forEach((el) => {
+        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    });
+}
+
+/** 由 List.astro 通过 onPageLoad 调用；引导器常驻，每次导航补打键盘可达性标记。 */
 export function initHealthTips(): () => void {
     bootstrap();
+    mark();
     return () => {};
 }

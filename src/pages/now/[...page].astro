@@ -127,21 +127,12 @@ const { page } = Astro.props;
                     </div>
                 ))
             }
-            <div class="flex flex-wrap btn-more justify-center" style="padding: 3rem; gap:1.5rem">
-                {
-                    page.url.next && (
-                        <a
-                            class="loader"
-                            href="javascript:(void)"
-                            hx-trigger="revealed"
-                            hx-get={`${page.url.next}`}
-                            hx-target="#atk-memoslist"
-                            hx-swap="beforeend"
-                            hx-select="#atk-memoslist"
-                            hx-push-url="true"
-                        />
-                    )
-                }
+            <div
+                class="flex flex-wrap btn-more justify-center"
+                style="padding: 3rem; gap:1.5rem"
+                data-next-url={page.url.next || undefined}
+            >
+                {page.url.next && <a class="loader" href={page.url.next} aria-label="加载下一页随记" />}
             </div>
         </div>
     </div>
@@ -160,3 +151,10 @@ const { page } = Astro.props;
         </aside>
     </Fragment>
 </BaseLayout>
+
+<script>
+    import { onPageLoad } from '../../lib/client/mount';
+    import initNowInfinite from '../../lib/client/now-infinite';
+
+    onPageLoad(initNowInfinite);
+</script>

@@ -1,6 +1,6 @@
 import { Show, createSignal, onCleanup, onMount } from 'solid-js';
 import type { FootprintData } from '../../lib/footprint';
-import { ACTIVITY_MODE_EVENT, type ActivityModeDetail } from '../../lib/client/activity';
+import { ACTIVITY_MODE_EVENT, type ActivityMode, type ActivityModeDetail } from '../../lib/client/activity';
 import ExerciseFootprint from './ExerciseFootprint';
 
 export interface ExerciseFootprintLoaderProps {
@@ -9,7 +9,7 @@ export interface ExerciseFootprintLoaderProps {
     /** Mapbox public token */
     token: string;
     /** 合并页用：只在足迹模式下创建地图（不传 = 一直激活） */
-    activeMode?: 'exercise' | 'footprint';
+    activeMode?: ActivityMode;
 }
 
 /**
@@ -69,9 +69,7 @@ export default function ExerciseFootprintLoader(props: ExerciseFootprintLoaderPr
                         <aside class="ex-fp-panel" aria-label="足迹时间线">
                             <div class="ex-fp-empty" role="status">
                                 <p class="ex-fp-empty-title">{failed() ? '足迹数据没有取到' : '正在加载足迹…'}</p>
-                                <p class="ex-fp-empty-text">
-                                    {failed() ? '刷新页面可以再试一次；运动时间线不受影响。' : '标点和游记按省份排好后就出现。'}
-                                </p>
+                                <p class="ex-fp-empty-text">{failed() ? '刷新页面可以再试一次；运动时间线不受影响。' : '标点和游记按省份排好后就出现。'}</p>
                             </div>
                         </aside>
                     </div>

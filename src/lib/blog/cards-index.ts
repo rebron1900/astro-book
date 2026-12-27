@@ -6,18 +6,68 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import type { Post } from '../../api/ghost-types';
+import type { Memo, NeoDBMark } from '../../api/types';
+import type { Activity } from '../activity-types';
+import type { EmbyEntry } from '../emby';
+import type { HealthDay } from '../health';
+import type { MusicDay } from '../music';
+import type { ReadingDayBook } from '../reading';
 import { findBlockTags } from './block-tags';
 
-export interface CardEntry {
-    rid: string;
-    data: any;
+export interface CardReadingData {
+    date: string;
+    book: ReadingDayBook;
 }
+
+export interface CardDataByKind {
+    post: Post & { type?: string };
+    memo: Memo;
+    neodb: NeoDBMark;
+    strava: Activity;
+    reading: CardReadingData;
+    media: EmbyEntry;
+    health: HealthDay;
+    music: MusicDay;
+}
+
+export type CardKind = keyof CardDataByKind;
+
+export interface RawCardEntry<K extends CardKind = CardKind> {
+    rid: string;
+    data: CardDataByKind[K];
+}
+
+export type CardEntry<K extends CardKind = CardKind> = {
+    [P in K]: {
+        kind: P;
+        rid: string;
+        data: CardDataByKind[P];
+    };
+}[K];
+
+export type CardsByKind = {
+    [K in CardKind]: Record<string, RawCardEntry<K>>;
+};
 
 export interface CardsIndex {
     version: number;
     count: number;
-    counts: Record<string, number>;
-    cards: Record<string, Record<string, CardEntry>>;
+    counts: Record<CardKind, number>;
+    cards: CardsByKind;
+}
+
+export function isCardKind(value: string): value is CardKind {
+    return (
+        value === 'post' ||
+        value === 'memo' ||
+        value === 'neodb' ||
+        value === 'strava' ||
+        value === 'reading' ||
+        value === 'media' ||
+        value === 'health' ||
+        value === 'music'
+    );
 }
 
 let cached: CardsIndex | null = null;
@@ -43,10 +93,15 @@ export function resetCardsIndexCache(): void {
     cached = null;
 }
 
-/** 取一张公开卡片；不存在返回 null（由调用方 fail-closed）。 */
+/** 取一张公开卡片（按 `kind` 判别联合类型）；不存在返回 null（由调用方 fail-closed）。 */
+export function getCard<K extends CardKind>(kind: K, id: string): CardEntry<K> | null;
+export function getCard(kind: string, id: string): CardEntry | null;
 export function getCard(kind: string, id: string): CardEntry | null {
+    if (!isCardKind(kind)) return null;
     const index = loadCardsIndex();
-    return index.cards?.[kind]?.[id] ?? null;
+    const raw = index.cards?.[kind]?.[id];
+    if (!raw) return null;
+    return { kind, rid: raw.rid, data: raw.data } as CardEntry;
 }
 
 /** 从渲染后的正文 HTML 中提取引用的卡片短代码。 */

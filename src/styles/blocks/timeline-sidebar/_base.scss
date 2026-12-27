@@ -1,0 +1,384 @@
+/* ==========================================================================
+   时间线各分类页专属右侧栏（TimelineSidebar.astro）
+   每个分类采用贴合自身内容气质的专属版式，内容丰满度自然撑起 1080p 视口：
+   - post:    书斋版记 + 历年细柱 + 权重标签云 + 最近长文 + 旧书翻阅
+   - memo:    9×7 手账热力图 + 24h 出没柱 + 星期节律 + 年度足迹 + 碎片底栏
+   - reading: 阅读脉搏：状态环 + 书房极值 2×2 + 近 12 月双色柱 + 3-Tab 书架/书摘
+   - media:   3×3 迷你海报墙 + 影/剧分段占比 + 长情剧单 + 高分片单
+   - strava:  大号里程碑 Hero + 近12月柱 + PR 最佳纪录 + 项目胶囊 + 最近动静 + 看板入口
+   - health:  身体状态环 + 28天节律矩阵 + 交互体征示波器 + 体能平衡仪 + 身体极值
+   ========================================================================== */
+
+.tside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    min-inline-size: 0;
+    /* 6 个垂类侧栏统一四级字号标尺：标题 > 指标 > 正文 > 辅助 */
+    --tside-fs-title: 0.875rem;
+    --tside-fs-kpi: 0.8125rem;
+    --tside-fs-body: 0.75rem;
+    --tside-fs-meta: var(--fs-xs);
+}
+
+.tside[data-kind='post'] {
+    --tside-accent: var(--color-link);
+}
+.tside[data-kind='memo'] {
+    --tside-accent: #10b981;
+}
+.tside[data-kind='reading'] {
+    gap: 1.4rem;
+    --tside-accent: #0d9488;
+}
+.tside[data-kind='media'] {
+    gap: 1.4rem;
+    --tside-accent: #8b5cf6;
+}
+.tside[data-kind='strava'] {
+    --tside-accent: #f97316;
+}
+.tside[data-kind='health'] {
+    --tside-accent: #ec4899;
+}
+
+.tside-section {
+    min-inline-size: 0;
+}
+
+.tside-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.tside-title {
+    margin: 0;
+    color: var(--body-font-color);
+    font-size: var(--tside-fs-title);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+}
+
+.tside-meta {
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.tside-section-foot {
+    margin-block-start: 0.55rem;
+}
+
+.tside-foot-link {
+    display: inline-block;
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+    text-decoration: none;
+    transition: color 120ms ease;
+}
+
+.tside-foot-link:hover {
+    color: var(--color-link);
+}
+
+.tside-toc-relitu {
+    margin-bottom: 0;
+}
+
+.tside-toc-relitu > strong {
+    display: block;
+    margin: 0 0 0.45rem;
+    color: var(--body-font-color);
+    font-size: var(--tside-fs-title);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+}
+
+.tside-toc-relitu .relitu-count {
+    font-size: var(--fs-xs);
+}
+
+.tside-caption {
+    margin: 0.45rem 0 0;
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+    line-height: 1.45;
+}
+
+.tside-footnote {
+    margin: 0.55rem 0 0;
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+    line-height: 1.5;
+}
+
+.tside-footnote a {
+    color: var(--gray-700);
+    text-decoration: none;
+}
+
+.tside-footnote a:hover {
+    color: var(--color-link);
+    text-decoration: underline;
+}
+
+/* ---------- 通用小积木：竖柱图 / 紧凑横向细条 / 三列数字 ---------- */
+
+.tside-vbars {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 3px;
+    margin-block-start: 0.6rem;
+}
+
+.tside-vbar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.22rem;
+    min-inline-size: 0;
+}
+
+.tside-vbar-track {
+    display: flex;
+    align-items: flex-end;
+    inline-size: 100%;
+    block-size: 2.35rem;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--body-font-color) 4%, transparent);
+    overflow: hidden;
+}
+
+.tside-vbars--compact .tside-vbar-track {
+    block-size: 1.9rem;
+}
+
+.tside-vbar-fill {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--h, 8%);
+    border-radius: 2px 2px 0 0;
+    background: color-mix(in srgb, var(--tside-accent, var(--color-link)) 70%, transparent);
+}
+
+.tside-vbars-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+}
+
+.tside-vbars-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+}
+
+.tside-vbars-legend-item i {
+    display: inline-block;
+    inline-size: 0.42rem;
+    block-size: 0.42rem;
+    border-radius: 1.5px;
+}
+
+.tside-vbars-legend-item i.is-km {
+    background: color-mix(in srgb, var(--tside-accent, var(--color-link)) 78%, transparent);
+}
+
+.tside-vbars-legend-item i.is-count {
+    background: color-mix(in srgb, var(--color-link) 62%, transparent);
+}
+
+.tside-vbars-legend-item i.is-hours {
+    background: color-mix(in srgb, var(--tside-accent, var(--color-link)) 82%, transparent);
+}
+
+.tside-vbars-legend-item i.is-highlights {
+    background: color-mix(in srgb, var(--color-link) 62%, transparent);
+}
+
+.tside-vbars-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-block-start: 0.34rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+}
+
+.tside-vbars--dual {
+    gap: 4px;
+}
+
+.tside-vbar-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5px;
+    inline-size: 100%;
+}
+
+.tside-vbars--dual .tside-vbar-track {
+    block-size: 2.6rem;
+    border-radius: 1.5px;
+}
+
+/* 近 12 个月柱：悬停/聚焦时聚焦当前月，其余月柔和退后（tippy 挂 body，视觉零抖动） */
+.tside-vbars--dual .tside-vbar-col {
+    cursor: pointer;
+    border-radius: 3px;
+    transition: opacity 140ms ease;
+}
+
+.tside-vbars--dual:has(.tside-vbar-col:hover) .tside-vbar-col:not(:hover) {
+    opacity: 0.45;
+}
+
+.tside-vbars--dual .tside-vbar-col:hover,
+.tside-vbars--dual .tside-vbar-col:focus-visible {
+    opacity: 1;
+}
+
+.tside-vbars--dual .tside-vbar-col:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--tside-accent, var(--color-link)) 55%, transparent);
+    outline-offset: 2px;
+}
+
+.tside-vbar-fill--km {
+    border-radius: 1.5px 1.5px 0 0;
+    background: color-mix(in srgb, var(--tside-accent, var(--color-link)) 78%, transparent);
+}
+
+.tside-vbar-fill--count {
+    border-radius: 1.5px 1.5px 0 0;
+    background: color-mix(in srgb, var(--color-link) 62%, transparent);
+}
+
+.tside-vbar-fill--hours {
+    border-radius: 1.5px 1.5px 0 0;
+    background: color-mix(in srgb, var(--tside-accent, var(--color-link)) 82%, transparent);
+}
+
+.tside-vbar-fill--hl {
+    border-radius: 1.5px 1.5px 0 0;
+    background: color-mix(in srgb, var(--color-link) 62%, transparent);
+}
+
+.tside-vbar-label {
+    min-block-size: 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.tside-vbars--dual .tside-vbar-col:first-child .tside-vbar-label {
+    align-self: flex-start;
+}
+
+.tside-vbars--dual .tside-vbar-col:last-child .tside-vbar-label {
+    align-self: flex-end;
+}
+
+.tside-hbars {
+    display: grid;
+    gap: 0.34rem;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tside-hbars li {
+    display: grid;
+    grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.tside-hbar-label {
+    min-inline-size: 0;
+    color: var(--gray-600);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tside-hbars--sports li {
+    grid-template-columns: minmax(0, 3.8rem) minmax(0, 1fr) auto;
+    gap: 0.42rem;
+}
+
+.tside-hbars--sports .tside-hbar-val {
+    min-inline-size: 2.1rem;
+    white-space: nowrap;
+}
+
+.tside-hbar-track {
+    display: block;
+    block-size: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--body-font-color) 8%, transparent);
+    overflow: hidden;
+}
+
+.tside-hbar-fill {
+    display: block;
+    block-size: 100%;
+    inline-size: var(--w, 0%);
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--tside-accent, var(--color-link)) 72%, transparent);
+}
+
+.tside-hbar-val {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    min-inline-size: 1.5rem;
+    text-align: end;
+}
+
+.tside-inline-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin: 0;
+}
+
+.tside-inline-stats--quad {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem 0.65rem;
+    margin-block-start: 0.55rem;
+}
+
+.tside-inline-stats > div.is-tip-host {
+    cursor: help;
+}
+
+.tside-inline-stats > div {
+    min-inline-size: 0;
+}
+
+.tside-inline-stats dt {
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+    line-height: 1.3;
+}
+
+.tside-inline-stats dd {
+    margin: 0.1rem 0 0;
+    color: var(--body-font-color);
+    font-size: var(--tside-fs-kpi);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+}

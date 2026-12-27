@@ -60,4 +60,12 @@ describe('图标动效的生成产物', () => {
             expect(css, name).toContain(`.anim-icon[data-anim="${name}"] .ai`);
         }
     });
+
+    it('体积预算与 prefers-reduced-motion 约束不回退', () => {
+        const css = readFileSync('src/styles/animate-icons.css', 'utf8');
+        // P2 关键帧抽稀后从约 72KB 压到约 43.7KB；预算设 50KB 防回退
+        expect(Buffer.byteLength(css)).toBeLessThan(50 * 1024);
+        expect(css).toContain('@media (prefers-reduced-motion: no-preference)');
+        expect(css).not.toContain('.anim-icon:hover');
+    });
 });

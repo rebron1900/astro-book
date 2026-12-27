@@ -20,7 +20,7 @@ export const REPLAY_TRANSPARENT = 'rgba(0, 0, 0, 0)';
 export const REPLAY_HIDDEN_LAYERS = [LAYER_BASE, LAYER_FOCUS_GLOW, LAYER_FOCUS, LAYER_HALO, LAYER_HOVER];
 
 /** 用户操作地图后自动旋转暂停的时长；重播结束后稍晚一点恢复 */
-export const ROTATE_PAUSE_MS = 4200;
+export { ROTATE_PAUSE_MS } from '../../utils/map-shared';
 export const ROTATE_RESUME_AFTER_REPLAY_MS = 1200;
 
 /**
@@ -29,9 +29,7 @@ export const ROTATE_RESUME_AFTER_REPLAY_MS = 1200;
  * 实测把运动页的常驻帧率压到 40 上下；改成每 ROTATE_STEP_MS 转一次、
  * 角度按实际经过时间补，肉眼速度不变（3.6°/s），重绘次数少一半以上。
  */
-export const ROTATE_STEP_MS = 40;
-/** 每毫秒转多少度：0.06°/帧 @60fps ≈ 3.6°/s */
-export const ROTATE_DEG_PER_MS = 0.0036;
+export { ROTATE_STEP_MS, ROTATE_DEG_PER_MS } from '../../utils/map-shared';
 
 /** 第一视角重播：镜头压低、朝行进方向看，并稍微看向前方 */
 export const REPLAY_PITCH = 66;
@@ -59,19 +57,8 @@ export const NO_MATCH: FilterSpecification = ['==', ['get', 'id'], '__ex-map-no-
  */
 export const PRIVACY_CITIES: Array<{ name: string; bounds: [number, number, number, number] }> = [{ name: '自贡市', bounds: [104.6, 29.2, 105.0, 29.5] }];
 
-/** 3D 地形（单条轨迹视角） */
-export const DEM_SOURCE = 'ex-terrain-dem';
-export const HILLSHADE_LAYER = 'ex-terrain-hillshade';
-
-export const MAP_STYLES = {
-    light: 'mapbox://styles/mapbox/light-v11',
-    dark: 'mapbox://styles/mapbox/dark-v11'
-} as const;
-
-export type MapTheme = keyof typeof MAP_STYLES;
-
-export const INITIAL_CENTER: [number, number] = [108.14, 33.87];
-export const INITIAL_ZOOM = 3.2;
+/** 3D 地形、底图样式与初始视野与足迹地图共用（统一维护在 utils/map-shared） */
+export { DEM_SOURCE, HILLSHADE_LAYER, MAP_STYLES, INITIAL_CENTER, INITIAL_ZOOM, type MapTheme } from '../../utils/map-shared';
 
 /** 单条轨迹的最小跨度（约 60 米），避免极短轨迹在 fitBounds 时算出极端缩放 */
 export const MIN_BOUNDS_SPAN = 0.0006;

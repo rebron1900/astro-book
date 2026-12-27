@@ -1,6 +1,6 @@
 import { For, Show, createEffect, onCleanup, onMount } from 'solid-js';
 import { escapeHtml } from '../../lib/client/dom';
-import { delegate } from 'tippy.js';
+import { createTippyDelegate } from '../../lib/client/tippy';
 import 'tippy.js/dist/tippy.css';
 import 'tippy.js/themes/light.css';
 import type { ExerciseRecord, ExerciseScope, MonthCell } from '../../lib/exercise';
@@ -469,7 +469,7 @@ export default function ExerciseStats(props: ExerciseStatsProps) {
     onMount(() => {
         if (!calendarCard) return;
         // tippy.delegate 用事件委托：切月份后新生成的格子也能直接有 tooltip
-        const instance = delegate(calendarCard, {
+        const instance = createTippyDelegate(calendarCard, {
             target: '[data-cal-tip]',
             allowHTML: true,
             interactive: true,

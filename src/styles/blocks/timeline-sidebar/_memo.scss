@@ -1,0 +1,332 @@
+/* ==========================================================================
+   时间线侧栏 · memo 频道样式（由 _timeline-sidebar.scss 按原顺序 @import）
+   ========================================================================== */
+
+/* ---------- 2. 随记：年度足迹 + 往年今日碎片 ---------- */
+
+.tside-flip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    padding: 0.1rem 0.38rem;
+    border: 1px solid color-mix(in srgb, var(--body-font-color) 11%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+    line-height: 1.4;
+    cursor: pointer;
+    transition:
+        border-color 120ms ease,
+        color 120ms ease,
+        background-color 120ms ease;
+}
+
+.tside-flip-btn:hover {
+    border-color: color-mix(in srgb, var(--tside-accent) 45%, transparent);
+    background: color-mix(in srgb, var(--tside-accent) 6%, transparent);
+    color: var(--body-font-color);
+}
+
+.tside-flip-btn.is-spinning svg {
+    animation: tside-spin 360ms ease;
+}
+
+@keyframes tside-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* 记忆虫洞：与全站明暗主题融为一体的极简天文星图风格 */
+.tside-wormhole {
+    position: relative;
+    margin-block-start: 0.55rem;
+    padding: 0.74rem 0.82rem;
+    border-radius: var(--radius-card);
+    corner-shape: squircle;
+    border: 1px solid var(--surface-card-border);
+    background:
+        radial-gradient(95% 85% at 92% 8%, color-mix(in srgb, var(--tside-accent) 10%, transparent), transparent 62%),
+        radial-gradient(85% 80% at 8% 96%, color-mix(in srgb, var(--color-link) 7%, transparent), transparent 60%),
+        var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    transition:
+        border-color 200ms ease,
+        box-shadow 220ms ease,
+        transform 180ms ease;
+}
+
+.tside-wormhole:hover {
+    border-color: color-mix(in srgb, var(--tside-accent) 38%, transparent);
+    box-shadow: 0 6px 18px -12px color-mix(in srgb, var(--tside-accent) 35%, transparent);
+}
+
+.tside-wormhole:active {
+    transform: scale(0.985);
+}
+
+.tside-wormhole:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--tside-accent) 60%, transparent);
+    outline-offset: 2px;
+}
+
+/* 极简星图微点（随主题明暗自适应，克制不抢眼） */
+.tside-wormhole-stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(1px 1px at 14% 24%, color-mix(in srgb, var(--body-font-color) 32%, transparent), transparent),
+        radial-gradient(1px 1px at 38% 72%, color-mix(in srgb, var(--tside-accent) 45%, transparent), transparent),
+        radial-gradient(1.2px 1.2px at 66% 18%, color-mix(in srgb, var(--color-link) 42%, transparent), transparent),
+        radial-gradient(1px 1px at 84% 76%, color-mix(in srgb, var(--body-font-color) 28%, transparent), transparent),
+        radial-gradient(1px 1px at 26% 86%, color-mix(in srgb, var(--tside-accent) 40%, transparent), transparent),
+        radial-gradient(1px 1px at 76% 52%, color-mix(in srgb, var(--body-font-color) 25%, transparent), transparent);
+    opacity: 0.72;
+    animation: tside-stars-twinkle 4.8s ease-in-out infinite;
+}
+
+.tside-wormhole-stars--near {
+    background-image:
+        radial-gradient(1.4px 1.4px at 22% 36%, color-mix(in srgb, var(--tside-accent) 52%, transparent), transparent),
+        radial-gradient(1.3px 1.3px at 72% 82%, color-mix(in srgb, var(--color-link) 46%, transparent), transparent),
+        radial-gradient(1.5px 1.5px at 88% 28%, color-mix(in srgb, var(--tside-accent) 56%, transparent), transparent);
+    animation-duration: 3.4s;
+    animation-delay: -1.4s;
+}
+
+/* 右上角极简天文星盘双轨 */
+.tside-wormhole-vortex {
+    position: absolute;
+    inset-block-start: -1.55rem;
+    inset-inline-end: -1.55rem;
+    inline-size: 4.8rem;
+    block-size: 4.8rem;
+    border-radius: 50%;
+    border: 1px dashed color-mix(in srgb, var(--tside-accent) 30%, transparent);
+    pointer-events: none;
+    animation: tside-orbit-spin 24s linear infinite;
+}
+
+.tside-wormhole-vortex::after {
+    content: '';
+    position: absolute;
+    inset: 0.7rem;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--color-link) 22%, transparent);
+    border-inline-start-color: transparent;
+}
+
+/* 穿越瞬间的径向星光拉丝 */
+.tside-wormhole-streaks {
+    position: absolute;
+    inset: -45%;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+        from 0deg,
+        transparent 0deg 12deg,
+        color-mix(in srgb, var(--tside-accent) 28%, transparent) 13deg 14.5deg,
+        transparent 15.5deg 27deg,
+        color-mix(in srgb, var(--color-link) 24%, transparent) 28deg 29deg,
+        transparent 30deg 36deg
+    );
+    mask-image: radial-gradient(circle, transparent 16%, #000 44%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle, transparent 16%, #000 44%, transparent 72%);
+    opacity: 0;
+    transform: scale(0.35) rotate(0deg);
+    pointer-events: none;
+}
+
+/* 穿越瞬间的中心脉冲环 */
+.tside-wormhole-pulse {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: 5.5rem;
+    block-size: 5.5rem;
+    border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--tside-accent) 55%, transparent);
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.tside-wormhole.is-warping-out .tside-wormhole-streaks {
+    animation: tside-hyperspace 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tside-wormhole.is-warping-out .tside-wormhole-pulse {
+    animation: tside-wormhole-ripple 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tside-wormhole.is-warping-out .tside-wormhole-vortex {
+    animation-duration: 1.1s;
+}
+
+.tside-wormhole-meta {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.36rem;
+    line-height: 1.2;
+}
+
+.tside-wormhole-dot {
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: 50%;
+    background: var(--tside-accent);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--tside-accent) 60%, transparent);
+    flex-shrink: 0;
+}
+
+.tside-wormhole-date {
+    color: var(--body-font-color);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+}
+
+.tside-wormhole-ago {
+    margin-inline-start: auto;
+    padding: 0.06rem 0.36rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--tside-accent) 22%, transparent);
+    background: color-mix(in srgb, var(--tside-accent) 9%, transparent);
+    color: color-mix(in srgb, var(--tside-accent) 82%, var(--body-font-color));
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.tside-wormhole-text {
+    position: relative;
+    z-index: 1;
+    margin: 0.44rem 0 0;
+    color: var(--gray-700);
+    font-size: 0.75rem;
+    line-height: 1.58;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+    transition:
+        opacity 190ms ease,
+        transform 210ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 190ms ease;
+}
+
+.tside-wormhole.is-warping-out .tside-wormhole-text {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(0.92) translateY(-4px);
+}
+
+.tside-wormhole.is-warping-in .tside-wormhole-text {
+    animation: tside-wormhole-emerge 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes tside-stars-twinkle {
+    0%,
+    100% {
+        opacity: 0.4;
+    }
+    50% {
+        opacity: 0.9;
+    }
+}
+
+@keyframes tside-orbit-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes tside-hyperspace {
+    0% {
+        opacity: 0;
+        transform: scale(0.32) rotate(0deg);
+    }
+    35% {
+        opacity: 0.9;
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.7) rotate(26deg);
+    }
+}
+
+@keyframes tside-wormhole-ripple {
+    0% {
+        transform: translate(-50%, -50%) scale(0.25);
+        opacity: 0.8;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(2.15);
+        opacity: 0;
+    }
+}
+
+@keyframes tside-wormhole-emerge {
+    0% {
+        opacity: 0;
+        filter: blur(5px);
+        transform: scale(1.05) translateY(5px);
+    }
+    100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: scale(1) translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tside-wormhole-stars,
+    .tside-wormhole-vortex,
+    .tside-wormhole-streaks,
+    .tside-wormhole-pulse,
+    .tside-flip-btn.is-spinning svg {
+        animation: none;
+    }
+}
+
+.tside-memo-old {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tside-memo-old li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+}
+
+.tside-memo-old li[hidden] {
+    display: none;
+}
+
+.tside-memo-old-text {
+    margin: 0;
+    color: var(--gray-700);
+    font-size: var(--tside-fs-body);
+    line-height: 1.48;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}

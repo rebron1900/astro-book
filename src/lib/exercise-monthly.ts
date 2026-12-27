@@ -8,6 +8,7 @@
  */
 import type { ExerciseRecord, SportKey } from './exercise';
 import { SPORT_META, SPORT_ORDER } from './exercise';
+import { pad2 } from './utils/format';
 
 export interface MonthlySportSummary {
     key: SportKey;
@@ -54,10 +55,6 @@ export interface ExerciseMonthSummary {
     longest: ExerciseRecord | null;
     /** 当月全部记录，按日期时间倒序 */
     records: ExerciseRecord[];
-}
-
-function pad2(value: number): string {
-    return String(value).padStart(2, '0');
 }
 
 /** 自然月最后一天 YYYY-MM-DD（自动适配 28/29/30/31 天与闰年） */

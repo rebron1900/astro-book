@@ -14,20 +14,22 @@
  * - `exercise-map/route-data.ts` 轨迹解码 / 包围盒 / 加载
  * - `exercise-map/geometry.ts`  几何与动画数学
  * - `exercise-map/layers.ts`    路线图层样式
+ * - `exercise-map/replay.ts`    显式重播状态机（idle/playing/paused/finished）与轨迹插值
+ * - `exercise-map/filters.ts`   范围过滤、上下文回退与隐私范围纯函数
  *
  * SSR 安全：模块顶层只声明常量与函数，不访问 window / document；
  * 只有 createExerciseMap() 被调用（Solid 的 onMount）之后才会操作 DOM 与地图。
  */
 import type * as MapboxGL from 'mapbox-gl';
 import MapboxLanguage from '@mapbox/mapbox-gl-language';
-import { loadMapbox, type MapboxAPI } from './mapbox-loader';
+import { loadMapbox } from './mapbox-loader';
 
 import type { ExerciseScope } from '../exercise';
-import { recordsInScope, scopeKey } from '../exercise';
+import { scopeKey } from '../exercise';
+import { safeMapOp, safeMapOpAsync } from '../utils/map-op';
+import { applyMapTerrain } from '../utils/map-terrain';
 
 import {
-    DEM_SOURCE,
-    HILLSHADE_LAYER,
     INITIAL_CENTER,
     INITIAL_ZOOM,
     LAYER_BASE,
@@ -36,25 +38,13 @@ import {
     LAYER_HALO,
     LAYER_HOVER,
     MAP_STYLES,
-    MIN_BOUNDS_SPAN,
-    NO_MATCH,
-    PRIVACY_CITIES,
-    REPLAY_BEARING_TAU_MS,
-    REPLAY_CENTER_AHEAD_METERS,
     REPLAY_GLOW_LAYER,
     REPLAY_HEAD_LAYER,
-    REPLAY_HEADING_AHEAD_METERS,
-    REPLAY_HEADING_BEHIND_METERS,
     REPLAY_HEAD_SOURCE,
     REPLAY_HIDDEN_LAYERS,
-    REPLAY_INTRO_MS,
     REPLAY_LAYER,
-    REPLAY_MAX_TURN_PER_FRAME,
     REPLAY_OUTRO_MS,
-    REPLAY_PITCH,
     REPLAY_SOURCE,
-    REPLAY_TRANSPARENT,
-    REPLAY_ZOOM,
     ROTATE_DEG_PER_MS,
     ROTATE_PAUSE_MS,
     ROTATE_RESUME_AFTER_REPLAY_MS,
@@ -63,18 +53,27 @@ import {
     SOURCE_ID
 } from './exercise-map/constants';
 import type { MapTheme } from './exercise-map/constants';
-import type { Bounds, ExerciseMapController, ExerciseMapOptions, ExerciseMapStatus, PendingFit, RouteData } from './exercise-map/types';
+import type { ExerciseMapController, ExerciseMapOptions, PendingFit, RouteData } from './exercise-map/types';
 import { loadRoutes } from './exercise-map/route-data';
+import { easeInOutCubic, lerpAngle, motionDuration, readTheme, replayGradient } from './exercise-map/geometry';
 import {
-    bearingBetween,
-    distanceMeters,
-    easeInOutCubic,
-    lerpAngle,
-    motionDuration,
-    readTheme,
-    replayGradient,
-    smoothCoordinates
-} from './exercise-map/geometry';
+    ReplayMachine,
+    buildReplayRouteData,
+    pointAtDistance,
+    replayCameraTarget,
+    replayDurationMs,
+    type ReplayRenderFrame,
+    type ReplayRouteData
+} from './exercise-map/replay';
+import {
+    baseLayerFilter,
+    boundsForRouteIds,
+    contextRouteIds,
+    focusLayerFilter,
+    hoverLayerFilter,
+    routeIdsInScope,
+    scopeHitsPrivacyCity
+} from './exercise-map/filters';
 import {
     baseLayerSpecification,
     focusGlowLayerSpecification,
@@ -89,8 +88,6 @@ export { PRIVACY_CITIES } from './exercise-map/constants';
 class ExerciseMapInstance implements ExerciseMapController {
     private readonly options: ExerciseMapOptions;
     private map: MapboxGL.Map | null = null;
-    /** mapbox-gl 命名空间（动态 import 得到，地图创建后才可用） */
-    private gl: MapboxAPI | null = null;
     private data: RouteData | null = null;
 
     private scope: ExerciseScope = { kind: 'all' };
@@ -127,32 +124,14 @@ class ExerciseMapInstance implements ExerciseMapController {
     /** 用户操作地图后，自动旋转的恢复计时器 */
     private rotateResumeTimer: ReturnType<typeof setTimeout> | null = null;
 
-    /** 单条轨迹重播动画状态 */
-    private replaying = false;
+    /** 单条轨迹重播显式状态机（RAF / 计时器由 ReplayMachine 统一清理） */
+    private readonly replayMachine: ReplayMachine;
+    private replayRoute: ReplayRouteData | null = null;
     private replayAvailable = false;
-    private replayFrame: number | null = null;
-    private replayFinishTimer: ReturnType<typeof setTimeout> | null = null;
-    private replayStart = 0;
-    private replayDuration = 0;
-    private replayPlaying = false;
-    private replayProgress = 0;
-    private replayIntroElapsed = 0;
-    private replayResumeAt = 0;
-    private replayProgressEmitAt = 0;
-    private replayRoute: {
-        coordinates: Array<[number, number]>;
-        cumulative: number[];
-        total: number;
-        color: string;
-        /** 只给镜头用的平滑轨迹，避免高差大 / GPS 抖动时镜头左右摆 */
-        cameraCoordinates: Array<[number, number]>;
-        cameraCumulative: number[];
-        cameraTotal: number;
-    } | null = null;
     /** 第一视角镜头：进入前的相机和平滑后的朝向 */
     private replaySavedCamera: { center: [number, number]; zoom: number; bearing: number; pitch: number } | null = null;
     private replayBearing: number | null = null;
-    private replayLastFrame = 0;
+    private replayCameraFrameAt = 0;
 
     /** 当前范围是否命中隐私城市 */
     private privacyEnabled = false;
@@ -163,6 +142,14 @@ class ExerciseMapInstance implements ExerciseMapController {
 
     constructor(options: ExerciseMapOptions) {
         this.options = options;
+        this.replayMachine = new ReplayMachine({
+            onPrepare: () => this.prepareReplayLayers(),
+            onRender: (frame) => this.renderReplayFrame(frame),
+            onActiveChange: (active) => this.options.onReplayChange?.(active),
+            onPlaybackChange: (playing) => this.options.onReplayPlayback?.(playing),
+            onProgress: (progress) => this.options.onReplayProgress?.(progress),
+            onSettled: (restoreCamera) => this.settleReplay(restoreCamera)
+        });
     }
 
     /* ------------------------------ 生命周期 ------------------------------ */
@@ -176,48 +163,51 @@ class ExerciseMapInstance implements ExerciseMapController {
             return;
         }
 
-        try {
-            this.reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            // 触屏设备上关闭单指拖动：手指下滑应该滚页面，而不是把预览地图拖走
-            const touchPrimary =
-                typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: none), (pointer: coarse)').matches;
-            // 1.38MB 的 mapbox-gl 到这一步才下载：首屏和换页动画都不再等它
-            const gl = await loadMapbox();
-            if (this.destroyed) return;
-            this.gl = gl;
-            gl.accessToken = this.options.token.trim();
-            this.theme = readTheme();
-            this.map = new gl.Map({
-                container: this.options.container,
-                style: MAP_STYLES[this.theme],
-                center: INITIAL_CENTER,
-                zoom: INITIAL_ZOOM,
-                minZoom: 2,
-                maxZoom: 18,
-                // 自己用 ResizeObserver 控制 resize 时机（悬浮过渡期间要暂停，避免地图闪白）
-                trackResize: false,
-                // 预览地图可以直接用滚轮 / 触控板缩放；触屏上仍按 cooperativeGestures 走双指手势
-                scrollZoom: true,
-                // 触屏上单指滑动留给页面滚动，双指手势才拖动 / 缩放地图（提示条在样式里收掉）
-                cooperativeGestures: touchPrimary,
-                locale: { 'TouchPanBlocker.Message': '用两根手指拖动地图' },
-                dragRotate: false,
-                pitchWithRotate: false,
-                // 自动旋转会从很小的角度慢慢转起来；不设 0 的话，开始拖动时会被「回正」吸到正北
-                bearingSnap: 0,
-                doubleClickZoom: true,
-                // 右下角的版权信息不需要显示
-                attributionControl: false
-            });
-        } catch {
-            this.map = null;
+        this.reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // 触屏设备上关闭单指拖动：手指下滑应该滚页面，而不是把预览地图拖走
+        const touchPrimary =
+            typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+        // 1.38MB 的 mapbox-gl 到这一步才下载：首屏和换页动画都不再等它
+        const gl = await safeMapOpAsync('下载运动地图 Mapbox 库', () => loadMapbox());
+        if (this.destroyed) return;
+        if (!gl) {
             this.fail();
             return;
         }
+        gl.accessToken = this.options.token.trim();
+        this.theme = readTheme();
+        const createdMap = safeMapOp(
+            '创建运动地图 Mapbox 实例',
+            () =>
+                new gl.Map({
+                    container: this.options.container,
+                    style: MAP_STYLES[this.theme],
+                    center: INITIAL_CENTER,
+                    zoom: INITIAL_ZOOM,
+                    minZoom: 2,
+                    maxZoom: 18,
+                    trackResize: false,
+                    scrollZoom: true,
+                    cooperativeGestures: touchPrimary,
+                    locale: { 'TouchPanBlocker.Message': '用两根手指拖动地图' },
+                    dragRotate: false,
+                    pitchWithRotate: false,
+                    bearingSnap: 0,
+                    doubleClickZoom: true,
+                    attributionControl: false
+                }),
+            undefined
+        );
+        if (!createdMap || this.destroyed) {
+            if (createdMap) safeMapOp('销毁未就绪运动地图', () => createdMap.remove());
+            if (!this.destroyed) this.fail();
+            return;
+        }
+        this.map = createdMap;
 
         const map = this.map;
         // 中文地名，和 /map/ 页保持一致
-        map.addControl(new MapboxLanguage({ defaultLanguage: 'zh-Hans' }));
+        safeMapOp('设置运动地图中文地名', () => map.addControl(new MapboxLanguage({ defaultLanguage: 'zh-Hans' })));
         map.on('style.load', this.handleStyleLoad);
         map.on('error', this.handleMapError);
         map.on('dragstart', this.handleDragStart);
@@ -238,10 +228,8 @@ class ExerciseMapInstance implements ExerciseMapController {
             if (!this.styleReady) this.fail();
         }, 12000);
 
-        try {
-            this.data = await loadRoutes(this.options.routesUrl, this.options.records);
-        } catch {
-            this.data = null;
+        this.data = (await safeMapOpAsync('加载运动轨迹数据', () => loadRoutes(this.options.routesUrl, this.options.records), null)) ?? null;
+        if (!this.data) {
             this.fail();
             return;
         }
@@ -270,15 +258,7 @@ class ExerciseMapInstance implements ExerciseMapController {
             clearTimeout(this.rotateResumeTimer);
             this.rotateResumeTimer = null;
         }
-        if (this.replayFinishTimer !== null) {
-            clearTimeout(this.replayFinishTimer);
-            this.replayFinishTimer = null;
-        }
-        if (this.replayFrame !== null) {
-            cancelAnimationFrame(this.replayFrame);
-            this.replayFrame = null;
-        }
-        this.replaying = false;
+        this.replayMachine.dispose();
         this.replayRoute = null;
         this.replaySavedCamera = null;
         this.replayBearing = null;
@@ -302,12 +282,8 @@ class ExerciseMapInstance implements ExerciseMapController {
         this.pendingFit = null;
         if (!map) return;
 
-        try {
-            // remove() 会一并拆掉 canvas、事件与 WebGL 上下文
-            map.remove();
-        } catch {
-            // 销毁阶段的异常无需处理
-        }
+        // remove() 会一并拆掉 canvas、事件与 WebGL 上下文
+        safeMapOp('销毁运动地图实例', () => map.remove());
     }
 
     /* ------------------------------ 对外方法 ------------------------------ */
@@ -358,7 +334,7 @@ class ExerciseMapInstance implements ExerciseMapController {
 
     /** 重播接口：播放中再次调用等于停止并回到进入前的镜头 */
     replay(): void {
-        if (this.replaying) {
+        if (this.replayMachine.isActive) {
             this.stopReplay(true);
             return;
         }
@@ -366,78 +342,15 @@ class ExerciseMapInstance implements ExerciseMapController {
     }
 
     pauseReplay(): void {
-        if (!this.replaying || !this.replayPlaying) return;
-        this.replayPlaying = false;
-        if (this.replayFrame !== null) {
-            cancelAnimationFrame(this.replayFrame);
-            this.replayFrame = null;
-        }
-        if (this.replayFinishTimer !== null) {
-            clearTimeout(this.replayFinishTimer);
-            this.replayFinishTimer = null;
-        }
-        const now = performance.now();
-        this.replayIntroElapsed = Math.min(1, this.replayIntroElapsed + (now - this.replayResumeAt) / REPLAY_INTRO_MS);
-        this.options.onReplayPlayback?.(false);
+        this.replayMachine.pause();
     }
 
     resumeReplay(): void {
-        if (!this.replaying || this.replayPlaying || this.replayDuration <= 0) return;
-        if (this.replayFinishTimer !== null) {
-            clearTimeout(this.replayFinishTimer);
-            this.replayFinishTimer = null;
-        }
-        const now = performance.now();
-        // 播到 100% 后再次点播放：从头再画一遍
-        if (this.replayProgress >= 0.999) {
-            this.replayProgress = 0;
-            this.replayIntroElapsed = 1;
-            this.replayBearing = null;
-            this.replayLastFrame = now;
-            this.setReplayProgress(0.0004);
-            this.applyReplayCamera(0.0004, 1, now);
-            this.emitReplayProgress(0, true);
-        }
-        this.replayPlaying = true;
-        this.replayStart = now - this.replayProgress * this.replayDuration;
-        this.replayResumeAt = now;
-        this.replayLastFrame = now;
-        this.options.onReplayPlayback?.(true);
-        this.replayFrame = requestAnimationFrame(this.replayStep);
+        this.replayMachine.resume();
     }
 
     seekReplay(progress: number): void {
-        if (!this.replaying) return;
-        const value = Math.min(1, Math.max(0, progress));
-        const wasPlaying = this.replayPlaying;
-        this.replayPlaying = false;
-        if (this.replayFrame !== null) {
-            cancelAnimationFrame(this.replayFrame);
-            this.replayFrame = null;
-        }
-        if (this.replayFinishTimer !== null) {
-            clearTimeout(this.replayFinishTimer);
-            this.replayFinishTimer = null;
-        }
-        const now = performance.now();
-        this.replayProgress = value;
-        this.replayIntroElapsed = 1;
-        this.replayStart = now - value * this.replayDuration;
-        this.replayResumeAt = now;
-        this.replayLastFrame = now;
-        // 拖动进度时相机直接站到对应位置，不要带着上一段的方向慢慢转过去
-        this.replayBearing = null;
-        this.setReplayProgress(value);
-        this.applyReplayCamera(value, 1, now);
-        this.emitReplayProgress(value, true);
-        if (wasPlaying) this.options.onReplayPlayback?.(false);
-    }
-
-    private emitReplayProgress(progress: number, force = false): void {
-        const now = performance.now();
-        if (!force && now - this.replayProgressEmitAt < 70) return;
-        this.replayProgressEmitAt = now;
-        this.options.onReplayProgress?.(Math.min(1, Math.max(0, progress)));
+        this.replayMachine.seek(progress);
     }
 
     /**
@@ -446,60 +359,7 @@ class ExerciseMapInstance implements ExerciseMapController {
      * 切换 scope 时传 false，让 focusOnScope 自己取景。
      */
     stopReplay(restoreCamera = false): void {
-        if (!this.replaying && this.replayRoute === null) return;
-        this.replaying = false;
-        this.replayPlaying = false;
-        this.replayProgress = 0;
-        this.replayIntroElapsed = 0;
-        if (this.replayFrame !== null) {
-            cancelAnimationFrame(this.replayFrame);
-            this.replayFrame = null;
-        }
-        if (this.replayFinishTimer !== null) {
-            clearTimeout(this.replayFinishTimer);
-            this.replayFinishTimer = null;
-        }
-        this.replayRoute = null;
-
-        const map = this.map;
-        const savedCamera = restoreCamera ? this.replaySavedCamera : null;
-        this.replaySavedCamera = null;
-        this.replayBearing = null;
-
-        if (map) {
-            for (const layer of [REPLAY_HEAD_LAYER, REPLAY_GLOW_LAYER, REPLAY_LAYER]) {
-                try {
-                    if (map.getLayer(layer)) map.removeLayer(layer);
-                } catch {
-                    // 样式切换 / 销毁中忽略
-                }
-            }
-            for (const source of [REPLAY_HEAD_SOURCE, REPLAY_SOURCE]) {
-                try {
-                    if (map.getSource(source)) map.removeSource(source);
-                } catch {
-                    // 样式切换 / 销毁中忽略
-                }
-            }
-            this.setRouteLayersVisibility('visible');
-        }
-
-        this.options.onReplayPlayback?.(false);
-        this.options.onReplayChange?.(false);
-        if (this.destroyed) return;
-
-        if (savedCamera && map) {
-            // 画完先让完整轨迹显示一瞬，再把镜头缓缓拉回原来的全局视角
-            const duration = motionDuration(REPLAY_OUTRO_MS);
-            try {
-                map.easeTo({ center: savedCamera.center, zoom: savedCamera.zoom, bearing: savedCamera.bearing, pitch: savedCamera.pitch, duration });
-            } catch {
-                // 地图销毁 / 样式切换中忽略
-            }
-            if (this.scope.kind === 'record') this.startAutoRotate(duration + 320);
-            return;
-        }
-        if (this.scope.kind === 'record') this.startAutoRotate(ROTATE_RESUME_AFTER_REPLAY_MS);
+        this.replayMachine.stop(restoreCamera);
     }
 
     /* ------------------------------ 单条轨迹重播 ------------------------------ */
@@ -517,92 +377,25 @@ class ExerciseMapInstance implements ExerciseMapController {
         const map = this.map;
         if (!map || this.destroyed) return;
         for (const layer of REPLAY_HIDDEN_LAYERS) {
-            try {
+            safeMapOp('切换重播期间基础图层可见性', () => {
                 if (map.getLayer(layer)) map.setLayoutProperty(layer, 'visibility', visibility);
-            } catch {
-                // 样式切换 / 销毁中忽略
-            }
+            });
         }
-    }
-
-    /** 当前绘制进度对应的第一视角镜头：朝行进方向、稍微看向前方 */
-    private replayCameraTarget(progress: number, now: number): { center: [number, number]; bearing: number; zoom: number; pitch: number } | null {
-        const route = this.replayRoute;
-        if (!route) return null;
-        const headDistance = Math.min(route.cameraTotal, Math.max(0, progress * route.cameraTotal));
-        const center = this.replayCameraPointAtDistance(headDistance + REPLAY_CENTER_AHEAD_METERS) ?? this.replayCameraPointAtDistance(headDistance);
-        if (!center) return null;
-
-        // 用较长的前后窗口估算方向，再按时间做低通；GPS 的厘米级抖动不会直接传到镜头上
-        const from = this.replayCameraPointAtDistance(Math.max(0, headDistance - REPLAY_HEADING_BEHIND_METERS));
-        const to = this.replayCameraPointAtDistance(Math.min(route.cameraTotal, headDistance + REPLAY_HEADING_AHEAD_METERS));
-        let bearing = this.replayBearing;
-        if (from && to && distanceMeters(from, to) > 1) {
-            const target = bearingBetween(from, to);
-            if (bearing === null) {
-                bearing = target;
-            } else {
-                const delta = ((target - bearing + 540) % 360) - 180;
-                if (Math.abs(delta) > 0.3) {
-                    const dt = Math.min(120, Math.max(0, now - this.replayLastFrame));
-                    const alpha = 1 - Math.exp(-dt / REPLAY_BEARING_TAU_MS);
-                    const maxStep = Math.min(REPLAY_MAX_TURN_PER_FRAME, (dt / 16.67) * REPLAY_MAX_TURN_PER_FRAME);
-                    const step = Math.max(-maxStep, Math.min(maxStep, delta * alpha));
-                    bearing = (bearing + step + 360) % 360;
-                }
-            }
-            this.replayBearing = bearing;
-        }
-        this.replayLastFrame = now;
-        return { center, bearing: bearing ?? 0, zoom: REPLAY_ZOOM, pitch: REPLAY_PITCH };
-    }
-
-    /** 把保存的全局 3D 镜头和当前第一视角按缓动混合，进入 / 跟随都走这里 */
-    private applyReplayCamera(progress: number, introFraction: number, now: number): void {
-        const map = this.map;
-        const saved = this.replaySavedCamera;
-        if (!map || !saved) return;
-        const target = this.replayCameraTarget(progress, now);
-        if (!target) return;
-        const amount = easeInOutCubic(Math.min(1, Math.max(0, introFraction)));
-        const center: [number, number] = [
-            saved.center[0] + (target.center[0] - saved.center[0]) * amount,
-            saved.center[1] + (target.center[1] - saved.center[1]) * amount
-        ];
-        const bearing = lerpAngle(saved.bearing, target.bearing, amount);
-        map.jumpTo({
-            center,
-            zoom: saved.zoom + (target.zoom - saved.zoom) * amount,
-            bearing,
-            pitch: saved.pitch + (target.pitch - saved.pitch) * amount
-        });
     }
 
     private startReplay(): void {
         const map = this.map;
         const data = this.data;
         const scope = this.scope;
-        if (this.destroyed || this.replaying || !map || !data || !this.styleReady || scope.kind !== 'record') return;
+        if (this.destroyed || this.replayMachine.isActive || !map || !data || !this.styleReady || scope.kind !== 'record') return;
 
         const feature = data.collection.features.find((item) => item.properties.id === scope.id);
-        const source = feature?.geometry.coordinates;
-        if (!feature || !source || source.length < 2) return;
-
-        const coordinates: Array<[number, number]> = source.map(([lng, lat]) => [lng, lat]);
-        const cumulative = [0];
-        for (let index = 1; index < coordinates.length; index += 1) {
-            cumulative.push(cumulative[index - 1] + distanceMeters(coordinates[index - 1], coordinates[index]));
-        }
-        const total = cumulative[cumulative.length - 1];
-        if (!(total > 0)) return;
-
-        // 镜头单独走一条轻度平滑的轨迹：高差大时 GPS 的小折线不会直接让画面左右抖
-        const cameraCoordinates = smoothCoordinates(coordinates, 3);
-        const cameraCumulative = [0];
-        for (let index = 1; index < cameraCoordinates.length; index += 1) {
-            cameraCumulative.push(cameraCumulative[index - 1] + distanceMeters(cameraCoordinates[index - 1], cameraCoordinates[index]));
-        }
-        const cameraTotal = cameraCumulative[cameraCumulative.length - 1];
+        if (!feature) return;
+        const route = buildReplayRouteData(
+            feature.geometry.coordinates.map(([lng, lat]) => [lng, lat] as [number, number]),
+            feature.properties.color
+        );
+        if (!route) return;
 
         this.stopAutoRotate();
         if (this.rotateResumeTimer !== null) {
@@ -611,131 +404,159 @@ class ExerciseMapInstance implements ExerciseMapController {
         }
 
         // 保存进入前的全局视角；减少动态效果时不做镜头运动，只把路线完整显示一下
-        const animateCamera = !this.reducedMotion;
         const center = map.getCenter();
-        this.replaySavedCamera = animateCamera
+        this.replaySavedCamera = !this.reducedMotion
             ? { center: [center.lng, center.lat], zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() }
             : null;
         this.replayBearing = null;
+        this.replayRoute = route;
 
-        this.replaying = true;
-        this.replayPlaying = true;
-        this.replayProgress = 0;
-        this.replayIntroElapsed = 0;
-        this.replayRoute = {
-            coordinates,
-            cumulative,
-            total,
-            color: feature.properties.color,
-            cameraCoordinates,
-            cameraCumulative,
-            cameraTotal: cameraTotal > 0 ? cameraTotal : total
-        };
-        this.setRouteLayersVisibility('none');
-
-        try {
-            map.addSource(REPLAY_SOURCE, {
-                type: 'geojson',
-                lineMetrics: true,
-                data: { type: 'Feature', properties: { color: feature.properties.color }, geometry: { type: 'LineString', coordinates } }
-            });
-            map.addSource(REPLAY_HEAD_SOURCE, {
-                type: 'geojson',
-                data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: coordinates[0] } }
-            });
-            const gradient = replayGradient(feature.properties.color, 0.0004);
-            map.addLayer({
-                id: REPLAY_GLOW_LAYER,
-                type: 'line',
-                source: REPLAY_SOURCE,
-                layout: { 'line-join': 'round', 'line-cap': 'round' },
-                paint: {
-                    'line-width': ['interpolate', ['linear'], ['zoom'], 3, 6.5, 8, 7, 15, 8],
-                    'line-opacity': 0.22,
-                    'line-blur': 1.5,
-                    'line-gradient': gradient
-                }
-            } as MapboxGL.LineLayerSpecification);
-            map.addLayer({
-                id: REPLAY_LAYER,
-                type: 'line',
-                source: REPLAY_SOURCE,
-                layout: { 'line-join': 'round', 'line-cap': 'round' },
-                paint: {
-                    'line-width': ['interpolate', ['linear'], ['zoom'], 3, 2.8, 8, 3.2, 15, 3.6],
-                    'line-opacity': 0.96,
-                    'line-gradient': gradient
-                }
-            } as MapboxGL.LineLayerSpecification);
-            map.addLayer({
-                id: REPLAY_HEAD_LAYER,
-                type: 'circle',
-                source: REPLAY_HEAD_SOURCE,
-                paint: {
-                    'circle-radius': 4.4,
-                    'circle-color': '#ffffff',
-                    'circle-stroke-width': 2.4,
-                    'circle-stroke-color': feature.properties.color,
-                    'circle-pitch-alignment': 'map',
-                    'circle-pitch-scale': 'map'
-                }
-            } as MapboxGL.CircleLayerSpecification);
-        } catch {
-            this.stopReplay(false);
-            return;
+        const duration = replayDurationMs(route.total, !this.reducedMotion);
+        if (!this.replayMachine.start(duration)) {
+            this.replayRoute = null;
+            this.replaySavedCamera = null;
         }
-
-        this.options.onReplayChange?.(true);
-
-        // 第一视角的速度按轨迹长度调整：短距离不拖沓，长距离也有时间看路（4s ~ 14s）
-        const duration = animateCamera ? Math.round(Math.min(14000, Math.max(4000, 2600 + (total / 1000) * 620))) : 0;
-        this.replayDuration = duration;
-        if (!duration) {
-            this.replayPlaying = false;
-            this.replayProgress = 1;
-            this.setReplayProgress(1);
-            this.options.onReplayPlayback?.(false);
-            this.emitReplayProgress(1, true);
-            this.replayFinishTimer = setTimeout(() => {
-                this.replayFinishTimer = null;
-                this.stopReplay(false);
-            }, 950);
-            return;
-        }
-
-        this.replayStart = performance.now();
-        this.replayResumeAt = this.replayStart;
-        this.replayLastFrame = this.replayStart;
-        this.options.onReplayPlayback?.(true);
-        this.setReplayProgress(0.0004);
-        this.applyReplayCamera(0.0004, 0, this.replayStart);
-        this.emitReplayProgress(0, true);
-        this.replayFrame = requestAnimationFrame(this.replayStep);
     }
 
-    private replayStep = (now: number): void => {
-        this.replayFrame = null;
-        if (!this.replaying || !this.replayRoute) return;
-        const elapsed = this.replayDuration > 0 ? (now - this.replayStart) / this.replayDuration : 1;
-        const progress = Math.min(1, Math.max(0.0004, elapsed));
-        this.replayProgress = progress;
-        this.setReplayProgress(progress);
-        const intro = Math.min(1, this.replayIntroElapsed + (now - this.replayResumeAt) / REPLAY_INTRO_MS);
-        this.applyReplayCamera(progress, intro, now);
-        this.emitReplayProgress(progress);
-        if (elapsed < 1) {
-            this.replayFrame = requestAnimationFrame(this.replayStep);
+    private prepareReplayLayers(): boolean {
+        const map = this.map;
+        const route = this.replayRoute;
+        if (!map || !route || this.destroyed) return false;
+
+        const ok = safeMapOp(
+            '挂载轨迹重播图层',
+            () => {
+                this.setRouteLayersVisibility('none');
+                map.addSource(REPLAY_SOURCE, {
+                    type: 'geojson',
+                    lineMetrics: true,
+                    data: { type: 'Feature', properties: { color: route.color }, geometry: { type: 'LineString', coordinates: route.coordinates } }
+                });
+                map.addSource(REPLAY_HEAD_SOURCE, {
+                    type: 'geojson',
+                    data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: route.coordinates[0] } }
+                });
+                const gradient = replayGradient(route.color, 0.0004);
+                map.addLayer({
+                    id: REPLAY_GLOW_LAYER,
+                    type: 'line',
+                    source: REPLAY_SOURCE,
+                    layout: { 'line-join': 'round', 'line-cap': 'round' },
+                    paint: {
+                        'line-width': ['interpolate', ['linear'], ['zoom'], 3, 6.5, 8, 7, 15, 8],
+                        'line-opacity': 0.22,
+                        'line-blur': 1.5,
+                        'line-gradient': gradient
+                    }
+                } as MapboxGL.LineLayerSpecification);
+                map.addLayer({
+                    id: REPLAY_LAYER,
+                    type: 'line',
+                    source: REPLAY_SOURCE,
+                    layout: { 'line-join': 'round', 'line-cap': 'round' },
+                    paint: {
+                        'line-width': ['interpolate', ['linear'], ['zoom'], 3, 2.8, 8, 3.2, 15, 3.6],
+                        'line-opacity': 0.96,
+                        'line-gradient': gradient
+                    }
+                } as MapboxGL.LineLayerSpecification);
+                map.addLayer({
+                    id: REPLAY_HEAD_LAYER,
+                    type: 'circle',
+                    source: REPLAY_HEAD_SOURCE,
+                    paint: {
+                        'circle-radius': 4.4,
+                        'circle-color': '#ffffff',
+                        'circle-stroke-width': 2.4,
+                        'circle-stroke-color': route.color,
+                        'circle-pitch-alignment': 'map',
+                        'circle-pitch-scale': 'map'
+                    }
+                } as MapboxGL.CircleLayerSpecification);
+                return true;
+            },
+            false
+        );
+        if (!ok) {
+            this.removeReplayLayers();
+            this.setRouteLayersVisibility('visible');
+        }
+        return ok === true;
+    }
+
+    private renderReplayFrame(frame: ReplayRenderFrame): void {
+        if (this.destroyed || !this.replayRoute) return;
+        this.setReplayProgress(frame.progress);
+        if (frame.resetBearing) this.replayBearing = null;
+        const dt = frame.resetBearing ? 0 : Math.max(0, frame.now - this.replayCameraFrameAt);
+        this.replayCameraFrameAt = frame.now;
+        this.applyReplayCamera(frame.progress, frame.intro, dt);
+    }
+
+    /** 把保存的全局 3D 镜头和当前第一视角按缓动混合 */
+    private applyReplayCamera(progress: number, introFraction: number, dtMs: number): void {
+        const map = this.map;
+        const saved = this.replaySavedCamera;
+        const route = this.replayRoute;
+        if (!map || !saved || !route) return;
+        const target = replayCameraTarget(route, progress, this.replayBearing, dtMs);
+        if (!target) return;
+        this.replayBearing = target.bearing;
+        const amount = easeInOutCubic(Math.min(1, Math.max(0, introFraction)));
+        const center: [number, number] = [
+            saved.center[0] + (target.center[0] - saved.center[0]) * amount,
+            saved.center[1] + (target.center[1] - saved.center[1]) * amount
+        ];
+        const bearing = lerpAngle(saved.bearing, target.bearing, amount);
+        safeMapOp('更新重播第一视角镜头', () =>
+            map.jumpTo({
+                center,
+                zoom: saved.zoom + (target.zoom - saved.zoom) * amount,
+                bearing,
+                pitch: saved.pitch + (target.pitch - saved.pitch) * amount
+            })
+        );
+    }
+
+    private removeReplayLayers(): void {
+        const map = this.map;
+        if (!map) return;
+        for (const layer of [REPLAY_HEAD_LAYER, REPLAY_GLOW_LAYER, REPLAY_LAYER]) {
+            safeMapOp('移除重播图层', () => {
+                if (map.getLayer(layer)) map.removeLayer(layer);
+            });
+        }
+        for (const source of [REPLAY_HEAD_SOURCE, REPLAY_SOURCE]) {
+            safeMapOp('移除重播数据源', () => {
+                if (map.getSource(source)) map.removeSource(source);
+            });
+        }
+    }
+
+    private settleReplay(restoreCamera: boolean): void {
+        const map = this.map;
+        const savedCamera = restoreCamera ? this.replaySavedCamera : null;
+        this.replayRoute = null;
+        this.replaySavedCamera = null;
+        this.replayBearing = null;
+
+        if (map && !this.destroyed) {
+            this.removeReplayLayers();
+            this.setRouteLayersVisibility('visible');
+        }
+        if (this.destroyed) return;
+
+        if (savedCamera && map) {
+            // 画完先让完整轨迹显示一瞬，再把镜头缓缓拉回原来的全局视角
+            const duration = motionDuration(REPLAY_OUTRO_MS);
+            safeMapOp('恢复重播前全局镜头', () =>
+                map.easeTo({ center: savedCamera.center, zoom: savedCamera.zoom, bearing: savedCamera.bearing, pitch: savedCamera.pitch, duration })
+            );
+            if (this.scope.kind === 'record') this.startAutoRotate(duration + 320);
             return;
         }
-        // 画完后停留半秒，让整条路线完整显示，再缓动回原来的全局视角
-        this.replayPlaying = false;
-        this.options.onReplayPlayback?.(false);
-        this.emitReplayProgress(1, true);
-        this.replayFinishTimer = setTimeout(() => {
-            this.replayFinishTimer = null;
-            this.stopReplay(true);
-        }, 560);
-    };
+        if (this.scope.kind === 'record') this.startAutoRotate(ROTATE_RESUME_AFTER_REPLAY_MS);
+    }
 
     private setReplayProgress(progress: number): void {
         const map = this.map;
@@ -744,55 +565,16 @@ class ExerciseMapInstance implements ExerciseMapController {
         const value = Math.min(1, Math.max(0.0004, progress));
         const gradient = replayGradient(route.color, value);
         for (const layer of [REPLAY_GLOW_LAYER, REPLAY_LAYER]) {
-            try {
+            safeMapOp('更新重播绘制进度', () => {
                 if (map.getLayer(layer)) map.setPaintProperty(layer, 'line-gradient', gradient);
-            } catch {
-                // 样式切换中忽略
-            }
+            });
         }
-        const point = this.replayPointAt(value);
+        const point = pointAtDistance(route.coordinates, route.cumulative, route.total, route.total * value);
         const head = map.getSource(REPLAY_HEAD_SOURCE) as unknown as { setData?: (data: GeoJSON.GeoJSON) => void } | undefined;
         if (point && head?.setData) {
-            head.setData({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: point } });
+            const setData = head.setData.bind(head);
+            safeMapOp('更新重播线头位置', () => setData({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: point } }));
         }
-    }
-
-    /** 按累计距离取当前应画到的坐标，让移动的圆点和线头保持同步 */
-    private replayPointAt(progress: number): [number, number] | null {
-        const route = this.replayRoute;
-        if (!route) return null;
-        return this.replayPointAtDistance(route.total * progress);
-    }
-
-    private replayPointAtDistance(distance: number): [number, number] | null {
-        const route = this.replayRoute;
-        if (!route) return null;
-        return this.pointAtDistance(route.coordinates, route.cumulative, route.total, distance);
-    }
-
-    private replayCameraPointAtDistance(distance: number): [number, number] | null {
-        const route = this.replayRoute;
-        if (!route) return null;
-        return this.pointAtDistance(route.cameraCoordinates, route.cameraCumulative, route.cameraTotal, distance);
-    }
-
-    private pointAtDistance(coordinates: Array<[number, number]>, cumulative: number[], total: number, distance: number): [number, number] | null {
-        if (!coordinates.length) return null;
-        const target = Math.min(total, Math.max(0, distance));
-        let low = 0;
-        let high = cumulative.length - 1;
-        while (low < high) {
-            const mid = (low + high) >> 1;
-            if (cumulative[mid] < target) low = mid + 1;
-            else high = mid;
-        }
-        const index = Math.max(1, low);
-        const from = cumulative[index - 1];
-        const to = cumulative[index];
-        const ratio = to > from ? (target - from) / (to - from) : 0;
-        const start = coordinates[index - 1];
-        const end = coordinates[index];
-        return [start[0] + (end[0] - start[0]) * ratio, start[1] + (end[1] - start[1]) * ratio];
     }
 
     /* ------------------------------ 同步逻辑 ------------------------------ */
@@ -800,7 +582,7 @@ class ExerciseMapInstance implements ExerciseMapController {
     /** 样式 / 数据任一就绪后调用：幂等，负责补图层、补过滤、补首次视野 */
     private sync(): void {
         if (this.destroyed || !this.map || !this.data) return;
-        try {
+        safeMapOp('同步运动地图图层与范围', () => {
             this.setPrivacyMode(this.shouldUsePrivacy());
             this.ensureLayers();
             this.applyFilters();
@@ -810,9 +592,7 @@ class ExerciseMapInstance implements ExerciseMapController {
             }
             this.updateStatus();
             this.updateReplayAvailability();
-        } catch {
-            // 样式切换 / 销毁过程中地图可能短暂不可写，忽略这一次同步
-        }
+        });
     }
 
     private ensureLayers(): void {
@@ -820,7 +600,7 @@ class ExerciseMapInstance implements ExerciseMapController {
         const data = this.data;
         if (!map || !data || this.destroyed || !this.styleReady) return;
 
-        try {
+        safeMapOp('补齐运动路线图层', () => {
             if (!map.getSource(SOURCE_ID)) {
                 map.addSource(SOURCE_ID, { type: 'geojson', data: data.collection });
             }
@@ -846,20 +626,18 @@ class ExerciseMapInstance implements ExerciseMapController {
                 added = true;
             }
             if (added || !this.layersBound) this.bindLayerEvents();
-        } catch {
-            // 样式还没稳时 addSource/addLayer 可能失败，下一次 style.load 会再试
-        }
+        });
     }
 
     private applyFilters(): void {
         const map = this.map;
         if (!map || this.destroyed || !this.styleReady) return;
 
-        const ids = this.idsInScope(this.scope);
-        const focusFilter: MapboxGL.FilterSpecification = ids.length ? ['in', ['get', 'id'], ['literal', ids]] : NO_MATCH;
-        const hoverFilter: MapboxGL.FilterSpecification = this.hoverId ? ['==', ['get', 'id'], this.hoverId] : NO_MATCH;
+        const ids = routeIdsInScope(this.scope, this.options.records, this.data);
+        const focusFilter = focusLayerFilter(ids);
+        const hoverFilter = hoverLayerFilter(this.hoverId);
 
-        this.setLayerFilter(LAYER_BASE, this.baseFilter());
+        this.setLayerFilter(LAYER_BASE, baseLayerFilter(this.scope, this.options.records));
         this.setLayerFilter(LAYER_FOCUS_GLOW, focusFilter);
         this.setLayerFilter(LAYER_FOCUS, focusFilter);
         this.setLayerFilter(LAYER_HALO, hoverFilter);
@@ -869,12 +647,9 @@ class ExerciseMapInstance implements ExerciseMapController {
     private setLayerFilter(layer: string, filter: MapboxGL.FilterSpecification | null): void {
         const map = this.map;
         if (!map || this.destroyed) return;
-        try {
-            if (!map.getLayer(layer)) return;
-            map.setFilter(layer, filter);
-        } catch {
-            // 样式切换中忽略
-        }
+        safeMapOp('设置运动路线过滤条件', () => {
+            if (map.getLayer(layer)) map.setFilter(layer, filter);
+        });
     }
 
     /** base 层：all / 年月周日显示全部路线做淡淡的底图，单条记录时只显示同月路线作上下文 */
@@ -883,17 +658,13 @@ class ExerciseMapInstance implements ExerciseMapController {
     /** 没有可对焦的轨迹时，回到正俯视并停止旋转 */
     private resetCamera(animate: boolean): void {
         this.stopAutoRotate();
-        if (this.styleReady) {
-            try {
-                this.map?.setTerrain(null as unknown as undefined);
-            } catch {
-                // 忽略
-            }
+        if (this.styleReady && this.map) {
+            const map = this.map;
+            safeMapOp('关闭运动地图地形', () => map.setTerrain(null as unknown as undefined));
         }
-        try {
-            this.map?.easeTo({ pitch: 0, bearing: 0, duration: motionDuration(animate ? 500 : 0) });
-        } catch {
-            // 相机动画失败不影响浏览
+        if (this.map) {
+            const map = this.map;
+            safeMapOp('复位运动地图俯仰', () => map.easeTo({ pitch: 0, bearing: 0, duration: motionDuration(animate ? 500 : 0) }));
         }
     }
 
@@ -903,7 +674,7 @@ class ExerciseMapInstance implements ExerciseMapController {
             clearTimeout(this.rotateResumeTimer);
             this.rotateResumeTimer = null;
         }
-        if (this.destroyed || this.reducedMotion || !this.visible || typeof requestAnimationFrame === 'undefined' || this.replaying) return;
+        if (this.destroyed || this.reducedMotion || !this.visible || typeof requestAnimationFrame === 'undefined' || this.replayMachine.isActive) return;
         this.rotateTimer = setTimeout(() => {
             this.rotateTimer = null;
             this.rotateLast = 0;
@@ -916,11 +687,7 @@ class ExerciseMapInstance implements ExerciseMapController {
                 const elapsed = now - this.rotateLast;
                 if (this.visible && this.scope.kind === 'record' && !this.dragging && elapsed >= ROTATE_STEP_MS) {
                     this.rotateLast = now;
-                    try {
-                        map.setBearing((map.getBearing() + ROTATE_DEG_PER_MS * elapsed) % 360);
-                    } catch {
-                        // 地图销毁过程中的最后几帧，忽略
-                    }
+                    safeMapOp('单条轨迹自动旋转', () => map.setBearing((map.getBearing() + ROTATE_DEG_PER_MS * elapsed) % 360));
                 }
                 this.rotateFrame = requestAnimationFrame(step);
             };
@@ -946,11 +713,11 @@ class ExerciseMapInstance implements ExerciseMapController {
      */
     private pauseAutoRotate(delay: number): void {
         this.stopAutoRotate();
-        if (this.destroyed || this.replaying || this.scope.kind !== 'record') return;
+        if (this.destroyed || this.replayMachine.isActive || this.scope.kind !== 'record') return;
         if (this.rotateResumeTimer !== null) clearTimeout(this.rotateResumeTimer);
         this.rotateResumeTimer = setTimeout(() => {
             this.rotateResumeTimer = null;
-            if (!this.destroyed && !this.replaying && this.scope.kind === 'record') this.startAutoRotate(0);
+            if (!this.destroyed && !this.replayMachine.isActive && this.scope.kind === 'record') this.startAutoRotate(0);
         }, delay);
     }
 
@@ -963,18 +730,7 @@ class ExerciseMapInstance implements ExerciseMapController {
 
     /** 当前范围里的记录是否来自需要隐私过滤的城市（按轨迹范围判断；intervals.icu 不提供城市名） */
     private shouldUsePrivacy(): boolean {
-        if (!PRIVACY_CITIES.length) return false;
-        const bounds = this.data?.bounds;
-        const scoped = recordsInScope(this.options.records, this.scope);
-        return scoped.some((record) => {
-            const box = bounds?.get(record.id);
-            if (!box) return false;
-            return PRIVACY_CITIES.some((city) => {
-                const [minLng, minLat] = box[0];
-                const [maxLng, maxLat] = box[1];
-                return maxLng >= city.bounds[0] && minLng <= city.bounds[2] && maxLat >= city.bounds[1] && minLat <= city.bounds[3];
-            });
-        });
+        return scopeHitsPrivacyCity(this.scope, this.options.records, this.data?.bounds);
     }
 
     private setPrivacyMode(enabled: boolean): void {
@@ -993,11 +749,7 @@ class ExerciseMapInstance implements ExerciseMapController {
             const hidden =
                 this.privacyEnabled &&
                 (layer.type === 'symbol' || layer.type === 'fill-extrusion' || /road|street|bridge|tunnel|building|housenum|poi/i.test(layer.id));
-            try {
-                map.setLayoutProperty(layer.id, 'visibility', hidden ? 'none' : 'visible');
-            } catch {
-                // 个别图层不支持 visibility，忽略
-            }
+            safeMapOp('应用隐私图层可见性', () => map.setLayoutProperty(layer.id, 'visibility', hidden ? 'none' : 'visible'));
         }
     }
 
@@ -1005,38 +757,7 @@ class ExerciseMapInstance implements ExerciseMapController {
     private applyTerrain(): void {
         const map = this.map;
         if (!map || this.destroyed || !this.styleReady) return;
-        try {
-            if (!map.getSource(DEM_SOURCE)) {
-                map.addSource(DEM_SOURCE, {
-                    type: 'raster-dem',
-                    url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
-                    tileSize: 512,
-                    maxzoom: 14
-                });
-            }
-            if (!map.getLayer(HILLSHADE_LAYER)) {
-                map.addLayer({
-                    id: HILLSHADE_LAYER,
-                    type: 'hillshade',
-                    source: DEM_SOURCE,
-                    layout: { visibility: 'none' },
-                    paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#4a4a4a' }
-                });
-            }
-            const enabled = this.scope.kind === 'record';
-            map.setLayoutProperty(HILLSHADE_LAYER, 'visibility', enabled ? 'visible' : 'none');
-            map.setTerrain(enabled ? { source: DEM_SOURCE, exaggeration: 1.4 } : (null as unknown as undefined));
-        } catch {
-            // 样式不支持地形时退化为纯俯仰视角
-        }
-    }
-
-    private baseFilter(): MapboxGL.FilterSpecification | null {
-        const scope = this.scope;
-        if (scope.kind !== 'record') return null;
-        const record = this.options.records.find((item) => item.id === scope.id);
-        if (!record) return null;
-        return ['==', ['get', 'month'], record.month];
+        applyMapTerrain(map, this.scope.kind === 'record', '运动地图地形切换');
     }
 
     /** 把视野对到 scope 内的轨迹上；没有轨迹时退回到「该月 / 该年」的轨迹，再没有就保持原视野 */
@@ -1044,8 +765,8 @@ class ExerciseMapInstance implements ExerciseMapController {
         const data = this.data;
         if (!data) return;
 
-        const ids = this.idsInScope(this.scope);
-        const target = ids.length ? ids : this.contextIds(this.scope);
+        const ids = routeIdsInScope(this.scope, this.options.records, this.data);
+        const target = ids.length ? ids : contextRouteIds(this.scope, this.options.records, this.data);
         if (!target.length) {
             this.resetCamera(animate);
             return;
@@ -1071,7 +792,7 @@ class ExerciseMapInstance implements ExerciseMapController {
         const data = this.data;
         if (!map || !data) return;
 
-        const bounds = this.boundsFor(ids);
+        const bounds = boundsForRouteIds(ids, data.bounds);
         if (!bounds) return;
 
         // 单条轨迹用 3D 俯仰视角，fitBounds 时就把 pitch 算进去，避免先平视 fit 再抬角度把路线挤出画面
@@ -1086,79 +807,8 @@ class ExerciseMapInstance implements ExerciseMapController {
         const padding = { top: base.top + crop, bottom: base.bottom + crop, left: base.left, right: base.right };
         // 重新取景时保留当前朝向：单条轨迹会自动旋转，每次都回正北会让镜头突然拧一下
         const bearing = pitched ? map.getBearing() || 0 : 0;
-        try {
-            // 底部多留一点：Mapbox logo / attribution / 提示条都在下沿，避免压住路线
-            map.fitBounds(bounds, { padding, duration, maxZoom, pitch: pitched ? 50 : 0, bearing });
-        } catch {
-            // 容器尺寸异常时 fitBounds 可能抛错，忽略即可
-        }
-    }
-
-    private boundsFor(ids: string[]): Bounds | null {
-        const data = this.data;
-        if (!data) return null;
-
-        let minLng = Number.POSITIVE_INFINITY;
-        let minLat = Number.POSITIVE_INFINITY;
-        let maxLng = Number.NEGATIVE_INFINITY;
-        let maxLat = Number.NEGATIVE_INFINITY;
-        let found = false;
-
-        for (const id of ids) {
-            const box = data.bounds.get(id);
-            if (!box) continue;
-            found = true;
-            minLng = Math.min(minLng, box[0][0]);
-            minLat = Math.min(minLat, box[0][1]);
-            maxLng = Math.max(maxLng, box[1][0]);
-            maxLat = Math.max(maxLat, box[1][1]);
-        }
-
-        return found
-            ? [
-                  [minLng, minLat],
-                  [maxLng, maxLat]
-              ]
-            : null;
-    }
-
-    /** scope 内（且有轨迹的）记录 id */
-    private idsInScope(scope: ExerciseScope): string[] {
-        const data = this.data;
-        if (!data) return [];
-        const ids: string[] = [];
-        for (const record of recordsInScope(this.options.records, scope)) {
-            if (data.ids.has(record.id)) ids.push(record.id);
-        }
-        return ids;
-    }
-
-    /** scope 没有轨迹时的上下文范围：单条记录 -> 同月，周/日 -> 当月，年 -> 全年 */
-    private contextIds(scope: ExerciseScope): string[] {
-        const data = this.data;
-        if (!data) return [];
-
-        let month: string | null = null;
-        let year: number | null = null;
-
-        if (scope.kind === 'record') {
-            const record = this.options.records.find((item) => item.id === scope.id);
-            month = record ? record.month : null;
-        } else if (scope.kind === 'week' || scope.kind === 'day') {
-            month = scope.date.slice(0, 7);
-        } else if (scope.kind === 'year') {
-            year = scope.year;
-        }
-        if (month === null && year === null) return [];
-
-        const ids: string[] = [];
-        for (const record of this.options.records) {
-            if (!data.ids.has(record.id)) continue;
-            if (month !== null && record.month !== month) continue;
-            if (year !== null && record.year !== year) continue;
-            ids.push(record.id);
-        }
-        return ids;
+        // 底部多留一点：Mapbox logo / attribution / 提示条都在下沿，避免压住路线
+        safeMapOp('运动轨迹视野取景', () => map.fitBounds(bounds, { padding, duration, maxZoom, pitch: pitched ? 50 : 0, bearing }));
     }
 
     /* ------------------------------ 状态提示 ------------------------------ */
@@ -1167,7 +817,7 @@ class ExerciseMapInstance implements ExerciseMapController {
         if (this.destroyed || this.unavailable || !this.data) return;
 
         let message: string | null = null;
-        if (this.data.ids.size === 0 || this.idsInScope(this.scope).length === 0) {
+        if (this.data.ids.size === 0 || routeIdsInScope(this.scope, this.options.records, this.data).length === 0) {
             message = this.scope.kind === 'record' ? '该记录没有轨迹' : '这段时间没有轨迹';
         }
         this.emit(message);
@@ -1206,11 +856,7 @@ class ExerciseMapInstance implements ExerciseMapController {
         // setStyle 会清掉所有 source / layer，style.load 之后由 sync() 重新加回来
         this.styleReady = false;
         this.layersBound = false;
-        try {
-            map.setStyle(MAP_STYLES[next]);
-        } catch {
-            // 样式切换失败就保持现状，下一次主题变化再试
-        }
+        safeMapOp('切换运动地图底图样式', () => map.setStyle(MAP_STYLES[next]));
     }
 
     private observeVisibility(): void {
@@ -1245,11 +891,8 @@ class ExerciseMapInstance implements ExerciseMapController {
             this.sizeWasZero = true;
             return;
         }
-        try {
-            this.map.resize();
-        } catch {
-            return;
-        }
+        const map = this.map;
+        safeMapOp('调整运动地图尺寸', () => map.resize());
         if (!this.sizeWasZero) return;
         this.sizeWasZero = false;
         const pending = this.pendingFit;
@@ -1313,11 +956,8 @@ class ExerciseMapInstance implements ExerciseMapController {
         this.styleReady = true;
         this.layersBound = false;
         // 浅色/深色底图自带的大气雾在俯仰视角下会在画面底部糊出一层白雾，关掉后 3D 视角才干净
-        try {
-            this.map.setFog(null as unknown as undefined);
-        } catch {
-            // 样式没有 fog 配置时忽略
-        }
+        const map = this.map;
+        safeMapOp('关闭运动地图大气雾', () => map.setFog(null as unknown as undefined));
         if (this.readyTimer !== null) {
             clearTimeout(this.readyTimer);
             this.readyTimer = null;
@@ -1325,7 +965,7 @@ class ExerciseMapInstance implements ExerciseMapController {
         // 之前因为「样式迟迟没加载」而提示不可用的，现在样式好了就恢复正常
         if (this.unavailable && this.data) this.unavailable = false;
         // 换主题会重建 source / layer：重播中的自定义图层一并清掉，并回到进入前的镜头
-        if (this.replaying) this.stopReplay(true);
+        if (this.replayMachine.isActive) this.stopReplay(true);
         this.sync();
         this.applyPrivacyLayers();
         this.applyTerrain();
