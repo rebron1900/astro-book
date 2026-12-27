@@ -28,9 +28,9 @@
 - **`sources=blog` 不是隔离预览**：CI 的 `Deploy to VPS` 与 `Publish Fediverse` 条件只看 `github.ref == 'refs/heads/main' && env.skip_build != '1'`，**不排除 `blog` 请求**。因此手动 dispatch `sources=blog` 会直接以 `obsidian` 源构建并 **`rsync --delete` 发布到线上主站**。
 
 > **统一现状口径（2026-12-27 核对）**：
-> **代码默认回退 `ghost`；2026-12-27 13:23 CST run #1369 实测线上产物为 `obsidian`（`/cards-picker-index.json` 返回 `"source":"obsidian"`、`post=868`）；GitHub 变量 `vars.BLOG_SOURCE` 当前字面值待核实，手动传 `sources=blog` 会直接部署 `obsidian` 到线上主站。**
+> **代码默认回退 `ghost`；2026-12-27 run #1369（13:23 CST）与后续 run #1370（约 13:55 CST 完成部署，`generatedAt` 为 `2026-12-27T05:54:31.046Z`）实测线上产物均为 `obsidian`（`/cards-picker-index.json` 返回 `"source":"obsidian"`、`post=868`）；GitHub 变量 `vars.BLOG_SOURCE` 当前字面值待核实，手动传 `sources=blog` 会直接部署 `obsidian` 到线上主站。**
 >
-> 运维风险：若线上 `obsidian` 只是 run #1369 手动传了 `sources=blog` 而仓库 `vars.BLOG_SOURCE` 仍为 `ghost`（或未设），那么**下一次普通 push 或不带 `blog` 的 sync-hub 自动派发都会按 `vars.BLOG_SOURCE || 'ghost'` 回落成 Ghost 源并覆盖线上**。确认方法：查 GitHub Settings → Variables 的 `BLOG_SOURCE`，或看 CI 构建日志中「本次构建内容源」一行。
+> 运维风险：若线上 `obsidian` 只是这两次 dispatch 手动传了含 `blog` 的 `sources`（#1370 的 `sources` 入参未在公开列表页展示）而仓库 `vars.BLOG_SOURCE` 仍为 `ghost`（或未设），那么**下一次普通 push 或不带 `blog` 的 sync-hub 自动派发都会按 `vars.BLOG_SOURCE || 'ghost'` 回落成 Ghost 源并覆盖线上**。确认方法：查 GitHub Settings → Variables 的 `BLOG_SOURCE`，或看 CI 构建日志中「本次构建内容源」一行。
 
 ## 2. 从 Vault 快照到页面：流水线
 

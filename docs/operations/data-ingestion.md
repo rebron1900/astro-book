@@ -94,7 +94,7 @@ src/data/*.json  ──►  astro build（页面与 store 只读本地文件）
 | `health` | ✔ 可选 | `INTERVALS_ICU_API_KEY` | `INTERVALS_ICU_ATHLETE_ID` | `intervals.health` → `health.json` | list / 不许空 / `id` **asc** |
 | `map` | 必需 | `MAP_KMZ_URL` | `SYNC_FULL` | `map.geojson` → `geojson.json` | object（`countField: features`）/ 不许空 |
 | `reading` | ✔ 可选 | `MODU_WEBDAV_URL` | `MODU_WEBDAV_USER` `MODU_WEBDAV_PASS` | `reading.digest` → `reading.json`（封面直写 `src/assets/reading-cover/`） | object（`countField: days`）/ 不许空 |
-| `rank` | ✔ 可选 | — | — | `rank.status` → `rank.json` | object（未声明字段放行）/ 不许空 |
+| `rank` | ✔ 可选 | — | — | `rank.status` → `rank.json` | object（`error` 仅允许缺省或为 `null`、`myRank` 可选对象；其余未声明字段放行）/ 不许空 |
 | `photos` | ✔ 可选 | —（有 token 则带 `X-Sync-Token`） | `PHOTOS_API_BASE` `PHOTOS_SYNC_TOKEN` | `photos.manifest` → `photos.json` | object（`countField: photos`）/ **允许空** |
 | `imagemeta` | 必需 | — | — | `imagemeta.sizes` → `image-meta.json` | map（`size_<url>` / `error_<url>`）/ 不许空 |
 | `listenbrainz` | ✔ 可选 | —（公开接口，无需 key） | `LISTENBRAINZ_USER`（不设用模块内默认用户名） | `listenbrainz.music` → `music.json` | list / 不许空 / `id` desc |
@@ -104,7 +104,7 @@ src/data/*.json  ──►  astro build（页面与 store 只读本地文件）
 - **`health`（2026-12 新增）**：intervals.icu wellness（静息心率 / 睡眠 / 步数 / 体重），复用 `INTERVALS_ICU_API_KEY`，产出 `health.json`，在时间线对应 `health` kind。
 - **`listenbrainz`（2026-12 新增）**：ListenBrainz 听歌记录按天聚合为 `music.json`，补齐封面与流派；CI 手动参数里的 `music` 是 `listenbrainz` 的别名（见 §4.1）。
 - **`photos`**：拉 `${PHOTOS_API_BASE}/public-manifest`（默认 `https://less.190102.xyz:4433/api/photos`），模块 `normalizeManifest` 只保留公开字段、脱敏 GPS；拉取失败时主动回传 `previous` 复用旧快照（`allowEmpty: true` 是因为「暂无公开照片」是合法状态）。
-- **`rank` 现状**：仓库内 `src/data/rank.json` 仍是上游错误载荷 `{"success": false, "error": "Unexpected end of JSON input"}`。由于 `rank` 是 `object` 且未限定字段（`allowEmpty: false` 只拦空对象 `{}`），该错误对象非空，因此契约层放行它——页面读不到有效时长字段时按 0/空态显示。上游 `rank` 失败时模块回传 `previous` 保留旧文件。
+- **`rank` 现状与精确拦截机制（2026-12-27 本地模拟执行核实）**：仓库内 `src/data/rank.json` 仍是 **2026-11-27 遗留**的上游错误载荷 `{"success": false, "error": "Unexpected end of JSON input"}`（66 B）。当前链路行为分三层：① 上游返回 HTTP 200 的合法 JSON 时，`rank.mjs` 的 `ctx.fetchJson` 正常 resolve（模块未检查 `success === false`，故不触发模块内部回传 `previous` 的 catch 分支）；② 执行器在写盘前跑 `validateDataset`，而 `rank.status` 契约声明了 `error: 'null?'`（可选字段，但若存在必须是 `null`），字符串 `error` **契约校验失败并抛错（`code: 'contract'`），不会写入新文件**；③ `sync-data.mjs` 因 `rank` 为 `optional: true` 将该异常归为 `warnings`（打印「可选源同步失败，已跳过（保留现有数据）」，exit code 仍为 `0`），磁盘上旧文件原样保留。因此：重跑同步既不会把新错误载荷写进去，也不会自动清掉/治好仓库里那份旧坏快照（页面读不到有效字段时按空态降级显示，不阻断构建）。详见 [排障 Runbook §3.4](./troubleshooting.md#34-rankjson-持续报错--友链排名数据异常实测-2026-12-27)。
 - **14 份契约当前 `writeMode` 全为 `replace`**，但执行器仍完整支持 `'merge' | 'append'`（`mergeByKey` 按 `key` 合并旧记录）及「游标只在原子写盘成功后推进」的状态写入顺序。当前 `state.mjs` 只记录 `lastSuccessAt` 与条数，未存增量游标；将来接入增量游标时必须坚持写盘成功后再写游标。
 - **`ghost` null 归一**：Ghost Content API 邮件版/无正文条目会返回 `html: null`、`excerpt: null`、`reading_time: null`，落盘前统一归一为 `''`（`reading_time` 省略），不编 `0`、不留 `null`。
 

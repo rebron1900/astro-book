@@ -39,7 +39,7 @@
   1. **`sources=blog` 直接发布线上主站**：CI 的 `Deploy to VPS` 不排除 `blog_requested`，手动 `sources=blog` 会以 `obsidian` 源构建并 `rsync --delete` 覆盖线上，并非隔离预览。另外 sync-hub 正常推送 `55-Blog/` 也会合并派发含 `blog` 的 dispatch，构建源同样被强制为 `obsidian`（这是 Obsidian 博客自动上线的设计路径，而普通 `push main` 代码提交仍按 `vars.BLOG_SOURCE`）。
   2. **源差异导致页面集合差异**：`obsidian` 源独立页只来自 `55-Blog/_pages/`；Ghost 独有的 `/albums/`（`pages` 里的「影集」页）与 `/all-the-styles/`（Ghost `posts` 里的文章，在 Obsidian 被草稿/未发布规则过滤）在 `obsidian` 构建中不存在，上线时会被 `rsync --delete` 从 VPS 删除并返回 404（这是切源预期结果而非部署 bug，详见 `docs/architecture/blog-dual-source.md` §8）。
   3. **索引体积**：卡片索引随内容增长（2026-12 快照 raw 约 6.56 MB / picker 约 2.41 MB），全量索引只用于构建期与 gzip 缓存，OB 插件读的是 picker 轻量版。
-  4. **未决核实项（2026-12-27 快照）**：代码默认回退 `ghost`；2026-12-27 13:23 CST run #1369 实测线上产物为 `obsidian`（`post=868`）；GitHub 变量 `vars.BLOG_SOURCE` 当前字面值待核实。若 `vars.BLOG_SOURCE` 未改为 `obsidian`，下一次普通 `push main` 会回落到 `ghost` 源覆盖线上。文档与 Runbook 在核实前统一保留此口径。
+  4. **未决核实项（2026-12-27 快照）**：代码默认回退 `ghost`；2026-12-27 run #1369（13:23 CST）与 run #1370（约 13:55 CST 完成部署）实测线上产物均为 `obsidian`（`post=868`）；GitHub 变量 `vars.BLOG_SOURCE` 当前字面值待核实（不能排除两次均手动传了含 `blog` 的 `sources`）。若 `vars.BLOG_SOURCE` 未改为 `obsidian`，下一次普通 `push main` 会回落到 `ghost` 源覆盖线上。文档与 Runbook 在核实前统一保留此口径。
 
 ## 参考与证据（References）
 

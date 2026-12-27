@@ -76,7 +76,7 @@ node scripts/check-docs.mjs     # 文档断链 / 归档横幅 / 疑似明文密�
 - **架构总览**：[`docs/architecture/overview.md`](docs/architecture/overview.md)
 - **架构决策记录（ADR）**：[`docs/adr/README.md`](docs/adr/README.md)
 - **数据接入手册**：[`docs/operations/data-ingestion.md`](docs/operations/data-ingestion.md)
-- **部署、回滚、外部触发与排障 Runbook**：`docs/operations/` 目录（`deployment-and-rollback.md`、`external-sync-and-triggers.md`、`env-and-secrets.md`、`troubleshooting.md`）
+- **部署、回滚、外部触发与排障 Runbook**：[部署与回滚](docs/operations/deployment-and-rollback.md)、[外部触发](docs/operations/external-sync-and-triggers.md)、[环境变量](docs/operations/env-and-secrets.md)、[排障速查](docs/operations/troubleshooting.md)
 
 ## 许可
 

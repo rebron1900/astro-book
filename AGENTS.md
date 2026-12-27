@@ -7,7 +7,7 @@
 - 样式分层：[`src/styles/README.md`](src/styles/README.md)、排版规范 [`docs/specs/typography-design-system.md`](docs/specs/typography-design-system.md)
 - 客户端脚本：[`src/lib/client/README.md`](src/lib/client/README.md)
 - 数据接入手册：[`docs/operations/data-ingestion.md`](docs/operations/data-ingestion.md)
-- 部署 / 回滚 / 外部触发 Runbook：`docs/operations/`（`deployment-and-rollback.md`、`external-sync-and-triggers.md`、`env-and-secrets.md`、`troubleshooting.md`）
+- 部署 / 回滚 / 外部触发 Runbook：[`deployment-and-rollback.md`](docs/operations/deployment-and-rollback.md)、[`external-sync-and-triggers.md`](docs/operations/external-sync-and-triggers.md)、[`env-and-secrets.md`](docs/operations/env-and-secrets.md)、[`troubleshooting.md`](docs/operations/troubleshooting.md)
 - 架构与 ADR：[`docs/architecture/overview.md`](docs/architecture/overview.md)、[`docs/adr/README.md`](docs/adr/README.md)
 
 ---
@@ -39,7 +39,7 @@
 - `src/pages/` — 路由页面：`[...page].astro`（首页分页）、`[slug].astro`（文章/独立页）、`activity.astro`（运动+足迹合并页）、`map.astro`、`links.astro`、`archives.astro`、`tags.astro`、`now/[...page].astro`、`timeline/[kind]/[...page].astro`、`photos/index.astro` 与 `photos/[album].astro` 与 `photos/admin/index.astro`、`garden/`、`rss.xml.ts`、`exercise-routes.json.ts`、`garden-*.json.ts` 等。
 - `src/components/islands/` — 有交互的岛与入口组件：`List.astro`、`Head.astro`（全局 head / ClientRouter 脚本挂载入口）、`Comments.astro`、`TimelineSidebar.astro` 等。
 - `src/components/layout/` — 站点骨架（`Header`、`Menu`、`Footer`、`SpatialBackground`、菜单与花园侧栏）。
-- `src/components/shortcode/` 与 `src/components/blog/` — 文章短代码与博客正文渲染（`ContentMarkup.astro`、`OGCard.astro`、`<blog-*>` 映射等）；`src/components/photos/` — 相册前台与 `PhotoExplorer.astro`（后台 React 组件在相册后台目录）。
+- `src/components/shortcode/` 与 `src/components/blog/` — 文章短代码与博客正文渲染（`ContentMarkup.astro`、`OGCard.astro`、`<blog-*>` 映射等）；`src/components/photos/` — 相册前台 `PhotoExplorer.astro` 与后台 SolidJS 组件（`AdminApp.tsx` 与 `admin/` 控制器，全站不用 React）。
 - `src/api/stores/*-store.ts` — 构建期读取 `src/data/*.json` 的细粒度 store。**新代码直接 import 具体细粒度 store**；`src/api/store.ts` 只是历史兼容 barrel，直接 import 它会把无关数据源拖进依赖图，导致增量构建大范围重渲染。
 - `src/lib/` — 纯函数与数据层（`exercise.ts`、`activity-records.ts`、`footprint.ts`、`timeline.ts`、`garden/*` 等），**不得访问 `document`/`window`**。
 - `src/lib/client/` — 浏览器专用脚本（详见该目录 README）；运动地图主控制器 `exercise-map.ts` + `exercise-map/` 子模块，足迹地图 `footprint-map.ts`（兼容 barrel）+ `footprint-map/`；两者互不 import。
@@ -140,7 +140,7 @@ onPageLoad(() => {
   - `node_modules` **不缓存**（历史 120000 symlink 事故导致跳过 devDependencies）；包缓存只用 `setup-node@v4` 的 `cache: 'yarn'`（按 `yarn.lock` 哈希）+ 每次先 `yarn install --frozen-lockfile --check-files`（`flux` 等源同步依赖运行时包 `linkedom`，必须先装包再同步）。
   - `astro-incremental` 缓存 `path: node_modules/.astro`，key 为 `astro-incremental-<os>-<run_id>`（每次 run 唯一以便写回新缓存），`restore-keys` 只按 `astro-incremental-<os>-` 前缀恢复最近一份——**key 里并没有样式/组件文件哈希**，靠 Astro 依赖图与每周 `SYNC_FULL` 清 `dist`/`incremental-build.json` 兜底。
   - `garden-sync` 缓存（含 `public/garden` 等 4 个路径）与 `blog-sync` 缓存用 Vault SHA + 脚本哈希**精确 key、无 `restore-keys`**。
-- 部署：GitHub Actions `push main` 或 `workflow_dispatch` → 构建 → `rsync -avzc --delete` 到 VPS Nginx（`--exclude='.prerender/'`、`--exclude='/garden/99-Rresources/Assets/'` 拼写以 `ci.yml` 实际 `/garden/99-Rsources/Assets/` 为准）。**不要手改 workflow 里的 secrets 表达式或 cache key 规则**（本地看到的可能已脱敏）。
+- 部署：GitHub Actions `push main` 或 `workflow_dispatch` → 构建 → `rsync -avzc --delete` 到 VPS Nginx（`--exclude='.prerender/'`、`--exclude='/garden/99-Rsources/Assets/'`）。**不要手改 workflow 里的 secrets 表达式或 cache key 规则**（本地看到的可能已脱敏）。
   - **高危事实**：手动 `workflow_dispatch` 传 `sources=blog` 会强制以 `obsidian` 源构建且**直接部署到线上主站**（不是隔离验证）；切换内容源后 `rsync --delete` 会删掉另一源独有的旧页面（如 `/albums/`、`/all-the-styles/`）。详见 `docs/operations/deployment-and-rollback.md`。
 - 体积基线（未压缩）：`BaseLayout.css` ~205.7 KB（`ghost-cards.css` ~39 KB 按需）、`timeline.css` ~103 KB；mapbox / artalk / OGCard 独立 chunk。`vite.build.rollupOptions.manualChunks` 按包拆 chunk，不随意改。
 
@@ -188,7 +188,7 @@ onPageLoad(() => {
 ## 10. 内容源与旧 URL 速查（长期口径）
 
 - **博客双源**：`BLOG_SOURCE`（`ghost` | `obsidian`）控制长文与独立页来源。代码未设/空值回退 `ghost`；CI 取 `vars.BLOG_SOURCE || 'ghost'`，手动 dispatch 传 `sources=blog` 时本次强制 `obsidian`。
-  - **当前线上口径（2026-12-27 快照）**：run #1369（13:23 CST）实测线上构建产物为 `obsidian`（`post=868`），但 GitHub `vars.BLOG_SOURCE` 字面值尚未直接核实。因此不要把「线上已是 obsidian」当成永久承诺写死；改文档或合并代码前先查 `cards-picker-index.json` 的 `source` 字段或确认仓库变量。若变量仍为 `ghost`，下一次普通 push 会切回 `ghost` 并 `rsync --delete` 覆盖线上。
+  - **当前线上口径（2026-12-27 快照）**：run #1369（13:23 CST）与后续 run #1370（约 13:55 CST 完成部署，`generatedAt` 为 `2026-12-27T05:54:31.046Z`）实测线上构建产物均为 `obsidian`（`post=868`），但 GitHub `vars.BLOG_SOURCE` 字面值尚未直接核实（不能排除 #1369/#1370 都手动传了含 `blog` 的 `sources`）。因此不要把「线上已是 obsidian」当成永久承诺写死；改文档或合并代码前先查 `cards-picker-index.json` 的 `source` 字段或确认仓库变量。若变量仍为 `ghost`，下一次普通 push 会切回 `ghost` 并 `rsync --delete` 覆盖线上。
 - **内容源差异导致的页面有无**：
   - `all-the-styles` 在 Ghost 是 `post`（Obsidian 源快照中因草稿/未发布过滤不存在）→ `ghost` 源生成 `/all-the-styles/`，`obsidian` 源无此页。
   - `albums`（「影集」）是 Ghost 的 `page` → `ghost` 源经 `[slug].astro` 生成 `/albums/`；`src/pages/albums*` 与 `src/lib/albums.ts` 并不存在（相册已重做在 `/photos/`）。
