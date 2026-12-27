@@ -1,5 +1,22 @@
 [
   {
+    "id": "42397",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E05",
+    "episodeTitle": "林逸多点执业筹药费",
+    "overview": "小睿因心衰住院，林逸得知治疗费用高昂。鲁大冬与小睿的病情相继恶化，医生们开始讨论新的救治方案。",
+    "minutes": 46,
+    "rating": 8,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 34,
+    "lastPlayedAt": 1798373092000,
+    "imageTag": "c959e337d14b17902819c77e82d75405_639334787157025933",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42938",
     "type": "episode",
     "title": "现在就出发",
@@ -11,7 +28,7 @@
     "seriesRating": 6.7,
     "seriesOverview": "《现在就出发》是由腾讯视频出品，一生向扬联合出品出的户外真人秀 。节目一方面为观众展现了祖国引人入胜的山河风光、自然美景，另一方面展现出嘉宾们与大自然相处的生活观，带领观众一起逃离都市水泥森林，打造秘境里的充电之旅。",
     "played": false,
-    "playedPercent": 39,
+    "playedPercent": 87,
     "lastPlayedAt": 1798369161000,
     "imageTag": "4c93ad145a55fd4954f06ce3ea2eadb4_639337145917744855",
     "cover": "/emby-cover/42830.jpg"
