@@ -22,9 +22,8 @@ const lang = (langRaw || 'plaintext') as never;
 <Code wrap={false} code={code} lang={lang} themes={{ dark: 'vitesse-dark', light: 'vitesse-light' }} defaultColor={false} />
 
 <script>
-    import { initCopyButton } from '../../lib/code';
-    initCopyButton();
-    document.addEventListener('astro:after-swap', () => {
-        initCopyButton();
-    });
+    import { initCopyButton } from '../../lib/client/code';
+    import { onPageLoad } from '../../lib/client/mount';
+
+    onPageLoad(initCopyButton);
 </script>

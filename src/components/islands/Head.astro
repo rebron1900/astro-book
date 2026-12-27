@@ -126,10 +126,6 @@ if (post) {
     };
 
     changeTheme();
-
-    document.addEventListener('astro:page-load', () => {
-        changeTheme();
-    });
 </script>
 
 <script>
@@ -143,6 +139,7 @@ if (post) {
     import initToc from '../../lib/client/toc';
     import changeTheme from '../../lib/client/theme';
     import { initTocViewTransition } from '../../lib/client/toc-view-transition';
+    import { onPageLoad } from '../../lib/client/mount';
 
     // 右侧栏前后两页都有才独立成组，否则并回整页快照（见模块注释）
     initTocViewTransition();
@@ -172,12 +169,9 @@ if (post) {
         else window.setTimeout(fire, 120);
     };
 
-    document.addEventListener('astro:before-swap', () => {
+    onPageLoad(() => {
         generation += 1;
-    });
-
-    document.addEventListener('astro:page-load', () => {
-        generation += 1;
+        changeTheme();
         // 图片缩放 / 回到顶部要能立刻响应，留在首帧
         initZoom();
         initBackToTop();
@@ -229,5 +223,9 @@ if (post) {
 
             prefetchRelitu();
         });
+
+        return () => {
+            generation += 1;
+        };
     });
 </script>

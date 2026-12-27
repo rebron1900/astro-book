@@ -10,7 +10,7 @@ import { buildRelituPayload } from '../lib/relitu';
 export const GET: APIRoute = () => {
     // 全部月末统计卡都是派生卡片，不计入内容热力图的条数与格子
     const entries = timelineVisible.filter((entry) => !isMonthlySummaryKind(entry.kind));
-    const body = JSON.stringify(buildRelituPayload(entries as any));
+    const body = JSON.stringify(buildRelituPayload(entries));
     return new Response(body, {
         headers: {
             'Content-Type': 'application/json; charset=utf-8',

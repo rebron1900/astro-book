@@ -58,10 +58,10 @@ export async function getStaticPaths() {
                     feature_image_alt: post.feature_image_alt ?? null,
                     feature_image_caption: post.feature_image_caption ?? null,
                     excerpt: post.excerpt ?? null,
-                    tags: (post.tags ?? []).map((tag: any) => (typeof tag === 'string' ? tag : tag?.name ?? '')),
+                    tags: (post.tags ?? []).map((tag) => (typeof tag === 'string' ? tag : tag?.name ?? '')),
                     published_at: post.published_at ?? null,
                     type: post.type ?? 'post',
-                    fullwidth: (post as any).fullwidth ?? null,
+                    fullwidth: 'fullwidth' in post ? (post as { fullwidth?: boolean | null }).fullwidth ?? null : null,
                     backlinks: backlinks.map((entry) => `${entry.kind}:${entry.id}:${entry.title}:${entry.href}`)
                 }
             })

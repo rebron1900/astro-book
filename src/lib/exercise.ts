@@ -6,6 +6,9 @@
  * 因此保持纯函数、不依赖 DOM，也不做时区换算（数据里是本地墙上时间）。
  */
 import type { Activity } from './activity-types';
+import { pad2 } from './utils/format.ts';
+
+export { pad2 };
 
 export type SportKey = 'run' | 'ride' | 'walk' | 'hike' | 'climb' | 'swim' | 'stair' | 'other';
 
@@ -166,10 +169,6 @@ export function formatPaceFromSpeed(speed: number | null | undefined): string | 
 /* ------------------------------------------------------------------ */
 
 const WEEKDAY_LABELS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-
-export function pad2(value: number): string {
-    return String(value).padStart(2, '0');
-}
 
 /** "2026-10-11" -> { y, m, d } */
 export function dateParts(date: string): { y: number; m: number; d: number } {

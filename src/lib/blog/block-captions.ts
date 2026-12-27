@@ -7,20 +7,13 @@
  * 这里只匹配 `<em>` 且紧邻块尾的段落，绝不把正文普通段落误判为图注。
  */
 import { decodeHtmlAttr } from './block-tags';
+import { escapeHtmlAttr } from '../utils/format';
 
 // group 4 禁止跨越相邻的 <blog-gallery>/<blog-photos> 边界：否则前一块后未紧跟图注时，会回溯吞到后一块的闭合标签，把图注错挂到前一块。
 const GALLERY_WITH_CAPTION_RE = /(<blog-(gallery|photos)\b([^>]*)>)((?:(?!<\/?blog-(?:gallery|photos)\b)[\s\S])*?<\/blog-\2>)\s*<p><em>([\s\S]*?)<\/em><\/p>/g;
 const WIDE_FIGURE_WITH_CAPTION_RE = /(<figure class="kg-card kg-image-card kg-width-wide">[\s\S]*?)<\/figure>\s*<p><em>([\s\S]*?)<\/em><\/p>/g;
 const SINGLE_IMG_WITH_CAPTION_RE = /<p>\s*(<img\b[^>]*>)\s*<\/p>\s*<p><em>([\s\S]*?)<\/em><\/p>/g;
 const CODE_WITH_CAPTION_RE = /(<pre\b[\s\S]*?<\/pre>)\s*<p><em>([\s\S]*?)<\/em><\/p>/g;
-
-function escapeHtmlAttr(value: string): string {
-    return value
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-}
 
 /** 清理图注首部的 Markdown 有序列表转义残留（如 `\1. 抓到的萤火虫` → `1. 抓到的萤火虫`）。 */
 export function cleanCaptionText(raw: string): string {

@@ -4,6 +4,29 @@
  */
 import { getCard } from './cards-index';
 import { decodeHtmlAttr, parseTagAttributes } from './block-tags';
+import { escapeHtml } from '../utils/format';
+
+interface GalleryImageItem {
+    src?: string;
+    alt?: string;
+}
+
+interface PhotosFilterParams {
+    search?: string;
+    album?: string;
+    year?: string;
+    camera?: string;
+    lens?: string;
+    focal?: string;
+    rating?: string;
+    tags?: unknown[];
+}
+
+interface BookmarkFields {
+    url?: string;
+    title?: string;
+    description?: string;
+}
 
 function decodeAttr(raw: string): string {
     return decodeHtmlAttr(raw);
@@ -17,24 +40,16 @@ function replaceBlocks(html: string, tagName: string, render: (attrs: Record<str
     return String(html ?? '').replace(re, (block) => render(parseTagAttributes(block.slice(0, block.indexOf('>') + 1)), block));
 }
 
-function parseJsonAttr(raw: string, fallback: any): any {
+function parseJsonAttr<T>(raw: string, fallback: T): T {
     try {
-        return JSON.parse(decodeAttr(raw));
+        return JSON.parse(decodeAttr(raw)) as T;
     } catch {
         try {
-            return JSON.parse(raw);
+            return JSON.parse(raw) as T;
         } catch {
             return fallback;
         }
     }
-}
-
-function escapeHtml(value: unknown): string {
-    return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
 }
 
 function stripTags(html: string): string {
@@ -80,17 +95,17 @@ export function stripShortcodeFences(text: string): string {
 /** 把博客短代码渲染为降级友好的 HTML（供 RSS、搜索等使用）。 */
 export function degradeShortcodesHtml(html: string): string {
     let output = String(html ?? '');
-    output = replaceBlocks(output, 'blog-gallery', (attrs, block) => {
-        const images = parseJsonAttr(attrs['data-images'] ?? '', []);
+    output = replaceBlocks(output, 'blog-gallery', (attrs) => {
+        const images = parseJsonAttr<GalleryImageItem[]>(attrs['data-images'] ?? '', []);
         if (!Array.isArray(images) || !images.length) return '';
         return images
-            .map((image: any) => `<p><img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt || '')}"/></p>`)
+            .map((image) => `<p><img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt || '')}"/></p>`)
             .join('');
     });
     output = replaceBlocks(output, 'blog-photos', (attrs) => {
-        const params = parseJsonAttr(attrs['data-params'] ?? '', {});
+        const params = parseJsonAttr<PhotosFilterParams>(attrs['data-params'] ?? '', {});
         const query = new URLSearchParams();
-        for (const key of ['search', 'album', 'year', 'camera', 'lens', 'focal', 'rating']) {
+        for (const key of ['search', 'album', 'year', 'camera', 'lens', 'focal', 'rating'] as const) {
             if (params?.[key]) query.set(key, String(params[key]));
         }
         if (Array.isArray(params?.tags) && params.tags.length) query.set('tags', params.tags.join(','));
@@ -105,24 +120,23 @@ export function degradeShortcodesHtml(html: string): string {
         try {
             const entry = kind && id ? getCard(kind, id) : null;
             if (entry) {
-                const data = entry.data;
-                if (kind === 'post') {
-                    label = data.title || fallback || id;
-                    href = `/${data.slug}/`;
-                } else if (kind === 'memo') {
-                    label = stripTags(data.content || '').slice(0, 80) || fallback || '随记';
-                } else if (kind === 'neodb') {
-                    label = data.item?.title_cn || data.item?.title || data.item?.display_title || fallback || '书影音';
-                } else if (kind === 'strava') {
-                    label = data.name || fallback || '运动记录';
-                } else if (kind === 'reading') {
-                    label = `《${data.book?.title || '阅读'}》` || fallback;
-                } else if (kind === 'media') {
-                    label = data.title || fallback || '观影记录';
-                } else if (kind === 'health') {
-                    label = `${data.id} 健康记录`;
-                } else if (kind === 'music') {
-                    label = `${data.id} 歌单`;
+                if (entry.kind === 'post') {
+                    label = entry.data.title || fallback || id;
+                    href = `/${entry.data.slug}/`;
+                } else if (entry.kind === 'memo') {
+                    label = stripTags(entry.data.content || '').slice(0, 80) || fallback || '随记';
+                } else if (entry.kind === 'neodb') {
+                    label = entry.data.item?.title_cn || entry.data.item?.title || entry.data.item?.display_title || fallback || '书影音';
+                } else if (entry.kind === 'strava') {
+                    label = entry.data.name || fallback || '运动记录';
+                } else if (entry.kind === 'reading') {
+                    label = `《${entry.data.book?.title || '阅读'}》` || fallback;
+                } else if (entry.kind === 'media') {
+                    label = entry.data.title || fallback || '观影记录';
+                } else if (entry.kind === 'health') {
+                    label = `${entry.data.id} 健康记录`;
+                } else if (entry.kind === 'music') {
+                    label = `${entry.data.id} 歌单`;
                 }
             }
         } catch {
@@ -132,7 +146,7 @@ export function degradeShortcodesHtml(html: string): string {
         return href ? `<p><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></p>` : `<p>${escapeHtml(label)}</p>`;
     });
     output = replaceBlocks(output, 'blog-bookmark', (attrs) => {
-        const fields = parseJsonAttr(attrs['data-fields'] ?? '', {});
+        const fields = parseJsonAttr<BookmarkFields>(attrs['data-fields'] ?? '', {});
         const url = fields.url || '';
         const title = fields.title || url || '书签';
         return `<p><a href="${escapeHtml(url)}">${escapeHtml(title)}</a>${fields.description ? ` — ${escapeHtml(fields.description)}` : ''}</p>`;

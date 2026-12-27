@@ -1,5 +1,5 @@
 import Fuse from 'fuse.js';
-import { isGardenPath } from './garden/path';
+import { isGardenPath } from '../garden/path';
 
 interface SearchPage {
     href: string;
@@ -37,8 +37,8 @@ const EMPTY_HINT: Record<SearchScope, string> = {
     garden: '花园里没有找到这篇'
 };
 
-/** 全局只注册一次：`s/` 热键聚焦搜索框（每次事件再取当前页面的输入框）。 */
-function focusSearchFieldOnKeyPress(event: KeyboardEvent) {
+/** `s/` 热键聚焦搜索框（每次事件再取当前页面的输入框）。 */
+function focusSearchFieldOnKeyPress(event: KeyboardEvent): void {
     const target = event.target as HTMLInputElement | null;
     // 正在输入框/可编辑区域里打字时不劫持
     if (target && (target.value !== undefined || target.isContentEditable)) return;
@@ -54,7 +54,7 @@ function focusSearchFieldOnKeyPress(event: KeyboardEvent) {
     event.preventDefault();
 }
 
-const search = () => {
+const initSearch = (): (() => void) | void => {
     const scope = scopeOf();
     const searchDataURL = DATA_URL[scope];
     const indexKey = indexKeyOf(scope);
@@ -124,36 +124,6 @@ const search = () => {
         }
     };
 
-    if (input.dataset.searchBound !== 'true') {
-        input.dataset.searchBound = 'true';
-        input.addEventListener('focus', init);
-        // 用 input 事件而不是 keyup：方向键/Enter 不该触发重新检索
-        input.addEventListener('input', search);
-        input.addEventListener('keydown', (event: KeyboardEvent) => {
-            if (event.key === 'ArrowDown') {
-                event.preventDefault();
-                setActive(Number(results.dataset.activeIndex ?? -1) + 1);
-            } else if (event.key === 'ArrowUp') {
-                event.preventDefault();
-                setActive(Number(results.dataset.activeIndex ?? 0) - 1);
-            } else if (event.key === 'Enter') {
-                const current = results.dataset.activeIndex;
-                const target =
-                    current !== undefined && current !== '-1'
-                        ? items()[Number(current)]?.querySelector('a')
-                        : results.querySelector<HTMLAnchorElement>('li[data-search-item] a');
-                if (target) {
-                    event.preventDefault();
-                    location.href = target.href;
-                }
-            } else if (event.key === 'Escape') {
-                input.value = '';
-                clearResults();
-                input.blur();
-            }
-        });
-    }
-
     function init() {
         input.removeEventListener('focus', init); // init once
         const cached = window[indexKey];
@@ -175,7 +145,7 @@ const search = () => {
             });
     }
 
-    function search() {
+    function runSearch() {
         clearResults();
 
         const keyword = input.value.trim();
@@ -224,11 +194,41 @@ const search = () => {
         div.innerHTML = content;
         return div.firstElementChild as HTMLElement | null;
     }
+
+    if (input.dataset.searchBound !== 'true') {
+        input.dataset.searchBound = 'true';
+        input.addEventListener('focus', init);
+        // 用 input 事件而不是 keyup：方向键/Enter 不该触发重新检索
+        input.addEventListener('input', runSearch);
+        input.addEventListener('keydown', (event: KeyboardEvent) => {
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                setActive(Number(results.dataset.activeIndex ?? -1) + 1);
+            } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                setActive(Number(results.dataset.activeIndex ?? 0) - 1);
+            } else if (event.key === 'Enter') {
+                const current = results.dataset.activeIndex;
+                const target =
+                    current !== undefined && current !== '-1'
+                        ? items()[Number(current)]?.querySelector('a')
+                        : results.querySelector<HTMLAnchorElement>('li[data-search-item] a');
+                if (target) {
+                    event.preventDefault();
+                    location.href = target.href;
+                }
+            } else if (event.key === 'Escape') {
+                input.value = '';
+                clearResults();
+                input.blur();
+            }
+        });
+    }
+
+    document.addEventListener('keypress', focusSearchFieldOnKeyPress);
+    return () => {
+        document.removeEventListener('keypress', focusSearchFieldOnKeyPress);
+    };
 };
 
-// 模块只会被加载一次，热键监听也只注册一次
-if (typeof document !== 'undefined') {
-    document.addEventListener('keypress', focusSearchFieldOnKeyPress);
-}
-
-export default search;
+export default initSearch;

@@ -114,14 +114,13 @@ describe('音乐卡片结构、交互与移动端适配（对齐运动总结卡�
     it('music-card.ts 清理小屏封面弹窗，补齐视口防溢出与无限滚动自动绑定', () => {
         expect(client).not.toContain('data-music-stack');
         expect(client).not.toContain('narrowMq');
-        expect(client).not.toMatch(/import[^;]*createTippy/);
+        expect(client).not.toMatch(/import[^;]*createTippy\b/);
         expect(client).not.toContain('createTippy(');
-        expect(client).toMatch(/import tippy from 'tippy\.js'/);
+        expect(client).not.toMatch(/import tippy from 'tippy\.js'/);
+        expect(client).toContain('createScopedTippyPool');
+        expect(client).toContain('VIEWPORT_POPPER_OPTIONS');
         expect(client).toContain('[data-music-tip]');
         expect(client).toContain('[data-music-rest]');
-        expect(client).toContain("boundary: 'viewport'");
-        expect(client).toContain("name: 'flip'");
-        expect(client).toContain("name: 'preventOverflow'");
         expect(client).toContain('MutationObserver');
         expect(client).toContain('[data-timeline-list]');
     });

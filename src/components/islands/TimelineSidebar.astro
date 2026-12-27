@@ -8,7 +8,7 @@ import { timelineVisible } from '../../api/stores/timeline-store';
 import { isMonthlySummaryKind, timelineForKind } from '../../lib/timeline';
 import { buildTimelineSidebarModel } from '../../lib/timeline-sidebar';
 
-const { kind } = Astro.props as { kind: string };
+const { kind, emitDataPool = true } = Astro.props as { kind: string; emitDataPool?: boolean };
 
 // 侧栏统计严格只消费真实事件，不受各频道月末派生统计卡影响
 const items = timelineForKind(timelineVisible, kind).filter((entry) => !isMonthlySummaryKind(entry.kind));
@@ -152,7 +152,9 @@ const model = buildTimelineSidebarModel(kind, items, {
                                 {model.randomPool[0].text}
                             </p>
                         </div>
-                        <script type="application/json" is:inline data-memo-pool set:html={JSON.stringify(model.randomPool)} />
+                        {emitDataPool && (
+                            <script type="application/json" is:inline data-memo-pool set:html={JSON.stringify(model.randomPool)} />
+                        )}
                     </section>
                 )}
 
@@ -415,12 +417,14 @@ const model = buildTimelineSidebarModel(kind, items, {
                                                 </button>
                                             </div>
                                         )}
-                                        <script
-                                            type="application/json"
-                                            is:inline
-                                            data-reading-excerpt-pool
-                                            set:html={JSON.stringify(model.excerpts)}
-                                        />
+                                        {emitDataPool && (
+                                            <script
+                                                type="application/json"
+                                                is:inline
+                                                data-reading-excerpt-pool
+                                                set:html={JSON.stringify(model.excerpts)}
+                                            />
+                                        )}
                                     </div>
                                 )}
                             </section>
@@ -979,7 +983,9 @@ const model = buildTimelineSidebarModel(kind, items, {
                             );
                         })()}
 
-                        <script type="application/json" is:inline data-health-vitals set:html={JSON.stringify(model.vitalTabs)} />
+                        {emitDataPool && (
+                            <script type="application/json" is:inline data-health-vitals set:html={JSON.stringify(model.vitalTabs)} />
+                        )}
                     </section>
                 )}
 
@@ -1272,7 +1278,9 @@ const model = buildTimelineSidebarModel(kind, items, {
         });
 
         document.querySelectorAll<HTMLElement>('[data-memo-random]').forEach((section) => {
-            const poolEl = section.querySelector<HTMLScriptElement>('script[data-memo-pool]');
+            const poolEl =
+                section.querySelector<HTMLScriptElement>('script[data-memo-pool]') ??
+                document.querySelector<HTMLScriptElement>('script[data-memo-pool]');
             const cardEl = section.querySelector<HTMLElement>('[data-wormhole-card]');
             const dateEl = section.querySelector<HTMLElement>('[data-memo-date]');
             const agoEl = section.querySelector<HTMLElement>('[data-memo-ago]');
@@ -1390,7 +1398,9 @@ const model = buildTimelineSidebarModel(kind, items, {
         // 阅读页：随手一摘（随机抽取 + 过长书摘 Tippy 原文浮层）
         const syncAllReadingExcerpts = new Set<() => void>();
         document.querySelectorAll<HTMLElement>('[data-reading-excerpts]').forEach((section) => {
-            const poolEl = section.querySelector<HTMLScriptElement>('script[data-reading-excerpt-pool]');
+            const poolEl =
+                section.querySelector<HTMLScriptElement>('script[data-reading-excerpt-pool]') ??
+                document.querySelector<HTMLScriptElement>('script[data-reading-excerpt-pool]');
             const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-reading-excerpt-card]'));
             const btn = section.querySelector<HTMLButtonElement>('[data-reading-excerpt-shuffle]');
             if (!poolEl || !cards.length) return;
@@ -1571,7 +1581,9 @@ const model = buildTimelineSidebarModel(kind, items, {
             if (scope.dataset.bound) return;
             scope.dataset.bound = '1';
 
-            const dataEl = scope.querySelector<HTMLScriptElement>('script[data-health-vitals]');
+            const dataEl =
+                scope.querySelector<HTMLScriptElement>('script[data-health-vitals]') ??
+                document.querySelector<HTMLScriptElement>('script[data-health-vitals]');
             if (!dataEl) return;
 
             type VitalPoint = { date: string; fullDate: string; value: number; formatted: string; x: number; y: number };

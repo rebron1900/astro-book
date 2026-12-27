@@ -1,8 +1,10 @@
 /**
  * 随记卡片（方案 B）的文本判定、单图自适应分桶与多图微倾斜叠放条带纯函数。
- * 构建期（LedgerMemo.astro）与客户端（src/lib/client/timeline.ts）共用同一套规则，
+ * 构建期（LedgerMemo.astro）与客户端（src/lib/client/timeline/photo-stack.ts）共用同一套规则，
  * 确保缺尺寸元信息的老图在加载后按与构建期完全一致的逻辑更新布局。
  */
+
+import { clamp } from './utils/format';
 
 export type MemoImageSize = {
     width: number;
@@ -92,10 +94,6 @@ function isValidSize(size: MemoImageSize | null | undefined): size is MemoImageS
             size.width > 0 &&
             size.height > 0
     );
-}
-
-function clamp(value: number, min: number, max: number): number {
-    return Math.min(max, Math.max(min, value));
 }
 
 function classifyAspectRatio(ar: number): Exclude<MemoPhotoBucket, 'unsized' | 'video'> {

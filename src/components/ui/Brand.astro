@@ -16,7 +16,7 @@ const site = settings!;
 
         onPageLoad(initBrandListen);
 
-        document.addEventListener('astro:page-load', () => {
+        onPageLoad(() => {
             // PC 状态同步暂时关闭（见 actives.ts 的 PC_STATUS_ENABLED）：不连 WebSocket，
             // 也不给那个永远不出现的状态图标挂 tooltip。
             if (PC_STATUS_ENABLED) {

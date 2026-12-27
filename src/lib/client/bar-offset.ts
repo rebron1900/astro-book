@@ -7,6 +7,8 @@
  * 顶栏是 fixed 元素，滚页面时它的位置不变，所以量一次就缓存；窗口尺寸、
  * 横竖屏、安全区变化时清掉缓存重新量。桌面端顶栏 display:none，量出来是 0。
  */
+import { onPageLoad } from './mount';
+
 let cached = -1;
 
 const measure = (): number => document.querySelector<HTMLElement>('.bk-bar')?.getBoundingClientRect().bottom ?? 0;
@@ -20,9 +22,9 @@ export function resetFloatingBarOffset(): void {
     cached = -1;
 }
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     window.addEventListener('resize', resetFloatingBarOffset);
     window.addEventListener('orientationchange', resetFloatingBarOffset);
     window.visualViewport?.addEventListener('resize', resetFloatingBarOffset);
-    document.addEventListener('astro:page-load', resetFloatingBarOffset);
+    onPageLoad(resetFloatingBarOffset);
 }

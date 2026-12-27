@@ -16,9 +16,11 @@ describe('月度运动卡明细浮层（对齐听歌卡 tippy hover）', () => {
         expect(astro).not.toContain('topSports');
     });
 
-    it('直接调用 tippy，不占用全局 80 条回收池', () => {
-        expect(client).toMatch(/import tippy from 'tippy\.js'/);
-        expect(client).not.toMatch(/import[^;]*createTippy/);
+    it('通过 createScopedTippyPool 独立池管理浮层，不占用全局 80 条回收池', () => {
+        expect(client).toContain('createScopedTippyPool');
+        expect(client).toContain('VIEWPORT_POPPER_OPTIONS');
+        expect(client).not.toMatch(/import tippy from 'tippy\.js'/);
+        expect(client).not.toMatch(/import[^;]*createTippy\b/);
         expect(client).not.toContain('createTippy(');
         expect(client).toContain('theme: \'auto\'');
         expect(client).toContain('placement: \'top-start\'');

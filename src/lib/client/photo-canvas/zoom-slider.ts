@@ -5,6 +5,8 @@
  * 定位，上下 +/− 与方向键按画布中心步进——真正的缩放动作由 index.ts
  * 交给引擎（viewportCenter + zoomAt），本模块只管「手指/按键 → 倍率」。
  */
+import { clamp } from '../../utils/format';
+
 export interface ZoomLimits {
     min: number;
     max: number;
@@ -13,7 +15,6 @@ export interface ZoomLimits {
 /** 单次步进倍率：与键盘 +/−（index.ts）以及引擎 zoomStep 保持同一手感 */
 export const ZOOM_STEP_FACTOR = 1.25;
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const clamp01 = (value: number) => clamp(value, 0, 1);
 
 /** 比例夹到引擎给出的上下限；非法数值退回下限，避免 NaN 传染到 aria。 */

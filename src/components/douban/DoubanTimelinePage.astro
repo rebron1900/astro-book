@@ -12,11 +12,13 @@ import List from '../../components/islands/List.astro';
 import Pagination from '../../components/ui/Pagination.astro';
 import Comments from '../../components/islands/Comments.astro';
 
-const { page, activeCategory = 'all' } = Astro.props as { page: any; activeCategory?: string };
+const { page, activeCategory = 'all' } = Astro.props as { page: Record<string, unknown>; activeCategory?: string };
 const pageDouban = pages.find((post) => post.slug == 'douban') ?? fallbackPage('douban');
-const fullWidthPage = pageDouban
-    ? { ...pageDouban, tags: [...(pageDouban.tags ?? []), { slug: 'hash-page-fullwidth', name: 'Full Width' } as any] }
-    : pageDouban;
+const fullWidthTags: Array<{ slug?: string | null; name?: string | null }> = [
+    ...(pageDouban?.tags ?? []),
+    { slug: 'hash-page-fullwidth', name: 'Full Width' }
+];
+const fullWidthPage = pageDouban ? { ...pageDouban, tags: fullWidthTags } : pageDouban;
 
 const categoryMap: Record<string, string> = { movie: '电影', tv: '剧集', book: '书籍', music: '音乐', game: '游戏', podcast: '播客', performance: '演出' };
 const categoryOrder = ['movie', 'tv', 'book', 'music', 'game', 'podcast', 'performance'];
@@ -50,6 +52,7 @@ const filterNav = [
 
 <script>
     import { createTippy } from '../../lib/client/tippy';
+    import { onPageLoad } from '../../lib/client/mount';
 
     const setupCommentTooltips = () => {
         document.querySelectorAll<HTMLElement>('.neodb-card .excerpt').forEach((element) => {
@@ -74,8 +77,14 @@ const filterNav = [
         document.fonts?.ready.then(setupCommentTooltips);
     };
 
-    bootCommentTooltips();
-    document.addEventListener('astro:page-load', bootCommentTooltips);
-    window.addEventListener('timeline:updated', bootCommentTooltips);
-    window.addEventListener('resize', setupCommentTooltips);
+    onPageLoad(() => {
+        if (!document.querySelector('.neodb-card .excerpt')) return;
+        bootCommentTooltips();
+        window.addEventListener('timeline:updated', bootCommentTooltips);
+        window.addEventListener('resize', setupCommentTooltips);
+        return () => {
+            window.removeEventListener('timeline:updated', bootCommentTooltips);
+            window.removeEventListener('resize', setupCommentTooltips);
+        };
+    });
 </script>

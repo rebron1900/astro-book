@@ -108,12 +108,12 @@ onPageLoad(() => {
 - 共享工具：
   - `mount.ts`：`onPageLoad`
   - `dom.ts`：`escapeHtml`、`prefersReducedMotion`、`onNextFrame`
-  - `tippy.ts`：`createTippy`（实例统一记录，导航前销毁；不要再裸 `import tippy`）
+  - `tippy.ts`：`createTippy` / `createScopedTippyPool` / `createTippyDelegate`（实例统一管理，导航前销毁；不要再裸 `import tippy`）
   - `cards-loader.ts`：第三方卡片脚本按需加载（页面有 `.kg-video-card/.kg-audio-card/.kg-toggle-card` 才拉 chunk）
-  - `timeline.ts`：时间线全部交互（无限滚动、memo、图片堆叠画廊、渐入）
+  - `timeline/`：时间线全部交互（`memo-fold.ts`、`photo-stack.ts`、`infinite-scroll.ts`、`index.ts`）
   - `footprint-map.ts`：足迹地图控制器（独立 Mapbox 实例、标点聚合、卡片联动）；和 `exercise-map.ts` 互不 import
 - 重依赖（mapbox-gl、artalk、htmx、tippy、cards）不要静态 import 进 `Head.astro`；能动态 `import()` 的就动态加载，并检查 `dist/_astro` 分块。mapbox-gl 统一走 `src/lib/client/mapbox-loader.ts`（地图真正创建时才下载，见 §9）。
-- 客户端模块以 `export default function initXxx()` 为主；共用导出用命名导出。**新代码禁止 `@ts-nocheck`**；历史例外：`cards.ts`（vendored 播放器）、`timeline.ts`（从内联脚本机械搬移，待补类型）、`coco-message.ts`、`LedgerMemo.astro`，后续改动可逐步收窄。
+- 客户端模块以 `export default function initXxx()` 为主；共用导出用命名导出。**新代码禁止 `@ts-nocheck`**；业务代码已清零 `@ts-nocheck`，仅保留第三方 vendored 文件例外（`cards.ts`、`coco-message.ts`）。
 - 第三方实例（tippy/artalk/Mapbox）必须可销毁；地图控制器要提供 `destroy()`。
 
 ---

@@ -54,7 +54,7 @@ export const RELITU_KIND_META: Record<RelituKind, { color: string; icon: string 
 export interface RelituEntryLike {
     kind: string;
     time: string | number;
-    data: Record<string, any>;
+    data: unknown;
 }
 
 /** 压进 JSON 的一条：类型、链接、标题。 */
@@ -123,21 +123,35 @@ function stripHtml(value: unknown) {
         .trim();
 }
 
+function asRecord(value: unknown): Record<string, unknown> {
+    return value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+}
+
 function entryTitle(entry: RelituEntryLike) {
-    const data = entry.data ?? {};
+    const data = asRecord(entry.data);
     if (entry.kind === 'post') return String(data.title ?? '');
     if (entry.kind === 'memo') return stripHtml(data.content).slice(0, 38) || '一条随记';
-    if (entry.kind === 'neodb') return data.item?.title_cn || data.item?.title || data.title || '一条书影音记录';
-    if (entry.kind === 'reading') return `阅读 ${(data.books ?? []).map((b: any) => b.title).join('、')}`;
-    if (entry.kind === 'media') return `${data.title ?? ''}${data.episodeCode ? ` ${data.episodeCode}` : ''}`;
-    if (entry.kind === 'music') return `音乐 ${data.plays ?? 0} 次 · ${(data.tracks ?? [])[0]?.title ?? '今日歌单'}`;
+    if (entry.kind === 'neodb') {
+        const item = asRecord(data.item);
+        return String(item.title_cn || item.title || data.title || '一条书影音记录');
+    }
+    if (entry.kind === 'reading') {
+        const books = Array.isArray(data.books) ? data.books : [];
+        return `阅读 ${books.map((b) => String(asRecord(b).title ?? '')).join('、')}`;
+    }
+    if (entry.kind === 'media') return `${String(data.title ?? '')}${data.episodeCode ? ` ${String(data.episodeCode)}` : ''}`;
+    if (entry.kind === 'music') {
+        const tracks = Array.isArray(data.tracks) ? data.tracks : [];
+        const firstTrack = asRecord(tracks[0]);
+        return `音乐 ${Number(data.plays ?? 0)} 次 · ${String(firstTrack.title ?? '今日歌单')}`;
+    }
     if (entry.kind === 'health') {
         const bits: string[] = [];
-        if (data.sleepSecs) bits.push(`睡眠 ${Math.round(data.sleepSecs / 3600)} 小时`);
+        if (typeof data.sleepSecs === 'number' && data.sleepSecs) bits.push(`睡眠 ${Math.round(data.sleepSecs / 3600)} 小时`);
         if (data.steps !== null && data.steps !== undefined) bits.push(`${data.steps} 步`);
         return `健康 ${bits.join(' · ')}`;
     }
-    return data.name || '一次运动';
+    return String(data.name || '一次运动');
 }
 
 function goLink(value: unknown) {
@@ -147,10 +161,10 @@ function goLink(value: unknown) {
 }
 
 function entryHref(entry: RelituEntryLike) {
-    const data = entry.data ?? {};
-    if (entry.kind === 'post') return normalizeSlug(data.slug);
+    const data = asRecord(entry.data);
+    if (entry.kind === 'post') return normalizeSlug(String(data.slug ?? ''));
     if (entry.kind === 'memo') return '/now/';
-    if (entry.kind === 'neodb') return goLink(data.item?.id);
+    if (entry.kind === 'neodb') return goLink(asRecord(data.item).id);
     if (entry.kind === 'reading') return '/timeline/reading/';
     if (entry.kind === 'media') return '/timeline/media/';
     if (entry.kind === 'health') return '/timeline/health/';

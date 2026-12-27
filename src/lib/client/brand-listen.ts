@@ -4,8 +4,8 @@
  * 悬停弹出带箭头与放大模糊封面背景的博主在听浮卡。
  * 只读公开接口，不需要 API Key；页面切换时停止轮询并中止请求。
  */
-import tippy from 'tippy.js';
 import type { Instance } from 'tippy.js';
+import { createScopedTippyPool } from './tippy';
 import {
     buildBrandListenCard,
     buildBrandListenEmptyCard,
@@ -177,7 +177,7 @@ export function initBrandListen(): (() => void) | void {
     const state: { track: MusicTipData | null; startedAt: number; arrowX: number } = cached
         ? { track: cached.track, startedAt: cached.startedAt, arrowX: 0 }
         : { track: null, startedAt: 0, arrowX: 0 };
-    const instances: Instance[] = [];
+    const pool = createScopedTippyPool();
     const activeCards = new WeakMap<Instance, HTMLElement>();
     let currentKey = '';
 
@@ -211,7 +211,7 @@ export function initBrandListen(): (() => void) | void {
     icons.forEach((icon) => {
         if (icon.dataset.brandListenBound === '1') return;
         icon.dataset.brandListenBound = '1';
-        // 直接创建，不走 createTippy 的共享上限池：长列表页面（如首页 4298 条）
+        // 使用独立作用域池，不走 createTippy 的共享上限池：长列表页面（如首页 4298 条）
         // 会创建大量 tippy，共享池超 80 个时会回收最早的实例，把常驻的 brand 徽标销毁，
         // 导致除音乐分类页外悬停都不弹浮卡。生命周期由下方 cleanup 负责。
         // 卡片整体向左对齐站点 brand 左沿（箭头仍指向徽标中心，落在卡片偏右处），
@@ -237,7 +237,7 @@ export function initBrandListen(): (() => void) | void {
             state.arrowX = Math.min(Math.max(22, arrowCenter - targetLeft), cardWidth - 22);
             return [targetLeft - refRect.left, 2];
         };
-        const created = tippy(icon, {
+        pool.createOne(icon, {
             theme: 'brand-listen',
             placement: 'bottom-start',
             // 箭头由卡片自身的 SVG 裁切路径绘制，与模糊封面共享同一形状与背景层
@@ -271,7 +271,6 @@ export function initBrandListen(): (() => void) | void {
                 else settle();
             }
         });
-        if (created) instances.push(created);
     });
 
     // 先用上一次在播状态立即渲染，页面跳转后不会先闪回 check 图标
@@ -313,7 +312,7 @@ export function initBrandListen(): (() => void) | void {
             state.track = track;
             writeCache(track, state.startedAt);
             sync();
-            instances.forEach((inst) => {
+            pool.instances().forEach((inst) => {
                 if (inst.state.isVisible) renderInto(inst);
             });
             if (track && !track.cover && key) {
@@ -322,7 +321,7 @@ export function initBrandListen(): (() => void) | void {
                     if (!cover || currentKey !== pendingKey || !state.track) return;
                     state.track = { ...state.track, cover };
                     writeCache(state.track, state.startedAt);
-                    instances.forEach((inst) => {
+                    pool.instances().forEach((inst) => {
                         if (inst.state.isVisible) renderInto(inst);
                     });
                 });
@@ -344,7 +343,7 @@ export function initBrandListen(): (() => void) | void {
     void refresh(controller);
     const timer = window.setInterval(tick, POLL_MS);
     const progressTimer = window.setInterval(() => {
-        instances.forEach((inst) => {
+        pool.instances().forEach((inst) => {
             if (!inst.state.isVisible || !state.track) return;
             const card = activeCards.get(inst);
             const elapsed = Math.max(0, (Date.now() - state.startedAt) / 1000);
@@ -365,10 +364,7 @@ export function initBrandListen(): (() => void) | void {
         window.removeEventListener('focus', tick);
         window.removeEventListener('online', tick);
         window.removeEventListener('pageshow', tick);
-        instances.forEach((inst) => {
-            if (!inst.state.isDestroyed) inst.destroy();
-        });
-        instances.length = 0;
+        pool.destroy();
         icons.forEach((icon) => {
             delete icon.dataset.brandListenBound;
         });

@@ -2,36 +2,21 @@
  * 时间线「音乐」卡片交互：
  * - 底部「查看全部 N 首曲目明细」悬停 / 聚焦 / 点按，由 tippy 弹出可滚动完整曲目清单；
  * - 所有带 data-music-tip 的曲目行悬停、聚焦或触屏点按时弹出 tippy mini 播放器（懒建实例）；
- * - 直接调用 tippy.js 并自行收集实例，不登记到 createTippy 的 80 条全局回收池，
+ * - 使用 `createScopedTippyPool()` 维护独立实例池，不占用全局 80 条回收池，
  *   避免首页 / 归档等长列表页创建大量 tippy 时把音乐卡的常驻浮层提前销毁；
  * - 悬停延迟沿用全站默认值 DEFAULT_DELAY；出现延迟 260ms，隐藏保留 60ms，
  *   便于鼠标从触发区移入浮层继续滚动；
  * - 用 MutationObserver 监听时间线列表，滚动到底部无限加载追加的新卡片也会自动绑定；
  * - 由 List.astro 通过 onPageLoad 挂载，兼容 astro:page-load 与 View Transitions。
  */
-import tippy from 'tippy.js';
-import type { Instance, Props } from 'tippy.js';
+import type { Instance } from 'tippy.js';
 import { buildMiniPlayer, tipDataFromElement } from './music-player';
-import { DEFAULT_DELAY } from './tippy';
-
-const VIEWPORT_POPPER_OPTIONS = {
-    modifiers: [
-        { name: 'flip', options: { boundary: 'viewport', padding: 8 } },
-        { name: 'preventOverflow', options: { boundary: 'viewport', padding: 8 } }
-    ]
-};
+import { createScopedTippyPool, DEFAULT_DELAY, VIEWPORT_POPPER_OPTIONS } from './tippy';
 
 export function initMusicCards(): (() => void) | void {
     if (!document.querySelector('[data-music-card]') && !document.querySelector('[data-timeline-list]')) return;
 
-    const instances = new Set<Instance>();
-
-    const createCardTippy = (target: Element, options: Partial<Props>): Instance | null => {
-        const result = tippy(target as unknown as Parameters<typeof tippy>[0], options as Parameters<typeof tippy>[1]);
-        const created: Instance[] = Array.isArray(result) ? result : [result];
-        created.forEach((instance) => instances.add(instance));
-        return created[0] ?? null;
-    };
+    const pool = createScopedTippyPool();
 
     // mini 播放器：按需为当前悬停 / 聚焦 / 点按的曲目行建 tippy 实例，内容从 data-* 读取
     const owned = new WeakMap<HTMLElement, Instance>();
@@ -40,7 +25,7 @@ export function initMusicCards(): (() => void) | void {
     const ensure = (el: HTMLElement): Instance | null => {
         const existing = owned.get(el);
         if (existing && !existing.state.isDestroyed) return existing;
-        const instance = createCardTippy(el, {
+        const instance = pool.createOne(el, {
             theme: 'auto',
             placement: 'top',
             maxWidth: 'min(19rem, 92vw)',
@@ -142,7 +127,7 @@ export function initMusicCards(): (() => void) | void {
         const template = card.querySelector<HTMLTemplateElement>('[data-music-rest-template]');
         if (!trigger || !template) return;
         card.dataset.musicBound = '1';
-        createCardTippy(trigger, {
+        pool.createOne(trigger, {
             theme: 'auto',
             placement: 'top-start',
             maxWidth: 'min(21rem, 92vw)',
@@ -189,9 +174,6 @@ export function initMusicCards(): (() => void) | void {
         document.removeEventListener('click', onClick);
         cancelPendingShow();
         hide();
-        instances.forEach((instance) => {
-            if (!instance.state.isDestroyed) instance.destroy();
-        });
-        instances.clear();
+        pool.destroy();
     };
 }

@@ -38,6 +38,7 @@ const { postID, slug, showFediverse = true } = Astro.props as { postID?: string;
     import { ARTALK_SERVER, ARTALK_SITE } from '../../lib/artalk';
     import { normalizePageKey } from '../../lib/site-stats';
     import { buildGolinkUrl, isHttpTarget } from '../../lib/golink';
+    import { onPageLoad } from '../../lib/client/mount';
 
     const commentinfo = { type: 'artalk', name: ARTALK_SITE, server: ARTALK_SERVER, el: '.at-comments' };
 
@@ -53,21 +54,13 @@ const { postID, slug, showFediverse = true } = Astro.props as { postID?: string;
             return false;
         }
     };
-    let currentArtalk: { destroy?: () => void } | null = null;
-    document.addEventListener('astro:before-swap', () => {
-        currentArtalk?.destroy?.();
-        currentArtalk = null;
-        // 取消在途互动请求并销毁头像墙的 Tippy 实例，避免换页后写旧 DOM
-        cleanupActivityPubInteractions();
-    });
 
-    document.addEventListener('astro:page-load', () => {
+    onPageLoad(() => {
         const commentsEl = document.querySelector<HTMLElement>(commentinfo.el);
         if (!commentsEl) return;
 
         const pageKey = normalizePageKey();
 
-        currentArtalk?.destroy?.();
         // Artalk 只负责评论：PV / 点赞已统一由 `less` 的 /api/stats 统计，
         // 这里关闭 Artalk 自带的 PV 计数，也不再绑定 .post_views。
         const artalk = Artalk.init({
@@ -78,7 +71,7 @@ const { postID, slug, showFediverse = true } = Astro.props as { postID?: string;
             pvAdd: false
         });
 
-        currentArtalk = artalk as unknown as { destroy?: () => void };
+        const destroyable = artalk as unknown as { destroy?: () => void };
 
         // 花园笔记不显示「来自联邦宇宙的回应」这一块，也不发互动请求；
         // 没有传 slug 的页面（about / links / albums 等）由 activitypub 自己干净隐藏。
@@ -95,5 +88,11 @@ const { postID, slug, showFediverse = true } = Astro.props as { postID?: string;
                 if (href && isExternalLink(href)) i.href = buildGolinkUrl(href);
             });
         });
+
+        return () => {
+            destroyable.destroy?.();
+            // 取消在途互动请求并销毁头像墙的 Tippy 实例，避免换页后写旧 DOM
+            cleanupActivityPubInteractions();
+        };
     });
 </script>

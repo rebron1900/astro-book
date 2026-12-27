@@ -258,7 +258,7 @@ describe('全站侧栏零横向分割线', () => {
     });
 
     it('花园左栏返回博客入口不再使用顶部分割线', () => {
-        const gardenMenu = readFileSync('src/components/layout/GardenMenu.astro', 'utf8');
-        expect(block(gardenMenu, '.garden-return-nav {')).not.toContain('border-block-start');
+        const gardenMenuScss = readFileSync('src/styles/blocks/garden-menu.scss', 'utf8');
+        expect(block(gardenMenuScss, '.garden-return-nav {')).not.toContain('border-block-start');
     });
 });

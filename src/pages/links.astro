@@ -18,9 +18,11 @@ import PageIntro from '../components/ui/PageIntro.astro';
 import { Unplug } from '@lucide/astro';
 
 const page = pages.find((post) => post.slug == 'links') ?? fallbackPage('links');
-const fullWidthPage = page
-    ? { ...page, tags: [...(page.tags ?? []), { slug: 'hash-page-fullwidth', name: 'Full Width' } as any] }
-    : page;
+const fullWidthTags: Array<{ slug?: string | null; name?: string | null }> = [
+    ...(page?.tags ?? []),
+    { slug: 'hash-page-fullwidth', name: 'Full Width' }
+];
+const fullWidthPage = page ? { ...page, tags: fullWidthTags } : page;
 
 function entryTime(item: FluxEntry) {
     const raw = item.published_at || item.created_at || item.date;
@@ -151,6 +153,7 @@ const lostReasonLabels = { error: '抓取失败', empty: '暂无文章', disable
 
 <script>
     import { createTippy } from '../lib/client/tippy';
+    import { onPageLoad } from '../lib/client/mount';
 
     const setupClippedTooltips = () => {
         document.querySelectorAll<HTMLElement>('.pv-clip-target').forEach((element) => {
@@ -174,12 +177,13 @@ const lostReasonLabels = { error: '抓取失败', empty: '暂无文章', disable
         });
     };
 
-    const bootClippedTooltips = () => {
+    onPageLoad(() => {
+        if (!document.querySelector('.pv-clip-target')) return;
         requestAnimationFrame(setupClippedTooltips);
         document.fonts?.ready.then(setupClippedTooltips);
-    };
-
-    bootClippedTooltips();
-    document.addEventListener('astro:page-load', bootClippedTooltips);
-    window.addEventListener('resize', setupClippedTooltips);
+        window.addEventListener('resize', setupClippedTooltips);
+        return () => {
+            window.removeEventListener('resize', setupClippedTooltips);
+        };
+    });
 </script>

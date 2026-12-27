@@ -1,17 +1,5 @@
 /** 客户端常用的 DOM / 环境小工具，避免各组件各写一份。 */
-
-const HTML_ESCAPES: Record<string, string> = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-};
-
-/** 转义任意值，安全用于 HTML 文本与属性上下文。 */
-export function escapeHtml(value: unknown): string {
-    return String(value ?? '').replace(/[&<>"']/g, (char) => HTML_ESCAPES[char] ?? char);
-}
+export { escapeHtml } from '../utils/format';
 
 /** 用户是否开启了「减少动态效果」。 */
 export function prefersReducedMotion(): boolean {

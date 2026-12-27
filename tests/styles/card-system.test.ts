@@ -241,6 +241,7 @@ describe('全站卡片精修系统（12px 圆角 · A 柔亮纸卡 · B2 6px 印
             'src/styles/blocks/_blog-embed.scss',
             'src/styles/blocks/comments.scss',
             'src/styles/blocks/garden-popover.scss',
+            'src/styles/blocks/garden-menu.scss',
             'src/styles/blocks/og-card.scss'
         ]) {
             const compiled = compile(entry, { style: 'expanded', quietDeps: true }).css;

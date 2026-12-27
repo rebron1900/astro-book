@@ -6,8 +6,7 @@
  * 这类重复品牌只保留一次），镜头取 EXIF `lens`，焦段按毫米数分桶。
  */
 import type { PhotoItem } from './types';
-
-export const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+export { clamp } from '../utils/format';
 
 export function yearOf(photo: PhotoItem): string {
     return (/^(\d{4})/.exec(photo.dateTaken || '') || [])[1] || '';
