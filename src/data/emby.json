@@ -1,5 +1,22 @@
 [
   {
+    "id": "42413",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E15",
+    "episodeTitle": "小睿植入除颤设备",
+    "overview": "小睿理解林逸的选择，并接受CRTD植入以等待新的供体。周筱风也开始改善心内科与护理团队之间的关系。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 13,
+    "lastPlayedAt": 1798398133000,
+    "imageTag": "39fe2e6bcd83367a2b40f1495325ea41_639334787264946222",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42412",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 13,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798395628000,
     "imageTag": "b1a54679d9a27e3be34e323ade8e2a4a_639334787255507022",
     "cover": "/emby-cover/42391.jpg"
