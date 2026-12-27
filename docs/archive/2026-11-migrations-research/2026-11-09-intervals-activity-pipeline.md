@@ -1,3 +1,9 @@
+> **【只读归档 · 不再维护】**
+> - 归档日期：2026-12-27
+> - 原路径：`docs/research/2026-11-09-intervals-activity-pipeline.md`
+> - 现行替代文档：docs/architecture/activity-and-maps.md、docs/adr/0006-intervals-single-source-and-timeline-rules.md
+> - 注意：本文仅作历史记录与证据留存，其中分支状态、文件路径、统计数据与待办均反映归档时点快照，请勿作为现行操作依据。
+
 # 运动数据源迁移：从「Strava 缓存 + intervals.icu 混合」到 intervals.icu 单一来源
 
 > **日期:** 2026-11-09 · **项目:** astro-book（Astro 7.2.0）

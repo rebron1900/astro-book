@@ -1,3 +1,9 @@
+> **【只读归档 · 不再维护】**
+> - 归档日期：2026-12-27
+> - 原路径：`docs/handoffs/2026-08-10-pc-status-backend-handoff.md`
+> - 现行替代文档：仅作 HAPI WebSocket 接口历史协议档案（现行前端消费见 src/lib/client/actives.ts）
+> - 注意：本文仅作历史记录与证据留存，其中分支状态、文件路径、统计数据与待办均反映归档时点快照，请勿作为现行操作依据。
+
 # PC 状态 WebSocket 后端改造 Handoff
 
 > 日期：2026-08-10  

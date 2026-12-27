@@ -1,3 +1,9 @@
+> **【只读归档 · 不再维护】**
+> - 归档日期：2026-12-27
+> - 原路径：`docs/research/2026-11-astro7-incremental-static-builds.md`
+> - 现行替代文档：AGENTS.md（增量构建限制已摘录）、docs/architecture/overview.md
+> - 注意：本文仅作历史记录与证据留存，其中分支状态、文件路径、统计数据与待办均反映归档时点快照，请勿作为现行操作依据。
+
 # Astro 7.x 增量静态构建（incremental static builds）调研
 
 > **日期:** 2026-11 · **分支:** refactor/architecture · **项目:** astro-book（当前 Astro 5.11.0）

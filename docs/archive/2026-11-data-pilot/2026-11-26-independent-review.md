@@ -1,3 +1,9 @@
+> **【只读归档 · 不再维护】**
+> - 归档日期：2026-12-27
+> - 原路径：`docs/reviews/2026-11-26-independent-review.md`
+> - 现行替代文档：docs/operations/data-ingestion.md
+> - 注意：本文仅作历史记录与证据留存，其中分支状态、文件路径、统计数据与待办均反映归档时点快照，请勿作为现行操作依据。
+
 # 独立质量复核：feat/data-modular-pilot @ b7f5075
 
 - 复核人：明鉴（独立验证方，只读；未改代码、未 push、未合并）

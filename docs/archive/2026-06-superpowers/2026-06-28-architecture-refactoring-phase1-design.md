@@ -1,3 +1,9 @@
+> **【只读归档 · 不再维护】**
+> - 归档日期：2026-12-27
+> - 原路径：`docs/superpowers/specs/2026-06-28-architecture-refactoring-phase1-design.md`
+> - 现行替代文档：docs/architecture/overview.md、AGENTS.md
+> - 注意：本文仅作历史记录与证据留存，其中分支状态、文件路径、统计数据与待办均反映归档时点快照，请勿作为现行操作依据。
+
 # 架构重构 — Phase 1：项目结构重组 & 依赖清理
 
 > **分支:** `refactor/architecture`

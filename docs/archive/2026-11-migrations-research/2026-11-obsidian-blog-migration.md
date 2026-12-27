@@ -1,3 +1,9 @@
+> **【只读归档 · 不再维护】**
+> - 归档日期：2026-12-27
+> - 原路径：`docs/obsidian-blog-migration.md`
+> - 现行替代文档：docs/architecture/blog-dual-source.md、docs/adr/0002-obsidian-dual-source-snapshot.md
+> - 注意：本文仅作历史记录与证据留存，其中分支状态、文件路径、统计数据与待办均反映归档时点快照，请勿作为现行操作依据。
+
 # Obsidian 博客迁移使用说明（一期 T3/T4/T5）
 
 本仓库在 `feat/obsidian-blog-migration` 上支持双内容源切换与 Obsidian 短代码渲染。
