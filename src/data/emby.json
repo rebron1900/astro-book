@@ -1,5 +1,22 @@
 [
   {
+    "id": "42417",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E19",
+    "episodeTitle": "内部直播教学获好评",
+    "overview": "龙姣姣与张调娥互相鼓励，重新面对生活。欧阳妲帮助盛年争取学术资源，两人的合作进一步加深。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 14,
+    "lastPlayedAt": 1798408142000,
+    "imageTag": "bfa4683840898ed9638689ed1e9cb081_639334787310681524",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42416",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 13,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798405636000,
     "imageTag": "fc2fa13db81a65792b308bd630a85aa4_639334787295268970",
     "cover": "/emby-cover/42391.jpg"
