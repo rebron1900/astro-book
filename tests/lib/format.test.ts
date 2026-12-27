@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clamp, escapeHtml, escapeHtmlAttr, pad2 } from '../../src/lib/utils/format';
+import { clamp, decodeHtmlEntities, escapeHtml, escapeHtmlAttr, pad2 } from '../../src/lib/utils/format';
 
 describe('基础格式化与转义工具（src/lib/utils/format.ts）', () => {
     it('pad2 对个位数补零并保持多位数不变', () => {
@@ -44,5 +44,12 @@ describe('基础格式化与转义工具（src/lib/utils/format.ts）', () => {
         expect(escapeHtmlAttr(`'single'`)).toBe('&#39;single&#39;');
         expect(escapeHtmlAttr(null)).toBe('');
         expect(escapeHtmlAttr(undefined)).toBe('');
+    });
+
+    it('decodeHtmlEntities 正确解码常见命名与数字实体且不双重反转义 &amp;', () => {
+        expect(decodeHtmlEntities('a&nbsp;b &lt;tag&gt; &quot;q&quot; &#39;s&#39; &apos;t&apos;')).toBe(`a b <tag> "q" 's' 't'`);
+        expect(decodeHtmlEntities('&#65;&#x42;&#x1F384;')).toBe('AB🎄');
+        expect(decodeHtmlEntities('&amp;lt;div&amp;gt;')).toBe('&lt;div&gt;');
+        expect(decodeHtmlEntities(null)).toBe('');
     });
 });

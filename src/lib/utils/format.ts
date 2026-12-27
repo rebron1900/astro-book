@@ -29,3 +29,22 @@ export function escapeHtml(value: unknown): string {
 export function escapeHtmlAttr(value: unknown): string {
     return escapeHtml(value);
 }
+
+/** 解码常见命名与数字 HTML 实体（最后解 `&amp;`，防止双重反转义）。 */
+export function decodeHtmlEntities(value: unknown): string {
+    return String(value ?? '')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => {
+            const num = parseInt(hex, 16);
+            return Number.isFinite(num) && num > 0 && num <= 0x10ffff ? String.fromCodePoint(num) : '';
+        })
+        .replace(/&#(\d+);/g, (_, code: string) => {
+            const num = Number(code);
+            return Number.isFinite(num) && num > 0 && num <= 0x10ffff ? String.fromCodePoint(num) : '';
+        })
+        .replace(/&amp;/gi, '&');
+}

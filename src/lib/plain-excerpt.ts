@@ -4,16 +4,7 @@
  * 用于前端兜底清洗缓存数据或外部数据源里残留的 Markdown / Obsidian 标记。
  */
 
-function decodeEntities(text: string): string {
-    return text
-        .replace(/&nbsp;/gi, ' ')
-        .replace(/&quot;/gi, '"')
-        .replace(/&#39;|&apos;/gi, "'")
-        .replace(/&lt;/gi, '<')
-        .replace(/&gt;/gi, '>')
-        .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-        .replace(/&amp;/gi, '&');
-}
+import { decodeHtmlEntities } from './utils/format';
 
 /** 把 Markdown / Obsidian 正文或摘要压成干净纯文本（不做截断）。 */
 export function plainExcerptText(value: unknown): string {
@@ -49,7 +40,7 @@ export function plainExcerptText(value: unknown): string {
         .replace(/^[ \t]*(?:>[ \t]*)+/gm, '');
 
     // HTML 标签与实体
-    text = decodeEntities(text.replace(/<[^>]+>/g, ' '));
+    text = decodeHtmlEntities(text.replace(/<[^>]+>/g, ' '));
 
     // 标题 / 列表 / 分隔线 / 表格结构与行内强调、代码、高亮符号
     text = text
