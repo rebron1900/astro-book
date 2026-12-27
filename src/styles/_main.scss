@@ -1358,3 +1358,108 @@ html.brand-listening .brand-listen .brand-note-unit {
         animation: none;
     }
 }
+
+/* ---------- brand 正在看徽标：与正在听复用单槽位，根类 brand-watching 优先于 brand-listening。
+   同时在听时 brand-listening 仍保留在 <html> 上，观影结束后无需重拉即可自动回落彩色音符。 ---------- */
+.book-brand .brand-badge {
+    --brand-tv-accent: #d4663f;
+}
+
+html.dark .book-brand .brand-badge {
+    --brand-tv-accent: #ff8f66;
+}
+
+html.christmas .book-brand .brand-badge {
+    --brand-tv-accent: #ff8266;
+}
+
+@media (prefers-color-scheme: dark) {
+    html.auto .book-brand .brand-badge {
+        --brand-tv-accent: #ff8f66;
+    }
+}
+
+.book-brand .brand-badge .brand-watch {
+    display: none;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    block-size: 22px;
+    padding-inline: 3px;
+    border-radius: 999px;
+    color: var(--brand-tv-accent);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 160ms ease;
+
+    &:hover {
+        background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
+    }
+}
+
+html.brand-watching .book-brand .brand-badge {
+    inline-size: auto;
+    block-size: 22px;
+}
+
+html.brand-watching .book-brand .brand-badge .brand-check,
+html.brand-watching .book-brand .brand-badge .brand-listen {
+    display: none;
+}
+
+html.brand-watching .book-brand .brand-badge .brand-watch {
+    display: inline-flex;
+}
+
+.brand-watch .brand-tv-svg {
+    display: block;
+    inline-size: 17px;
+    block-size: 17px;
+    overflow: visible;
+}
+
+.brand-watch .brand-tv-glow {
+    opacity: 0.82;
+    animation: brand-tv-glow 2.4s ease-in-out infinite;
+}
+
+.brand-watch .brand-tv-bar {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: brand-tv-eq 1.6s ease-in-out infinite;
+}
+
+.brand-watch .brand-tv-bar:nth-child(2) {
+    animation-delay: -0.5s;
+}
+
+.brand-watch .brand-tv-bar:nth-child(3) {
+    animation-delay: -1s;
+}
+
+@keyframes brand-tv-glow {
+    0%,
+    100% {
+        opacity: 0.72;
+    }
+    50% {
+        opacity: 0.95;
+    }
+}
+
+@keyframes brand-tv-eq {
+    0%,
+    100% {
+        transform: scaleY(0.65);
+    }
+    50% {
+        transform: scaleY(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.brand-watching .brand-watch .brand-tv-glow,
+    html.brand-watching .brand-watch .brand-tv-bar {
+        animation: none;
+    }
+}

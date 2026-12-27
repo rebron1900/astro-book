@@ -12,9 +12,11 @@ const site = settings!;
         import initWebSocket, { PC_STATUS_ENABLED } from '../../lib/client/actives';
         import { createTippy } from '../../lib/client/tippy';
         import { initBrandListen } from '../../lib/client/brand-listen';
+        import { initBrandWatch } from '../../lib/client/brand-watch';
         import { onPageLoad } from '../../lib/client/mount';
 
         onPageLoad(initBrandListen);
+        onPageLoad(initBrandWatch);
 
         onPageLoad(() => {
             // PC 状态同步暂时关闭（见 actives.ts 的 PC_STATUS_ENABLED）：不连 WebSocket，
@@ -85,6 +87,29 @@ const site = settings!;
                             <span class="brand-note-unit"><svg viewBox="0 0 18 16" fill="currentColor"><path d="M6.5 2.4 15 1v9.2a2.2 2.2 0 1 1-1.3-2V5.7l-5.9 1v4.7a2.2 2.2 0 1 1-1.3-2V2.4zm1.3 1.4v1.4l5.9-1V2.8l-5.9 1z" /></svg></span>
                         </span>
                     </span>
+                </a>
+                <a
+                    class="brand-watch"
+                    href="/timeline/media/"
+                    data-brand-watch
+                    data-now-watching-url="https://less.190102.xyz:4433/api/astro-sync-hub/now-watching"
+                    aria-label="1900 此刻正在看，查看媒体时间线"
+                >
+                    <svg class="brand-tv-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                            class="brand-tv-frame"
+                            d="M7 3.5 12 7l5-3.5M4.5 7h15A1.5 1.5 0 0 1 21 8.5v10A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5v-10A1.5 1.5 0 0 1 4.5 7Z"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linejoin="round"
+                        />
+                        <rect class="brand-tv-glow" x="5.5" y="9.8" width="13" height="7.4" rx="1.4" fill="currentColor" />
+                        <g class="brand-tv-bars" fill="var(--body-background)">
+                            <rect class="brand-tv-bar" x="8" y="12" width="1.8" height="4" rx="0.9" />
+                            <rect class="brand-tv-bar" x="11.1" y="11" width="1.8" height="5" rx="0.9" />
+                            <rect class="brand-tv-bar" x="14.2" y="12.5" width="1.8" height="3.5" rx="0.9" />
+                        </g>
+                    </svg>
                 </a>
             </span>
         </span>

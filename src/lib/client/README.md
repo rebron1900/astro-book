@@ -13,16 +13,16 @@
 
 ```ts
 import { onPageLoad } from '../../lib/client/mount';
-onPageLoad(initSomething);        // 首次加载 + 每次导航后各执行一次
+onPageLoad(initSomething); // 首次加载 + 每次导航后各执行一次
 ```
 
 需要清理的（window 监听、observer、第三方实例）返回清理函数即可，导航前会自动调用：
 
 ```ts
 onPageLoad(() => {
-    const onScroll = () => {};
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+  const onScroll = () => {};
+  window.addEventListener('scroll', onScroll, { passive: true });
+  return () => window.removeEventListener('scroll', onScroll);
 });
 ```
 
@@ -31,6 +31,7 @@ onPageLoad(() => {
 ## 已有的共享模块
 
 - `mount.ts`：`onPageLoad()` 页面挂载/清理。
+- `brand-listen.ts` / `brand-watch.ts` / `brand-watch-card.ts`：左上角 brand 单槽位状态徽标。`brand-listen.ts` 轮询公开 ListenBrainz `playing-now`（`brand-listening` 根类 + 彩色音符微窗），`brand-watch.ts` 轮询 Callit 公开只读 `GET /now-watching`（`brand-watching` 根类 + 电视微动效，点击跳 `/timeline/media/`），优先级 **正在看 > 正在听 > 默认对勾**；`brand-listening` 与 `brand-watching` 可并存，观影结束后自动回落听歌态。防闪烁三处同步：`BaseLayout.astro` 内联预读 `sessionStorage`（`brand-listen:last-play` / `brand-watch:last-watch`，TTL 均 120s）、两个模块的 `astro:before-swap` 新文档根类同步、`onPageLoad` 初始缓存渲染。状态口径：`200 + active:false` 立即清观影态，非 `200` / 8s 超时 / 非法结构保留上次状态；封面 `/emby-cover/<id>.jpg` 404 时 `onerror` 移除 `<img>` 回退渐变。解析/进度/缓存纯函数集中在 `src/lib/brand-now-watching.ts`。
 - `timeline/`：首页/时间线页的全部交互（`memo-fold.ts` 随记折叠、`photo-stack.ts` 自适应媒体画廊、`infinite-scroll.ts` 滚动渐入与无限滚动、`index.ts` 入口），`List.astro` 只保留挂载代码。
 - `tippy.ts`：`createTippy()` / `createScopedTippyPool()` / `createTippyDelegate()` / `hideAllTippy()` / `destroyAllTippy()` 与 `VIEWPORT_POPPER_OPTIONS`，统一管理全局池、独立作用域池与事件委托并在导航前销毁。
 - `code.ts` / `search.ts`：代码块复制与折叠控制、站点/花园全文搜索与 `s/` 快捷键挂载（均已从 `src/lib/` 迁至客户端层并通过 `onPageLoad` 管理生命周期）。

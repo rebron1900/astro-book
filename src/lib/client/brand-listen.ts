@@ -221,6 +221,32 @@ function applyBrandListenCardArrow(card: HTMLElement, icon: HTMLElement): void {
     updateBrandListenShape(card);
 }
 
+export { applyBrandListenCardArrow as applyBrandCardArrow };
+
+// 供「正在看」浮卡的「也在听 XXX」行与徽标互斥共享当前听歌快照，避免重复请求 ListenBrainz。
+let currentListenSnapshot: MusicTipData | null = null;
+let activeListenPool: { instances: () => Instance[] } | null = null;
+const listenSnapshotListeners = new Set<() => void>();
+
+export function getBrandListenTrack(): MusicTipData | null {
+    return currentListenSnapshot;
+}
+
+export function subscribeBrandListenTrack(listener: () => void): () => void {
+    listenSnapshotListeners.add(listener);
+    return () => {
+        listenSnapshotListeners.delete(listener);
+    };
+}
+
+/** 观影态接管单槽位时立即收起已展开的听歌浮卡，避免两个浮层叠在同一位置。 */
+export function hideBrandListenTooltips(): void {
+    if (!activeListenPool) return;
+    activeListenPool.instances().forEach((inst) => {
+        if (inst.state.isVisible) inst.hide?.();
+    });
+}
+
 export function initBrandListen(): (() => void) | void {
     const icons = Array.from(document.querySelectorAll<HTMLElement>('[data-brand-listen]'));
     if (!icons.length) return;
@@ -252,6 +278,13 @@ export function initBrandListen(): (() => void) | void {
     const sync = () => {
         const playing = Boolean(state.track);
         document.documentElement.classList.toggle(ROOT_CLASS, playing);
+        if (currentListenSnapshot !== state.track) {
+            currentListenSnapshot = state.track;
+            listenSnapshotListeners.forEach((listener) => listener());
+        }
+        // 正在看优先级高于正在听：根类 brand-watching 存在时隐藏可能正展开着的听歌浮卡。
+        const watching = document.documentElement.classList?.contains?.('brand-watching');
+        if (watching) hideBrandListenTooltips();
         icons.forEach((icon) => {
             icon.setAttribute(
                 'aria-label',
@@ -325,6 +358,7 @@ export function initBrandListen(): (() => void) | void {
     if (state.track) {
         currentKey = `${state.track.title}\u0000${state.track.artist}`;
     }
+    activeListenPool = pool;
     sync();
 
     let refreshing = false;
@@ -416,6 +450,7 @@ export function initBrandListen(): (() => void) | void {
         window.removeEventListener('focus', tick);
         window.removeEventListener('online', tick);
         window.removeEventListener('pageshow', tick);
+        if (activeListenPool === pool) activeListenPool = null;
         pool.destroy();
         icons.forEach((icon) => {
             delete icon.dataset.brandListenBound;
