@@ -1,5 +1,22 @@
 [
   {
+    "id": "42418",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E20",
+    "episodeTitle": "小睿突发高热重症",
+    "overview": "周筱风坚持接收基层转诊患者，医疗资源分配与科室绩效之间的矛盾逐渐显现，小睿的病情也再度恶化。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 13,
+    "lastPlayedAt": 1798410643000,
+    "imageTag": "e3452867bd4ae82ecfa123f7d66f9222_639334787320387949",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42417",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 14,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798408142000,
     "imageTag": "bfa4683840898ed9638689ed1e9cb081_639334787310681524",
     "cover": "/emby-cover/42391.jpg"
