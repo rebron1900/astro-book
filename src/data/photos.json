@@ -1,6 +1,6 @@
 {
-  "rev": 1019,
-  "generatedAt": "2026-12-23T10:26:33.054Z",
+  "rev": 1025,
+  "generatedAt": "2026-12-27T02:47:27.738Z",
   "albums": [
     {
       "id": "alb_b8fd56ca50bab9a6",
@@ -15589,6 +15589,138 @@
       "hue": 100,
       "sat": 0.18,
       "light": 0.34,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_a6645a6e69b858128f9b",
+      "albumIds": [],
+      "albumSlugs": [],
+      "title": "高塔下的仰望",
+      "caption": "阴天广场上，一人高举双手仰向高塔，姿态专注而安静。",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "5gcSFQJ3aI94mJhHd3mXWIeAigfH",
+      "dateTaken": "2026-12-25T23:51:47.000Z",
+      "city": "",
+      "tags": [
+        "人像",
+        "城市",
+        "阴雨"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/33s",
+        "focalLength": "13mm",
+        "fNumber": 2.57,
+        "iso": 651
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_a6645a6e69b858128f9b/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_a6645a6e69b858128f9b/thumb.webp",
+      "dominantColor": "#9a969d",
+      "hue": 280,
+      "sat": 0.03,
+      "light": 0.6,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_ade76bc4019594ba51b6",
+      "albumIds": [],
+      "albumSlugs": [],
+      "title": "暮色湖面倒影",
+      "caption": "夕阳把天空染成橙粉色，城市楼影与树枝倒映在平静水面上。",
+      "width": 4000,
+      "height": 3000,
+      "thumbHash": "lygOFYQpSGmPeIaNeBaYhQd2h2Bn",
+      "dateTaken": "2026-12-26T23:29:03.000Z",
+      "city": "",
+      "tags": [
+        "自然风光",
+        "水域",
+        "日出日落"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/50s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 346
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ade76bc4019594ba51b6/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ade76bc4019594ba51b6/thumb.webp",
+      "dominantColor": "#6e5a50",
+      "hue": 20,
+      "sat": 0.16,
+      "light": 0.37,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_970df6bb9d1222962c55",
+      "albumIds": [],
+      "albumSlugs": [],
+      "title": "暮色湖面渔船与鱼灯",
+      "caption": "橙红暮色下，水面映出鱼形装置与安静小船的剪影，氛围静谧。",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "TxgKFQQFRnd4aHeYeXrHGCmPg/NH",
+      "dateTaken": "2026-12-26T23:24:36.000Z",
+      "city": "",
+      "tags": [
+        "日出日落",
+        "水域",
+        "户外"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/17s",
+        "focalLength": "13mm",
+        "fNumber": 5.6,
+        "iso": 2434
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_970df6bb9d1222962c55/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_970df6bb9d1222962c55/thumb.webp",
+      "dominantColor": "#473b35",
+      "hue": 20,
+      "sat": 0.15,
+      "light": 0.24,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_fa287b86787b46377438",
+      "albumIds": [],
+      "albumSlugs": [],
+      "title": "阳光下巷弄一角",
+      "caption": "阳光斜照在巷子地面与斑驳的墙边，墙角堆着碎砖杂物。",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "VggKDQIBVVenaYhHmYVWiAhLeZB2",
+      "dateTaken": "2026-12-27T01:55:18.000Z",
+      "city": "",
+      "tags": [
+        "街景",
+        "城市",
+        "暖调"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/872s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 72
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_fa287b86787b46377438/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_fa287b86787b46377438/thumb.webp",
+      "dominantColor": "#5f5b51",
+      "hue": 43,
+      "sat": 0.08,
+      "light": 0.35,
       "visibility": "public"
     }
   ]
