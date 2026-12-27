@@ -1,5 +1,22 @@
 [
   {
+    "id": "42934",
+    "type": "episode",
+    "title": "现在就出发",
+    "episodeCode": "S01E01",
+    "episodeTitle": "第1期上：出发！森林大冒险",
+    "overview": "【云南腾冲】沈腾携显眼包野游，叠罗汉睡吊床",
+    "minutes": 78,
+    "rating": 8,
+    "seriesRating": 6.7,
+    "seriesOverview": "《现在就出发》是由腾讯视频出品，一生向扬联合出品出的户外真人秀 。节目一方面为观众展现了祖国引人入胜的山河风光、自然美景，另一方面展现出嘉宾们与大自然相处的生活观，带领观众一起逃离都市水泥森林，打造秘境里的充电之旅。",
+    "played": false,
+    "playedPercent": 17,
+    "lastPlayedAt": 1798353015000,
+    "imageTag": "dc319c7bb2607551dd5f69ac63ea8710_639337145864588664",
+    "cover": "/emby-cover/42830.jpg"
+  },
+  {
     "id": "42396",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": 8,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 11,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798350502000,
     "imageTag": "fac676965993f6ba12320e48802f22d9_639334787146266579",
     "cover": "/emby-cover/42391.jpg"
