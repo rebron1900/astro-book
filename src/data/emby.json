@@ -1,5 +1,22 @@
 [
   {
+    "id": "42416",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E18",
+    "episodeTitle": "欧阳妲巧妙劝说家属",
+    "overview": "张调娥因家人劝阻拒绝手术，医生努力说服她接受治疗。龙姣姣也因病情和感情问题再次陷入危机。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 13,
+    "lastPlayedAt": 1798405636000,
+    "imageTag": "fc2fa13db81a65792b308bd630a85aa4_639334787295268970",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42415",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 13,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798403135000,
     "imageTag": "79920b81b386e4c3e5404b1c923cfc2a_639334787284940396",
     "cover": "/emby-cover/42391.jpg"
