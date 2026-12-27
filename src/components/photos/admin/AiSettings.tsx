@@ -5,120 +5,31 @@
  */
 import { For, Show, createSignal, onMount } from 'solid-js';
 import { friendlyMessage, type ApiClient } from './api';
-
-interface AiModelOption {
-    id: string;
-    ownedBy?: string;
-}
-
-interface AiConfigView {
-    enabled: boolean;
-    apiBaseUrl: string;
-    apiKeyConfigured: boolean;
-    apiKeyHint: string;
-    primaryModel: string;
-    fallbackModel: string;
-    prompt: string;
-    defaultPrompt: string;
-    maxTags: number;
-    autoPublishOnDrain: boolean;
-    timeoutMs: number;
-    failureThreshold: number;
-    cooldownMinutes: number;
-    cooldownStepsMinutes: number[];
-    primaryPerMinute: number;
-    primaryPerDay: number;
-    primaryLimitAction: 'fallback' | 'pause';
-    fallbackPerDay: number;
-    maxRetries: number;
-}
-
-interface AiRuntimeView {
-    queue: number;
-    stats: { total: number; done: number; pending: number; failed: number; processing: number; untagged: number };
-    primary: { cooling: boolean; cooldownUntil: string | null; cooldownLevel: number; halfOpen: boolean; consecutiveFailures: number };
-    usage: {
-        minute: string;
-        primaryPerMinute: number;
-        fallbackPerMinute: number;
-        day: string;
-        primaryPerDay: number;
-        fallbackPerDay: number;
-    };
-    lastAlert: { kind: string; message: string; at: string } | null;
-    alerts: Array<{ kind: string; message: string; at: string }>;
-    lastError: string;
-    cronLastAt: string | null;
-}
-
-interface AiForm {
-    enabled: boolean;
-    apiBaseUrl: string;
-    apiKey: string;
-    clearApiKey: boolean;
-    primaryModel: string;
-    fallbackModel: string;
-    prompt: string;
-    maxTags: string;
-    autoPublishOnDrain: boolean;
-    timeoutMs: string;
-    failureThreshold: string;
-    cooldownMinutes: string;
-    primaryPerMinute: string;
-    primaryPerDay: string;
-    primaryLimitAction: 'fallback' | 'pause';
-    fallbackPerDay: string;
-    maxRetries: string;
-}
+import {
+    aiFormFromConfig,
+    aiKeyHintLabel,
+    beijingTime,
+    buildAiModelsPayload,
+    buildAiSavePayload,
+    buildAiTestPayload,
+    clampMaxTags,
+    emptyAiForm,
+    formatAiProcessToast,
+    modelIdsWithCurrent,
+    type AiConfigView,
+    type AiForm,
+    type AiModelOption,
+    type AiRuntimeView,
+    type AiTestResult
+} from './ai-settings-model';
 
 interface Props {
     request: ApiClient['request'];
     toast: (text: string, kind?: 'info' | 'error') => void;
 }
 
-const emptyForm = (): AiForm => ({
-    enabled: false,
-    apiBaseUrl: '',
-    apiKey: '',
-    clearApiKey: false,
-    primaryModel: '',
-    fallbackModel: '',
-    prompt: '',
-    maxTags: '3',
-    autoPublishOnDrain: true,
-    timeoutMs: '15000',
-    failureThreshold: '3',
-    cooldownMinutes: '15',
-    primaryPerMinute: '5',
-    primaryPerDay: '200',
-    primaryLimitAction: 'fallback',
-    fallbackPerDay: '100',
-    maxRetries: '3'
-});
-
-const beijingTime = (iso: string | null | undefined): string => {
-    if (!iso) return '—';
-    const time = Date.parse(iso);
-    if (Number.isNaN(time)) return '—';
-    return new Date(time).toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' });
-};
-
-const clampMaxTags = (value: string | number): number => {
-    const n = Math.round(Number(value));
-    if (!Number.isFinite(n)) return 3;
-    return Math.min(10, Math.max(1, n));
-};
-
-type AiTestResult = {
-    ok: boolean;
-    head: string;
-    title: string;
-    tags: string[];
-    caption: string;
-};
-
 export default function AiSettings(props: Props) {
-    const [form, setForm] = createSignal<AiForm>(emptyForm());
+    const [form, setForm] = createSignal<AiForm>(emptyAiForm());
     const [runtime, setRuntime] = createSignal<AiRuntimeView | null>(null);
     const [hint, setHint] = createSignal('未配置');
     const [defaultPrompt, setDefaultPrompt] = createSignal('');
@@ -132,37 +43,15 @@ export default function AiSettings(props: Props) {
 
     const patch = (next: Partial<AiForm>) => setForm({ ...form(), ...next });
 
-    const modelIds = (current: string): string[] => {
-        const ids = models().map((item) => item.id);
-        if (current && !ids.includes(current)) ids.unshift(current);
-        return ids;
-    };
+    const modelIds = (current: string): string[] => modelIdsWithCurrent(models(), current);
 
     async function load() {
         setLoading(true);
         try {
             const result = await props.request<{ config: AiConfigView; runtime: AiRuntimeView }>('/admin/ai/config');
             const config = result.config;
-            setForm({
-                enabled: config.enabled,
-                apiBaseUrl: config.apiBaseUrl,
-                apiKey: '',
-                clearApiKey: false,
-                primaryModel: config.primaryModel,
-                fallbackModel: config.fallbackModel,
-                prompt: config.prompt,
-                maxTags: String(config.maxTags),
-                autoPublishOnDrain: config.autoPublishOnDrain,
-                timeoutMs: String(config.timeoutMs),
-                failureThreshold: String(config.failureThreshold),
-                cooldownMinutes: String(config.cooldownMinutes),
-                primaryPerMinute: String(config.primaryPerMinute),
-                primaryPerDay: String(config.primaryPerDay),
-                primaryLimitAction: config.primaryLimitAction,
-                fallbackPerDay: String(config.fallbackPerDay),
-                maxRetries: String(config.maxRetries)
-            });
-            setHint(config.apiKeyConfigured ? `已配置 ${config.apiKeyHint}` : '未配置');
+            setForm(aiFormFromConfig(config));
+            setHint(aiKeyHintLabel(config));
             setDefaultPrompt(config.defaultPrompt || '');
             setRuntime(result.runtime);
             if (config.apiBaseUrl) void pullModels(true);
@@ -177,30 +66,12 @@ export default function AiSettings(props: Props) {
         setBusy('save');
         try {
             const current = form();
-            const body = {
-                enabled: current.enabled,
-                apiBaseUrl: current.apiBaseUrl,
-                primaryModel: current.primaryModel,
-                fallbackModel: current.fallbackModel,
-                prompt: current.prompt,
-                maxTags: clampMaxTags(current.maxTags),
-                autoPublishOnDrain: current.autoPublishOnDrain,
-                timeoutMs: Number(current.timeoutMs) || 15000,
-                failureThreshold: Number(current.failureThreshold) || 3,
-                cooldownMinutes: Number(current.cooldownMinutes) || 15,
-                primaryPerMinute: Number(current.primaryPerMinute) || 0,
-                primaryPerDay: Number(current.primaryPerDay) || 0,
-                primaryLimitAction: current.primaryLimitAction,
-                fallbackPerDay: Number(current.fallbackPerDay) || 0,
-                maxRetries: Number(current.maxRetries) || 3,
-                ...(current.apiKey.trim() ? { apiKey: current.apiKey.trim() } : {}),
-                ...(current.clearApiKey ? { clearApiKey: true } : {})
-            };
+            const body = buildAiSavePayload(current);
             const result = await props.request<{ config: AiConfigView; runtime: AiRuntimeView }>('/admin/ai/config', {
                 method: 'PUT',
                 body
             });
-            setHint(result.config.apiKeyConfigured ? `已配置 ${result.config.apiKeyHint}` : '未配置');
+            setHint(aiKeyHintLabel(result.config));
             if (result.config.defaultPrompt) setDefaultPrompt(result.config.defaultPrompt);
             setRuntime(result.runtime);
             setForm({ ...form(), apiKey: '', clearApiKey: false });
@@ -223,11 +94,7 @@ export default function AiSettings(props: Props) {
         try {
             const result = await props.request<{ ok: boolean; models: AiModelOption[]; error?: string }>('/admin/ai/models', {
                 method: 'POST',
-                body: {
-                    apiBaseUrl: current.apiBaseUrl.trim(),
-                    timeoutMs: Number(current.timeoutMs) || 15000,
-                    ...(current.apiKey.trim() ? { apiKey: current.apiKey.trim() } : {})
-                }
+                body: buildAiModelsPayload(current)
             });
             if (result.ok) {
                 setModels(result.models);
@@ -264,14 +131,7 @@ export default function AiSettings(props: Props) {
                 error?: string;
             }>('/admin/ai/test', {
                 method: 'POST',
-                body: {
-                    apiBaseUrl: current.apiBaseUrl,
-                    primaryModel: current.primaryModel,
-                    model: current.primaryModel,
-                    maxTags: clampMaxTags(current.maxTags),
-                    timeoutMs: Number(current.timeoutMs) || 15000,
-                    ...(current.apiKey.trim() ? { apiKey: current.apiKey.trim() } : {})
-                }
+                body: buildAiTestPayload(current)
             });
             setTestResult(
                 result.ok
@@ -304,11 +164,7 @@ export default function AiSettings(props: Props) {
                 '/admin/ai/process',
                 { method: 'POST' }
             );
-            props.toast(
-                result.skipped === 'locked'
-                    ? '已有消费在运行，稍后再试'
-                    : `本轮处理 ${result.processed} 张：成功 ${result.tagged}，失败 ${result.failed}${result.paused ? '，队列已暂停' : ''}${result.disabled ? '（AI 未启用）' : ''}`
-            );
+            props.toast(formatAiProcessToast(result));
             await load();
         } catch (error) {
             props.toast(friendlyMessage(error), 'error');
