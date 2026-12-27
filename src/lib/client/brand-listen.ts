@@ -169,6 +169,58 @@ if (typeof document !== 'undefined') {
     });
 }
 
+export interface BrandListenAlignInput {
+    iconLeft: number;
+    iconWidth: number;
+    brandLeft: number | null;
+    viewportWidth: number;
+    /** 已挂载的 popper/卡片实测宽度（未知时按最大卡宽 286 估算）。 */
+    cardWidth?: number;
+}
+
+/**
+ * 计算听歌浮卡的 Popper offset（相对 `bottom-start` 基准点徽标左沿的横向偏移）与箭头 X。
+ * 图标仍隐藏（width=0，如未在播 display:none）时返回安全兜底 [0, 2]，绝不把 brandLeft 当成偏移。
+ */
+export function computeBrandListenAlign(input: BrandListenAlignInput): {
+    offset: [number, number];
+    arrowX: number;
+} {
+    if (
+        !Number.isFinite(input.viewportWidth) ||
+        input.viewportWidth <= 0 ||
+        !Number.isFinite(input.iconWidth) ||
+        input.iconWidth <= 0
+    ) {
+        return { offset: [0, 2], arrowX: 143 };
+    }
+    const cardWidth =
+        input.cardWidth && Number.isFinite(input.cardWidth) && input.cardWidth > 0
+            ? Math.min(input.cardWidth, input.viewportWidth * 0.92)
+            : Math.min(286, input.viewportWidth * 0.92);
+    const desiredLeft =
+        input.brandLeft !== null && Number.isFinite(input.brandLeft) ? input.brandLeft : input.iconLeft;
+    const maxLeft = Math.max(12, input.viewportWidth - cardWidth - 12);
+    const targetLeft = Math.min(Math.max(12, desiredLeft), Math.max(12, maxLeft));
+    const arrowCenter = input.iconLeft + input.iconWidth / 2;
+    const arrowX = Math.min(Math.max(22, arrowCenter - targetLeft), cardWidth - 22);
+    return { offset: [targetLeft - input.iconLeft, 2], arrowX };
+}
+
+function applyBrandListenCardArrow(card: HTMLElement, icon: HTMLElement): void {
+    if (typeof card.getBoundingClientRect !== 'function' || typeof icon.getBoundingClientRect !== 'function') {
+        updateBrandListenShape(card);
+        return;
+    }
+    const cardRect = card.getBoundingClientRect();
+    const refRect = icon.getBoundingClientRect();
+    if (cardRect.width > 0 && refRect.width > 0) {
+        const ax = refRect.left + refRect.width / 2 - cardRect.left;
+        card.dataset.arrowX = String(Math.min(Math.max(22, ax), cardRect.width - 22));
+    }
+    updateBrandListenShape(card);
+}
+
 export function initBrandListen(): (() => void) | void {
     const icons = Array.from(document.querySelectorAll<HTMLElement>('[data-brand-listen]'));
     if (!icons.length) return;
@@ -216,7 +268,9 @@ export function initBrandListen(): (() => void) | void {
         // 导致除音乐分类页外悬停都不弹浮卡。生命周期由下方 cleanup 负责。
         // 卡片整体向左对齐站点 brand 左沿（箭头仍指向徽标中心，落在卡片偏右处），
         // 不再从徽标左侧起贴着右半屏展开；小屏时钳制在视口左右 12px 内。
-        const alignOffset = (): [number, number] => {
+        // 必须作为 Popper 动态回调传入：冷首屏无缓存时音符 display:none（rect 全 0），
+        // 每次定位/刷新都读取当下实时 rect，避免把隐藏期的 brandLeft 固化为偏移。
+        const alignOffset = (popperWidth?: number): [number, number] => {
             if (
                 typeof document.querySelector !== 'function' ||
                 typeof icon.getBoundingClientRect !== 'function' ||
@@ -228,14 +282,15 @@ export function initBrandListen(): (() => void) | void {
             }
             const brandRect = document.querySelector('.book-brand')?.getBoundingClientRect();
             const refRect = icon.getBoundingClientRect();
-            const cardWidth = Math.min(286, window.innerWidth * 0.92);
-            const desiredLeft = brandRect ? brandRect.left : refRect.left;
-            const maxLeft = Math.max(12, window.innerWidth - cardWidth - 12);
-            const targetLeft = Math.min(Math.max(12, desiredLeft), maxLeft);
-            // 箭头在卡片自身顶部，尖端指向徽标中心；左对齐后它落在卡面偏右处。
-            const arrowCenter = refRect.left + refRect.width / 2;
-            state.arrowX = Math.min(Math.max(22, arrowCenter - targetLeft), cardWidth - 22);
-            return [targetLeft - refRect.left, 2];
+            const result = computeBrandListenAlign({
+                iconLeft: refRect.left,
+                iconWidth: refRect.width,
+                brandLeft: brandRect ? brandRect.left : null,
+                viewportWidth: window.innerWidth,
+                cardWidth: popperWidth
+            });
+            state.arrowX = result.arrowX;
+            return result.offset;
         };
         pool.createOne(icon, {
             theme: 'brand-listen',
@@ -245,7 +300,7 @@ export function initBrandListen(): (() => void) | void {
             maxWidth: 'min(18.5rem, 92vw)',
             interactive: false,
             appendTo: () => document.body,
-            offset: alignOffset(),
+            offset: ({ popper }) => alignOffset(popper?.width),
             delay: [100, 40],
             content: () => {
                 if (!state.track) return buildBrandListenEmptyCard({ arrowX: state.arrowX });
@@ -254,19 +309,12 @@ export function initBrandListen(): (() => void) | void {
             },
             onShow: (inst) => {
                 const card = renderInto(inst);
-                // 卡片挂载进 popper 后按真实尺寸再算一次裁切路径（含箭头位置）
+                // 内容挂载后主动触发一次 Popper 更新（重算动态 offset 与位置），完成后再对齐箭头。
                 const settle = () => {
-                    if (inst.state.isDestroyed) return;
-                    if (typeof card.getBoundingClientRect === 'function' && typeof icon.getBoundingClientRect === 'function') {
-                        const cardRect = card.getBoundingClientRect();
-                        const refRect = icon.getBoundingClientRect();
-                        if (cardRect.width > 0 && refRect.width > 0) {
-                            const ax = refRect.left + refRect.width / 2 - cardRect.left;
-                            card.dataset.arrowX = String(Math.min(Math.max(22, ax), cardRect.width - 22));
-                        }
-                    }
-                    updateBrandListenShape(card);
+                    if (!inst.state.isDestroyed) applyBrandListenCardArrow(card, icon);
                 };
+                const updated = inst.popperInstance?.update();
+                if (updated && typeof updated.then === 'function') updated.then(settle).catch(() => {});
                 if (typeof requestAnimationFrame === 'function') requestAnimationFrame(settle);
                 else settle();
             }
@@ -313,7 +361,11 @@ export function initBrandListen(): (() => void) | void {
             writeCache(track, state.startedAt);
             sync();
             pool.instances().forEach((inst) => {
-                if (inst.state.isVisible) renderInto(inst);
+                if (!inst.state.isVisible) return;
+                const card = renderInto(inst);
+                inst.popperInstance?.update().then(() => {
+                    if (!inst.state.isDestroyed) applyBrandListenCardArrow(card, icon);
+                }).catch(() => {});
             });
             if (track && !track.cover && key) {
                 const pendingKey = key;
