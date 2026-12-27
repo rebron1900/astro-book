@@ -10861,11 +10861,11 @@
       "comment_text": "不知道为啥现在风评很差，我没看过原著，路人感官挺不错的，想不到现在中国的动画水平已经这么优秀了。",
       "rating_grade": 8,
       "item": {
-        "id": "https://neodb.social/movie/1ycz4OLudUy8GO3JDey5p3",
-        "title": "诡秘之主",
-        "category": "movie",
+        "id": "https://neodb.social/tv/season/1ycz4OLudUy8GO3JDey5p3",
+        "title": "Lord of Mysteries (诡秘之主)",
+        "category": "tv",
         "cover_image_url": "https://neodb.social/m/movie/2022/05/31fceaf663-f699-4d0d-9f49-6785008ed3a8.jpg",
-        "url": "/movie/1ycz4OLudUy8GO3JDey5p3",
+        "url": "/tv/season/1ycz4OLudUy8GO3JDey5p3",
         "uuid": "1ycz4OLudUy8GO3JDey5p3",
         "localized_title": [
           {
@@ -10873,8 +10873,8 @@
             "text": "诡秘之主"
           }
         ],
-        "type": "Movie",
-        "brief": "魔幻世界即将开启！《诡秘之主》作者@爱潜水的乌贼 正式宣布动画筹备阶段",
+        "type": "TVSeason",
+        "brief": "塔罗、蒸汽朋克、超能力……周明瑞自异世界而来，加入了这个以疯狂与恐怖为底色的世界，成为了“克莱恩”。",
         "genre": [
           "animation",
           "fantasy",
@@ -35540,10 +35540,34 @@
           {
             "lang": "en",
             "text": "Welcome to the Beartown"
+          },
+          {
+            "lang": "ko",
+            "text": "ATM : 현금강탈 대소동"
+          },
+          {
+            "lang": "zh-hk",
+            "text": "逗愛熊仁鎮"
+          },
+          {
+            "lang": "zh-tw",
+            "text": "逗愛熊仁鎮"
+          },
+          {
+            "lang": "en",
+            "text": "ATM"
+          },
+          {
+            "lang": "en",
+            "text": "Welcome To The Beartown"
+          },
+          {
+            "lang": "zh",
+            "text": "逗爱熊仁镇"
           }
         ],
         "type": "Movie",
-        "brief": "电影讲述了同在一间银行ATM部门中工作的何必（朱亚文饰）与蒙小鲜（张榕容饰），由于公司禁止办公室恋情，正秘密的谈着地下恋爱。与此同时300公里以外的熊仁镇一个ATM机出现故障，取一倍的钱吐两倍的现金，造成银行财产损失。于是蒙小鲜和何必约定，谁先找到被多取得钱谁就可以留在银行，另一个必须辞职。于是一场争钱斗爱的游戏在小镇迅速展开。",
+        "brief": "Although working at the same bank, Meng Xiaoxian and Hebi secretly live a love affair. But the financial institution has just created a new code of conduct: two employees can not have affective relationships.",
         "genre": [
           "comedy",
           "romance"
