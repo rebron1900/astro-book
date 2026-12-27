@@ -1,5 +1,22 @@
 [
   {
+    "id": "42404",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E06",
+    "episodeTitle": "周筱风林逸爆发理念冲突",
+    "overview": "鲁大冬与梁美为获得合法签字而登记结婚，却突然病危。周筱风与林逸围绕机械循环辅助治疗产生分歧。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 12,
+    "lastPlayedAt": 1798375608000,
+    "imageTag": "2e53df786d6eddcee64d9c17e3cd801e_639334787171809782",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42397",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": 8,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 34,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798373092000,
     "imageTag": "c959e337d14b17902819c77e82d75405_639334787157025933",
     "cover": "/emby-cover/42391.jpg"
