@@ -1,8 +1,8 @@
 /**
  * 花园关系图谱的 canvas 视图（局部图与全站图共用）。
  *
- * 行为对齐 Quartz 的 graph.inline.ts（对照规格见
- * `docs/research/2026-11-13-quartz-reusable-map.md` §5.2）：
+ * 行为参考 Quartz 的 graph.inline.ts 并结合站点画布交互独立实现（节点构建与数据口径见
+ * `src/lib/garden/graph.ts`，画布交互约定如下）：
  * - 半径 `2 + √degree`；hover 时邻边/邻居高亮，非邻居 200ms 淡到 0.2，被 hover 节点标签放大；
  * - 模拟常驻但**初始 alpha 为 0**（首屏直接用构建期坐标，不花帧）；拖拽时 `alphaTarget(0.3)`
  *   重新加热，松手只把 `fx/fy` 放开并让 alpha 自然衰减——所以拖完会重新排布，不会压住邻居；

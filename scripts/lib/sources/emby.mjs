@@ -1,7 +1,7 @@
 /**
  * Emby 观看记录来源模块（模块化试点）。
  *
- * 约定（见 docs/specs/2026-11-26-data-ingest-spec.md）：
+ * 约定（见 docs/operations/data-ingestion.md §3、§6）：
  * - 导入无副作用：不读 env、不建目录、不发请求；
  * - 只声明需要什么（meta.credentials），由执行器注入 ctx.env；
  * - 不自行写盘：封面通过 ctx.writeArtifact 写进 meta.artifacts 声明的目录；

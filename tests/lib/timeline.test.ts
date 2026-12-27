@@ -19,7 +19,7 @@ import { cnDateKey } from '../../src/lib/utils/help';
 import type { TimelineEntry } from '../../src/api/store';
 
 /**
- * M3 时间线规范校验（docs/specs/2026-11-26-timeline-spec.md）：
+ * M3 时间线规范校验（docs/specs/timeline-spec.md）：
  * 全序排序、source+id 去重、同日不跨页、北京时区分日、计数单一来源。
  */
 
