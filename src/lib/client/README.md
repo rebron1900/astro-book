@@ -43,5 +43,8 @@ onPageLoad(() => {
 ## 常用小工具
 
 - `footprint-map.ts`：足迹地图控制器（独立 Mapbox 实例、标点聚合、卡片联动、`destroy()`）；和运动预览地图的 `exercise-map.ts` 互不 import。
+- `lightbox.ts` + `lightbox/{geometry,post-dom,image-transition,gestures,controller}.ts`：正文/随记图片灯箱（FLIP 展开收回、双轴手势、高清延迟加载），根路径为兼容 barrel；
+- `photo-lightbox.ts` + `lightbox/`（`stage-dom`/`live-state`/`live-player`/`progress-card`/`filmstrip`/`stage-transform`/`slide-swapper`/`panel-sheet`/`keyboard`/`original-cache`）：相册沉浸灯箱，Live Photo/视频播放与长按状态机在 `live-state.ts`；
+- `lightbox/share-card.ts` + `lightbox/share-card/`（`meta`/`assets`/`canvas`/`v1`–`v4`/`index`）：分享图数据口径、字体图片加载与 V1–V4 模板绘制。
 - `src/lib/client/dom.ts`：`escapeHtml()`、`prefersReducedMotion()`、`onNextFrame()`。
 - 格式化/日期/配速等纯函数在 `src/lib/exercise.ts`，不要在组件或 `strava-preview.ts` 里再抄一份。
