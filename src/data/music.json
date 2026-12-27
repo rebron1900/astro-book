@@ -1,11 +1,76 @@
 [
   {
     "id": "2026-12-27",
-    "plays": 21,
-    "trackCount": 21,
-    "artists": 21,
-    "durationSecs": 4522,
+    "plays": 26,
+    "trackCount": 26,
+    "artists": 26,
+    "durationSecs": 5926,
     "tracks": [
+      {
+        "title": "我会等 (Live版)",
+        "artist": "黄子弘凡 / 张远 / 路滨琪",
+        "album": "天赐的声音第六季 第8期",
+        "plays": 1,
+        "duration": 211,
+        "lastPlayedAt": 1798342143,
+        "time": "11:29",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/LHhB_nK6j1WG9dSQ51uK0w==/109951171259680660.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 333
+      },
+      {
+        "title": "孩子",
+        "artist": "朱婧汐Akini Jing",
+        "album": "她",
+        "plays": 1,
+        "duration": 243,
+        "lastPlayedAt": 1798341901,
+        "time": "11:25",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/yDt25cwrMytbW046q07mRw==/109951170732321348.jpg?param=240y240",
+        "genre": null,
+        "hue": 169
+      },
+      {
+        "title": "可惜没如果",
+        "artist": "林俊杰",
+        "album": "新地球 - 人 (Special Edition)",
+        "plays": 1,
+        "duration": 298,
+        "lastPlayedAt": 1798341605,
+        "time": "11:20",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/2e__sKuIQsTSVVGr5Hk1FA==/109951170313536564.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 83
+      },
+      {
+        "title": "把回忆拼好给你",
+        "artist": "王贰浪",
+        "album": "把回忆拼好给你",
+        "plays": 1,
+        "duration": 381,
+        "lastPlayedAt": 1798341230,
+        "time": "11:13",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/CBx2K_jEN3SNWwYztagPPw==/109951164485969446.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 217
+      },
+      {
+        "title": "寻常岁月诗",
+        "artist": "柏松",
+        "album": "听闻余生",
+        "plays": 1,
+        "duration": 271,
+        "lastPlayedAt": 1798340967,
+        "time": "11:09",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/DK1_4sP_339o5rowMdPXdw==/109951164071024476.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 274
+      },
       {
         "title": "Our Own Heaven",
         "artist": "Masetti",
@@ -3832,7 +3897,7 @@
         "time": "19:40",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/CBx2K_jEN3SNWwYztagPPw==/109951164485969446.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 217
       },
       {
@@ -5618,7 +5683,7 @@
         "time": "10:10",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/DK1_4sP_339o5rowMdPXdw==/109951164071024476.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 212
       },
       {
