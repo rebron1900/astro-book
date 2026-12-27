@@ -1,0 +1,113 @@
+---
+import type { StravaSidebarModel } from '../../../lib/timeline-sidebar-types';
+
+const { model } = Astro.props as { model: StravaSidebarModel };
+---
+
+<section class="tside-hero" aria-label="累计里程">
+    <header class="tside-head">
+        <h2 class="tside-title">累计里程</h2>
+    </header>
+    <div class="tside-hero-val">
+        <strong>{model.totalKm}</strong>
+        <small>km</small>
+    </div>
+    <p class="tside-hero-sub">
+        {model.totalCount} 次 · {model.totalHours} · 爬升 {model.totalElevM.toLocaleString('en-US')} m
+    </p>
+</section>
+
+<section class="tside-section" aria-label="近 12 个月里程与运动次数">
+    <header class="tside-head">
+        <h2 class="tside-title">近 12 个月</h2>
+        <span class="tside-vbars-legend" aria-hidden="true">
+            <span class="tside-vbars-legend-item">
+                <i class="is-km" />
+                里程
+            </span>
+            <span class="tside-vbars-legend-item">
+                <i class="is-count" />
+                次数
+            </span>
+        </span>
+    </header>
+    <div class="tside-vbars tside-vbars--dual">
+        {model.monthBars.map((bar) => (
+            <div class="tside-vbar-col" data-strava-tip={bar.title} tabindex="0" aria-label={bar.title}>
+                <span class="tside-vbar-pair">
+                    <span class="tside-vbar-track">
+                        <span class="tside-vbar-fill tside-vbar-fill--km" style={`--h: ${bar.kmPct}%`} />
+                    </span>
+                    <span class="tside-vbar-track">
+                        <span class="tside-vbar-fill tside-vbar-fill--count" style={`--h: ${bar.countPct}%`} />
+                    </span>
+                </span>
+                <span class="tside-vbar-label">{bar.label}</span>
+            </div>
+        ))}
+    </div>
+</section>
+
+{model.records.length > 0 && (
+    <section class="tside-section" aria-label="个人最佳纪录">
+        <header class="tside-head">
+            <h2 class="tside-title">个人最佳</h2>
+        </header>
+        <dl class="tside-pr-grid">
+            {model.records.map((rec) => (
+                <div class="tside-pr-item">
+                    <dt>{rec.label}</dt>
+                    <dd>{rec.value}</dd>
+                    <span class="tside-pr-note">{rec.note}</span>
+                </div>
+            ))}
+        </dl>
+    </section>
+)}
+
+{model.sports.length > 0 && (
+    <section class="tside-section" aria-label="运动分类">
+        <header class="tside-head">
+            <h2 class="tside-title">运动分类</h2>
+            <span class="tside-meta">按次数</span>
+        </header>
+        <ul class="tside-hbars tside-hbars--sports">
+            {model.sports.map((sport) => (
+                <li title={`${sport.label} · ${sport.count} 次`}>
+                    <span class="tside-hbar-label" title={sport.label}>
+                        {sport.label}
+                    </span>
+                    <span class="tside-hbar-track">
+                        <span class="tside-hbar-fill" style={`--w: ${sport.pct}%`} />
+                    </span>
+                    <span class="tside-hbar-val">{sport.count} 次</span>
+                </li>
+            ))}
+        </ul>
+    </section>
+)}
+
+{model.recentActs.length > 0 && (
+    <section class="tside-section" aria-label="最近运动">
+        <header class="tside-head">
+            <h2 class="tside-title">最近动静</h2>
+        </header>
+        <ul class="tside-recent-acts">
+            {model.recentActs.map((act) => (
+                <li>
+                    <div class="tside-act-top">
+                        <span class="tside-act-name" title={act.name}>
+                            {act.name}
+                        </span>
+                        <span class="tside-meta">{act.date}</span>
+                    </div>
+                    <span class="tside-act-meta">{act.meta}</span>
+                </li>
+            ))}
+        </ul>
+    </section>
+)}
+
+<a class="tside-foot-link" href="/activity/">
+    运动与足迹完整看板 →
+</a>

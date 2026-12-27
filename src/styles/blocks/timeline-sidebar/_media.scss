@@ -1,0 +1,234 @@
+/* ==========================================================================
+   时间线侧栏 · media 频道样式（由 _timeline-sidebar.scss 按原顺序 @import）
+   ========================================================================== */
+
+/* ---------- 4. 观影：放映总览 + 随机放映胶片台 + 24h 时段频谱 + 片库双榜 ---------- */
+
+.tside-media-mix {
+    margin-block-start: 0.65rem;
+}
+
+.tside-media-mixbar {
+    display: flex;
+    gap: 2px;
+    block-size: 3px;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.tside-media-mixbar .is-series {
+    inline-size: var(--w, 50%);
+    background: color-mix(in srgb, var(--tside-accent) 78%, transparent);
+    border-radius: 999px 0 0 999px;
+}
+
+.tside-media-mixbar .is-movie {
+    flex: 1 1 auto;
+    background: color-mix(in srgb, var(--body-font-color) 18%, transparent);
+    border-radius: 0 999px 999px 0;
+}
+
+.tside-media-mixlegend {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-block-start: 0.28rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.tside-cinema-wave {
+    display: grid;
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+    align-items: end;
+    gap: 2px;
+    block-size: 2.75rem;
+    margin-block-start: 0.62rem;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.tside-wave-col {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    block-size: 100%;
+}
+
+.tside-wave-bar {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--h, 0%);
+    min-block-size: 2px;
+    border-radius: 2px 2px 0 0;
+    background: color-mix(in srgb, var(--tside-accent) 44%, transparent);
+    transition:
+        opacity 120ms ease,
+        background-color 120ms ease;
+}
+
+.tside-wave-col.is-empty .tside-wave-bar {
+    background: color-mix(in srgb, var(--body-font-color) 10%, transparent);
+}
+
+.tside-wave-col.is-prime:not(.is-empty) .tside-wave-bar {
+    background: color-mix(in srgb, var(--tside-accent) 82%, transparent);
+}
+
+.tside-wave-col.is-night:not(.is-empty) .tside-wave-bar {
+    background: color-mix(in srgb, var(--body-font-color) 32%, transparent);
+}
+
+.tside-wave-col.is-peak .tside-wave-bar {
+    background: var(--tside-accent);
+}
+
+.tside-cinema-wave:hover .tside-wave-col:not(.is-hover) .tside-wave-bar {
+    opacity: 0.45;
+}
+
+.tside-wave-col.is-hover .tside-wave-bar {
+    opacity: 1;
+    background: var(--tside-accent);
+}
+
+.tside-wave-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-block-start: 0.24rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.tside-wave-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-block-start: 0.48rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.tside-wave-summary.is-tip-host {
+    cursor: help;
+}
+
+.tside-wave-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24rem;
+}
+
+.tside-wave-pill i {
+    display: inline-block;
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: 50%;
+}
+
+.tside-wave-pill i.is-day {
+    background: color-mix(in srgb, var(--tside-accent) 44%, transparent);
+}
+
+.tside-wave-pill i.is-prime {
+    background: var(--tside-accent);
+}
+
+.tside-wave-pill i.is-night {
+    background: color-mix(in srgb, var(--body-font-color) 34%, transparent);
+}
+
+.tside-mprefs {
+    --vital-color: var(--tside-accent);
+}
+
+.tside-mprefs .tside-spine-bars {
+    margin-block-start: 0.62rem;
+}
+
+.tside-meta[hidden],
+.tside-spine-bars[hidden],
+.tside-mpref-panel[hidden] {
+    display: none;
+}
+
+.tside-mpref-panel .tside-inline-stats--quad {
+    margin-block-start: 0.62rem;
+}
+
+.tside-mpref-panel .tside-media-mix.is-tip-host {
+    cursor: help;
+}
+
+.tside-rating-hist {
+    margin-block-start: 0.78rem;
+}
+
+.tside-rating-hist-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem;
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+}
+
+.tside-rating-bars {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.22rem;
+    block-size: 2.3rem;
+    margin-block-start: 0.35rem;
+}
+
+.tside-rating-col {
+    display: flex;
+    align-items: flex-end;
+    block-size: 100%;
+    cursor: help;
+}
+
+.tside-rating-bar {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--h, 0%);
+    min-block-size: 2px;
+    border-radius: 2px 2px 0 0;
+    background: color-mix(in srgb, var(--tside-accent) 44%, transparent);
+    transition: background-color 140ms ease;
+}
+
+.tside-rating-col.is-empty .tside-rating-bar {
+    background: color-mix(in srgb, var(--body-font-color) 10%, transparent);
+}
+
+.tside-rating-col.is-peak .tside-rating-bar,
+.tside-rating-col:hover .tside-rating-bar {
+    background: var(--tside-accent);
+}
+
+.tside-media-mixbar .is-tier-high {
+    background: var(--tside-accent);
+}
+
+.tside-media-mixbar .is-tier-mid {
+    background: color-mix(in srgb, var(--tside-accent) 42%, transparent);
+}
+
+.tside-media-mixbar .is-tier-low {
+    background: color-mix(in srgb, var(--body-font-color) 18%, transparent);
+}
+
+.tside-media-mixlegend--tri {
+    gap: 0.3rem;
+}
+
+.tside-spine-bars li.is-tip-host {
+    cursor: help;
+}

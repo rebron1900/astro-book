@@ -1,0 +1,181 @@
+/* ==========================================================================
+   时间线侧栏 · strava 频道样式（由 _timeline-sidebar.scss 按原顺序 @import）
+   ========================================================================== */
+
+/* ---------- 5. 运动：Hero + PR 最佳 + 项目胶囊 + 最近动静 ---------- */
+
+.tside-hero-val {
+    display: flex;
+    align-items: baseline;
+    gap: 0.24rem;
+    margin-block-start: 0.35rem;
+    line-height: 1.05;
+}
+
+.tside-hero-val strong {
+    color: var(--body-font-color);
+    font-size: 1.05rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.tside-hero-val small {
+    color: var(--tside-accent);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+}
+
+.tside-hero-sub {
+    margin: 0.3rem 0 0;
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+}
+
+.tside-pr-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem 0.5rem;
+    margin: 0.55rem 0 0;
+}
+
+.tside-pr-item {
+    min-inline-size: 0;
+}
+
+.tside-pr-item dt {
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+    line-height: 1.25;
+}
+
+.tside-pr-item dd {
+    margin: 0.08rem 0 0;
+    color: var(--body-font-color);
+    font-size: var(--tside-fs-kpi);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+}
+
+.tside-pr-note {
+    display: block;
+    margin-block-start: 0.06rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.tside-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.34rem;
+    margin-block-start: 0.5rem;
+}
+
+.tside-section > .tside-chips:first-child {
+    margin-block-start: 0;
+}
+
+.tside-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    padding: 0.16rem 0.48rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--body-font-color) 5%, transparent);
+    color: var(--gray-700);
+    font-size: 0.75rem;
+}
+
+.tside-chip--book {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+}
+
+.tside-chip small {
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.tside-recent-acts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.46rem;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tside-recent-acts > li {
+    min-inline-size: 0;
+}
+
+.tside-act-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem;
+    min-inline-size: 0;
+}
+
+.tside-act-name {
+    min-inline-size: 0;
+    color: var(--gray-700);
+    font-size: var(--tside-fs-body);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tside-act-meta {
+    display: block;
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+    font-variant-numeric: tabular-nums;
+}
+
+.tside-action {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    padding: 0.52rem 0.65rem;
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    corner-shape: squircle;
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
+    color: var(--body-font-color);
+    text-decoration: none;
+    transition:
+        border-color 140ms ease,
+        background-color 140ms ease,
+        color 140ms ease;
+}
+
+.tside-action:hover {
+    border-color: color-mix(in srgb, var(--tside-accent) 45%, var(--gray-200));
+    background: color-mix(in srgb, var(--tside-accent) 7%, transparent);
+    color: var(--tside-accent);
+}
+
+.tside-action-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.tside-action-note {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.35;
+}

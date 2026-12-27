@@ -1,0 +1,90 @@
+---
+import type { PostSidebarModel } from '../../../lib/timeline-sidebar-types';
+
+const { model } = Astro.props as { model: PostSidebarModel };
+---
+
+<div class="toc-relitu tside-toc-relitu">
+    <strong>文章热力图</strong>
+    <div class="relitu-container">
+        {model.relituColumns.map((column) => (
+            <div class="grid-column">
+                {column.map((cell) => (
+                    <div class="grid-item">
+                        <div
+                            role="link"
+                            title={cell.title}
+                            style={cell.style}
+                            class:list={['item-info', { 'current-item': cell.isToday, 'item-tippy': cell.count > 0 }]}
+                            data-relitu-day={cell.count > 0 ? cell.date : undefined}
+                            data-relitu-kind={cell.count > 0 ? 'post' : undefined}
+                        />
+                    </div>
+                ))}
+            </div>
+        ))}
+    </div>
+    <div class="relitu-count">
+        共 <strong>{model.totalPosts}</strong> 篇长文 · 约 {model.totalCharsWan} 万字
+    </div>
+</div>
+
+{model.tagCloud.length > 0 && (
+    <section class="tside-section" aria-label="主题标签">
+        <header class="tside-head">
+            <h2 class="tside-title">常写主题</h2>
+        </header>
+        <div class="tside-tagcloud">
+            {model.tagCloud.map((tag) => (
+                <a class="tside-tag" href={tag.href} title={`${tag.name} · ${tag.count} 篇`}>
+                    <span>#{tag.name}</span>
+                    <small>{tag.count}</small>
+                </a>
+            ))}
+        </div>
+        <div class="tside-section-foot">
+            <a class="tside-foot-link" href="/tags/">
+                全部标签 →
+            </a>
+        </div>
+    </section>
+)}
+
+{model.recentPosts.length > 0 && (
+    <section class="tside-section" aria-label="最近发布">
+        <header class="tside-head">
+            <h2 class="tside-title">最近发布</h2>
+        </header>
+        <ol class="tside-toc-posts">
+            {model.recentPosts.map((post) => (
+                <li>
+                    <a href={post.href}>{post.title}</a>
+                    <span class="tside-toc-post-meta">{post.meta}</span>
+                </li>
+            ))}
+        </ol>
+    </section>
+)}
+
+{model.onThisDay.length > 0 && (
+    <section class="tside-section" aria-label="往年今日">
+        <header class="tside-head">
+            <h2 class="tside-title">往年今日</h2>
+        </header>
+        <ul class="tside-old-posts" data-on-this-day="3">
+            {model.onThisDay.map((post, index) => (
+                <li data-exact={post.exact ? '1' : '0'} hidden={index >= 3}>
+                    <span class:list={['tside-old-year', { 'is-exact': post.exact }]}>{post.dateLabel}</span>
+                    <a href={post.href} title={post.title}>
+                        {post.title}
+                    </a>
+                </li>
+            ))}
+        </ul>
+        <div class="tside-section-foot">
+            <a class="tside-foot-link" href="/archives/">
+                查看全部归档 →
+            </a>
+        </div>
+    </section>
+)}

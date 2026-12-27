@@ -1,0 +1,233 @@
+---
+import type { MediaSidebarModel } from '../../../lib/timeline-sidebar-types';
+
+const { model } = Astro.props as { model: MediaSidebarModel };
+
+const prefTabs = [
+    ...(model.genrePrefs.length > 0 ? [{ key: 'genres', label: '题材', items: model.genrePrefs }] : []),
+    ...(model.profilePrefs.length > 0 ? [{ key: 'profile', label: '画像', items: model.profilePrefs }] : []),
+    ...(model.yearPrefs.length > 0 ? [{ key: 'years', label: '年度', items: model.yearPrefs }] : [])
+];
+const defaultPref = prefTabs[0]?.key ?? 'genres';
+---
+
+<section class="tside-section" aria-label="放映总览">
+    <header class="tside-head">
+        <h2 class="tside-title">放映总览</h2>
+    </header>
+    <dl class="tside-inline-stats tside-inline-stats--quad">
+        <div class="is-tip-host" data-media-tip={`按实看进度折算，共 ${model.stats.totalEntries} 次播放`}>
+            <dt>累计片长</dt>
+            <dd>{model.stats.hours}</dd>
+        </div>
+        <div
+            class:list={[{ 'is-tip-host': Boolean(model.stats.dateSpan) }]}
+            data-media-tip={model.stats.dateSpan ? `统计跨度：${model.stats.dateSpan}` : undefined}
+        >
+            <dt>观影天数</dt>
+            <dd>{model.stats.days}</dd>
+        </div>
+        <div
+            class="is-tip-host"
+            data-media-tip={`剧集 ${model.stats.seriesCount} 部 · 电影 ${model.stats.movieCount} 部`}
+        >
+            <dt>看过作品</dt>
+            <dd>{model.stats.titles}</dd>
+        </div>
+        <div
+            class:list={[{ 'is-tip-host': model.stats.totalEntries > 0 }]}
+            data-media-tip={
+                model.stats.totalEntries > 0
+                    ? `完整看完 ${model.stats.completedEntries} / ${model.stats.totalEntries} 次播放`
+                    : undefined
+            }
+        >
+            <dt>完播率</dt>
+            <dd>{model.stats.totalEntries > 0 ? `${model.stats.completionRate}%` : '—'}</dd>
+        </div>
+    </dl>
+    {model.stats.titles > 0 && (
+        <div class="tside-media-mix">
+            <div
+                class="tside-media-mixbar"
+                role="img"
+                aria-label={`剧集 ${model.stats.seriesCount} 部，电影 ${model.stats.movieCount} 部`}
+            >
+                <span class="is-series" style={`--w: ${model.stats.seriesPct}%`} />
+                <span class="is-movie" />
+            </div>
+            <div class="tside-media-mixlegend">
+                <span>剧集 {model.stats.seriesCount} 部</span>
+                <span>电影 {model.stats.movieCount} 部</span>
+            </div>
+        </div>
+    )}
+</section>
+
+<section class="tside-section" aria-label="24 小时观影时段" data-media-wave data-peak-label={model.peakLabel}>
+    <header class="tside-head">
+        <h2 class="tside-title">观影时段</h2>
+        <span class="tside-meta" data-wave-readout hidden />
+    </header>
+    <div class="tside-cinema-wave" data-wave-bars role="img" aria-label={`24 小时观影分布，${model.peakLabel}`}>
+        {model.hours.map((slot) => (
+            <span
+                class:list={['tside-wave-col', `is-${slot.period}`, { 'is-peak': slot.isPeak, 'is-empty': slot.count === 0 }]}
+                data-wave-hour={slot.label}
+                data-wave-count={slot.count}
+            >
+                <span class="tside-wave-bar" style={`--h: ${slot.pct}%`} />
+            </span>
+        ))}
+    </div>
+    <div class="tside-wave-axis" aria-hidden="true">
+        <span>00</span>
+        <span>06</span>
+        <span>12</span>
+        <span>18</span>
+        <span>23</span>
+    </div>
+    {model.periodSummary.length > 0 && (
+        <div
+            class="tside-wave-summary is-tip-host"
+            data-media-tip="按北京时间统计：日间 06–17h · 夜场 18–23h · 深夜 00–05h"
+        >
+            {model.periodSummary.map((p) => (
+                <span class="tside-wave-pill">
+                    <i class={`is-${p.tone}`} aria-hidden="true" />
+                    {p.label} {p.pct}%
+                </span>
+            ))}
+        </div>
+    )}
+</section>
+
+{prefTabs.length > 0 && (
+    <section
+        class="tside-section tside-mprefs"
+        aria-label="看片喜好"
+        data-media-prefs
+        data-pref={defaultPref}
+    >
+        <header class="tside-head">
+            <h2 class="tside-title">看片喜好</h2>
+        </header>
+        {prefTabs.length > 1 && (
+            <div
+                class="tside-vtabs"
+                role="tablist"
+                aria-label="切换看片喜好"
+                data-media-pref-tabs
+                style={`--tab-count: ${prefTabs.length}; --tab-idx: 0;`}
+            >
+                <span class="tside-vtabs-thumb" aria-hidden="true" />
+                {prefTabs.map((tab, idx) => (
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={idx === 0 ? 'true' : 'false'}
+                        class:list={['tside-vtab', { 'is-active': idx === 0 }]}
+                        data-pref-tab={tab.key}
+                    >
+                        {tab.label}
+                    </button>
+                ))}
+            </div>
+        )}
+
+        {prefTabs.map((tab, idx) => {
+            if (tab.key === 'profile') {
+                const mp = model.mediaProfile;
+                return (
+                    <div class="tside-mpref-panel" data-pref-panel="profile" hidden={idx !== 0}>
+                        {mp.stats.length > 0 && (
+                            <dl class="tside-inline-stats tside-inline-stats--quad">
+                                {mp.stats.map((item) => (
+                                    <div class="is-tip-host" data-media-tip={item.tip}>
+                                        <dt>{item.label}</dt>
+                                        <dd>{item.valueLabel.replace(/^均分\s*/, '')}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        )}
+
+                        {mp.ratingBins.length > 0 && (
+                            <div class="tside-rating-hist">
+                                <div class="tside-rating-hist-head">
+                                    <span>打分分布</span>
+                                    <span>{mp.ratingPeakLabel}</span>
+                                </div>
+                                <div class="tside-rating-bars" role="img" aria-label={`1 到 10 分个人打分分布，${mp.ratingPeakLabel}`}>
+                                    {mp.ratingBins.map((bin) => (
+                                        <span
+                                            class:list={['tside-rating-col', { 'is-peak': bin.isPeak, 'is-empty': bin.count === 0 }]}
+                                            data-media-tip={bin.tip}
+                                        >
+                                            <span class="tside-rating-bar" style={`--h: ${bin.pct}%`} />
+                                        </span>
+                                    ))}
+                                </div>
+                                <div class="tside-wave-axis" aria-hidden="true">
+                                    <span>1</span>
+                                    <span>4</span>
+                                    <span>7</span>
+                                    <span>10</span>
+                                </div>
+                            </div>
+                        )}
+
+                        {(mp.movieCount > 0 || mp.tvCount > 0) && (
+                            <div
+                                class="tside-media-mix is-tip-host"
+                                data-media-tip={`NeoDB 全量：电影 ${mp.movieCount} 部 · 剧集 ${mp.tvCount} 部`}
+                            >
+                                <div class="tside-media-mixbar" role="img" aria-label={`电影 ${mp.moviePct}%，剧集 ${100 - mp.moviePct}%`}>
+                                    <span class="is-movie" style={`flex: 0 0 ${mp.moviePct}%`} />
+                                    <span class="is-series" style="flex: 1" />
+                                </div>
+                                <div class="tside-media-mixlegend">
+                                    <span>电影 {mp.moviePct}%</span>
+                                    <span>剧集 {100 - mp.moviePct}%</span>
+                                </div>
+                            </div>
+                        )}
+
+                        {mp.ratingTiers && (
+                            <div class="tside-media-mix is-tip-host" data-media-tip={mp.ratingTiers.tip}>
+                                <div
+                                    class="tside-media-mixbar"
+                                    role="img"
+                                    aria-label={`高分 ${mp.ratingTiers.highPct}%，中评 ${mp.ratingTiers.midPct}%，低分 ${mp.ratingTiers.lowPct}%`}
+                                >
+                                    <span class="is-tier-high" style={`flex: 0 0 ${mp.ratingTiers.highPct}%`} />
+                                    <span class="is-tier-mid" style={`flex: 0 0 ${mp.ratingTiers.midPct}%`} />
+                                    <span class="is-tier-low" style="flex: 1" />
+                                </div>
+                                <div class="tside-media-mixlegend tside-media-mixlegend--tri">
+                                    <span>8–10分 {mp.ratingTiers.highPct}%</span>
+                                    <span>5–7分 {mp.ratingTiers.midPct}%</span>
+                                    <span>1–4分 {mp.ratingTiers.lowPct}%</span>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                );
+            }
+            return (
+                <ul class="tside-spine-bars" data-pref-panel={tab.key} hidden={idx !== 0}>
+                    {tab.items.map((item) => (
+                        <li class="is-tip-host" data-media-tip={item.tip}>
+                            <div class="tside-spine-top">
+                                <span class="tside-spine-title">{item.label}</span>
+                                <span class="tside-spine-val">{item.valueLabel}</span>
+                            </div>
+                            <span class="tside-hbar-track">
+                                <span class="tside-hbar-fill" style={`--w: ${item.pct}%`} />
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            );
+        })}
+    </section>
+)}

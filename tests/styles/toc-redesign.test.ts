@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { compile } from 'sass';
 import { describe, expect, it } from 'vitest';
 import tocGen, { renderTocCat } from '../../src/lib/toc';
@@ -225,13 +225,30 @@ describe('TOC V2 组件与样式约束', () => {
 
 describe('全站侧栏零横向分割线', () => {
     it('时间线分类侧栏移除全部 tside-divider，并改用留白 gap', () => {
-        const sidebar = readFileSync('src/components/islands/TimelineSidebar.astro', 'utf8');
-        const sidebarScss = readFileSync('src/styles/blocks/_timeline-sidebar.scss', 'utf8');
+        const tplDir = 'src/components/islands/timeline-sidebar';
+        const sidebar = [
+            readFileSync('src/components/islands/TimelineSidebar.astro', 'utf8'),
+            ...readdirSync(tplDir)
+                .filter((name) => name.endsWith('.astro'))
+                .sort()
+                .map((name) => readFileSync(`${tplDir}/${name}`, 'utf8'))
+        ].join('\n');
+        const scssDir = 'src/styles/blocks/timeline-sidebar';
+        const sidebarScss = [
+            readFileSync('src/styles/blocks/_timeline-sidebar.scss', 'utf8'),
+            ...readdirSync(scssDir)
+                .filter((name) => name.endsWith('.scss'))
+                .sort()
+                .map((name) => readFileSync(`${scssDir}/${name}`, 'utf8'))
+        ].join('\n');
+        const compiledScss = compile('src/styles/blocks/_timeline-sidebar.scss').css;
         expect(sidebar).not.toContain('tside-divider');
         expect(sidebar).not.toMatch(/<hr\b/);
         expect(sidebarScss).not.toContain('tside-divider');
+        expect(compiledScss).not.toContain('tside-divider');
         const tside = block(sidebarScss, '.tside {');
         expect(tside).toContain('gap: 1.4rem');
+        expect(block(compiledScss, '.tside {')).toContain('gap: 1.4rem');
     });
 
     it('运动 / 足迹右侧栏移除 ex-stats-divider、筛选与区块顶线，并增大 gap', () => {
