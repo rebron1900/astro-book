@@ -1,11 +1,128 @@
 [
   {
     "id": "2026-12-27",
-    "plays": 26,
-    "trackCount": 26,
-    "artists": 26,
-    "durationSecs": 5926,
+    "plays": 35,
+    "trackCount": 35,
+    "artists": 35,
+    "durationSecs": 8046,
     "tracks": [
+      {
+        "title": "开心的马骝(2007中国巡回演唱会)",
+        "artist": "刘德华",
+        "album": "热门华语195",
+        "plays": 1,
+        "duration": 224,
+        "lastPlayedAt": 1798344499,
+        "time": "12:08",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/cpoUinrExafBHL5Nv5iDHQ==/109951166361218466.jpg?param=240y240",
+        "genre": null,
+        "hue": 189
+      },
+      {
+        "title": "Bangarang",
+        "artist": "Skrillex / Sirah",
+        "album": "Bangarang EP",
+        "plays": 1,
+        "duration": 215,
+        "lastPlayedAt": 1798344286,
+        "time": "12:04",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/0vMU5xIB-fvvhG_zxFN8Cg==/18365142719535463.jpg?param=240y240",
+        "genre": null,
+        "hue": 181
+      },
+      {
+        "title": "你走以后1.0",
+        "artist": "王恩信Est / 二胖u（王訫）",
+        "album": "你走以后1.0",
+        "plays": 1,
+        "duration": 234,
+        "lastPlayedAt": 1798344057,
+        "time": "12:00",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/n6_HOUCgBfk46D-9OCwyeQ==/109951164049623941.jpg?param=240y240",
+        "genre": "古典",
+        "hue": 200
+      },
+      {
+        "title": "偷功",
+        "artist": "胡伟立",
+        "album": "武侠音乐精装特辑",
+        "plays": 1,
+        "duration": 97,
+        "lastPlayedAt": 1798343971,
+        "time": "11:59",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/qHKvdeYzTqIOxcGKnrfaPQ==/72567767449767.jpg?param=240y240",
+        "genre": null,
+        "hue": 179
+      },
+      {
+        "title": "姗姗",
+        "artist": "金玟岐",
+        "album": "大七电台",
+        "plays": 1,
+        "duration": 243,
+        "lastPlayedAt": 1798343730,
+        "time": "11:55",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/MtofDr4IqworgZ7Ri3HY_g==/109951163064544587.jpg?param=240y240",
+        "genre": null,
+        "hue": 302
+      },
+      {
+        "title": "挪威的森林",
+        "artist": "伍佰",
+        "album": "我们的主打歌",
+        "plays": 1,
+        "duration": 391,
+        "lastPlayedAt": 1798343342,
+        "time": "11:49",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/QoYAmdyE7FL_vc9rwNeS9w==/64871186055842.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 151
+      },
+      {
+        "title": "GQ",
+        "artist": "Lola Coca",
+        "album": "GQ",
+        "plays": 1,
+        "duration": 162,
+        "lastPlayedAt": 1798343184,
+        "time": "11:46",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/dMWLKIfPcX5xOkRPtts4iw==/109951163291357023.jpg?param=240y240",
+        "genre": "流行",
+        "hue": 208
+      },
+      {
+        "title": "小城夏天",
+        "artist": "LBI利比",
+        "album": "小城夏天",
+        "plays": 1,
+        "duration": 173,
+        "lastPlayedAt": 1798343012,
+        "time": "11:43",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/wYuFxK1i_5jqs58xXQ-Jfg==/109951167350445378.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 301
+      },
+      {
+        "title": "Lonely",
+        "artist": "Nana",
+        "album": "Nana",
+        "plays": 1,
+        "duration": 381,
+        "lastPlayedAt": 1798342632,
+        "time": "11:37",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/2I1AKsgJksthorB_ndCNdA==/778454232476457.jpg?param=240y240",
+        "genre": null,
+        "hue": 207
+      },
       {
         "title": "我会等 (Live版)",
         "artist": "黄子弘凡 / 张远 / 路滨琪",
@@ -636,7 +753,7 @@
         "time": "17:54",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/wYuFxK1i_5jqs58xXQ-Jfg==/109951167350445378.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 301
       },
       {
@@ -2032,7 +2149,7 @@
         "time": "16:52",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/dMWLKIfPcX5xOkRPtts4iw==/109951163291357023.jpg?param=240y240",
-        "genre": null,
+        "genre": "流行",
         "hue": 208
       },
       {
@@ -3910,7 +4027,7 @@
         "time": "19:37",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/n6_HOUCgBfk46D-9OCwyeQ==/109951164049623941.jpg?param=240y240",
-        "genre": null,
+        "genre": "古典",
         "hue": 200
       },
       {
