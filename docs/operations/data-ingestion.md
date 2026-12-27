@@ -189,7 +189,7 @@ node scripts/ci-local.mjs --offline  # 构建阶段注入出站断网 preload
 | --- | --- | --- | --- | --- |
 | `sync-book-covers.mjs` | 阅读封面 `src/assets/reading-cover/`、`public/emby-cover/` | 否（CI 单独步骤调用） | **自动**（仅 schedule/dispatch 的 Sync data 内）：空 sources 全量后跑；定向 sources 含 `reading` 或 `neodb` 时跑。**push 不跑** | `node scripts/sync-book-covers.mjs`（改封面逻辑或补封面后手动跑并提交） |
 | `sync-book-descriptions.mjs` | `src/data/book-descriptions.json`（NeoDB 公开 GET，无需 token；可用 `NEODB_API_URL` 改源） | 否 | **完全不自动跑**（不在 CI、不在 `package.json` scripts、不在 `sync-data`） | `node scripts/sync-book-descriptions.mjs`（`--force` 全部重取），跑完人工提交 |
-| `sync-photo-ratings.mjs`（`yarn sync:ratings`） | `src/data/photo-ratings.json` | 否 | **不自动跑**（只能手动触发） | `yarn sync:ratings`（源 `${PHOTO_RATINGS_API_BASE || 'https://1900.live/photos-api'}/ratings`，无需密钥；失败保留旧文件并 exit 1），跑完人工提交 |
+| `sync-photo-ratings.mjs`（`yarn sync:ratings`） | `src/data/photo-ratings.json` | 否 | **不自动跑**（只能手动触发） | `yarn sync:ratings`（源 `${PHOTO_RATINGS_API_BASE \|\| 'https://1900.live/photos-api'}/ratings`，无需密钥；失败保留旧文件并 exit 1），跑完人工提交 |
 | `fetch-elevations.mjs` | `src/data/place-elevations.json`（按 `geojson.json` 调 Open-Meteo 免 key 接口取海拔） | 否 | **完全不自动跑** | `node scripts/fetch-elevations.mjs`（支持 `--dry-run`），跑完人工提交；新增足迹标点后需跑 |
 | `build-activity-records.mjs` | `src/data/activity-records.json`（运动+足迹派生统计，供 `/activity/` 岛屿消费） | 是（`fullSync` 或含 `intervals` 时重算） | **自动**：`yarn build` 第一步链内必跑；`sync-data` 在含 intervals/full 时也跑 | `node --experimental-strip-types scripts/build-activity-records.mjs` |
 | `sync-data.mjs` 常规 13 源 | 见 §3 各 JSON | 是 | push 不同步；schedule/dispatch 按 `sources` 定向同步并提交 `[skip ci]` | `yarn sync:data -- [源...]` |
