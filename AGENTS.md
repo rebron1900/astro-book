@@ -39,7 +39,7 @@
 - `src/components/shortcode/` — 文章内 Markdown 短代码渲染（OGCard、Columns、Link 等）。
 - `src/api/store.ts` — 构建期读取 `src/data/*.json` 并聚合成页面数据。
 - `src/lib/` — 纯函数与数据层（`exercise.ts`、`strava-preview.ts`、`metric-icons.ts`、`activity-types.ts`…），**不得访问 `document`/`window`**。
-- `src/lib/client/` — 浏览器专用脚本（见第 4 节）；`exercise-map/` 子目录是运动地图的常量/类型/轨迹/几何/图层，主控制器在 `exercise-map.ts`；足迹地图是独立的 `footprint-map.ts`。
+- `src/lib/client/` — 浏览器专用脚本（见第 4 节）；`exercise-map/` 子目录是运动地图的常量/类型/轨迹/几何/图层/重播状态机（`replay.ts`）/过滤纯函数（`filters.ts`），主控制器在 `exercise-map.ts`；足迹地图控制器拆在 `footprint-map/`（`types`/`markers`/`tooltip`/`camera`/`index`），根路径 `footprint-map.ts` 为兼容 barrel。
 - `src/styles/` — 分层样式（见第 3 节）。
 - `scripts/sync-data.mjs` — 外部数据同步脚本；`src/data/*.json` 全部由它生成。
 - `tests/` — Vitest：`tests/lib`（纯函数）、`tests/api`（store/sync）、`tests/helpers`。
@@ -111,7 +111,7 @@ onPageLoad(() => {
   - `tippy.ts`：`createTippy` / `createScopedTippyPool` / `createTippyDelegate`（实例统一管理，导航前销毁；不要再裸 `import tippy`）
   - `cards-loader.ts`：第三方卡片脚本按需加载（页面有 `.kg-video-card/.kg-audio-card/.kg-toggle-card` 才拉 chunk）
   - `timeline/`：时间线全部交互（`memo-fold.ts`、`photo-stack.ts`、`infinite-scroll.ts`、`index.ts`）
-  - `footprint-map.ts`：足迹地图控制器（独立 Mapbox 实例、标点聚合、卡片联动）；和 `exercise-map.ts` 互不 import
+  - `footprint-map/` + 根路径 `footprint-map.ts`（兼容 barrel）：足迹地图控制器（独立 Mapbox 实例、标点聚合、tooltip、镜头与卡片联动）；和运动地图控制器互不 import，共享常量/工具放在 `src/lib/utils/map-shared.ts`、`map-op.ts`（`safeMapOp`）与 `map-terrain.ts`
 - 重依赖（mapbox-gl、artalk、htmx、tippy、cards）不要静态 import 进 `Head.astro`；能动态 `import()` 的就动态加载，并检查 `dist/_astro` 分块。mapbox-gl 统一走 `src/lib/client/mapbox-loader.ts`（地图真正创建时才下载，见 §9）。
 - 客户端模块以 `export default function initXxx()` 为主；共用导出用命名导出。**新代码禁止 `@ts-nocheck`**；业务代码已清零 `@ts-nocheck`，仅保留第三方 vendored 文件例外（`cards.ts`、`coco-message.ts`）。
 - 第三方实例（tippy/artalk/Mapbox）必须可销毁；地图控制器要提供 `destroy()`。
@@ -209,7 +209,7 @@ onPageLoad(() => {
 - 数据源正在从 Strava 迁到 **intervals.icu**（`activity-types.ts` / `intervals.ts` / `store.ts` / `exercise.astro` / `sync-data.mjs`）。若 `astro check` 报缺少 `src/data/activities.json`，说明迁移未收尾：先运行 `node scripts/sync-data.mjs intervals`（需 `INTERVALS_ICU_*` 环境变量）或恢复数据文件。
 - 旧的 `tests/lib/exercise.test.ts`、`tests/api/store.test.ts` 等断言可能还在用 `StravaActivity` 字段（`run_id`/`summary_polyline`/`location`），迁移完成时要一起更新。
 - `/activity/` 是「运动 + 足迹」合并页（新页面，2026-11-11 起）：一张地图 + 右上角 `act-switch` 切模式，时间线和右侧栏跟着 `.activity-page[data-activity-mode]` 用 CSS 切换。模式切换与生命周期由 `src/lib/client/activity-mode.ts` 统筹，分别挂载 `ExerciseMapPanel.tsx`（运动）与 `ExerciseFootprintLoader.tsx`（足迹），旧 `/exercise/`、`/exercise/footprint/` 与 `/strava/` 已通过 `astro.config.mjs` 永久跳转至 `/activity/`。
-- 运动地图控制器已拆分为 `src/lib/client/exercise-map.ts` + `exercise-map/` 子模块；`/map/` 页面计划与运动页合并/重做，未定稿前不要大改 `src/lib/map.ts` 与地图相关样式。
+- 运动地图控制器为 `src/lib/client/exercise-map.ts` + `exercise-map/` 子模块（含显式重播状态机 `replay.ts`）；足迹地图为 `footprint-map.ts`（barrel）+ `footprint-map/` 模块；两套控制器互不 import。`/map/` 页面计划与运动页合并/重做，未定稿前不要大改 `src/lib/map.ts` 与地图相关样式。
 - 路由：`/strava/` 通过 `astro.config.mjs` 的 redirect 永久跳到 `/exercise/`；运动轨迹接口为 `/exercise-routes.json`。
 - 图标、滤镜 chip、Strava 卡片样式已经统一，新增地方直接复用，不要再复制一份。
 - 足迹页：独立路由 `/exercise/footprint/`，布局是「左侧导航 + 中间地图 + 右侧时间线（16rem）」，桌面端整页不滚动；游记靠 Ghost 的 `#地点-<标点名>` 标签关联。两个页面的来回走统一用顶部 `.ex-switch`（`src/components/ui/ExerciseNav.astro`，真锚点 + `aria-current="page"` 激活态）；它挂在 `.exercise-page` 上、不在预览地图里，所以地图吸顶悬浮时不会被一起带走。老链接 `/exercise/#footprint` 由 `exercise.astro` 的 inline 脚本重定向过去。`/map/` 页面保留但不在导航入口里。

@@ -1,31 +1,7 @@
 /* 几何 / 动画数学工具 */
-import type { MapTheme } from './constants';
 import { REPLAY_TRANSPARENT } from './constants';
 
-/** 优先读当前页面实际主题明暗 data-theme-type（兼容季节默认主题不改 localStorage），再读 localStorage.themetype */
-export function readTheme(): MapTheme {
-    const domType = document.documentElement.dataset.themeType;
-    if (domType === 'light' || domType === 'dark') return domType;
-    try {
-        const stored = window.localStorage.getItem('themetype');
-        if (stored === 'light' || stored === 'dark') return stored;
-    } catch {
-        // 隐私模式等 localStorage 不可用的场景，直接看 class
-    }
-    return document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('christmas')
-        ? 'dark'
-        : 'light';
-}
-
-/** 视野动画时长；用户开了「减少动态效果」时直接跳过去 */
-export function motionDuration(duration: number): number {
-    if (!duration) return 0;
-    try {
-        return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : duration;
-    } catch {
-        return duration;
-    }
-}
+export { motionDuration, readTheme } from '../../utils/map-shared';
 
 /** 从 a 到 b 的行进方向（度，正北为 0，顺时针） */
 export function bearingBetween(a: [number, number], b: [number, number]): number {

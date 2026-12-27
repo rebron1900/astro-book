@@ -5,7 +5,14 @@ import { articleMatchesSelection, groupPlacesByProvince } from '../../lib/footpr
 import { createFootprintMap, type FootprintMapController, type FootprintPlaceInfo } from '../../lib/client/footprint-map';
 import { prefersReducedMotion } from '../../lib/client/dom';
 import { afterTransition } from '../../lib/client/idle';
-import { ACTIVITY_FOCUS_PLACE_EVENT, ACTIVITY_MODE_EVENT, type ActivityFocusPlaceDetail, type ActivityModeDetail } from '../../lib/client/activity';
+import {
+    ACTIVITY_FOCUS_PLACE_EVENT,
+    ACTIVITY_MODE_EVENT,
+    readActivityMode,
+    type ActivityFocusPlaceDetail,
+    type ActivityMode,
+    type ActivityModeDetail
+} from '../../lib/client/activity';
 import initZoom from '../../lib/client/zoom';
 
 export interface ExerciseFootprintProps {
@@ -14,7 +21,7 @@ export interface ExerciseFootprintProps {
     /** Mapbox public token */
     token: string;
     /** 合并页用：只在足迹模式下创建地图（不传 = 一直激活） */
-    activeMode?: 'exercise' | 'footprint';
+    activeMode?: ActivityMode;
 }
 
 /** 和样式里的窄屏断点保持一致：窄屏筛选走全屏模态 */
@@ -71,6 +78,11 @@ export default function ExerciseFootprint(props: ExerciseFootprintProps) {
     let controller: FootprintMapController | undefined;
 
     let lastFilterFocus: HTMLElement | null = null;
+    const flashTimers = new Set<number>();
+    const clearFlashTimers = () => {
+        for (const timer of flashTimers) window.clearTimeout(timer);
+        flashTimers.clear();
+    };
 
     const filteredArticles = createMemo(() => props.data.articles.filter((article) => articleMatchesSelection(article, selected())));
     const selectedProvinces = createMemo(() => groups.filter((group) => group.places.some((place) => selected().has(place.name))));
@@ -318,7 +330,11 @@ export default function ExerciseFootprint(props: ExerciseFootprintProps) {
             element.classList.remove('is-flash');
             void element.offsetWidth;
             element.classList.add('is-flash');
-            window.setTimeout(() => element.classList.remove('is-flash'), 1400);
+            const timer = window.setTimeout(() => {
+                flashTimers.delete(timer);
+                element.classList.remove('is-flash');
+            }, 1400);
+            flashTimers.add(timer);
         }
     };
 
@@ -494,10 +510,21 @@ export default function ExerciseFootprint(props: ExerciseFootprintProps) {
         requestAnimationFrame(() => filterPanel?.focus({ preventScroll: true }));
     });
 
+    const teardownMap = () => {
+        cancelMapInit?.();
+        cancelMapInit = null;
+        clearVerify();
+        autoRetried = false;
+        controller?.destroy();
+        controller = undefined;
+        findMapHost()?.replaceChildren();
+        setFilterOpen(false);
+        document.body.classList.remove('is-fp-modal');
+    };
+
     onMount(() => {
         if (props.activeMode) {
-            const readMode = () => document.querySelector('.activity-page')?.getAttribute('data-activity-mode') ?? 'footprint';
-            setActive(readMode() === props.activeMode);
+            setActive(readActivityMode('footprint') === props.activeMode);
             const onMode = (event: Event) => {
                 const mode = (event as CustomEvent<ActivityModeDetail>).detail?.mode;
                 setActive(mode === props.activeMode);
@@ -506,13 +533,7 @@ export default function ExerciseFootprint(props: ExerciseFootprintProps) {
             // 切走时把地图收掉，保证同一时刻只有一个 Mapbox 实例
             createEffect(() => {
                 if (active()) return;
-                cancelMapInit?.();
-                cancelMapInit = null;
-                clearVerify();
-                autoRetried = false;
-                controller?.destroy();
-                controller = undefined;
-                findMapHost()?.replaceChildren();
+                teardownMap();
             });
             // 右栏「成就」点一下 → 地图飞过去并选中这个标点
             const onFocusPlace = (event: Event) => {
@@ -571,8 +592,9 @@ export default function ExerciseFootprint(props: ExerciseFootprintProps) {
         // ClientRouter 换页只换 DOM，Solid 的 onCleanup 不保证会跑：
         // 这张地图带 3D 地形和标点聚合，不销毁就会跟着用户去下一个页面继续渲染
         const destroyOnSwap = () => {
-            controller?.destroy();
-            controller = undefined;
+            teardownMap();
+            clearFlashTimers();
+            document.body.classList.remove('is-fp-modal');
         };
         document.addEventListener('astro:before-swap', destroyOnSwap);
 
@@ -582,11 +604,9 @@ export default function ExerciseFootprint(props: ExerciseFootprintProps) {
             document.removeEventListener('pointerdown', onPointerDown);
             media.removeEventListener('change', onMediaChange);
             document.body.classList.remove('is-fp-modal');
-            cancelMapInit?.();
-            cancelMapInit = null;
-            clearVerify();
-            controller?.destroy();
-            controller = undefined;
+            teardownMap();
+            clearFlashTimers();
+            setPitchMode('flat');
         });
     });
 

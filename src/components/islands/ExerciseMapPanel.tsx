@@ -1,5 +1,5 @@
 import { createSignal, onCleanup, onMount } from 'solid-js';
-import { ACTIVITY_MODE_EVENT, type ActivityModeDetail } from '../../lib/client/activity';
+import { ACTIVITY_MODE_EVENT, type ActivityMode, type ActivityModeDetail } from '../../lib/client/activity';
 import { floatingBarOffset } from '../../lib/client/bar-offset';
 import type { ExerciseHoverDetail, ExerciseRecord, ExerciseScope, ExerciseSelectDetail, SportKey } from '../../lib/exercise';
 import { activityRecords } from '../../lib/activity-records';
@@ -19,7 +19,7 @@ export interface ExerciseMapPanelProps {
     token: string;
     routesUrl: string;
     /** 合并页用：只在指定模式下创建地图（不传 = 一直激活） */
-    activeMode?: 'exercise' | 'footprint';
+    activeMode?: ActivityMode;
 }
 
 export default function ExerciseMapPanel(props: ExerciseMapPanelProps) {
@@ -124,6 +124,7 @@ export default function ExerciseMapPanel(props: ExerciseMapPanelProps) {
             window.removeEventListener('resize', scheduleSyncStuck);
             if (stuckFrame) cancelAnimationFrame(stuckFrame);
             if (resizeTimer) clearTimeout(resizeTimer);
+            hero?.classList.remove('is-resizing');
             observer?.disconnect();
         });
     });
