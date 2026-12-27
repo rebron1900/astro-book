@@ -1,5 +1,22 @@
 [
   {
+    "id": "42405",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E07",
+    "episodeTitle": "林逸为筹钱飞刀",
+    "overview": "鲁大冬拒绝ECMO等机械辅助，坚持保守治疗。周筱风加强医疗管理，同时与欧阳妲在供应商规范问题上产生矛盾。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 12,
+    "lastPlayedAt": 1798378093000,
+    "imageTag": "ce2e12d556e7574db255804543ef5ff9_639334787183397202",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42404",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 12,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798375608000,
     "imageTag": "2e53df786d6eddcee64d9c17e3cd801e_639334787171809782",
     "cover": "/emby-cover/42391.jpg"
