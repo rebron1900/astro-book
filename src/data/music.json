@@ -1,11 +1,102 @@
 [
   {
     "id": "2026-12-27",
-    "plays": 35,
-    "trackCount": 35,
-    "artists": 35,
-    "durationSecs": 8046,
+    "plays": 42,
+    "trackCount": 42,
+    "artists": 42,
+    "durationSecs": 9712,
     "tracks": [
+      {
+        "title": "Thanks♥(LOVIN' YOU Bootleg)（翻自 -Minnie Riperton）",
+        "artist": "Lopu$",
+        "album": "Thanks~♥",
+        "plays": 1,
+        "duration": 157,
+        "lastPlayedAt": 1798346436,
+        "time": "12:40",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/amb1bRaOnk7KN2LD7MZChA==/109951163013369185.jpg?param=240y240",
+        "genre": null,
+        "hue": 41
+      },
+      {
+        "title": "小熊",
+        "artist": "金志文",
+        "album": "男人局",
+        "plays": 1,
+        "duration": 229,
+        "lastPlayedAt": 1798345993,
+        "time": "12:33",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/oVzAwLO_rt1dpg0PVJGeKg==/109951174257598135.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 314
+      },
+      {
+        "title": "尚好的青春",
+        "artist": "孙燕姿",
+        "album": "克卜勒",
+        "plays": 1,
+        "duration": 264,
+        "lastPlayedAt": 1798345730,
+        "time": "12:28",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/IpXZzvX4xgseWGfZhXHCyQ==/109951163115291601.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 137
+      },
+      {
+        "title": "为你我受冷风吹",
+        "artist": "林忆莲",
+        "album": "Love, Sandy",
+        "plays": 1,
+        "duration": 259,
+        "lastPlayedAt": 1798345472,
+        "time": "12:24",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/J_IhJvdJUnmwvhL7dWXhNA==/109951172383108373.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 345
+      },
+      {
+        "title": "如果可以",
+        "artist": "韦礼安",
+        "album": "如果可以",
+        "plays": 1,
+        "duration": 274,
+        "lastPlayedAt": 1798345200,
+        "time": "12:20",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/znTzn19zZvZ4IdlKEOhWRg==/109951166564931690.jpg?param=240y240",
+        "genre": null,
+        "hue": 283
+      },
+      {
+        "title": "无名之辈",
+        "artist": "陈雪燃",
+        "album": "亲爱的，热爱的 影视原声带",
+        "plays": 1,
+        "duration": 262,
+        "lastPlayedAt": 1798344942,
+        "time": "12:15",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/wRrT0pLk_6gFODEwo-A-wg==/109951164217552025.jpg?param=240y240",
+        "genre": "原声",
+        "hue": 103
+      },
+      {
+        "title": "Never Give Up",
+        "artist": "Sia / Greg Kurstin",
+        "album": "Never Give Up",
+        "plays": 1,
+        "duration": 221,
+        "lastPlayedAt": 1798344722,
+        "time": "12:12",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/MEe-5bgx3KC9b5qSyjlyug==/109951165976410043.jpg?param=240y240",
+        "genre": "流行",
+        "hue": 359
+      },
       {
         "title": "开心的马骝(2007中国巡回演唱会)",
         "artist": "刘德华",
@@ -896,7 +987,7 @@
         "time": "17:02",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/MEe-5bgx3KC9b5qSyjlyug==/109951165976410043.jpg?param=240y240",
-        "genre": "摇滚",
+        "genre": "流行",
         "hue": 359
       },
       {
@@ -1091,7 +1182,7 @@
         "time": "07:42",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/wRrT0pLk_6gFODEwo-A-wg==/109951164217552025.jpg?param=240y240",
-        "genre": null,
+        "genre": "原声",
         "hue": 103
       },
       {
@@ -3398,7 +3489,7 @@
         "time": "14:14",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/oVzAwLO_rt1dpg0PVJGeKg==/109951174257598135.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 314
       },
       {
