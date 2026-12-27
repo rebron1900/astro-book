@@ -1,11 +1,128 @@
 [
   {
     "id": "2026-12-27",
-    "plays": 12,
-    "trackCount": 12,
-    "artists": 12,
-    "durationSecs": 2546,
+    "plays": 21,
+    "trackCount": 21,
+    "artists": 21,
+    "durationSecs": 4522,
     "tracks": [
+      {
+        "title": "Our Own Heaven",
+        "artist": "Masetti",
+        "album": "Dreamer",
+        "plays": 1,
+        "duration": 234,
+        "lastPlayedAt": 1798340744,
+        "time": "11:05",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/fd_oAmORbPWfKxj1vEUDfg==/109951165002669062.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 174
+      },
+      {
+        "title": "我只能离开",
+        "artist": "颜人中",
+        "album": "初恋那件小事 电视剧原声带",
+        "plays": 1,
+        "duration": 230,
+        "lastPlayedAt": 1798340315,
+        "time": "10:58",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/5GPFbTQU-kW57PGv_7LeBw==/109951164440649436.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 232
+      },
+      {
+        "title": "Everything's Good",
+        "artist": "Phil Good",
+        "album": "Everything's Good",
+        "plays": 1,
+        "duration": 183,
+        "lastPlayedAt": 1798340133,
+        "time": "10:55",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/ni76UI81A1T0ea_3nCnDIA==/109951165020151553.jpg?param=240y240",
+        "genre": "流行",
+        "hue": 88
+      },
+      {
+        "title": "闺蜜们好",
+        "artist": "蔡镇鸿 / 谢帝",
+        "album": "闺蜜们好",
+        "plays": 1,
+        "duration": 192,
+        "lastPlayedAt": 1798339943,
+        "time": "10:52",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/svdvEZ_8BqKIzqZV_Mqh4Q==/109951174352388150.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 352
+      },
+      {
+        "title": "快乐星猫",
+        "artist": "牛奶咖啡",
+        "album": "星猫和小伙伴们的冒险",
+        "plays": 1,
+        "duration": 192,
+        "lastPlayedAt": 1798339752,
+        "time": "10:49",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/5zWxjZ0zWxZqmuv0LgKh_g==/109951173203195076.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 309
+      },
+      {
+        "title": "起风了",
+        "artist": "冯沁苑(买辣椒也用券)",
+        "album": "起风了",
+        "plays": 1,
+        "duration": 325,
+        "lastPlayedAt": 1798339431,
+        "time": "10:43",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/diGAyEmpymX8G7JcnElncQ==/109951163699673355.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 177
+      },
+      {
+        "title": "最佳损友",
+        "artist": "陈奕迅",
+        "album": "Life Continues…",
+        "plays": 1,
+        "duration": 233,
+        "lastPlayedAt": 1798339199,
+        "time": "10:39",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/zfEgv2XkgNi_R9v7tWYLDg==/109951174340186604.jpg?param=240y240",
+        "genre": "粤语流行",
+        "hue": 359
+      },
+      {
+        "title": "五小区",
+        "artist": "王齐铭WatchMe",
+        "album": "生活麻辣烫",
+        "plays": 1,
+        "duration": 161,
+        "lastPlayedAt": 1798339040,
+        "time": "10:37",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/JZQhKhRMxBM1BG1G18rAUA==/109951172178072640.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 154
+      },
+      {
+        "title": "New Thang",
+        "artist": "Redfoo",
+        "album": "New Thang",
+        "plays": 1,
+        "duration": 226,
+        "lastPlayedAt": 1798338815,
+        "time": "10:33",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/YFpONWOJcpVcfOh24vJNdA==/109951166562832342.jpg?param=240y240",
+        "genre": null,
+        "hue": 181
+      },
       {
         "title": "声声慢",
         "artist": "崔开潮",
@@ -428,7 +545,7 @@
         "time": "18:01",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/fd_oAmORbPWfKxj1vEUDfg==/109951165002669062.jpg?param=240y240",
-        "genre": null,
+        "genre": "说唱",
         "hue": 174
       },
       {
@@ -493,7 +610,7 @@
         "time": "17:44",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/5zWxjZ0zWxZqmuv0LgKh_g==/109951173203195076.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 309
       },
       {
@@ -831,7 +948,7 @@
         "time": "07:29",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/diGAyEmpymX8G7JcnElncQ==/109951163699673355.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 177
       },
       {
@@ -4400,7 +4517,7 @@
         "time": "12:19",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/JZQhKhRMxBM1BG1G18rAUA==/109951172178072640.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 210
       },
       {
@@ -4543,7 +4660,7 @@
         "time": "11:25",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/5GPFbTQU-kW57PGv_7LeBw==/109951164440649436.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 232
       },
       {
