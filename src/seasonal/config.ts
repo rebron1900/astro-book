@@ -39,7 +39,8 @@ export const ACTIVE_SEASONAL_ID: string | null = null;
 
 const entry = ACTIVE_SEASONAL_ID ? (SEASONAL_REGISTRY[ACTIVE_SEASONAL_ID] ?? null) : null;
 
-export const ACTIVE_SEASONAL = entry ? { id: ACTIVE_SEASONAL_ID as string, ...entry } : null;
+export const ACTIVE_SEASONAL: ({ id: string } & SeasonalDefinition) | null =
+    ACTIVE_SEASONAL_ID && entry ? { id: ACTIVE_SEASONAL_ID, ...entry } : null;
 export const DEFAULT_SEASONAL_THEME = ACTIVE_SEASONAL?.defaultTheme ? ACTIVE_SEASONAL.theme.name : '';
 export const DEFAULT_SEASONAL_UNTIL_MS = ACTIVE_SEASONAL?.defaultTheme ? Date.parse(ACTIVE_SEASONAL.defaultThemeUntil) : 0;
 export const SEASONAL_MANUAL_SESSION_KEY = 'seasonalManualTheme';
