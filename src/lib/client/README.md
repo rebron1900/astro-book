@@ -36,15 +36,16 @@ onPageLoad(() => {
 - `code.ts` / `search.ts`：代码块复制与折叠控制、站点/花园全文搜索与 `s/` 快捷键挂载（均已从 `src/lib/` 迁至客户端层并通过 `onPageLoad` 管理生命周期）。
 - `garden/menu.ts`：花园左栏目录树折叠持久化、滚动位置恢复与边缘渐隐。
 - `scroll-reveal.ts`：页面元素滚动渐显（由 `ScrollReveal.astro` 经 `onPageLoad` 挂载并在换页前断开观察器）。
-- `mapbox-loader.ts`：`loadMapbox()`，mapbox-gl 的 JS+CSS（1.4MB）动态 import 的唯一入口，两个运动地图都从这里拿 `mapboxgl`；不要再静态 `import 'mapbox-gl/dist/mapbox-gl.js'`（只有 `/map/` 页除外）。
+- `mapbox-loader.ts`：`loadMapbox()`，mapbox-gl 的 JS+CSS 动态 import 的唯一入口，运动地图（`exercise-map.ts`）与足迹地图（`footprint-map/`）都从这里拿 `mapboxgl`；不要再静态 `import 'mapbox-gl/dist/mapbox-gl.js'`（只有 `/map/` 页的 `src/lib/map.ts` 例外）。相册地图 `photo-map.ts` **不走 Mapbox/WebGL**，改用 OpenStreetMap 栅格瓦片 + DOM 平移缩放（避开无 GPU/WebGL 环境失败，且不依赖 Mapbox token）。
 - `dom.ts`：`escapeHtml()`（re-export 自 `src/lib/utils/format.ts`）/ `prefersReducedMotion()` / `onNextFrame()`。
 - `toc-view-transition.ts`：右侧栏（`.book-toc-content`）的 View Transition 命名时机。侧栏带 `transition:name` 后会独立成组，只在前后两页都有侧栏时保留这个名字，否则（进/出相册、友链这类没有侧栏的宽样式页）并回整页快照，避免侧栏在新页面上闪一下再消失。靠 `astro:before-preparation` 里包装 `event.loader`，在 `startViewTransition` 之前拿到目标文档。
 
 ## 常用小工具
 
 - `footprint-map.ts`：足迹地图控制器（独立 Mapbox 实例、标点聚合、卡片联动、`destroy()`）；和运动预览地图的 `exercise-map.ts` 互不 import。
-- `lightbox.ts` + `lightbox/{geometry,post-dom,image-transition,gestures,controller}.ts`：正文/随记图片灯箱（FLIP 展开收回、双轴手势、高清延迟加载），根路径为兼容 barrel；
-- `photo-lightbox.ts` + `lightbox/`（`stage-dom`/`live-state`/`live-player`/`progress-card`/`filmstrip`/`stage-transform`/`slide-swapper`/`panel-sheet`/`keyboard`/`original-cache`）：相册沉浸灯箱，Live Photo/视频播放与长按状态机在 `live-state.ts`；
-- `lightbox/share-card.ts` + `lightbox/share-card/`（`meta`/`assets`/`canvas`/`v1`–`v4`/`index`）：分享图数据口径、字体图片加载与 V1–V4 模板绘制。
-- `src/lib/client/dom.ts`：`escapeHtml()`、`prefersReducedMotion()`、`onNextFrame()`。
+- `photo-map.ts`：相册 GPS 地图（OSM 栅格瓦片 + DOM 相机缩放，supercluster 按需动态聚合；无 WebGL 依赖，无 GPS 时仍渲染底图并给空态说明）。
+- `lightbox.ts` + `lightbox/`：双灯箱体系——
+  - 正文/随记轻灯箱：`lightbox.ts`（兼容 barrel）+ `controller.ts`、`geometry.ts`、`post-dom.ts`、`image-transition.ts`、`gestures.ts` 等（FLIP 展开收回、双轴手势、高清延迟加载）；
+  - 相册沉浸灯箱：`photo-lightbox.ts` + `lightbox/`（`stage-dom`、`stage-transform`、`stage-gestures`、`live-state`/`live-player`、`video-source`、`filmstrip`、`slide-swapper`、`panel-sheet`、`info-panel`、`histogram`、`ambient`、`original-cache`、`keyboard`、`share-sheet` 等；Live Photo/视频状态机在 `live-state.ts`）；
+  - 分享图：`lightbox/share-card.ts` + `lightbox/share-card/`（`meta`/`types`/`assets`/`canvas`/`v1`–`v4`/`index`），V1–V4 模板绘制与数据口径。
 - 格式化/日期/配速等纯函数在 `src/lib/exercise.ts`，不要在组件或 `strava-preview.ts` 里再抄一份。

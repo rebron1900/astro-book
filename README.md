@@ -1,361 +1,83 @@
-# Astro Book Theme
+# astro-book（1900 的数字花园与 Lifestream 静态站）
 
-[![Astro](https://img.shields.io/badge/hugo-0.124-blue.svg)](https://gohugo.io)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![Build with Hugo](https://github.com/alex-shpak/hugo-book/workflows/Build%20with%20Hugo/badge.svg)
+基于 **Astro 7.4.11** 的个人静态站点（生产域名 `https://www.1900.live`），聚合 Ghost / Obsidian 博客、GoToSocial（Memos）随记、intervals.icu 运动与足迹、modureader 阅读、Emby 影视、ListenBrainz 音乐、健康数据、NeoDB 书影音、数字花园笔记与相册。
 
-### [Hugo](https://gohugo.io) documentation theme as simple as plain book
+- 包管理器：**Yarn 1.22.22**（`packageManager` 已锁定；不要用 npm / pnpm，避免 lockfile 分叉）。
+- Node.js：**22**（GitHub Actions CI 使用 Node 22）。
+- 渲染模式：纯静态预渲染（SSG）+ **Astro ClientRouter**（View Transitions）+ 少量 Solid 交互岛 + 原生 ES 模块客户端脚本；**不使用 htmx**（已卸载）。
+- 部署链路：GitHub Actions 构建 → SSH `rsync` 同步 `dist/` 到 VPS Nginx；外部数据由定时任务与 Callit `astro-sync-hub` 触发同步并自动提交。
 
-![Screenshot](https://raw.githubusercontent.com/alex-shpak/hugo-book/master/images/screenshot.png)
+## 快速开始
 
-- [Features](#features)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Menu](#menu)
-- [Blog](#blog)
-- [Configuration](#configuration)
-- [Shortcodes](#shortcodes)
-- [Versioning](#versioning)
-- [Contributing](#contributing)
+```bash
+# 1. 安装依赖（与 CI 一致使用 frozen lockfile）
+yarn install --frozen-lockfile
 
-## Features
+# 2. 准备 .env（已被 gitignore，严禁提交真实密钥）
+#    按需填入 GHOST_* / INTERVALS_ICU_* / NEODB_TOKEN / MODU_WEBDAV_* / GOTOSOCIAL_* / MAP_KMZ_URL 等；
+#    本地不跑数据同步、只用仓库已提交的 src/data/*.json 开发时，可以不填任何密钥。
+touch .env
 
-- Clean simple design
-- Light and Mobile-Friendly
-- Multi-language support
-- Customisable
-- Zero initial configuration
-- Handy shortcodes
-- Comments support
-- Simple blog and taxonomy
-- Primary features work without JavaScript
-- Dark Mode
+# 3. 本地开发（默认读取本地 JSON 快照，BLOG_SOURCE 默认 ghost）
+yarn dev
 
-## Requirements
-
-- Astro 4.12.2 or higher
-- Nodejs v20.9.0
-
-## Installation
-
-### Install as git submodule
-
-Navigate to your hugo project root and run:
-
-```
-git submodule add https://github.com/alex-shpak/hugo-book themes/hugo-book
+# 4. 生产构建与预览
+yarn build
+yarn preview
 ```
 
-Then run hugo (or set `theme = "hugo-book"`/`theme: hugo-book` in configuration file)
+> 所有可用环境变量名与存放位置见 `docs/operations/env-and-secrets.md`。`PUBLIC_*` 变量会打进公开前端产物，**严禁**把密钥写进 `PUBLIC_*`。
 
-```
-hugo server --minify --theme hugo-book
-```
+## 常用命令
 
-### Install as hugo module
+| 命令 | 说明 |
+| --- | --- |
+| `yarn dev` / `yarn start` | 启动 Astro 开发服务器 |
+| `yarn build` | 生产构建：动画图标 → `activity-records.json` → 卡片索引 `cards-picker-index.json` → `astro build` 到 `dist/` |
+| `yarn preview` | 本地预览 `dist/` 构建产物 |
+| `yarn astro check` | TypeScript / Astro 类型检查（须 0 error） |
+| `yarn test` / `yarn test:data` | Vitest 全量测试 / CI 非 push 构建使用的数据子集测试 |
+| `yarn sync:data` | 通过 registry + executor 同步 13 个外部数据源到 `src/data/*.json`（支持 `ghost,intervals` 逗号或空格分隔） |
+| `yarn sync:garden` / `yarn check:garden` | 同步数字花园 Vault 白名单笔记 / 校验脱敏产物 |
+| `yarn sync:blog` | 从 Obsidian Vault 快照生成 `src/data/blog-obsidian.json`（需 Vault 路径，见博客双源文档） |
+| `yarn sync:ratings` | 手动拉取照片评分快照到 `src/data/photo-ratings.json`（CI 不自动跑） |
+| `yarn build:cards` / `yarn build:icons` | 单独生成卡片选择器索引 / 构建动画图标 |
+| `node scripts/ci-local.mjs` | 本地 CI 构建侧等价门禁（6 步；`--fast` 跳过 `astro build`；`--offline` 验证断网构建） |
 
-You can also add this theme as a Hugo module instead of a git submodule.
+辅助手动数据脚本：`scripts/sync-book-covers.mjs`（书籍封面）、`scripts/sync-book-descriptions.mjs`（NeoDB 简介）、`scripts/fetch-elevations.mjs`（足迹点海拔）、`scripts/build-activity-records.mjs`（运动派生统计）。哪些 CI 自动跑、哪些必须手动提交，见 `docs/operations/data-ingestion.md` §5。
 
-Start with initializing hugo modules, if not done yet:
+## 提交前自检（Definition of Done 简版）
 
-```
-hugo mod init github.com/repo/path
-```
+```bash
+# 改了样式或客户端脚本分块时，先清增量缓存避免旧 CSS hash 引用：
+rm -rf .astro node_modules/.astro dist
 
-Navigate to your hugo project root and add [module] section to your `hugo.toml`:
-
-```toml
-[module]
-[[module.imports]]
-path = 'github.com/alex-shpak/hugo-book'
-```
-
-Then, to load/update the theme module and run hugo:
-
-```sh
-hugo mod get -u
-hugo server --minify
-```
-
-### Creating site from scratch
-
-Below is an example on how to create a new site from scratch:
-
-```sh
-hugo new site mydocs; cd mydocs
-git init
-git submodule add https://github.com/alex-shpak/hugo-book themes/hugo-book
-cp -R themes/hugo-book/exampleSite/content.en/* ./content
+node scripts/ci-local.mjs
+node scripts/check-docs.mjs     # 文档断链 / 归档横幅 / 疑似明文密钥检查
 ```
 
-```sh
-hugo server --minify --theme hugo-book
-```
-
-## Menu
-
-### File tree menu (default)
-
-By default, the theme will render pages from the `content/docs` section as a menu in a tree structure.  
-You can set `title` and `weight` in the front matter of pages to adjust the order and titles in the menu.
-
-### Leaf bundle menu (Deprecated, to be removed in June 2022)
-
-You can also use leaf bundle and the content of its `index.md` file as menu.  
-Given you have the following file structure:
-
-```
-├── content
-│   ├── docs
-│   │   ├── page-one.md
-│   │   └── page-two.md
-│   └── posts
-│       ├── post-one.md
-│       └── post-two.md
-```
-
-Create a file `content/menu/index.md` with the content:
-
-```md
-+++
-headless = true
-+++
-
-- [Book Example]({{< relref "/docs/" >}})
-  - [Page One]({{< relref "/docs/page-one" >}})
-  - [Page Two]({{< relref "/docs/page-two" >}})
-- [Blog]({{< relref "/posts" >}})
-```
-
-And Enable it by setting `BookMenuBundle: /menu` in Site configuration.
-
-- [Example menu](https://github.com/alex-shpak/hugo-book/blob/master/exampleSite/content.en/menu/index.md)
-- [Example config file](https://github.com/alex-shpak/hugo-book/blob/master/exampleSite/config.yaml)
-- [Leaf bundles](https://gohugo.io/content-management/page-bundles/)
-
-## Blog
-
-A simple blog is supported in the section `posts`.  
-A blog is not the primary usecase of this theme, so it has only minimal features.
-
-## Configuration
-
-### Site Configuration
-
-There are a few configuration options that you can add to your `hugo.toml` file.  
-You can also see the `yaml` example [here](https://github.com/alex-shpak/hugo-book/blob/master/exampleSite/config.yaml).
-
-```toml
-# (Optional) Set Google Analytics if you use it to track your website.
-# Always put it on the top of the configuration file, otherwise it won't work
-googleAnalytics = "UA-XXXXXXXXX-X"
-
-# (Optional) If you provide a Disqus shortname, comments will be enabled on
-# all pages.
-disqusShortname = "my-site"
-
-# (Optional) Set this to true if you use capital letters in file names
-disablePathToLower = true
-
-# (Optional) Set this to true to enable 'Last Modified by' date and git author
-#  information on 'doc' type pages.
-enableGitInfo = true
-
-# (Optional) Theme is intended for documentation use, therefore it doesn't render taxonomy.
-# You can remove related files with config below
-disableKinds = ['taxonomy', 'taxonomyTerm']
-
-[params]
-  # (Optional, default light) Sets color theme: light, dark or auto.
-  # Theme 'auto' switches between dark and light modes based on browser/os preferences
-  BookTheme = 'light'
-
-  # (Optional, default true) Controls table of contents visibility on right side of pages.
-  # Start and end levels can be controlled with markup.tableOfContents setting.
-  # You can also specify this parameter per page in front matter.
-  BookToC = true
-
-  # (Optional, default none) Set the path to a logo for the book. If the logo is
-  # /static/logo.png then the path would be 'logo.png'
-  BookLogo = 'logo.png'
-
-  # (Optional, default none) Set leaf bundle to render as side menu
-  # When not specified file structure and weights will be used
-  # Deprecated, to be removed in June 2022
-  BookMenuBundle = '/menu'
-
-  # (Optional, default docs) Specify section of content to render as menu
-  # You can also set value to "*" to render all sections to menu
-  BookSection = 'docs'
-
-  # Set source repository location.
-  # Used for 'Last Modified' and 'Edit this page' links.
-  BookRepo = 'https://github.com/alex-shpak/hugo-book'
-
-  # Specifies commit portion of the link to the page's last modified commit hash for 'doc' page
-  # type.
-  # Required if 'BookRepo' param is set.
-  # Value used to construct a URL consisting of BookRepo/BookCommitPath/<commit-hash>
-  # Github uses 'commit', Bitbucket uses 'commits'
-  BookCommitPath = 'commit'
-
-  # Enable 'Edit this page' links for 'doc' page type.
-  # Disabled by default. Uncomment to enable. Requires 'BookRepo' param.
-  # Path must point to the site directory.
-  BookEditPath = 'edit/master/exampleSite'
-
-  # (Optional, default January 2, 2006) Configure the date format used on the pages
-  # - In git information
-  # - In blog posts
-  BookDateFormat = 'Jan 2, 2006'
-
-  # (Optional, default true) Enables search function with flexsearch,
-  # Index is built on fly, therefore it might slowdown your website.
-  # Configuration for indexing can be adjusted in i18n folder per language.
-  BookSearch = true
-
-  # (Optional, default true) Enables comments template on pages
-  # By default partials/docs/comments.html includes Disqus template
-  # See https://gohugo.io/content-management/comments/#configure-disqus
-  # Can be overwritten by same param in page frontmatter
-  BookComments = true
-
-  # /!\ This is an experimental feature, might be removed or changed at any time
-  # (Optional, experimental, default false) Enables portable links and link checks in markdown pages.
-  # Portable links meant to work with text editors and let you write markdown without {{< relref >}} shortcode
-  # Theme will print warning if page referenced in markdown does not exists.
-  BookPortableLinks = true
-
-  # /!\ This is an experimental feature, might be removed or changed at any time
-  # (Optional, experimental, default false) Enables service worker that caches visited pages and resources for offline use.
-  BookServiceWorker = true
-```
-
-### Multi-Language Support
-
-Theme supports Hugo's [multilingual mode](https://gohugo.io/content-management/multilingual/), just follow configuration guide there. You can also tweak search indexing configuration per language in `i18n` folder.
-
-### Page Configuration
-
-You can specify additional params in the front matter of individual pages:
-
-```toml
-# Set type to 'docs' if you want to render page outside of configured section or if you render section other than 'docs'
-type = 'docs'
-
-# Set page weight to re-arrange items in file-tree menu (if BookMenuBundle not set)
-weight = 10
-
-# (Optional) Set to 'true' to mark page as flat section in file-tree menu (if BookMenuBundle not set)
-bookFlatSection = false
-
-# (Optional) Set to hide nested sections or pages at that level. Works only with file-tree menu mode
-bookCollapseSection = true
-
-# (Optional) Set true to hide page or section from side menu (if BookMenuBundle not set)
-bookHidden = false
-
-# (Optional) Set 'false' to hide ToC from page
-bookToC = true
-
-# (Optional) If you have enabled BookComments for the site, you can disable it for specific pages.
-bookComments = true
-
-# (Optional) Set to 'false' to exclude page from search index.
-bookSearchExclude = true
-
-# (Optional) Set explicit href attribute for this page in a menu (if BookMenuBundle not set)
-bookHref = ''
-```
-
-### Partials
-
-There are layout partials available for you to easily override components of the theme in `layouts/partials/`.
-
-In addition to this, there are several empty partials you can override to easily add/inject code.
-
-| Empty Partial                                      | Placement                                   |
-| -------------------------------------------------- | ------------------------------------------- |
-| `layouts/partials/docs/inject/head.html`           | Before closing `<head>` tag                 |
-| `layouts/partials/docs/inject/body.html`           | Before closing `<body>` tag                 |
-| `layouts/partials/docs/inject/footer.html`         | After page footer content                   |
-| `layouts/partials/docs/inject/menu-before.html`    | At the beginning of `<nav>` menu block      |
-| `layouts/partials/docs/inject/menu-after.html`     | At the end of `<nav>` menu block            |
-| `layouts/partials/docs/inject/content-before.html` | Before page content                         |
-| `layouts/partials/docs/inject/content-after.html`  | After page content                          |
-| `layouts/partials/docs/inject/toc-before.html`     | At the beginning of table of contents block |
-| `layouts/partials/docs/inject/toc-after.html`      | At the end of table of contents block       |
-
-### Extra Customisation
-
-| File                     | Description                                                                           |
-| ------------------------ | ------------------------------------------------------------------------------------- |
-| `static/favicon.png`     | Override default favicon                                                              |
-| `assets/_custom.scss`    | Customise or override scss styles                                                     |
-| `assets/_variables.scss` | Override default SCSS variables                                                       |
-| `assets/_fonts.scss`     | Replace default font with custom fonts (e.g. local files or remote like google fonts) |
-| `assets/mermaid.json`    | Replace Mermaid initialization config                                                 |
-
-### Plugins
-
-There are a few features implemented as pluggable `scss` styles. Usually these are features that don't make it to the core but can still be useful.
-
-| Plugin                            | Description                                                 |
-| --------------------------------- | ----------------------------------------------------------- |
-| `assets/plugins/_numbered.scss`   | Makes headings in markdown numbered, e.g. `1.1`, `1.2`      |
-| `assets/plugins/_scrollbars.scss` | Overrides scrollbar styles to look similar across platforms |
-
-To enable plugins, add `@import "plugins/{name}";` to `assets/_custom.scss` in your website root.
-
-### Hugo Internal Templates
-
-There are a few hugo templates inserted in `<head>`
-
-- [Google Analytics](https://gohugo.io/templates/internal/#google-analytics)
-- [Open Graph](https://gohugo.io/templates/internal/#open-graph)
-
-To disable Open Graph inclusion you can create your own empty file `\layouts\_internal\opengraph.html`.
-In fact almost empty not quite empty because an empty file looks like absent for HUGO. For example:
-
-```
-<!-- -->
-```
-
-## Shortcodes
-
-- [Buttons](https://hugo-book-demo.netlify.app/docs/shortcodes/buttons/)
-- [Columns](https://hugo-book-demo.netlify.app/docs/shortcodes/columns/)
-- [Details](https://hugo-book-demo.netlify.app/docs/shortcodes/details/)
-- [Hints](https://hugo-book-demo.netlify.app/docs/shortcodes/hints/)
-- [KaTeX](https://hugo-book-demo.netlify.app/docs/shortcodes/katex/)
-- [Mermaid](https://hugo-book-demo.netlify.app/docs/shortcodes/mermaid/)
-- [Tabs](https://hugo-book-demo.netlify.app/docs/shortcodes/tabs/)
-
-By default, Goldmark trims unsafe outputs which might prevent some shortcodes from rendering. It is recommended to set `markup.goldmark.renderer.unsafe=true` if you encounter problems.
-
-```toml
-[markup.goldmark.renderer]
-  unsafe = true
-```
-
-If you are using `config.yaml` or `config.json`, consult the [configuration markup](https://gohugo.io/getting-started/configuration-markup/)
-
-## Versioning
-
-This theme follows a simple incremental versioning. e.g. `v1`, `v2` and so on. There might be breaking changes between versions.
-
-If you want lower maintenance, use one of the released versions. If you want to live on the bleeding edge of changes, you can use the `master` branch and update your website when needed.
-
-## Contributing
-
-### [Extra credits to contributors](https://github.com/alex-shpak/hugo-book/graphs/contributors)
-
-Contributions are welcome and I will review and consider pull requests.  
-Primary goals are:
-
-- Keep it simple.
-- Keep minimal (or zero) default configuration.
-- Avoid interference with user-defined layouts.
-- Avoid using JS if it can be solved by CSS.
-
-Feel free to open issues if you find missing configuration or customisation options.
+完整规则、样式四层划分与客户端脚本挂载约定见根目录 [`AGENTS.md`](AGENTS.md)。
+
+## 目录速览
+
+- `src/pages/` — 路由页面（`/activity/` 运动+足迹合并页、`/timeline/[kind]/` 7+1 频道、`/photos/` 相册与 `/photos/admin/` 后台、`/garden/` 数字花园、`/now/`、`/map/` 等）。
+- `src/api/stores/` — 构建期读取 `src/data/*.json` 的细粒度 store（新代码直接 import 具体 store；`src/api/store.ts` 仅为兼容 barrel）。
+- `src/components/` — Astro 组件与 Solid 岛（`shortcode/`、`blog/`、`photos/`、`islands/`、`layout/`、`ui/`）。
+- `src/lib/` — 纯函数与数据层（不可访问 `window`/`document`）；`src/lib/client/` — 浏览器专用脚本。
+- `src/styles/` — 四层样式体系（`book.scss` 全局 + `pages/` 页面级 + `blocks/` 共享块 + 组件 `<style>`）。
+- `src/data/*.json` — 构建期数据快照（除 `book-meta.json`、`book-title-overrides.json` 人工维护外均由同步脚本生成，不要手改）。
+- `scripts/` — 数据同步（registry + contracts + executor）、构建辅助、CI 门禁与隐私/泄露检查。
+- `tests/` — Vitest 单元测试。
+
+## 文档入口
+
+- **文档总索引与维护规范**：[`docs/README.md`](docs/README.md)
+- **开发与协作强约束（AI Agent 必读）**：[`AGENTS.md`](AGENTS.md)
+- **架构总览**：[`docs/architecture/overview.md`](docs/architecture/overview.md)
+- **架构决策记录（ADR）**：[`docs/adr/README.md`](docs/adr/README.md)
+- **数据接入手册**：[`docs/operations/data-ingestion.md`](docs/operations/data-ingestion.md)
+- **部署、回滚、外部触发与排障 Runbook**：`docs/operations/` 目录（`deployment-and-rollback.md`、`external-sync-and-triggers.md`、`env-and-secrets.md`、`troubleshooting.md`）
+
+## 许可
+
+站点原创代码沿用仓库既有许可约定；`src/lib/vendor/photo-canvas/` 为 MIT 许可的上游引擎内聚副本（见各自目录 `LICENSE` 与 README 差异表）。

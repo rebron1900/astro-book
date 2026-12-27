@@ -2,7 +2,7 @@ import type { TimelineEntry } from '../api/stores/timeline-store';
 import { cnDateKey } from './utils/help';
 
 /**
- * 时间线纯函数层（见 docs/specs/2026-11-26-timeline-spec.md）。
+ * 时间线纯函数层（见 docs/specs/timeline-spec.md）。
  *
  * 为什么单独一层：排序、去重、分页、计数以前散在 store / 页面 / 组件里，各自
  * `sort((a,b) => b.time - a.time)`，同时间条目的顺序取决于数据源顺序；一旦两处

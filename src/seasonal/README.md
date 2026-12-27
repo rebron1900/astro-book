@@ -2,7 +2,11 @@
 
 当前启用：`christmas`（圣诞夜）。只在 `<html class="christmas">` 下生效。
 
-**限时默认主题（不覆盖访客原设置）**：`config.ts` 里 `defaultTheme: true` + `defaultThemeUntil: '2026-12-28T00:00:00+08:00'`（北京时间 12 月 28 日 00:00 前）。期间所有访客默认看到「圣诞夜」，但只写 `<html>` 的 `class` / `data-theme` / `data-theme-type` / `data-active-theme-label`，**绝不写 `localStorage.theme / name / themetype`**；到期后自动恢复访客原本保存的主题。访客手动在配色菜单选主题后，当次标签页会话通过 `sessionStorage.seasonalManualTheme` 记住手动选择、跳页不再弹回圣诞；新开标签页会话仍默认圣诞。地图类组件（`map.ts`、`photo-map.ts`、`exercise-map/geometry.ts`）优先读 `<html>` 的 `data-theme-type` 判断明暗，避免依赖未改写的 `localStorage.themetype`。
+**限时默认主题（不覆盖访客原设置）**：`config.ts` 里 `defaultTheme: true` + `defaultThemeUntil: '2026-12-28T00:00:00+08:00'`（北京时间 12 月 28 日 00:00 前）。期间所有访客默认看到「圣诞夜」，但只写 `<html>` 的 `class` / `data-theme` / `data-theme-type` / `data-active-theme-label`，**绝不写 `localStorage.theme / name / themetype`**；到期后自动恢复 `localStorage.theme || 'auto'`。访客手动在配色菜单选主题后，当次标签页会话通过 `sessionStorage.seasonalManualTheme` 记住手动选择、跳页不再弹回圣诞；新开标签页会话仍默认圣诞。
+
+**`defaultThemeUntil` 与 `ACTIVE_SEASONAL_ID` 的区别（重要）**：`defaultThemeUntil` 只管「默认主题有效期」。到期后访客不再被自动切到圣诞配色，但**只要 `ACTIVE_SEASONAL_ID` 仍为 `'christmas'`**，彩灯、飘雪、圣诞树、雪橇、按钮积雪与配色菜单里的「圣诞夜」项都会继续存在（`SeasonalDecor.astro` 只看 `ACTIVE_SEASONAL?.id === 'christmas'`，不判 `defaultThemeUntil`）。节后若要彻底撤掉装饰与菜单项，必须把 `src/seasonal/config.ts` 的 `ACTIVE_SEASONAL_ID` 改为 `null` 并正常构建发布（详见 `docs/architecture/theme-and-seasonal.md`）。
+
+地图类组件明暗判断：`map.ts`（`src/lib/map.ts`）与 `photo-map.ts` 直接优先读 `<html>` 的 `dataset.themeType`；运动地图由 `src/lib/client/exercise-map.ts` 调用 `readTheme()`（定义在 `src/lib/utils/map-shared.ts`，经 `exercise-map/geometry.ts` 转出口，优先读 `dataset.themeType`）并通过监听 `<html>` `class`/`data-theme` 的 `MutationObserver` 跟随主题切换。
 
 ## 一键开关 / 剥离
 
@@ -15,7 +19,7 @@
      - `src/config/theme.ts`（注入配色菜单项）
      - `src/layouts/BaseLayout.astro`（一行 `<SeasonalDecor />`）
      - `src/components/islands/Head.astro`、`src/lib/client/theme.ts`（默认主题解析）与 `src/lib/client/theme-menu.ts`（`SEASONAL_MANUAL_SESSION_KEY` 会话记忆）
-     - `src/components/layout/MenuTheme.astro`（`activeThemeLabel` 首屏标签纠正）与 `src/lib/map.ts`、`src/lib/client/photo-map.ts`、`src/lib/client/exercise-map/geometry.ts` 中 `dataset.themeType` 优先判断（各 1~3 行，留着也无副作用）
+     - `src/components/layout/MenuTheme.astro`（`activeThemeLabel` 首屏标签纠正）与 `src/lib/map.ts`、`src/lib/client/photo-map.ts`、`src/lib/utils/map-shared.ts`（`readTheme()`）中 `dataset.themeType` 优先判断（各 1~3 行，留着也无副作用）
   - **注意**：`src/styles/book.scss` 没有被改动！季节样式通过 `SeasonalDecor.astro` 里的 `import seasonalCss from '../styles/seasonal/_index.scss?inline'` 编译后，以 `<style is:inline>` 内联在 `<body>` 的持久层 `.sx-layer` 里；季节运行时交互逻辑外提为严格类型的 ES 模块 `src/seasonal/runtime/`（`index.ts`、`sleigh.ts`、`snow-caps.ts`、`santa-egg.ts`、`snow-engine.ts`、`shared.ts`），由 `SeasonalDecor.astro` 中的极简入口经 `onPageLoad` 与 `theme-changed` 按需动态 `import()`。这样做的好处：
     1. 非圣诞主题访问时**零下载**季节运行时脚本，且全站每页 HTML 不再重复内联 ~67KB 运行时脚本；圣诞主题下跨页共享浏览器强缓存；
     2. ClientRouter 换页替换 `<head>` 时永远不会丢掉或换成 dev 服务器缓存的旧版 `book.scss`（曾导致「跳页后按钮没雪」）；
