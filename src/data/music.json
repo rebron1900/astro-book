@@ -1,11 +1,115 @@
 [
   {
     "id": "2026-12-27",
-    "plays": 4,
-    "trackCount": 4,
-    "artists": 4,
-    "durationSecs": 797,
+    "plays": 12,
+    "trackCount": 12,
+    "artists": 12,
+    "durationSecs": 2546,
     "tracks": [
+      {
+        "title": "声声慢",
+        "artist": "崔开潮",
+        "album": "急驶的马车",
+        "plays": 1,
+        "duration": 212,
+        "lastPlayedAt": 1798338605,
+        "time": "10:30",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/qMiFV8V6zlOSS9D4FLwFMw==/109951162807427178.jpg?param=240y240",
+        "genre": "儿歌",
+        "hue": 268
+      },
+      {
+        "title": "我很快乐",
+        "artist": "刘惜君",
+        "album": "爱情花园",
+        "plays": 1,
+        "duration": 213,
+        "lastPlayedAt": 1798338393,
+        "time": "10:26",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/oTZ-5XZITqppIN5lNTN0xQ==/109951174439395485.jpg?param=240y240",
+        "genre": null,
+        "hue": 61
+      },
+      {
+        "title": "快乐的扑满",
+        "artist": "邵丽棠",
+        "album": "巴啦啦小魔仙 电视剧原声带",
+        "plays": 1,
+        "duration": 139,
+        "lastPlayedAt": 1798338256,
+        "time": "10:24",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/KX5Hmb0RF2-IUmki218YwA==/109951165984835871.jpg?param=240y240",
+        "genre": null,
+        "hue": 281
+      },
+      {
+        "title": "外滩十八号",
+        "artist": "男才女貌",
+        "album": "外滩十八号",
+        "plays": 1,
+        "duration": 227,
+        "lastPlayedAt": 1798338033,
+        "time": "10:20",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/PwqflWzlTTHX0GtjIBvAHg==/19104014532642654.jpg?param=240y240",
+        "genre": null,
+        "hue": 239
+      },
+      {
+        "title": "Do It",
+        "artist": "The Bosshoss",
+        "album": "Flames Of Fame",
+        "plays": 1,
+        "duration": 221,
+        "lastPlayedAt": 1798337814,
+        "time": "10:16",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/3FEXx6WM8ZyHtgcQp_6pLQ==/109951166021457771.jpg?param=240y240",
+        "genre": null,
+        "hue": 171
+      },
+      {
+        "title": "Natural (You're A) (Tribute to Imagine Dragons)",
+        "artist": "Felix Zimmer",
+        "album": "Regenerated 2.0, Vol. 4",
+        "plays": 1,
+        "duration": 186,
+        "lastPlayedAt": 1798337629,
+        "time": "10:13",
+        "src": "BitChord",
+        "cover": null,
+        "genre": "说唱",
+        "hue": 5
+      },
+      {
+        "title": "我好像在哪见过你",
+        "artist": "薛之谦",
+        "album": "初学者",
+        "plays": 1,
+        "duration": 279,
+        "lastPlayedAt": 1798337352,
+        "time": "10:09",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/hti_a0LADoFMBHvOBwAtRA==/1369991500930171.jpg?param=240y240",
+        "genre": null,
+        "hue": 39
+      },
+      {
+        "title": "冬天的秘密",
+        "artist": "周传雄",
+        "album": "恋人创世纪",
+        "plays": 1,
+        "duration": 272,
+        "lastPlayedAt": 1798337080,
+        "time": "10:04",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/RicH6-Q0z6lSerW1H5yWBw==/109951169200522014.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 265
+      },
       {
         "title": "魔鬼中的天使（翻自 康树龙）",
         "artist": "果冻",
@@ -1226,7 +1330,7 @@
         "time": "21:03",
         "src": "BitChord",
         "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/6b/ce/28/6bce2887-cb07-4c45-940e-1c7ad3b7cc5a/075679942456.jpg/400x400bb.jpg",
-        "genre": null,
+        "genre": "流行",
         "hue": 81
       },
       {
@@ -4114,7 +4218,7 @@
         "time": "17:15",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/qMiFV8V6zlOSS9D4FLwFMw==/109951162807427178.jpg?param=240y240",
-        "genre": null,
+        "genre": "儿歌",
         "hue": 268
       },
       {
@@ -4630,7 +4734,7 @@
         "time": "19:31",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/QoYAmdyE7FL_vc9rwNeS9w==/64871186055842.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 233
       },
       {
