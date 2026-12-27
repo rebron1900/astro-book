@@ -1,5 +1,22 @@
 [
   {
+    "id": "42406",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E08",
+    "episodeTitle": "尖刀小队完成手术",
+    "overview": "欧阳妲解释自己并未干预临床决策，但周筱风仍认为供应商越界，决定暂停与她的业务合作。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 12,
+    "lastPlayedAt": 1798380597000,
+    "imageTag": "7958686c1d01e24086985f931d1eed72_639334787193987249",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42405",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 12,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798378093000,
     "imageTag": "ce2e12d556e7574db255804543ef5ff9_639334787183397202",
     "cover": "/emby-cover/42391.jpg"
