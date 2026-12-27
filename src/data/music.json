@@ -1,5 +1,66 @@
 [
   {
+    "id": "2026-12-27",
+    "plays": 4,
+    "trackCount": 4,
+    "artists": 4,
+    "durationSecs": 797,
+    "tracks": [
+      {
+        "title": "魔鬼中的天使（翻自 康树龙）",
+        "artist": "果冻",
+        "album": "The First",
+        "plays": 1,
+        "duration": 236,
+        "lastPlayedAt": 1798329322,
+        "time": "07:55",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/41aha5wTEnHOx2MPpXUUDA==/109951163678393734.jpg?param=240y240",
+        "genre": null,
+        "hue": 151
+      },
+      {
+        "title": "Bones",
+        "artist": "Imagine Dragons",
+        "album": "Bones",
+        "plays": 1,
+        "duration": 165,
+        "lastPlayedAt": 1798329133,
+        "time": "07:52",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/KltEk7MJY1n-gyo1yO2trw==/109951171331729466.jpg?param=240y240",
+        "genre": null,
+        "hue": 197
+      },
+      {
+        "title": "怀抱",
+        "artist": "贺仙人",
+        "album": "逃离地球",
+        "plays": 1,
+        "duration": 180,
+        "lastPlayedAt": 1798328954,
+        "time": "07:49",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/tTi4e_bRJonuIr-EK11x7A==/109951173998366786.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 254
+      },
+      {
+        "title": "无名之辈",
+        "artist": "汪苏泷",
+        "album": "无名之辈",
+        "plays": 1,
+        "duration": 216,
+        "lastPlayedAt": 1798328784,
+        "time": "07:46",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/O83DC93tu1FBnwb9tv-3Bg==/109951163624609260.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 192
+      }
+    ]
+  },
+  {
     "id": "2026-12-26",
     "plays": 53,
     "trackCount": 53,
@@ -432,7 +493,7 @@
         "time": "17:02",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/MEe-5bgx3KC9b5qSyjlyug==/109951165976410043.jpg?param=240y240",
-        "genre": null,
+        "genre": "摇滚",
         "hue": 359
       },
       {
@@ -1178,7 +1239,7 @@
         "time": "19:16",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/RTighssi1VfP5HidZxv2Kg==/109951166456228662.jpg?param=240y240",
-        "genre": null,
+        "genre": "流行",
         "hue": 179
       },
       {
@@ -2804,7 +2865,7 @@
         "time": "14:56",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/n80snc4TNgZRwA7iJcTDng==/109951165959508975.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 96
       },
       {
@@ -3177,7 +3238,7 @@
         "time": "17:36",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/eU7TUoJ3ADhXjJGjqW3NLw==/109951164992254047.jpg?param=240y240",
-        "genre": null,
+        "genre": "流行",
         "hue": 292
       },
       {
@@ -3463,7 +3524,7 @@
         "time": "12:35",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/EevKp-7u4E4rBRVlwVoIDA==/109951174434515109.jpg?param=240y240",
-        "genre": null,
+        "genre": "流行",
         "hue": 71
       },
       {
