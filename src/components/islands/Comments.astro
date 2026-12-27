@@ -1,7 +1,8 @@
 ---
-// Artalk 评论样式跟着评论区块走：首页/时间线/运动页不渲染评论，不必再为它付 39KB CSS
+// Artalk 与联邦宇宙回应样式跟着评论区块走：首页/时间线/运动页不渲染评论，不必再为它付 CSS
 import 'artalk/dist/Artalk.css';
 import 'tippy.js/themes/light.css';
+import '../../styles/blocks/comments.scss';
 const { postID, slug, showFediverse = true } = Astro.props as { postID?: string; slug?: string; showFediverse?: boolean };
 ---
 

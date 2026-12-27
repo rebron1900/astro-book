@@ -208,7 +208,7 @@ onPageLoad(() => {
 - 书籍简介：`src/data/book-descriptions.json` 由 `node scripts/sync-book-descriptions.mjs` 从 NeoDB 取（`yarn sync:data` 不包含这一步，需要单独跑）；人工定稿写 `src/data/book-meta.json`（优先级更高）。
 - 数据源正在从 Strava 迁到 **intervals.icu**（`activity-types.ts` / `intervals.ts` / `store.ts` / `exercise.astro` / `sync-data.mjs`）。若 `astro check` 报缺少 `src/data/activities.json`，说明迁移未收尾：先运行 `node scripts/sync-data.mjs intervals`（需 `INTERVALS_ICU_*` 环境变量）或恢复数据文件。
 - 旧的 `tests/lib/exercise.test.ts`、`tests/api/store.test.ts` 等断言可能还在用 `StravaActivity` 字段（`run_id`/`summary_polyline`/`location`），迁移完成时要一起更新。
-- `/activity/` 是「运动 + 足迹」合并页（新页面，2026-11-11 起）：一张地图 + 右上角 `act-switch` 切模式，时间线和右侧栏跟着 `.activity-page[data-activity-mode]` 用 CSS 切换。地图由 `src/components/islands/ActivityShell.tsx` 统一持有，切换模式时先 `destroy()` 旧控制器再建新的，**同一时刻只允许一个 Mapbox 实例**。旧的 `/exercise/`、`/exercise/footprint/` 保持原样。
+- `/activity/` 是「运动 + 足迹」合并页（新页面，2026-11-11 起）：一张地图 + 右上角 `act-switch` 切模式，时间线和右侧栏跟着 `.activity-page[data-activity-mode]` 用 CSS 切换。模式切换与生命周期由 `src/lib/client/activity-mode.ts` 统筹，分别挂载 `ExerciseMapPanel.tsx`（运动）与 `ExerciseFootprintLoader.tsx`（足迹），旧 `/exercise/`、`/exercise/footprint/` 与 `/strava/` 已通过 `astro.config.mjs` 永久跳转至 `/activity/`。
 - 运动地图控制器已拆分为 `src/lib/client/exercise-map.ts` + `exercise-map/` 子模块；`/map/` 页面计划与运动页合并/重做，未定稿前不要大改 `src/lib/map.ts` 与地图相关样式。
 - 路由：`/strava/` 通过 `astro.config.mjs` 的 redirect 永久跳到 `/exercise/`；运动轨迹接口为 `/exercise-routes.json`。
 - 图标、滤镜 chip、Strava 卡片样式已经统一，新增地方直接复用，不要再复制一份。

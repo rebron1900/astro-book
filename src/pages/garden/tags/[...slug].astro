@@ -15,6 +15,7 @@ import { listGardenTags, notesForTag } from '../../../lib/garden/tags';
 import { getGardenLinkMapDigest } from '../../../lib/garden/meta';
 import { settings } from '../../../config/site';
 import { gardenHrefOf } from '../../../lib/garden/path';
+import '../../../styles/blocks/garden-popover.scss';
 
 export async function getStaticPaths() {
     const tags = listGardenTags();

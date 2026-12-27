@@ -16,8 +16,10 @@
 
 已经拆出去的：
 
-- `artalk/dist/Artalk.css`（约 37KB）→ `components/islands/Comments.astro`，评论页才加载（首页 / 时间线 / 运动页不再背它）。
-- `plugins/douban.css`（约 15KB）→ `components/shortcode/OGCard.astro`，只有渲染 OG 卡片的页面才加载。
+- `artalk/dist/Artalk.css`（约 37KB）与 `blocks/comments.scss` → `components/islands/Comments.astro`，评论页才加载（首页 / 时间线 / 运动页不再背它）。
+- `plugins/douban.css`（约 15KB）与 `blocks/og-card.scss` → `components/shortcode/OGCard.astro`，只有渲染 OG 卡片的页面才加载。
+- `blocks/_blog-embed.scss`（约 21KB）→ `components/blog/ContentMarkup.astro` 与 `components/garden/GardenNoteView.astro`，仅正文/花园笔记页按需加载。
+- `blocks/garden-popover.scss` → `ContentMarkup.astro` 与花园相关页面，仅正文与花园页按需加载。
 
 > 固定装饰渐变（`_defaults.scss` 的 `@mixin gradientback`）由 `BaseLayout.astro` 里的 `<div class="page-bg" aria-hidden="true">` 承载。它是 `position: fixed; z-index: 0`：压在 `body` 底色之上、`.container` 正文之下。**不要给它 `view-transition-name`** —— 一旦有名字，过渡期间浏览器会把它的快照画在所有内容之上，表现为「右上角/左下角冒出一块背景色，动画结束又消失」。几何不要绑到 `html.<theme>` 上（主题类是运行时加的，换页有空窗期）。
 

@@ -13,7 +13,7 @@
   1. 删掉 `src/seasonal/`、`src/styles/seasonal/`、`public/seasonal/`。
   2. 还原原文件里仅有的几处挂载点（`git diff` 中 `SeasonalDecor` / `DEFAULT_SEASONAL_THEME` / `seasonalThemes` 相关行）：
      - `src/config/theme.ts`（注入配色菜单项）
-     - `src/layouts/BaseLayout.astro`、`FullLayout.astro`（各一行 `<SeasonalDecor />`）
+     - `src/layouts/BaseLayout.astro`（一行 `<SeasonalDecor />`）
      - `src/components/islands/Head.astro`、`src/lib/client/theme.ts`（默认主题解析）与 `src/lib/client/theme-menu.ts`（`SEASONAL_MANUAL_SESSION_KEY` 会话记忆）
      - `src/components/layout/MenuTheme.astro`（`activeThemeLabel` 首屏标签纠正）与 `src/lib/map.ts`、`src/lib/client/photo-map.ts`、`src/lib/client/exercise-map/geometry.ts` 中 `dataset.themeType` 优先判断（各 1~3 行，留着也无副作用）
   - **注意**：`src/styles/book.scss` 没有被改动！季节样式通过 `SeasonalDecor.astro` 里的 `import seasonalCss from '../styles/seasonal/_index.scss?inline'` 编译后，以 `<style is:inline>` 内联在 `<body>` 的持久层 `.sx-layer` 里。这样做的好处：

@@ -6,12 +6,12 @@ import limitHight from './fold';
 import initGallery from './gallery';
 
 let memosBound = false;
-let doubanBound = false;
 
 /**
  * /now 页的 memos 交互：htmx 无限加载 + 新内容重新初始化 zoom/折叠/tippy。
+ * 仅在访问 /now 路由时由 Head.astro 按需动态导入，避免全站首屏加载 htmx.org。
  */
-function initMemos() {
+export default function initHtmxPages() {
     if (!location.pathname.includes('/now')) return;
 
     limitHight();
@@ -20,11 +20,14 @@ function initMemos() {
     if (memosBound) return;
     memosBound = true;
 
-    document.body.addEventListener('htmx:beforeSwap', function () {
+    // 绑在 document 而非 document.body，防止 ClientRouter 替换 body 后再次切回 /now 丢监听
+    document.addEventListener('htmx:beforeSwap', () => {
+        if (!location.pathname.includes('/now')) return;
         document.querySelector('.btn-more')?.remove();
     });
 
-    document.body.addEventListener('htmx:afterSwap', function () {
+    document.addEventListener('htmx:afterSwap', () => {
+        if (!location.pathname.includes('/now')) return;
         initZoom();
         initGallery();
         limitHight();
@@ -37,26 +40,4 @@ function initMemos() {
             appendTo: () => document.body
         });
     });
-}
-
-/**
- * /douban 页交互：htmx 无限加载，加载前移除加载更多按钮。
- */
-function initDouban() {
-    if (!location.pathname.includes('/douban')) return;
-
-    htmx.process(document.body);
-
-    if (doubanBound) return;
-    doubanBound = true;
-
-    document.body.addEventListener('htmx:beforeSwap', function () {
-        document.querySelector('.btn-more')?.remove();
-    });
-}
-
-/** 初始化 /now 与 /douban 的 htmx 交互。 */
-export default function initHtmxPages() {
-    initMemos();
-    initDouban();
 }

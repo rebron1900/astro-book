@@ -24,9 +24,7 @@
 @import 'blocks/metric-icons';
 @import 'blocks/music-mini';
 @import 'plugins/ghost';
-@import 'plugins/highlightjs-copy';
 // 豆瓣 / NeoDB 卡片样式由 OGCard.astro 自己引入（只有文章类页面用到）
-@import 'plugins/hint.min';
 @import 'tippy.js/dist/tippy.css';
 @import 'tippy.js/dist/border.css';
 @import 'tippy.js/animations/shift-away-subtle.css';
@@ -35,6 +33,5 @@
 // @import 'mapbox-gl/dist/mapbox-gl.css';// 图片灯箱：站内实现（src/lib/client/lightbox.ts），样式走 blocks/_lightbox.scss
 @import 'blocks/lightbox';
 @import 'blocks/article-toc';
-@import 'blocks/blog-embed';
 @import 'blocks/newsletter';
 @import 'blocks/floating-rail';
