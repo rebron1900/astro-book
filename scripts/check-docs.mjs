@@ -33,7 +33,8 @@ function collectMarkdown(relDir, filter, out = []) {
 }
 
 function listTargetFiles() {
-    const set = new Set(['README.md', 'AGENTS.md']);
+    // 根 README.md / AGENTS.md 若不存在则跳过，避免 readFileSync 抛裸 ENOENT 堆栈
+    const set = new Set(['README.md', 'AGENTS.md'].filter((name) => existsSync(path.join(ROOT, name))));
     for (const rel of collectMarkdown('src', (_rel, name) => name === 'README.md')) set.add(rel);
     for (const rel of collectMarkdown('docs', (_rel, name) => name.endsWith('.md'))) set.add(rel);
     return [...set].sort();
@@ -145,16 +146,56 @@ function lineNumberAt(lineStarts, offset) {
     return lo + 1;
 }
 
+function scanInlineDestination(prose, openParenIdx) {
+    let start = openParenIdx + 1;
+    while (start < prose.length && (prose[start] === ' ' || prose[start] === '\t' || prose[start] === '\n')) start += 1;
+    if (start >= prose.length) return null;
+
+    if (prose[start] === '<') {
+        const closeAngle = prose.indexOf('>', start + 1);
+        if (closeAngle !== -1 && prose.slice(start, closeAngle).indexOf('\n') === -1) {
+            return { offset: start + 1, end: closeAngle + 1, raw: prose.slice(start + 1, closeAngle) };
+        }
+    }
+
+    let i = start;
+    let depth = 0;
+    while (i < prose.length) {
+        const ch = prose[i];
+        if (ch === '\\' && i + 1 < prose.length) {
+            i += 2;
+            continue;
+        }
+        if (ch === '\n' || ch === ' ' || ch === '\t') break;
+        if (ch === '(') depth += 1;
+        else if (ch === ')') {
+            if (depth === 0) break;
+            depth -= 1;
+        }
+        i += 1;
+    }
+    if (i === start) return null;
+    return { offset: start, end: i, raw: prose.slice(start, i) };
+}
+
 function extractLinkTargets(prose) {
     const results = [];
-    // 所有 ](destination 形式（含图片链接套链接时内外层都会被扫到）
-    const inlineRe = /\]\(\s*(?:<([^>\n]*)>|([^)\s]+))/g;
-    let m;
-    while ((m = inlineRe.exec(prose))) {
-        results.push({ offset: m.index + 2, raw: m[1] !== undefined ? m[1] : m[2] });
+    // 扫描所有 ](destination 形式，目标允许成对平衡括号与 \( \) 转义
+    let from = 0;
+    while (from < prose.length) {
+        const idx = prose.indexOf('](', from);
+        if (idx === -1) break;
+        const dest = scanInlineDestination(prose, idx + 1);
+        if (dest) {
+            results.push({ offset: dest.offset, raw: dest.raw.replace(/\\([()])/g, '$1') });
+            from = dest.end;
+        } else {
+            from = idx + 2;
+        }
     }
     // 引用式链接定义 [id]: target
     const refRe = /^ {0,3}\[[^\]\n]+\]:[ \t]*(?:<([^>\n]*)>|(\S+))/gm;
+    let m;
     while ((m = refRe.exec(prose))) {
         results.push({ offset: m.index, raw: m[1] !== undefined ? m[1] : m[2] });
     }

@@ -36,10 +36,11 @@ scripts/lib/ingest/executor.mjs      runIngestSource(name)
       fetchJson / fetchBinary（跟随 ≤5 跳、跨源剥敏感头）；
       previous / readData / fileStat / writeArtifact
    5. await collect(ctx)             ← 来源模块的职责：返回数据，不直接写主数据 JSON
-   6. 契约校验：版本 → 完整度（complete=false 拒写）→ 空值 → 主键唯一 → 字段类型 → 排序后置条件
-      （一源多产物时，任一不过，整源一个文件都不写）
-   7. writeMode 处理（replace 直接替换；merge/append 先与旧数据按 key 合并）
-      → JSON.stringify(data,null,2)+"\n" → 写 .<file>.tmp-<pid> → rename 原子替换
+   6. 单产物预检与合并：契约版本 / complete=false 拒写 →
+      writeMode 为 merge/append 时先读 previous 按 key 合并（replace 直接用新数据）
+   7. 对（合并后的）数据做非空检查（allowEmpty）与契约校验
+      （主键唯一 → 字段类型 → 排序后置条件；一源多产物任一不过，整源一个文件都不写）
+      → 全部通过后 JSON.stringify(data,null,2)+"\n" → 写 .<file>.tmp-<pid> → rename 原子替换
       （内容与旧文件逐字节相同则不写）
    8. 写盘成功后才更新 .cache/sync-state.json（最后成功时间与条数）
         │
@@ -235,7 +236,7 @@ node scripts/ci-local.mjs --offline  # 构建阶段注入出站断网 preload
 
 - 嵌套数组字段用 `{ type:'array', item:{…}, key?, allowEmpty?, orderBy?, orderDir? }`；省略 `key` 不做唯一性校验（如 `geojson.features`）。
 - 排序后置条件比较时缺失字段当 `0`（`firstOrderViolation`），可空字段配降序时注意空值落点。
-- **`merge` / `append` 语义**：执行器在契约校验通过后，若 `writeMode` 为 `merge` 或 `append`，先读 `previous` 并用 `mergeByKey(previous, data, key)` 合并（新记录覆盖同 key 旧值，未出现旧记录保留），再统一原子写盘；因此合并后的结果同样受「非空与写后内容」保护，失败不会留下半截合并文件。
+- **`merge` / `append` 语义**：当 `writeMode` 为 `merge` 或 `append` 时，执行器先读 `previous` 并用 `mergeByKey(previous, data, key)` 合并（新记录覆盖同 key 旧值，未出现旧记录保留；`replace` 则直接使用新数据），随后对合并结果统一做非空检查（`allowEmpty`）与契约校验，全部通过后再统一原子写盘；因此合并后的结果同样受「非空与契约」保护，失败不会留下半截合并文件。
 
 ---
 

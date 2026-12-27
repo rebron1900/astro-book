@@ -39,7 +39,7 @@
 
 | 存储键 | 位置 | 写入时机 | 作用 |
 | --- | --- | --- | --- |
-| `theme`、`name`、`themetype` | `localStorage` | **仅在访客手动选主题时写入**（或原本已有历史值） | 跨标签页、跨会话记住访客自己的主题偏好；限时季节默认**绝不写**这三个键 |
+| `theme`、`name`、`themetype` | `localStorage` | 访客手动选主题，或脚本在非季节默认分支（含到期后回退）初始化主题时写入 | 跨标签页、跨会话保存主题状态；限时季节默认分支提前 `return`，**绝不写**这三个键（仅可能清理旧的 `seasonalOptOut` 标记） |
 | `seasonalManualTheme`（`SEASONAL_MANUAL_SESSION_KEY`） | `sessionStorage` | 限时默认窗口内访客**手动选过一次主题**后写入 | 当前标签页会话内跳页/ClientRouter 换页不再弹回季节默认色；新开标签页会话在限时内仍默认季节色 |
 
 **地图类组件如何读明暗（为什么季节默认不污染 `localStorage` 也不会出错）**：
@@ -76,7 +76,7 @@ defaultThemeUntil: '2026-12-28T00:00:00+08:00'
 
 ### 到期那一刻会发生什么（`2026-12-28 00:00` 北京时间）——**无需紧急发版**
 
-- 浏览器内联脚本判断 `Date.now() < defaultSeasonalUntilMs` 变为 `false`：访客**不再被默认切到圣诞配色**，自动回退到 **`localStorage.theme || 'auto'`**，且**不写、不污染 `localStorage`**。
+- 浏览器内联脚本判断 `Date.now() < defaultSeasonalUntilMs` 变为 `false`：访客**不再被默认切到圣诞配色**，自动回退到 **`localStorage.theme || 'auto'`**。回退走非季节默认分支，**不会把圣诞主题写入 `localStorage` 覆盖访客已存偏好**（该分支仍会照常刷新 `localStorage` 的 `themetype`/`name`，并在值不同时更新 `theme`）。
 - 在到期前已手动选过主题的当前标签页（有 `sessionStorage.seasonalManualTheme`），始终尊重手动选择。
 
 ### 到期后**不会自动消失**的东西（常见误解！）

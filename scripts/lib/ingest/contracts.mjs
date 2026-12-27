@@ -1,7 +1,7 @@
 /**
  * 数据集契约：显式声明「产物长什么样」，执行器据此校验后才允许写盘。
  *
- * 规则（见 docs/specs/2026-11-26-data-ingest-spec.md §3）：
+ * 规则（见 docs/operations/data-ingestion.md §6，原契约规范归档见 docs/archive/2026-11-data-pilot/2026-11-26-data-ingest-spec.md）：
  * - 类型只有 string | number | boolean | null | array | object，末尾 '?' 表示可选；
  * - 每条记录必须有稳定 id，且同一次输出内不得重复（去重是来源的责任，执行器只报错）；
  * - version 是契约版本，字段增删或语义变更必须 +1。

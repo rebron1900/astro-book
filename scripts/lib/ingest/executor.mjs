@@ -1,7 +1,7 @@
 /**
  * 执行器：唯一写盘者。
  *
- * 职责（见 docs/specs/2026-11-26-data-ingest-spec.md §7）：
+ * 职责（见 docs/operations/data-ingestion.md §1、§6）：
  *  1. 按 registry 解析来源，加载模块（动态 import，登记表本身无副作用）；
  *  2. 按 meta.credentials 只注入声明的凭据；
  *  3. 调 collect（带超时、dryRun）；
