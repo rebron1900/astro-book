@@ -1,5 +1,22 @@
 [
   {
+    "id": "42396",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E04",
+    "episodeTitle": "周筱风就任执行主任",
+    "overview": "周筱风成为东立医院心内科执行主任，三人消除隔阂，并计划参与贵州医疗支援。小睿突发重症，令众人再次陷入危机。",
+    "minutes": 46,
+    "rating": 8,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 11,
+    "lastPlayedAt": 1798350502000,
+    "imageTag": "fac676965993f6ba12320e48802f22d9_639334787146266579",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42395",
     "type": "episode",
     "title": "问心",
@@ -2383,7 +2400,7 @@
     "played": false,
     "playedPercent": 61,
     "lastPlayedAt": 1795012232000,
-    "imageTag": "9b4050c1631b8bb054412a6458b6c9c4_639334702388447960",
+    "imageTag": "9b4050c1631b8bb054412a6458b6c9c4_639339385741734578",
     "cover": "/emby-cover/7787.jpg"
   },
   {
@@ -2400,7 +2417,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795011204000,
-    "imageTag": "332f5abaf3ef7c4df043ddaf41f7bfd0_639334702440341142",
+    "imageTag": "332f5abaf3ef7c4df043ddaf41f7bfd0_639339385781376548",
     "cover": "/emby-cover/7787.jpg"
   },
   {
@@ -2417,7 +2434,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1795010084000,
-    "imageTag": "8ed438200cbb7dd8d46204083cd752bb_639334702862669286",
+    "imageTag": "8ed438200cbb7dd8d46204083cd752bb_639339385998187302",
     "cover": "/emby-cover/7787.jpg"
   },
   {
