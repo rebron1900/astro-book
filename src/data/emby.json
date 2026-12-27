@@ -1,5 +1,22 @@
 [
   {
+    "id": "42411",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E13",
+    "episodeTitle": "周筱风林逸关系缓和",
+    "overview": "林逸向周筱风解释欧阳妲的处境，周筱风逐渐理解她。两人的矛盾缓和，并继续为患者协调床位与治疗方案。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 13,
+    "lastPlayedAt": 1798393122000,
+    "imageTag": "6bc8f075ab9fc792002ec1fefb006ad4_639334787245453903",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42410",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 12,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798390615000,
     "imageTag": "e4fd8526ec79675449e509ef0d95a5f5_639334787235586045",
     "cover": "/emby-cover/42391.jpg"
