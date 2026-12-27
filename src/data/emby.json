@@ -1,5 +1,22 @@
 [
   {
+    "id": "42414",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E16",
+    "episodeTitle": "周筱风欧阳妲联手救治",
+    "overview": "周筱风下乡义诊发现张调娥患有严重心脏疾病，欧阳妲也参与救治。三人开始面对新的复杂病例。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 12,
+    "lastPlayedAt": 1798400633000,
+    "imageTag": "e6a2fac1a5b7abc6f9e04b52b4f6e58f_639334787274940091",
+    "cover": "/emby-cover/42391.jpg"
+  },
+  {
     "id": "42413",
     "type": "episode",
     "title": "问心",
@@ -10,8 +27,8 @@
     "rating": null,
     "seriesRating": 8.4,
     "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 13,
+    "played": true,
+    "playedPercent": 100,
     "lastPlayedAt": 1798398133000,
     "imageTag": "39fe2e6bcd83367a2b40f1495325ea41_639334787264946222",
     "cover": "/emby-cover/42391.jpg"
