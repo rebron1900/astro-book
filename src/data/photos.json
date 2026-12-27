@@ -1,6 +1,6 @@
 {
-  "rev": 1025,
-  "generatedAt": "2026-12-27T11:32:32.673Z",
+  "rev": 1031,
+  "generatedAt": "2026-12-27T12:25:04.232Z",
   "albums": [
     {
       "id": "alb_b8fd56ca50bab9a6",
@@ -15721,6 +15721,138 @@
       "hue": 43,
       "sat": 0.08,
       "light": 0.35,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_9865735645a7fb4e1eaf",
+      "albumIds": [],
+      "albumSlugs": [],
+      "title": "城市大道与楼群",
+      "caption": "晴空下宽阔大道车流繁忙，绿树夹道，远处高楼林立。",
+      "width": 4000,
+      "height": 3000,
+      "thumbHash": "HPgNHYR3iHifiHd6d2d3hpaAYAgY",
+      "dateTaken": "2026-12-27T07:48:35.000Z",
+      "city": "",
+      "tags": [
+        "城市",
+        "街景",
+        "晴天"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/2123s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 72
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_9865735645a7fb4e1eaf/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_9865735645a7fb4e1eaf/thumb.webp",
+      "dominantColor": "#71756f",
+      "hue": 100,
+      "sat": 0.03,
+      "light": 0.45,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_ad618c5e4a4fd9fd2a17",
+      "albumIds": [],
+      "albumSlugs": [],
+      "title": "城市干道与高楼",
+      "caption": "晴朗蓝天下，高楼林立，一条城市干道延伸向远方，车辆稀疏散布。",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "4fcNHQJ2iJ+Il3dnd4d4d5eAZAlJ",
+      "dateTaken": "2026-12-27T07:48:28.000Z",
+      "city": "",
+      "tags": [
+        "城市",
+        "街景",
+        "晴天"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/820s",
+        "focalLength": "13mm",
+        "fNumber": 5.6,
+        "iso": 72
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ad618c5e4a4fd9fd2a17/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_ad618c5e4a4fd9fd2a17/thumb.webp",
+      "dominantColor": "#828688",
+      "hue": 200,
+      "sat": 0.02,
+      "light": 0.52,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_8f51155cedfc2b10df50",
+      "albumIds": [],
+      "albumSlugs": [],
+      "title": "晴空下的城市道路",
+      "caption": "晴朗蓝天下，城市道路上车流穿行，远处高楼林立。",
+      "width": 4000,
+      "height": 3000,
+      "thumbHash": "HdcNPYh3iHefiIdzh1eHioiAhwh4",
+      "dateTaken": "2026-12-27T07:48:31.000Z",
+      "city": "",
+      "tags": [
+        "城市",
+        "街景",
+        "晴天"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/2336s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 72
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_8f51155cedfc2b10df50/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_8f51155cedfc2b10df50/thumb.webp",
+      "dominantColor": "#627688",
+      "hue": 208,
+      "sat": 0.16,
+      "light": 0.46,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_e0c199e31e9085fa99da",
+      "albumIds": [],
+      "albumSlugs": [],
+      "title": "高架匝道晨行",
+      "caption": "高架匝道蜿蜒向前，路灯整齐矗立，一辆白车驶入薄雾中的城市。",
+      "width": 4096,
+      "height": 3072,
+      "thumbHash": "4fcRBYB4eHiPh4eHeGeHiKfVYHgN",
+      "dateTaken": "2026-12-27T07:47:04.000Z",
+      "city": "",
+      "tags": [
+        "城市",
+        "街景",
+        "建筑"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/1064s",
+        "focalLength": "13mm",
+        "fNumber": 5.6,
+        "iso": 72
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e0c199e31e9085fa99da/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2026/12/ph_e0c199e31e9085fa99da/thumb.webp",
+      "dominantColor": "#828688",
+      "hue": 200,
+      "sat": 0.02,
+      "light": 0.52,
       "visibility": "public"
     }
   ]
