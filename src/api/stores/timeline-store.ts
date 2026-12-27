@@ -5,7 +5,7 @@
  * 只有真正要展示聚合内容的页面才 import 它；博客文章页、花园页等不应引用，
  * 否则单一数据源更新会把这些无关页面一起拖进重渲染。
  */
-import type { Post } from '@ts-ghost/content-api';
+import type { Post } from '../ghost-types';
 import type { Memo, NeoDBMark } from '../types';
 import type { Activity } from '../../lib/activity-types';
 import type { ReadingDay } from '../../lib/reading';

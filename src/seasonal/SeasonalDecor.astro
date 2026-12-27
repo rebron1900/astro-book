@@ -219,8 +219,9 @@ const isChristmas = ACTIVE_SEASONAL?.id === 'christmas';
                     if (isChristmas() && hasSeasonalLayer()) mod.activateChristmasRuntime();
                     else mod.deactivateChristmasRuntime();
                 })
-                .catch(() => {
+                .catch((err) => {
                     runtimePromise = null;
+                    console.warn('[seasonal] 圣诞运行时动态加载失败', err instanceof Error ? err.message : String(err));
                 });
         }
     }

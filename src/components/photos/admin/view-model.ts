@@ -16,7 +16,7 @@ export function normalizeEndpoint(
     localHosts: ReadonlySet<string> = DEFAULT_LOCAL_HOSTS
 ): string | null {
     const clean = next.trim().replace(/\/+$/, '');
-    if (!clean || clean.startsWith('//')) return null;
+    if (!clean || clean.startsWith('//') || clean.includes('\\')) return null;
     if (clean.startsWith('/')) return clean;
     let url: URL;
     try {

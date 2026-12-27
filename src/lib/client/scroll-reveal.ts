@@ -4,7 +4,7 @@
  * 由 `onPageLoad(initScrollReveal)` 挂载并在导航离开时断开观察器与移除监听，
  * 避免旧版 `<script is:inline>` 每次 SPA 切页重复叠加 `astro:page-load` 监听与 observer。
  */
-import { prefersReducedMotion } from './dom';
+import { CONTENT_APPENDED_EVENT, prefersReducedMotion } from './dom';
 
 export function initScrollReveal(): (() => void) | void {
     if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return;
@@ -52,15 +52,16 @@ export function initScrollReveal(): (() => void) | void {
         });
     };
 
-    const onHtmxSwap = (event: Event) => {
-        if (event.target instanceof Element) setup(event.target);
+    const onContentAppended = (event: Event) => {
+        const root = (event as CustomEvent<{ root?: unknown }>).detail?.root;
+        setup(root && typeof (root as ParentNode).querySelectorAll === 'function' ? (root as ParentNode) : document);
     };
 
     setup();
-    document.addEventListener('htmx:afterSwap', onHtmxSwap);
+    document.addEventListener(CONTENT_APPENDED_EVENT, onContentAppended);
 
     return () => {
-        document.removeEventListener('htmx:afterSwap', onHtmxSwap);
+        document.removeEventListener(CONTENT_APPENDED_EVENT, onContentAppended);
         observer.disconnect();
         timers.forEach((timer) => window.clearTimeout(timer));
         timers.clear();

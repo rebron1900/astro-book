@@ -178,12 +178,6 @@ if (post) {
 
         scheduleIdle(() => {
             initGallery();
-            if (location.pathname === '/now' || location.pathname.startsWith('/now/')) {
-                const scheduledForNow = generation;
-                void import('../../lib/client/htmx-pages').then(({ default: initHtmxPages }) => {
-                    if (scheduledForNow === generation) initHtmxPages();
-                });
-            }
             void initCards();
             initToc();
 

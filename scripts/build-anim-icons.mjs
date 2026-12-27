@@ -16,6 +16,9 @@
  * 在统一时间轴（该节点最长那条）上均匀采样 36 帧，CSS 用 linear 连接。
  * 这样能正确处理「同一节点上 strokeDashoffset 0.5s、opacity 0.25s」这类不同步属性，
  * 也不需要依赖 CSS 无法表达的 per-property 缓动。
+ * 体积优化：在 36 帧均匀采样结果上做 Douglas-Peucker 折线抽稀（各属性误差容差
+ * 换算成像素位移均 <0.1px），合并各轨道保留帧索引后输出，帧间仍用 CSS linear
+ * 连接，视觉与固定 36 帧一致但去掉大量近乎共线的冗余关键帧。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -97,6 +100,50 @@ function valueAt(track, u) {
 }
 
 const round = (n) => Math.round(n * 1000) / 1000;
+
+/** 各属性的线性插值偏差容差（单位换算后均对应 <0.1px 的视觉位移）。 */
+const PROP_TOLERANCE = {
+    x: 0.03,
+    y: 0.03,
+    rotate: 0.15,
+    scale: 0.004,
+    scaleX: 0.004,
+    scaleY: 0.004,
+    opacity: 0.004,
+    strokeDashoffset: 0.08
+};
+
+/**
+ * 在百分比时间轴 pct[i]（严格递增）上抽稀索引：保留 0 与末帧，递归去掉
+ * 与弦线偏差不超过 tolerance 的中间点。保留点处值与原采样完全一致。
+ */
+function simplifyIndices(pct, values, tolerance) {
+    const keep = new Uint8Array(values.length);
+    keep[0] = 1;
+    keep[values.length - 1] = 1;
+    const visit = (start, end) => {
+        if (end - start <= 1) return;
+        const span = pct[end] - pct[start] || 1;
+        const delta = values[end] - values[start];
+        let maxDev = 0;
+        let maxIdx = -1;
+        for (let i = start + 1; i < end; i += 1) {
+            const u = (pct[i] - pct[start]) / span;
+            const dev = Math.abs(values[i] - (values[start] + delta * u));
+            if (dev > maxDev) {
+                maxDev = dev;
+                maxIdx = i;
+            }
+        }
+        if (maxIdx > 0 && maxDev > tolerance) {
+            keep[maxIdx] = 1;
+            visit(start, maxIdx);
+            visit(maxIdx, end);
+        }
+    };
+    visit(0, values.length - 1);
+    return keep;
+}
 
 function transformOf(values) {
     const scale = values.scale ?? 1;
@@ -195,7 +242,8 @@ for (const [iconName, icon] of Object.entries(data)) {
         });
         const total = Math.max(...tracks.map((t) => t.delay + t.duration));
         const steps = 36;
-        const frames = [];
+        const pct = Array.from({ length: steps + 1 }, (_, i) => (i === steps ? 100 : Math.round((i / steps) * 1000) / 10));
+        const sampleValues = [];
         for (let i = 0; i <= steps; i += 1) {
             const t = (i / steps) * total;
             const values = { ...normal };
@@ -203,12 +251,28 @@ for (const [iconName, icon] of Object.entries(data)) {
                 const u = t <= track.delay ? 0 : t >= track.delay + track.duration ? 1 : (t - track.delay) / track.duration;
                 values[track.prop] = valueAt(track, u);
             }
+            sampleValues.push(values);
+            sampleCount += 1;
+        }
+        const kept = new Uint8Array(steps + 1);
+        kept[0] = 1;
+        kept[steps] = 1;
+        for (const track of tracks) {
+            const propValues = sampleValues.map((v) => Number(v[track.prop] ?? 0));
+            const keep = simplifyIndices(pct, propValues, PROP_TOLERANCE[track.prop] ?? 0.01);
+            keep.forEach((flag, i) => {
+                if (flag) kept[i] = 1;
+            });
+        }
+        const frames = [];
+        for (let i = 0; i <= steps; i += 1) {
+            if (!kept[i]) continue;
+            const values = sampleValues[i];
             const decl = [];
             if (tracks.some((t) => TRANSFORM_KEYS.has(t.prop))) decl.push(`transform:${transformOf(values)}`);
             if (tracks.some((t) => t.prop === 'opacity')) decl.push(`opacity:${round(values.opacity ?? 1)}`);
             if (tracks.some((t) => t.prop === 'strokeDashoffset')) decl.push(`stroke-dashoffset:${round(values.strokeDashoffset ?? 0)}`);
-            frames.push(`${round((i / steps) * 100)}%{${decl.join(';')}}`);
-            sampleCount += 1;
+            frames.push(`${pct[i]}%{${decl.join(';')}}`);
         }
             keyframes.push({ index, cls, name: `ai-${kebab}-${index}`, duration: total, frames });
             return out;

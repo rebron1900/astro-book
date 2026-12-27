@@ -111,8 +111,9 @@ onPageLoad(() => {
   - `tippy.ts`：`createTippy` / `createScopedTippyPool` / `createTippyDelegate`（实例统一管理，导航前销毁；不要再裸 `import tippy`）
   - `cards-loader.ts`：第三方卡片脚本按需加载（页面有 `.kg-video-card/.kg-audio-card/.kg-toggle-card` 才拉 chunk）
   - `timeline/`：时间线全部交互（`memo-fold.ts`、`photo-stack.ts`、`infinite-scroll.ts`、`index.ts`）
+  - `now-infinite.ts`：`/now/` 随记原生 `fetch` + `IntersectionObserver` 分页追加（由 `now/[...page].astro` 的页面脚本经 `onPageLoad` 挂载，卸载时取消 observer 与在途请求）
   - `footprint-map/` + 根路径 `footprint-map.ts`（兼容 barrel）：足迹地图控制器（独立 Mapbox 实例、标点聚合、tooltip、镜头与卡片联动）；和运动地图控制器互不 import，共享常量/工具放在 `src/lib/utils/map-shared.ts`、`map-op.ts`（`safeMapOp`）与 `map-terrain.ts`
-- 重依赖（mapbox-gl、artalk、htmx、tippy、cards）不要静态 import 进 `Head.astro`；能动态 `import()` 的就动态加载，并检查 `dist/_astro` 分块。mapbox-gl 统一走 `src/lib/client/mapbox-loader.ts`（地图真正创建时才下载，见 §9）。
+- 重依赖（mapbox-gl、artalk、tippy、cards）不要静态 import 进 `Head.astro`；能动态 `import()` 的就动态加载，并检查 `dist/_astro` 分块。mapbox-gl 统一走 `src/lib/client/mapbox-loader.ts`（地图真正创建时才下载，见 §9）。
 - 客户端模块以 `export default function initXxx()` 为主；共用导出用命名导出。**新代码禁止 `@ts-nocheck`**；业务代码已清零 `@ts-nocheck`，仅保留第三方 vendored 文件例外（`cards.ts`、`coco-message.ts`）。
 - 第三方实例（tippy/artalk/Mapbox）必须可销毁；地图控制器要提供 `destroy()`。
 
@@ -144,7 +145,7 @@ onPageLoad(() => {
   - CI 里如果保留 `.astro` 缓存，缓存 key 必须包含 `src/styles/**`、`src/components/**`、`src/layouts/**`、`astro.config.mjs`、`package.json`、`yarn.lock` 等代码/样式指纹（`src/data/**` 可排除，这样纯数据同步还能吃到增量缓存）；否则宁可在 push 构建时加 `astro build --force`。
 
 - 部署：GitHub Actions（`.github/workflows/ci.yml`）→ `rsync dist/` 到 VPS。**不要修改 workflow 里的 secrets / cache key 表达式**（本地看到的是脱敏占位符，改坏会直接破坏部署）。
-- 构建产物体积基线：全局 `BaseLayout.css` ~143KB（artalk / 豆瓣卡片样式已按组件拆出去，见 §3）；运动页 chunk ~72KB；`List.css` ~22KB；mapbox / artalk / OGCard / htmx 各自独立 chunk。新增静态 import 前先想想是否该动态加载。
+- 构建产物体积基线：全局 `BaseLayout.css` 未压缩约 206KB（artalk / 豆瓣卡片 / Ghost 正文卡片样式已拆出，见 §3；Ghost 卡片完整规则在 `ghost-cards.css` ~39KB，由 `ContentMarkup.astro` 与 `golink.astro` 按需引入）；运动页 chunk ~79KB；`timeline.css` ~103KB；mapbox / artalk / OGCard / ghost-cards 各自独立 chunk。新增静态 import 前先想想是否该动态加载。
 - Astro 配置里的 `vite.build.rollupOptions.manualChunks` 按 `node_modules` 包拆 chunk；不要随意改动。
 
 ---

@@ -1,7 +1,7 @@
 /**
  * 全分类月末统计卡片共享类型定义。
  */
-import type { Post } from '@ts-ghost/content-api';
+import type { Post } from '../../api/ghost-types';
 
 export type TimelineMonthCategory = 'post' | 'memo' | 'media' | 'reading' | 'health' | 'music';
 export type TimelineMonthKind = `${TimelineMonthCategory}-month`;

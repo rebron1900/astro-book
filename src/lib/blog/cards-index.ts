@@ -6,7 +6,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Post } from '@ts-ghost/content-api';
+import type { Post } from '../../api/ghost-types';
 import type { Memo, NeoDBMark } from '../../api/types';
 import type { Activity } from '../activity-types';
 import type { EmbyEntry } from '../emby';

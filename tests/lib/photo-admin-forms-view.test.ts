@@ -139,6 +139,8 @@ describe('photo-admin view-model.ts', () => {
     it('normalizeEndpoint 生产仅同源，开发额外允许本机 http', () => {
         expect(normalizeEndpoint('/photos-api/', false)).toBe('/photos-api');
         expect(normalizeEndpoint('//evil.example', true)).toBeNull();
+        expect(normalizeEndpoint(String.raw`/\example.com`, true)).toBeNull();
+        expect(normalizeEndpoint(String.raw`https://evil.example\@127.0.0.1`, true)).toBeNull();
         expect(normalizeEndpoint('javascript:alert(1)', true)).toBeNull();
         expect(normalizeEndpoint('http://127.0.0.1:8787/api', false)).toBeNull();
         expect(normalizeEndpoint('http://127.0.0.1:8787/api', true)).toBe('http://127.0.0.1:8787/api');

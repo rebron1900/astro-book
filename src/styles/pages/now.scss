@@ -247,7 +247,9 @@
 
 /* HTML: <div class="loader"></div> */
 .loader {
+    display: inline-block;
     width: 20px;
+    cursor: pointer;
     aspect-ratio: 1;
     border-radius: 50%;
     background: var(--color-link);
