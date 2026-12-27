@@ -213,7 +213,7 @@ export function updateBrandListenShape(card: HTMLElement): void {
     }
 }
 
-function createBrandListenShell(card: HTMLElement, opts?: BrandListenCardOptions): HTMLElement {
+export function createBrandListenShell(card: HTMLElement, opts?: BrandListenCardOptions): HTMLElement {
     const clipId = `bl-clip-${++brandListenClipSeq}`;
     card.dataset.clipId = clipId;
     if (typeof opts?.arrowX === 'number') card.dataset.arrowX = String(opts.arrowX);

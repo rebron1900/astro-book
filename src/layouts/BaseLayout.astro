@@ -18,12 +18,17 @@ const isFullWidth = post && (post.slug === 'photos' || post.slug?.startsWith('ph
 <html lang={settings?.lang ?? 'en'} dir="ltr">
     <head>
         <script is:inline>
-            // 听歌状态在 <head> 同步读取，确保 body 解析到 brand 徽标前已经挂好根节点类，
-            // 不会先画出 check 再切换成音乐图标。
+            // 听歌 / 正在看状态在 <head> 同步读取，确保 body 解析到 brand 徽标前已经挂好根节点类，
+            // 不会先画出 check 再切换成音乐或观影图标（brand-watching 在 CSS 中优先于 brand-listening）。
             try {
+                var nowTs = Date.now();
                 var cached = JSON.parse(sessionStorage.getItem('brand-listen:last-play') || 'null');
-                if (cached && cached.track && Date.now() - cached.savedAt < 120000) {
+                if (cached && cached.track && nowTs - cached.savedAt < 120000) {
                     document.documentElement.classList.add('brand-listening');
+                }
+                var watchCache = JSON.parse(sessionStorage.getItem('brand-watch:last-watch') || 'null');
+                if (watchCache && watchCache.data && watchCache.data.title && nowTs - watchCache.savedAt < 120000) {
+                    document.documentElement.classList.add('brand-watching');
                 }
             } catch (e) {}
         </script>
