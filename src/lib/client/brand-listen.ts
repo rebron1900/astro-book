@@ -7,9 +7,14 @@ import { updateBrandListenShape } from './music-player';
 import { setBrandListenState } from './brand-status-store';
 import type { MusicTipData } from './music-player';
 
+import { isAllowedCoverUrl } from '../brand-now-watching';
+
 const POLL_MS = 15000;
 // 上游偶发长时间无响应：单次请求最多等 8s，超时即中止并沿用上一首状态。
 const REQUEST_TIMEOUT_MS = 8000;
+// less 封面中转单独限时 6s，避免慢响应无限挂起。
+const COVER_HUB_TIMEOUT_MS = 6000;
+export const COVER_MUSIC_API = 'https://less.190102.xyz:4433/api/astro-sync-hub/cover/music';
 const MBID_RE = /^[0-9a-fA-F-]{36}$/;
 
 const CLIENT_NAMES: Record<string, string> = {
@@ -85,31 +90,86 @@ function normalizeTitle(text: string): string {
         .replace(/live|典藏|正式版|完整版/g, '');
 }
 
-/** 没有 MBID 时用 iTunes 公开搜索补在播封面（支持跨域；查不到就沿用渐变兜底）。 */
-async function lookupClientCover(title: string, artist: string, signal: AbortSignal): Promise<string> {
-    const key = `${artist}\u0000${title}`;
+function linkCoverSignal(callerSignal: AbortSignal): { signal: AbortSignal; cleanup: () => void } {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), COVER_HUB_TIMEOUT_MS);
+    const onAbort = () => ctrl.abort();
+    if (callerSignal.aborted) ctrl.abort();
+    else callerSignal.addEventListener('abort', onAbort, { once: true });
+    return {
+        signal: ctrl.signal,
+        cleanup: () => {
+            clearTimeout(timer);
+            callerSignal.removeEventListener('abort', onAbort);
+        }
+    };
+}
+
+/** 从 less /cover/music（163 单曲/专辑 → iTunes CN/TW/US）解析封面 URL，非白名单结果一律忽略。 */
+async function lookupHubMusicCover(title: string, artist: string, album: string, callerSignal: AbortSignal): Promise<string> {
+    const qs = new URLSearchParams({ title, artist });
+    if (album) qs.set('album', album);
+    const linked = linkCoverSignal(callerSignal);
+    try {
+        const res = await fetch(`${COVER_MUSIC_API}?${qs.toString()}`, {
+            headers: { Accept: 'application/json' },
+            signal: linked.signal
+        });
+        if (!res.ok) return '';
+        const json = await res.json();
+        const url = typeof json?.cover === 'string' ? json.cover : '';
+        return url && isAllowedCoverUrl(url) && url.startsWith('https://') ? url : '';
+    } finally {
+        linked.cleanup();
+    }
+}
+
+/** 无 MBID 时优先调 less /cover/music（163 → iTunes CN/TW/US），失败再回退浏览器直搜 iTunes 兜底。 */
+export async function lookupClientCover(
+    title: string,
+    artist: string,
+    album: string,
+    callerSignal: AbortSignal
+): Promise<string> {
+    const key = `${artist}\u0000${title}\u0000${album}`;
     const cached = coverCache.get(key);
     if (cached) return cached;
     if (coverPending.has(key)) return '';
     coverPending.add(key);
     try {
+        try {
+            const hubCover = await lookupHubMusicCover(title, artist, album, callerSignal);
+            if (hubCover) {
+                coverCache.set(key, hubCover);
+                return hubCover;
+            }
+        } catch {
+            // less 接口超时 / 跨域 / 5xx 时继续走下方 iTunes 兜底（独立计时，不抢兜底预算）
+        }
+
         const term = encodeURIComponent(`${artist.split(/\s*\/\s*/)[0] || artist} ${title}`);
-        const res = await fetch(`https://itunes.apple.com/search?term=${term}&entity=song&limit=5&country=US`, {
-            headers: { Accept: 'application/json' },
-            signal
-        });
-        if (!res.ok) return '';
-        const json = await res.json();
-        const wanted = normalizeTitle(title);
-        const match = (json?.results || []).find((item: any) => {
-            const name = normalizeTitle(String(item?.trackName || ''));
-            return name && wanted && (name === wanted || name.includes(wanted) || wanted.includes(name));
-        });
-        const artwork = String(match?.artworkUrl100 || '');
-        if (!artwork) return '';
-        const url = artwork.replace(/\/100x100bb\.(jpg|png|webp)$/i, '/300x300bb.$1');
-        coverCache.set(key, url);
-        return url;
+        const linked = linkCoverSignal(callerSignal);
+        try {
+            const res = await fetch(`https://itunes.apple.com/search?term=${term}&entity=song&limit=5&country=US`, {
+                headers: { Accept: 'application/json' },
+                signal: linked.signal
+            });
+            if (!res.ok) return '';
+            const json = await res.json();
+            const wanted = normalizeTitle(title);
+            const match = (json?.results || []).find((item: any) => {
+                const name = normalizeTitle(String(item?.trackName || ''));
+                return name && wanted && (name === wanted || name.includes(wanted) || wanted.includes(name));
+            });
+            const artwork = String(match?.artworkUrl100 || '');
+            if (!artwork) return '';
+            const url = artwork.replace(/\/100x100bb\.(jpg|png|webp)$/i, '/300x300bb.$1');
+            if (!isAllowedCoverUrl(url)) return '';
+            coverCache.set(key, url);
+            return url;
+        } finally {
+            linked.cleanup();
+        }
     } catch {
         return '';
     } finally {
@@ -265,7 +325,7 @@ export function initBrandListen(): (() => void) | void {
             sync();
             if (track && !track.cover && key) {
                 const pendingKey = key;
-                void lookupClientCover(track.title, track.artist, controller.signal).then((cover) => {
+                void lookupClientCover(track.title, track.artist, track.album, controller.signal).then((cover) => {
                     if (!cover || currentKey !== pendingKey || !state.track) return;
                     state.track = { ...state.track, cover };
                     writeCache(state.track, state.startedAt);

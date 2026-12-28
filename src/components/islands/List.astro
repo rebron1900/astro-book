@@ -113,15 +113,11 @@ for (const [file, mod] of Object.entries(coverModules)) {
 }
 
 const entries = page.data.map(toTimelineEntry);
-// 影视卡封面用站内已有的 reading-cover 真图（不外链 Emby）；按条目顺序循环取。
-const mediaCovers = [...coverByKey.values()];
+// 影视卡封面直接用 TMDB 外链 cover；无封面时传 null 由卡片渲染首字占位，不再循环套用读书封面。
 const mediaCoverById = new Map<string, string | null>(
     entries
         .filter((entry): entry is Extract<TimelineEntry, { kind: 'media' }> => entry.kind === 'media')
-        .map((entry, index) => [
-            entry.data.id,
-            entry.data.cover ?? (mediaCovers.length ? mediaCovers[index % mediaCovers.length] : null)
-        ])
+        .map((entry) => [entry.data.id, entry.data.cover || null])
 );
 const activeKind = ['post', 'memo', ...(includeNeodb ? ['neodb'] : []), 'strava', 'health', 'reading', 'media', 'music'].includes(filterKind) ? filterKind : 'all';
 const filterHref = (kind: string) => (kind === 'all' ? '/' : `/timeline/${kind}/`);

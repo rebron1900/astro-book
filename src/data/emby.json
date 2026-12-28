@@ -14,7 +14,7 @@
     "playedPercent": 14,
     "lastPlayedAt": 1798444801000,
     "imageTag": "f5c50437689b9a63a1d0ba2ffa4b94f1_639337145945826278",
-    "cover": "/emby-cover/42830.jpg"
+    "cover": null
   },
   {
     "id": "42938",
@@ -31,7 +31,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798437434000,
     "imageTag": "4c93ad145a55fd4954f06ce3ea2eadb4_639337145917744855",
-    "cover": "/emby-cover/42830.jpg"
+    "cover": null
   },
   {
     "id": "42973",
@@ -46,7 +46,7 @@
     "played": false,
     "playedPercent": 81,
     "lastPlayedAt": 1798436422000,
-    "cover": "/emby-cover/7793.jpg"
+    "cover": null
   },
   {
     "id": "42979",
@@ -62,7 +62,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1798435161000,
-    "cover": "/emby-cover/7795.jpg"
+    "cover": null
   },
   {
     "id": "42420",
@@ -79,7 +79,7 @@
     "playedPercent": 33,
     "lastPlayedAt": 1798415645000,
     "imageTag": "3594bcb37cab5e20bb6f96f05bf42129_639334787337901278",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42419",
@@ -96,7 +96,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798413144000,
     "imageTag": "dad0e2a2f566f97046639b7acd8e39f7_639334787329249217",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42418",
@@ -113,7 +113,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798410643000,
     "imageTag": "e3452867bd4ae82ecfa123f7d66f9222_639334787320387949",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42417",
@@ -130,7 +130,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798408142000,
     "imageTag": "bfa4683840898ed9638689ed1e9cb081_639334787310681524",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42416",
@@ -147,7 +147,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798405636000,
     "imageTag": "fc2fa13db81a65792b308bd630a85aa4_639334787295268970",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42415",
@@ -164,7 +164,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798403135000,
     "imageTag": "79920b81b386e4c3e5404b1c923cfc2a_639334787284940396",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42414",
@@ -181,7 +181,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798400633000,
     "imageTag": "e6a2fac1a5b7abc6f9e04b52b4f6e58f_639334787274940091",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42413",
@@ -198,7 +198,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798398133000,
     "imageTag": "39fe2e6bcd83367a2b40f1495325ea41_639334787264946222",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42412",
@@ -215,7 +215,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798395628000,
     "imageTag": "b1a54679d9a27e3be34e323ade8e2a4a_639334787255507022",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42411",
@@ -232,7 +232,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798393122000,
     "imageTag": "6bc8f075ab9fc792002ec1fefb006ad4_639334787245453903",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42410",
@@ -249,7 +249,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798390615000,
     "imageTag": "e4fd8526ec79675449e509ef0d95a5f5_639334787235586045",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42409",
@@ -266,7 +266,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798388107000,
     "imageTag": "4ec1cda72e1e4412d8759f5f767f4142_639334787225905571",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42408",
@@ -283,7 +283,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798385600000,
     "imageTag": "cfe33bcdbba28594aacda7708310c039_639334787216065088",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42407",
@@ -300,7 +300,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798383099000,
     "imageTag": "f80db1d74911bb972e17a405c1e26317_639334787206339321",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42406",
@@ -317,7 +317,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798380597000,
     "imageTag": "7958686c1d01e24086985f931d1eed72_639334787193987249",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42405",
@@ -334,7 +334,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798378093000,
     "imageTag": "ce2e12d556e7574db255804543ef5ff9_639334787183397202",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42404",
@@ -351,7 +351,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798375608000,
     "imageTag": "2e53df786d6eddcee64d9c17e3cd801e_639334787171809782",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42397",
@@ -368,7 +368,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798373092000,
     "imageTag": "c959e337d14b17902819c77e82d75405_639334787157025933",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42937",
@@ -385,7 +385,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798362587000,
     "imageTag": "c53ce78d1aa8085484ff114ecef1403a_639337145891543528",
-    "cover": "/emby-cover/42830.jpg"
+    "cover": null
   },
   {
     "id": "42939",
@@ -402,7 +402,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798357677000,
     "imageTag": "008d3ba9d058bc3266c678674c99fa89_639337145881282895",
-    "cover": "/emby-cover/42830.jpg"
+    "cover": null
   },
   {
     "id": "42934",
@@ -419,7 +419,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798353015000,
     "imageTag": "dc319c7bb2607551dd5f69ac63ea8710_639337145864588664",
-    "cover": "/emby-cover/42830.jpg"
+    "cover": null
   },
   {
     "id": "42396",
@@ -436,7 +436,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798350502000,
     "imageTag": "fac676965993f6ba12320e48802f22d9_639334787146266579",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42395",
@@ -453,7 +453,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798291426000,
     "imageTag": "aa8ccc48db4de76ec3da8abfde28c570_639334787136103251",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42394",
@@ -470,7 +470,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798288860000,
     "imageTag": "f55d38b7933c328410c2480d861c4ba3_639334787126494536",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42393",
@@ -487,7 +487,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798287042000,
     "imageTag": "7fb992f29564a040cf7b55893e164a89_639334787117076400",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42440",
@@ -504,7 +504,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798264443000,
     "imageTag": "d13d7ccf2571e506ee5b3e6dba6d918b_639334787542009141",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42477",
@@ -521,7 +521,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798261949000,
     "imageTag": "74babef601c5b99433bd0de2b44baca1_639334787994667735",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42476",
@@ -538,7 +538,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798208580000,
     "imageTag": "4c228dd8268e98d8558d4af58f6cb005_639334787984382502",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42475",
@@ -555,7 +555,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798206092000,
     "imageTag": "51091eb454214417e1522450fdd9b500_639334787973381970",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42472",
@@ -572,7 +572,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798204370000,
     "imageTag": "8a99cfbf51a043ddb4fb09d2e116fa05_639334787923950279",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42471",
@@ -589,7 +589,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798175422000,
     "imageTag": "bff7fac4c31edb2b63b5d322697aab89_639334787913358280",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42473",
@@ -606,7 +606,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798175341000,
     "imageTag": "9cbe1779f5bf19ca0b80b18f35c4b19f_639334787902885765",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42470",
@@ -623,7 +623,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798120629000,
     "imageTag": "c4b71332685e9179677e5e465f3f11cb_639334787892502001",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42474",
@@ -640,7 +640,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798118926000,
     "imageTag": "178765eb10d3eb6be053134411e20bd9_639334787881576818",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42469",
@@ -657,7 +657,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798089219000,
     "imageTag": "55d2b4a6c7dbf12c0554e4bc3959b7c9_639334787870674145",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42478",
@@ -674,7 +674,7 @@
     "playedPercent": 80,
     "lastPlayedAt": 1798036153000,
     "imageTag": "14a02a4655603ecc5c995a771dd45d6b_639337621251734211",
-    "cover": "/emby-cover/7793.jpg"
+    "cover": null
   },
   {
     "id": "42479",
@@ -691,7 +691,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798034988000,
     "imageTag": "28d0e0ce0ea67a9273d911be969ac72b_639337919744975993",
-    "cover": "/emby-cover/42068.jpg"
+    "cover": null
   },
   {
     "id": "42482",
@@ -708,7 +708,7 @@
     "playedPercent": 89,
     "lastPlayedAt": 1798033927000,
     "imageTag": "d9ee40a0d49a57574d1a4e59fcff12e4_639338535476016332",
-    "cover": "/emby-cover/7795.jpg"
+    "cover": null
   },
   {
     "id": "42468",
@@ -725,7 +725,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798031477000,
     "imageTag": "992ec3bd8f14f3c75e5fb743a4e15d1a_639334787860433188",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42467",
@@ -742,7 +742,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798028969000,
     "imageTag": "4d7b562019f8db57e34a3bb701152bce_639334787849535974",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42466",
@@ -759,7 +759,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798026510000,
     "imageTag": "cc75adc4a2188519f049d2eefa6cd994_639334787837678049",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42465",
@@ -776,7 +776,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798025234000,
     "imageTag": "04a3b1391323f5d459da6edce5dfbf06_639334787826416400",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42464",
@@ -793,7 +793,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797947345000,
     "imageTag": "773511325e63163806f86cafd7de50d9_639334787815748713",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42463",
@@ -810,7 +810,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797944758000,
     "imageTag": "0db0a2ec1f62b4cf32d95495b336d725_639334787803779254",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42462",
@@ -827,7 +827,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797942245000,
     "imageTag": "d78f996a8f41c333cb64080f8e8b8106_639334787793201309",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42461",
@@ -844,7 +844,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797940635000,
     "imageTag": "6706dbe0512843cdc541c1d039fd4f2a_639334787772161535",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42460",
@@ -861,7 +861,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797916075000,
     "imageTag": "9e6b30062eeb0de6f2eb75d22458185e_639334787761507476",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42481",
@@ -878,7 +878,7 @@
     "playedPercent": 87,
     "lastPlayedAt": 1797915882000,
     "imageTag": "6aabe2ca79f5e794ce31b19405ad9ce3_639334694619739437",
-    "cover": "/emby-cover/7782.jpg"
+    "cover": null
   },
   {
     "id": "42134",
@@ -895,7 +895,7 @@
     "playedPercent": 87,
     "lastPlayedAt": 1797915845000,
     "imageTag": "228a12108bfa2b1eff06b7ce23ff5f11_639334694543296021",
-    "cover": "/emby-cover/7782.jpg"
+    "cover": null
   },
   {
     "id": "42459",
@@ -912,7 +912,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797860016000,
     "imageTag": "736ea6ddb1f94188951c026ebd060227_639334787750252882",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42458",
@@ -929,7 +929,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797857518000,
     "imageTag": "f46d8f5c62c5e1bfc5b921ad797f2230_639334787740105062",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42457",
@@ -946,7 +946,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797854947000,
     "imageTag": "5377a752359036699fc328c0cb517555_639334787729385491",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42456",
@@ -963,7 +963,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797770716000,
     "imageTag": "75fb419ed377245e180e8c3b364f97ca_639334787717937087",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42455",
@@ -980,7 +980,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797770077000,
     "imageTag": "0b81dd1cda3dc034754bb925a398d656_639334787706475179",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42366",
@@ -996,7 +996,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797766046000,
     "imageTag": "9527341e9c208a4dfc827d348ef72a5a_639330838401186758",
-    "cover": "/emby-cover/42366.jpg"
+    "cover": null
   },
   {
     "id": "42454",
@@ -1013,7 +1013,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797742510000,
     "imageTag": "176dbe1b7cea8cbd0ea4d7267e9d61cb_639334787696288536",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42452",
@@ -1030,7 +1030,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797690437000,
     "imageTag": "8780c61af8be0cce533184b675641d8e_639334787674720922",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42451",
@@ -1047,7 +1047,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797687919000,
     "imageTag": "485fddefddb47f0e5b0c95954819dd3d_639334787663521604",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42450",
@@ -1064,7 +1064,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797685407000,
     "imageTag": "108b69ffdc830bf58934bae3fb15272e_639334787652229784",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42449",
@@ -1081,7 +1081,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797682871000,
     "imageTag": "51e92de1452a4cd4003d06426526893c_639334787641692319",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42448",
@@ -1098,7 +1098,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797660561000,
     "imageTag": "24030b66f9aac8a873ed54f670b43f3d_639334787630925357",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42447",
@@ -1115,7 +1115,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797658022000,
     "imageTag": "cc53eccb747372dd21d82ce41db3f434_639334787619657800",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42453",
@@ -1132,7 +1132,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797617776000,
     "imageTag": "e86d184ed1cdf197d40cd2d928393b4a_639334787685373092",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42446",
@@ -1149,7 +1149,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797599232000,
     "imageTag": "0317c2665e6097cecb0a9c11fa3bf41e_639334787607913228",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42445",
@@ -1166,7 +1166,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797596714000,
     "imageTag": "5091afb69cb977c252eddafcb6cb7459_639334787596746572",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42444",
@@ -1183,7 +1183,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797594996000,
     "imageTag": "a16d4ceb1c3be7503bbb68b8a41d09f8_639334787586347261",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42443",
@@ -1200,7 +1200,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797570502000,
     "imageTag": "5391388fc81ae2d9624b04a2ae2b1d41_639334787575487285",
-    "cover": "/emby-cover/42391.jpg"
+    "cover": null
   },
   {
     "id": "42109",
@@ -1217,7 +1217,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797510047000,
     "imageTag": "6822a5996e5791e0416653e1e8b3a8a2_639334787058257334",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "42107",
@@ -1234,7 +1234,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797508638000,
     "imageTag": "aecbce804586bed8012938d9f88d8e52_639334787048856871",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "42106",
@@ -1251,7 +1251,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797508583000,
     "imageTag": "1010532da6fd39e99ae3e7d96ccf5985_639334787037936334",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "40921",
@@ -1268,7 +1268,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797497850000,
     "imageTag": "da7e0e39a53b496d85e0d5bc1ec894a3_639334783211185365",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "42105",
@@ -1285,7 +1285,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797483805000,
     "imageTag": "ea469cffd8f20779b89026e4540863d1_639334787027491937",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "39408",
@@ -1301,7 +1301,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797341132000,
     "imageTag": "809d05da482544da8561f3d88e59f303_639281681526335410",
-    "cover": "/emby-cover/39408.jpg"
+    "cover": null
   },
   {
     "id": "41844",
@@ -1318,7 +1318,7 @@
     "playedPercent": 32,
     "lastPlayedAt": 1797339468000,
     "imageTag": "0a1a4ff03ce9b423f4c9599664c7dce6_639334748345265064",
-    "cover": "/emby-cover/41842.jpg"
+    "cover": null
   },
   {
     "id": "9080",
@@ -1335,7 +1335,7 @@
     "playedPercent": 31,
     "lastPlayedAt": 1797333623000,
     "imageTag": "baedde12ce645585890d82f82a811233_639334685906692181",
-    "cover": "/emby-cover/7779.jpg"
+    "cover": null
   },
   {
     "id": "9074",
@@ -1352,7 +1352,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797332401000,
     "imageTag": "e0842a83310c7d77d5318ce0f9cf092b_639334685777511435",
-    "cover": "/emby-cover/7779.jpg"
+    "cover": null
   },
   {
     "id": "42135",
@@ -1369,7 +1369,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797331425000,
     "imageTag": "4e7692f89801f56cf07607e1a9bd96c4_639334712565445600",
-    "cover": "/emby-cover/7795.jpg"
+    "cover": null
   },
   {
     "id": "42131",
@@ -1386,7 +1386,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797330987000,
     "imageTag": "de8197438296783173402edc776ad503_639337621239733781",
-    "cover": "/emby-cover/7793.jpg"
+    "cover": null
   },
   {
     "id": "42104",
@@ -1403,7 +1403,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797328436000,
     "imageTag": "0f888cc37fe04051d7164c8be7978792_639334787017215313",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "42097",
@@ -1420,7 +1420,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797257010000,
     "imageTag": "4ff8d0814916274d6e7ff8dc70b190c1_639334787007177087",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "42076",
@@ -1437,7 +1437,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797254475000,
     "imageTag": "cf62baba9638a515509ef91db043d2cc_639334786996212959",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "42065",
@@ -1454,7 +1454,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797251948000,
     "imageTag": "478370bbc8aeeb56647dd82b5d78698a_639334786986165978",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "42055",
@@ -1471,7 +1471,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797251755000,
     "imageTag": "0fd41da7afe0c89d38968e256ea9bd61_639334786974284816",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "42054",
@@ -1488,7 +1488,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797176815000,
     "imageTag": "51566b811b36d08fa33dbc58aa9a25d4_639337621228484107",
-    "cover": "/emby-cover/7793.jpg"
+    "cover": null
   },
   {
     "id": "42130",
@@ -1505,7 +1505,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797175383000,
     "imageTag": "46ed9aa133aaf88ced66c919251862a1_639337919730935374",
-    "cover": "/emby-cover/42068.jpg"
+    "cover": null
   },
   {
     "id": "42053",
@@ -1522,7 +1522,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797164983000,
     "imageTag": "0cc5a2044604771702e67e1955d1bd34_639334786964732727",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "42020",
@@ -1539,7 +1539,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797163161000,
     "imageTag": "8c06fa6661b9122774c8d6cd6c565fcb_639334786954288185",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "42008",
@@ -1556,7 +1556,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797138889000,
     "imageTag": "72ddcb71b863a82780df5077326bcfb9_639334786943865053",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41728",
@@ -1573,7 +1573,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797138841000,
     "imageTag": "8ecc3c62aacaf24f6aab2bfee3a1ac1b_639334786923735743",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41710",
@@ -1590,7 +1590,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797077778000,
     "imageTag": "fb1c4725b5095cfa910449674f2c1fb1_639334786719211012",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41694",
@@ -1607,7 +1607,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797075129000,
     "imageTag": "26e0952699605a63a08f11bf428f89ea_639334786698607953",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41709",
@@ -1624,7 +1624,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797073581000,
     "imageTag": "0b91c22405ef4193e1a99a3fd006e68d_639334786708923709",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41715",
@@ -1641,7 +1641,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1797052151000,
     "imageTag": "d528f67a6a3b90a22ca31144034de4b6_639334786776050687",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "42112",
@@ -1657,7 +1657,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796992710000,
     "imageTag": "426b087bb2ce8f10c401f7a55e177fba_639325531665649919",
-    "cover": "/emby-cover/42112.jpg"
+    "cover": null
   },
   {
     "id": "41729",
@@ -1674,7 +1674,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796905111000,
     "imageTag": "d7ee66dcf4a427daeae483ac0d41aff9_639334786934290057",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41713",
@@ -1691,7 +1691,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796819939000,
     "imageTag": "27dad6f2d709a4958aec26a5469b4028_639334786754039821",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41711",
@@ -1708,7 +1708,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796818150000,
     "imageTag": "b518d90771e1a05db2d25a6f742ae127_639334786729279785",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41714",
@@ -1725,7 +1725,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796797163000,
     "imageTag": "0cde45851f593ff47d4be4e651f34488_639334786765304652",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41712",
@@ -1742,7 +1742,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796794652000,
     "imageTag": "9b7f121869ce03ad308024fdde9b92a8_639334786743692734",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41721",
@@ -1759,7 +1759,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796794365000,
     "imageTag": "0ed7c411a583a89938a0479c18ee6811_639334786849227024",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41727",
@@ -1776,7 +1776,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796732046000,
     "imageTag": "cafa2eb2d59125a32cb73df85e6b7ab0_639334786913485102",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "42096",
@@ -1792,7 +1792,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796658558000,
     "imageTag": "32d6e92d4d110f8e56ca9a6766e5ce1f_639340213112649816",
-    "cover": "/emby-cover/7811.jpg"
+    "cover": null
   },
   {
     "id": "41691",
@@ -1808,7 +1808,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796657469000,
     "imageTag": "e2ab0d3de22331c57f59c01a6419daec_639340213101616890",
-    "cover": "/emby-cover/7811.jpg"
+    "cover": null
   },
   {
     "id": "41415",
@@ -1824,7 +1824,7 @@
     "playedPercent": 89,
     "lastPlayedAt": 1796657054000,
     "imageTag": "3613dc1fcbdfe7b9510335240c43d5ee_639340213056294822",
-    "cover": "/emby-cover/7811.jpg"
+    "cover": null
   },
   {
     "id": "41725",
@@ -1841,7 +1841,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796653782000,
     "imageTag": "f5a3c1d9a361f927a11ff167ee8998ad_639334786892089142",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "42080",
@@ -1857,7 +1857,7 @@
     "playedPercent": 15,
     "lastPlayedAt": 1796611448000,
     "imageTag": "e99aa47aa40997c4145f209ddb326d24_639334728078649122",
-    "cover": "/emby-cover/42078.jpg"
+    "cover": null
   },
   {
     "id": "41719",
@@ -1874,7 +1874,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796561469000,
     "imageTag": "41a21ae90ec4e9e7aba55939639c3801_639334786826765914",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41726",
@@ -1891,7 +1891,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796558938000,
     "imageTag": "e93f84d9efeb3b719f511a4d80e36442_639334786903209691",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41723",
@@ -1908,7 +1908,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796558743000,
     "imageTag": "814e0e9e1d9f9f4c27e7adfd0cdc0bf1_639334786870238400",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41717",
@@ -1925,7 +1925,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796533459000,
     "imageTag": "2cdf9d8012475d59fbbaa35c6f14b5e8_639334786796596496",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "42070",
@@ -1942,7 +1942,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796533441000,
     "imageTag": "309663e1b9270416daca891713db9239_639337919671412751",
-    "cover": "/emby-cover/42068.jpg"
+    "cover": null
   },
   {
     "id": "42073",
@@ -1959,7 +1959,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796471873000,
     "imageTag": "64ad20b65374332d2c41988f20fb9ba5_639337919704134193",
-    "cover": "/emby-cover/42068.jpg"
+    "cover": null
   },
   {
     "id": "42072",
@@ -1976,7 +1976,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796471798000,
     "imageTag": "898a7e11866ee42ddf434951d2c54177_639337919691187053",
-    "cover": "/emby-cover/42068.jpg"
+    "cover": null
   },
   {
     "id": "42057",
@@ -1993,7 +1993,7 @@
     "playedPercent": 87,
     "lastPlayedAt": 1796470644000,
     "imageTag": "92dbbe44b273d622442122d17d4cdadd_639334694494700322",
-    "cover": "/emby-cover/7782.jpg"
+    "cover": null
   },
   {
     "id": "42058",
@@ -2010,7 +2010,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796469456000,
     "imageTag": "30a9bf4e9f158edec2b8d622095c7e1b_639334712551986418",
-    "cover": "/emby-cover/7795.jpg"
+    "cover": null
   },
   {
     "id": "42012",
@@ -2026,7 +2026,7 @@
     "playedPercent": 3,
     "lastPlayedAt": 1796450488000,
     "imageTag": "0209700b10c1077c65262edec3d7c52b_639317219131588139",
-    "cover": "/emby-cover/42012.jpg"
+    "cover": null
   },
   {
     "id": "41731",
@@ -2042,7 +2042,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796391664000,
     "imageTag": "231d3233b273aa2bbf2414d7d6142a61_639316512526466169",
-    "cover": "/emby-cover/41731.jpg"
+    "cover": null
   },
   {
     "id": "41716",
@@ -2059,7 +2059,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796219667000,
     "imageTag": "1de093a284d96f23a2f46f976e922604_639334786786210265",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41720",
@@ -2076,7 +2076,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796217176000,
     "imageTag": "2a15dbccb83ccbadc3c6822582fc418f_639334786838488807",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41718",
@@ -2093,7 +2093,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796214665000,
     "imageTag": "a9e25c79dafb092da104326296596597_639334786809848982",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41724",
@@ -2110,7 +2110,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796134749000,
     "imageTag": "dd1d81f06d5ef3de3d3e07d2d44680ad_639334786880747097",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41722",
@@ -2127,7 +2127,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796133510000,
     "imageTag": "9178e329cc96d5b5b605442e4fd71c8d_639334786859708881",
-    "cover": "/emby-cover/41692.jpg"
+    "cover": null
   },
   {
     "id": "41033",
@@ -2144,7 +2144,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1796047275000,
     "imageTag": "c986099912e41924326708e73cf83fe2_639334799703001885",
-    "cover": "/emby-cover/40859.jpg"
+    "cover": null
   },
   {
     "id": "41459",
@@ -2161,7 +2161,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795954878000,
     "imageTag": "7f250a7942220814a8886fc451c3ba13_639338535305728707",
-    "cover": "/emby-cover/7795.jpg"
+    "cover": null
   },
   {
     "id": "41458",
@@ -2178,7 +2178,7 @@
     "playedPercent": 85,
     "lastPlayedAt": 1795953692000,
     "imageTag": "db53b4591f04e5ced675cab1f50168ec_639334694469580761",
-    "cover": "/emby-cover/7782.jpg"
+    "cover": null
   },
   {
     "id": "30089",
@@ -2194,7 +2194,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795860488000,
     "imageTag": "b037bcc0f206ab00bd77aeefca515154_639252152711400000",
-    "cover": "/emby-cover/30089.jpg"
+    "cover": null
   },
   {
     "id": "40802",
@@ -2210,7 +2210,7 @@
     "playedPercent": 36,
     "lastPlayedAt": 1795791083000,
     "imageTag": "34d12a05664d32b4447e8c52c63162a0_639334795981029665",
-    "cover": "/emby-cover/40781.jpg"
+    "cover": null
   },
   {
     "id": "40801",
@@ -2226,7 +2226,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795788148000,
     "imageTag": "27a6782e356a5b39a8d6360c034f5363_639334795991251262",
-    "cover": "/emby-cover/40781.jpg"
+    "cover": null
   },
   {
     "id": "41420",
@@ -2241,7 +2241,7 @@
     "played": false,
     "playedPercent": 85,
     "lastPlayedAt": 1795787027000,
-    "cover": "/emby-cover/7812.jpg"
+    "cover": null
   },
   {
     "id": "41330",
@@ -2256,7 +2256,7 @@
     "played": false,
     "playedPercent": 86,
     "lastPlayedAt": 1795786018000,
-    "cover": "/emby-cover/7812.jpg"
+    "cover": null
   },
   {
     "id": "41423",
@@ -2272,7 +2272,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795779472000,
     "imageTag": "2fe45d925ae1a36464e1deba39e2187e_639313472224992394",
-    "cover": "/emby-cover/41423.jpg"
+    "cover": null
   },
   {
     "id": "41421",
@@ -2289,7 +2289,7 @@
     "playedPercent": 85,
     "lastPlayedAt": 1795756137000,
     "imageTag": "5ceb29eb11b26a87c27e9287e04f48f0_639337621215765427",
-    "cover": "/emby-cover/7793.jpg"
+    "cover": null
   },
   {
     "id": "41331",
@@ -2306,7 +2306,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795756131000,
     "imageTag": "eb71ab7725026ab9d042b9361fcaa687_639337621204536743",
-    "cover": "/emby-cover/7793.jpg"
+    "cover": null
   },
   {
     "id": "40966",
@@ -2321,7 +2321,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1795701317000,
-    "cover": "/emby-cover/7812.jpg"
+    "cover": null
   },
   {
     "id": "40930",
@@ -2336,7 +2336,7 @@
     "played": false,
     "playedPercent": 87,
     "lastPlayedAt": 1795700362000,
-    "cover": "/emby-cover/7812.jpg"
+    "cover": null
   },
   {
     "id": "40616",
@@ -2353,7 +2353,7 @@
     "playedPercent": 88,
     "lastPlayedAt": 1795699241000,
     "imageTag": "fcf1becaf2c32fd1ca62bdef9e7d05e7_639336233721320711",
-    "cover": "/emby-cover/7812.jpg"
+    "cover": null
   },
   {
     "id": "39419",
@@ -2370,7 +2370,7 @@
     "playedPercent": 87,
     "lastPlayedAt": 1795698922000,
     "imageTag": "cd98c71a9f7f5c3575ffde6767dd5b6f_639336233699092249",
-    "cover": "/emby-cover/7812.jpg"
+    "cover": null
   },
   {
     "id": "30313",
@@ -2387,7 +2387,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795697584000,
     "imageTag": "54dafaaea34a71d07756b770790df727_639334790343214523",
-    "cover": "/emby-cover/30308.jpg"
+    "cover": null
   },
   {
     "id": "30312",
@@ -2404,7 +2404,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795613657000,
     "imageTag": "6c44bdbe8921d470a08932de458dffef_639334790329453880",
-    "cover": "/emby-cover/30308.jpg"
+    "cover": null
   },
   {
     "id": "30311",
@@ -2421,7 +2421,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795610746000,
     "imageTag": "61c432eec2999158c13eb3378d0b1f8d_639334790318006217",
-    "cover": "/emby-cover/30308.jpg"
+    "cover": null
   },
   {
     "id": "28091",
@@ -2438,7 +2438,7 @@
     "playedPercent": 16,
     "lastPlayedAt": 1795527150000,
     "imageTag": "88d66968c11a4b905763848862741207_639334705996365916",
-    "cover": "/emby-cover/7791.jpg"
+    "cover": null
   },
   {
     "id": "28097",
@@ -2455,7 +2455,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795526148000,
     "imageTag": "93c9b26fc3f29aa323c88d3bdfdc4a61_639334706096216589",
-    "cover": "/emby-cover/7791.jpg"
+    "cover": null
   },
   {
     "id": "28086",
@@ -2472,7 +2472,7 @@
     "playedPercent": 88,
     "lastPlayedAt": 1795525127000,
     "imageTag": "a0f1efb49d6062f21eefff9f591d8ce8_639334705901813353",
-    "cover": "/emby-cover/7791.jpg"
+    "cover": null
   },
   {
     "id": "30042",
@@ -2488,7 +2488,7 @@
     "playedPercent": 46,
     "lastPlayedAt": 1795521977000,
     "imageTag": "6baa109ac4daa4afdec1e1d1268cf1ce_639252207105840000",
-    "cover": "/emby-cover/30042.jpg"
+    "cover": null
   },
   {
     "id": "9079",
@@ -2505,7 +2505,7 @@
     "playedPercent": 52,
     "lastPlayedAt": 1795438933000,
     "imageTag": "355b9f9f69c13128ac58516576d4ee86_639334685885434734",
-    "cover": "/emby-cover/7779.jpg"
+    "cover": null
   },
   {
     "id": "9075",
@@ -2522,7 +2522,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795437559000,
     "imageTag": "6e26f211ad7b64a73d493a869024159b_639334685806552432",
-    "cover": "/emby-cover/7779.jpg"
+    "cover": null
   },
   {
     "id": "9078",
@@ -2539,7 +2539,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795435492000,
     "imageTag": "389b96d23d01462ce3c74a9fe43b8d7a_639334685871793475",
-    "cover": "/emby-cover/7779.jpg"
+    "cover": null
   },
   {
     "id": "9077",
@@ -2556,7 +2556,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795434192000,
     "imageTag": "eb128796da94a2a8c0472dcdbcb361f9_639334685848221443",
-    "cover": "/emby-cover/7779.jpg"
+    "cover": null
   },
   {
     "id": "9072",
@@ -2573,7 +2573,7 @@
     "playedPercent": 83,
     "lastPlayedAt": 1795358088000,
     "imageTag": "64b43ce0bfd5be29dcbd4b195d0d84d2_639334685729227447",
-    "cover": "/emby-cover/7779.jpg"
+    "cover": null
   },
   {
     "id": "9066",
@@ -2590,7 +2590,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795356863000,
     "imageTag": "c2202f65874eacdf3e070d2ef61e86e9_639334685582741148",
-    "cover": "/emby-cover/7779.jpg"
+    "cover": null
   },
   {
     "id": "9062",
@@ -2607,7 +2607,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795355863000,
     "imageTag": "e2f08f79d8d0629aacd65d056442305d_639334685477865863",
-    "cover": "/emby-cover/7779.jpg"
+    "cover": null
   },
   {
     "id": "9067",
@@ -2624,7 +2624,7 @@
     "playedPercent": 11,
     "lastPlayedAt": 1795355839000,
     "imageTag": "eba0e9f7b7017f9f627514ce6386be1b_639334685622862872",
-    "cover": "/emby-cover/7779.jpg"
+    "cover": null
   },
   {
     "id": "9063",
@@ -2641,7 +2641,7 @@
     "playedPercent": 65,
     "lastPlayedAt": 1795355753000,
     "imageTag": "ac09308c7ebf8ecb0bec169edcfda0fb_639334685504857802",
-    "cover": "/emby-cover/7779.jpg"
+    "cover": null
   },
   {
     "id": "9071",
@@ -2658,7 +2658,7 @@
     "playedPercent": 16,
     "lastPlayedAt": 1795355671000,
     "imageTag": "98294e9ad0935b759ed28756bf0ec0e9_639334685708626561",
-    "cover": "/emby-cover/7779.jpg"
+    "cover": null
   },
   {
     "id": "9073",
@@ -2675,7 +2675,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795354606000,
     "imageTag": "1558132aadb14c8d9ba18e468f7997f7_639334685752228437",
-    "cover": "/emby-cover/7779.jpg"
+    "cover": null
   },
   {
     "id": "39338",
@@ -2691,7 +2691,7 @@
     "playedPercent": 38,
     "lastPlayedAt": 1795334034000,
     "imageTag": "86a189902085f83084490d4ffd62ca79_639280987955813898",
-    "cover": "/emby-cover/39338.jpg"
+    "cover": null
   },
   {
     "id": "30082",
@@ -2707,7 +2707,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795324646000,
     "imageTag": "7879ac90cc004ca127673d84ae8bd6e8_639252208922920000",
-    "cover": "/emby-cover/30082.jpg"
+    "cover": null
   },
   {
     "id": "41372",
@@ -2723,7 +2723,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795268734000,
     "imageTag": "12c52cc381d97fdf6635539e741963c3_639252176231000000",
-    "cover": "/emby-cover/41372.jpg"
+    "cover": null
   },
   {
     "id": "41333",
@@ -2739,7 +2739,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795259418000,
     "imageTag": "d0e286d87b4bcd8e04358bef6f8a90ef_639307581048779994",
-    "cover": "/emby-cover/41333.jpg"
+    "cover": null
   },
   {
     "id": "41369",
@@ -2756,7 +2756,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795240976000,
     "imageTag": "e7f300a466485ffc482fca8e050e0d8c_639334712525225902",
-    "cover": "/emby-cover/7795.jpg"
+    "cover": null
   },
   {
     "id": "41368",
@@ -2773,7 +2773,7 @@
     "playedPercent": 86,
     "lastPlayedAt": 1795240354000,
     "imageTag": "2ccfa8c61fcacaf2ede408faf62f2486_639334694430348485",
-    "cover": "/emby-cover/7782.jpg"
+    "cover": null
   },
   {
     "id": "41063",
@@ -2790,7 +2790,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795239212000,
     "imageTag": "4f0b15ae4cf8175ab14ad8055e502da5_639334694376528570",
-    "cover": "/emby-cover/7782.jpg"
+    "cover": null
   },
   {
     "id": "40969",
@@ -2806,7 +2806,7 @@
     "playedPercent": 4,
     "lastPlayedAt": 1795177469000,
     "imageTag": "05d721b63e051d9be0ae91382514c458_639300656910111689",
-    "cover": "/emby-cover/40969.jpg"
+    "cover": null
   },
   {
     "id": "28522",
@@ -2823,7 +2823,7 @@
     "playedPercent": 61,
     "lastPlayedAt": 1795012232000,
     "imageTag": "9b4050c1631b8bb054412a6458b6c9c4_639339385741734578",
-    "cover": "/emby-cover/7787.jpg"
+    "cover": null
   },
   {
     "id": "28525",
@@ -2840,7 +2840,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795011204000,
     "imageTag": "332f5abaf3ef7c4df043ddaf41f7bfd0_639339385781376548",
-    "cover": "/emby-cover/7787.jpg"
+    "cover": null
   },
   {
     "id": "28539",
@@ -2857,7 +2857,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795010084000,
     "imageTag": "8ed438200cbb7dd8d46204083cd752bb_639339385998187302",
-    "cover": "/emby-cover/7787.jpg"
+    "cover": null
   },
   {
     "id": "41322",
@@ -2873,7 +2873,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795008517000,
     "imageTag": "99bca0492832740354b345957b849199_639340213003932432",
-    "cover": "/emby-cover/7811.jpg"
+    "cover": null
   },
   {
     "id": "40967",
@@ -2889,7 +2889,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795007226000,
     "imageTag": "101c0672d482d7ad9caf8ecb76523a97_639340212987091664",
-    "cover": "/emby-cover/7811.jpg"
+    "cover": null
   },
   {
     "id": "40809",
@@ -2905,7 +2905,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795006162000,
     "imageTag": "49c2c2d24c32eb490b8fe70945a59492_639340212924168792",
-    "cover": "/emby-cover/7811.jpg"
+    "cover": null
   },
   {
     "id": "40436",
@@ -2921,7 +2921,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795005087000,
     "imageTag": "4e8f97d7adc1f8de3a37a2a84bbac797_639340212878886726",
-    "cover": "/emby-cover/7811.jpg"
+    "cover": null
   },
   {
     "id": "28304",
@@ -2937,7 +2937,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795003805000,
     "imageTag": "75f6805b751d8dd85adfa3f1090ab011_639340212346622424",
-    "cover": "/emby-cover/7811.jpg"
+    "cover": null
   },
   {
     "id": "28305",
@@ -2953,7 +2953,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1795002634000,
     "imageTag": "a87bac7f65f81bb4b0d2c4cb0e8958d0_639340212377343827",
-    "cover": "/emby-cover/7811.jpg"
+    "cover": null
   },
   {
     "id": "28312",
@@ -2969,7 +2969,7 @@
     "playedPercent": 85,
     "lastPlayedAt": 1795001629000,
     "imageTag": "ef4ccd836d68c9ee32fd393b838b4c64_639340212815843848",
-    "cover": "/emby-cover/7811.jpg"
+    "cover": null
   },
   {
     "id": "28300",
@@ -2985,7 +2985,7 @@
     "playedPercent": 8,
     "lastPlayedAt": 1795001609000,
     "imageTag": "1e58b814ce277b3d5a83df6cdc06b540_639340212070449807",
-    "cover": "/emby-cover/7811.jpg"
+    "cover": null
   },
   {
     "id": "28306",
@@ -3001,7 +3001,7 @@
     "playedPercent": 21,
     "lastPlayedAt": 1795001411000,
     "imageTag": "8be63701f17fd15a770319256bbc22b6_639340212401264920",
-    "cover": "/emby-cover/7811.jpg"
+    "cover": null
   },
   {
     "id": "41020",
@@ -3018,7 +3018,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794924159000,
     "imageTag": "2542a0e33f362ef9a20ce6d2d9297d07_639334786328021112",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "41019",
@@ -3035,7 +3035,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794921644000,
     "imageTag": "c9d35654d1ec792468db13fc9f17b4f3_639334786316660543",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "41064",
@@ -3052,7 +3052,7 @@
     "playedPercent": 4,
     "lastPlayedAt": 1794921584000,
     "imageTag": "0e4d1e413bf193d6e2387c962d7ae6b1_639334786361702795",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "41039",
@@ -3069,7 +3069,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794902400000,
     "imageTag": "ffbfd807749b5508f8cbe5748b289cf0_639334786350476086",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "41036",
@@ -3086,7 +3086,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794899751000,
     "imageTag": "2bff02d349c85094d2782bf1cddea3d6_639334786338661644",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "40993",
@@ -3103,7 +3103,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794892009000,
     "imageTag": "2dc76d5d659aedd42de01c4992f2a57d_639334786127731071",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "40994",
@@ -3120,7 +3120,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794889500000,
     "imageTag": "50ffb869a730114ca5ea652fdba946c5_639334786144627625",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "41031",
@@ -3137,7 +3137,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794844114000,
     "imageTag": "34bce907b3f4fcdd5ec1e682084a750b_639337621191613711",
-    "cover": "/emby-cover/7793.jpg"
+    "cover": null
   },
   {
     "id": "41065",
@@ -3154,7 +3154,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794843147000,
     "imageTag": "d8792ac2676bea4024ce2dc46b749a42_639338524936584402",
-    "cover": "/emby-cover/7795.jpg"
+    "cover": null
   },
   {
     "id": "40959",
@@ -3171,7 +3171,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794841385000,
     "imageTag": "2f9909f921bbb187f27474794b8ea8a7_639338524894462516",
-    "cover": "/emby-cover/7795.jpg"
+    "cover": null
   },
   {
     "id": "40996",
@@ -3188,7 +3188,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794838874000,
     "imageTag": "a1258c22d5b086f27f5148662bf8257e_639334786166903074",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "40997",
@@ -3205,7 +3205,7 @@
     "playedPercent": 83,
     "lastPlayedAt": 1794748897000,
     "imageTag": "7b0008d98c6a0203e6f36d1baa3a597e_639334786178173604",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "40995",
@@ -3222,7 +3222,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794746424000,
     "imageTag": "1060ca5155b57a499a59bf6b6fbdc4e6_639334786155465371",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "40998",
@@ -3239,7 +3239,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794672702000,
     "imageTag": "0d345c6ad25a41c9360e8ecf506007e8_639334786189534174",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "41008",
@@ -3256,7 +3256,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794670029000,
     "imageTag": "ddf7bf6f6f0e7324e6c087f6f4bf53ea_639334786306140017",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "41007",
@@ -3273,7 +3273,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794667348000,
     "imageTag": "19ecfb2471bd2cb7eb85dd0aa16721ab_639334786294804850",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "41006",
@@ -3290,7 +3290,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794664689000,
     "imageTag": "4982d94cdef5e92619fe6d0defd7cc2a_639334786276761932",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "41005",
@@ -3307,7 +3307,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794662183000,
     "imageTag": "145cd8e8d8e681546c35d4617fda3117_639334786265617988",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "41003",
@@ -3324,7 +3324,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794659576000,
     "imageTag": "4f616fc6dcb912b13cc32f1b53e45114_639334786243496880",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "40963",
@@ -3341,7 +3341,7 @@
     "playedPercent": 87,
     "lastPlayedAt": 1794633824000,
     "imageTag": "12ca1333e5112787771372d4220f9e28_639334694340726971",
-    "cover": "/emby-cover/7782.jpg"
+    "cover": null
   },
   {
     "id": "41018",
@@ -3358,7 +3358,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794501644000,
     "imageTag": "44c120b81b5731ed01b4ff0d6a360317_639334796258721282",
-    "cover": "/emby-cover/41009.jpg"
+    "cover": null
   },
   {
     "id": "41016",
@@ -3375,7 +3375,7 @@
     "playedPercent": 84,
     "lastPlayedAt": 1794500886000,
     "imageTag": "7777195b605704d4a3db769f7340c0a0_639334796236687946",
-    "cover": "/emby-cover/41009.jpg"
+    "cover": null
   },
   {
     "id": "41012",
@@ -3392,7 +3392,7 @@
     "playedPercent": 83,
     "lastPlayedAt": 1794500158000,
     "imageTag": "0df4359dbd53e2fd8501031bace1737f_639334796193144688",
-    "cover": "/emby-cover/41009.jpg"
+    "cover": null
   },
   {
     "id": "41017",
@@ -3409,7 +3409,7 @@
     "playedPercent": 83,
     "lastPlayedAt": 1794499288000,
     "imageTag": "d302ff0f4aa3f59e4efaa58967e9fc0b_639334796247693407",
-    "cover": "/emby-cover/41009.jpg"
+    "cover": null
   },
   {
     "id": "41011",
@@ -3426,7 +3426,7 @@
     "playedPercent": 85,
     "lastPlayedAt": 1794497976000,
     "imageTag": "f5f85611e24a254cf75abe0bae3489cd_639334796181535912",
-    "cover": "/emby-cover/41009.jpg"
+    "cover": null
   },
   {
     "id": "41014",
@@ -3443,7 +3443,7 @@
     "playedPercent": 85,
     "lastPlayedAt": 1794497053000,
     "imageTag": "735022cbb45c4d4ebf57b1f6dff92275_639334796214873778",
-    "cover": "/emby-cover/41009.jpg"
+    "cover": null
   },
   {
     "id": "41015",
@@ -3460,7 +3460,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794495318000,
     "imageTag": "212895fe7d2fbbf46278c7746c90d4e6_639334796225469789",
-    "cover": "/emby-cover/41009.jpg"
+    "cover": null
   },
   {
     "id": "41013",
@@ -3477,7 +3477,7 @@
     "playedPercent": 87,
     "lastPlayedAt": 1794494831000,
     "imageTag": "b154c7e48965f93d5050232e1ee2cfc6_639334796204489922",
-    "cover": "/emby-cover/41009.jpg"
+    "cover": null
   },
   {
     "id": "41002",
@@ -3494,7 +3494,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1794486859000,
     "imageTag": "b9eb3602b7f7c99bc21502153a28b110_639334786232896349",
-    "cover": "/emby-cover/40991.jpg"
+    "cover": null
   },
   {
     "id": "40745",
@@ -3511,7 +3511,7 @@
     "playedPercent": 5,
     "lastPlayedAt": 1794139324000,
     "imageTag": "74f91f2a4171562667d602a8a269cc31_639334785413939073",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40744",
@@ -3528,7 +3528,7 @@
     "playedPercent": 7,
     "lastPlayedAt": 1794139299000,
     "imageTag": "16f91de54cd880fa84c86eb88eeaaab7_639334785403698641",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40954",
@@ -3545,7 +3545,7 @@
     "playedPercent": 86,
     "lastPlayedAt": 1794073295000,
     "imageTag": "549541cbef44f673271177fc89e05667_639337621180491663",
-    "cover": "/emby-cover/7793.jpg"
+    "cover": null
   },
   {
     "id": "40918",
@@ -3562,7 +3562,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793966842000,
     "imageTag": "b8bf016db2e1a65027fe0f086221a1ec_639334783178044097",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "40920",
@@ -3579,7 +3579,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793854551000,
     "imageTag": "170473f60877573a962545265d7371d7_639334783200495563",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "40919",
@@ -3596,7 +3596,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793853503000,
     "imageTag": "92efea903b8323514ecabaa261778865_639334783189045591",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "40886",
@@ -3612,7 +3612,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793851282000,
     "imageTag": "ada158abd0dad7dff90fff66211e8c4b_639292068796238954",
-    "cover": "/emby-cover/40886.jpg"
+    "cover": null
   },
   {
     "id": "40703",
@@ -3629,7 +3629,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793710277000,
     "imageTag": "786b43cec54b06046735369031179a10_639334785392740409",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40702",
@@ -3646,7 +3646,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793707822000,
     "imageTag": "29dec9237b96c1ade89a53cc9cf3fde5_639334785383571502",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "28351",
@@ -3661,7 +3661,7 @@
     "played": false,
     "playedPercent": 13,
     "lastPlayedAt": 1793687719000,
-    "cover": "/emby-cover/25487.jpg"
+    "cover": null
   },
   {
     "id": "28353",
@@ -3676,7 +3676,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793687162000,
-    "cover": "/emby-cover/25487.jpg"
+    "cover": null
   },
   {
     "id": "40615",
@@ -3693,7 +3693,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793623773000,
     "imageTag": "4ca63b36fb5feb631d60435dfe11c4f4_639334785373528851",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40614",
@@ -3710,7 +3710,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793621250000,
     "imageTag": "49ee738c17d790bd70dcd25ea3c7b785_639334785364056969",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40746",
@@ -3727,7 +3727,7 @@
     "playedPercent": 86,
     "lastPlayedAt": 1793598026000,
     "imageTag": "af454c74e6698461fdb3da2d2338ccca_639334694310125604",
-    "cover": "/emby-cover/7782.jpg"
+    "cover": null
   },
   {
     "id": "40810",
@@ -3744,7 +3744,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793595400000,
     "imageTag": "1c7c9f49f6ee85d36cfd6da58b615a7f_639334783168568811",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "40748",
@@ -3761,7 +3761,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793542411000,
     "imageTag": "b5094dffe6deebe8d942fa6f7c784f16_639338524850060527",
-    "cover": "/emby-cover/7795.jpg"
+    "cover": null
   },
   {
     "id": "40605",
@@ -3778,7 +3778,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793542263000,
     "imageTag": "8d7eba38e6797eeeacee8537060469bc_639334785343810720",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40606",
@@ -3795,7 +3795,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793539759000,
     "imageTag": "e2593e4a5b54ed68a260fa56eee502cf_639334785353296516",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40443",
@@ -3812,7 +3812,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793537281000,
     "imageTag": "1d9dd82d2f82fa2a3e1ab32f9af27810_639334785333740842",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40803",
@@ -3829,7 +3829,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793508398000,
     "imageTag": "7c44cbe1949d1d47e62fac21b0b44468_639334783157058801",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "30029",
@@ -3845,7 +3845,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793462878000,
     "imageTag": "36be10222b71b7ce9358241766f57008_639279256752406055",
-    "cover": "/emby-cover/30029.jpg"
+    "cover": null
   },
   {
     "id": "40560",
@@ -3862,7 +3862,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793455307000,
     "imageTag": "587220d4756c8dcf55f411e171f10602_639334795863422400",
-    "cover": "/emby-cover/40521.jpg"
+    "cover": null
   },
   {
     "id": "40749",
@@ -3879,7 +3879,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793450394000,
     "imageTag": "15c4cd5148c94ca55456c4b180275c31_639334783147105574",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "40739",
@@ -3896,7 +3896,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793449657000,
     "imageTag": "178e096192149b5391017e8b5d5e7bea_639334783136988551",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "40701",
@@ -3913,7 +3913,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793447141000,
     "imageTag": "a2e3194234ee891f0029d11f33503a77_639334783126864978",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "40157",
@@ -3928,7 +3928,7 @@
     "played": false,
     "playedPercent": 13,
     "lastPlayedAt": 1793376018000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "40155",
@@ -3943,7 +3943,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1793375713000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "40738",
@@ -3960,7 +3960,7 @@
     "playedPercent": 86,
     "lastPlayedAt": 1793374547000,
     "imageTag": "79774135e6b7a87bab04b907aaf2387f_639337621169383220",
-    "cover": "/emby-cover/7793.jpg"
+    "cover": null
   },
   {
     "id": "40278",
@@ -3977,7 +3977,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793374541000,
     "imageTag": "c434a413ae54f3c65bf0bacc56c78c78_639337621158370874",
-    "cover": "/emby-cover/7793.jpg"
+    "cover": null
   },
   {
     "id": "40448",
@@ -3994,7 +3994,7 @@
     "playedPercent": 31,
     "lastPlayedAt": 1793373542000,
     "imageTag": "0026de7a19fc252612fd44ada54f6738_639334795549529358",
-    "cover": "/emby-cover/40446.jpg"
+    "cover": null
   },
   {
     "id": "40442",
@@ -4011,7 +4011,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793364608000,
     "imageTag": "4fb339a3f578601814b891c1e63ed252_639334785324096022",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40335",
@@ -4028,7 +4028,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793361943000,
     "imageTag": "7a8aa331fb7b8b86aacdac0395c4b69b_639334785314164713",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40334",
@@ -4045,7 +4045,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793282582000,
     "imageTag": "173a50a146a1c404858e677ff4055e43_639334785304294450",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40328",
@@ -4062,7 +4062,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793280048000,
     "imageTag": "c24b4f9275acd50ef1ed7c44a980668e_639334785248385602",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40326",
@@ -4079,7 +4079,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793277527000,
     "imageTag": "aca11f2ee92a0eb6f315c3193f813823_639334785227093013",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40320",
@@ -4096,7 +4096,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793193995000,
     "imageTag": "a4b7983cbbee02c752b9ed98e56890c4_639334785193496322",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40319",
@@ -4113,7 +4113,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793190577000,
     "imageTag": "d0f5ebb3b4622d486679c73d72213777_639334785183907340",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40608",
@@ -4130,7 +4130,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793184565000,
     "imageTag": "6a7af3ee8dd9e6b6ffac883965e6548e_639334783100584049",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "40376",
@@ -4147,7 +4147,7 @@
     "playedPercent": 31,
     "lastPlayedAt": 1793113385000,
     "imageTag": "09a34667105a8277cc6fb7ed317b9a79_639334795354843848",
-    "cover": "/emby-cover/40374.jpg"
+    "cover": null
   },
   {
     "id": "40333",
@@ -4164,7 +4164,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793110783000,
     "imageTag": "0f901bccd361a2aa4bcf5e116f94fa12_639334785294433137",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40332",
@@ -4181,7 +4181,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793108267000,
     "imageTag": "f6dae5ba03b9a88126caf4b8953f9b93_639334785284821099",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40331",
@@ -4198,7 +4198,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793079846000,
     "imageTag": "41ea7e0a9b103a4165dd4062b38030bc_639334785273566208",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40330",
@@ -4215,7 +4215,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793075868000,
     "imageTag": "d11b90df3ce9be667ed340ba70d30bec_639334785259726868",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40327",
@@ -4232,7 +4232,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793018499000,
     "imageTag": "756d88d50e803b4c6930e0d6bccc62b2_639334785237966623",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40329",
@@ -4249,7 +4249,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1793015884000,
     "imageTag": "13549b01980bcb26ced49d5574db309e_639334785203690960",
-    "cover": "/emby-cover/40317.jpg"
+    "cover": null
   },
   {
     "id": "40438",
@@ -4266,7 +4266,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792991322000,
     "imageTag": "582b3bcbf2bc9ca3ca5cdb0f35687d7e_639334783089974714",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "40304",
@@ -4283,7 +4283,7 @@
     "playedPercent": 87,
     "lastPlayedAt": 1792938361000,
     "imageTag": "bdd9c1fc5e3673ca32cd14c39de44427_639334694246351099",
-    "cover": "/emby-cover/7782.jpg"
+    "cover": null
   },
   {
     "id": "28427",
@@ -4300,7 +4300,7 @@
     "playedPercent": 87,
     "lastPlayedAt": 1792937287000,
     "imageTag": "17eab6fb117c3f8dafab6bbdf8f3168d_639334692566893392",
-    "cover": "/emby-cover/7782.jpg"
+    "cover": null
   },
   {
     "id": "30030",
@@ -4316,7 +4316,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792928325000,
     "imageTag": "7d8725a14cccce174e56afa66f0212e9_639279254070715742",
-    "cover": "/emby-cover/30030.jpg"
+    "cover": null
   },
   {
     "id": "40316",
@@ -4333,7 +4333,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792904306000,
     "imageTag": "0148703c019da12f37ea7f877c3a88ca_639334783079574215",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "40154",
@@ -4348,7 +4348,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792855157000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "40305",
@@ -4365,7 +4365,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792853036000,
     "imageTag": "fab8d5a785aa84eefa8e18dd8dd75ecf_639334712471220708",
-    "cover": "/emby-cover/7795.jpg"
+    "cover": null
   },
   {
     "id": "40287",
@@ -4381,7 +4381,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792846283000,
     "imageTag": "b06cfccb0b1393e67f7457379b91b915_639283503256727850",
-    "cover": "/emby-cover/40287.jpg"
+    "cover": null
   },
   {
     "id": "40307",
@@ -4398,7 +4398,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792822698000,
     "imageTag": "deb8ce08354c7c125cfc1dad4eb4a655_639334783069113678",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "40158",
@@ -4415,7 +4415,7 @@
     "playedPercent": 4,
     "lastPlayedAt": 1792736847000,
     "imageTag": "9bd3da5c09c47b4fa6cf8bd266147073_639334783048648145",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "39404",
@@ -4432,7 +4432,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792736817000,
     "imageTag": "96e71b8aea89027d379f585c3ad27f3e_639334783037924871",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "40160",
@@ -4448,7 +4448,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792736716000,
     "imageTag": "a0e97b358d4ef06dccd862e2100c1610_639282618536955977",
-    "cover": "/emby-cover/40160.jpg"
+    "cover": null
   },
   {
     "id": "40283",
@@ -4465,7 +4465,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792733122000,
     "imageTag": "342d975bb71435e9bdd8c385c15d341a_639334783058689324",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "28315",
@@ -4482,7 +4482,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792681781000,
     "imageTag": "eb69ec6643c311990144d36f41a2f844_639336233564980753",
-    "cover": "/emby-cover/7812.jpg"
+    "cover": null
   },
   {
     "id": "40234",
@@ -4498,7 +4498,7 @@
     "played": false,
     "playedPercent": 26,
     "lastPlayedAt": 1792681067000,
-    "cover": "/emby-cover/40228.jpg"
+    "cover": null
   },
   {
     "id": "39464",
@@ -4515,7 +4515,7 @@
     "playedPercent": 27,
     "lastPlayedAt": 1792632784000,
     "imageTag": "77811d8db73869d0cf65509f59c58bd9_639334784331084721",
-    "cover": "/emby-cover/39420.jpg"
+    "cover": null
   },
   {
     "id": "39403",
@@ -4530,7 +4530,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792595714000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "39400",
@@ -4545,7 +4545,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792595272000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "39402",
@@ -4560,7 +4560,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792594598000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "39401",
@@ -4575,7 +4575,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792594049000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "39405",
@@ -4592,7 +4592,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792588265000,
     "imageTag": "f85e532075887624c056fd5c4ec4851a_639334783028123395",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "39193",
@@ -4609,7 +4609,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792559279000,
     "imageTag": "c9535eed15194fdf723b132520549d0c_639334783016740188",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "39218",
@@ -4624,7 +4624,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792509816000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "39217",
@@ -4639,7 +4639,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792509444000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "39215",
@@ -4654,7 +4654,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792508998000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "39209",
@@ -4669,7 +4669,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792508662000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "39220",
@@ -4684,7 +4684,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792508160000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "39216",
@@ -4699,7 +4699,7 @@
     "played": false,
     "playedPercent": 90,
     "lastPlayedAt": 1792507775000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "39208",
@@ -4714,7 +4714,7 @@
     "played": false,
     "playedPercent": 90,
     "lastPlayedAt": 1792507351000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "39219",
@@ -4729,7 +4729,7 @@
     "played": false,
     "playedPercent": 89,
     "lastPlayedAt": 1792506699000,
-    "cover": "/emby-cover/39206.jpg"
+    "cover": null
   },
   {
     "id": "39192",
@@ -4746,7 +4746,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792503493000,
     "imageTag": "f622d9d35e4c03ea11abd0c1caa0c657_639334783005453675",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "39190",
@@ -4763,7 +4763,7 @@
     "playedPercent": 9,
     "lastPlayedAt": 1792481980000,
     "imageTag": "cdbdbd5805a7e41b78540ac0a37b6a25_639334727503722113",
-    "cover": "/emby-cover/39180.jpg"
+    "cover": null
   },
   {
     "id": "28984",
@@ -4780,7 +4780,7 @@
     "playedPercent": 5,
     "lastPlayedAt": 1792472074000,
     "imageTag": "72e48466ce24ec9dd5c95fbed5a116c7_639334782994830816",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "28982",
@@ -4797,7 +4797,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792416033000,
     "imageTag": "07020b55654f255d7f8894bd42436ffe_639334782973624740",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "28983",
@@ -4814,7 +4814,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792413179000,
     "imageTag": "1b66b2a71135ceb0bd4e242fda4f8402_639334782983996509",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "28980",
@@ -4831,7 +4831,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792412510000,
     "imageTag": "d4b09155f49253e337c2f78bdc9a31d8_639334782949364261",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "28981",
@@ -4848,7 +4848,7 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792390184000,
     "imageTag": "705849cc84eb16282c5692d49bd13fe2_639334782959560739",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   },
   {
     "id": "28975",
@@ -4865,6 +4865,6 @@
     "playedPercent": 100,
     "lastPlayedAt": 1792386192000,
     "imageTag": "0fc427dce335cfe39d3fceb2f4a0c442_639334782895845205",
-    "cover": "/emby-cover/11581.jpg"
+    "cover": null
   }
 ]

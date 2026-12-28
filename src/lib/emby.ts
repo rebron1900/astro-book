@@ -69,7 +69,7 @@ export interface EmbyEntry {
     lastPlayedAt: number | null;
     /** ImageTags.Primary 只作标识，卡片不使用 Emby 外链图片。 */
     imageTag?: string;
-    /** 卡片封面地址；缺省时由页面回退到占位图。 */
+    /** 封面外链 URL（同步脚本写入 TMDB `https://image.tmdb.org/...`）；为空显示首字占位。 */
     cover?: string;
 }
 

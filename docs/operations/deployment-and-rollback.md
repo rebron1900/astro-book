@@ -116,7 +116,7 @@
 
 | 脚本 | 产出 | CI 是否自动跑 | 正确做法 |
 |---|---|---|---|
-| `scripts/sync-book-covers.mjs` | `src/assets/reading-cover/`、`public/emby-cover/` | **部分自动**：仅 `schedule`/`workflow_dispatch` 的 Sync data 内，空 `sources` 全量或目标含 `reading`/`neodb` 时跑；`push` 和 `yarn build` 不跑 | 封面变化依赖上述同步路径提交 |
+| `scripts/sync-book-covers.mjs` | `src/assets/reading-cover/` | **部分自动**：仅 `schedule`/`workflow_dispatch` 的 Sync data 内，空 `sources` 全量或目标含 `reading`/`neodb` 时跑；`push` 和 `yarn build` 不跑 | 封面变化依赖上述同步路径提交 |
 | `scripts/sync-book-descriptions.mjs` | `src/data/book-descriptions.json`（NeoDB 公开 GET，可用 `NEODB_API_URL` 改源） | **完全不自动**（不在 CI、不在 `package.json` scripts） | 本地手动 `node scripts/sync-book-descriptions.mjs` 后人工审查提交 |
 | `scripts/sync-photo-ratings.mjs` | `src/data/photo-ratings.json` | **不自动**：只能手动 `yarn sync:ratings` | 手动跑（源 `${PHOTO_RATINGS_API_BASE \|\| 'https://1900.live/photos-api'}/ratings`，公开免 key；失败保留旧文件并 exit 1）后人工提交 |
 | `scripts/fetch-elevations.mjs` | `src/data/place-elevations.json` | **完全不自动** | 手动 `node scripts/fetch-elevations.mjs`（open-meteo 公开免 key；支持 `--dry-run`）后人工提交 |
@@ -157,7 +157,7 @@
 
 ### 4.4 数据提交、`[skip ci]` 与并发
 
-- `changed` 统计 `git status --porcelain src/data/ src/assets/reading-cover/ public/emby-cover/ | wc -l`（仅 `Sync data` 步骤写入）。
+- `changed` 统计 `git status --porcelain src/data/ src/assets/reading-cover/ | wc -l`（仅 `Sync data` 步骤写入；影视封面为 TMDB 外链，仅体现在 `src/data/emby.json`）。
 - 有变化时 CI 以 `github-actions[bot]` 提交 `chore(data): 定时同步外部数据源 [skip ci]`：
   - `[skip ci]` 阻止这次 push 再触发一条 CI，防自激死循环；**当前这条 run 不会因此退出**，继续构建并部署刚同步的数据。
   - push 前先 `git pull --rebase --autostash origin <分支>`，最多重试 3 次；浅克隆（`fetch-depth: 20`）找不到共同祖先时会先 `git fetch --unshallow` 再重试；3 次仍失败则整步失败退出，不会部署半同步状态。

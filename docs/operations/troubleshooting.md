@@ -105,7 +105,7 @@ GitHub Actions 只读入口（网页可直接看公开仓库 workflow）：
    - **`reading` 16 分片容错**：探针报 `阅读库 x/16 个分片失败` 时**整轮不落指纹、不入队**（404 不算失败），普通源失败后最多 5 分钟重试。查 WebDAV 是否抖动、URL 是否误带 `/modu`。
 4. **CI 里 `changed` 与 `skip_build`**：
    - 打开 Actions run 日志看 `Sync data` 与 `Decide whether to build` 两行：
-     - `changed` 只统计 `src/data/`、`src/assets/reading-cover/`、`public/emby-cover/`。
+     - `changed` 只统计 `src/data/`、`src/assets/reading-cover/`（影视封面改走 TMDB 外链写入 `src/data/emby.json`，不再生成 `public/emby-cover/`）。
      - `skip_build=1` 条件（仅 `schedule` / `dispatch`）：`changed=0` 且非 `garden`、非 `blog`、非 `full=true`。
    - **典型场景：改了 `.astro`/CSS/组件代码后，用无数据变化的 `sources` 手动 dispatch** → 数据没变 → `skip_build=1` → 不部署。**正确做法**：代码改动 push 到 `main`（必跑 `astro check` + 全量 `vitest` 并部署）；纯想强制重建花园产物用 `sources=garden`（强制构建并部署）。
 5. **CI 并发排队**：多条 run 排队时 `concurrency.group=deploy-main` 且 `cancel-in-progress: false`（不取消正在跑的），后面的 run 状态显示 `pending/queued` 很久。只读看 Actions 列表是否有正在 `in_progress` 的更早 run，等它跑完，**不要为了快而手动取消正在 `rsync` 的 run**（取消中途可能留下半同步目录）。

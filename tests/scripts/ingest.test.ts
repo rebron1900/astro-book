@@ -315,9 +315,12 @@ describe('真实 emby 模块（desensitized fetch stub）', () => {
     function embyFetch(calls: { index: number; covers: number }) {
         return async (url: string) => {
             const text = String(url);
-            if (text.includes('/Images/Primary')) {
+            if (text.startsWith('https://less.190102.xyz:4433/api/astro-sync-hub/cover/watch')) {
                 calls.covers += 1;
-                return new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+                return new Response(JSON.stringify({ ok: true, cover: 'https://image.tmdb.org/t/p/w342/dune2-tmdb.jpg', source: 'tmdb' }), { status: 200 });
+            }
+            if (text.includes('/Images/Primary')) {
+                throw new Error('不应再调用 Emby /Images/Primary 下载封面');
             }
             if (text.includes('/Users/u1/Items/m1')) {
                 return new Response(
@@ -344,7 +347,7 @@ describe('真实 emby 模块（desensitized fetch stub）', () => {
         };
     }
 
-    it('产出契约合法数据 + 封面写入 public/emby-cover + 状态更新；重复运行幂等', async () => {
+    it('产出契约合法数据 + 封面写 TMDB 外链且不写本地文件 + 状态更新；重复运行幂等', async () => {
         const root = makeProject();
         const calls = { index: 0, covers: 0 };
         const options = {
@@ -357,14 +360,146 @@ describe('真实 emby 模块（desensitized fetch stub）', () => {
         expect(first.changed).toBe(1);
         const data = readJson(root, 'src/data/emby.json');
         expect(data).toHaveLength(1);
-        expect(data[0]).toMatchObject({ id: 'm1', type: 'movie', title: '沙丘 2', cover: '/emby-cover/m1.jpg', played: true, minutes: 166, seriesRating: null });
-        expect(existsSync(path.join(root, 'public/emby-cover/m1.jpg'))).toBe(true);
+        expect(data[0]).toMatchObject({ id: 'm1', type: 'movie', title: '沙丘 2', cover: 'https://image.tmdb.org/t/p/w342/dune2-tmdb.jpg', played: true, minutes: 166, seriesRating: null });
+        expect(calls.covers).toBe(1);
+        expect(existsSync(path.join(root, 'public/emby-cover'))).toBe(false);
         const state = readState(root);
         expect(state.sources.emby.lastRun?.['emby.viewing']).toBe(1);
 
         const second = await runIngestSource('emby', options);
         expect(second.changed).toBe(0);
         expect(readJson(root, 'src/data/emby.json')).toEqual(data);
+    });
+
+    it('less /cover/watch 返回 no_key 或请求失败 → cover 降级 null 且不阻断 emby.json 产出', async () => {
+        for (const mode of ['no_key', 'http500'] as const) {
+            const root = makeProject();
+            const baseStub = embyFetch({ index: 0, covers: 0 });
+            const fetchImpl = async (url: string) => {
+                if (String(url).startsWith('https://less.190102.xyz:4433/')) {
+                    return mode === 'no_key'
+                        ? new Response(JSON.stringify({ ok: false, error: 'no_key', cover: null }), { status: 200 })
+                        : new Response('upstream error', { status: 500 });
+                }
+                return baseStub(url);
+            };
+            const res = await runIngestSource('emby', {
+                projectRoot: root,
+                env: { EMBY_BASE_URL: 'https://emby.test', EMBY_USER_ID: 'u1', EMBY_API_KEY: 'test-emby-key' },
+                log: quiet,
+                fetchImpl
+            });
+            expect(res.changed).toBe(1);
+            const data = readJson(root, 'src/data/emby.json');
+            expect(data).toHaveLength(1);
+            expect(data[0].cover).toBeNull();
+            expect(existsSync(path.join(root, 'public/emby-cover'))).toBe(false);
+        }
+    });
+
+    it('less /cover/watch 遇 429/5xx 不覆盖已有好封面；无旧封面记录才落 null', async () => {
+        for (const status of [429, 503]) {
+            const root = makeProject();
+            const first = await runIngestSource('emby', {
+                projectRoot: root,
+                env: { EMBY_BASE_URL: 'https://emby.test', EMBY_USER_ID: 'u1', EMBY_API_KEY: 'test-emby-key' },
+                log: quiet,
+                fetchImpl: embyFetch({ index: 0, covers: 0 })
+            });
+            expect(first.changed).toBe(1);
+            expect(readJson(root, 'src/data/emby.json')[0].cover).toBe('https://image.tmdb.org/t/p/w342/dune2-tmdb.jpg');
+
+            const baseStub = embyFetch({ index: 0, covers: 0 });
+            const failingFetch = async (url: string) => {
+                if (String(url).startsWith('https://less.190102.xyz:4433/')) {
+                    return new Response('rate limited / upstream', { status, statusText: status === 429 ? 'Too Many Requests' : 'Service Unavailable' });
+                }
+                return baseStub(url);
+            };
+            await runIngestSource('emby', {
+                projectRoot: root,
+                env: { EMBY_BASE_URL: 'https://emby.test', EMBY_USER_ID: 'u1', EMBY_API_KEY: 'test-emby-key' },
+                log: quiet,
+                fetchImpl: failingFetch
+            });
+            const afterFail = readJson(root, 'src/data/emby.json');
+            expect(afterFail).toHaveLength(1);
+            expect(afterFail[0].cover).toBe('https://image.tmdb.org/t/p/w342/dune2-tmdb.jpg');
+
+            // 无旧封面的新条目遇到 429 才落 null；已有旧封面条目继续保留
+            const twoMovieFetch = async (url: string) => {
+                const text = String(url);
+                if (text.includes('/Users/u1/Items?Recursive')) {
+                    return new Response(JSON.stringify({ Items: [
+                        { Id: 'm1', Type: 'Movie', Name: '沙丘 2', UserData: { Played: true } },
+                        { Id: 'm2', Type: 'Movie', Name: '新片 M2', UserData: { Played: true } }
+                    ] }), { status: 200 });
+                }
+                if (text.includes('/Users/u1/Items/m2')) {
+                    return new Response(JSON.stringify({
+                        Id: 'm2', Name: '新片 M2', Type: 'Movie', ProductionYear: 2025,
+                        RunTimeTicks: 600_000_000 * 100,
+                        UserData: { Played: true, LastPlayedDate: new Date(now - 3600_000).toISOString() }
+                    }), { status: 200 });
+                }
+                return failingFetch(url);
+            };
+            await runIngestSource('emby', {
+                projectRoot: root,
+                env: { EMBY_BASE_URL: 'https://emby.test', EMBY_USER_ID: 'u1', EMBY_API_KEY: 'test-emby-key' },
+                log: quiet,
+                fetchImpl: twoMovieFetch
+            });
+            const mixed = readJson(root, 'src/data/emby.json');
+            expect(mixed).toHaveLength(2);
+            expect(mixed.find((x: { id: string }) => x.id === 'm1').cover).toBe('https://image.tmdb.org/t/p/w342/dune2-tmdb.jpg');
+            expect(mixed.find((x: { id: string }) => x.id === 'm2').cover).toBeNull();
+        }
+    });
+
+    it('剧集封面使用 Series 的 TMDB ID（忽略单集 ProviderIds.Tmdb），同剧多集只查一次封面', async () => {
+        const root = makeProject();
+        const watchUrls: string[] = [];
+        const nowIso = new Date(now - 3600_000).toISOString();
+        const fetchImpl = async (url: string) => {
+            const text = String(url);
+            if (text.startsWith('https://less.190102.xyz:4433/')) {
+                watchUrls.push(text);
+                return new Response(JSON.stringify({ ok: true, cover: 'https://image.tmdb.org/t/p/w342/series-tmdb.jpg' }), { status: 200 });
+            }
+            if (text.includes('/Users/u1/Items?Recursive')) {
+                return new Response(JSON.stringify({ Items: [
+                    { Id: 'e1', Type: 'Episode', Name: '第1集', SeriesId: 's1', SeriesName: '剧名', UserData: { Played: true } },
+                    { Id: 'e2', Type: 'Episode', Name: '第2集', SeriesId: 's1', SeriesName: '剧名', UserData: { Played: true } }
+                ] }), { status: 200 });
+            }
+            if (text.includes('/Users/u1/Items?Ids=')) {
+                return new Response(JSON.stringify({ Items: [{ Id: 's1', Name: '剧名', ProviderIds: { Tmdb: '66732' }, CommunityRating: 8 }] }), { status: 200 });
+            }
+            const m = text.match(/\/Users\/u1\/Items\/(e1|e2)$/);
+            if (m) {
+                return new Response(JSON.stringify({
+                    Id: m[1], SeriesId: 's1', SeriesName: '剧名', Name: m[1] === 'e1' ? '第1集' : '第2集', Type: 'Episode',
+                    ProviderIds: { Tmdb: 'episode-only-id-should-be-ignored' },
+                    RunTimeTicks: 2400 * 1e7, UserData: { Played: true, LastPlayedDate: nowIso }
+                }), { status: 200 });
+            }
+            return new Response('not found', { status: 404 });
+        };
+        await runIngestSource('emby', {
+            projectRoot: root,
+            env: { EMBY_BASE_URL: 'https://emby.test', EMBY_USER_ID: 'u1', EMBY_API_KEY: 'test-emby-key' },
+            log: quiet,
+            fetchImpl
+        });
+        expect(watchUrls).toHaveLength(1);
+        const q = new URL(watchUrls[0]).searchParams;
+        expect(q.get('tmdbId')).toBe('66732');
+        expect(q.get('type')).toBe('tv');
+        expect(q.get('title')).toBe('剧名');
+        const data = readJson(root, 'src/data/emby.json');
+        expect(data).toHaveLength(2);
+        expect(data.every((x: { cover: string | null }) => x.cover === 'https://image.tmdb.org/t/p/w342/series-tmdb.jpg')).toBe(true);
     });
 
     it('最近 90 天为空 → 契约 allowEmpty:false 拒绝写盘', async () => {
@@ -390,9 +525,10 @@ describe('真实 emby 模块（desensitized fetch stub）', () => {
         expect(existsSync(path.join(root, 'src/data/emby.json'))).toBe(false);
     });
 
-    it('模块导入无副作用：meta 声明齐全，collect 是函数', () => {
+    it('模块导入无副作用：meta 声明齐全且不再声明 emby-cover 附属产物，collect 是函数', () => {
         expect(embySource.meta).toMatchObject({ id: 'emby', optional: true, datasets: ['emby.viewing'] });
         expect(embySource.meta.credentials).toContain('EMBY_API_KEY');
+        expect((embySource.meta as { artifacts?: unknown }).artifacts).toBeUndefined();
         expect(typeof embySource.collect).toBe('function');
     });
 });

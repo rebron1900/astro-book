@@ -16,8 +16,29 @@ export const WATCH_PAUSED_ROOT_CLASS = 'brand-watch-paused';
 export const LISTEN_ROOT_CLASS = 'brand-listening';
 export const DEFAULT_NOW_WATCHING_URL = 'https://less.190102.xyz:4433/api/astro-sync-hub/now-watching';
 
-/** 与后端输出白名单正则完全一致：只允许站内相对封面路径，杜绝外链或伪协议 URL。 */
-const COVER_RE = /^\/emby-cover\/[A-Za-z0-9_-]{1,64}\.jpg$/;
+/**
+ * 封面白名单：兼容历史站内 `/emby-cover/<id>.jpg` 路径，并放行受信任的 https 外链域名。
+ * 用 URL 解析精确校验 protocol / hostname / port / userinfo，杜绝 `image.tmdb.org.evil.com`
+ * 或 `image.tmdb.org@evil.com` 之类绕过；外链域名与 less `/cover/music` 输出一致。
+ */
+const LEGACY_COVER_RE = /^\/emby-cover\/[A-Za-z0-9_-]{1,64}\.jpg$/;
+
+function hostInDomain(hostname: string, domain: string): boolean {
+    return hostname === domain || hostname.endsWith(`.${domain}`);
+}
+
+export function isAllowedCoverUrl(value: string): boolean {
+    if (LEGACY_COVER_RE.test(value)) return true;
+    try {
+        const u = new URL(value);
+        if (u.protocol !== 'https:' || u.username || u.password || u.port) return false;
+        const h = u.hostname.toLowerCase();
+        if (h === 'image.tmdb.org') return u.pathname.startsWith('/t/p/');
+        return hostInDomain(h, 'music.126.net') || hostInDomain(h, 'mzstatic.com') || h === 'wsrv.nl';
+    } catch {
+        return false;
+    }
+}
 
 export interface NowWatchingData {
     type: 'Movie' | 'Episode';
@@ -32,7 +53,7 @@ export interface NowWatchingData {
     positionSeconds: number;
     durationSeconds?: number;
     paused: boolean;
-    /** 站内相对封面路径 `/emby-cover/<id>.jpg`，不保证已同步存在（前端需 onerror 渐变兜底） */
+    /** 可信外链封面 URL（TMDB / 网易云 / iTunes / wsrv）或兼容的站内相对路径；为空由前端首字渐变兜底 */
     coverUrl: string;
     /** 快照时间（epoch 毫秒） */
     updatedAt: number;
@@ -97,7 +118,7 @@ function sanitizeWatchRecord(raw: Record<string, unknown>, nowMs: number): NowWa
     const durationSecondsRaw = toPositiveNum(raw.durationSeconds);
     const durationSeconds = durationSecondsRaw !== undefined ? Math.floor(durationSecondsRaw) : undefined;
     const updatedAtRaw = typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt) && raw.updatedAt > 0 ? raw.updatedAt : nowMs;
-    const coverUrl = typeof raw.coverUrl === 'string' && COVER_RE.test(raw.coverUrl) ? raw.coverUrl : '';
+    const coverUrl = typeof raw.coverUrl === 'string' && isAllowedCoverUrl(raw.coverUrl) ? raw.coverUrl : '';
 
     return {
         type,
