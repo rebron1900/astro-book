@@ -106,20 +106,38 @@ describe('正在看纯函数：接口解析与隐私边界', () => {
         expect(parseNowWatchingResponse({ active: true, type: 'Movie', title: '  ', seriesTitle: '', updatedAt: 1 }, 10).kind).toBe('invalid');
     });
 
-    it('coverUrl 仅放行后端同规的站内 /emby-cover/<id>.jpg，外链/伪协议一律丢弃', () => {
+    it('coverUrl 放行兼容站内 /emby-cover 与精确白名单 https 外链，伪造域名/伪协议一律丢弃', () => {
         for (const cover of [
             'https://emby.internal:8096/emby/Items/1/Images/Primary?api_key=secret',
             'http://192.168.1.2/cover.jpg',
+            'http://image.tmdb.org/t/p/w342/a.jpg',
+            'https://image.tmdb.org.evil.com/t/p/w342/a.jpg',
+            'https://image.tmdb.org@evil.com/t/p/w342/a.jpg',
+            'https://user:pass@image.tmdb.org/t/p/w342/a.jpg',
+            'https://image.tmdb.org:8443/t/p/w342/a.jpg',
+            'https://music.126.net.evil.com/a.jpg',
+            'https://notmusic.126.net.evil.com/a.jpg',
+            'https://evil-mzstatic.com/a.jpg',
+            'https://wsrv.nl.evil.com/?url=x',
             '//evil.example.com/a.jpg',
             'javascript:alert(1)',
             '/emby-cover/../../secret.jpg',
             '/emby-cover/abc.png'
         ]) {
             const r = parseNowWatchingResponse({ active: true, type: 'Movie', title: 'M', coverUrl: cover, updatedAt: 1000 }, 1000);
-            expect(r.kind === 'active' && r.data.coverUrl).toBe('');
+            expect(r.kind === 'active' && r.data.coverUrl, cover).toBe('');
         }
-        const ok = parseNowWatchingResponse({ active: true, type: 'Movie', title: 'M', coverUrl: '/emby-cover/Ab_12-9.jpg', updatedAt: 1000 }, 1000);
-        expect(ok.kind === 'active' && ok.data.coverUrl).toBe('/emby-cover/Ab_12-9.jpg');
+        for (const cover of [
+            '/emby-cover/Ab_12-9.jpg',
+            'https://image.tmdb.org/t/p/w342/abcXYZ.jpg',
+            'https://p2.music.126.net/abc==/1099.jpg?param=240y240',
+            'https://music.126.net/a.jpg',
+            'https://is1-ssl.mzstatic.com/image/thumb/Music/a/300x300bb.jpg',
+            'https://wsrv.nl/?url=coverartarchive.org/release/x/front-250'
+        ]) {
+            const ok = parseNowWatchingResponse({ active: true, type: 'Movie', title: 'M', coverUrl: cover, updatedAt: 1000 }, 1000);
+            expect(ok.kind === 'active' && ok.data.coverUrl, cover).toBe(cover);
+        }
     });
 });
 
