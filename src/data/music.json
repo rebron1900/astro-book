@@ -1,11 +1,37 @@
 [
   {
     "id": "2026-12-28",
-    "plays": 60,
-    "trackCount": 60,
-    "artists": 52,
-    "durationSecs": 12610,
+    "plays": 62,
+    "trackCount": 62,
+    "artists": 54,
+    "durationSecs": 13150,
     "tracks": [
+      {
+        "title": "Happy",
+        "artist": "Pharrell Williams",
+        "album": "",
+        "plays": 1,
+        "duration": 234,
+        "lastPlayedAt": 1798453701,
+        "time": "18:28",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/CiZTgd1Frwf6dgVJIJxLfA==/109951164724862545.jpg?param=240y240",
+        "genre": null,
+        "hue": 132
+      },
+      {
+        "title": "女孩",
+        "artist": "韦礼安",
+        "album": "",
+        "plays": 1,
+        "duration": 306,
+        "lastPlayedAt": 1798453396,
+        "time": "18:23",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/s0AgmipqlXTW-r6YmiwNQg==/109951168079643579.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 219
+      },
       {
         "title": "纯妹妹",
         "artist": "单依纯",
@@ -380,7 +406,7 @@
         "time": "16:29",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/y2R-Ef-m6sdTfaVtx04vTg==/109951166511188310.jpg?param=240y240",
-        "genre": null,
+        "genre": "电子",
         "hue": 348
       },
       {
@@ -1338,7 +1364,7 @@
         "time": "12:20",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/znTzn19zZvZ4IdlKEOhWRg==/109951166564931690.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 283
       },
       {
