@@ -1,21 +1,31 @@
 /* ==========================================================================
-   全局竖排圆形悬浮工具栏（28×28px 独立正圆按钮，无外层矩形框）
-   - 三栏宽屏页（data-mode="outside"）：停靠右侧栏（.book-toc）外侧并留 16px 呼吸间距
-   - 窄桌面 / 全宽 / 无右侧栏页（data-mode="edge"）：停靠视口右侧并保留呼吸边距
-   - 移动端（≤ $mobile-breakpoint）：停靠右下角，避开底部 TabBar
+   全局竖排圆形悬浮工具栏（28×28px 独立正圆磨砂玻璃按钮，无外层矩形框）
+   - 桌面端（> $mobile-breakpoint）：统一停靠视口右下角，右、下边距同为 --frail-edge-offset（1.5rem / 24px）
+   - 移动端（≤ $mobile-breakpoint）：停靠右下角并避开底部 TabBar
+   - 磨砂玻璃对齐顶栏 / TabBar 的 --bk-glass 语言：半透明底色 + blur/saturate + 内描边高光
    ========================================================================== */
 
 .floating-rail {
     --frail-size: 28px;
     --frail-gap: 8px;
-    --frail-bg: color-mix(in srgb, var(--surface-card, var(--body-background)) 90%, transparent);
-    --frail-border: color-mix(in srgb, var(--body-font-color) 14%, transparent);
+    --frail-edge-offset: 1.5rem;
+    /* 58% 主题底色比顶栏 --bk-glass（74%）更透一档，滚动经过图文时仍能看出磨砂质感 */
+    --frail-bg: color-mix(in srgb, var(--body-background) 58%, transparent);
+    /* hover / active 也保留半透明（与透明底混合而非不透明 surface-card），不破坏玻璃效果 */
+    --frail-bg-hover: color-mix(in srgb, var(--color-link) 12%, var(--frail-bg));
+    --frail-bg-active: color-mix(in srgb, var(--color-link) 20%, var(--frail-bg));
+    --frail-border: color-mix(in srgb, var(--gray-700, #57606a) 24%, transparent);
+    --frail-glass-hi: rgb(255 255 255 / 0.42);
+    --frail-glass-hi-lo: rgb(255 255 255 / 0.08);
     --frail-shadow:
-        0 4px 12px rgb(0 0 0 / 0.11),
+        inset 0 1px 0 var(--frail-glass-hi),
+        inset 0 -1px 0 var(--frail-glass-hi-lo),
+        0 6px 18px rgb(0 0 0 / 0.1),
         0 1px 2px rgb(0 0 0 / 0.06);
 
     position: fixed;
-    inset-block-end: 2.25rem;
+    inset-inline-end: var(--frail-edge-offset);
+    inset-block-end: var(--frail-edge-offset);
     z-index: 94;
     display: flex;
     flex-direction: column;
@@ -24,14 +34,6 @@
     inline-size: var(--frail-size);
     pointer-events: none;
     transition: opacity var(--motion-fast, 160ms) ease;
-}
-
-.floating-rail[data-mode='outside'] {
-    inset-inline-end: auto;
-}
-
-.floating-rail[data-mode='edge'] {
-    inset-inline-end: 1rem;
 }
 
 .floating-rail[data-empty='true'] {
@@ -60,8 +62,8 @@ html.photos-canvas-active .floating-rail {
     background: var(--frail-bg);
     color: var(--text-muted, var(--gray-600));
     box-shadow: var(--frail-shadow);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(14px) saturate(1.6);
+    backdrop-filter: blur(14px) saturate(1.6);
     cursor: pointer;
     pointer-events: auto;
     -webkit-tap-highlight-color: transparent;
@@ -75,18 +77,19 @@ html.photos-canvas-active .floating-rail {
 
     &:hover {
         border-color: color-mix(in srgb, var(--color-link) 48%, var(--frail-border));
-        background: color-mix(in srgb, var(--color-link) 10%, var(--surface-card, var(--body-background)));
+        background: var(--frail-bg-hover);
         color: var(--color-link);
         transform: translateY(-1.5px);
         box-shadow:
-            0 7px 16px rgb(0 0 0 / 0.14),
+            inset 0 1px 0 var(--frail-glass-hi),
+            0 7px 16px rgb(0 0 0 / 0.13),
             0 0 0 2.5px color-mix(in srgb, var(--color-link) 14%, transparent);
     }
 
     &:active {
         transform: scale(0.9);
         border-color: var(--color-link);
-        background: color-mix(in srgb, var(--color-link) 15%, var(--surface-card, var(--body-background)));
+        background: var(--frail-bg-active);
         color: var(--color-link);
     }
 
@@ -104,6 +107,15 @@ html.photos-canvas-active .floating-rail {
     opacity: 0;
     pointer-events: none;
     transform: translateY(6px) scale(0.86);
+}
+
+/* 回顶后鼠标仍在右下角未动时，抑制刚浮现按钮的瞬时 hover 残留（:where 零特异性便于后文覆盖） */
+.frail-btn:where([data-suppress-hover='true']):hover {
+    border-color: var(--frail-border);
+    background: var(--frail-bg);
+    color: var(--text-muted, var(--gray-600));
+    transform: none;
+    box-shadow: var(--frail-shadow);
 }
 
 .frail-ico {
@@ -144,6 +156,16 @@ html.photos-canvas-active .floating-rail {
 .frail-btn--top.is-firing .frail-arrow-trail {
     opacity: 1;
     animation: frail-trail-pulse 620ms ease-out;
+}
+
+/* 与点亮动画同特异性且后置，抑制悬停时确保箭头位移/尾线动画不触发 */
+.frail-btn--top:where([data-suppress-hover='true']):hover .frail-arrow-shaft,
+.frail-btn--top:where([data-suppress-hover='true']):hover .frail-arrow-trail {
+    animation: none;
+}
+
+.frail-btn--top:where([data-suppress-hover='true']):hover .frail-arrow-trail {
+    opacity: 0;
 }
 
 .frail-btn--comment:hover .frail-bubble,
@@ -193,20 +215,27 @@ html.photos-canvas-active .floating-rail {
         opacity: 1;
         transform: translateY(-50%) translateX(0);
     }
+
+    .frail-btn:where([data-suppress-hover='true']):hover .frail-tip {
+        opacity: 0;
+        transform: translateY(-50%) translateX(4px);
+    }
 }
 
-html.dark .floating-rail,
-html.christmas .floating-rail {
+/* 深色类主题（含 auto 暗色）降低内高光强度并加深环境阴影，避免玻璃边发白过曝 */
+html[data-theme-type='dark'] .floating-rail {
+    --frail-glass-hi: rgb(255 255 255 / 0.2);
+    --frail-glass-hi-lo: rgb(255 255 255 / 0.03);
     --frail-shadow:
-        0 6px 18px rgb(0 0 0 / 0.42),
-        0 1px 3px rgb(0 0 0 / 0.28);
+        inset 0 1px 0 var(--frail-glass-hi),
+        inset 0 -1px 0 var(--frail-glass-hi-lo),
+        0 6px 18px rgb(0 0 0 / 0.38),
+        0 1px 3px rgb(0 0 0 / 0.24);
 }
 
 /* 移动端：统一停靠右下角 TabBar 上方，保留呼吸边距 */
 @media screen and (max-width: $mobile-breakpoint) {
-    .floating-rail,
-    .floating-rail[data-mode='edge'],
-    .floating-rail[data-mode='outside'] {
+    .floating-rail {
         inset-inline-start: auto !important;
         inset-inline-end: 0.75rem;
         inset-block-end: calc(var(--bk-tab-space, 0px) + 0.75rem);
@@ -215,6 +244,49 @@ html.christmas .floating-rail {
 
     .frail-tip {
         display: none;
+    }
+}
+
+/* 兜底：不支持模糊 / 低性能降级（data-bk-lite）/ 系统降低透明效果时退回近实心表面 */
+html[data-bk-lite='on'] .frail-btn,
+html[data-bk-lite='on'] .frail-btn:hover {
+    background: color-mix(in srgb, var(--body-background) 96%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .frail-btn,
+    .frail-btn:hover {
+        background: color-mix(in srgb, var(--body-background) 96%, transparent);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .frail-btn,
+    .frail-btn:hover {
+        background: color-mix(in srgb, var(--body-background) 96%, transparent);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .frail-btn,
+    .frail-ring-fg,
+    .frail-tip {
+        transition: none;
+    }
+
+    .frail-btn--top:hover .frail-arrow-shaft,
+    .frail-btn--top.is-firing .frail-arrow-shaft,
+    .frail-btn--top:hover .frail-arrow-trail,
+    .frail-btn--top.is-firing .frail-arrow-trail,
+    .frail-btn--comment:hover .frail-bubble,
+    .frail-btn--comment.is-firing .frail-bubble,
+    .frail-btn--comment:hover .frail-dot,
+    .frail-btn--comment.is-firing .frail-dot {
+        animation: none;
     }
 }
 
@@ -267,24 +339,5 @@ html.christmas .floating-rail {
     }
     45% {
         transform: translateY(-2.2px);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .frail-btn,
-    .frail-ring-fg,
-    .frail-tip {
-        transition: none;
-    }
-
-    .frail-btn--top:hover .frail-arrow-shaft,
-    .frail-btn--top.is-firing .frail-arrow-shaft,
-    .frail-btn--top:hover .frail-arrow-trail,
-    .frail-btn--top.is-firing .frail-arrow-trail,
-    .frail-btn--comment:hover .frail-bubble,
-    .frail-btn--comment.is-firing .frail-bubble,
-    .frail-btn--comment:hover .frail-dot,
-    .frail-btn--comment.is-firing .frail-dot {
-        animation: none;
     }
 }

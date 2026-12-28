@@ -1,8 +1,10 @@
 /**
  * 全局竖排圆形悬浮工具栏（回到顶部 + 加入评论）：
- * - 三栏页面（有可见 `.book-toc` 右侧栏且视口右侧有留白）：停靠右侧栏外侧（toc.right + 16px）；
- * - 窄桌面（右侧栏贴边）、全宽 / 无侧栏页或移动端：自动切回视口右边缘留白停靠（移动端避开底部 TabBar）；
- * - 按页面状态显示按钮：仅当页面存在 `#join-comments` 时显示评论钮；向下滚动后显示 TOP 钮并驱动外圈阅读进度环。
+ * - 桌面端统一停靠视口右下角（右、下边距由 CSS 统一为 1.5rem / 24px），不再按右侧栏位置改 left；
+ * - 移动端停靠右下角并避开底部 TabBar（由 CSS 断点控制）；
+ * - 按页面状态显示按钮：仅当页面存在 `#join-comments` 时显示评论钮；向下滚动后显示 TOP 钮并驱动外圈阅读进度环；
+ * - TOP 隐藏（回到顶部阈值内）时清理临时状态：移除 is-firing 与计时器、清除残留焦点、进度环归零并抑制悬停残留，
+ *   直到鼠标指针坐标真实移动后再恢复 hover，避免重新下拉瞬间挂着提示气泡/位移/动画。
  *
  * 事件委托挂在 document 上只绑一次，兼容 ClientRouter 换页。
  */
@@ -10,17 +12,36 @@
 const RING_RADIUS = 12.6;
 const RING_CIRC = 2 * Math.PI * RING_RADIUS;
 const SCROLL_SHOW_THRESHOLD = 120;
-const RAIL_SIZE = 28;
-const RAIL_OUTSIDE_GAP = 16;
-const VIEWPORT_EDGE_PAD = 12;
 
 let installed = false;
+let lastPointerX: number | null = null;
+let lastPointerY: number | null = null;
+const fireTimers = new WeakMap<HTMLElement, number>();
 
 function triggerFireAnimation(button: HTMLElement) {
+    const prevTimer = fireTimers.get(button);
+    if (prevTimer !== undefined) {
+        window.clearTimeout(prevTimer);
+    }
     button.classList.remove('is-firing');
     void button.offsetWidth;
     button.classList.add('is-firing');
-    window.setTimeout(() => button.classList.remove('is-firing'), 650);
+    fireTimers.set(
+        button,
+        window.setTimeout(() => {
+            button.classList.remove('is-firing');
+            fireTimers.delete(button);
+        }, 650)
+    );
+}
+
+function clearFireAnimation(button: HTMLElement) {
+    const timer = fireTimers.get(button);
+    if (timer !== undefined) {
+        window.clearTimeout(timer);
+        fireTimers.delete(button);
+    }
+    button.classList.remove('is-firing');
 }
 
 function getRailElements() {
@@ -31,32 +52,21 @@ function getRailElements() {
     return { rail, topBtn, commentBtn, ringFg };
 }
 
-export function syncFloatingRailPosition() {
-    const { rail } = getRailElements();
-    if (!rail) return;
-
-    const viewportWidth = document.documentElement?.clientWidth || window.innerWidth || 0;
-    const toc = document.querySelector<HTMLElement>('.book-toc');
-    const pageEl = document.querySelector<HTMLElement>('.book-page');
-    const tocVisible =
-        Boolean(toc && pageEl) &&
-        !toc!.classList.contains('full-width') &&
-        toc!.offsetWidth > 0 &&
-        window.getComputedStyle(toc!).display !== 'none';
-
-    if (tocVisible && toc) {
-        const tocRight = Math.round(toc.getBoundingClientRect().right);
-        const idealLeft = tocRight + RAIL_OUTSIDE_GAP;
-        const maxLeft = viewportWidth - RAIL_SIZE - VIEWPORT_EDGE_PAD;
-        if (maxLeft >= idealLeft) {
-            rail.dataset.mode = 'outside';
-            rail.style.left = `${idealLeft}px`;
-            return;
-        }
+/**
+ * 恢复 TOP 按钮的 hover 反馈。仅在指针坐标相对上次记录发生变化时解除抑制：
+ * Chrome 滚轮滚动后会派发坐标不变的合成 mouseover，但不会派发新的 pointermove，按坐标判断可防误解除。
+ */
+export function clearFloatingRailHoverSuppression(clientX: number, clientY: number) {
+    if (lastPointerX !== null && clientX === lastPointerX && clientY === lastPointerY) {
+        return;
     }
+    lastPointerX = clientX;
+    lastPointerY = clientY;
 
-    rail.dataset.mode = 'edge';
-    rail.style.left = '';
+    const { topBtn } = getRailElements();
+    if (topBtn && topBtn.dataset.suppressHover === 'true') {
+        delete topBtn.dataset.suppressHover;
+    }
 }
 
 export function syncFloatingRailState() {
@@ -71,12 +81,21 @@ export function syncFloatingRailState() {
     const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const scrolled = scrollTop > SCROLL_SHOW_THRESHOLD;
-    const progress = Math.min(1, Math.max(0.06, scrollTop / maxScroll));
+    const progress = scrolled ? Math.min(1, Math.max(0.06, scrollTop / maxScroll)) : 0;
 
     if (topBtn) {
         topBtn.dataset.visible = scrolled ? 'true' : 'false';
         topBtn.tabIndex = scrolled ? 0 : -1;
         topBtn.setAttribute('aria-hidden', scrolled ? 'false' : 'true');
+
+        if (!scrolled) {
+            clearFireAnimation(topBtn);
+            topBtn.dataset.suppressHover = 'true';
+            // 隐藏后不把键盘/点击焦点留在 aria-hidden="true" 的按钮上
+            if (document.activeElement === topBtn) {
+                topBtn.blur();
+            }
+        }
     }
     if (ringFg) {
         ringFg.style.strokeDashoffset = (RING_CIRC * (1 - progress)).toFixed(2);
@@ -104,6 +123,10 @@ export default function initBackToTop() {
         }
     };
 
+    const onPointerMove = (event: PointerEvent) => {
+        clearFloatingRailHoverSuppression(event.clientX, event.clientY);
+    };
+
     let scrollTicking = false;
     const onScroll = () => {
         if (scrollTicking) return;
@@ -120,19 +143,18 @@ export default function initBackToTop() {
         resizeTicking = true;
         requestAnimationFrame(() => {
             resizeTicking = false;
-            syncFloatingRailPosition();
             syncFloatingRailState();
         });
     };
 
     if (!installed) {
         document.addEventListener('click', onClick);
+        document.addEventListener('pointermove', onPointerMove, { passive: true });
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onResize, { passive: true });
         installed = true;
     }
 
-    // 首次进入（含 ClientRouter 导航后）同步位置与显隐状态
-    syncFloatingRailPosition();
+    // 首次进入（含 ClientRouter 导航后）同步显隐状态
     syncFloatingRailState();
 }

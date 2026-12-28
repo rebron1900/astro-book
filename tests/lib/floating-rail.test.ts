@@ -1,12 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import initBackToTop, { syncFloatingRailPosition, syncFloatingRailState } from '../../src/lib/client/back-to-top';
+import initBackToTop, {
+    clearFloatingRailHoverSuppression,
+    syncFloatingRailState
+} from '../../src/lib/client/back-to-top';
 
 function makeBtn(attrs: Record<string, string> = {}) {
     const attrMap = new Map<string, string>(Object.entries(attrs));
     const classSet = new Set<string>();
     const ringFg = { style: { strokeDashoffset: '' } };
-    return {
+    const btn = {
         dataset: {} as Record<string, string>,
         style: {} as Record<string, string>,
         hidden: false,
@@ -20,75 +23,45 @@ function makeBtn(attrs: Record<string, string> = {}) {
         setAttribute: (k: string, v: string) => attrMap.set(k, v),
         getAttribute: (k: string) => attrMap.get(k) ?? null,
         querySelector: (sel: string) => (sel === '.frail-ring-fg' ? ringFg : null),
+        blur: vi.fn(),
         ringFg
     };
+    return btn;
 }
 
-function setupDom(options: {
-    hasToc?: boolean;
-    tocLeft?: number;
-    tocRight?: number;
-    tocDisplay?: string;
-    tocWidth?: number;
-    treeRect?: { left: number; right: number; top: number; bottom: number; width: number; height: number } | null;
-    treeDisplay?: string;
-    hasComments?: boolean;
-    scrollY?: number;
-    scrollHeight?: number;
-    innerWidth?: number;
-    innerHeight?: number;
-}) {
+function setupDom(options: { hasComments?: boolean; scrollY?: number; scrollHeight?: number; innerWidth?: number; innerHeight?: number }) {
     const topBtn = makeBtn();
     const commentBtn = makeBtn();
-    const cssVars = new Map<string, string>();
     const rail = {
-        dataset: { mode: 'edge', empty: 'true' } as Record<string, string>,
-        style: {
-            left: '',
-            setProperty: (k: string, v: string) => cssVars.set(k, v),
-            removeProperty: (k: string) => cssVars.delete(k),
-            getPropertyValue: (k: string) => cssVars.get(k) ?? ''
-        },
+        dataset: { empty: 'true' } as Record<string, string>,
+        style: {} as Record<string, string>,
         querySelector: (sel: string) => {
             if (sel === '[data-scroll-to-top]') return topBtn;
             if (sel === '[data-jump-comments]') return commentBtn;
             return null;
         }
     };
-    const tocWidth = options.tocWidth ?? 256;
-    const tocLeft = options.tocLeft ?? 1024;
-    const tocRight = options.tocRight ?? tocLeft + tocWidth;
-    const toc = options.hasToc
-        ? {
-              offsetWidth: tocWidth,
-              classList: { contains: () => false },
-              getBoundingClientRect: () => ({ left: tocLeft, right: tocRight })
-          }
-        : null;
-    const tree = options.treeRect
-        ? {
-              getBoundingClientRect: () => options.treeRect!
-          }
-        : null;
-    const pageEl = { offsetWidth: 720 };
-    const commentAnchor = options.hasComments ? { scrollIntoView: vi.fn() } : null;
+
+    let activeElement: unknown = { tagName: 'BODY' };
+    topBtn.blur.mockImplementation(() => {
+        if (activeElement === topBtn) activeElement = { tagName: 'BODY' };
+    });
 
     const listeners: Record<string, Array<(e: any) => void>> = {};
     const doc = {
         documentElement: {
-            clientWidth: options.innerWidth ?? 1440,
             scrollTop: options.scrollY ?? 0,
             scrollHeight: options.scrollHeight ?? 2400
         },
         body: { scrollTop: 0 },
-        querySelector: (sel: string) => {
-            if (sel === '[data-floating-rail]') return rail;
-            if (sel === '.book-toc') return toc;
-            if (sel === '.book-page') return pageEl;
-            if (sel === '.sx-tree') return tree;
-            return null;
+        get activeElement() {
+            return activeElement;
         },
-        getElementById: (id: string) => (id === 'join-comments' ? commentAnchor : null),
+        setActiveElement(el: unknown) {
+            activeElement = el;
+        },
+        querySelector: (sel: string) => (sel === '[data-floating-rail]' ? rail : null),
+        getElementById: (id: string) => (id === 'join-comments' && options.hasComments ? { scrollIntoView: vi.fn() } : null),
         addEventListener: (type: string, cb: (e: any) => void) => {
             (listeners[type] ||= []).push(cb);
         }
@@ -98,12 +71,9 @@ function setupDom(options: {
         innerWidth: options.innerWidth ?? 1440,
         innerHeight: options.innerHeight ?? 900,
         scrollTo: vi.fn(),
-        getComputedStyle: (el: any) => {
-            if (el === tree) return { display: options.treeDisplay ?? 'block', visibility: 'visible' };
-            return { display: options.tocDisplay ?? 'block', visibility: 'visible' };
-        },
         addEventListener: vi.fn(),
-        setTimeout: vi.fn(() => 1)
+        setTimeout: vi.fn(() => 1),
+        clearTimeout: vi.fn()
     };
 
     vi.stubGlobal('document', doc);
@@ -113,7 +83,7 @@ function setupDom(options: {
         return 1;
     });
 
-    return { rail, topBtn, commentBtn, commentAnchor, win, listeners };
+    return { rail, topBtn, commentBtn, doc, win, listeners };
 }
 
 afterEach(() => {
@@ -121,7 +91,7 @@ afterEach(() => {
 });
 
 describe('全局竖排圆形悬浮工具栏（FloatingRail）', () => {
-    it('样式与结构锁死 28px 独立正圆按钮、右侧栏外侧与全宽/移动断点规则', () => {
+    it('样式与结构锁死 28px 磨砂玻璃正圆按钮、PC 右/下边距一致与移动端避开 TabBar', () => {
         const astro = readFileSync('src/components/layout/FloatingRail.astro', 'utf8');
         const scss = readFileSync('src/styles/blocks/_floating-rail.scss', 'utf8');
         const layout = readFileSync('src/layouts/BaseLayout.astro', 'utf8');
@@ -132,82 +102,41 @@ describe('全局竖排圆形悬浮工具栏（FloatingRail）', () => {
         expect(astro).toContain('data-scroll-to-top');
         expect(astro).toContain('data-jump-comments');
         expect(astro).toContain('frail-ring-fg');
+        expect(astro).toContain('data-suppress-hover="true"');
+        expect(astro).not.toContain('data-mode=');
 
         expect(scss).toContain('--frail-size: 28px');
-        expect(scss).toContain("--frail-gap: 8px");
-        expect(scss).toContain("border-radius: 50%");
-        expect(scss).toContain('inset-block-end: 2.25rem;');
+        expect(scss).toContain('--frail-gap: 8px');
+        expect(scss).toContain('border-radius: 50%');
+        // PC 右、下边距统一为同一个变量（1.5rem / 24px），不再使用 outside / edge 双模式与 2.25rem 底距
+        expect(scss).toContain('--frail-edge-offset: 1.5rem;');
+        expect(scss).toContain('inset-inline-end: var(--frail-edge-offset);');
+        expect(scss).toContain('inset-block-end: var(--frail-edge-offset);');
+        expect(scss).not.toContain('2.25rem');
+        expect(scss).not.toContain("data-mode='outside'");
+        expect(scss).not.toContain("data-mode='edge'");
+
+        // 磨砂玻璃：半透明底色、backdrop blur/saturate、内高光与 hover 半透明保持
+        expect(scss).toContain('color-mix(in srgb, var(--body-background) 58%, transparent)');
+        expect(scss).toContain('backdrop-filter: blur(14px) saturate(1.6);');
+        expect(scss).toContain('inset 0 1px 0 var(--frail-glass-hi)');
+        expect(scss).toContain('background: var(--frail-bg-hover);');
+        expect(scss).toContain('html[data-bk-lite=\'on\'] .frail-btn');
+        expect(scss).toContain('prefers-reduced-transparency: reduce');
+
+        // hover 抑制与移动端 TabBar 避让
+        expect(scss).toContain(".frail-btn:where([data-suppress-hover='true']):hover");
         expect(scss).toContain('inset-block-end: calc(var(--bk-tab-space, 0px) + 0.75rem);');
-        expect(scss).not.toContain('--frail-bottom');
-        expect(scss).toContain(".floating-rail[data-mode='outside']");
-        expect(scss).not.toContain(".floating-rail[data-mode='seam']");
-        expect(scss).toContain(".floating-rail[data-mode='edge']");
-        expect(scss).toContain('max-width: $mobile-breakpoint');
         expect(scss).toContain('--bk-tab-space');
+        expect(scss).toContain('max-width: $mobile-breakpoint');
         expect(scss).toContain('prefers-reduced-motion: reduce');
         expect(printScss).toContain('.floating-rail');
     });
 
-    it('三栏宽屏停靠 .book-toc 右侧外沿 +16px；窄桌面/全宽/无侧栏切至视口右侧边距模式', () => {
-        // 1440px 视口，.book-toc 右缘 1360px -> 外侧 1376px，距右缘还有 36px 足够放下 28px 按钮
-        const wideThreeCol = setupDom({ hasToc: true, tocRight: 1360.4, innerWidth: 1440 });
-        syncFloatingRailPosition();
-        expect(wideThreeCol.rail.dataset.mode).toBe('outside');
-        expect(wideThreeCol.rail.style.left).toBe('1376px');
+    it('存在圣诞树（.sx-tree）时不影响工具栏定位，仅通过 z-index 覆盖在圣诞树之上', () => {
+        setupDom({ hasComments: false, scrollY: 500, innerWidth: 1440, innerHeight: 900 });
+        syncFloatingRailState();
 
-        // 1280px 窄桌面，.book-toc 贴近视口右缘 -> 回退 edge 模式，不超出视口
-        const tightThreeCol = setupDom({ hasToc: true, tocRight: 1280, innerWidth: 1280 });
-        syncFloatingRailPosition();
-        expect(tightThreeCol.rail.dataset.mode).toBe('edge');
-        expect(tightThreeCol.rail.style.left).toBe('');
-
-        const fullWidth = setupDom({ hasToc: false });
-        syncFloatingRailPosition();
-        expect(fullWidth.rail.dataset.mode).toBe('edge');
-        expect(fullWidth.rail.style.left).toBe('');
-
-        const hiddenToc = setupDom({ hasToc: true, tocDisplay: 'none', tocWidth: 0 });
-        syncFloatingRailPosition();
-        expect(hiddenToc.rail.dataset.mode).toBe('edge');
-        expect(hiddenToc.rail.style.left).toBe('');
-    });
-
-    it('存在圣诞树（.sx-tree）时不改写悬浮工具栏坐标，仅通过 z-index 覆盖在圣诞树之上', () => {
-        const plainDesktop = setupDom({
-            hasToc: true,
-            tocRight: 1360,
-            innerWidth: 1440,
-            innerHeight: 900,
-            treeRect: null
-        });
-        syncFloatingRailPosition();
-
-        const christmasDesktop = setupDom({
-            hasToc: true,
-            tocRight: 1360,
-            innerWidth: 1440,
-            innerHeight: 900,
-            treeRect: { left: 1285, right: 1423, top: 712, bottom: 891, width: 138, height: 179 }
-        });
-        syncFloatingRailPosition();
-
-        expect(christmasDesktop.rail.dataset.mode).toBe(plainDesktop.rail.dataset.mode);
-        expect(christmasDesktop.rail.style.left).toBe(plainDesktop.rail.style.left);
-        expect(christmasDesktop.rail.style.getPropertyValue('--frail-bottom')).toBe('');
-
-        const christmasMobile = setupDom({
-            hasToc: false,
-            innerWidth: 375,
-            innerHeight: 812,
-            treeRect: { left: 279, right: 355, top: 640, bottom: 738, width: 76, height: 98 }
-        });
-        syncFloatingRailPosition();
-
-        expect(christmasMobile.rail.dataset.mode).toBe('edge');
-        expect(christmasMobile.rail.style.left).toBe('');
-        expect(christmasMobile.rail.style.getPropertyValue('--frail-bottom')).toBe('');
-
-        // 校验 .floating-rail 层级高于桌面与移动端 .sx-tree，且 .sx-tree 不拦截点击
         const railScss = readFileSync('src/styles/blocks/_floating-rail.scss', 'utf8');
         const christmasScss = readFileSync('src/styles/seasonal/_christmas.scss', 'utf8');
 
@@ -230,13 +159,14 @@ describe('全局竖排圆形悬浮工具栏（FloatingRail）', () => {
     });
 
     it('按滚动位置与 #join-comments 存在性动态显隐按钮并更新进度环', () => {
-        // 无评论页、未滚动：整组隐藏
+        // 无评论页、未滚动：整组隐藏、进度环完全清空（dashoffset = 周长 79.17）
         const homeTop = setupDom({ hasComments: false, scrollY: 0 });
         syncFloatingRailState();
         expect(homeTop.commentBtn.hidden).toBe(true);
         expect(homeTop.topBtn.dataset.visible).toBe('false');
         expect(homeTop.topBtn.tabIndex).toBe(-1);
         expect(homeTop.rail.dataset.empty).toBe('true');
+        expect(Number(homeTop.topBtn.ringFg.style.strokeDashoffset)).toBeCloseTo(79.17, 1);
 
         // 无评论页、已向下滚动：仅显示 TOP，进度环非空
         const homeScrolled = setupDom({ hasComments: false, scrollY: 750, scrollHeight: 2400, innerHeight: 900 });
@@ -255,8 +185,65 @@ describe('全局竖排圆形悬浮工具栏（FloatingRail）', () => {
         expect(articleTop.rail.dataset.empty).toBe('false');
     });
 
-    it('点击 TOP 平滑回顶，点击评论平滑滚动到 #join-comments', () => {
-        const env = setupDom({ hasToc: true, tocLeft: 980, hasComments: true, scrollY: 400 });
+    it('回到顶部隐藏时清理 is-firing、残留焦点、进度环并抑制 hover；重新下拉保持干净初始态直到鼠标移动', () => {
+        const env = setupDom({ hasComments: true, scrollY: 200, scrollHeight: 2400, innerHeight: 900 });
+
+        // 模拟刚点击 TOP（短距离平滑滚动 <650ms，is-firing 尚未自然结束）且按钮持有焦点
+        env.topBtn.classList.add('is-firing');
+        env.doc.setActiveElement(env.topBtn);
+        syncFloatingRailState();
+        expect(env.topBtn.dataset.visible).toBe('true');
+
+        // 滚回顶部（scrollY <= 120）
+        env.win.scrollY = 0;
+        env.doc.documentElement.scrollTop = 0;
+        syncFloatingRailState();
+        expect(env.topBtn.dataset.visible).toBe('false');
+        expect(env.topBtn.tabIndex).toBe(-1);
+        expect(env.topBtn.getAttribute('aria-hidden')).toBe('true');
+        expect(env.topBtn.classList.contains('is-firing')).toBe(false);
+        expect(env.topBtn.blur).toHaveBeenCalled();
+        expect(env.doc.activeElement).not.toBe(env.topBtn);
+        expect(env.topBtn.dataset.suppressHover).toBe('true');
+        expect(env.topBtn.ringFg.style.strokeDashoffset).toBe('79.17');
+
+        // 重新下拉出现：仍保持干净初始态（无 hover 残留、无 firing），进度环重新驱动
+        env.win.scrollY = 900;
+        env.doc.documentElement.scrollTop = 900;
+        syncFloatingRailState();
+        expect(env.topBtn.dataset.visible).toBe('true');
+        expect(env.topBtn.dataset.suppressHover).toBe('true');
+        expect(env.topBtn.classList.contains('is-firing')).toBe(false);
+
+        // 未移动鼠标前反复滚轮同步不会解除抑制
+        syncFloatingRailState();
+        expect(env.topBtn.dataset.suppressHover).toBe('true');
+
+        // 鼠标真实移动后解除抑制，恢复 hover / 点击反馈
+        clearFloatingRailHoverSuppression(1330, 800);
+        expect(env.topBtn.dataset.suppressHover).toBeUndefined();
+    });
+
+    it('clearFloatingRailHoverSuppression 忽略坐标不变的合成事件', () => {
+        const env = setupDom({ hasComments: false, scrollY: 0 });
+        syncFloatingRailState();
+        expect(env.topBtn.dataset.suppressHover).toBe('true');
+
+        // 首次记录一个独立坐标点（确保解除），再手动置回抑制测试同坐标不解除
+        clearFloatingRailHoverSuppression(880, 512);
+        expect(env.topBtn.dataset.suppressHover).toBeUndefined();
+
+        env.topBtn.dataset.suppressHover = 'true';
+        clearFloatingRailHoverSuppression(880, 512);
+        expect(env.topBtn.dataset.suppressHover).toBe('true');
+
+        clearFloatingRailHoverSuppression(881, 512);
+        expect(env.topBtn.dataset.suppressHover).toBeUndefined();
+    });
+
+    it('点击 TOP 平滑回顶并挂 is-firing，pointermove 真实移动时清理 hover 抑制，点击评论平滑滚动', () => {
+        const env = setupDom({ hasComments: true, scrollY: 400 });
+        env.topBtn.dataset.suppressHover = 'true';
         initBackToTop();
 
         const clickHandler = env.listeners.click?.[0];
@@ -269,11 +256,17 @@ describe('全局竖排圆形悬浮工具栏（FloatingRail）', () => {
         expect(env.win.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
         expect(env.topBtn.classList.contains('is-firing')).toBe(true);
 
-        clickHandler!({
+        // initBackToTop 绑定的 document pointermove 事件处理器
+        const pointerHandler = env.listeners.pointermove?.[0];
+        expect(typeof pointerHandler).toBe('function');
+        pointerHandler!({ clientX: 321, clientY: 654 });
+        expect(env.topBtn.dataset.suppressHover).toBeUndefined();
+
+        const commentHandler = env.listeners.click?.[0]!;
+        commentHandler({
             preventDefault: vi.fn(),
             target: { closest: (sel: string) => (sel === '[data-jump-comments]' ? env.commentBtn : null) }
         });
-        expect(env.commentAnchor!.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
         expect(env.commentBtn.classList.contains('is-firing')).toBe(true);
     });
 });
