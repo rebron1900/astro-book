@@ -10,16 +10,6 @@
     "last_entry_at": "2026-11-10T08:08:00.000Z"
   },
   {
-    "id": 28,
-    "title": "三棵树阁",
-    "site_url": "http://www.sksren.com",
-    "reason": "error",
-    "first_seen_at": "2026-12-23T14:22:28.597Z",
-    "feed_url": "http://www.sksren.com/feed",
-    "error": "直连订阅源失败: HTTP 403 Forbidden",
-    "last_entry_at": "2026-05-16T09:48:55.000Z"
-  },
-  {
     "id": 95,
     "title": "Jeffer.Z的博客",
     "site_url": "https://www.jeffer.xyz",
