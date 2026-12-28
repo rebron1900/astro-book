@@ -1,72 +1,6 @@
 import { parseHTML } from 'linkedom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Props } from 'tippy.js';
-import type { Instance } from 'tippy.js';
 import { NOW_WATCHING_CACHE_KEY } from '../../src/lib/brand-now-watching';
-
-interface CapturedPool {
-    options?: Partial<Props>;
-    instances: Instance[];
-    destroy: ReturnType<typeof vi.fn>;
-}
-
-const captured: CapturedPool[] = [];
-let mockListenTrack: { title: string; artist: string } | null = null;
-const listenSubs = new Set<() => void>();
-const hideListenSpy = vi.fn();
-
-vi.mock('../../src/lib/client/tippy', () => ({
-    createScopedTippyPool: () => {
-        const pool: CapturedPool = {
-            options: undefined,
-            instances: [],
-            destroy: vi.fn(() => {
-                pool.instances.forEach((inst) => {
-                    inst.state.isDestroyed = true;
-                });
-                pool.instances = [];
-            })
-        };
-        captured.push(pool);
-        return {
-            create: () => [makeInstance()],
-            createOne: (_target: Element, opts?: Partial<Props>) => {
-                pool.options = opts;
-                const inst = makeInstance();
-                pool.instances.push(inst);
-                return inst;
-            },
-            instances: () => pool.instances.filter((i) => !i.state.isDestroyed),
-            destroy: pool.destroy
-        };
-    }
-}));
-
-vi.mock('../../src/lib/client/brand-listen', () => ({
-    computeBrandListenAlign: () => ({ offset: [0, 2], arrowX: 143 }),
-    applyBrandCardArrow: vi.fn(),
-    getBrandListenTrack: () => mockListenTrack,
-    subscribeBrandListenTrack: (cb: () => void) => {
-        listenSubs.add(cb);
-        return () => {
-            listenSubs.delete(cb);
-        };
-    },
-    hideBrandListenTooltips: (...args: unknown[]) => hideListenSpy(...args)
-}));
-
-function makeInstance(): Instance {
-    const inst = {
-        state: { isVisible: false, isDestroyed: false, isMounted: false },
-        setContent: vi.fn(),
-        hide: vi.fn(function (this: void) {
-            inst.state.isVisible = false;
-        }),
-        popperInstance: { update: vi.fn(() => Promise.resolve()) },
-        destroy: vi.fn()
-    } as unknown as Instance;
-    return inst;
-}
 
 interface WatchHarness {
     cleanup: () => void;
@@ -75,6 +9,7 @@ interface WatchHarness {
     store: Map<string, string>;
     icon: { dataset: Record<string, string>; getAttribute: (k: string) => string | null; setAttribute: (k: string, v: string) => void };
     document: Document;
+    getWatch: () => { paused: boolean; title: string } | null;
 }
 
 function makeActiveJson(overrides: Record<string, unknown> = {}) {
@@ -94,7 +29,7 @@ function makeActiveJson(overrides: Record<string, unknown> = {}) {
     };
 }
 
-async function setup(opts: { cached?: boolean } = {}): Promise<WatchHarness> {
+async function setup(opts: { cached?: boolean; cachedPaused?: boolean } = {}): Promise<WatchHarness> {
     const { document } = parseHTML('<!doctype html><html><body><h2 class="book-brand"></h2><a class="brand-watch" data-brand-watch></a></body></html>');
     const iconEl = document.querySelector('[data-brand-watch]') as HTMLElement;
 
@@ -109,7 +44,13 @@ async function setup(opts: { cached?: boolean } = {}): Promise<WatchHarness> {
 
     const store = new Map<string, string>();
     if (opts.cached) {
-        store.set(NOW_WATCHING_CACHE_KEY, JSON.stringify({ data: { ...makeActiveJson(), updatedAt: Date.now() }, savedAt: Date.now() }));
+        store.set(
+            NOW_WATCHING_CACHE_KEY,
+            JSON.stringify({
+                data: { ...makeActiveJson({ paused: Boolean(opts.cachedPaused) }), updatedAt: Date.now() },
+                savedAt: Date.now()
+            })
+        );
     }
     vi.stubGlobal('sessionStorage', {
         getItem: (k: string) => store.get(k) ?? null,
@@ -140,13 +81,10 @@ async function setup(opts: { cached?: boolean } = {}): Promise<WatchHarness> {
         removeEventListener: () => {}
     };
     vi.stubGlobal('window', win);
-    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
-        cb(0);
-        return 1;
-    });
 
     vi.resetModules();
     const mod = await import('../../src/lib/client/brand-watch');
+    const storeMod = await import('../../src/lib/client/brand-status-store');
     const cleanup = mod.initBrandWatch() as () => void;
 
     const icon = {
@@ -161,20 +99,17 @@ async function setup(opts: { cached?: boolean } = {}): Promise<WatchHarness> {
         docListeners,
         store,
         icon,
-        document
+        document,
+        getWatch: () => storeMod.getBrandWatchState()
     };
 }
 
-function liveClasses(doc: Document): boolean {
-    return doc.documentElement.classList.contains('brand-watching');
+function hasClass(doc: Document, cls: string): boolean {
+    return doc.documentElement.classList.contains(cls);
 }
 
-describe('brand-watch 轮询状态机与清理/降级口径', () => {
+describe('brand-watch 轮询状态机与 5A 根类（brand-watching / brand-watch-paused）', () => {
     beforeEach(() => {
-        captured.length = 0;
-        mockListenTrack = null;
-        listenSubs.clear();
-        hideListenSpy.mockClear();
         vi.useFakeTimers();
         vi.setSystemTime(1_700_000_000_000);
     });
@@ -185,107 +120,63 @@ describe('brand-watch 轮询状态机与清理/降级口径', () => {
         vi.restoreAllMocks();
     });
 
-    it('200 active:false → 清空 brand-watching 与缓存，并隐藏已展开的观影浮卡', async () => {
+    it('200 active:false → 清空观影根类、暂停根类、缓存与 store 快照', async () => {
         const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ active: false }) }));
         vi.stubGlobal('fetch', fetchMock);
-        const h = await setup({ cached: true });
-        // 缓存使首屏立即有 brand-watching（在首轮 fetch resolve 前断言）
-        expect(liveClasses(h.document)).toBe(true);
+        const h = await setup({ cached: true, cachedPaused: true });
+        expect(hasClass(h.document, 'brand-watching')).toBe(true);
+        expect(hasClass(h.document, 'brand-watch-paused')).toBe(true);
 
-        const pool = captured[0];
-        const inst = pool.instances[0];
-        inst.state.isVisible = true;
         await vi.advanceTimersByTimeAsync(0);
 
-        expect(liveClasses(h.document)).toBe(false);
+        expect(hasClass(h.document, 'brand-watching')).toBe(false);
+        expect(hasClass(h.document, 'brand-watch-paused')).toBe(false);
         expect(h.store.has(NOW_WATCHING_CACHE_KEY)).toBe(false);
-        expect(inst.hide).toHaveBeenCalled();
+        expect(h.getWatch()).toBeNull();
         h.cleanup();
     });
 
-    it('active:true 显示观影徽标并收起听歌浮卡；非 200/网络异常/非法类型保留上次状态，随后 200 active:false 才清理', async () => {
-        let mode: 'active' | '503' | 'reject' | 'inactive' | 'series' = 'active';
+    it('active:true 同步观影/暂停根类、aria 与 store；非 200/网络异常/非法类型保留上次状态，随后 200 active:false 才清理', async () => {
+        let mode: 'active' | 'paused' | '503' | 'reject' | 'inactive' | 'series' = 'active';
         const fetchMock = vi.fn(async () => {
             if (mode === 'reject') throw new Error('network down');
             if (mode === '503') return { ok: false, status: 503, json: async () => ({}) };
             if (mode === 'inactive') return { ok: true, json: async () => ({ active: false }) };
             if (mode === 'series') return { ok: true, json: async () => makeActiveJson({ type: 'Series', title: '私人剧' }) };
+            if (mode === 'paused') return { ok: true, json: async () => makeActiveJson({ paused: true }) };
             return { ok: true, json: async () => makeActiveJson() };
         });
         vi.stubGlobal('fetch', fetchMock);
         const h = await setup();
         await vi.advanceTimersByTimeAsync(0);
-        expect(liveClasses(h.document)).toBe(true);
-        expect(hideListenSpy).toHaveBeenCalled();
-        expect(h.icon.getAttribute('aria-label')).toContain('测试剧集');
+        expect(hasClass(h.document, 'brand-watching')).toBe(true);
+        expect(hasClass(h.document, 'brand-watch-paused')).toBe(false);
+        expect(h.getWatch()?.title).toBe('测试剧集');
 
-        const pool = captured[0];
-        const inst = pool.instances[0];
-        inst.state.isVisible = true;
-        (pool.options?.onShow as (i: Instance) => void)(inst);
-        const card = (inst.setContent as ReturnType<typeof vi.fn>).mock.lastCall?.[0] as HTMLElement;
-        expect(card.textContent).toContain('测试剧集');
-        expect(card.textContent).toContain('S01E02');
-
-        for (const m of ['503', 'reject', 'series'] as const) {
-            mode = m;
-            const poll = [...h.intervals.values()].find((x) => x.ms === 15000)!;
-            poll.cb();
-            await vi.advanceTimersByTimeAsync(0);
-            expect(liveClasses(h.document)).toBe(true);
-            expect(h.store.has(NOW_WATCHING_CACHE_KEY)).toBe(true);
-            expect(inst.hide).not.toHaveBeenCalled();
-        }
-
-        // 正在看停止 → 200 active:false 清理；若 brand-listening 存在（本测试未开）由 CSS 自然回落
-        mode = 'inactive';
+        mode = 'paused';
         const poll = [...h.intervals.values()].find((x) => x.ms === 15000)!;
         poll.cb();
         await vi.advanceTimersByTimeAsync(0);
-        expect(liveClasses(h.document)).toBe(false);
-        expect(inst.hide).toHaveBeenCalled();
-        h.cleanup();
-    });
+        expect(hasClass(h.document, 'brand-watching')).toBe(true);
+        expect(hasClass(h.document, 'brand-watch-paused')).toBe(true);
+        expect(h.icon.getAttribute('aria-label')).toContain('已暂停观看');
+        expect(h.getWatch()?.paused).toBe(true);
 
-    it('正在看卡每秒原地补秒更新进度（不重绘海报），同时在听曲目变化原地更新「也在听」行', async () => {
-        const now = 1_700_000_000_000;
-        const fetchMock = vi.fn(async () => ({
-            ok: true,
-            json: async () => makeActiveJson({ positionSeconds: 60, durationSeconds: 600, updatedAt: now })
-        }));
-        vi.stubGlobal('fetch', fetchMock);
-        const h = await setup();
+        for (const m of ['503', 'reject', 'series'] as const) {
+            mode = m;
+            poll.cb();
+            await vi.advanceTimersByTimeAsync(0);
+            expect(hasClass(h.document, 'brand-watching')).toBe(true);
+            expect(hasClass(h.document, 'brand-watch-paused')).toBe(true);
+            expect(h.store.has(NOW_WATCHING_CACHE_KEY)).toBe(true);
+        }
+
+        mode = 'inactive';
+        poll.cb();
         await vi.advanceTimersByTimeAsync(0);
-
-        const pool = captured[0];
-        const inst = pool.instances[0];
-        inst.state.isVisible = true;
-        (pool.options?.onShow as (i: Instance) => void)(inst);
-        const card = (inst.setContent as ReturnType<typeof vi.fn>).mock.lastCall?.[0] as HTMLElement;
-        expect(card.querySelector('.bl-time')?.textContent).toBe('1:00 / 10:00');
-        const posterBefore = card.querySelector('.bw-poster');
-        const setContentCalls = (inst.setContent as ReturnType<typeof vi.fn>).mock.calls.length;
-
-        // 推进假时钟 30s（期间 15s 轮询会触发 2 次，快照未变不重建 DOM），再手动触发 1s 进度定时器
-        await vi.advanceTimersByTimeAsync(30_000);
-        h.intervals.forEach((it) => {
-            if (it.ms === 1000) it.cb();
-        });
-        expect(card.querySelector('.bl-time')?.textContent).toBe('1:30 / 10:00');
-        expect(card.querySelector('.bw-poster')).toBe(posterBefore);
-        // 轮询 positionSeconds 未变（签名相同）→ 不重建海报 DOM
-        expect((inst.setContent as ReturnType<typeof vi.fn>).mock.calls.length).toBe(setContentCalls);
-
-        // 同时在听 → 出现「也在听」；停止听歌 → 该行隐藏
-        mockListenTrack = { title: '绿光', artist: '孙燕姿' };
-        listenSubs.forEach((cb) => cb());
-        const also = card.querySelector('.bw-also') as HTMLElement;
-        expect(also.hasAttribute('hidden')).toBe(false);
-        expect(card.querySelector('.bw-also-text')?.textContent).toBe('也在听 绿光 · 孙燕姿');
-
-        mockListenTrack = null;
-        listenSubs.forEach((cb) => cb());
-        expect(also.hasAttribute('hidden')).toBe(true);
+        expect(hasClass(h.document, 'brand-watching')).toBe(false);
+        expect(hasClass(h.document, 'brand-watch-paused')).toBe(false);
+        expect(h.getWatch()).toBeNull();
         h.cleanup();
     });
 
@@ -305,48 +196,46 @@ describe('brand-watch 轮询状态机与清理/降级口径', () => {
         vi.stubGlobal('fetch', fetchMock);
         const h = await setup();
         await vi.advanceTimersByTimeAsync(0);
-        expect(liveClasses(h.document)).toBe(true);
+        expect(hasClass(h.document, 'brand-watching')).toBe(true);
 
         const poll = [...h.intervals.values()].find((x) => x.ms === 15000)!;
         hanging = true;
         poll.cb();
         poll.cb();
-        expect(signals.length).toBe(2); // 首次立即拉取 + 第 2 次手动 poll，第 3 次被 refreshing 跳过
+        expect(signals.length).toBe(2);
         await vi.advanceTimersByTimeAsync(8000);
         expect(signals[1].aborted).toBe(true);
-        expect(liveClasses(h.document)).toBe(true);
+        expect(hasClass(h.document, 'brand-watching')).toBe(true);
 
-        // 页面隐藏时不发请求
         Object.defineProperty(h.document, 'visibilityState', { value: 'hidden', configurable: true });
         hanging = false;
         poll.cb();
         expect(signals.length).toBe(2);
 
-        const beforeCleanupIntervals = h.intervals.size;
-        expect(beforeCleanupIntervals).toBe(2);
+        expect(h.intervals.size).toBe(1);
         h.cleanup();
         expect(h.intervals.size).toBe(0);
-        expect(captured[0].destroy).toHaveBeenCalled();
-        expect(listenSubs.size).toBe(0);
+        expect(h.getWatch()).toBeNull();
     });
 
-    it('astro:before-swap 把缓存中的观影状态提前带到 newDocument 根节点，过期/无缓存不带', async () => {
+    it('astro:before-swap 把缓存中的观影/暂停状态提前带到 newDocument 根节点，过期/无缓存不带', async () => {
         const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ active: false }) }));
         vi.stubGlobal('fetch', fetchMock);
-        const h = await setup({ cached: true });
+        const h = await setup({ cached: true, cachedPaused: true });
         const listeners = h.docListeners.get('astro:before-swap') || [];
         expect(listeners.length).toBeGreaterThan(0);
 
         const { document: nextDoc } = parseHTML('<!doctype html><html><body></body></html>');
         listeners.forEach((fn) => fn({ newDocument: nextDoc } as never));
-        expect(nextDoc.documentElement.className.split(/\s+/)).toContain('brand-watching');
+        expect(nextDoc.documentElement.classList.contains('brand-watching')).toBe(true);
+        expect(nextDoc.documentElement.classList.contains('brand-watch-paused')).toBe(true);
 
-        // 清空缓存后再次交换 → 不挂 brand-watching
         const mod = await import('../../src/lib/brand-now-watching');
         mod.writeNowWatchingCache({ setItem: (k, v) => sessionStorage.setItem(k, v), removeItem: (k) => sessionStorage.removeItem(k) }, null);
         const { document: nextDoc2 } = parseHTML('<!doctype html><html><body></body></html>');
         listeners.forEach((fn) => fn({ newDocument: nextDoc2 } as never));
-        expect(nextDoc2.documentElement.className.split(/\s+/)).not.toContain('brand-watching');
+        expect(nextDoc2.documentElement.classList.contains('brand-watching')).toBe(false);
+        expect(nextDoc2.documentElement.classList.contains('brand-watch-paused')).toBe(false);
         h.cleanup();
     });
 });

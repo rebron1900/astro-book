@@ -1,18 +1,11 @@
 /**
- * 站点 brand 的听歌状态：轮询 ListenBrainz playing-now，
- * 在播时给 <html> 加 brand-listening（切换为 4 种不同彩色音符向左舒缓循环前进），
- * 悬停弹出带箭头与放大模糊封面背景的博主在听浮卡。
+ * 站点 brand 的听歌状态：轮询 ListenBrainz playing-now，在播时给 <html> 加 brand-listening，
+ * 并把最新曲目快照写入 brand-status-store 供 5A 徽标与统一 Hover 单气泡消费。
  * 只读公开接口，不需要 API Key；页面切换时停止轮询并中止请求。
  */
-import type { Instance } from 'tippy.js';
-import { createScopedTippyPool } from './tippy';
-import {
-    buildBrandListenCard,
-    buildBrandListenEmptyCard,
-    updateBrandListenProgress,
-    updateBrandListenShape,
-    type MusicTipData
-} from './music-player';
+import { updateBrandListenShape } from './music-player';
+import { setBrandListenState } from './brand-status-store';
+import type { MusicTipData } from './music-player';
 
 const POLL_MS = 15000;
 // 上游偶发长时间无响应：单次请求最多等 8s，超时即中止并沿用上一首状态。
@@ -179,27 +172,21 @@ export interface BrandListenAlignInput {
 }
 
 /**
- * 计算听歌浮卡的 Popper offset（相对 `bottom-start` 基准点徽标左沿的横向偏移）与箭头 X。
- * 图标仍隐藏（width=0，如未在播 display:none）时返回安全兜底 [0, 2]，绝不把 brandLeft 当成偏移。
+ * 计算统一浮卡的 Popper offset（相对 `bottom-start` 基准点徽标左沿的横向偏移）与箭头 X。
+ * 图标未显现（width=0）时返回安全兜底 [0, 2]，绝不把 brandLeft 当成偏移。
  */
 export function computeBrandListenAlign(input: BrandListenAlignInput): {
     offset: [number, number];
     arrowX: number;
 } {
-    if (
-        !Number.isFinite(input.viewportWidth) ||
-        input.viewportWidth <= 0 ||
-        !Number.isFinite(input.iconWidth) ||
-        input.iconWidth <= 0
-    ) {
+    if (!Number.isFinite(input.viewportWidth) || input.viewportWidth <= 0 || !Number.isFinite(input.iconWidth) || input.iconWidth <= 0) {
         return { offset: [0, 2], arrowX: 143 };
     }
     const cardWidth =
         input.cardWidth && Number.isFinite(input.cardWidth) && input.cardWidth > 0
             ? Math.min(input.cardWidth, input.viewportWidth * 0.92)
             : Math.min(286, input.viewportWidth * 0.92);
-    const desiredLeft =
-        input.brandLeft !== null && Number.isFinite(input.brandLeft) ? input.brandLeft : input.iconLeft;
+    const desiredLeft = input.brandLeft !== null && Number.isFinite(input.brandLeft) ? input.brandLeft : input.iconLeft;
     const maxLeft = Math.max(12, input.viewportWidth - cardWidth - 12);
     const targetLeft = Math.min(Math.max(12, desiredLeft), Math.max(12, maxLeft));
     const arrowCenter = input.iconLeft + input.iconWidth / 2;
@@ -207,7 +194,7 @@ export function computeBrandListenAlign(input: BrandListenAlignInput): {
     return { offset: [targetLeft - input.iconLeft, 2], arrowX };
 }
 
-function applyBrandListenCardArrow(card: HTMLElement, icon: HTMLElement): void {
+export function applyBrandListenCardArrow(card: HTMLElement, icon: HTMLElement): void {
     if (typeof card.getBoundingClientRect !== 'function' || typeof icon.getBoundingClientRect !== 'function') {
         updateBrandListenShape(card);
         return;
@@ -221,144 +208,27 @@ function applyBrandListenCardArrow(card: HTMLElement, icon: HTMLElement): void {
     updateBrandListenShape(card);
 }
 
-export { applyBrandListenCardArrow as applyBrandCardArrow };
-
-// 供「正在看」浮卡的「也在听 XXX」行与徽标互斥共享当前听歌快照，避免重复请求 ListenBrainz。
-let currentListenSnapshot: MusicTipData | null = null;
-let activeListenPool: { instances: () => Instance[] } | null = null;
-const listenSnapshotListeners = new Set<() => void>();
-
-export function getBrandListenTrack(): MusicTipData | null {
-    return currentListenSnapshot;
-}
-
-export function subscribeBrandListenTrack(listener: () => void): () => void {
-    listenSnapshotListeners.add(listener);
-    return () => {
-        listenSnapshotListeners.delete(listener);
-    };
-}
-
-/** 观影态接管单槽位时立即收起已展开的听歌浮卡，避免两个浮层叠在同一位置。 */
-export function hideBrandListenTooltips(): void {
-    if (!activeListenPool) return;
-    activeListenPool.instances().forEach((inst) => {
-        if (inst.state.isVisible) inst.hide?.();
-    });
-}
+export const applyBrandCardArrow = applyBrandListenCardArrow;
 
 export function initBrandListen(): (() => void) | void {
     const icons = Array.from(document.querySelectorAll<HTMLElement>('[data-brand-listen]'));
     if (!icons.length) return;
 
     const cached = readCache();
-    const state: { track: MusicTipData | null; startedAt: number; arrowX: number } = cached
-        ? { track: cached.track, startedAt: cached.startedAt, arrowX: 0 }
-        : { track: null, startedAt: 0, arrowX: 0 };
-    const pool = createScopedTippyPool();
-    const activeCards = new WeakMap<Instance, HTMLElement>();
-    let currentKey = '';
-
-    const renderInto = (inst: Instance) => {
-        if (!state.track) {
-            const emptyCard = buildBrandListenEmptyCard({ arrowX: state.arrowX });
-            activeCards.delete(inst);
-            inst.setContent(emptyCard);
-            updateBrandListenShape(emptyCard);
-            return emptyCard;
-        }
-        const elapsed = Math.max(0, (Date.now() - state.startedAt) / 1000);
-        const card = buildBrandListenCard({ ...state.track, elapsed }, { arrowX: state.arrowX });
-        activeCards.set(inst, card);
-        inst.setContent(card);
-        updateBrandListenShape(card);
-        return card;
-    };
+    const state: { track: MusicTipData | null; startedAt: number } = cached
+        ? { track: cached.track, startedAt: cached.startedAt }
+        : { track: null, startedAt: 0 };
 
     const sync = () => {
         const playing = Boolean(state.track);
         document.documentElement.classList.toggle(ROOT_CLASS, playing);
-        if (currentListenSnapshot !== state.track) {
-            currentListenSnapshot = state.track;
-            listenSnapshotListeners.forEach((listener) => listener());
-        }
-        // 正在看优先级高于正在听：根类 brand-watching 存在时隐藏可能正展开着的听歌浮卡。
-        const watching = document.documentElement.classList?.contains?.('brand-watching');
-        if (watching) hideBrandListenTooltips();
         icons.forEach((icon) => {
-            icon.setAttribute(
-                'aria-label',
-                playing ? `1900 此刻正在听 ${state.track!.artist} - ${state.track!.title}，查看音乐时间线` : '查看音乐时间线'
-            );
+            icon.setAttribute('aria-label', playing ? `1900 此刻正在听 ${state.track!.artist} - ${state.track!.title}，查看音乐时间线` : '查看音乐时间线');
         });
+        setBrandListenState(state.track, state.startedAt);
     };
 
-    icons.forEach((icon) => {
-        if (icon.dataset.brandListenBound === '1') return;
-        icon.dataset.brandListenBound = '1';
-        // 使用独立作用域池，不走 createTippy 的共享上限池：长列表页面（如首页 4298 条）
-        // 会创建大量 tippy，共享池超 80 个时会回收最早的实例，把常驻的 brand 徽标销毁，
-        // 导致除音乐分类页外悬停都不弹浮卡。生命周期由下方 cleanup 负责。
-        // 卡片整体向左对齐站点 brand 左沿（箭头仍指向徽标中心，落在卡片偏右处），
-        // 不再从徽标左侧起贴着右半屏展开；小屏时钳制在视口左右 12px 内。
-        // 必须作为 Popper 动态回调传入：冷首屏无缓存时音符 display:none（rect 全 0），
-        // 每次定位/刷新都读取当下实时 rect，避免把隐藏期的 brandLeft 固化为偏移。
-        const alignOffset = (popperWidth?: number): [number, number] => {
-            if (
-                typeof document.querySelector !== 'function' ||
-                typeof icon.getBoundingClientRect !== 'function' ||
-                typeof window === 'undefined' ||
-                !Number.isFinite(window.innerWidth)
-            ) {
-                state.arrowX = 143;
-                return [0, 2];
-            }
-            const brandRect = document.querySelector('.book-brand')?.getBoundingClientRect();
-            const refRect = icon.getBoundingClientRect();
-            const result = computeBrandListenAlign({
-                iconLeft: refRect.left,
-                iconWidth: refRect.width,
-                brandLeft: brandRect ? brandRect.left : null,
-                viewportWidth: window.innerWidth,
-                cardWidth: popperWidth
-            });
-            state.arrowX = result.arrowX;
-            return result.offset;
-        };
-        pool.createOne(icon, {
-            theme: 'brand-listen',
-            placement: 'bottom-start',
-            // 箭头由卡片自身的 SVG 裁切路径绘制，与模糊封面共享同一形状与背景层
-            arrow: false,
-            maxWidth: 'min(18.5rem, 92vw)',
-            interactive: false,
-            appendTo: () => document.body,
-            offset: ({ popper }) => alignOffset(popper?.width),
-            delay: [100, 40],
-            content: () => {
-                if (!state.track) return buildBrandListenEmptyCard({ arrowX: state.arrowX });
-                const elapsed = Math.max(0, (Date.now() - state.startedAt) / 1000);
-                return buildBrandListenCard({ ...state.track, elapsed }, { arrowX: state.arrowX });
-            },
-            onShow: (inst) => {
-                const card = renderInto(inst);
-                // 内容挂载后主动触发一次 Popper 更新（重算动态 offset 与位置），完成后再对齐箭头。
-                const settle = () => {
-                    if (!inst.state.isDestroyed) applyBrandListenCardArrow(card, icon);
-                };
-                const updated = inst.popperInstance?.update();
-                if (updated && typeof updated.then === 'function') updated.then(settle).catch(() => {});
-                if (typeof requestAnimationFrame === 'function') requestAnimationFrame(settle);
-                else settle();
-            }
-        });
-    });
-
-    // 先用上一次在播状态立即渲染，页面跳转后不会先闪回 check 图标
-    if (state.track) {
-        currentKey = `${state.track.title}\u0000${state.track.artist}`;
-    }
-    activeListenPool = pool;
+    let currentKey = state.track ? `${state.track.title}\u0000${state.track.artist}` : '';
     sync();
 
     let refreshing = false;
@@ -375,41 +245,31 @@ export function initBrandListen(): (() => void) | void {
         try {
             // playing-now 是实时状态：禁用 HTTP 缓存并加时间戳，避免浏览器 / 代理返回旧曲目，
             // 否则只有刷新页面才会看到新的在播歌曲或停止状态。
-            const res = await fetch(
-                `https://api.listenbrainz.org/1/user/${encodeURIComponent(user)}/playing-now?_=${Date.now()}`,
-                {
-                    headers: { Accept: 'application/json' },
-                    cache: 'no-store',
-                    signal: requestController.signal
-                }
-            );
+            const res = await fetch(`https://api.listenbrainz.org/1/user/${encodeURIComponent(user)}/playing-now?_=${Date.now()}`, {
+                headers: { Accept: 'application/json' },
+                cache: 'no-store',
+                signal: requestController.signal
+            });
             if (!res.ok) return;
             const json = await res.json();
             const track = mapPlaying(json);
             const key = track ? `${track.title}\u0000${track.artist}` : '';
             if (key !== currentKey) {
                 currentKey = key;
-                state.startedAt = state.track && state.track.title + '\u0000' + state.track.artist === key ? state.startedAt : Date.now();
+                state.startedAt = track ? Date.now() : 0;
+            } else if (track && !state.startedAt) {
+                state.startedAt = Date.now();
             }
             state.track = track;
             writeCache(track, state.startedAt);
             sync();
-            pool.instances().forEach((inst) => {
-                if (!inst.state.isVisible) return;
-                const card = renderInto(inst);
-                inst.popperInstance?.update().then(() => {
-                    if (!inst.state.isDestroyed) applyBrandListenCardArrow(card, icon);
-                }).catch(() => {});
-            });
             if (track && !track.cover && key) {
                 const pendingKey = key;
                 void lookupClientCover(track.title, track.artist, controller.signal).then((cover) => {
                     if (!cover || currentKey !== pendingKey || !state.track) return;
                     state.track = { ...state.track, cover };
                     writeCache(state.track, state.startedAt);
-                    pool.instances().forEach((inst) => {
-                        if (inst.state.isVisible) renderInto(inst);
-                    });
+                    sync();
                 });
             }
         } catch {
@@ -428,15 +288,6 @@ export function initBrandListen(): (() => void) | void {
     };
     void refresh(controller);
     const timer = window.setInterval(tick, POLL_MS);
-    const progressTimer = window.setInterval(() => {
-        pool.instances().forEach((inst) => {
-            if (!inst.state.isVisible || !state.track) return;
-            const card = activeCards.get(inst);
-            const elapsed = Math.max(0, (Date.now() - state.startedAt) / 1000);
-            if (card) updateBrandListenProgress(card, elapsed, state.track.duration || 210);
-            else renderInto(inst);
-        });
-    }, 1000);
     document.addEventListener('visibilitychange', tick);
     window.addEventListener('focus', tick);
     window.addEventListener('online', tick);
@@ -445,15 +296,10 @@ export function initBrandListen(): (() => void) | void {
     return () => {
         controller.abort();
         window.clearInterval(timer);
-        window.clearInterval(progressTimer);
         document.removeEventListener('visibilitychange', tick);
         window.removeEventListener('focus', tick);
         window.removeEventListener('online', tick);
         window.removeEventListener('pageshow', tick);
-        if (activeListenPool === pool) activeListenPool = null;
-        pool.destroy();
-        icons.forEach((icon) => {
-            delete icon.dataset.brandListenBound;
-        });
+        setBrandListenState(null, 0);
     };
 }

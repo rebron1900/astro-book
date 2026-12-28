@@ -12,6 +12,7 @@ export const NOW_WATCHING_CACHE_TTL_MS = 2 * 60 * 1000;
 export const LISTEN_CACHE_KEY = 'brand-listen:last-play';
 export const LISTEN_CACHE_TTL_MS = 2 * 60 * 1000;
 export const WATCH_ROOT_CLASS = 'brand-watching';
+export const WATCH_PAUSED_ROOT_CLASS = 'brand-watch-paused';
 export const LISTEN_ROOT_CLASS = 'brand-listening';
 export const DEFAULT_NOW_WATCHING_URL = 'https://less.190102.xyz:4433/api/astro-sync-hub/now-watching';
 
