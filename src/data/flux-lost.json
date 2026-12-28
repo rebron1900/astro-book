@@ -10,6 +10,16 @@
     "last_entry_at": "2026-11-10T08:08:00.000Z"
   },
   {
+    "id": 212,
+    "title": "Frevia's Blog!",
+    "site_url": "https://www.frevia.me",
+    "reason": "error",
+    "first_seen_at": "2026-12-28T14:21:38.741Z",
+    "feed_url": "https://www.frevia.me/rss.xml",
+    "error": "由于网络错误，Miniflux 无法访问此网站：Get \"https://www.frevia.me/rss.xml\": EOF。",
+    "last_entry_at": "2026-12-07T13:42:51.000Z"
+  },
+  {
     "id": 95,
     "title": "Jeffer.Z的博客",
     "site_url": "https://www.jeffer.xyz",
