@@ -1,5 +1,22 @@
 [
   {
+    "id": "42938",
+    "type": "episode",
+    "title": "现在就出发",
+    "episodeCode": "S01E04",
+    "episodeTitle": "第2期下：撒野天地间",
+    "overview": "【内蒙古阿尔山】追逐战→沈腾被显眼包围攻",
+    "minutes": 75,
+    "rating": 10,
+    "seriesRating": 6.7,
+    "seriesOverview": "《现在就出发》是由腾讯视频出品，一生向扬联合出品出的户外真人秀 。节目一方面为观众展现了祖国引人入胜的山河风光、自然美景，另一方面展现出嘉宾们与大自然相处的生活观，带领观众一起逃离都市水泥森林，打造秘境里的充电之旅。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1798437434000,
+    "imageTag": "4c93ad145a55fd4954f06ce3ea2eadb4_639337145917744855",
+    "cover": "/emby-cover/42830.jpg"
+  },
+  {
     "id": "42973",
     "type": "episode",
     "title": "沧元图",
@@ -10,7 +27,7 @@
     "seriesRating": 9.2,
     "seriesOverview": "沧元界妖邪作乱，人族饱受摧残，主角孟川自小立下为母复仇的誓言，以镜湖道院为起点，凭借坚毅无畏的心志与利落果决的刀法身手，惩处奸恶，溃灭妖族，登顶四大道院，名满东宁府，拜上元初山，成就一代神魔。",
     "played": false,
-    "playedPercent": 23,
+    "playedPercent": 81,
     "lastPlayedAt": 1798436422000,
     "cover": "/emby-cover/7793.jpg"
   },
@@ -29,23 +46,6 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798435161000,
     "cover": "/emby-cover/7795.jpg"
-  },
-  {
-    "id": "42938",
-    "type": "episode",
-    "title": "现在就出发",
-    "episodeCode": "S01E04",
-    "episodeTitle": "第2期下：撒野天地间",
-    "overview": "【内蒙古阿尔山】追逐战→沈腾被显眼包围攻",
-    "minutes": 75,
-    "rating": 10,
-    "seriesRating": 6.7,
-    "seriesOverview": "《现在就出发》是由腾讯视频出品，一生向扬联合出品出的户外真人秀 。节目一方面为观众展现了祖国引人入胜的山河风光、自然美景，另一方面展现出嘉宾们与大自然相处的生活观，带领观众一起逃离都市水泥森林，打造秘境里的充电之旅。",
-    "played": false,
-    "playedPercent": 89,
-    "lastPlayedAt": 1798426967000,
-    "imageTag": "4c93ad145a55fd4954f06ce3ea2eadb4_639337145917744855",
-    "cover": "/emby-cover/42830.jpg"
   },
   {
     "id": "42420",
