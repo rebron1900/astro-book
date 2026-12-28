@@ -397,6 +397,66 @@ describe('真实 emby 模块（desensitized fetch stub）', () => {
         }
     });
 
+    it('less /cover/watch 遇 429/5xx 不覆盖已有好封面；无旧封面记录才落 null', async () => {
+        for (const status of [429, 503]) {
+            const root = makeProject();
+            const first = await runIngestSource('emby', {
+                projectRoot: root,
+                env: { EMBY_BASE_URL: 'https://emby.test', EMBY_USER_ID: 'u1', EMBY_API_KEY: 'test-emby-key' },
+                log: quiet,
+                fetchImpl: embyFetch({ index: 0, covers: 0 })
+            });
+            expect(first.changed).toBe(1);
+            expect(readJson(root, 'src/data/emby.json')[0].cover).toBe('https://image.tmdb.org/t/p/w342/dune2-tmdb.jpg');
+
+            const baseStub = embyFetch({ index: 0, covers: 0 });
+            const failingFetch = async (url: string) => {
+                if (String(url).startsWith('https://less.190102.xyz:4433/')) {
+                    return new Response('rate limited / upstream', { status, statusText: status === 429 ? 'Too Many Requests' : 'Service Unavailable' });
+                }
+                return baseStub(url);
+            };
+            await runIngestSource('emby', {
+                projectRoot: root,
+                env: { EMBY_BASE_URL: 'https://emby.test', EMBY_USER_ID: 'u1', EMBY_API_KEY: 'test-emby-key' },
+                log: quiet,
+                fetchImpl: failingFetch
+            });
+            const afterFail = readJson(root, 'src/data/emby.json');
+            expect(afterFail).toHaveLength(1);
+            expect(afterFail[0].cover).toBe('https://image.tmdb.org/t/p/w342/dune2-tmdb.jpg');
+
+            // 无旧封面的新条目遇到 429 才落 null；已有旧封面条目继续保留
+            const twoMovieFetch = async (url: string) => {
+                const text = String(url);
+                if (text.includes('/Users/u1/Items?Recursive')) {
+                    return new Response(JSON.stringify({ Items: [
+                        { Id: 'm1', Type: 'Movie', Name: '沙丘 2', UserData: { Played: true } },
+                        { Id: 'm2', Type: 'Movie', Name: '新片 M2', UserData: { Played: true } }
+                    ] }), { status: 200 });
+                }
+                if (text.includes('/Users/u1/Items/m2')) {
+                    return new Response(JSON.stringify({
+                        Id: 'm2', Name: '新片 M2', Type: 'Movie', ProductionYear: 2025,
+                        RunTimeTicks: 600_000_000 * 100,
+                        UserData: { Played: true, LastPlayedDate: new Date(now - 3600_000).toISOString() }
+                    }), { status: 200 });
+                }
+                return failingFetch(url);
+            };
+            await runIngestSource('emby', {
+                projectRoot: root,
+                env: { EMBY_BASE_URL: 'https://emby.test', EMBY_USER_ID: 'u1', EMBY_API_KEY: 'test-emby-key' },
+                log: quiet,
+                fetchImpl: twoMovieFetch
+            });
+            const mixed = readJson(root, 'src/data/emby.json');
+            expect(mixed).toHaveLength(2);
+            expect(mixed.find((x: { id: string }) => x.id === 'm1').cover).toBe('https://image.tmdb.org/t/p/w342/dune2-tmdb.jpg');
+            expect(mixed.find((x: { id: string }) => x.id === 'm2').cover).toBeNull();
+        }
+    });
+
     it('剧集封面使用 Series 的 TMDB ID（忽略单集 ProviderIds.Tmdb），同剧多集只查一次封面', async () => {
         const root = makeProject();
         const watchUrls: string[] = [];

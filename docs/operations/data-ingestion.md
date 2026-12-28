@@ -86,7 +86,7 @@ src/data/*.json  ──►  astro build（页面与 store 只读本地文件）
 
 | 源 | optional（失败语义） | 必需凭据 `credentials` | 可选凭据 `optionalCredentials` | 数据集 → 产物文件 | 契约形状 / 允许空 / 排序 |
 | --- | --- | --- | --- | --- | --- |
-| `emby` | ✔ 可选（告警） | `EMBY_BASE_URL` `EMBY_USER_ID` `EMBY_API_KEY` | — | `emby.viewing` → `emby.json`（封面调 less `/api/astro-sync-hub/cover/watch` 写 TMDB 外链 URL，查不到/未配 TMDB 密钥降级 `null` 首字占位，不落本地文件） | list / 不许空 / `lastPlayedAt` desc |
+| `emby` | ✔ 可选（告警） | `EMBY_BASE_URL` `EMBY_USER_ID` `EMBY_API_KEY` | — | `emby.viewing` → `emby.json`（封面调 less `/api/astro-sync-hub/cover/watch` 写 TMDB 外链 URL，查不到/未配 TMDB 密钥降级 `null` 首字占位（429/5xx 等查询故障优先保留旧封面），不落本地文件） | list / 不许空 / `lastPlayedAt` desc |
 | `memos` | 必需（失败 exit 1） | —（优先 GTS，缺失走公开 API 兜底） | `GOTOSOCIAL_URL` `GOTOSOCIAL_TOKEN` `GOTOSOCIAL_ACCOUNT_ID` `MEMOS_PUBLISH_VISIBILITIES` | `memos.list` → `memos.json` | list / 不许空 / `createdTs` desc |
 | `ghost` | 必需 | `GHOST_API_URL` `GHOST_API_KEY` | `GHOST_API_POST_LIMIT` | `ghost.content` → `ghost.json` | object（`countField: posts`）/ 不许空 |
 | `neodb` | 必需 | `NEODB_TOKEN` | `NEODB_API_URL` `NEODB_SHELVES` `SYNC_FULL` | `neodb.marks` → `neodb.json` | object（`countField: data`）/ 不许空 |
@@ -298,7 +298,7 @@ node scripts/ci-local.mjs --offline  # 构建阶段注入出站断网 preload
 2. 在 `scripts/lib/ingest/contracts.mjs` 增加 `'example.feed'` 契约（版本 1，字段增删后 `version + 1` 并同步 `meta.datasetVersions`）。
 3. 在 `scripts/lib/ingest/registry.mjs` 的 `sources` 加一行 `example: { module: '../sources/example.mjs', optional: false }`。
 4. 若使用新环境变量前缀，把前缀加进 `scripts/sync-data.mjs` 的 `loadEnv()` 白名单；若需在 GitHub Actions 自动同步，确认变量已在 `CONFIG_FILE` 或 workflow Secret/Variable 中配置（`.github/workflows/ci.yml` 的改动交部署负责人评估）。
-5. 附属文件在 `meta.artifacts` 声明 `{ dir, dataset, description }` 并用 `ctx.writeArtifact` 写出，不要直接 `fs.writeFileSync`；影视封面自 2026-12-28 起不再走本地产物，改由 `emby` 调 less `/api/astro-sync-hub/cover/watch` 解析 TMDB 外链（`TMDB_READ_TOKEN` / `TMDB_API_KEY` 配置在 less Worker 环境变量）后直接写入 `emby.json` 的 `cover` 字段，未命中或接口异常降级 `cover: null`（页面首字占位），同步后清理仓库内遗留 `public/emby-cover/` 并跑一次 `emby` 数据同步即可刷新海报。
+5. 附属文件在 `meta.artifacts` 声明 `{ dir, dataset, description }` 并用 `ctx.writeArtifact` 写出，不要直接 `fs.writeFileSync`；影视封面自 2026-12-28 起不再走本地产物，改由 `emby` 调 less `/api/astro-sync-hub/cover/watch` 解析 TMDB 外链（`TMDB_READ_TOKEN` / `TMDB_API_KEY` 配置在 less Worker 环境变量）后直接写入 `emby.json` 的 `cover` 字段，明确未命中或 `no_key` 降级 `cover: null`（页面首字占位），429/5xx/超时等接口异常优先沿用上一版已有封面（无旧封面才落 `null`），同步后清理仓库内遗留 `public/emby-cover/` 并跑一次 `emby` 数据同步即可刷新海报。
 6. 在 `tests/scripts/ingest-example.test.ts` 覆盖四件事：冻结输入形状、真实 `src/data` 过契约（如适用）、失败语义（401→`auth`、空数据→`empty`、旧文件字节不变）、原子写无 `.tmp` 残留；测试一律用临时 `projectRoot` 与隔离的 `env` / `SYNC_ENV_FILE` 指向不存在路径，**绝不拿真实凭据在单测里联网**。
 7. 跑 `node scripts/sync-data.mjs example --dry-run` 与 `node scripts/ci-local.mjs` 验证。
 

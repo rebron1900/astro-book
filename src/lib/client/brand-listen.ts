@@ -105,7 +105,7 @@ function linkCoverSignal(callerSignal: AbortSignal): { signal: AbortSignal; clea
     };
 }
 
-/** 从 less /cover/music（163 优先 → iTunes CN/US）解析封面 URL，非白名单结果一律忽略。 */
+/** 从 less /cover/music（163 单曲/专辑 → iTunes CN/TW/US）解析封面 URL，非白名单结果一律忽略。 */
 async function lookupHubMusicCover(title: string, artist: string, album: string, callerSignal: AbortSignal): Promise<string> {
     const qs = new URLSearchParams({ title, artist });
     if (album) qs.set('album', album);
@@ -124,7 +124,7 @@ async function lookupHubMusicCover(title: string, artist: string, album: string,
     }
 }
 
-/** 无 MBID 时优先调 less /cover/music（网易云 163 → iTunes CN/US），失败再回退浏览器直搜 iTunes 兜底。 */
+/** 无 MBID 时优先调 less /cover/music（163 → iTunes CN/TW/US），失败再回退浏览器直搜 iTunes 兜底。 */
 export async function lookupClientCover(
     title: string,
     artist: string,

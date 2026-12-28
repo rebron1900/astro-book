@@ -10,7 +10,7 @@
  * 取数口径与原 scripts/sync-emby.mjs 保持一致：
  * - 列表接口不返回 LastPlayedDate / PlayCount，所以先挑「已看/有进度」的候选，再逐条取详情；
  * - 剧集评分/简介优先取 Series 的 CommunityRating / Overview，剧集 TMDB ID 只取 Series.ProviderIds.Tmdb；
- * - 封面不再下载到 `public/emby-cover/` 提交进仓库，统一走外链海报；查不到/未配 TMDB 密钥时降级 `cover: null`；
+ * - 封面不再下载到 `public/emby-cover/` 提交进仓库，统一走外链海报；429/5xx 等查询故障优先保留旧封面，查不到/未配密钥且无旧封面时降级 `cover: null`；
  * - 只输出最近 90 天。
  */
 const WINDOW_DAYS = 90;
@@ -22,6 +22,14 @@ const TMDB_COVER_RE = /^https:\/\/image\.tmdb\.org\/t\/p\/w342\/[A-Za-z0-9_-]+\.
 function cleanTmdbId(value) {
     const s = String(value ?? '').trim();
     return /^[0-9]{1,12}$/.test(s) ? s : '';
+}
+
+function validTmdbCover(value) {
+    return typeof value === 'string' && TMDB_COVER_RE.test(value) ? value : null;
+}
+
+function normalizeTitleKey(value) {
+    return String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
 export const meta = {
@@ -134,6 +142,26 @@ export async function collect(ctx) {
         const movieTmdb = cleanTmdbId(item.ProviderIds?.Tmdb);
         return `movie:${movieTmdb || item.Id}`;
     };
+    const prevRaw = typeof ctx.previous === 'function' ? ctx.previous('emby.viewing') : null;
+    const prevList = Array.isArray(prevRaw) ? prevRaw : Array.isArray(prevRaw?.data) ? prevRaw.data : [];
+    const prevCoverById = new Map();
+    const prevCoverByTitle = new Map();
+    for (const p of prevList) {
+        const cover = validTmdbCover(p?.cover);
+        if (!cover) continue;
+        const kind = p.type === 'episode' ? 'tv' : 'movie';
+        if (p.id !== undefined && p.id !== null) prevCoverById.set(`${kind}:${p.id}`, cover);
+        const tKey = `${kind}:${normalizeTitleKey(p.title)}`;
+        if (!prevCoverByTitle.has(tKey)) prevCoverByTitle.set(tKey, cover);
+    }
+    const previousCoverOf = (item) => {
+        const kind = item.Type === 'Episode' ? 'tv' : 'movie';
+        const byId = prevCoverById.get(`${kind}:${item.Id}`);
+        if (byId) return byId;
+        const title = item.Type === 'Episode' ? item.SeriesName || item.Name : item.Name;
+        return prevCoverByTitle.get(`${kind}:${normalizeTitleKey(title)}`) || null;
+    };
+
     const jobs = new Map();
     for (const item of recent) {
         const seriesId = item.SeriesId ? String(item.SeriesId) : null;
@@ -144,6 +172,7 @@ export async function collect(ctx) {
             jobs.set(key, {
                 title: String(item.SeriesName || item.Name || '').slice(0, 160),
                 type: 'tv',
+                previousCover: previousCoverOf(item),
                 ...(series?.tmdbId ? { tmdbId: series.tmdbId } : {})
             });
         } else {
@@ -151,6 +180,7 @@ export async function collect(ctx) {
             jobs.set(key, {
                 title: String(item.Name || '').slice(0, 160),
                 type: 'movie',
+                previousCover: previousCoverOf(item),
                 ...(movieTmdb ? { tmdbId: movieTmdb } : {}),
                 ...(typeof item.ProductionYear === 'number' ? { year: item.ProductionYear } : {})
             });
@@ -159,6 +189,7 @@ export async function collect(ctx) {
 
     const coverByJobKey = new Map();
     let noKeySeen = false;
+    let keptOldCount = 0;
     await mapLimit([...jobs.entries()], 4, async ([key, job]) => {
         try {
             const qs = new URLSearchParams({ type: job.type });
@@ -166,16 +197,22 @@ export async function collect(ctx) {
             if (job.title) qs.set('title', job.title);
             if (job.year) qs.set('year', String(job.year));
             const json = await ctx.fetchJson(`${COVER_WATCH_API}?${qs.toString()}`, { headers: { Accept: 'application/json' } }, 10000);
-            if (json?.error === 'no_key') noKeySeen = true;
-            const cover = typeof json?.cover === 'string' && TMDB_COVER_RE.test(json.cover) ? json.cover : null;
-            coverByJobKey.set(key, cover);
+            if (json?.error) {
+                if (json.error === 'no_key') noKeySeen = true;
+                coverByJobKey.set(key, job.previousCover || null);
+                if (job.previousCover) keptOldCount += 1;
+                return;
+            }
+            coverByJobKey.set(key, validTmdbCover(json?.cover));
         } catch (error) {
-            coverByJobKey.set(key, null);
-            ctx.log.warn(`[emby] 外链封面查询失败：${String(error?.message || error).slice(0, 120)}`);
+            // 429/5xx/超时/网络异常不覆盖已有好封面；没有旧封面可保留时才落 null。
+            coverByJobKey.set(key, job.previousCover || null);
+            if (job.previousCover) keptOldCount += 1;
+            ctx.log.warn(`[emby] 外链封面查询失败（${job.previousCover ? '保留旧封面' : '无旧封面可保留'}）：${String(error?.message || error).slice(0, 120)}`);
         }
     });
     if (noKeySeen) {
-        ctx.log.warn('[emby] less /cover/watch 提示 no_key：请在 less 的 astro-sync-hub 环境变量配置 TMDB_READ_TOKEN 或 TMDB_API_KEY；本次封面降级为 null。');
+        ctx.log.warn('[emby] less /cover/watch 提示 no_key：请在 less 的 astro-sync-hub 环境变量配置 TMDB_READ_TOKEN 或 TMDB_API_KEY；无旧封面的记录降级为 null。');
     }
 
     const entries = recent.map((item) => {
@@ -206,6 +243,6 @@ export async function collect(ctx) {
 
     entries.sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0));
     const hitCount = [...coverByJobKey.values()].filter(Boolean).length;
-    ctx.log(`[emby] 最近 ${WINDOW_DAYS} 天 ${entries.length} 条，外链封面命中 ${hitCount}/${jobs.size}`);
+    ctx.log(`[emby] 最近 ${WINDOW_DAYS} 天 ${entries.length} 条，外链封面命中 ${hitCount}/${jobs.size}${keptOldCount ? `，异常保留旧封面 ${keptOldCount} 个` : ''}`);
     return { outputs: [{ dataset: 'emby.viewing', data: entries, complete: true }] };
 }
