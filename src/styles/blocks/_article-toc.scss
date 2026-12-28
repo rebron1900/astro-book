@@ -375,6 +375,11 @@ html.herblue .toc-cat {
     opacity: 1;
 }
 
+/* 聚焦折叠/展开期间由脚本逐帧同步游标位置，暂停自身过渡防止二次追赶 */
+.toc-cat-thumb.is-tracking {
+    transition: none;
+}
+
 .toc-cat-list,
 aside nav.toc-cat ul.toc-cat-list {
     margin: 0;
