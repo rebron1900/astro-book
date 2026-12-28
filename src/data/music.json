@@ -1,5 +1,40 @@
 [
   {
+    "id": "2026-12-28",
+    "plays": 2,
+    "trackCount": 2,
+    "artists": 2,
+    "durationSecs": 456,
+    "tracks": [
+      {
+        "title": "凯旋 (LIVE版)",
+        "artist": "GAI周延 / 功夫胖KUNGFU-PEN",
+        "album": "中国说唱巅峰对决 第四期",
+        "plays": 1,
+        "duration": 239,
+        "lastPlayedAt": 1798426711,
+        "time": "10:58",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/CbNBpIJ2FTXDWwbrJUIGkg==/109951167678761254.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 179
+      },
+      {
+        "title": "刀剑如梦",
+        "artist": "GAI周延",
+        "album": "我们的村晚2022",
+        "plays": 1,
+        "duration": 217,
+        "lastPlayedAt": 1798426587,
+        "time": "10:56",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/8K6PNnj9TUmW4xZDPgCKww==/109951166982791338.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 56
+      }
+    ]
+  },
+  {
     "id": "2026-12-27",
     "plays": 79,
     "trackCount": 79,
@@ -1814,7 +1849,7 @@
         "lastPlayedAt": 1798201073,
         "time": "20:17",
         "src": "BitChord",
-        "cover": null,
+        "cover": "https://p1.music.126.net/vcoe8am30nalBMPvPMHLzg==/109951164215638256.jpg?param=240y240",
         "genre": "说唱",
         "hue": 35
       },
@@ -3710,7 +3745,7 @@
         "time": "15:47",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/qQzg5t51Hqbv_oiyNcGT9Q==/109951174317388290.jpg?param=240y240",
-        "genre": null,
+        "genre": "韩流",
         "hue": 197
       },
       {
