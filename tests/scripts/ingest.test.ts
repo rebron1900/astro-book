@@ -457,6 +457,39 @@ describe('真实 emby 模块（desensitized fetch stub）', () => {
         }
     });
 
+    it('已有旧封面时：no_key / 畸形 200 保留旧封面，仅明确 ok:true cover:null 写 null', async () => {
+        const cases = [
+            { name: 'no_key', body: { ok: false, error: 'no_key', cover: null }, expected: 'https://image.tmdb.org/t/p/w342/dune2-tmdb.jpg' },
+            { name: 'malformed empty object', body: {}, expected: 'https://image.tmdb.org/t/p/w342/dune2-tmdb.jpg' },
+            { name: 'explicit miss', body: { ok: true, cover: null }, expected: null }
+        ];
+        for (const tc of cases) {
+            const root = makeProject();
+            await runIngestSource('emby', {
+                projectRoot: root,
+                env: { EMBY_BASE_URL: 'https://emby.test', EMBY_USER_ID: 'u1', EMBY_API_KEY: 'test-emby-key' },
+                log: quiet,
+                fetchImpl: embyFetch({ index: 0, covers: 0 })
+            });
+            expect(readJson(root, 'src/data/emby.json')[0].cover).toBe('https://image.tmdb.org/t/p/w342/dune2-tmdb.jpg');
+
+            const baseStub = embyFetch({ index: 0, covers: 0 });
+            const stubFetch = async (url: string) => {
+                if (String(url).startsWith('https://less.190102.xyz:4433/')) {
+                    return new Response(JSON.stringify(tc.body), { status: 200 });
+                }
+                return baseStub(url);
+            };
+            await runIngestSource('emby', {
+                projectRoot: root,
+                env: { EMBY_BASE_URL: 'https://emby.test', EMBY_USER_ID: 'u1', EMBY_API_KEY: 'test-emby-key' },
+                log: quiet,
+                fetchImpl: stubFetch
+            });
+            expect(readJson(root, 'src/data/emby.json')[0].cover, tc.name).toBe(tc.expected);
+        }
+    });
+
     it('剧集封面使用 Series 的 TMDB ID（忽略单集 ProviderIds.Tmdb），同剧多集只查一次封面', async () => {
         const root = makeProject();
         const watchUrls: string[] = [];

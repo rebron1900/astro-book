@@ -10,7 +10,7 @@
  * 取数口径与原 scripts/sync-emby.mjs 保持一致：
  * - 列表接口不返回 LastPlayedDate / PlayCount，所以先挑「已看/有进度」的候选，再逐条取详情；
  * - 剧集评分/简介优先取 Series 的 CommunityRating / Overview，剧集 TMDB ID 只取 Series.ProviderIds.Tmdb；
- * - 封面不再下载到 `public/emby-cover/` 提交进仓库，统一走外链海报；429/5xx 等查询故障优先保留旧封面，查不到/未配密钥且无旧封面时降级 `cover: null`；
+ * - 封面不再下载到 `public/emby-cover/` 提交进仓库，统一走外链海报；429/5xx/no_key/畸形响应等查询故障优先保留旧封面，仅明确查空（ok:true 且 cover:null）写 `null`，无旧封面可保留时降级 `cover: null`；
  * - 只输出最近 90 天。
  */
 const WINDOW_DAYS = 90;
@@ -197,13 +197,15 @@ export async function collect(ctx) {
             if (job.title) qs.set('title', job.title);
             if (job.year) qs.set('year', String(job.year));
             const json = await ctx.fetchJson(`${COVER_WATCH_API}?${qs.toString()}`, { headers: { Accept: 'application/json' } }, 10000);
-            if (json?.error) {
-                if (json.error === 'no_key') noKeySeen = true;
+            if (json?.error === 'no_key') noKeySeen = true;
+            // 仅 ok === true 且无 error 视为有效响应（含明确查空 cover:null）；
+            // no_key、带 error、畸形 200 {} / null 等一律视为异常并优先保留旧封面。
+            if (!json || json.ok !== true || json.error) {
                 coverByJobKey.set(key, job.previousCover || null);
                 if (job.previousCover) keptOldCount += 1;
                 return;
             }
-            coverByJobKey.set(key, validTmdbCover(json?.cover));
+            coverByJobKey.set(key, validTmdbCover(json.cover));
         } catch (error) {
             // 429/5xx/超时/网络异常不覆盖已有好封面；没有旧封面可保留时才落 null。
             coverByJobKey.set(key, job.previousCover || null);
