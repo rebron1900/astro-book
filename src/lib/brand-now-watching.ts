@@ -215,11 +215,3 @@ export function watchSubLine(data: NowWatchingData): string {
     }
     return '电影';
 }
-
-/** 「也在听」浮卡补充行文案；未在听时返回空串（不渲染该行）。 */
-export function formatAlsoListening(track: { title?: string; artist?: string } | null | undefined): string {
-    if (!track || typeof track.title !== 'string' || !track.title.trim()) return '';
-    const title = track.title.trim();
-    const artist = typeof track.artist === 'string' ? track.artist.trim() : '';
-    return artist ? `${title} · ${artist}` : title;
-}

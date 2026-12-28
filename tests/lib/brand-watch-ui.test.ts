@@ -84,7 +84,7 @@ describe('左上角 Hover 单气泡双段式卡片', () => {
         expect(card.textContent).not.toContain('也在听');
     });
 
-    it('封面 404 / 加载失败时移除 img 并保留 48×48 渐变首字兜底节点与模糊背景壳', () => {
+    it('封面 404 / 加载失败或缺失时保留 48×48 渐变首字占位，双背景层回退同尺寸 hue 渐变且轻模糊无二次磨砂', () => {
         const { window } = stubDom();
         const card = buildBrandStatusCard({ watch: makeData({ coverUrl: '/emby-cover/missing.jpg' }), listen: makeTrack({ cover: '' }) });
         const poster = card.querySelector('[data-bs-section="watch"] .bs-cover')!;
@@ -95,11 +95,40 @@ describe('左上角 Hover 单气泡双段式卡片', () => {
         expect(poster.getAttribute('data-letter')).toBe('现');
         expect(poster.getAttribute('style')).toMatch(/--mc-size:\s*48px/);
 
-        const bg = card.querySelector('.bl-bg')!;
-        const bgImg = bg.querySelector('img')!;
-        bgImg.dispatchEvent(new window.Event('error'));
-        expect(bg.querySelector('img')).toBeNull();
-        expect(bg).not.toBeNull();
+        const wBg = card.querySelector('[data-bg-layer="watch"]') as HTMLElement;
+        const lBg = card.querySelector('[data-bg-layer="listen"]') as HTMLElement;
+        expect(wBg.style.getPropertyValue('background-image')).toContain('/emby-cover/missing.jpg');
+        expect(wBg.style.getPropertyValue('background-image')).toContain('linear-gradient');
+        expect(lBg.style.getPropertyValue('background-image')).toContain('linear-gradient');
+        expect(lBg.style.getPropertyValue('background-image')).not.toContain('url(');
+    });
+
+    it('双播双背景互补羽化衔接，单边停播存活层回归全幅且不重建背景层节点', () => {
+        stubDom();
+        const card = buildBrandStatusCard({ watch: makeData(), listen: makeTrack({ cover: 'https://img.example/cover.jpg' }) }, undefined, 1_000_000);
+        const wBg = card.querySelector('[data-bg-layer="watch"]') as HTMLElement;
+        const lBg = card.querySelector('[data-bg-layer="listen"]') as HTMLElement;
+
+        // 默认观影在上：watch 层顶不透明底透明，listen 层顶透明底不透明（互补）
+        expect(wBg.style.getPropertyValue('mask-image')).toContain('rgba(0,0,0,1) 0%');
+        expect(wBg.style.getPropertyValue('mask-image')).toMatch(/rgba\(0,0,0,0\) 100%\)$/);
+        expect(lBg.style.getPropertyValue('mask-image')).toContain('rgba(0,0,0,0) 0%');
+        expect(lBg.style.getPropertyValue('mask-image')).toMatch(/rgba\(0,0,0,1\) 100%\)$/);
+        expect(lBg.style.getPropertyValue('background-image')).toContain('https://img.example/cover.jpg');
+
+        // 音乐停播：存活 watch 层回全幅（全 alpha=1），listen 层回全透明，DOM 引用不变
+        updateBrandStatusCard(card, { watch: makeData(), listen: null });
+        expect(card.querySelector('[data-bg-layer="watch"]')).toBe(wBg);
+        expect(card.querySelector('[data-bg-layer="listen"]')).toBe(lBg);
+        expect(wBg.style.getPropertyValue('mask-image')).not.toContain('rgba(0,0,0,0)');
+        expect(lBg.style.getPropertyValue('mask-image')).not.toContain('rgba(0,0,0,1)');
+
+        // 仅听恢复双播：watch 在上 listen 在下；再按 listen-first 顺序时上下角色随之交换
+        updateBrandStatusCard(card, { watch: makeData(), listen: makeTrack({ cover: 'https://img.example/cover.jpg' }) });
+        expect(wBg.style.getPropertyValue('mask-image')).toMatch(/rgba\(0,0,0,0\) 100%\)$/);
+        updateBrandStatusCard(card, { watch: makeData(), listen: makeTrack({ cover: 'https://img.example/cover.jpg' }), order: 'listen-first' });
+        expect(lBg.style.getPropertyValue('mask-image')).toContain('rgba(0,0,0,1) 0%');
+        expect(wBg.style.getPropertyValue('mask-image')).toContain('rgba(0,0,0,0) 0%');
     });
 
     it('单边停播原地移除对应段：存活段 DOM 与封面引用不变、只剩一段、无残留文案；全部停播清空段并出空态', () => {

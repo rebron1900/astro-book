@@ -7,7 +7,7 @@
 import type { Instance } from 'tippy.js';
 import { createScopedTippyPool } from './tippy';
 import { applyBrandCardArrow, computeBrandListenAlign } from './brand-listen';
-import { buildBrandStatusCard, updateBrandStatusCard, updateBrandStatusCardProgress } from './brand-status-card';
+import { buildBrandStatusCard, refreshBrandStatusBackdrop, updateBrandStatusCard, updateBrandStatusCardProgress } from './brand-status-card';
 import { getBrandListenState, getBrandWatchState, subscribeBrandStatus, type BrandListenState } from './brand-status-store';
 import { updateBrandListenShape } from './music-player';
 
@@ -64,12 +64,16 @@ export function initBrandStatusTooltip(): (() => void) | void {
         activeCards.set(inst, card);
         inst.setContent(card);
         updateBrandListenShape(card);
+        refreshBrandStatusBackdrop(card);
         return card;
     };
 
     const settlePosition = (inst: Instance, card: HTMLElement) => {
         const settle = () => {
-            if (!inst.state.isDestroyed) applyBrandCardArrow(card, badge);
+            if (!inst.state.isDestroyed) {
+                applyBrandCardArrow(card, badge);
+                refreshBrandStatusBackdrop(card);
+            }
         };
         const updated = inst.popperInstance?.update();
         if (updated && typeof updated.then === 'function') updated.then(settle).catch(() => {});

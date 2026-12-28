@@ -222,7 +222,8 @@
    左上角博主听歌状态浮卡（tippy theme: brand-listen）
    - 浮动窗口（圆角卡面 + 顶部指向箭头）由一条 SVG 路径统一裁切（.bl-clipped），
      模糊封面在同一个形状里整幅铺满，箭头与卡边取自同一背景层，没有任何色差或渐隐补丁；
-   - 封面图放大 1.22× + 22px 模糊整幅铺底，叠加自适应磨砂遮罩保障文字清晰；
+   - 模糊封面同一个形状里整幅铺满：轻盈 blur(10px) saturate(1.35)，去掉 scrim 二次 backdrop-filter；
+     双播时观影/音乐双背景层按两段中缝互补羽化渐变无缝衔接，单边停播存活层淡切回全幅铺满；
    - brand 徽标浮卡使用 48×48px 统一封面与分段进度条；双段相邻时画细线分隔，单段无分隔线。
    ========================================================================== */
 
@@ -259,8 +260,8 @@ html.christmas .tippy-box[data-theme~='brand-listen'] {
     --bl-track-bg: color-mix(in srgb, var(--body-font-color) 14%, transparent);
     --bl-scrim: linear-gradient(
         155deg,
-        color-mix(in srgb, var(--body-background) 72%, transparent) 0%,
-        color-mix(in srgb, var(--body-background) 82%, transparent) 100%
+        color-mix(in srgb, var(--body-background) 74%, transparent) 0%,
+        color-mix(in srgb, var(--body-background) 84%, transparent) 100%
     );
 
     position: relative;
@@ -278,8 +279,8 @@ html[data-theme-type='dark'] .brand-listen-card {
     --bl-track-bg: rgb(255 255 255 / 0.18);
     --bl-scrim: linear-gradient(
         155deg,
-        color-mix(in srgb, var(--body-background) 62%, transparent) 0%,
-        color-mix(in srgb, var(--body-background) 76%, transparent) 100%
+        color-mix(in srgb, var(--body-background) 66%, transparent) 0%,
+        color-mix(in srgb, var(--body-background) 78%, transparent) 100%
     );
 }
 
@@ -289,8 +290,8 @@ html[data-theme-type='dark'] .brand-listen-card {
         --bl-track-bg: rgb(255 255 255 / 0.18);
         --bl-scrim: linear-gradient(
             155deg,
-            color-mix(in srgb, var(--body-background) 62%, transparent) 0%,
-            color-mix(in srgb, var(--body-background) 76%, transparent) 100%
+            color-mix(in srgb, var(--body-background) 66%, transparent) 0%,
+            color-mix(in srgb, var(--body-background) 78%, transparent) 100%
         );
     }
 }
@@ -340,26 +341,29 @@ html[data-theme-type='dark'] .brand-listen-card {
 
 .bl-bg {
     position: absolute;
+    /* 外扩 24px（>2σ 模糊半径）吸收边缘模糊衰减，防卡片边缘露白 */
     inset: -24px;
     background: linear-gradient(135deg, var(--bl-c1, var(--color-link)), var(--bl-c2, var(--gray-400)));
-    transform: scale(1.22);
-    filter: blur(22px) saturate(1.55);
+    filter: blur(10px) saturate(1.35);
     pointer-events: none;
 }
 
-.bl-bg-img {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
+/* 上/下双背景层：各取对应来源封面（缺失/加载失败时透出同层 hue 渐变兜底）；
+   mask-image 由脚本按两段实际中缝计算互补羽化渐变并用 rAF 插值过渡（两层 alpha 之和恒为 1），
+   单边停播存活层平滑回归全幅铺满，无需 CSS mask 过渡（Chromium 不支持渐变位置插值）。 */
+.bl-bg-layer {
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    pointer-events: none;
 }
 
 .bl-scrim {
     position: absolute;
     inset: 0;
     background: var(--bl-scrim);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
     pointer-events: none;
 }
 
@@ -627,6 +631,17 @@ html.onojyun .brand-status-card {
     inline-size: 48px;
     block-size: 48px;
     border-radius: 8px;
+}
+
+/* 失败占位首字在 48×48 内严格水平+垂直居中（覆盖 .mc-cover 默认左下排版） */
+.bs-cover.mc-cover::after {
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    line-height: 1;
+    text-align: center;
 }
 
 .bs-cover.mc-cover img {

@@ -198,33 +198,178 @@ function listenSectionKey(track: MusicTipData): string {
     return [track.title, track.artist, track.album, track.src, track.cover, track.duration].join('\u0000');
 }
 
-function findSection(sections: HTMLElement, key: string): HTMLElement | null {
+function findSection(sections: HTMLElement | null, key: string): HTMLElement | null {
+    if (!sections) return null;
     const children = Array.from(sections.children);
     return (children.find((el) => el.getAttribute('data-bs-section') === key) as HTMLElement | undefined) ?? null;
 }
 
+/** 双播过渡带半宽（px）：围绕两段分隔细线 ±32px 羽化融合，柔和无硬边 */
+const BG_BLEND_HALF_PX = 32;
+const BG_FADE_MS = 340;
+
+interface BgMaskFrame {
+    /** 三个内部色标位置（%，相对 .bl-bg 高度），满足 0 <= p0 <= pMid <= p1 <= 100 */
+    p: [number, number, number];
+    /** watch 层三个色标 alpha；listen 层取 1-w 严格互补，保证任意时刻两层覆盖 alpha 之和恒为 1 */
+    wa: [number, number, number];
+}
+
+interface BgAnimState {
+    frame: BgMaskFrame;
+    raf: number | null;
+}
+
+const bgAnimMap = new WeakMap<HTMLElement, BgAnimState>();
+const lastCardInputMap = new WeakMap<HTMLElement, BrandStatusCardInput>();
+
+function cloneFrame(f: BgMaskFrame): BgMaskFrame {
+    return { p: [...f.p] as [number, number, number], wa: [...f.wa] as [number, number, number] };
+}
+
+function lerp(a: number, b: number, t: number): number {
+    return a + (b - a) * t;
+}
+
+function setStyleIfChanged(el: HTMLElement, prop: string, value: string): void {
+    if (el.style.getPropertyValue(prop) !== value) el.style.setProperty(prop, value);
+}
+
+function applyLayerMaskStyle(el: HTMLElement, mask: string): void {
+    setStyleIfChanged(el, '-webkit-mask-image', mask);
+    setStyleIfChanged(el, 'mask-image', mask);
+}
+
+function renderLayerMask(wLayer: HTMLElement, lLayer: HTMLElement, f: BgMaskFrame): void {
+    const [p0, p1, p2] = f.p.map((v) => Math.max(0, Math.min(100, v)).toFixed(2));
+    const w0 = Number(f.wa[0].toFixed(3)),
+        wm = Number(f.wa[1].toFixed(3)),
+        w1 = Number(f.wa[2].toFixed(3));
+    const l0 = Number((1 - w0).toFixed(3)),
+        lm = Number((1 - wm).toFixed(3)),
+        l1 = Number((1 - w1).toFixed(3));
+    const wMask = `linear-gradient(180deg, rgba(0,0,0,${w0}) 0%, rgba(0,0,0,${w0}) ${p0}%, rgba(0,0,0,${wm}) ${p1}%, rgba(0,0,0,${w1}) ${p2}%, rgba(0,0,0,${w1}) 100%)`;
+    const lMask = `linear-gradient(180deg, rgba(0,0,0,${l0}) 0%, rgba(0,0,0,${l0}) ${p0}%, rgba(0,0,0,${lm}) ${p1}%, rgba(0,0,0,${l1}) ${p2}%, rgba(0,0,0,${l1}) 100%)`;
+    applyLayerMaskStyle(wLayer, wMask);
+    applyLayerMaskStyle(lLayer, lMask);
+}
+
+function prefersReducedMotion(): boolean {
+    try {
+        return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+        return false;
+    }
+}
+
+function syncLayerSource(layer: HTMLElement, src: string, hue: number): void {
+    const { c1, c2 } = musicCoverColors(hue);
+    const bgImage = src ? `url(${JSON.stringify(src)}), linear-gradient(135deg, ${c1}, ${c2})` : `linear-gradient(135deg, ${c1}, ${c2})`;
+    const key = `${hue}|${bgImage}`;
+    if (layer.dataset.bgKey !== key) {
+        layer.dataset.bgKey = key;
+        layer.style.setProperty('background-image', bgImage);
+    }
+}
+
+function computeBackdropTarget(card: HTMLElement, watch: NowWatchingData | null, listen: MusicTipData | null, order: 'watch-first' | 'listen-first'): BgMaskFrame {
+    const both = Boolean(watch && listen);
+    const watchFirst = order !== 'listen-first';
+    // 双播时按视觉分段顺序决定哪一层在上半幅羽化、哪一层在下半幅淡入；单播时存活层全幅不透明。
+    let wa: [number, number, number] = [1, 1, 1];
+    if (both) {
+        wa = watchFirst ? [1, 0.5, 0] : [0, 0.5, 1];
+    } else if (listen && !watch) {
+        wa = [0, 0, 0];
+    }
+
+    // 中缝位置：取视觉下段 border-top 细线的中心；未挂载/无布局环境回退 55%（贴近双段分隔线经验位置）
+    let pMid = 55;
+    let halfPct = 12;
+    const bg = card.querySelector<HTMLElement>('.bl-bg');
+    const bottomKind = watch && listen ? (watchFirst ? 'listen' : 'watch') : null;
+    const bottomSec = bottomKind ? findSection(card.querySelector<HTMLElement>('.bs-sections'), bottomKind) : null;
+    if (bg && bottomSec) {
+        const bgRect = bg.getBoundingClientRect();
+        const secRect = bottomSec.getBoundingClientRect();
+        if (bgRect.height > 0 && secRect.height > 0) {
+            pMid = ((secRect.top + 0.5 - bgRect.top) / bgRect.height) * 100;
+            halfPct = (BG_BLEND_HALF_PX / bgRect.height) * 100;
+        }
+    }
+    pMid = Math.max(10, Math.min(90, pMid));
+    return { p: [Math.max(0, pMid - halfPct), pMid, Math.min(100, pMid + halfPct)], wa };
+}
+
 function updateBackdrop(card: HTMLElement, input: BrandStatusCardInput): void {
-    const { watch, listen } = input;
+    const watch = input.watch ?? null;
+    const listen = input.listen ?? null;
+    lastCardInputMap.set(card, { watch, listen, order: input.order });
+    const order = input.order === 'listen-first' ? 'listen-first' : 'watch-first';
     const hue = watch ? watch.hue : listen?.hue ?? 210;
     const { c1, c2 } = musicCoverColors(hue);
     card.style.setProperty('--bl-c1', c1);
     card.style.setProperty('--bl-c2', c2);
-    const bg = card.querySelector<HTMLElement>('.bl-bg');
-    if (!bg) return;
-    const coverUrl = watch?.coverUrl || listen?.cover || '';
-    if (bg.dataset.bgSrc === coverUrl) return;
-    bg.dataset.bgSrc = coverUrl;
-    const prevImg = bg.querySelector('img');
-    if (prevImg) prevImg.remove();
-    if (coverUrl) {
-        const img = document.createElement('img');
-        img.className = 'bl-bg-img';
-        img.src = coverUrl;
-        img.alt = '';
-        img.decoding = 'async';
-        img.addEventListener('error', () => img.remove(), { once: true });
-        bg.appendChild(img);
+
+    const wLayer = card.querySelector<HTMLElement>('[data-bg-layer="watch"]');
+    const lLayer = card.querySelector<HTMLElement>('[data-bg-layer="listen"]');
+    if (!wLayer || !lLayer) return;
+
+    // 无在播来源时保留默认色相兜底；层节点与图片不因单边停播重建
+    syncLayerSource(wLayer, watch?.coverUrl || '', watch ? watch.hue : hue);
+    syncLayerSource(lLayer, listen?.cover || '', listen ? listen.hue : hue);
+
+    const target = computeBackdropTarget(card, watch, listen, order);
+    let state = bgAnimMap.get(card);
+    if (!state) {
+        state = { frame: cloneFrame(target), raf: null };
+        bgAnimMap.set(card, state);
+        renderLayerMask(wLayer, lLayer, state.frame);
+        return;
     }
+
+    if (state.raf !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(state.raf);
+        state.raf = null;
+    }
+
+    const from = cloneFrame(state.frame);
+    const alphasSame = from.wa.every((a, i) => Math.abs(a - target.wa[i]) < 0.001);
+    const posDiff = Math.max(...from.p.map((p, i) => Math.abs(p - target.p[i])));
+    if (prefersReducedMotion() || typeof requestAnimationFrame !== 'function' || (alphasSame && posDiff < 0.05)) {
+        state.frame = cloneFrame(target);
+        renderLayerMask(wLayer, lLayer, state.frame);
+        return;
+    }
+    // 模式未变仅中缝几何微调（如首次挂载拿到真实位置）时直接对齐，避免无意义色带滑动
+    if (alphasSame) {
+        state.frame = cloneFrame(target);
+        renderLayerMask(wLayer, lLayer, state.frame);
+        return;
+    }
+
+    const start = performance.now();
+    const step = (now: number) => {
+        const raw = Math.min(1, Math.max(0, (now - start) / BG_FADE_MS));
+        const t = 0.5 - 0.5 * Math.cos(Math.PI * raw);
+        state!.frame = {
+            p: [lerp(from.p[0], target.p[0], t), lerp(from.p[1], target.p[1], t), lerp(from.p[2], target.p[2], t)],
+            wa: [lerp(from.wa[0], target.wa[0], t), lerp(from.wa[1], target.wa[1], t), lerp(from.wa[2], target.wa[2], t)]
+        };
+        renderLayerMask(wLayer, lLayer, state!.frame);
+        if (raw < 1) {
+            state!.raf = requestAnimationFrame(step);
+        } else {
+            state!.raf = null;
+        }
+    };
+    state.raf = requestAnimationFrame(step);
+}
+
+/** 卡片挂载或 popper 完成定位后，按最新 DOM 几何对齐中缝（幂等，不重建层节点）。 */
+export function refreshBrandStatusBackdrop(card: HTMLElement): void {
+    if (!card.querySelector<HTMLElement>('.bs-sections')) return;
+    updateBackdrop(card, lastCardInputMap.get(card) ?? { watch: null, listen: null });
 }
 
 /** 构建统一双段气泡卡片（初次挂载时调用一次，后续变化走 updateBrandStatusCard 原地更新）。 */
@@ -237,6 +382,13 @@ export function buildBrandStatusCard(input: BrandStatusCardInput, opts?: BrandSt
     backdrop.setAttribute('aria-hidden', 'true');
     const bg = document.createElement('div');
     bg.className = 'bl-bg';
+    const wLayer = document.createElement('div');
+    wLayer.className = 'bl-bg-layer bl-bg-layer-watch';
+    wLayer.dataset.bgLayer = 'watch';
+    const lLayer = document.createElement('div');
+    lLayer.className = 'bl-bg-layer bl-bg-layer-listen';
+    lLayer.dataset.bgLayer = 'listen';
+    bg.append(wLayer, lLayer);
     const scrim = document.createElement('div');
     scrim.className = 'bl-scrim';
     backdrop.append(bg, scrim);
@@ -362,7 +514,7 @@ export function updateBrandStatusCard(card: HTMLElement, input: BrandStatusCardI
     const countText = card.querySelector<HTMLElement>('.bs-count');
     if (countText) countText.textContent = count > 0 ? `${count} 项进行中` : '已空闲';
 
-    updateBackdrop(card, { watch, listen });
+    updateBackdrop(card, { watch, listen, order });
     updateBrandListenShape(card);
 }
 

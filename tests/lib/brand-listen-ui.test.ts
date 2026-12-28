@@ -87,7 +87,9 @@ describe('左上角听歌徽标与统一浮卡（5A v5 定稿）', () => {
         expect(scss).not.toContain('.tippy-arrow::before');
         expect(scss).toContain('.bl-clipped');
         expect(scss).toContain('filter: var(--bl-shadow)');
-        expect(scss).toContain('filter: blur(22px) saturate(1.55)');
+        expect(scss).toContain('filter: blur(10px) saturate(1.35)');
+        expect(scss).not.toContain('backdrop-filter: blur(6px)');
+        expect(scss).toContain('.bl-bg-layer');
         expect(cardTs).toContain('createBrandListenShell');
         expect(cardTs).toContain('updateBrandListenShape');
         expect(scss).toContain('.bs-sec + .bs-sec');

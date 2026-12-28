@@ -151,6 +151,8 @@ ul.pagination {
         text-decoration: none;
         font-weight: var(--fw-bold);
         color: var(--color-link);
+        /* 收紧行高使 CJK 字面视觉中线贴近行框中线，与徽标视觉居中（实测偏差 <0.5px） */
+        line-height: 1.1;
 
         svg {
             margin-left: 5px;
@@ -946,7 +948,7 @@ html {
 
         .book-brand .site-title {
             font-size: 1rem;
-            line-height: 1.25;
+            line-height: 1.1;
 
             svg {
                 inline-size: 0.95rem;
@@ -1558,17 +1560,19 @@ html.brand-listening.brand-watching .book-brand .brand-badge .brand-pager {
     }
 }
 
-/* 翻牌翻面时让朝前的一面获得点击/hover 命中层级 */
+/* 翻牌翻面时让朝前的一面获得点击/hover 命中层级：
+   与 brandSpringFlipA/B（cubic-bezier(.34,1.38,.64,1)）实际透明度交叉点 39.1776% / 89.3733% 对齐，
+   消除透明度已交换但 z-index 未切换导致的误命中低透明度面窗口。 */
 @keyframes brandFlipZIndexA {
     0%,
-    42% {
+    39.177% {
         z-index: 3;
     }
-    43%,
-    91% {
+    39.178%,
+    89.373% {
         z-index: 1;
     }
-    92%,
+    89.374%,
     100% {
         z-index: 3;
     }
@@ -1576,14 +1580,14 @@ html.brand-listening.brand-watching .book-brand .brand-badge .brand-pager {
 
 @keyframes brandFlipZIndexB {
     0%,
-    42% {
+    39.177% {
         z-index: 1;
     }
-    43%,
-    91% {
+    39.178%,
+    89.373% {
         z-index: 3;
     }
-    92%,
+    89.374%,
     100% {
         z-index: 1;
     }
