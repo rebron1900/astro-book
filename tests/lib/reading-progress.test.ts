@@ -50,6 +50,42 @@ describe('ReadingProgress V2 模板与样式结构约束', () => {
         expect(scss).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
         expect(scss).not.toMatch(/drop-shadow\s*\(/);
     });
+
+    it('阅读进度与正文 HR 灯泡统一跟随各主题 --color-link，不残留硬编码橙色', () => {
+        const defaultsScss = readFileSync('src/styles/_defaults.scss', 'utf8');
+        const markdownScss = readFileSync('src/styles/_markdown.scss', 'utf8');
+
+        // 7 个现役主题 mixin 的 --lamp-accent 全部直接引用 --color-link
+        const themeMixins = ['theme-light', 'theme-dark', 'theme-yayu', 'theme-yuhang', 'theme-herblue', 'theme-dbushell', 'theme-onojyun'];
+        for (const name of themeMixins) {
+            const block = defaultsScss.match(new RegExp(`@mixin ${name} \\{([\\s\\S]*?)\\n\\}`))?.[1] ?? '';
+            expect(block, `${name} mixin 存在`).not.toBe('');
+            expect(block).toContain('--lamp-accent: var(--color-link);');
+            expect(block).not.toMatch(/--lamp-accent:\s*#/);
+        }
+
+        // 阅读进度侧栏派生 token 全部来自 --lamp-accent（继承 --color-link），无橙色硬编码
+        expect(scss).toContain('--toc-accent: var(--lamp-accent);');
+        expect(scss).toContain('--lamp-hot: var(--lamp-accent);');
+        expect(scss).toMatch(/--lamp-core:\s*color-mix\(in srgb, var\(--lamp-accent\)/);
+        expect(scss).toMatch(/--glass-tint:\s*color-mix\(in srgb, var\(--lamp-accent\)/);
+        expect(scss).toMatch(/--glass-tint-hi:\s*color-mix\(in srgb, var\(--lamp-accent\)/);
+
+        const orangeTokens = [
+            '#f58634', '#f79d4b', '#e0a23a', '#d97324',
+            '#e5934c', '#c96f2d', '#b85d22', '#e86919', '#c25711', '#ffbe73', '#f6c462', '#ffc382',
+            '245, 134, 52', '247, 157, 75', '217, 115, 36', '224, 162, 58'
+        ];
+        for (const token of orangeTokens) {
+            expect(scss, `article-toc 不含 ${token}`).not.toContain(token);
+        }
+        expect(scss).not.toMatch(/#(?:ffbe73|fff6dc|fff3d6|fff0cc|fff4cf)\b/i);
+
+        // 正文 HR 静置线色走 --lamp-line，点亮色走 --lamp-accent，兜底回退 --color-link
+        expect(markdownScss).toContain('background-color: var(--lamp-line, #b8c2cc);');
+        expect(markdownScss).toContain('background-color: var(--lamp-accent, var(--color-link, #0055bb));');
+        expect(markdownScss).not.toContain('var(--lamp-accent, #f58634)');
+    });
 });
 
 describe('ReadingProgress V2 钨丝路径与点亮曲线逻辑', () => {

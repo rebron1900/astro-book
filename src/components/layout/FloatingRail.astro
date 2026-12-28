@@ -1,23 +1,23 @@
 ---
 /**
- * 全局竖排圆形悬浮工具栏（28×28px 独立正圆按钮，无外层矩形框）：
- * - 三栏宽屏页面（有右侧栏 `.book-toc` 且右侧有留白）：停靠右侧栏外侧（留 16px 间距）；
- * - 窄桌面 / 全宽 / 无侧栏页面（`/photos/`、`/links/`、`hideToc` 等）：停靠右侧边缘并保留边距；
+ * 全局竖排圆形悬浮工具栏（28×28px 独立正圆磨砂玻璃按钮，无外层矩形框）：
+ * - 桌面端固定停靠视口右下角，右、下边距统一为 1.5rem（24px）；
  * - 移动端（≤ $mobile-breakpoint）：停靠右下角并避开底部 TabBar。
  *
  * 按钮按页面状态动态显示：
- * - 回到顶部：页面向下滚动后浮现，外沿带极细阅读进度环；
+ * - 回到顶部：页面向下滚动后浮现，外沿带极细阅读进度环；回顶隐藏时清理 firing、焦点与 hover 残留；
  * - 加入评论：仅当页面存在 `#join-comments` 时显示。
- * 交互与定位同步见 `src/lib/client/back-to-top.ts`。
+ * 交互与状态同步见 `src/lib/client/back-to-top.ts`。
  */
 ---
 
-<nav class="floating-rail" data-floating-rail data-mode="edge" data-empty="true" aria-label="快捷导航">
+<nav class="floating-rail" data-floating-rail data-empty="true" aria-label="快捷导航">
     <button
         type="button"
         class="frail-btn frail-btn--top"
         data-scroll-to-top
         data-visible="false"
+        data-suppress-hover="true"
         tabindex="-1"
         aria-hidden="true"
         aria-label="回到顶部"

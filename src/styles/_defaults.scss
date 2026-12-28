@@ -82,9 +82,9 @@ $hint-colors: (
     --hint-color-warning: #fd6;
     --hint-color-danger: #f66;
 
-    /* 段落分割线「灯泡 + 钨丝」：静置素色 / hover 点亮 */
+    /* 段落分割线「灯泡 + 钨丝」：静置素色 / hover 点亮主题色 */
     --lamp-line: #b8c2cc;
-    --lamp-accent: #f58634;
+    --lamp-accent: var(--color-link);
 
     /* 全站统一卡片纸面（方案 A · 柔亮纸卡）与 B2 小印章语义色 */
     --surface-card: #f8f8f6;
@@ -132,9 +132,9 @@ $hint-colors: (
     --hint-color-info: #6bf;
     --hint-color-warning: #fd6;
     --hint-color-danger: #f66;
-    /* 段落分割线「灯泡 + 钨丝」：暗色下压低光晕，保留射线尾端渐隐 */
+    /* 段落分割线「灯泡 + 钨丝」：暗色下压低光晕，点亮色跟随主题链接色 */
     --lamp-line: #4f5969;
-    --lamp-accent: #f79d4b;
+    --lamp-accent: var(--color-link);
 
     /* 全站统一卡片纸面（方案 A · 柔亮纸卡）与 B2 小印章语义色（暗色提亮） */
     --surface-card: #202124;
@@ -181,7 +181,7 @@ $hint-colors: (
     --hint-color-danger: #f66;
 
     --lamp-line: rgba(227, 204, 148, 0.42);
-    --lamp-accent: #e0a23a;
+    --lamp-accent: var(--color-link);
 
     --surface-card: #2a2822;
     --surface-card-border: rgba(227, 204, 148, 0.16);
@@ -227,7 +227,7 @@ $hint-colors: (
     --hint-color-danger: #f66;
 
     --lamp-line: rgba(255, 255, 255, 0.28);
-    --lamp-accent: #f58634;
+    --lamp-accent: var(--color-link);
 
     --surface-card: #4e4944;
     --surface-card-border: rgba(255, 255, 255, 0.14);
@@ -273,7 +273,7 @@ $hint-colors: (
     --hint-color-danger: #f66;
 
     --lamp-line: rgba(166, 180, 210, 0.32);
-    --lamp-accent: #f79d4b;
+    --lamp-accent: var(--color-link);
 
     --surface-card: #12152a;
     --surface-card-border: rgba(166, 180, 210, 0.16);
@@ -319,7 +319,7 @@ $hint-colors: (
     --hint-color-danger: #f66;
 
     --lamp-line: rgba(255, 255, 255, 0.28);
-    --lamp-accent: #f79d4b;
+    --lamp-accent: var(--color-link);
 
     --surface-card: #413a3a;
     --surface-card-border: rgba(253, 249, 239, 0.15);
@@ -365,9 +365,9 @@ $hint-colors: (
     --hint-color-warning: #fd6;
     --hint-color-danger: #f66;
 
-    /* 暖纸主题：米色线条 + 暖橙点亮 */
+    /* 暖纸主题：米色线条 + 主题链接色点亮 */
     --lamp-line: #c7b8a3;
-    --lamp-accent: #d97324;
+    --lamp-accent: var(--color-link);
 
     /* 莫比乌斯暖宣纸纸面：去青去灰、微提亮 */
     --surface-card: #efe9dc;
