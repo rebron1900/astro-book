@@ -7,16 +7,14 @@
      防止 CSS transform 覆盖 SVG translate(200, 1) 导致 100% 动画期间闪回起点。
    ========================================================================== */
 
+/* 点亮色系一律从 --lamp-accent（= --color-link）派生，避免各主题串成固定橙 */
 @mixin toc-progress-dark-tokens {
     --toc-ink: #e8e6e1;
     --toc-muted: rgba(232, 230, 225, 0.58);
     --toc-line: rgba(255, 255, 255, 0.11);
-    --toc-accent: #e5934c;
-    --lamp-hot: #ffbe73;
-    --lamp-core: #fff6dc;
+    /* 深色底用浅色芯提升灯泡内钨丝亮感，仍保持主题色相 */
+    --lamp-core: color-mix(in srgb, var(--lamp-accent) 52%, #ffffff);
     --bulb-socket: #8b95a5;
-    --glass-tint: rgba(247, 157, 75, 0.18);
-    --glass-tint-hi: rgba(255, 198, 128, 0.3);
     --glow-mult: 0.72;
 }
 
@@ -59,12 +57,13 @@
     --toc-ink: #1f1e1c;
     --toc-muted: rgba(31, 30, 28, 0.56);
     --toc-line: rgba(31, 30, 28, 0.11);
-    --toc-accent: #c96f2d;
-    --lamp-hot: #e86919;
-    --lamp-core: #fff3d6;
+    --toc-accent: var(--lamp-accent);
+    --lamp-hot: var(--lamp-accent);
+    /* 浅色底高比例保留主题色饱和度，避免灯丝混白后发白看不清 */
+    --lamp-core: color-mix(in srgb, var(--lamp-accent) 88%, #ffffff);
     --bulb-socket: #7c8794;
-    --glass-tint: rgba(245, 134, 52, 0.15);
-    --glass-tint-hi: rgba(245, 134, 52, 0.28);
+    --glass-tint: color-mix(in srgb, var(--lamp-accent) 14%, transparent);
+    --glass-tint-hi: color-mix(in srgb, var(--lamp-accent) 26%, transparent);
     --glow-mult: 0.42;
 }
 
@@ -150,12 +149,7 @@ html.onojyun .toc-cat {
     --toc-ink: #2f281f;
     --toc-muted: rgba(47, 40, 31, 0.58);
     --toc-line: rgba(94, 76, 51, 0.16);
-    --toc-accent: #b85d22;
-    --lamp-hot: #c25711;
-    --lamp-core: #fff0cc;
     --bulb-socket: #877660;
-    --glass-tint: rgba(217, 115, 36, 0.16);
-    --glass-tint-hi: rgba(217, 115, 36, 0.3);
     --glow-mult: 0.36;
 }
 
@@ -176,12 +170,7 @@ html.yayu .toc-cat {
     --toc-ink: #e3cc94;
     --toc-muted: rgba(227, 204, 148, 0.58);
     --toc-line: rgba(227, 204, 148, 0.15);
-    --toc-accent: #e0a23a;
-    --lamp-hot: #f6c462;
-    --lamp-core: #fff4cf;
     --bulb-socket: #b09d74;
-    --glass-tint: rgba(224, 162, 58, 0.18);
-    --glass-tint-hi: rgba(246, 196, 98, 0.3);
     --glow-mult: 0.65;
 }
 
@@ -191,12 +180,7 @@ html.herblue .toc-cat {
     --toc-ink: #c7d3ec;
     --toc-muted: rgba(166, 180, 210, 0.58);
     --toc-line: rgba(166, 180, 210, 0.15);
-    --toc-accent: #f79d4b;
-    --lamp-hot: #ffc382;
-    --lamp-core: #fff6dc;
     --bulb-socket: #7c89ab;
-    --glass-tint: rgba(247, 157, 75, 0.18);
-    --glass-tint-hi: rgba(255, 204, 138, 0.32);
     --glow-mult: 0.8;
 }
 
