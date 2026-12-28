@@ -48,7 +48,8 @@ const ratingText =
         role="img"
     >
         <div class="cover">
-            {coverUrl ? <img src={coverUrl} alt={`${entry.title}封面`} loading="lazy" decoding="async" width="320" height="480" /> : <span aria-hidden="true">{entry.title.slice(0, 1)}</span>}
+            <span aria-hidden="true" style="grid-area: 1 / 1">{entry.title.slice(0, 1)}</span>
+            {coverUrl && <img src={coverUrl} alt={`${entry.title}封面`} loading="lazy" decoding="async" width="320" height="480" style="grid-area: 1 / 1" onerror="this.remove()" />}
         </div>
         {!isCompleted && <CoverRing pct={ringPercent} complete={false} />}
         {!isCompleted && watch.bubble && <span class="rd-cover-bubble" title={stateLabel}>{watch.bubble}</span>}

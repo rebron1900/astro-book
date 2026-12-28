@@ -82,7 +82,8 @@ const stateLabel = `${latest.title}，${entries.length} 集，最后一条 ${lat
         role="img"
     >
         <div class="cover">
-            {coverUrl ? <img src={coverUrl} alt={`${latest.title}封面`} loading="lazy" decoding="async" width="320" height="480" /> : <span aria-hidden="true">{latest.title.slice(0, 1)}</span>}
+            <span aria-hidden="true" style="grid-area: 1 / 1">{latest.title.slice(0, 1)}</span>
+            {coverUrl && <img src={coverUrl} alt={`${latest.title}封面`} loading="lazy" decoding="async" width="320" height="480" style="grid-area: 1 / 1" onerror="this.remove()" />}
         </div>
         {!isCompleted && <CoverRing pct={ringPercent} complete={false} />}
         {!isCompleted && watch.bubble && <span class="rd-cover-bubble" title={stateLabel}>{watch.bubble}</span>}
