@@ -1,155 +1,112 @@
 import { readFileSync } from 'node:fs';
+import { parseHTML } from 'linkedom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-    buildBrandListenCard,
-    buildBrandListenEmptyCard,
-    updateBrandListenProgress
-} from '../../src/lib/client/music-player';
+import { updateBrandListenProgress } from '../../src/lib/client/music-player';
+import { buildBrandStatusCard } from '../../src/lib/client/brand-status-card';
+import type { MusicTipData } from '../../src/lib/client/music-player';
 
-interface MockEl {
-    tagName: string;
-    className: string;
-    textContent: string;
-    src: string;
-    alt: string;
-    loading: string;
-    decoding: string;
-    dataset: Record<string, string>;
-    style: {
-        width: string;
-        props: Record<string, string>;
-        setProperty: (k: string, v: string) => void;
-    };
-    attrs: Record<string, string>;
-    children: MockEl[];
-    classList: { add: (...names: string[]) => void };
-    setAttribute: (k: string, v: string) => void;
-    addEventListener: () => void;
-    appendChild: (c: MockEl) => MockEl;
-    append: (...cs: MockEl[]) => void;
-    querySelector: (sel: string) => MockEl | null;
-}
-
-function createMockElement(tag: string): MockEl {
-    const el: MockEl = {
-        tagName: tag.toUpperCase(),
-        className: '',
-        textContent: '',
-        src: '',
-        alt: '',
-        loading: '',
-        decoding: '',
-        dataset: {},
-        style: {
-            width: '',
-            props: {},
-            setProperty(k: string, v: string) {
-                this.props[k] = v;
-            }
-        },
-        attrs: {},
-        children: [],
-        classList: {
-            add(...names: string[]) {
-                const parts = el.className ? el.className.split(/\s+/) : [];
-                for (const n of names) if (!parts.includes(n)) parts.push(n);
-                el.className = parts.join(' ');
-            }
-        },
-        setAttribute(k: string, v: string) {
-            this.attrs[k] = v;
-        },
-        addEventListener() {},
-        appendChild(c: MockEl) {
-            this.children.push(c);
-            return c;
-        },
-        append(...cs: MockEl[]) {
-            this.children.push(...cs);
-        },
-        querySelector(sel: string): MockEl | null {
-            const cls = sel.startsWith('.') ? sel.slice(1) : sel;
-            const walk = (node: MockEl): MockEl | null => {
-                for (const child of node.children) {
-                    if (child.className.split(/\s+/).includes(cls)) return child;
-                    const found = walk(child);
-                    if (found) return found;
-                }
-                return null;
-            };
-            return walk(this);
-        }
-    };
-    return el;
-}
-
-function stubDoc() {
-    vi.stubGlobal('document', {
-        createElement: (tag: string) => createMockElement(tag),
-        createElementNS: (_ns: string, tag: string) => createMockElement(tag)
-    });
+function stubDom() {
+    const { document, window } = parseHTML('<!doctype html><html><body></body></html>');
+    vi.stubGlobal('document', document);
+    return { document, window };
 }
 
 afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-describe('左上角听歌状态（C1 音符循环前进 + 模糊封面浮卡）', () => {
-    it('Brand.astro 与 _main.scss 实现 4 种彩色音符向左舒缓循环前进', () => {
+describe('左上角听歌徽标与统一浮卡（5A v5 定稿）', () => {
+    it('Brand.astro 使用 5A S 档方框、3 环涟漪、音符/播放/暂停图标与两点页码，空闲保留原版 BadgeCheck 且无旧跑马/TV', () => {
         const brand = readFileSync('src/components/ui/Brand.astro', 'utf8');
         const mainScss = readFileSync('src/styles/_main.scss', 'utf8');
 
-        expect(brand).toContain('brand-note-march');
-        expect(brand).toContain('brand-note-track');
-        expect((brand.match(/class="brand-note-unit"/g) ?? []).length).toBe(8);
-        expect(brand).not.toContain('brand-music-icon');
+        expect(brand).toContain('<BadgeCheck class="book-icon brand-check" />');
+        expect(brand).toContain('class="brand-ripples"');
+        expect(brand).toContain('brand-note-ico');
+        expect(brand).toContain('brand-play-ico');
+        expect(brand).toContain('brand-pause-ico');
+        expect(brand).toContain('brand-sheen');
+        expect(brand).toContain('class="brand-pager"');
+        expect(brand).toContain('onPageLoad(initBrandStatusTooltip)');
+        expect(brand).not.toContain('brand-note-march');
+        expect(brand).not.toContain('brand-tv-svg');
 
-        expect(mainScss).toContain('animation: brand-note-march-left 3.4s linear infinite');
-        expect(mainScss).toContain('transform: translateX(-50%)');
-        expect(mainScss).toContain('brand-note-bob');
-        expect(mainScss).toContain('--brand-note-1');
-        expect(mainScss).toContain('--brand-note-4');
+        // S 档 18×18 / 圆角 5px / 图标 11px / 框内裁切；外层槽位固定 24×20
+        expect(mainScss).toContain('inline-size: 24px;');
+        expect(mainScss).toContain('block-size: 20px;');
+        expect(mainScss).toContain('width: 18px;');
+        expect(mainScss).toContain('height: 18px;');
+        expect(mainScss).toContain('border-radius: var(--b-radius);');
+        expect(mainScss).toContain('overflow: hidden;');
+        expect(mainScss).toContain('width: 11px;');
+        expect(mainScss).toContain('height: 11px;');
+        expect(mainScss).toContain('inline-size: 20px;');
+        expect(mainScss).toContain('block-size: 20px;');
+
+        // 3 环连续涟漪参数（框内裁切 scale(0.14)->scale(1.36)、2.1s、0/-0.7/-1.4s 延迟）
+        expect(mainScss).toContain('animation: brandCenterRippleIn 2.1s cubic-bezier(0.18, 0.55, 0.35, 1) infinite;');
+        expect(mainScss).toContain('animation-delay: -0.7s;');
+        expect(mainScss).toContain('animation-delay: -1.4s;');
+        expect(mainScss).toMatch(/transform: scale\(0\.14\);\s*opacity: 0\.86;/);
+        expect(mainScss).toMatch(/transform: scale\(1\.36\);\s*opacity: 0;/);
+
+        // 音符/播放/暂停/扫光/翻牌/页码参数
+        expect(mainScss).toContain('animation: brandNoteWiggle 1.15s ease-in-out infinite;');
+        expect(mainScss).toContain('animation: brandPlayBeat 1.45s ease-in-out infinite;');
+        expect(mainScss).toContain('animation: brandPauseBreath 2s ease-in-out infinite;');
+        expect(mainScss).toContain('animation: brandSheenFast 2.4s ease-in-out infinite;');
+        expect(mainScss).toContain('brandSpringFlipA 3.6s cubic-bezier(0.34, 1.38, 0.64, 1) infinite');
+        expect(mainScss).toContain('brandSpringFlipB 3.6s cubic-bezier(0.34, 1.38, 0.64, 1) infinite');
+        expect(mainScss).toContain('gap: 2.5px;');
+        expect(mainScss).toContain('width: 2.6px;');
+        expect(mainScss).toContain('height: 2.6px;');
+
+        // 状态优先级与降级
+        expect(mainScss).toContain('html.brand-listening:not(.brand-watching)');
+        expect(mainScss).toContain('html.brand-watching:not(.brand-listening)');
+        expect(mainScss).toContain('html.brand-watch-paused:not(.brand-listening)');
+        expect(mainScss).toContain('html.brand-listening.brand-watching');
         expect(mainScss).toContain('prefers-reduced-motion: reduce');
+        expect(mainScss).toContain('transform: scale(1.22);');
+        expect(mainScss).toContain('opacity: 0.35;');
+        expect(mainScss).not.toContain('brand-note-march-left');
+        expect(mainScss).not.toContain('brand-tv-eq');
     });
 
-    it('_music-mini.scss 锁死带箭头浮卡、放大模糊封面背景、52px 等高对齐与主题色进度条', () => {
+    it('统一浮卡走同一个带箭头 SVG 裁切磨砂壳，且 _music-mini.scss 锁死 48×48 封面与相邻分隔线', () => {
         const scss = readFileSync('src/styles/blocks/_music-mini.scss', 'utf8');
-        const client = readFileSync('src/lib/client/brand-listen.ts', 'utf8');
-        const player = readFileSync('src/lib/client/music-player.ts', 'utf8');
+        const tooltipTs = readFileSync('src/lib/client/brand-status-tooltip.ts', 'utf8');
+        const cardTs = readFileSync('src/lib/client/brand-status-card.ts', 'utf8');
 
-        expect(client).toContain("theme: 'brand-listen'");
-        // 箭头由卡片自身的 SVG 裁切路径绘制，不再使用 tippy 原生箭头
-        expect(client).toContain('arrow: false');
-        expect(client).toContain('alignOffset');
+        expect(tooltipTs).toContain("theme: 'brand-listen brand-status'");
+        expect(tooltipTs).toContain('arrow: false');
+        expect(tooltipTs).toContain('alignOffset');
+        expect(tooltipTs).toContain('[data-brand-badge]');
 
         expect(scss).toContain(".tippy-box[data-theme~='brand-listen']");
         expect(scss).not.toContain('.tippy-arrow::before');
-        expect(scss).not.toContain('--bl-edge-mask');
-        expect(scss).not.toContain('mask-composite: intersect');
-        // SVG 裁切窗口：模糊封面整幅铺满同一形状（含箭头），无需渐隐补丁
         expect(scss).toContain('.bl-clipped');
         expect(scss).toContain('filter: var(--bl-shadow)');
-        expect(scss).toContain('.bl-clip-svg');
-        expect(scss).not.toContain('mask-image: radial-gradient');
-        expect(scss).toContain('.bl-backdrop');
-        expect(scss).toContain('background: var(--surface-card)');
-        expect(player).toContain('createBrandListenShell');
-        expect(player).toContain("clipped.className = 'bl-clipped'");
-        expect(player).toContain('clipPathUnits');
-        expect(player).toContain("userSpaceOnUse");
-        expect(player).toContain("clipped.style.setProperty('clip-path'");
-        expect(player).toContain("backdrop.className = 'bl-backdrop'");
-        expect(scss).toContain('transform: scale(1.22)');
-        expect(scss).toContain('filter: blur(22px) saturate(1.55)');
-        expect(scss).toContain('block-size: 52px');
-        expect(scss).toContain('justify-content: space-between');
-        expect(scss).toContain('background: var(--color-link)');
-        expect(scss).not.toContain('.c1-foot');
+        expect(scss).toContain('filter: blur(10px) saturate(1.35)');
+        expect(scss).not.toContain('backdrop-filter: blur(6px)');
+        expect(scss).toContain('.bl-bg-layer');
+        expect(cardTs).toContain('createBrandListenShell');
+        expect(cardTs).toContain('updateBrandListenShape');
+        expect(scss).toContain('.bs-sec + .bs-sec');
+        expect(scss).toContain('border-block-start: 1px solid');
+        expect(scss).toContain('.bs-cover.mc-cover');
+        expect(scss).toContain('inline-size: 48px;');
+        expect(scss).toContain('block-size: 48px;');
+        expect(scss).toContain('object-fit: cover;');
+        expect(scss).toContain('object-position: center;');
+        expect(scss).toContain('html.onojyun .brand-status-card');
+        expect(scss).not.toContain('.bw-also');
+        expect(scss).not.toContain('inline-size: 66px');
     });
 
-    it('buildBrandListenCard 构建博主在听卡片，且 updateBrandListenProgress 原地更新进度与时间', () => {
-        stubDoc();
-        const card = buildBrandListenCard({
+    it('updateBrandListenProgress 在独立音乐段内原地更新进度与时间', () => {
+        stubDom();
+        const track: MusicTipData = {
             title: '绿光',
             artist: '孙燕姿',
             album: '风筝',
@@ -161,21 +118,16 @@ describe('左上角听歌状态（C1 音符循环前进 + 模糊封面浮卡）'
             hue: 162,
             now: true,
             elapsed: 84
-        }) as unknown as MockEl;
+        };
+        const card = buildBrandStatusCard({ listen: track }) as unknown as HTMLElement;
+        const listenSec = card.querySelector<HTMLElement>('[data-bs-section="listen"]')!;
+        expect(listenSec.querySelector('.bl-title')?.textContent).toBe('绿光');
+        expect(listenSec.querySelector('.bl-sub')?.textContent).toBe('孙燕姿 · 风筝');
+        expect(listenSec.querySelector('.bl-bar-fill')?.getAttribute('style')).toContain('44%');
+        expect(listenSec.querySelector('.bl-time')?.textContent).toBe('1:24 / 3:11');
 
-        expect(card.querySelector('.bl-who')?.children[1]?.textContent).toBe('1900 此刻正在听');
-        expect(card.querySelector('.bl-src')?.children[1]?.textContent).toBe('Navidrome');
-        expect(card.querySelector('.bl-bg-img')?.src).toBe('https://example.com/cover.jpg');
-        expect(card.querySelector('.bl-title')?.textContent).toBe('绿光');
-        expect(card.querySelector('.bl-sub')?.textContent).toBe('孙燕姿 · 风筝');
-        expect(card.querySelector('.bl-bar-fill')?.style.width).toBe('44%');
-        expect(card.querySelector('.bl-time')?.textContent).toBe('1:24 / 3:11');
-
-        updateBrandListenProgress(card as unknown as HTMLElement, 120, 191);
-        expect(card.querySelector('.bl-bar-fill')?.style.width).toBe('63%');
-        expect(card.querySelector('.bl-time')?.textContent).toBe('2:00 / 3:11');
-
-        const empty = buildBrandListenEmptyCard() as unknown as MockEl;
-        expect(empty.querySelector('.bl-empty')?.children[0]?.textContent).toBe('1900 此刻没有在听歌');
+        updateBrandListenProgress(listenSec, 120, 191);
+        expect(listenSec.querySelector('.bl-bar-fill')?.getAttribute('style')).toContain('63%');
+        expect(listenSec.querySelector('.bl-time')?.textContent).toBe('2:00 / 3:11');
     });
 });

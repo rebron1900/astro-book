@@ -29,6 +29,7 @@ const isFullWidth = post && (post.slug === 'photos' || post.slug?.startsWith('ph
                 var watchCache = JSON.parse(sessionStorage.getItem('brand-watch:last-watch') || 'null');
                 if (watchCache && watchCache.data && watchCache.data.title && nowTs - watchCache.savedAt < 120000) {
                     document.documentElement.classList.add('brand-watching');
+                    if (watchCache.data.paused) document.documentElement.classList.add('brand-watch-paused');
                 }
             } catch (e) {}
         </script>

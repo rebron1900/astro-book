@@ -21,8 +21,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background:
-        radial-gradient(circle at 72% 22%, rgb(255 255 255 / 0.34), transparent 42%),
+    background: radial-gradient(circle at 72% 22%, rgb(255 255 255 / 0.34), transparent 42%),
         repeating-linear-gradient(115deg, rgb(255 255 255 / 0.07) 0 2px, transparent 2px 7px);
 }
 
@@ -223,13 +222,13 @@
    左上角博主听歌状态浮卡（tippy theme: brand-listen）
    - 浮动窗口（圆角卡面 + 顶部指向箭头）由一条 SVG 路径统一裁切（.bl-clipped），
      模糊封面在同一个形状里整幅铺满，箭头与卡边取自同一背景层，没有任何色差或渐隐补丁；
-   - 封面图放大 1.22× + 22px 模糊整幅铺底，叠加自适应磨砂遮罩保障文字清晰；
-   - 52px 封面与右侧曲名 / 艺人·专辑 / 主题色细进度条上下等高齐平；无底部分割线。
+   - 模糊封面同一个形状里整幅铺满：轻盈 blur(10px) saturate(1.35)，去掉 scrim 二次 backdrop-filter；
+     双播时观影/音乐双背景层按两段中缝互补羽化渐变无缝衔接，单边停播存活层淡切回全幅铺满；
+   - brand 徽标浮卡使用 48×48px 统一封面与分段进度条；双段相邻时画细线分隔，单段无分隔线。
    ========================================================================== */
 
 .tippy-box[data-theme~='brand-listen'] {
-    --bl-shadow:
-        drop-shadow(0 14px 26px rgb(0 0 0 / 0.16)) drop-shadow(0 2px 6px rgb(0 0 0 / 0.08));
+    --bl-shadow: drop-shadow(0 14px 26px rgb(0 0 0 / 0.16)) drop-shadow(0 2px 6px rgb(0 0 0 / 0.08));
 
     border-radius: 0 !important;
     border: 0 !important;
@@ -245,14 +244,12 @@
 
 html.dark .tippy-box[data-theme~='brand-listen'],
 html.christmas .tippy-box[data-theme~='brand-listen'] {
-    --bl-shadow:
-        drop-shadow(0 18px 34px rgb(0 0 0 / 0.5)) drop-shadow(0 2px 8px rgb(0 0 0 / 0.3));
+    --bl-shadow: drop-shadow(0 18px 34px rgb(0 0 0 / 0.5)) drop-shadow(0 2px 8px rgb(0 0 0 / 0.3));
 }
 
 @media (prefers-color-scheme: dark) {
     html.auto .tippy-box[data-theme~='brand-listen'] {
-        --bl-shadow:
-            drop-shadow(0 18px 34px rgb(0 0 0 / 0.5)) drop-shadow(0 2px 8px rgb(0 0 0 / 0.3));
+        --bl-shadow: drop-shadow(0 18px 34px rgb(0 0 0 / 0.5)) drop-shadow(0 2px 8px rgb(0 0 0 / 0.3));
     }
 }
 
@@ -263,8 +260,8 @@ html.christmas .tippy-box[data-theme~='brand-listen'] {
     --bl-track-bg: color-mix(in srgb, var(--body-font-color) 14%, transparent);
     --bl-scrim: linear-gradient(
         155deg,
-        color-mix(in srgb, var(--body-background) 72%, transparent) 0%,
-        color-mix(in srgb, var(--body-background) 82%, transparent) 100%
+        color-mix(in srgb, var(--body-background) 74%, transparent) 0%,
+        color-mix(in srgb, var(--body-background) 84%, transparent) 100%
     );
 
     position: relative;
@@ -282,8 +279,8 @@ html[data-theme-type='dark'] .brand-listen-card {
     --bl-track-bg: rgb(255 255 255 / 0.18);
     --bl-scrim: linear-gradient(
         155deg,
-        color-mix(in srgb, var(--body-background) 62%, transparent) 0%,
-        color-mix(in srgb, var(--body-background) 76%, transparent) 100%
+        color-mix(in srgb, var(--body-background) 66%, transparent) 0%,
+        color-mix(in srgb, var(--body-background) 78%, transparent) 100%
     );
 }
 
@@ -293,8 +290,8 @@ html[data-theme-type='dark'] .brand-listen-card {
         --bl-track-bg: rgb(255 255 255 / 0.18);
         --bl-scrim: linear-gradient(
             155deg,
-            color-mix(in srgb, var(--body-background) 62%, transparent) 0%,
-            color-mix(in srgb, var(--body-background) 76%, transparent) 100%
+            color-mix(in srgb, var(--body-background) 66%, transparent) 0%,
+            color-mix(in srgb, var(--body-background) 78%, transparent) 100%
         );
     }
 }
@@ -344,26 +341,29 @@ html[data-theme-type='dark'] .brand-listen-card {
 
 .bl-bg {
     position: absolute;
+    /* 外扩 24px（>2σ 模糊半径）吸收边缘模糊衰减，防卡片边缘露白 */
     inset: -24px;
     background: linear-gradient(135deg, var(--bl-c1, var(--color-link)), var(--bl-c2, var(--gray-400)));
-    transform: scale(1.22);
-    filter: blur(22px) saturate(1.55);
+    filter: blur(10px) saturate(1.35);
     pointer-events: none;
 }
 
-.bl-bg-img {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
+/* 上/下双背景层：各取对应来源封面（缺失/加载失败时透出同层 hue 渐变兜底）；
+   mask-image 由脚本按两段实际中缝计算互补羽化渐变并用 rAF 插值过渡（两层 alpha 之和恒为 1），
+   单边停播存活层平滑回归全幅铺满，无需 CSS mask 过渡（Chromium 不支持渐变位置插值）。 */
+.bl-bg-layer {
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    pointer-events: none;
 }
 
 .bl-scrim {
     position: absolute;
     inset: 0;
     background: var(--bl-scrim);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
     pointer-events: none;
 }
 
@@ -527,60 +527,159 @@ html[data-theme-type='dark'] .brand-listen-card {
     }
 }
 
-/* 正在看浮卡增量样式：复用 .brand-listen-card 壳与 .bl-* 模糊背景，主体换成 2:3 竖版海报。 */
-.brand-watch-card .bw-poster.mc-cover {
-    inline-size: 46px;
-    block-size: 66px;
+/* 左上角 brand 统一 Hover 单气泡：同一磨砂模糊裁切壳内按观影在上、音乐在下分两段（5A v5 定稿）。 */
+.brand-status-card {
+    --bs-watch-accent: #d4663f;
+    --bs-pause-accent: #64748b;
+    --bs-listen-accent: var(--color-link);
+    --bs-divider: color-mix(in srgb, var(--body-font-color) 11%, transparent);
 }
 
-.brand-watch-card .bw-meta {
-    block-size: 66px;
+html.dark .brand-status-card,
+html.christmas .brand-status-card,
+html[data-theme-type='dark'] .brand-status-card {
+    --bs-watch-accent: #ff8f66;
+    --bs-pause-accent: #94a3b8;
+    --bs-divider: color-mix(in srgb, var(--body-font-color) 14%, transparent);
 }
 
-.brand-watch-card.brand-watch-card--paused .bl-src {
-    color: #b85d19;
-    border-color: color-mix(in srgb, #d97724 38%, transparent);
-    background: color-mix(in srgb, #f5b35c 20%, var(--bl-chip-bg));
+html.onojyun .brand-status-card {
+    --bs-watch-accent: #c2572b;
+    --bs-pause-accent: #786d60;
+    --bs-divider: rgb(36 30 24 / 0.12);
 }
 
-.brand-watch-card.brand-watch-card--paused .bl-bar-fill {
-    opacity: 0.65;
+@media (prefers-color-scheme: dark) {
+    html.auto .brand-status-card {
+        --bs-watch-accent: #ff8f66;
+        --bs-pause-accent: #94a3b8;
+        --bs-divider: color-mix(in srgb, var(--body-font-color) 14%, transparent);
+    }
 }
 
-html.dark .brand-watch-card.brand-watch-card--paused .bl-src,
-html.christmas .brand-watch-card.brand-watch-card--paused .bl-src,
-html[data-theme-type='dark'] .brand-watch-card.brand-watch-card--paused .bl-src {
-    color: #f7b267;
+.brand-status-card .bl-head {
+    margin-block-end: 8px;
+    padding-block-end: 8px;
+    border-block-end: 1px solid var(--bs-divider);
 }
 
-.bw-also {
+.bs-count {
+    flex: none;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.bs-sec {
+    min-inline-size: 0;
+}
+
+/* 只有同时存在前后两段时才画分隔线；任一单段时自动无分隔线且高度贴合 */
+.bs-sec + .bs-sec {
+    margin-block-start: 10px;
+    padding-block-start: 10px;
+    border-block-start: 1px solid var(--bs-divider);
+}
+
+.bs-sec-top {
     display: flex;
     align-items: center;
-    gap: 6px;
-    min-inline-size: 0;
-    margin-top: 10px;
-    padding-top: 8px;
-    border-top: 1px solid color-mix(in srgb, var(--body-font-color) 9%, transparent);
-    font-size: 0.71875rem;
+    justify-content: space-between;
+    gap: 8px;
+    margin-block-end: 6px;
+}
+
+.bs-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.6875rem;
+    font-weight: 600;
     line-height: 1.3;
 }
 
-.bw-also[hidden] {
-    display: none;
+.bs-kind i {
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: currentColor;
 }
 
-.bw-also-ico {
-    flex: none;
-    inline-size: 11px;
-    block-size: 11px;
-    color: var(--color-link);
+.bs-kind-watch {
+    color: var(--bs-watch-accent);
 }
 
-.bw-also-text {
-    overflow: hidden;
-    min-inline-size: 0;
+.bs-kind-listen {
+    color: var(--bs-listen-accent);
+}
+
+.bs-kind-pause {
+    color: var(--bs-pause-accent);
+}
+
+.bs-chip {
+    font-size: 0.625rem;
+}
+
+.bs-sec .bl-body {
+    gap: 10px;
+}
+
+/* 海报/专辑封面严格统一 48×48px，失败或缺失时保留同尺寸圆角渐变首字占位 */
+.bs-cover.mc-cover {
+    flex: 0 0 48px;
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: 8px;
+}
+
+/* 失败占位首字在 48×48 内严格水平+垂直居中（覆盖 .mc-cover 默认左下排版） */
+.bs-cover.mc-cover::after {
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    line-height: 1;
+    text-align: center;
+}
+
+.bs-cover.mc-cover img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.bs-sec .bs-meta {
+    block-size: 48px;
+}
+
+.bs-sec-watch .bl-bar-fill {
+    background: var(--bs-watch-accent);
+}
+
+.bs-sec-watch.bs-sec-watch--paused .bl-bar-fill {
+    background: var(--bs-pause-accent);
+    opacity: 0.7;
+}
+
+.bs-sec-listen .bl-bar-fill {
+    background: var(--bs-listen-accent);
+}
+
+.bs-empty {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px 2px 2px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+
+.bs-empty strong {
     color: var(--body-font-color);
-    font-weight: 550;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: 0.8125rem;
+    font-weight: 650;
 }

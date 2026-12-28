@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
     NOW_WATCHING_CACHE_KEY,
     NOW_WATCHING_CACHE_TTL_MS,
-    formatAlsoListening,
     formatSeasonEpisode,
     formatWatchClock,
     hasFreshListenCache,
@@ -170,8 +169,6 @@ describe('正在看纯函数：进度本地补秒与时间格式', () => {
         expect(formatSeasonEpisode(undefined, 12)).toBe('E12');
         expect(formatSeasonEpisode(2, undefined)).toBe('S02');
         expect(formatSeasonEpisode()).toBe('');
-        expect(formatAlsoListening({ title: '绿光', artist: '孙燕姿' })).toBe('绿光 · 孙燕姿');
-        expect(formatAlsoListening(null)).toBe('');
     });
 });
 
