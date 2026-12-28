@@ -1,11 +1,76 @@
 [
   {
     "id": "2026-12-28",
-    "plays": 2,
-    "trackCount": 2,
-    "artists": 2,
-    "durationSecs": 456,
+    "plays": 7,
+    "trackCount": 7,
+    "artists": 5,
+    "durationSecs": 1666,
     "tracks": [
+      {
+        "title": "朝天门",
+        "artist": "GAI周延",
+        "album": "朝天门",
+        "plays": 1,
+        "duration": 232,
+        "lastPlayedAt": 1798438392,
+        "time": "14:13",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/1Ux2GlK0IFAAZgUPTaunSQ==/109951172001658958.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 55
+      },
+      {
+        "title": "玉兰",
+        "artist": "功夫胖KUNGFU-PEN / GAI周延",
+        "album": "全家福",
+        "plays": 1,
+        "duration": 252,
+        "lastPlayedAt": 1798438154,
+        "time": "14:09",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/HSngyd8I35RMNs3_FaS2-Q==/109951172746863944.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 43
+      },
+      {
+        "title": "江湖流",
+        "artist": "C-BLOCK / GAI周延",
+        "album": "以下范上",
+        "plays": 1,
+        "duration": 289,
+        "lastPlayedAt": 1798437878,
+        "time": "14:04",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/JmeLbT0Z3dkRGoP-G3Xh1w==/18604836255326600.jpg?param=240y240",
+        "genre": "R&B",
+        "hue": 119
+      },
+      {
+        "title": "山歌王",
+        "artist": "功夫胖KUNGFU-PEN / GAI周延",
+        "album": "全家福",
+        "plays": 1,
+        "duration": 198,
+        "lastPlayedAt": 1798437689,
+        "time": "14:01",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/HSngyd8I35RMNs3_FaS2-Q==/109951172746863944.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 340
+      },
+      {
+        "title": "金雨",
+        "artist": "GAI周延 / 王者荣耀",
+        "album": "金雨",
+        "plays": 1,
+        "duration": 239,
+        "lastPlayedAt": 1798437451,
+        "time": "13:57",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/pbnyo_3Idxhv9lMvofZWsg==/109951174507869296.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 276
+      },
       {
         "title": "凯旋 (LIVE版)",
         "artist": "GAI周延 / 功夫胖KUNGFU-PEN",
@@ -6082,7 +6147,7 @@
         "time": "15:57",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/JmeLbT0Z3dkRGoP-G3Xh1w==/18604836255326600.jpg?param=240y240",
-        "genre": "说唱",
+        "genre": "R&B",
         "hue": 119
       },
       {
