@@ -234,11 +234,101 @@ interface TocRoot {
     focusBtn: HTMLButtonElement | null;
 }
 
+export interface TocPositionItem {
+    id: string;
+    docTop: number;
+}
+
+/** 纯函数：按标题文档坐标与滚动位置计算当前高亮项（供滚动监听与单元测试复用）。 */
+export function computeCurrentIdFromPositions(
+    items: TocPositionItem[],
+    scrollY: number,
+    viewport: number,
+    docHeight: number
+): string | null {
+    if (!items.length) return null;
+    const maxScroll = Math.max(0, docHeight - viewport);
+    if (maxScroll > 0 && scrollY >= maxScroll - 2) {
+        return items[items.length - 1].id;
+    }
+    const offset = 80;
+    let current = items[0].id;
+    for (const { id, docTop } of items) {
+        if (docTop <= scrollY + offset + 1) current = id;
+        else break;
+    }
+    return current;
+}
+
+/**
+ * 纯函数：判断点击锚点跳转停稳后，目标标题是否仍在原生锚点落点。
+ * 命中则保持点击项高亮，避免 computeCurrentId 的 80px 提前量把它下方紧邻的小标题误判成当前项。
+ */
+export function isAnchorLanding(top: number, scrollY: number, maxScroll: number): boolean {
+    if (top >= -4 && top <= 24) return true;
+    // 页面触底导致目标无法继续上移到顶时，只要目标仍在首屏上方可视范围内即视为落点达成
+    if (maxScroll > 0 && scrollY >= maxScroll - 2 && top > -4 && top < 240) return true;
+    return false;
+}
+
+function positionThumbEl(rail: HTMLElement | null, thumb: HTMLElement | null, link: HTMLElement) {
+    if (!rail || !thumb) return;
+    const railRect = rail.getBoundingClientRect();
+    const linkRect = link.getBoundingClientRect();
+    // 隐藏的抽屉（display:none / 未展开）尺寸为 0，等展开后再算
+    if (railRect.height <= 0 || linkRect.height <= 0) return;
+    const height = Math.max(14, Math.min(30, linkRect.height - 2));
+    const top = Math.max(0, linkRect.top - railRect.top + (linkRect.height - height) / 2);
+    const heightCss = `${height}px`;
+    const transformCss = `translateY(${top}px)`;
+
+    if (!thumb.classList.contains('is-ready')) {
+        // 首次落位（含 ClientRouter 换页）直接到位并立即显示，不走 opacity/translateY 过渡，避免游标闪一下
+        thumb.style.transition = 'none';
+        thumb.style.height = heightCss;
+        thumb.style.transform = transformCss;
+        thumb.classList.add('is-ready');
+        void thumb.offsetHeight;
+        thumb.style.transition = '';
+        return;
+    }
+
+    if (thumb.style.height !== heightCss) thumb.style.height = heightCss;
+    if (thumb.style.transform !== transformCss) thumb.style.transform = transformCss;
+}
+
+/** 换页 DOM 替换后、View Transition 新快照生成前同步放好游标，保证新快照里游标已可见且位置正确。 */
+function placeInitialThumbsNow() {
+    if (typeof document === 'undefined') return;
+    const roots = Array.from(document.querySelectorAll<HTMLElement>('.toc-cat'));
+    if (!roots.length) return;
+    const root = document.documentElement;
+    const scrollY = window.scrollY || root.scrollTop || 0;
+    const viewport = window.innerHeight || root.clientHeight || 0;
+    const docHeight = Math.max(root.scrollHeight, document.body?.scrollHeight ?? 0);
+
+    for (const el of roots) {
+        const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('a.toc-cat-link'));
+        if (!links.length) continue;
+        const items: TocPositionItem[] = [];
+        for (const a of links) {
+            const id = a.getAttribute('href')?.slice(1) ?? '';
+            const target = id ? document.getElementById(id) : null;
+            if (target) items.push({ id, docTop: target.getBoundingClientRect().top + scrollY });
+        }
+        const currentId =
+            computeCurrentIdFromPositions(items, scrollY, viewport, docHeight) ?? links[0].getAttribute('href')?.slice(1);
+        const activeLink = links.find((a) => a.getAttribute('href')?.slice(1) === currentId) ?? links[0];
+        positionThumbEl(el.querySelector<HTMLElement>('.toc-cat-rail-wrap'), el.querySelector<HTMLElement>('.toc-cat-thumb'), activeLink);
+    }
+}
+
 export default function initToc() {
     teardown();
 
     if (!swapBound && typeof document !== 'undefined') {
         document.addEventListener('astro:before-swap', teardown);
+        document.addEventListener('astro:after-swap', placeInitialThumbsNow);
         swapBound = true;
     }
 
@@ -321,16 +411,7 @@ export default function initToc() {
     let tocRaf = 0;
 
     function placeThumb(tr: TocRoot, activeLink: HTMLAnchorElement) {
-        if (!tr.rail || !tr.thumb) return;
-        const railRect = tr.rail.getBoundingClientRect();
-        const linkRect = activeLink.getBoundingClientRect();
-        // 隐藏的抽屉（display:none / 未展开）尺寸为 0，等展开后再算
-        if (railRect.height <= 0 || linkRect.height <= 0) return;
-        const height = Math.max(14, Math.min(30, linkRect.height - 2));
-        const top = linkRect.top - railRect.top + (linkRect.height - height) / 2;
-        tr.thumb.style.height = `${height}px`;
-        tr.thumb.style.transform = `translateY(${Math.max(0, top)}px)`;
-        tr.thumb.classList.add('is-ready');
+        positionThumbEl(tr.rail, tr.thumb, activeLink);
     }
 
     function applyActive(id: string | null, force = false) {
@@ -366,26 +447,11 @@ export default function initToc() {
 
     function computeCurrentId(): string | null {
         if (!entries.length) return null;
-
         const scrollY = window.scrollY || root.scrollTop || 0;
         const viewport = window.innerHeight || root.clientHeight || 0;
         const docHeight = Math.max(root.scrollHeight, document.body?.scrollHeight ?? 0);
-        const maxScroll = Math.max(0, docHeight - viewport);
-
-        // 滚到页面底部：强制高亮最后一项
-        if (maxScroll > 0 && scrollY >= maxScroll - 2) {
-            return entries[entries.length - 1].id;
-        }
-
-        const offset = 80;
-        let current = entries[0].id;
-        for (const { id, el } of entries) {
-            const top = el.getBoundingClientRect().top + scrollY;
-            if (top <= scrollY + offset + 1) current = id;
-            else break;
-        }
-        // 首屏（还没滚过任何标题）默认高亮首项
-        return current;
+        const positions = entries.map(({ id, el }) => ({ id, docTop: el.getBoundingClientRect().top + scrollY }));
+        return computeCurrentIdFromPositions(positions, scrollY, viewport, docHeight);
     }
 
     function refreshActive(force = false) {
@@ -393,14 +459,103 @@ export default function initToc() {
         applyActive(computeCurrentId(), force);
     }
 
+    /* 点击目录后的平滑滚动锁：期间不被途经标题抢走高亮，停稳后只校准一次 */
+    let lockId: string | null = null;
+    let lastScrollAt = 0;
+    let lockQuietTimer: ReturnType<typeof setTimeout> | 0 = 0;
+    let lockMaxTimer: ReturnType<typeof setTimeout> | 0 = 0;
+    const LOCK_QUIET_MS = 140;
+    const LOCK_MAX_MS = 1600;
+
+    function clearClickLock() {
+        lockId = null;
+        if (lockQuietTimer) clearTimeout(lockQuietTimer);
+        if (lockMaxTimer) clearTimeout(lockMaxTimer);
+        lockQuietTimer = 0;
+        lockMaxTimer = 0;
+    }
+
+    function releaseClickLock() {
+        const targetId = lockId;
+        clearClickLock();
+        if (!targetId) return;
+        const entry = entries.find((item) => item.id === targetId);
+        if (entry) {
+            const scrollY = window.scrollY || root.scrollTop || 0;
+            const viewport = window.innerHeight || root.clientHeight || 0;
+            const docHeight = Math.max(root.scrollHeight, document.body?.scrollHeight ?? 0);
+            const maxScroll = Math.max(0, docHeight - viewport);
+            if (isAnchorLanding(entry.el.getBoundingClientRect().top, scrollY, maxScroll)) {
+                applyActive(targetId, true);
+                return;
+            }
+        }
+        refreshActive(true);
+    }
+
+    function scheduleLockCheck() {
+        if (lockQuietTimer) clearTimeout(lockQuietTimer);
+        lockQuietTimer = setTimeout(() => {
+            lockQuietTimer = 0;
+            if (!lockId) return;
+            const remaining = LOCK_QUIET_MS - (performance.now() - lastScrollAt);
+            if (remaining <= 0) releaseClickLock();
+            else scheduleLockCheck();
+        }, LOCK_QUIET_MS);
+    }
+
+    function beginClickLock(id: string) {
+        clearClickLock();
+        lockId = id;
+        lastScrollAt = performance.now();
+        scheduleLockCheck();
+        lockMaxTimer = setTimeout(releaseClickLock, LOCK_MAX_MS);
+    }
+
+    /* 聚焦折叠/展开期间逐帧同步游标位置，避免游标停在原地等 transitionend 后再追赶 */
+    let trackRaf = 0;
+    let trackUntil = 0;
+
+    function syncThumbs() {
+        tocRoots.forEach((tr) => {
+            const activeLink = tr.links.find((a) => a.classList.contains('active'));
+            if (activeLink) placeThumb(tr, activeLink);
+        });
+    }
+
+    function tickThumbTrack() {
+        trackRaf = 0;
+        syncThumbs();
+        if (performance.now() < trackUntil) {
+            trackRaf = requestAnimationFrame(tickThumbTrack);
+        } else {
+            tocRoots.forEach((tr) => tr.thumb?.classList.remove('is-tracking'));
+        }
+    }
+
+    function trackThumb(duration = 300) {
+        if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            syncThumbs();
+            return;
+        }
+        trackUntil = Math.max(trackUntil, performance.now() + duration);
+        tocRoots.forEach((tr) => tr.thumb?.classList.add('is-tracking'));
+        if (!trackRaf) trackRaf = requestAnimationFrame(tickThumbTrack);
+    }
+
     function scheduleActive() {
+        if (lockId) {
+            lastScrollAt = performance.now();
+            scheduleLockCheck();
+            return;
+        }
         if (tocRaf) return;
-        tocRaf = requestAnimationFrame(() => refreshActive(true));
+        tocRaf = requestAnimationFrame(() => refreshActive(false));
     }
 
     function scheduleAfterTransition(delay = 300) {
         const timer = setTimeout(() => {
-            refreshActive(true);
+            if (!lockId) refreshActive(true);
         }, delay);
         timers.push(timer);
     }
@@ -413,7 +568,7 @@ export default function initToc() {
                 focused = !focused;
                 applyFocus();
                 refreshActive(true);
-                scheduleAfterTransition();
+                trackThumb(300);
             };
             btn.addEventListener('click', onClick);
             cleanups.push(() => btn.removeEventListener('click', onClick));
@@ -422,9 +577,10 @@ export default function initToc() {
         tr.links.forEach((a) => {
             const onClick = () => {
                 const id = a.getAttribute('href')?.slice(1) ?? '';
-                if (id) applyActive(id, true);
-                // 点击跳转后滚动动画结束再校准一次
-                scheduleAfterTransition();
+                if (!id) return;
+                beginClickLock(id);
+                applyActive(id, true);
+                if (focused) trackThumb(300);
             };
             a.addEventListener('click', onClick);
             cleanups.push(() => a.removeEventListener('click', onClick));
@@ -433,7 +589,7 @@ export default function initToc() {
         tr.root.querySelectorAll<HTMLElement>('.toc-cat-sublist').forEach((sub) => {
             const onEnd = (event: TransitionEvent) => {
                 if (event.target !== sub || event.propertyName !== 'grid-template-rows') return;
-                refreshActive(true);
+                syncThumbs();
             };
             sub.addEventListener('transitionend', onEnd);
             cleanups.push(() => sub.removeEventListener('transitionend', onEnd));
@@ -441,11 +597,20 @@ export default function initToc() {
     });
 
     const onSchedule = () => scheduleActive();
+    const onManualScrollIntent = () => {
+        if (!lockId) return;
+        clearClickLock();
+        scheduleActive();
+    };
     window.addEventListener('scroll', onSchedule, { passive: true });
     window.addEventListener('resize', onSchedule);
+    window.addEventListener('wheel', onManualScrollIntent, { passive: true });
+    window.addEventListener('touchstart', onManualScrollIntent, { passive: true });
     cleanups.push(() => {
         window.removeEventListener('scroll', onSchedule);
         window.removeEventListener('resize', onSchedule);
+        window.removeEventListener('wheel', onManualScrollIntent);
+        window.removeEventListener('touchstart', onManualScrollIntent);
     });
 
     if (tocControl) {
@@ -467,10 +632,14 @@ export default function initToc() {
     }
 
     activeCleanup = () => {
+        clearClickLock();
         cleanups.forEach((fn) => fn());
         timers.forEach((timer) => clearTimeout(timer));
         timers.length = 0;
         if (tocRaf) cancelAnimationFrame(tocRaf);
         tocRaf = 0;
+        if (trackRaf) cancelAnimationFrame(trackRaf);
+        trackRaf = 0;
+        tocRoots.forEach((tr) => tr.thumb?.classList.remove('is-tracking'));
     };
 }
