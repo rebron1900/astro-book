@@ -1,5 +1,18 @@
 [
   {
+    "title": "AI 提效的悖论",
+    "url": "https://hux.ink/posts/paradox-of-ai/",
+    "published_at": "2026-12-29T08:55:02Z",
+    "created_at": "2026-12-29T09:03:23.198103Z",
+    "feed": {
+      "id": 171,
+      "site_url": "https://hux.ink",
+      "title": "Counting Stars💫"
+    },
+    "feed_id": 171,
+    "update_timestamp": 1798534502000
+  },
+  {
     "title": "20261229汗下人上",
     "url": "https://www.luzhaojun.com/6114.html",
     "published_at": "2026-12-29T05:00:35Z",
@@ -443,9 +456,9 @@
   },
   {
     "title": "2026年终总结—平淡顺遂",
-    "url": "https://qixidi.top/articles/168",
+    "url": "https://yuziwei.cn/articles/168",
     "published_at": "2026-12-25T06:32:56Z",
-    "created_at": "2026-12-25T08:03:19.933186Z",
+    "created_at": "2026-12-29T09:03:25.087582Z",
     "feed": {
       "id": 180,
       "site_url": "https://qixidi.top",
@@ -609,19 +622,6 @@
     },
     "feed_id": 136,
     "update_timestamp": 1797950536000
-  },
-  {
-    "title": "2026 这一年",
-    "url": "https://hux.ink/posts/bye2026/",
-    "published_at": "2026-12-22T13:25:09Z",
-    "created_at": "2026-12-22T14:03:21.741793Z",
-    "feed": {
-      "id": 171,
-      "site_url": "https://hux.ink",
-      "title": "Counting Stars💫"
-    },
-    "feed_id": 171,
-    "update_timestamp": 1797945909000
   },
   {
     "title": "全员AI之后",
