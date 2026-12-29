@@ -1,11 +1,76 @@
 [
   {
     "id": "2026-12-29",
-    "plays": 88,
-    "trackCount": 85,
-    "artists": 78,
-    "durationSecs": 18265,
+    "plays": 96,
+    "trackCount": 88,
+    "artists": 80,
+    "durationSecs": 20202,
     "tracks": [
+      {
+        "title": "阴天",
+        "artist": "莫文蔚",
+        "album": "就 i Karen 莫文蔚精选",
+        "plays": 2,
+        "duration": 242,
+        "lastPlayedAt": 1798542280,
+        "time": "19:04",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/QZ0Wr5O2Kr5eF27IPGqtEQ==/109951165958716927.jpg?param=240y240",
+        "genre": "原声",
+        "hue": 177
+      },
+      {
+        "title": "执着",
+        "artist": "许巍",
+        "album": "在路上……",
+        "plays": 2,
+        "duration": 278,
+        "lastPlayedAt": 1798542003,
+        "time": "19:00",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/4fstqUktGEIfi0IFN6i6Bg==/109951171415606565.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 68
+      },
+      {
+        "title": "鼓楼",
+        "artist": "赵雷",
+        "album": "无法长大",
+        "plays": 2,
+        "duration": 281,
+        "lastPlayedAt": 1798541472,
+        "time": "18:51",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/8_-DmVqzz-Gsqts8X5VNWg==/109951174184971804.jpg?param=240y240",
+        "genre": "民谣",
+        "hue": 79
+      },
+      {
+        "title": "别来无恙",
+        "artist": "任素汐",
+        "album": "浮尘几章",
+        "plays": 2,
+        "duration": 253,
+        "lastPlayedAt": 1798541221,
+        "time": "18:47",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/VYN0yH6iq_UDoDHVnWjfgQ==/109951173253807316.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 296
+      },
+      {
+        "title": "下一个天亮",
+        "artist": "郭静",
+        "album": "下一个天亮",
+        "plays": 2,
+        "duration": 266,
+        "lastPlayedAt": 1798540956,
+        "time": "18:42",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/-ccXZvLLbvLQc99YEbylUA==/109951171316025348.jpg?param=240y240",
+        "genre": null,
+        "hue": 254
+      },
       {
         "title": "日落爱好者",
         "artist": "KAFE.HU胡懿 / 刘至佳",
@@ -44,6 +109,45 @@
         "cover": "https://p2.music.126.net/Ujnodrd8cUhe8xf8ghjpKQ==/109951174409986211.jpg?param=240y240",
         "genre": "说唱",
         "hue": 329
+      },
+      {
+        "title": "八方来财",
+        "artist": "揽佬SKAI ISYOURGOD",
+        "album": "八方来财",
+        "plays": 1,
+        "duration": 173,
+        "lastPlayedAt": 1798542702,
+        "time": "19:11",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/58N079jvKRzZtQDCzAkKxg==/109951169885496931.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 157
+      },
+      {
+        "title": "画",
+        "artist": "赵雷",
+        "album": "中国好歌曲第一季 第四期",
+        "plays": 1,
+        "duration": 183,
+        "lastPlayedAt": 1798542520,
+        "time": "19:08",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/ZaV7XrIGwyA16wHiJrWoBA==/6055010534172783.jpg?param=240y240",
+        "genre": "民谣",
+        "hue": 261
+      },
+      {
+        "title": "老神仙",
+        "artist": "戴荃",
+        "album": "老神仙（live版）",
+        "plays": 1,
+        "duration": 261,
+        "lastPlayedAt": 1798541751,
+        "time": "18:55",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/U9qtw8IHKuUEzdvBJdE3Dg==/7761452581515441.jpg?param=240y240",
+        "genre": null,
+        "hue": 253
       },
       {
         "title": "好春光",
@@ -436,19 +540,6 @@
         "hue": 80
       },
       {
-        "title": "阴天",
-        "artist": "莫文蔚",
-        "album": "就 i Karen 莫文蔚精选",
-        "plays": 1,
-        "duration": 242,
-        "lastPlayedAt": 1798531739,
-        "time": "16:08",
-        "src": "BitChord",
-        "cover": "https://p2.music.126.net/QZ0Wr5O2Kr5eF27IPGqtEQ==/109951165958716927.jpg?param=240y240",
-        "genre": "原声",
-        "hue": 177
-      },
-      {
         "title": "真的爱你",
         "artist": "Beyond",
         "album": "超越BEYOND精选",
@@ -499,19 +590,6 @@
         "cover": "https://p1.music.126.net/R7yzr15Ftp4Mf59kTvy_uA==/109951167605022957.jpg?param=240y240",
         "genre": "华语流行",
         "hue": 190
-      },
-      {
-        "title": "别来无恙",
-        "artist": "任素汐",
-        "album": "浮尘几章",
-        "plays": 1,
-        "duration": 253,
-        "lastPlayedAt": 1798530677,
-        "time": "15:51",
-        "src": "BitChord",
-        "cover": "https://p1.music.126.net/VYN0yH6iq_UDoDHVnWjfgQ==/109951173253807316.jpg?param=240y240",
-        "genre": "华语流行",
-        "hue": 296
       },
       {
         "title": "多事之秋 (热单间Live)",
@@ -579,19 +657,6 @@
         "hue": 147
       },
       {
-        "title": "下一个天亮",
-        "artist": "郭静",
-        "album": "下一个天亮",
-        "plays": 1,
-        "duration": 266,
-        "lastPlayedAt": 1798529355,
-        "time": "15:29",
-        "src": "BitChord",
-        "cover": "https://p2.music.126.net/-ccXZvLLbvLQc99YEbylUA==/109951171316025348.jpg?param=240y240",
-        "genre": null,
-        "hue": 254
-      },
-      {
         "title": "出现又离开 (Live)",
         "artist": "梁博",
         "album": "我是唱作人 第2期",
@@ -644,19 +709,6 @@
         "hue": 210
       },
       {
-        "title": "执着",
-        "artist": "许巍",
-        "album": "在路上……",
-        "plays": 1,
-        "duration": 278,
-        "lastPlayedAt": 1798527870,
-        "time": "15:04",
-        "src": "BitChord",
-        "cover": "https://p2.music.126.net/4fstqUktGEIfi0IFN6i6Bg==/109951171415606565.jpg?param=240y240",
-        "genre": null,
-        "hue": 68
-      },
-      {
         "title": "久久",
         "artist": "张宇灵Zelf",
         "album": "欢迎来到我的橙色宇宙",
@@ -668,19 +720,6 @@
         "cover": "https://p2.music.126.net/kdAoHGlAP2EH6ASs5R7x-g==/109951169632897828.jpg?param=240y240",
         "genre": "说唱",
         "hue": 315
-      },
-      {
-        "title": "鼓楼",
-        "artist": "赵雷",
-        "album": "无法长大",
-        "plays": 1,
-        "duration": 281,
-        "lastPlayedAt": 1798527238,
-        "time": "14:53",
-        "src": "BitChord",
-        "cover": "https://p1.music.126.net/8_-DmVqzz-Gsqts8X5VNWg==/109951174184971804.jpg?param=240y240",
-        "genre": "民谣",
-        "hue": 79
       },
       {
         "title": "炁",
@@ -8726,7 +8765,7 @@
         "time": "18:30",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/58N079jvKRzZtQDCzAkKxg==/109951169885496931.jpg?param=240y240",
-        "genre": null,
+        "genre": "说唱",
         "hue": 272
       },
       {
