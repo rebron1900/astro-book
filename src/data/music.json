@@ -1,5 +1,79 @@
 [
   {
+    "id": "2026-12-29",
+    "plays": 5,
+    "trackCount": 5,
+    "artists": 5,
+    "durationSecs": 564,
+    "tracks": [
+      {
+        "title": "Summer night",
+        "artist": "凤凰院零零",
+        "album": "",
+        "plays": 1,
+        "duration": 175,
+        "lastPlayedAt": 1798501941,
+        "time": "07:52",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/eup2PDQCJRo0-I9qyljllA==/109951167784492720.jpg?param=240y240",
+        "genre": null,
+        "hue": 351
+      },
+      {
+        "title": "回首处是你的笑颜",
+        "artist": "寻梦旅记",
+        "album": "",
+        "plays": 1,
+        "duration": 78,
+        "lastPlayedAt": 1798501886,
+        "time": "07:51",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/_7FxtrqEMUrN3SCuOYIvTQ==/109951172899625945.jpg?param=240y240",
+        "genre": null,
+        "hue": 156
+      },
+      {
+        "title": "秋去春来浮生梦",
+        "artist": "治愈音乐所",
+        "album": "",
+        "plays": 1,
+        "duration": 88,
+        "lastPlayedAt": 1798501809,
+        "time": "07:50",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/gzurwkurMDisPYmNFEr8Ow==/109951173047516642.jpg?param=240y240",
+        "genre": null,
+        "hue": 293
+      },
+      {
+        "title": "Sweet Is the Work",
+        "artist": "Paul Cardall",
+        "album": "",
+        "plays": 1,
+        "duration": 90,
+        "lastPlayedAt": 1798501727,
+        "time": "07:48",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/AlO-wS9rgM1WuHyOYopXSw==/109951169262605744.jpg?param=240y240",
+        "genre": null,
+        "hue": 257
+      },
+      {
+        "title": "Mother",
+        "artist": "久石譲",
+        "album": "",
+        "plays": 1,
+        "duration": 133,
+        "lastPlayedAt": 1798501596,
+        "time": "07:46",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/ycootwX35fhkj2Dk5MDrDA==/109951171490166821.jpg?param=240y240",
+        "genre": "原声",
+        "hue": 305
+      }
+    ]
+  },
+  {
     "id": "2026-12-28",
     "plays": 62,
     "trackCount": 62,
