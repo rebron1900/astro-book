@@ -1,11 +1,50 @@
 [
   {
     "id": "2026-12-29",
-    "plays": 28,
-    "trackCount": 28,
-    "artists": 26,
-    "durationSecs": 4402,
+    "plays": 31,
+    "trackCount": 31,
+    "artists": 28,
+    "durationSecs": 5090,
     "tracks": [
+      {
+        "title": "火苗",
+        "artist": "C-BLOCK",
+        "album": "以下范上",
+        "plays": 1,
+        "duration": 269,
+        "lastPlayedAt": 1798525184,
+        "time": "14:19",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/JmeLbT0Z3dkRGoP-G3Xh1w==/18604836255326600.jpg?param=240y240",
+        "genre": "R&B",
+        "hue": 25
+      },
+      {
+        "title": "是你",
+        "artist": "Yee",
+        "album": "是你",
+        "plays": 1,
+        "duration": 135,
+        "lastPlayedAt": 1798525055,
+        "time": "14:17",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/KXvF1WXfcK9rBYq2u6yBIQ==/109951164865038776.jpg?param=240y240",
+        "genre": null,
+        "hue": 136
+      },
+      {
+        "title": "日落爱好者",
+        "artist": "KAFE.HU胡懿 / 刘至佳",
+        "album": "故障艺术家",
+        "plays": 1,
+        "duration": 284,
+        "lastPlayedAt": 1798524774,
+        "time": "14:12",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/ZLu11x3h5kg8_QlTLkODcg==/109951174270032918.jpg?param=240y240",
+        "genre": null,
+        "hue": 84
+      },
       {
         "title": "普通歌手",
         "artist": "Yee",
