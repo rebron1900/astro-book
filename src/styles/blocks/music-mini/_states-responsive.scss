@@ -1,0 +1,162 @@
+@media (prefers-reduced-motion: reduce) {
+    .bl-bar-fill {
+        transition: none;
+    }
+}
+
+/* 左上角 brand 统一 Hover 单气泡：同一磨砂模糊裁切壳内按观影在上、音乐在下分两段（5A v5 定稿）。 */
+.brand-status-card {
+    --bs-watch-accent: #d4663f;
+    --bs-pause-accent: #64748b;
+    --bs-listen-accent: var(--color-link);
+    --bs-divider: color-mix(in srgb, var(--body-font-color) 11%, transparent);
+}
+
+html.dark .brand-status-card,
+html.christmas .brand-status-card,
+html[data-theme-type='dark'] .brand-status-card {
+    --bs-watch-accent: #ff8f66;
+    --bs-pause-accent: #94a3b8;
+    --bs-divider: color-mix(in srgb, var(--body-font-color) 14%, transparent);
+}
+
+html.onojyun .brand-status-card {
+    --bs-watch-accent: #c2572b;
+    --bs-pause-accent: #786d60;
+    --bs-divider: rgb(36 30 24 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+    html.auto .brand-status-card {
+        --bs-watch-accent: #ff8f66;
+        --bs-pause-accent: #94a3b8;
+        --bs-divider: color-mix(in srgb, var(--body-font-color) 14%, transparent);
+    }
+}
+
+.brand-status-card .bl-head {
+    margin-block-end: 8px;
+    padding-block-end: 8px;
+    border-block-end: 1px solid var(--bs-divider);
+}
+
+.bs-count {
+    flex: none;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.bs-sec {
+    min-inline-size: 0;
+}
+
+/* 只有同时存在前后两段时才画分隔线；任一单段时自动无分隔线且高度贴合 */
+.bs-sec + .bs-sec {
+    margin-block-start: 10px;
+    padding-block-start: 10px;
+    border-block-start: 1px solid var(--bs-divider);
+}
+
+.bs-sec-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-block-end: 6px;
+}
+
+.bs-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.bs-kind i {
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.bs-kind-watch {
+    color: var(--bs-watch-accent);
+}
+
+.bs-kind-listen {
+    color: var(--bs-listen-accent);
+}
+
+.bs-kind-pause {
+    color: var(--bs-pause-accent);
+}
+
+.bs-chip {
+    font-size: 0.625rem;
+}
+
+.bs-sec .bl-body {
+    gap: 10px;
+}
+
+/* 海报/专辑封面严格统一 48×48px，失败或缺失时保留同尺寸圆角渐变首字占位 */
+.bs-cover.mc-cover {
+    flex: 0 0 48px;
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: 8px;
+}
+
+/* 失败占位首字在 48×48 内严格水平+垂直居中（覆盖 .mc-cover 默认左下排版） */
+.bs-cover.mc-cover::after {
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    line-height: 1;
+    text-align: center;
+}
+
+.bs-cover.mc-cover img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.bs-sec .bs-meta {
+    block-size: 48px;
+}
+
+.bs-sec-watch .bl-bar-fill {
+    background: var(--bs-watch-accent);
+}
+
+.bs-sec-watch.bs-sec-watch--paused .bl-bar-fill {
+    background: var(--bs-pause-accent);
+    opacity: 0.7;
+}
+
+.bs-sec-listen .bl-bar-fill {
+    background: var(--bs-listen-accent);
+}
+
+.bs-empty {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px 2px 2px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+
+.bs-empty strong {
+    color: var(--body-font-color);
+    font-size: 0.8125rem;
+    font-weight: 650;
+}

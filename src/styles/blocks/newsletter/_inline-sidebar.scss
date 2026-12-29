@@ -1,0 +1,241 @@
+@use './mixins' as *;
+
+/* ==========================================================================
+   1. 文章底部：大圆角顶边斜纹卡片（整卡 hover / focus-within 即触发亮灯）
+   ========================================================================== */
+
+.nl--inline {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 1.35rem;
+    inline-size: 100%;
+    margin-block: 1.35rem 0.35rem;
+    padding: calc(var(--nl-stripe-h) + 1rem) 1.3rem 1.15rem;
+    border: 1px solid var(--nl-border);
+    border-radius: var(--nl-radius-lg);
+    corner-shape: squircle;
+    background: var(--nl-bg);
+    box-shadow: var(--surface-card-shadow);
+    overflow: hidden;
+    transition: border-color var(--motion-fast, 160ms) var(--ease-out, ease);
+
+    &::before {
+        @include nl-top-stripe;
+    }
+
+    &:hover,
+    &:focus-within {
+        border-color: var(--nl-border-hover);
+
+        .nl-btn:not(:disabled) {
+            background: var(--nl-bulb-lit-bg);
+            color: var(--nl-bulb-lit-fg);
+            border-color: var(--nl-bulb-lit-border);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.65),
+                0 0 0 3px var(--nl-bulb-lit-ring),
+                0 0 18px var(--nl-bulb-lit-glow),
+                0 2px 6px rgba(0, 0, 0, 0.14);
+            transform: translateY(-1px);
+
+            .nl-bulb {
+                transform-origin: 50% 15%;
+                animation: nl-bulb-sway 1.8s ease-in-out infinite;
+            }
+
+            .nl-bulb-core {
+                fill: rgba(255, 250, 224, 0.62);
+            }
+
+            .nl-bulb-rays {
+                opacity: 1;
+                animation: nl-bulb-ray-burst 1.15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+            }
+        }
+    }
+
+    .nl-inline-copy {
+        flex: 1 1 15.5rem;
+        min-inline-size: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.38rem;
+    }
+
+    .nl-form--inline {
+        flex: 1 1 16.5rem;
+        max-inline-size: 22rem;
+        min-inline-size: 0;
+    }
+
+    @media (max-width: 680px) {
+        .nl-form--inline {
+            flex-basis: 100%;
+            max-inline-size: none;
+        }
+    }
+
+    .nl-field {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 4px;
+        border: 1px solid var(--nl-input-border);
+        border-radius: 999px;
+        background: var(--nl-input-bg);
+        transition:
+            border-color var(--motion-fast, 160ms) var(--ease-out, ease),
+            box-shadow var(--motion-fast, 160ms) var(--ease-out, ease);
+
+        &:focus-within {
+            border-color: color-mix(in srgb, var(--nl-bulb) 65%, transparent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--nl-bulb) 16%, transparent);
+        }
+    }
+
+    .nl-input {
+        flex: 1 1 0;
+        block-size: 2.1rem;
+        padding: 0 0.8rem;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+
+        &:focus {
+            outline: none;
+        }
+    }
+
+    .nl-btn {
+        block-size: 2.1rem;
+        padding: 0 1rem;
+    }
+}
+
+/* ==========================================================================
+   2. 首页右侧栏顶部：单行两端对齐（hover 不上浮，仅边框微亮 + 按钮亮灯）
+   ========================================================================== */
+
+.nl--sidebar {
+    margin: 0 0 1rem;
+
+    .nl-trigger {
+        position: relative;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        inline-size: 100%;
+        padding: calc(var(--nl-stripe-h) + 0.68rem) 0.78rem 0.72rem;
+        border: 1px solid var(--nl-border);
+        border-radius: var(--nl-radius);
+        corner-shape: squircle;
+        background: var(--nl-bg);
+        box-shadow: var(--surface-card-shadow);
+        color: var(--nl-title-fg);
+        font: inherit;
+        text-align: start;
+        overflow: hidden;
+        cursor: pointer;
+        transition: border-color var(--motion-fast, 160ms) var(--ease-out, ease);
+
+        &::before {
+            @include nl-top-stripe;
+        }
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--nl-border-hover);
+            outline: none;
+
+            .nl-trigger-cta {
+                background: var(--nl-bulb-lit-bg);
+                color: var(--nl-bulb-lit-fg);
+                border-color: var(--nl-bulb-lit-border);
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+                    0 0 0 3px var(--nl-bulb-lit-ring),
+                    0 0 18px var(--nl-bulb-lit-glow),
+                    0 2px 6px rgba(0, 0, 0, 0.14);
+                transform: translateY(-1px);
+
+                .nl-bulb {
+                    transform-origin: 50% 15%;
+                    animation: nl-bulb-sway 1.8s ease-in-out infinite;
+                }
+
+                .nl-bulb-core {
+                    fill: rgba(255, 250, 224, 0.62);
+                }
+
+                .nl-bulb-rays {
+                    opacity: 1;
+                    animation: nl-bulb-ray-burst 1.15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+                }
+            }
+        }
+
+        &:active .nl-trigger-cta {
+            transform: translateY(1.5px) scale(0.97);
+            box-shadow:
+                inset 0 2px 3px rgba(0, 0, 0, 0.18),
+                0 0 12px var(--nl-bulb-lit-glow);
+        }
+    }
+
+    .nl-trigger-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 0.22rem;
+        min-inline-size: 0;
+    }
+
+    .nl-trigger-title {
+        color: var(--nl-title-fg);
+        font-size: 0.84375rem;
+        font-weight: 700;
+        line-height: 1.25;
+        white-space: nowrap;
+    }
+
+    .nl-trigger-sub {
+        color: var(--nl-desc-fg);
+        font-size: 0.71875rem;
+        line-height: 1.35;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nl-trigger-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.34rem;
+        flex: none;
+        padding: 0.44rem 0.82rem;
+        border: 1px solid var(--nl-btn-border);
+        border-radius: 999px;
+        background: var(--nl-btn-bg);
+        color: var(--nl-btn-fg);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        line-height: 1;
+        white-space: nowrap;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.16),
+            inset 0 -2px 0 rgba(0, 0, 0, 0.16),
+            0 2px 5px rgba(0, 0, 0, 0.12);
+        transition:
+            background-color 0.22s ease,
+            color 0.22s ease,
+            border-color 0.22s ease,
+            box-shadow 0.22s ease,
+            transform 0.12s ease;
+    }
+}

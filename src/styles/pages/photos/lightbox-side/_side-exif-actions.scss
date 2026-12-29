@@ -1,0 +1,258 @@
+.plb-exif-value {
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.plb-hist {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    margin-block: 0.35rem 0.25rem;
+    border-radius: 0.35rem;
+    opacity: 0;
+    transition: opacity 220ms ease;
+    background: #1c1c1e;
+}
+
+.plb-hist.is-ready {
+    opacity: 1;
+}
+
+
+.plb-swatch {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.plb-swatch-chip {
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
+    border-radius: 0.55rem;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+
+.plb-swatch-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    color: rgb(255 255 255 / 0.55);
+    font-size: 0.7rem;
+}
+
+.plb-swatch-hex {
+    color: #fff;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.plb-album-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.plb-album-chip {
+    padding: 0.24rem 0.6rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.05);
+    color: rgb(255 255 255 / 0.8);
+    font-size: 0.72rem;
+    text-decoration: none;
+}
+
+.plb-album-chip:hover {
+    border-color: rgb(255 255 255 / 0.4);
+    color: #fff;
+}
+
+/* 评论 Tab：Artalk 暗色磨砂适配 */
+.plb-pane-comments {
+    flex-direction: column;
+    overflow-y: auto;
+    padding-block-end: 0.8rem;
+}
+
+.plb-comments {
+    flex: 1;
+    min-block-size: 0;
+    padding: 0.8rem 0.9rem 0;
+    overflow-y: auto;
+}
+
+.plb-comments-hint {
+    margin: 0.4rem 1rem 0;
+    color: rgb(255 255 255 / 0.45);
+    font-size: 0.72rem;
+}
+
+.plb-comments-hint[hidden] {
+    display: none;
+}
+
+.plb .atk-main {
+    color: rgb(255 255 255 / 0.86);
+}
+
+.plb .atk-main-editor {
+    background: rgb(255 255 255 / 0.05) !important;
+    border: 1px solid rgb(255 255 255 / 0.12) !important;
+    border-radius: 0.55rem;
+}
+
+.plb .atk-main-editor .atk-header {
+    border-block-end: 1px solid rgb(255 255 255 / 0.08) !important;
+}
+
+.plb .atk-main-editor .atk-header input,
+.plb .atk-main-editor .atk-header .atk-name,
+.plb .atk-main-editor .atk-header .atk-email,
+.plb .atk-main-editor .atk-header .atk-link {
+    color: rgb(255 255 255 / 0.86) !important;
+}
+
+.plb .atk-error-layer {
+    display: none !important;
+}
+
+.plb .atk-list-header .atk-comment-count,
+.plb .atk-list-header .atk-text,
+.plb .atk-list-footer .atk-copyright {
+    color: rgb(255 255 255 / 0.45) !important;
+}
+
+.plb .atk-comment .atk-header,
+.plb .atk-comment .atk-content,
+.plb .atk-comment .atk-content p {
+    color: rgb(255 255 255 / 0.8) !important;
+}
+
+.plb .atk-main .atk-textarea,
+.plb .atk-main .atk-input,
+.plb .atk-main .atk-comment-wrap {
+    border-radius: 0.45rem;
+}
+
+.plb .atk-main .atk-textarea,
+.plb .atk-main .atk-input {
+    background: rgb(255 255 255 / 0.06) !important;
+    border: 1px solid rgb(255 255 255 / 0.12) !important;
+    color: #fff !important;
+}
+
+.plb .atk-main .atk-textarea::placeholder,
+.plb .atk-main .atk-input::placeholder {
+    color: rgb(255 255 255 / 0.38) !important;
+}
+
+.plb .atk-main .atk-btn {
+    border-radius: 999px;
+}
+
+.plb .atk-main .atk-comment {
+    border-block-end-color: rgb(255 255 255 / 0.08) !important;
+}
+
+.plb .atk-main .atk-comment .atk-content {
+    color: rgb(255 255 255 / 0.82);
+}
+
+.plb .atk-main .atk-comment .atk-header .atk-nick {
+    color: rgb(255 255 255 / 0.9);
+}
+
+.plb .atk-main .atk-footer .atk-copyright {
+    color: rgb(255 255 255 / 0.35);
+}
+
+/* 底部 Filmstrip：真实宽高比 + 选中居中高亮 */
+.plb-film {
+    position: relative;
+    z-index: 4;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex: 0 0 4rem;
+    block-size: 4rem;
+    margin-inline-end: 0;
+    transition: margin-inline-end 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    padding: 0 0.55rem;
+    background: rgb(14 16 21 / 0.82);
+    backdrop-filter: blur(26px) saturate(1.5);
+}
+
+.plb.is-card-open .plb-film {
+    /* 卡片弹开时底部预览自动让出右侧卡片宽度 */
+    margin-inline-end: 20rem;
+}
+
+.plb-film-track {
+    display: flex;
+    align-items: center;
+    justify-content: safe center;
+    touch-action: pan-x;
+    gap: 0.4rem;
+    block-size: 100%;
+    padding-block: 0.45rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    cursor: grab;
+    user-select: none;
+}
+
+.plb-film-track.is-dragging {
+    cursor: grabbing;
+}
+
+.plb-film-track.is-dragging .plb-thumb {
+    cursor: grabbing;
+}
+
+.plb-film-track::-webkit-scrollbar {
+    display: none;
+}
+
+.plb-thumb {
+    position: relative;
+    flex: 0 0 auto;
+    block-size: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 0.3rem;
+    background: rgb(255 255 255 / 0.06);
+    opacity: 0.52;
+    cursor: pointer;
+    transition:
+        opacity 180ms ease,
+        border-color 180ms ease,
+        transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 200ms ease;
+}
+
+.plb-thumb img {
+    position: relative;
+    z-index: 1;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.plb-thumb-ph {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-size: cover;
+    background-position: center;
+    filter: blur(6px);
+}
+
+.plb-thumb:hover {
+    opacity: 0.86;
+}

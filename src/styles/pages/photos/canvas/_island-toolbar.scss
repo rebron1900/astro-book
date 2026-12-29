@@ -1,0 +1,333 @@
+.canvas-island-sort:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-link) 60%, transparent);
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+.canvas-island-sort svg {
+    inline-size: 1em;
+    block-size: 1em;
+    /* 图标不吃指针：否则 pointerover/out 在 button 与 svg 之间来回触发，tooltip 闪 */
+    pointer-events: none;
+    transition: transform 180ms ease;
+}
+
+.canvas-island-sort[data-canvas-sort='oldest'] svg {
+    transform: rotate(180deg);
+}
+
+.canvas-island-name {
+    display: block;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 1em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.canvas-island-period {
+    overflow: hidden;
+    color: color-mix(in srgb, var(--text-muted) 72%, transparent);
+    font-size: 0.865em;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.canvas-island-count {
+    flex: 0 0 auto;
+    color: var(--text-muted);
+    font-size: 0.865em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* 全景状态下的日期短标题；正常缩放仍显示「2026 年 12 月」 */
+.canvas-island-name-short {
+    display: none;
+}
+
+.photo-canvas[data-label-detail='compact'] .canvas-island-name-long {
+    display: none;
+}
+
+.photo-canvas[data-label-detail='compact'] .canvas-island-name-short {
+    display: inline;
+}
+
+@keyframes canvas-label-in {
+    /* 只动 opacity 与独立的 translate：
+       1) 不与 JS 每帧写入的 transform 抢同一个属性；
+       2) fill-mode: both 结束后停留在 translate: 0 0，不再逐帧重算 transform */
+    from {
+        opacity: 0;
+        translate: 0 6px;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+/* ---------------- WebGL2 不可用时的静态降级 ---------------- */
+.canvas-dock[hidden] {
+    display: none;
+}
+
+.photo-canvas[data-canvas-engine='fallback'] .canvas-hud,
+.photo-canvas[data-canvas-engine='fallback'] .canvas-zoom-slider,
+.photo-canvas[data-canvas-engine='fallback'] .canvas-minimap,
+.photo-canvas[data-canvas-engine='fallback'] .canvas-live-badges,
+.photo-canvas[data-canvas-engine='fallback'] .canvas-live-videos,
+.photo-canvas[data-canvas-engine='fallback'] .canvas-islands {
+    display: none;
+}
+
+.photo-canvas[data-canvas-engine='fallback'] {
+    touch-action: pan-y;
+}
+
+.canvas-fallback {
+    position: absolute;
+    inset: 0;
+    z-index: 70;
+    padding: 4.6rem 1rem calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    background: var(--body-background);
+    -webkit-overflow-scrolling: touch;
+}
+
+.canvas-fallback-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    max-inline-size: 1500px;
+    margin: 0 auto;
+}
+
+.canvas-fallback-item {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-media);
+    corner-shape: squircle;
+    background: var(--surface-card);
+    box-shadow: 0 8px 22px rgb(0 0 0 / 0.14);
+    cursor: pointer;
+    line-height: 0;
+}
+
+.canvas-fallback-item:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-link) 65%, transparent);
+    outline-offset: 2px;
+}
+
+.canvas-fallback-item img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+}
+
+.canvas-fallback-live {
+    position: absolute;
+    inset-block-start: 6px;
+    inset-inline-start: 6px;
+    z-index: 1;
+}
+
+
+/* 漫游 / 地图共用的浮层尺寸与左侧边距：与左侧悬浮导航竖条（1.05rem）同齐，顶部/底部控件同高 */
+.photo-canvas,
+.photo-view-map {
+    --canvas-gutter: 1.05rem;
+    --canvas-control-h: 2.1rem;
+}
+
+/* 顶部状态条（与左侧悬浮导航竖条左边距对齐） */
+.canvas-topbar {
+    position: absolute;
+    inset-block-start: 1.1rem;
+    inset-inline-start: var(--canvas-gutter, 1.05rem);
+    z-index: 92;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-inline-size: calc(100vw - 12rem);
+    min-block-size: var(--canvas-control-h, 2.1rem);
+    padding: 0 0.82rem;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 50%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--body-background) 80%, transparent);
+    backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+    color: var(--text-muted);
+    font-size: 0.73rem;
+}
+
+/* 漫游模式右上角：筛选入口 */
+.canvas-topright {
+    position: absolute;
+    inset-block-start: 1.1rem;
+    inset-inline-end: 1.2rem;
+    z-index: 93;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.canvas-filter-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    inline-size: var(--canvas-control-h, 2.1rem);
+    min-block-size: var(--canvas-control-h, 2.1rem);
+    padding: 0;
+    text-decoration: none;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 50%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--body-background) 80%, transparent);
+    backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.73rem;
+    cursor: pointer;
+}
+
+.canvas-filter-btn:hover,
+.canvas-filter-btn.is-open {
+    color: var(--body-font-color);
+    border-color: color-mix(in srgb, var(--color-link) 40%, transparent);
+}
+
+/* 筛选计数：图标按钮右上角的小角标，不撑大按钮 */
+.canvas-filter-btn .pce-filter-count {
+    position: absolute;
+    inset-block-start: -4px;
+    inset-inline-end: -4px;
+    min-inline-size: 15px;
+    block-size: 15px;
+    padding-inline: 3px;
+    border: 2px solid color-mix(in srgb, var(--body-background) 90%, transparent);
+    font-size: 9px;
+    line-height: 1;
+}
+
+/* 筛选面板被搬进画布时的位置：右上角下拉 */
+/* 筛选面板固定向上弹出，底边落在底栏上方，永不越过视口顶部 */
+.photo-canvas .photo-filter-popover {
+    position: absolute;
+    inset-block-start: auto;
+    inset-block-end: calc(4.9rem + env(safe-area-inset-bottom, 0px));
+    inset-inline: 0;
+    margin-inline: auto;
+    z-index: 97;
+    max-block-size: min(calc(100dvh - 12rem), 32rem);
+    overflow: auto;
+    box-shadow: 0 18px 44px rgb(0 0 0 / 0.24);
+}
+
+.canvas-back-mobile {
+    display: none;
+    place-items: center;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--body-font-color);
+    cursor: pointer;
+}
+
+.canvas-title {
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--body-font-color);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.canvas-status {
+    padding: 0.04rem 0.4rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
+    font-size: 0.66rem;
+}
+
+.canvas-filters {
+    min-inline-size: 0;
+    max-inline-size: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--body-font-color);
+    font-size: 0.72rem;
+    opacity: 0.82;
+}
+
+.canvas-total {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.canvas-clear {
+    display: grid;
+    place-items: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin-inline-end: -0.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--body-font-color) 8%, transparent);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        color 140ms ease,
+        background-color 140ms ease;
+}
+
+.canvas-clear:hover,
+.canvas-clear:focus-visible {
+    color: var(--body-font-color);
+    background: color-mix(in srgb, var(--body-font-color) 16%, transparent);
+}
+
+/* display:grid 会覆盖 [hidden] 的 UA display:none，需要显式收回 */
+.canvas-clear[hidden] {
+    display: none;
+}
+
+/* 底部排列 Dock */
+.canvas-dock {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    z-index: 93;
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+    min-block-size: var(--canvas-control-h, 2.1rem);
+    padding: 0.24rem;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 55%, transparent);
+    border-radius: 0.85rem;
+    background: color-mix(in srgb, var(--body-background) 76%, transparent);
+    backdrop-filter: blur(22px) saturate(1.6);
+    box-shadow: 0 14px 36px rgb(0 0 0 / 0.16);
+    transform: translateX(-50%);
+}

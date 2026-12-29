@@ -1,0 +1,446 @@
+@use '../defaults' as *;
+
+@media screen and (max-width: $mobile-breakpoint) {
+    html {
+        --bk-sticky-top: calc(var(--bk-bar-h) + var(--bk-bar-gap) * 2 + env(safe-area-inset-top));
+    }
+
+    /* 顶栏本身脱离文档流，用 header 的高度在原位占住这块空间 */
+    .book-header:has(.bk-bar) {
+        block-size: calc(var(--bk-bar-h) + var(--bk-bar-gap) * 2 + env(safe-area-inset-top));
+        margin-block-end: 0.5rem;
+    }
+
+    .bk-bar {
+        position: fixed;
+        inset-block-start: 0;
+        inset-inline: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: var(--bk-bar-gap);
+        padding: calc(var(--bk-bar-gap) + env(safe-area-inset-top)) var(--bk-bar-gap) var(--bk-bar-gap);
+        /* 按钮之间的空白不挡正文：只有三个表面接收点击 */
+        pointer-events: none;
+    }
+
+    .bk-bar > * {
+        pointer-events: auto;
+    }
+
+    .bk-btn,
+    .bk-pill {
+        border: 1px solid var(--bk-glass-line);
+        background: var(--bk-glass);
+        box-shadow: var(--bk-glass-shadow);
+        -webkit-backdrop-filter: blur(14px) saturate(1.7);
+        backdrop-filter: blur(14px) saturate(1.7);
+    }
+
+    .bk-btn {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--bk-bar-h);
+        block-size: var(--bk-bar-h);
+        border-radius: 50%;
+        color: var(--body-font-color);
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform var(--motion-instant) var(--ease-out);
+    }
+
+    .bk-btn:active {
+        transform: scale(0.93);
+    }
+
+    .bk-btn .bk-icon {
+        inline-size: 1.3rem;
+        block-size: 1.3rem;
+        stroke-width: 1.9;
+    }
+
+    /* 中间胶囊：上面一行粗体标题，下面一行灰色介绍 */
+    .bk-pill {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.05rem;
+        min-inline-size: 0;
+        block-size: var(--bk-bar-h);
+        padding-inline: 0.85rem;
+        border-radius: 999px;
+        text-align: center;
+    }
+
+    .bk-title {
+        display: block;
+        max-inline-size: 100%;
+        overflow: hidden;
+        font-size: 0.9rem;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .bk-subtitle {
+        display: block;
+        max-inline-size: 100%;
+        overflow: hidden;
+        color: var(--gray-700);
+        font-size: var(--fs-xs);
+        font-weight: var(--fw-normal);
+        line-height: var(--lh-snug);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* 侧栏 / 目录：浮在视口里的圆角面板，四周留一条缝露出下面的页面 */
+    .book-menu .book-menu-content {
+        inset-block: calc(0.5rem + env(safe-area-inset-top)) calc(0.5rem + env(safe-area-inset-bottom));
+        inset-inline-start: 0.5rem;
+        inline-size: var(--bk-sheet-w);
+        padding: 0.85rem 0.7rem 1.1rem;
+        border-radius: 1.35rem;
+        background: var(--body-background);
+        box-shadow:
+            0 18px 48px rgb(0 0 0 / 0.24),
+            0 2px 6px rgb(0 0 0 / 0.08);
+        transform: translateX(calc(-100% - 0.75rem));
+        transition: transform var(--motion-sheet) var(--ease-sheet);
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #menu-control:checked ~ main .book-menu .book-menu-content {
+        transform: translateX(0);
+    }
+
+    .book-header aside {
+        inset-block: calc(0.5rem + env(safe-area-inset-top)) calc(0.5rem + env(safe-area-inset-bottom));
+        inset-inline-end: 0.5rem;
+        inline-size: var(--bk-sheet-w);
+        max-inline-size: none;
+        padding: 0.9rem 0.75rem 1.2rem;
+        border-radius: 1.35rem;
+        box-shadow:
+            0 18px 48px rgb(0 0 0 / 0.24),
+            0 2px 6px rgb(0 0 0 / 0.08);
+        transform: translateX(calc(100% + 0.75rem));
+        transition: transform var(--motion-sheet) var(--ease-sheet);
+        font-size: 0.95rem;
+        line-height: 1.45;
+    }
+
+    #toc-control:checked ~ main .book-header aside {
+        transform: translateX(0);
+    }
+
+    /* ---------- 抽屉里的内容：沿用站内左栏那套排版（图标 + 平铺行 + 竖条标记），不再套 iOS 分组卡片 ---------- */
+    :is(.book-menu .book-menu-content, .book-header aside) {
+        /* 顶部品牌：缩到 1.9rem，去掉模糊光晕，标题按正文那套字重 */
+        .book-brand {
+            margin: 0 0 0.85rem;
+            padding: 0 0.2rem;
+        }
+
+        .book-brand .site-logo .bislight {
+            display: none;
+        }
+
+        .book-brand img {
+            inline-size: 1.9rem;
+            block-size: 1.9rem;
+            margin-inline-end: 0.55rem;
+            border-radius: 0.5rem;
+        }
+
+        .book-brand .site-title {
+            font-size: 1rem;
+            line-height: 1.1;
+            // min-inline-size 上移到嵌套规则上方：消除 Sass mixed-decls 弃用，规则块与层叠结果不变
+            min-inline-size: 0;
+
+            svg {
+                inline-size: 0.95rem;
+                block-size: 0.95rem;
+                margin-inline-start: 0.25rem;
+            }
+        }
+
+        .book-brand .brand-badge {
+            inline-size: 24px;
+            block-size: 20px;
+            margin-inline-start: 0.25rem;
+        }
+
+        .book-brand .site-description {
+            inline-size: auto;
+            max-inline-size: 15rem;
+            font-size: 0.75rem;
+            line-height: 1.5;
+        }
+
+        /* 配色那一块是 ul.book-theme，自带 2rem 下边距；抽屉里跟其它栏目用同一档间距 */
+        .book-theme {
+            margin-block: 0 0.3rem;
+        }
+
+        /* 第一栏（配色）紧跟在搜索框下面，不再多一层上边距 */
+        .book-theme .book-section-flat {
+            margin-block-start: 0;
+        }
+
+        /* 页脚那块（book-copy 里的「其他」）不再叠一层栏目间距 */
+        .book-copy .book-section-flat {
+            margin-block: 0;
+        }
+
+        .book-section-flat {
+            margin: 0.9rem 0 0.3rem;
+
+            > span {
+                display: block;
+                padding: 0.7rem 0.65rem 0.25rem;
+                color: var(--body-font-color);
+                font-size: 0.85rem;
+                font-weight: 700;
+                letter-spacing: 0;
+            }
+        }
+
+        .book-section-flat > ul.book-collspan {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .book-section-flat > ul.book-collspan > li {
+            position: relative;
+            margin: 0;
+        }
+
+        /* 平铺行：没有分隔线、没有底色块，按下去才浮一层淡灰。
+           最后一条是「不在分组里」的导航行（花园抽屉的「返回博客」），
+           它不套 .book-section-flat，得给同一套行高与缩进才对得上 */
+        .book-section-flat > ul.book-collspan > li > a,
+        .book-section-flat > ul.book-collspan > li > label,
+        .book-section-flat > ul.book-collspan > li > button.menu-folder-row,
+        .book-menu-nav > .menu-flag-item > a.menu-flag {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            min-block-size: 2.5rem;
+            padding: 0.45rem 0.65rem 0.45rem 0.85rem;
+            border-radius: 0.5rem;
+            color: var(--body-font-color);
+            font-size: 0.95rem;
+            line-height: 1.35;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color var(--motion-fast) ease;
+        }
+
+        .book-section-flat > ul.book-collspan > li > a:active,
+        .book-section-flat > ul.book-collspan > li > label:active,
+        .book-section-flat > ul.book-collspan > li > button.menu-folder-row:active {
+            background: color-mix(in srgb, var(--gray-200) 65%, transparent);
+        }
+
+        .book-section-flat > ul.book-collspan > li > a.current {
+            color: var(--color-link);
+            font-weight: 600;
+        }
+
+        /* 当前项用站内那根竖条标记，只是不飘（省掉每帧动画） */
+        .book-menu-nav .menu-flag-item > .menu-flag-marker {
+            position: absolute;
+            inset-block-start: 50%;
+            inset-inline-start: 0.15rem;
+            inline-size: 3px;
+            block-size: 1.05rem;
+            margin-block-start: -0.525rem;
+            border-radius: 999px;
+            background-color: var(--color-link);
+            animation: none;
+            transform: none;
+            will-change: auto;
+        }
+
+        .book-section-flat > ul.book-collspan > li > a .book-icon,
+        .book-section-flat > ul.book-collspan > li > button .book-icon,
+        .book-menu-nav > .menu-flag-item > a.menu-flag .book-icon {
+            flex: none;
+            inline-size: 1.15rem;
+            block-size: 1.15rem;
+            margin: 0;
+            color: var(--gray-700);
+        }
+
+        .book-section-flat > ul.book-collspan > li > a.current .book-icon {
+            color: currentColor;
+        }
+
+        /* 「配色」那一行也按路线牌的行来：图标 1.15rem / 灰色，图标↔文字间距 0.6rem */
+        .book-theme .book-section-flat > ul.book-collspan > li > label svg {
+            flex: none;
+            inline-size: 1.15rem;
+            block-size: 1.15rem;
+            margin: 0;
+            color: var(--gray-700);
+        }
+
+        .book-theme .theme-toggle-main {
+            gap: 0.6rem;
+        }
+
+        /* 折叠子菜单：每一层缩进一档，行里不再自带层级缩进 */
+        .book-section-flat > ul.book-collspan ul {
+            margin: 0 0 0.15rem;
+            padding-inline-start: 1rem;
+            list-style: none;
+        }
+
+        .book-section-flat > ul.book-collspan ul li {
+            display: flex;
+            align-items: center;
+            min-block-size: 2.35rem;
+            margin: 0;
+            padding: 0.3rem 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .book-search {
+            margin: 0 0 0.6rem;
+            padding: 0 0.2rem;
+            border: 0;
+
+            input {
+                block-size: 2.4rem;
+                padding: 0 0.75rem;
+                border: 1px solid transparent;
+                border-radius: 0.55rem;
+                background: var(--gray-200);
+                font-size: 1rem;
+
+                &:focus {
+                    border-color: var(--color-link);
+                    background: var(--body-background);
+                }
+            }
+        }
+    }
+
+    /* 目录抽屉里的列表也按同样的行距走（排除 V2 书目边栏 `.toc-cat`，避免串台覆盖其紧凑间距与游标） */
+    .book-header aside {
+        nav:not(.toc-cat) ul {
+            padding-inline-start: 0;
+        }
+
+        nav:not(.toc-cat) ul li {
+            margin: 0.1rem 0;
+        }
+
+        nav:not(.toc-cat) ul ul {
+            padding-inline-start: 0.6rem;
+        }
+
+        a:not(.toc-cat-link):not(.nl-credit-link) {
+            display: block;
+            padding: 0.5rem 0.6rem;
+            border-radius: 0.6rem;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        a:not(.toc-cat-link):not(.nl-credit-link):active {
+            background: color-mix(in srgb, var(--gray-700) 12%, transparent);
+        }
+
+        a:not(.toc-cat-link):not(.nl-credit-link).active,
+        li:not(.toc-cat-group):not(.toc-cat-subitem).active > a:not(.toc-cat-link):not(.nl-credit-link) {
+            background: color-mix(in srgb, var(--color-link) 10%, transparent);
+        }
+    }
+
+    /* 兜底：不支持模糊，或被降级时，表面接近实心，布局与圆角完全一致 */
+    html[data-bk-lite='on'] .bk-btn,
+    html[data-bk-lite='on'] .bk-pill {
+        background: color-mix(in srgb, var(--body-background) 96%, transparent);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .bk-btn,
+        .bk-pill {
+            background: color-mix(in srgb, var(--body-background) 96%, transparent);
+        }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+        .bk-btn,
+        .bk-pill {
+            background: color-mix(in srgb, var(--body-background) 96%, transparent);
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .bk-btn,
+        .book-menu .book-menu-content,
+        .book-header aside {
+            transition: none;
+        }
+
+        .bk-btn:active {
+            transform: none;
+        }
+    }
+}
+
+/* ---------- brand 5A 活力律动翻牌徽标（v5 定稿 S：18px / 3 环框内涟漪 / 空闲原版 20×20 蓝勾） ----------
+   根类：brand-listening、brand-watching、brand-watch-paused（均在 ClientRouter 换页前同步）。
+   外层槽位固定 24×20，空闲 20×20 蓝勾、单活动 18×18 方框与双播（18 框 + 3 间距 + 2.6 页码点）切换时零抖动。 ---------- */
+.book-brand .brand-badge {
+    --b-listen: var(--color-link);
+    --b-watch: #d4663f;
+    --b-pause: #64748b;
+    --b-sheen-hi: rgba(255, 255, 255, 0.68);
+    --b-radius: 5px;
+
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 24px;
+    block-size: 20px;
+    margin-inline-start: 5px;
+    vertical-align: middle;
+    perspective: 110px;
+}
+
+html.dark .book-brand .brand-badge,
+html.christmas .book-brand .brand-badge {
+    --b-watch: #ff8f66;
+    --b-pause: #94a3b8;
+    --b-sheen-hi: rgba(255, 255, 255, 0.34);
+}
+
+html.onojyun .book-brand .brand-badge {
+    --b-watch: #c2572b;
+    --b-pause: #786d60;
+}
+
+@media (prefers-color-scheme: dark) {
+    html.auto .book-brand .brand-badge {
+        --b-watch: #ff8f66;
+        --b-pause: #94a3b8;
+        --b-sheen-hi: rgba(255, 255, 255, 0.34);
+    }
+}

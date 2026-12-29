@@ -1,0 +1,382 @@
+.ex-fp-check input {
+    flex: none;
+    inline-size: 0.85rem;
+    block-size: 0.85rem;
+    margin: 0;
+    accent-color: var(--color-link);
+    cursor: pointer;
+}
+
+.ex-fp-check input:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+.ex-fp-check-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ex-fp-check-count {
+    flex: none;
+    margin-inline-start: auto;
+    /* gray-500 在浅色下只有 2.07:1，计数是信息不是装饰，改用 gray-700 */
+    color: var(--gray-700);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.ex-fp-check-badge {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--color-link);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+}
+
+.ex-fp-province-toggle {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 1.4rem;
+    block-size: 1.4rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.35rem;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.ex-fp-province-toggle svg {
+    inline-size: 0.8rem;
+    block-size: 0.8rem;
+    transition: transform 160ms ease;
+}
+
+.ex-fp-province.is-open .ex-fp-province-toggle svg {
+    transform: rotate(180deg);
+}
+
+.ex-fp-province-toggle:hover {
+    color: var(--color-link);
+    background: color-mix(in srgb, var(--body-font-color) 6%, transparent);
+}
+
+.ex-fp-province-toggle:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 1px;
+}
+
+.ex-fp-place-list {
+    display: flex;
+    flex-direction: column;
+    padding-block: 0.05rem 0.3rem;
+    padding-inline-start: 0.9rem;
+}
+
+.ex-fp-check-place {
+    color: var(--gray-700);
+    font-size: 0.75rem;
+}
+
+.ex-fp-check-place.is-active {
+    color: var(--body-font-color);
+}
+
+/* ---------- 时间线空态 ---------- */
+.ex-fp-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding: 1.1rem 0.2rem;
+}
+
+.ex-fp-empty-title {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.ex-fp-empty-text {
+    margin: 0;
+    color: var(--gray-700);
+    font-size: 0.75rem;
+    line-height: 1.65;
+}
+
+.ex-fp-empty-btn {
+    margin-block-start: 0.2rem;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--ex-fp-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-link);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.ex-fp-empty-btn:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+/* 头部筛选摘要 */
+.ex-fp-selection {
+    margin: 0;
+    color: var(--gray-700);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.ex-fp-selection-short {
+    display: none;
+}
+
+/* ---------- 窄屏筛选全屏模态 ---------- */
+body.is-fp-modal {
+    overflow: hidden;
+}
+
+.ex-fp-modal {
+    position: fixed;
+    z-index: 60;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0.9rem 1rem 1rem;
+    /* 模态由 Portal 挂到 body 外层，拿不到 .ex-fp 上的玻璃变量，这里直接写字面量，不依赖外部作用域 */
+    background: rgb(255 255 255 / 0.94);
+    backdrop-filter: blur(14px) saturate(1.1);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    color: var(--body-font-color);
+    animation: ex-fp-modal-in 180ms ease-out;
+}
+
+/* 暗色主题给对应的不透明底，别在深色下变成一屏白 */
+:is(html.dark, html.yayu, html.yuhang, html.herblue, html.dbushell) .ex-fp-modal {
+    background: rgb(24 24 24 / 0.95);
+}
+
+@keyframes ex-fp-modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.9rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ex-fp-modal {
+        animation: none;
+    }
+}
+
+.ex-fp-modal:focus {
+    outline: none;
+}
+
+.ex-fp-modal-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.ex-fp-modal-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.ex-fp-modal-close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    border: 1px solid var(--ex-fp-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--body-font-color);
+    cursor: pointer;
+}
+
+.ex-fp-modal-close svg {
+    inline-size: 0.9rem;
+    block-size: 0.9rem;
+}
+
+.ex-fp-modal-close:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+.ex-fp-modal .ex-fp-filter-actions {
+    padding: 0.55rem 0 0;
+}
+
+.ex-fp-modal-body {
+    display: flex;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    margin-block-start: 0.6rem;
+    overflow: hidden;
+    border: 1px solid var(--gray-200);
+    border-radius: 0.8rem;
+}
+
+.ex-fp-modal-body .ex-fp-tree {
+    padding: 0.35rem 0.45rem 0.6rem;
+}
+
+.ex-fp-modal-foot {
+    flex: none;
+    padding-block-start: 0.85rem;
+}
+
+.ex-fp-filter-done {
+    inline-size: 100%;
+    block-size: 2.5rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-link);
+    color: var(--body-background);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ex-fp-filter-done:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 3px;
+}
+
+/* 被筛掉的标点压暗到 13%：留在原位保留地理感，hover/focus 时恢复可读。
+   Mapbox 会给 marker 元素写内联 `opacity: 1`，普通声明盖不住，这里必须 !important。 */
+.ex-fp-point.is-dimmed {
+    opacity: 0.13 !important;
+}
+
+.ex-fp-point.is-dimmed:hover,
+.ex-fp-point.is-dimmed:focus-visible,
+.ex-fp-point.is-highlighted,
+.ex-fp-point.is-active {
+    opacity: 1 !important;
+}
+
+/* ---------- 窄屏：地图在上（吸顶）、时间线在下 ---------- */
+@media screen and (max-width: 47.84rem) {
+    .ex-fp {
+        display: block;
+        block-size: auto;
+    }
+
+    /* 页面本身有 1rem 内边距，这里只留标题和地图之间的间距 */
+    .footprint-page > .page-head {
+        padding: 0;
+        margin-block-end: 0.7rem;
+    }
+
+    .ex-fp > .ex-fp-selection {
+        margin-inline: 0;
+    }
+
+    .ex-fp-stage {
+        display: block;
+        /* 窄屏变成上下排：地图与时间线之间同样留 1rem */
+        padding: 0 0 1.4rem;
+    }
+
+    .ex-fp-panel {
+        margin-block-start: 1rem;
+    }
+
+    /* 窄屏最多 2 张图：多出来的直接隐藏（CSS 隐藏，不改数据、不引起布局跳动） */
+    .ex-fp-row-media img:nth-child(n + 3) {
+        display: none;
+    }
+
+    .ex-fp-row-media:not(.is-single) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ex-fp-map-wrap {
+        position: sticky;
+        z-index: 3;
+        inset-block-start: var(--bk-sticky-top, 0px);
+        block-size: 42svh;
+        min-block-size: 15rem;
+        border-radius: 0 0 var(--radius-card-round, 12px) var(--radius-card-round, 12px);
+        corner-shape: round;
+        /* 往下滚之后悬浮地图缩高，把版面让给时间线；过渡结束后脚本调一次 map.resize() */
+        transition: block-size 220ms ease;
+    }
+
+    .ex-fp.is-map-compact .ex-fp-map-wrap {
+        block-size: 28svh;
+        min-block-size: 12rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ex-fp-map-wrap {
+            transition: none;
+        }
+    }
+
+    .ex-fp-panel {
+        overflow: visible;
+        padding-block-start: 0.75rem;
+        /* 窄屏整宽排版，右侧留一点，正文和图片别贴着屏幕边 */
+        padding-inline-end: 0.5rem;
+    }
+
+    .ex-fp-hud {
+        inset-block-start: 0.55rem;
+        inset-inline-start: 0.55rem;
+    }
+
+    /* 窄屏只留地图内的筛选按钮，面板换成全屏模态 */
+    .ex-fp-filter {
+        inset-block-start: 0.55rem;
+        inset-inline-end: 0.55rem;
+        inset-block-end: auto;
+        inline-size: auto;
+    }
+
+    .ex-fp-filter-btn {
+        block-size: 1.7rem;
+        padding: 0 0.6rem;
+    }
+
+    .ex-fp-selection-full {
+        display: none;
+    }
+
+    .ex-fp-selection-short {
+        display: inline;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ex-fp-hud-btn,
+    .ex-fp-chip,
+    .ex-fp-point,
+    .ex-fp-filter-btn,
+    .ex-fp-filter-action,
+    .ex-fp-check,
+    .ex-fp-province-toggle svg {
+        transition: none;
+    }
+}

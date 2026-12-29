@@ -1,0 +1,271 @@
+.blog-photos-title {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text-color, inherit);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.blog-photos-meta {
+    flex: 0 0 auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.66rem;
+    line-height: 1.5;
+    color: var(--text-muted, #6b7280);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.blog-photos-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.36rem;
+    margin-top: 0.5rem;
+    padding: 0.42rem 0.12rem;
+    border-top: 1px solid var(--gray-200, #e5e7eb);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    cursor: grab;
+}
+
+.blog-photos-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.blog-photos-strip.is-dragging {
+    cursor: grabbing;
+}
+
+/* 缩略图宽度由实际 <img> 高度反推，按钮背景透明 → 两侧绝不露黑边（含 EXIF 旋转图） */
+.blog-photos-thumb {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: 54px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-thumb);
+    overflow: hidden;
+    background: transparent;
+    /* 内描边（负 offset）画在按钮内容上层：不会被横向滚动容器 overflow 裁掉，也不与舞台左缘错位 */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    cursor: pointer;
+    opacity: 0.48;
+    transition: opacity 0.18s, outline-color 0.18s;
+}
+
+.blog-photos-thumb img {
+    display: block;
+    width: auto;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+/* 胶片画廊末尾的「查看全部」模糊照片跳转块 */
+.blog-photos-more {
+    position: relative;
+    flex: 0 0 auto;
+    display: block;
+    width: 96px;
+    height: 54px;
+    margin: 0;
+    padding: 0;
+    border-radius: var(--radius-thumb);
+    overflow: hidden;
+    background: #14171d;
+    text-decoration: none;
+}
+
+.blog-photos-more img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    object-fit: cover;
+    filter: blur(5px) brightness(0.62);
+    transform: scale(1.18);
+    pointer-events: none;
+}
+
+.blog-photos-more-label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: rgba(255, 255, 255, 0.96);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    background: rgba(16, 18, 22, 0.2);
+    transition: background 0.18s;
+}
+
+.blog-photos-more:hover .blog-photos-more-label {
+    background: rgba(16, 18, 22, 0.05);
+}
+
+.blog-photos-thumb:hover {
+    opacity: 0.85;
+}
+
+.blog-photos-thumb.is-active {
+    opacity: 1;
+    outline-color: var(--color-link, #2563eb);
+}
+
+.blog-photos-empty {
+    margin: 0;
+    color: var(--text-muted, #6b7280);
+    font-size: 0.9rem;
+}
+
+@container (max-width: 34rem) {
+    .blog-photos {
+        padding: 0.52rem;
+        border-radius: var(--radius-card);
+        corner-shape: squircle;
+    }
+
+    .blog-photos-stage {
+        height: 300px;
+    }
+
+    .blog-photos-nav {
+        display: none;
+    }
+
+    .blog-photos-title {
+        font-size: 0.79rem;
+    }
+
+    .blog-photos-meta {
+        font-size: 0.61rem;
+    }
+
+    .blog-photos-meta-extra {
+        display: none;
+    }
+
+    .blog-photos-strip {
+        gap: 0.3rem;
+        margin-top: 0.44rem;
+        padding: 0.35rem 0.1rem;
+    }
+
+    .blog-photos-thumb,
+    .blog-photos-more {
+        height: 42px;
+    }
+
+    .blog-photos-more {
+        width: 84px;
+        border-radius: 3px;
+    }
+
+    .blog-photos-more-label {
+        font-size: 0.62rem;
+    }
+}
+
+.blog-embed-card {
+    margin: 1.4rem 0;
+}
+
+/* --------------------------------------------------------------------------
+   文章内嵌卡片 = 首页时间线的标准卡片（1900 2026-12-23：「拿首页时间线上的
+   标准卡片做对比，我更喜欢原版的样式」）。
+
+   问题不在卡片模板，而是文章正文 .markdown 的字号 / 行高 / 段距 / h2 / dl 规则
+   渗进了卡片内部：书影音·运动·健康卡标题被顶到 18.8px（时间线 17px）、
+   阅读书名 24px、dt/dd 行高 22.4px（时间线 14.35px）、段落上下各多 1rem，
+   所以同一个组件在文章里比首页「胖一圈」。
+   这里只在 .markdown .blog-embed-card 作用域内把排版还原成时间线那一档，
+   时间线页与 /douban、/activity 等页面完全不受影响。
+   -------------------------------------------------------------------------- */
+.markdown .blog-embed-card {
+    font-size: 1rem;
+    line-height: 1.15;
+}
+
+.markdown .blog-embed-card h2,
+.markdown .blog-embed-card h3,
+.markdown .blog-embed-card h4 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+}
+
+/* 阅读卡的书名行是个包着 17px 书名的 h2 窗口（首页 24px / 1.15），
+   这里保持它的行盒，只让内层书名跟其他卡同档 */
+.markdown .blog-embed-card .reading-card .reading-titleline {
+    margin: 0.2rem 0 0;
+    font-size: 1.5rem;
+    line-height: 1.15;
+}
+
+.markdown .blog-embed-card p {
+    margin-block: 0;
+}
+
+/* 文章卡片的摘要段落沿用首页那一档上间距（.timeline-post-card p: 0.5rem） */
+.markdown .blog-embed-card .ledger-post p {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.7;
+}
+
+.markdown .blog-embed-card .memo-content p + p {
+    margin-block-start: 0.45rem;
+}
+
+.markdown .blog-embed-card .memo-content.markdown {
+    font-size: var(--fs-prose);
+    line-height: 1.72;
+}
+
+/* 随记卡内图片画廊不是正文插图：.markdown figure 的 1rem 上下外边距（卡片内外多出 16px）
+   以及 .markdown img 的 1px 透明边框 / 4px 圆角会渗进来，这里还原成时间线原版的 0 */
+.markdown .blog-embed-card .memo-photo {
+    margin: 0;
+}
+
+.markdown .blog-embed-card .memo-photo img {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+}
+
+.markdown .blog-embed-card .memo-content.markdown h1,
+.markdown .blog-embed-card .memo-content.markdown h2,
+.markdown .blog-embed-card .memo-content.markdown h3 {
+    margin-block: 1rem 0.35rem;
+    font-size: 1rem;
+    line-height: 1.4;
+    letter-spacing: normal;
+}
+
+.markdown .blog-embed-card .kicker {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    letter-spacing: 0.035em;
+}

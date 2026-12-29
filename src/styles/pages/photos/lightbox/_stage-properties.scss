@@ -1,0 +1,265 @@
+/* 沉浸灯箱：氛围背景、舞台、缩放、胶片条与加载指示器。 */
+/* ---------------- 沉浸灯箱 ---------------- */
+
+/* 缩放走布局尺寸而不是 transform scale：整层 transform 放大时浏览器会先按 1× 栅格化
+   再拉伸纹理，2.5× 下看起来像放大的缩略图。注册百分比变量后既能按目标尺寸重绘清晰原图，
+   又能保留双击还原时的平滑过渡。 */
+@property --plb-zoom {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 100%;
+}
+
+html.plb-open body {
+    overflow: hidden;
+}
+
+html.plb-open .canvas-rail {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) translateX(-10px);
+}
+
+
+.plb {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: grid;
+    /* 两列三行：顶栏横跨整行，图片列（舞台 + 胶片条）在左，信息栏独占右列到底边 */
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    color: #f5f6f8;
+    opacity: 0;
+    transition: opacity 220ms ease;
+    /* 移动端点按不出现灰色高亮，避免切图时按钮/舞台闪一下 */
+    -webkit-tap-highlight-color: transparent;
+}
+
+.plb * {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.plb.is-open {
+    opacity: 1;
+}
+
+.plb[hidden] {
+    display: none;
+}
+
+.plb-ambient {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: #0a0b0d;
+}
+
+/* 双层氛围背景：底图始终不透明，新图（.is-visible）压在更上层淡入，中途不会漏黑底。
+   底色直接用 ThumbHash 微图（23×32）铺满：它本身就是照片的模糊缩影，
+   再叠 filter: blur() 只会把整块背景提升成超大的滤镜合成层，
+   移动端切图后会复用上一帧的模糊纹理，顶部留下一截上一张的旧底色（背景断层）。
+   所以这里只保留普通图片与 opacity 过渡，不放大、不模糊、不强制合成。 */
+.plb-ambient-layer {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    background-color: #101216;
+    opacity: 0;
+    z-index: 1;
+    transition: opacity 420ms ease;
+    pointer-events: none;
+}
+
+.plb-ambient-layer.is-current {
+    opacity: 1;
+}
+
+.plb-ambient-layer.is-visible {
+    z-index: 2;
+    opacity: 1;
+}
+
+.plb-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(120% 90% at 50% 42%, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.16) 58%, rgb(0 0 0 / 0.46) 100%);
+}
+
+/* 照片展示区顶部：左侧页码、右侧分享/原图/关闭 */
+.plb-stage-top {
+    position: absolute;
+    inset-block-start: calc(0.9rem + env(safe-area-inset-top, 0px));
+    inset-inline: 1.1rem 0.9rem;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    pointer-events: none;
+}
+
+.plb-stage-top > * {
+    pointer-events: auto;
+}
+
+.plb-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.plb-actions .plb-glass {
+    inline-size: 36px;
+    block-size: 36px;
+}
+
+/* 信息栏横向折叠只在 PC 提供；移动端沿用底部抽屉 */
+.plb-actions .is-side-toggle {
+    display: none;
+}
+
+.plb-counter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 3rem;
+    block-size: 36px;
+    padding: 0 0.6rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+    background: rgb(18 20 24 / 0.46);
+    color: rgb(255 255 255 / 0.82);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+}
+
+.plb-glass {
+    display: grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+    background: rgb(18 20 24 / 0.46);
+    color: rgb(255 255 255 / 0.82);
+    text-decoration: none;
+    cursor: pointer;
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        transform 180ms ease;
+}
+
+.plb-glass:hover {
+    background: rgb(255 255 255 / 0.2);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+
+.plb-glass.is-close:hover {
+    background: rgb(214 62 62 / 0.78);
+    border-color: rgb(214 62 62 / 0.9);
+}
+
+.plb-body {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.plb-stage {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: hidden;
+    touch-action: none;
+    cursor: default;
+}
+
+/* 只有放大态才可拖动；拖动中统一 grabbing */
+.plb.is-scaled .plb-stage {
+    cursor: grab;
+}
+
+.plb-stage.is-dragging {
+    cursor: grabbing;
+}
+
+.plb-frame {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    will-change: transform;
+    --plb-zoom: 100%;
+}
+
+.plb-slide {
+    position: absolute;
+    inset: 0;
+    /* 默认比例四周统一留白 1.5rem，保证上下左右对称 */
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
+    /* 切图占位：ThumbHash 由 JS 内联到 background-image，尺寸按图片区域等比铺底。
+       占位图必须与 .plb-img 同属 content-box：padding 是给图片的留白，
+       若按默认 padding-box 绘制，占位图会比成图大出 1.5rem，在移动端顶部操作栏下/
+       底部抽屉上、PC 四边露出锋利的水平硬边。 */
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-origin: content-box;
+    background-clip: content-box;
+    opacity: 0;
+    z-index: 2;
+    transform: translateX(var(--in-x, 0)) scale(0.975);
+    transition:
+        opacity 200ms ease,
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+    pointer-events: none;
+}
+
+.plb-slide.is-current {
+    opacity: 1;
+    z-index: 2;
+    transform: none;
+}
+
+/* 退场层：朝反方向滑出并同步淡出，不抢新层前景，也不在 0ms 内硬切消失 */
+.plb-slide.is-leaving {
+    opacity: 0;
+    z-index: 1;
+    transform: translateX(var(--out-x, 0)) scale(0.965);
+    transition:
+        opacity 170ms ease,
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plb-slide[hidden] {
+    display: none;
+}

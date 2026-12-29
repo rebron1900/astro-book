@@ -29,17 +29,27 @@ function ruleBody(css: string, selector: string): string | null {
 describe('全站卡片精修系统（12px 圆角 · A 柔亮纸卡 · B2 6px 印章 · 无缝随记气泡）', () => {
     const defaultsScss = readFileSync('src/styles/_defaults.scss', 'utf8');
     const christmasScss = readFileSync('src/styles/seasonal/_christmas.scss', 'utf8');
-    const newsletterScss = readFileSync('src/styles/blocks/_newsletter.scss', 'utf8');
-    const blogEmbedScss = readFileSync('src/styles/blocks/_blog-embed.scss', 'utf8');
+    const newsletterScss = readFileSync('src/styles/blocks/newsletter/_base-tokens.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/blocks/newsletter/_mixins.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/blocks/newsletter/_inline-sidebar.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/blocks/newsletter/_dialog-credit.scss', 'utf8');
+    const blogEmbedScss = readFileSync('src/styles/blocks/blog-embed/_gallery-photos.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/blocks/blog-embed/_photos-cards.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/blocks/blog-embed/_embed-cards-extras.scss', 'utf8');
     const stravaScss = readFileSync('src/styles/blocks/_strava-card.scss', 'utf8');
     const healthScss = readFileSync('src/styles/blocks/_health-card.scss', 'utf8');
     const badgeScss = readFileSync('src/styles/blocks/_badge.scss', 'utf8');
     const readingScss = readFileSync('src/styles/blocks/_reading-card.scss', 'utf8');
     const reactionScss = readFileSync('src/styles/blocks/_reaction.scss', 'utf8');
     const tagsScss = readFileSync('src/styles/pages/tags.scss', 'utf8');
-    const linksScss = readFileSync('src/styles/pages/links.scss', 'utf8');
+    const linksScss = readFileSync('src/styles/pages/links/_page-friends.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/pages/links/_media-rating.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/pages/links/_collections-filter.scss', 'utf8');
     const archivesScss = readFileSync('src/styles/pages/archives.scss', 'utf8');
-    const footprintScss = readFileSync('src/styles/pages/exercise/_footprint.scss', 'utf8');
+    const footprintScss = readFileSync('src/styles/pages/exercise/footprint/_stage-panel.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/pages/exercise/footprint/_chips-points.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/pages/exercise/footprint/_tooltips-filter.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/pages/exercise/footprint/_modal-responsive.scss', 'utf8');
     const timelineCss = compile('src/styles/pages/timeline.scss', { style: 'expanded', quietDeps: true }).css;
     const bookCss = compile('src/styles/book.scss', { style: 'expanded', quietDeps: true }).css;
     const blogEmbedCss = compile('src/styles/blocks/_blog-embed.scss', { style: 'expanded', quietDeps: true }).css;

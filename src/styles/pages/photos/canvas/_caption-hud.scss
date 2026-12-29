@@ -1,0 +1,135 @@
+.canvas-credit-toggle:hover,
+.canvas-credit-toggle:focus-visible {
+    color: var(--body-font-color);
+    border-color: color-mix(in srgb, var(--body-font-color) 28%, transparent);
+}
+
+.canvas-caption {
+    padding: 0.26rem 0.55rem;
+    border: 1px solid color-mix(in srgb, var(--gray-300) 45%, transparent);
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--body-background) 76%, transparent);
+    backdrop-filter: blur(16px);
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.canvas-caption[hidden] {
+    display: none;
+}
+
+.canvas-hud {
+    /* A 方案：旧横向缩放 HUD 已由右下角竖向滑杆替代，统一隐藏
+       （DOM 与 zoom-hud.ts 保留，作百分比文案/居中逻辑的最小兼容） */
+    display: none;
+}
+
+/* display: flex 会覆盖 [hidden] 的 UA display:none，照片墙锁定 1:1 时要显式收回 */
+.canvas-hud[hidden] {
+    display: none;
+}
+
+.canvas-hud-btn {
+    display: grid;
+    place-items: center;
+    min-inline-size: calc(var(--canvas-control-h, 2.1rem) - 0.48rem - 2px);
+    block-size: calc(var(--canvas-control-h, 2.1rem) - 0.48rem - 2px);
+    padding: 0 0.3rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    cursor: pointer;
+}
+
+.canvas-hud-btn:hover {
+    color: var(--body-font-color);
+    background: color-mix(in srgb, var(--body-font-color) 7%, transparent);
+}
+
+.canvas-hud-btn.is-text {
+    padding: 0 0.5rem;
+}
+
+.canvas-zoom {
+    min-inline-size: 2.9rem;
+    padding: 0 0.2rem;
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    user-select: none;
+    transition:
+        color 140ms ease,
+        background-color 140ms ease;
+}
+
+.canvas-zoom:hover,
+.canvas-zoom:focus-visible {
+    color: var(--body-font-color);
+    background: color-mix(in srgb, var(--body-font-color) 8%, transparent);
+}
+
+.canvas-zoom[hidden],
+.canvas-zoom-input[hidden] {
+    display: none;
+}
+
+.canvas-zoom-input {
+    inline-size: 3.2rem;
+    block-size: calc(var(--canvas-control-h, 2.1rem) - 0.48rem - 2px);
+    padding: 0 0.2rem;
+    border: 1px solid color-mix(in srgb, var(--body-font-color) 25%, transparent);
+    border-radius: 999px;
+    background: var(--body-background);
+    color: var(--body-font-color);
+    font: inherit;
+    font-size: 0.68rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.canvas-minimap {
+    position: absolute;
+    /* 位于右下角竖向缩放条左侧，底边与底栏/缩放条齐平 */
+    inset-inline-end: calc(1.2rem + 1.85rem + 12px);
+    inset-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    z-index: 92;
+    inline-size: 180px;
+    block-size: 112px;
+    border: 1px solid color-mix(in srgb, var(--body-font-color) 22%, transparent);
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--body-background) 82%, transparent);
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--body-background) 55%, transparent),
+        0 12px 30px rgb(0 0 0 / 0.14);
+    backdrop-filter: blur(16px);
+    cursor: crosshair;
+    touch-action: none;
+}
+
+/* 画布模式：隐藏博客侧栏与页面装饰，画布铺满视口 */
+html.photos-canvas-active body {
+    overflow: hidden;
+}
+
+html.photos-canvas-active .book-menu,
+html.photos-canvas-active .book-toc,
+html.photos-canvas-active .book-header,
+html.photos-canvas-active .bk-tabs,
+html.photos-canvas-active .book-footer {
+    display: none !important;
+}
+
+html.photos-canvas-active .container,
+html.photos-canvas-active .book-page,
+html.photos-canvas-active .book-page-sequence {
+    max-inline-size: none;
+    margin: 0;
+    padding: 0;
+    transform: none;
+}

@@ -1,0 +1,20 @@
+/* 顶部三色斜纹封箱边复用 mixin（紧贴上边缘，被卡片圆角自然裁切） */
+@mixin nl-top-stripe {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: var(--nl-stripe-h);
+    background: repeating-linear-gradient(
+        -58deg,
+        var(--nl-stripe-a) 0px,
+        var(--nl-stripe-a) 13px,
+        var(--nl-stripe-b) 13px,
+        var(--nl-stripe-b) 18px,
+        var(--nl-stripe-c) 18px,
+        var(--nl-stripe-c) 31px,
+        var(--nl-stripe-b) 31px,
+        var(--nl-stripe-b) 36px
+    );
+    pointer-events: none;
+}

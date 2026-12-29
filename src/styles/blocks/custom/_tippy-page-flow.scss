@@ -1,0 +1,356 @@
+.footer-map {
+    .mapboxgl-popup {
+        max-width: 200px;
+    }
+    .mapboxgl-ctrl-bottom-left {
+        display: none;
+    }
+    .mapboxgl-ctrl-attrib-inner {
+        display: none;
+    }
+    button.filter-btn:after {
+        content: attr(title);
+        position: absolute;
+        width: 137px;
+        height: 17px;
+        left: -125px;
+        color: var(--gray-700);
+    }
+    .mapboxgl-popup-content {
+        padding: 5px 10px;
+        line-height: 1.6;
+    }
+    button.filter-btn.active {
+        background-color: var(--gray-500);
+    }
+
+    .mapbox-gl-draw_polygon {
+        background-repeat: no-repeat;
+        background-position: center;
+        pointer-events: auto;
+        background-image: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+PHN2ZyAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIgICB4bWxuczpjYz0iaHR0cDovL2NyZWF0aXZlY29tbW9ucy5vcmcvbnMjIiAgIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyIgICB4bWxuczpzdmc9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiAgIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgICB4bWxuczpzb2RpcG9kaT0iaHR0cDovL3NvZGlwb2RpLnNvdXJjZWZvcmdlLm5ldC9EVEQvc29kaXBvZGktMC5kdGQiICAgeG1sbnM6aW5rc2NhcGU9Imh0dHA6Ly93d3cuaW5rc2NhcGUub3JnL25hbWVzcGFjZXMvaW5rc2NhcGUiICAgd2lkdGg9IjIwIiAgIGhlaWdodD0iMjAiICAgdmlld0JveD0iMCAwIDIwIDIwIiAgIGlkPSJzdmcxOTE2NyIgICB2ZXJzaW9uPSIxLjEiICAgaW5rc2NhcGU6dmVyc2lvbj0iMC45MStkZXZlbCtvc3htZW51IHIxMjkxMSIgICBzb2RpcG9kaTpkb2NuYW1lPSJtYXJrZXIuc3ZnIj4gIDxkZWZzICAgICBpZD0iZGVmczE5MTY5IiAvPiAgPHNvZGlwb2RpOm5hbWVkdmlldyAgICAgaWQ9ImJhc2UiICAgICBwYWdlY29sb3I9IiNmZmZmZmYiICAgICBib3JkZXJjb2xvcj0iIzY2NjY2NiIgICAgIGJvcmRlcm9wYWNpdHk9IjEuMCIgICAgIGlua3NjYXBlOnBhZ2VvcGFjaXR5PSIwLjAiICAgICBpbmtzY2FwZTpwYWdlc2hhZG93PSIyIiAgICAgaW5rc2NhcGU6em9vbT0iMTYiICAgICBpbmtzY2FwZTpjeD0iMTQuMTY0MjUzIiAgICAgaW5rc2NhcGU6Y3k9IjguODg1NzIiICAgICBpbmtzY2FwZTpkb2N1bWVudC11bml0cz0icHgiICAgICBpbmtzY2FwZTpjdXJyZW50LWxheWVyPSJsYXllcjEiICAgICBzaG93Z3JpZD0iZmFsc2UiICAgICB1bml0cz0icHgiICAgICBpbmtzY2FwZTp3aW5kb3ctd2lkdGg9IjEyODAiICAgICBpbmtzY2FwZTp3aW5kb3ctaGVpZ2h0PSI3NTEiICAgICBpbmtzY2FwZTp3aW5kb3cteD0iMjA4IiAgICAgaW5rc2NhcGU6d2luZG93LXk9IjE5MCIgICAgIGlua3NjYXBlOndpbmRvdy1tYXhpbWl6ZWQ9IjAiICAgICBpbmtzY2FwZTpvYmplY3Qtbm9kZXM9InRydWUiPiAgICA8aW5rc2NhcGU6Z3JpZCAgICAgICB0eXBlPSJ4eWdyaWQiICAgICAgIGlkPSJncmlkMTk3MTUiIC8+ICA8L3NvZGlwb2RpOm5hbWVkdmlldz4gIDxtZXRhZGF0YSAgICAgaWQ9Im1ldGFkYXRhMTkxNzIiPiAgICA8cmRmOlJERj4gICAgICA8Y2M6V29yayAgICAgICAgIHJkZjphYm91dD0iIj4gICAgICAgIDxkYzpmb3JtYXQ+aW1hZ2Uvc3ZnK3htbDwvZGM6Zm9ybWF0PiAgICAgICAgPGRjOnR5cGUgICAgICAgICAgIHJkZjpyZXNvdXJjZT0iaHR0cDovL3B1cmwub3JnL2RjL2RjbWl0eXBlL1N0aWxsSW1hZ2UiIC8+ICAgICAgICA8ZGM6dGl0bGUgLz4gICAgICA8L2NjOldvcms+ICAgIDwvcmRmOlJERj4gIDwvbWV0YWRhdGE+ICA8ZyAgICAgaW5rc2NhcGU6bGFiZWw9IkxheWVyIDEiICAgICBpbmtzY2FwZTpncm91cG1vZGU9ImxheWVyIiAgICAgaWQ9ImxheWVyMSIgICAgIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsLTEwMzIuMzYyMikiPiAgICA8cGF0aCAgICAgICBzdHlsZT0iY29sb3I6IzAwMDAwMDtjbGlwLXJ1bGU6bm9uemVybztkaXNwbGF5OmlubGluZTtvdmVyZmxvdzp2aXNpYmxlO3Zpc2liaWxpdHk6dmlzaWJsZTtvcGFjaXR5OjE7aXNvbGF0aW9uOmF1dG87bWl4LWJsZW5kLW1vZGU6bm9ybWFsO2NvbG9yLWludGVycG9sYXRpb246c1JHQjtjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM6bGluZWFyUkdCO3NvbGlkLWNvbG9yOiMwMDAwMDA7c29saWQtb3BhY2l0eToxO2ZpbGw6IzAwMDAwMDtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6ZXZlbm9kZDtzdHJva2U6bm9uZTtzdHJva2Utd2lkdGg6MjtzdHJva2UtbGluZWNhcDpyb3VuZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLW1pdGVybGltaXQ6NDtzdHJva2UtZGFzaGFycmF5Om5vbmU7c3Ryb2tlLWRhc2hvZmZzZXQ6MDtzdHJva2Utb3BhY2l0eToxO21hcmtlcjpub25lO2NvbG9yLXJlbmRlcmluZzphdXRvO2ltYWdlLXJlbmRlcmluZzphdXRvO3NoYXBlLXJlbmRlcmluZzphdXRvO3RleHQtcmVuZGVyaW5nOmF1dG87ZW5hYmxlLWJhY2tncm91bmQ6YWNjdW11bGF0ZSIgICAgICAgZD0ibSAzNiwxMDQwLjM2MjIgYyA2ZS02LDMuMzA5MyAtNS45ODg2MTIsMTAgLTUuOTg4NjEyLDEwIDAsMCAtNS45OTg3NzYsLTYuNjY4IC02LjAxMTM0NSwtOS45NzcyIC0wLjAxMjU3LC0zLjMwOTIgMi42NTY1NzYsLTYuMDAzOSA1Ljk2NTc5MiwtNi4wMjI3IDMuMzA5MTg5LC0wLjAxOSA2LjAwODg0LDIuNjQ1MiA2LjAzMzk5Miw1Ljk1NDMiICAgICAgIGlkPSJwYXRoMTI1NjEiICAgICAgIGlua3NjYXBlOmNvbm5lY3Rvci1jdXJ2YXR1cmU9IjAiICAgICAgIHNvZGlwb2RpOm5vZGV0eXBlcz0iY2Nzc2MiIC8+ICAgIDxwYXRoICAgICAgIHN0eWxlPSJjb2xvcjojMDAwMDAwO2NsaXAtcnVsZTpub256ZXJvO2Rpc3BsYXk6aW5saW5lO292ZXJmbG93OnZpc2libGU7dmlzaWJpbGl0eTp2aXNpYmxlO29wYWNpdHk6MTtpc29sYXRpb246YXV0bzttaXgtYmxlbmQtbW9kZTpub3JtYWw7Y29sb3ItaW50ZXJwb2xhdGlvbjpzUkdCO2NvbG9yLWludGVycG9sYXRpb24tZmlsdGVyczpsaW5lYXJSR0I7c29saWQtY29sb3I6IzAwMDAwMDtzb2xpZC1vcGFjaXR5OjE7ZmlsbDojZmZmZmZmO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpldmVub2RkO3N0cm9rZTpub25lO3N0cm9rZS13aWR0aDoyO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2UtbWl0ZXJsaW1pdDo0O3N0cm9rZS1kYXNoYXJyYXk6bm9uZTtzdHJva2UtZGFzaG9mZnNldDowO3N0cm9rZS1vcGFjaXR5OjE7bWFya2VyOm5vbmU7Y29sb3ItcmVuZGVyaW5nOmF1dG87aW1hZ2UtcmVuZGVyaW5nOmF1dG87c2hhcGUtcmVuZGVyaW5nOmF1dG87dGV4dC1yZW5kZXJpbmc6YXV0bztlbmFibGUtYmFja2dyb3VuZDphY2N1bXVsYXRlIiAgICAgICBkPSJtIDM0LjAwMDExNSwxMDQwLjM2MjIgYyAtNWUtNiwyLjIwNjIgLTMuOTkyNTIzLDcuMDAwMSAtMy45OTI1MjMsNy4wMDAxIDAsMCAtMy45OTkyOTEsLTQuNzc4NyAtNC4wMDc2NzksLTYuOTg0OSAtMC4wMDg0LC0yLjIwNjIgMS43NzEwODIsLTQuMDAyNyAzLjk3NzMxLC00LjAxNTMgMi4yMDYyMSwtMC4wMTMgNC4wMDYwMzcsMS43NjM1IDQuMDIyNzc3LDMuOTY5NyIgICAgICAgaWQ9InBhdGgxMjU2MyIgICAgICAgaW5rc2NhcGU6Y29ubmVjdG9yLWN1cnZhdHVyZT0iMCIgICAgICAgc29kaXBvZGk6bm9kZXR5cGVzPSJjY2NzYyIgLz4gICAgPHBhdGggICAgICAgc3R5bGU9ImNvbG9yOiMwMDAwMDA7Y2xpcC1ydWxlOm5vbnplcm87ZGlzcGxheTppbmxpbmU7b3ZlcmZsb3c6dmlzaWJsZTt2aXNpYmlsaXR5OnZpc2libGU7b3BhY2l0eToxO2lzb2xhdGlvbjphdXRvO21peC1ibGVuZC1tb2RlOm5vcm1hbDtjb2xvci1pbnRlcnBvbGF0aW9uOnNSR0I7Y29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzOmxpbmVhclJHQjtzb2xpZC1jb2xvcjojMDAwMDAwO3NvbGlkLW9wYWNpdHk6MTtmaWxsOiMwMDAwMDA7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOmV2ZW5vZGQ7c3Ryb2tlOm5vbmU7c3Ryb2tlLXdpZHRoOjI7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS1taXRlcmxpbWl0OjQ7c3Ryb2tlLWRhc2hhcnJheTpub25lO3N0cm9rZS1kYXNob2Zmc2V0OjA7c3Ryb2tlLW9wYWNpdHk6MTttYXJrZXI6bm9uZTtjb2xvci1yZW5kZXJpbmc6YXV0bztpbWFnZS1yZW5kZXJpbmc6YXV0bztzaGFwZS1yZW5kZXJpbmc6YXV0bzt0ZXh0LXJlbmRlcmluZzphdXRvO2VuYWJsZS1iYWNrZ3JvdW5kOmFjY3VtdWxhdGUiICAgICAgIGQ9Ik0gOS45NjY3OTY5LDEwMTQuMzYyMiBDIDYuNjU3NTgwOSwxMDE0LjM4MSAzLjk4NzQzLDEwMTcuMDc2NCA0LDEwMjAuMzg1NiBjIDAuMDEyNTY5LDMuMzA5MiA2LjAxMTcxOSw4Ljk3NjYgNi4wMTE3MTksOC45NzY2IDAsMCA1Ljk4ODI4NywtNS42OTA3IDUuOTg4MjgxLC05IGwgMCwtMC4wNDUgYyAtMC4wMjUxNSwtMy4zMDkxIC0yLjcyNDAxNCwtNS45NzQxIC02LjAzMzIwMzEsLTUuOTU1MSB6IG0gMC4wMDk3NywyIGMgMi4yMDYyMDYxLC0wLjAxMyA0LjAwNjY5MzEsMS43NjI2IDQuMDIzNDMzMSwzLjk2ODggbCAwLDAuMDMxIGMgLTVlLTYsMi4yMDYyIC0zLjk5MjE4OCw2IC0zLjk5MjE4OCw2IDAsMCAtMy45OTk0MjQsLTMuNzc4MiAtNC4wMDc4MTIsLTUuOTg0NCAtMC4wMDg0LC0yLjIwNjIgMS43NzAzMzQ1LC00LjAwMyAzLjk3NjU2MjUsLTQuMDE1NiB6IiAgICAgICBpZD0icGF0aDEyNTY4IiAgICAgICBpbmtzY2FwZTpjb25uZWN0b3ItY3VydmF0dXJlPSIwIiAgICAgICBzb2RpcG9kaTpub2RldHlwZXM9ImNzY3NjY2Njc2NzYyIgLz4gICAgPHBhdGggICAgICAgc3R5bGU9Im9wYWNpdHk6MTtmaWxsOiMwMDAwMDA7ZmlsbC1vcGFjaXR5OjE7c3Ryb2tlOm5vbmU7c3Ryb2tlLXdpZHRoOjI7c3Ryb2tlLWxpbmVjYXA6YnV0dDtzdHJva2UtbGluZWpvaW46YmV2ZWw7c3Ryb2tlLW1pdGVybGltaXQ6NDtzdHJva2UtZGFzaGFycmF5Om5vbmU7c3Ryb2tlLWRhc2hvZmZzZXQ6MDtzdHJva2Utb3BhY2l0eToxO21hcmtlcjpub25lIiAgICAgICBkPSJNIDEwIDIgQyA2LjY4NjI5MiAyIDQgNC42ODYzIDQgOCBDIDQgMTEuMzEzNyAxMCAxNyAxMCAxNyBDIDEwIDE3IDE2IDExLjMxMzcgMTYgOCBDIDE2IDQuNjg2MyAxMy4zMTM3MDggMiAxMCAyIHogTSAxMCA0IEMgMTIuMDcxMDY4IDQgMTMuNzUgNS42Nzg5IDEzLjc1IDcuNzUgQyAxMy43NSA5LjIwNTMyNzggMTEuOTMxMTEgMTEuNjQ0MzkzIDEwLjgzMDA3OCAxMyBMIDkuMTY5OTIxOSAxMyBDIDguMDY4ODkwMyAxMS42NDQzOTMgNi4yNSA5LjIwNTMyNzggNi4yNSA3Ljc1IEMgNi4yNSA1LjY3ODkgNy45Mjg5MzIgNCAxMCA0IHogIiAgICAgICB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLDEwMzIuMzYyMikiICAgICAgIGlkPSJwYXRoMTczMDUiIC8+ICA8L2c+PC9zdmc+);
+    }
+    .mapboxgl-popup-content {
+        p,
+        h3,
+        button {
+            margin-top: 0 !important;
+            margin-bottom: 0px !important;
+            color: var(--body-font-color);
+        }
+    }
+}
+.book-pagination {
+    margin: 1rem 0;
+}
+
+h3.card-title {
+    padding: 1rem 0;
+}
+
+.go-lilnk {
+    text-align: center;
+    min-height: 70vh;
+    h1 {
+        margin: 5rem 0 0 0;
+        opacity: 0.25;
+        font-size: 25vmin;
+        svg {
+            margin-right: 0;
+            opacity: 0.25;
+        }
+    }
+    blockquote {
+        overflow-wrap: break-word;
+    }
+    .btn-action {
+        gap: 2rem;
+    }
+}
+
+::selection {
+    background-color: var(--gray-300);
+    color: var(--body-font-color);
+}
+
+.tippy-box[data-placement^='top'] > .tippy-arrow::before {
+    border-top-color: var(--body-background) !important;
+}
+.tippy-box[data-placement^='bottom'] > .tippy-arrow::before {
+    border-bottom-color: var(--body-background) !important;
+}
+.tippy-box[data-placement^='left'] > .tippy-arrow::before {
+    border-left-color: var(--body-background) !important;
+}
+.tippy-box[data-placement^='right'] > .tippy-arrow::before {
+    border-right-color: var(--body-background) !important;
+}
+
+.tippy-content blockquote {
+    margin: 0;
+    border-left: solid 2px var(--gray-200);
+    padding-left: 1em;
+}
+
+.tippy-content p {
+    margin: 0.3em 0;
+}
+
+.tippy-box {
+    background-color: var(--body-background) !important;
+    color: var(--body-font-color) !important;
+    /* 和日历 tooltip 共用的卡片外观：更明确的边界、更大的圆角与投影 */
+    border: solid 1px color-mix(in srgb, var(--body-font-color) 16%, var(--gray-200)) !important;
+    border-radius: 0.7rem !important;
+    box-shadow:
+        0 18px 44px -16px rgb(0 0 0 / 0.36),
+        0 3px 10px rgb(0 0 0 / 0.08) !important;
+    font-family: var(--font-sans);
+    font-size: var(--fs-xs) !important;
+    line-height: var(--lh-snug) !important;
+    /* 保留箭头，同时让内容自身按圆角裁切，避免溢出卡片 */
+    overflow: visible !important;
+}
+
+.tippy-box .tippy-content {
+    padding: 0.55rem 0.75rem;
+    overflow: hidden;
+    border-radius: calc(0.7rem - 1px);
+}
+
+/* 左右栏里的列表一律不留浏览器默认圆点。`aside nav ul` 只盖住了带 <nav> 的那几处
+   （左栏目录、TOC、反链），`.garden-graph-toc` 这种 div 里的列表会漏出小黑点 */
+.book-toc ul,
+.book-menu ul {
+    list-style: none;
+}
+
+.aspect-ratio {
+    margin: 1rem 0;
+
+    &:hover {
+        iframe,
+        video {
+            border-color: var(--gray-500);
+        }
+    }
+
+    iframe,
+    video {
+        border: solid 1px var(--gray-200);
+        border-radius: var(--sb-size);
+        transition: border-color var(--motion-fast) var(--ease-out);
+    }
+}
+
+// 仅首次冷启动加载按 DOM 顺序轻快浮入；SPA 换页交由 root View Transition，避免二次闪烁。
+$page-sequence-start-delay: 0ms;
+$page-sequence-step: 28ms;
+$page-sequence-max-items: 6;
+
+.book-page-sequence {
+    display: contents;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.bk-spa) .book-page-sequence > :not(script, style, template) {
+        opacity: 0;
+        animation: book-page-block-enter var(--motion-base) var(--ease-out) both;
+    }
+
+    @for $index from 1 through $page-sequence-max-items {
+        html:not(.bk-spa) .book-page-sequence > :not(script, style, template):nth-child(#{$index}) {
+            animation-delay: $page-sequence-start-delay + ($index - 1) * $page-sequence-step;
+        }
+    }
+
+    html:not(.bk-spa) .book-page-sequence > :not(script, style, template):nth-child(n + #{$page-sequence-max-items + 1}) {
+        animation-delay: $page-sequence-start-delay + ($page-sequence-max-items - 1) * $page-sequence-step;
+    }
+}
+
+@keyframes book-page-block-enter {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.bislight {
+    background-size: cover;
+    background-position: center center;
+    filter: blur(12px);
+    opacity: 0.4;
+    position: absolute;
+    z-index: -1;
+    margin-top: 0;
+    scale: 1;
+    transition:
+        opacity var(--motion-base) var(--ease-out),
+        transform var(--motion-slow) var(--ease-out);
+}
+
+.book-brand:hover .site-logo .bislight {
+    opacity: 0.65;
+    transform: scale(1.08);
+}
+
+.relitu-tooltip-date {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin-block-end: 0.35rem;
+    padding-block-end: 0.35rem;
+    border-block-end: 1px solid var(--gray-200);
+    color: var(--body-font-color);
+}
+
+.relitu-tooltip-calendar {
+    display: inline-flex;
+    flex: 0 0 auto;
+    inline-size: 0.85rem;
+    block-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.relitu-tooltip-calendar svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.relitu-tooltip-date strong {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.relitu-tooltip-weekday {
+    color: var(--text-muted);
+    font-size: var(--fs-2xs);
+}
+
+.relitu-tooltip-list {
+    inline-size: max-content;
+    max-inline-size: min(16rem, 70vw);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.relitu-tooltip-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    inline-size: 0.9rem;
+    block-size: 0.9rem;
+    margin-inline-end: 0.4rem;
+}
+
+.relitu-tooltip-icon svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.relitu-tooltip-list li {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0.18rem 0.25rem;
+    border-radius: 0.25rem;
+}
+
+.relitu-tooltip-list li:hover {
+    background: var(--gray-100);
+}
+
+.relitu-tooltip-list a {
+    flex: 1 1 auto;
+    display: block;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--color-link);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.relitu-tooltip-list a:hover {
+    text-decoration: underline;
+}
+
+.book-article strong {
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.3em;
+}
+
+/* 全站页面标题区统一成首页（时间线导语）那一档尺度：一句标题 + 一段引言。
+   标题略小、引言压一行宽，页面第一眼看到的是内容而不是一个大标题。 */
+.page-head {
+    max-inline-size: 44rem;
+    margin: 0 0 1.45rem;
+}
+
+.page-title,
+.book-article h1.page-title,
+.book-page h1.page-title {
+    margin: 0;
+    color: var(--body-font-color);
+    /* 全站统一走「Page 档」：桌面 24px、移动端 21.6px，与首页导语标题同档；
+       同时必须压过正文 h2（桌面 18.9 / 移动 17.6），否则 /links、/activity 这类 h2 密集页
+       会重现「页面标题 < 小节标题」。文章帖与花园笔记（.page-title--article）同样走这一档，不再单独放大。 */
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.4;
+}
+
+.page-intro {
+    max-inline-size: 44rem;
+    margin: 0.55rem 0 0;
+    color: var(--gray-700);
+    font-size: 0.875rem;
+    line-height: 1.85;
+}
+
+/* 引言下面的补充信息（条数、年份区间之类），比引言再淡一档 */
+.page-note {
+    margin: 0.5rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+    line-height: 1.5;
+}
+
+@media screen and (max-width: 47.84rem) {
+    .page-head {
+        margin-block-end: 1.2rem;
+    }
+
+    /* Page 档移动端降一档到 21.6px（仍高于正文 h2 的 17.6）。
+       全站同一口径：文章帖与花园笔记的主标题同样走 1.35rem，不再单独放大。 */
+    .page-title,
+    .book-article h1.page-title,
+    .book-page h1.page-title {
+        font-size: 1.35rem;
+    }
+}
+
+/* Obsidian callout 样式统一收敛在 blocks/_blog-embed.scss：
+   折叠块走博客原生 <details> 灰框（折 A），非折叠提示块走标准提示色 + color-mix 极淡底。 */
+
+/* book-article 的首个元素不要顶部 margin（标题或正文都一样） */
+.markdown.book-article > :first-child {
+    margin-top: 0;
+}

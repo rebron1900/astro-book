@@ -1,0 +1,246 @@
+#act-dist-province:checked ~ .act-tabs-head .act-tabs-thumb {
+    --act-shift: calc(100% + 0.12rem);
+}
+
+.act-tabs-head.is-lens-pressed .act-tabs-thumb {
+    --act-sx: 1.06;
+    --act-sy: 1.14;
+    background: color-mix(in srgb, var(--body-font-color) 68%, transparent);
+    -webkit-backdrop-filter: var(--bk-bend, blur(3px) saturate(1.5));
+    backdrop-filter: var(--bk-bend, blur(3px) saturate(1.5));
+}
+
+.act-tabs-tab {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 0;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    color: var(--gray-700);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.6;
+    text-align: center;
+    cursor: pointer;
+    transition:
+        color 140ms ease,
+        background 140ms ease;
+}
+
+.act-tabs-tab:hover {
+    color: var(--body-font-color);
+}
+
+.act-tabs-panel {
+    display: none;
+}
+
+#act-dist-year:checked ~ .act-tabs-head label[for='act-dist-year'],
+#act-dist-province:checked ~ .act-tabs-head label[for='act-dist-province'] {
+    color: var(--body-background);
+}
+
+#act-dist-year:checked ~ .act-tabs-panel--year,
+#act-dist-province:checked ~ .act-tabs-panel--province {
+    display: grid;
+}
+
+/* ---------- 分布条气泡：和地图标点气泡同一套长相 ---------- */
+
+.act-tip {
+    display: flex;
+    flex-direction: column;
+    max-inline-size: 15rem;
+    max-block-size: 15rem;
+}
+
+.act-tip-list {
+    overflow-y: auto;
+    max-block-size: 12.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-thumb-color) var(--sb-track-color);
+}
+
+.act-tip-list::-webkit-scrollbar {
+    inline-size: var(--sb-size, 6px);
+}
+
+.act-tip-list::-webkit-scrollbar-track {
+    background: var(--sb-track-color);
+}
+
+.act-tip-list::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--sb-thumb-color);
+}
+
+.act-tip-head {
+    margin: 0 0 0.35rem;
+    color: var(--body-font-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.act-tip-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.act-tip-row {
+    display: block;
+    inline-size: 100%;
+    padding: 0.16rem 0.3rem;
+    border: 0;
+    border-radius: 0.3rem;
+    background: none;
+    color: var(--gray-700);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.55;
+    text-align: start;
+    cursor: pointer;
+    transition:
+        background 120ms ease,
+        color 120ms ease;
+}
+
+/* 默认透明，只有 hover / focus 才有底色 */
+.act-tip-row:hover,
+.act-tip-row:focus-visible {
+    background: color-mix(in srgb, var(--color-link) 14%, transparent);
+    color: var(--color-link);
+    outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .act-mode,
+    .act-side {
+        animation: none;
+    }
+
+    .act-switch-btn,
+    .act-thumb,
+    .act-tabs-tab,
+    .act-tabs-thumb,
+    .act-mode--footprint .ex-fp-map-wrap {
+        transition: none;
+    }
+}
+
+/* ---------- 两套地图左上角的控件对齐：同一位置上沿、同一按钮高度 ---------- */
+
+.act-mode--footprint .ex-fp-hud {
+    inset-block-start: 0.45rem;
+    inset-inline-start: 0.45rem;
+    gap: 0.35rem;
+}
+
+.act-mode--footprint .ex-fp-hud-btn {
+    block-size: 1.75rem;
+    padding: 0 0.62rem;
+    font-size: 0.75rem;
+}
+
+/* 「全部」按钮挪到左上角，和 HUD 按钮同高；范围标签顺延到它右边 */
+.act-mode--exercise .ex-map-reset {
+    display: inline-flex;
+    align-items: center;
+    block-size: 1.75rem;
+    inset-inline-start: 0.45rem;
+    inset-inline-end: auto;
+    padding-inline: 0.55rem;
+    font-size: 0.75rem;
+}
+
+/* 地图左上角的状态角标：和 HUD 按钮同高，左侧紧接「全部」按钮 */
+.act-mode--exercise .ex-map-badge {
+    display: inline-flex;
+    align-items: center;
+    block-size: 1.75rem;
+    inset-inline-start: 3.35rem;
+    max-inline-size: calc(100% - 9.5rem);
+    padding-block: 0;
+    font-size: 0.75rem;
+}
+
+/* 运动地图的筛选 chip 行本来就贴着地图下沿，这里把它的按钮高度钉在同一档 */
+.act-mode--exercise .filter-chip {
+    block-size: 1.75rem;
+    padding-block: 0;
+    align-items: center;
+}
+
+/* ---------- tippy：磨砂玻璃气泡（右栏分布条用） ---------- */
+
+.tippy-box[data-theme~='act-glass'] {
+    border: 1px solid color-mix(in srgb, var(--body-font-color) 13%, transparent);
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--body-background) 78%, transparent);
+    color: var(--body-font-color);
+    box-shadow: 0 2px 14px rgb(0 0 0 / 0.16);
+    backdrop-filter: blur(10px) saturate(1.15);
+    -webkit-backdrop-filter: blur(10px) saturate(1.15);
+}
+
+.tippy-box[data-theme~='act-glass'] .tippy-content {
+    padding: 0.55rem 0.65rem;
+}
+
+.tippy-box[data-theme~='act-glass'] .tippy-arrow {
+    color: color-mix(in srgb, var(--body-background) 78%, transparent);
+}
+
+/* ---------- 移动端：右侧统计栏收成抽屉，沿用主题的 #toc-control 折叠逻辑 ---------- */
+@media screen and (max-width: 47.84rem) {
+    body:has(.activity-page) .book-toc {
+        display: block;
+        position: fixed;
+        /* 和其它抽屉同一套「浮在页面上的圆角面板」：四周留缝、圆角、同阴影 */
+        inset-block: calc(0.5rem + env(safe-area-inset-top)) calc(0.5rem + env(safe-area-inset-bottom));
+        inset-inline-end: 0.5rem;
+        /* 压住顶栏(60)与底栏(55)，被全屏遮罩(94)盖住 */
+        z-index: 96;
+        inline-size: var(--bk-sheet-w);
+        min-inline-size: 0;
+        max-inline-size: none;
+        margin: 0;
+        border-radius: 1.35rem;
+        background: var(--body-background);
+        box-shadow:
+            0 18px 48px rgb(0 0 0 / 0.24),
+            0 2px 6px rgb(0 0 0 / 0.08);
+        transform: translateX(calc(100% + 0.75rem));
+        visibility: hidden;
+        transition:
+            transform 340ms cubic-bezier(0.32, 0.72, 0, 1),
+            visibility 340ms;
+        overflow: hidden;
+    }
+
+    body:has(.activity-page) #toc-control:checked ~ main .book-toc {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    body:has(.activity-page) .book-toc .book-toc-content {
+        position: static;
+        inline-size: auto;
+        block-size: 100%;
+        padding: 1rem 0.75rem 1.2rem;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+}
+
+/* 运动页时间线按「月」成组，一个月里常有好几张卡片：屏外月份整块跳过渲染，
+   高度按上次实测记忆（contain-intrinsic-size 的 auto），滚动条不会乱跳。 */
+.ex-month-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 560px;
+}

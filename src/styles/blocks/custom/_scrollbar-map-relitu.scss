@@ -1,0 +1,303 @@
+.toc-relitu {
+    margin-bottom: 10px;
+    #cal-heatmap {
+        height: 160px;
+        margin: 1em 0;
+        position: relative;
+
+        svg {
+            height: auto;
+            width: auto;
+        }
+
+        .ch-plugin-calendar-label {
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            gutter: 5px;
+        }
+
+        .ch-plugin-calendar-label-text {
+            fill: var(--gray-500) !important;
+            font-size: 12px !important;
+            transform: translate(6px, 0px);
+        }
+
+        .ch-domain-text {
+            display: none;
+        }
+
+        [data-theme='dark'] .ch-subdomain-bg {
+            fill: var(--gray-200);
+        }
+    }
+
+    .relitu-count {
+        color: var(--text-muted);
+    }
+}
+
+.footer-map {
+    height: 70vh;
+    border: 1px solid var(--gray-200);
+    margin-top: 20px;
+    margin-bottom: 20px;
+    border-radius: var(--sb-size);
+    transition:
+        border-color var(--motion-fast) var(--ease-out),
+        box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.fold-button {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: 0.5rem;
+    z-index: 2;
+    min-block-size: 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--gray-200);
+    border-radius: 0.375rem;
+    background: var(--body-background);
+    color: var(--gray-700);
+    cursor: pointer;
+    font-size: 0.75rem;
+    line-height: 1;
+    transform: translateX(-50%);
+    user-select: none;
+    transition:
+        color var(--motion-instant) var(--ease-out),
+        border-color var(--motion-instant) var(--ease-out),
+        transform var(--motion-instant) var(--ease-out);
+
+    svg {
+        inline-size: 0.75rem;
+        block-size: 0.75rem;
+        margin-inline-end: 0;
+    }
+
+    &:hover {
+        color: var(--body-font-color);
+        border-color: var(--gray-500);
+    }
+
+    &:active {
+        transform: translateX(-50%) scale(0.96);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-link);
+        outline-offset: 2px;
+    }
+}
+.limit-hight {
+    max-height: 400px;
+    overflow: hidden;
+}
+.limit-hight:after {
+    background: linear-gradient(180deg, transparent, var(--body-background)) !important;
+    bottom: 0;
+    content: ' ';
+    display: block;
+    height: 80px;
+    left: 0;
+    overflow: hidden;
+    position: absolute;
+    width: 100%;
+    z-index: 1;
+}
+
+.relitu-container {
+    /* 9 列按容器宽度均分，格子跟着列宽变成正方形，不再写死 18px */
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 5px;
+    /* 星期标签挂在网格右侧这条缝里，不占列宽 */
+    padding-inline-end: 1.1rem;
+    margin: 1em 0;
+    position: relative;
+
+    .grid-column {
+        display: grid;
+        grid-auto-rows: 1fr;
+        gap: 5px;
+    }
+
+    .grid-item {
+        position: relative;
+        aspect-ratio: 1;
+        min-inline-size: 0;
+    }
+
+    .item-info {
+        display: block;
+        block-size: 100%;
+        inline-size: 100%;
+        background-color: var(--gray-200);
+        border-radius: 0.25rem;
+    }
+
+    .current-item {
+        border: solid 1px var(--gray-500);
+    }
+
+    div:nth-child(9) > div:after {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 100%;
+        margin-inline-start: 4px;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        line-height: 1;
+        transform: translateY(-50%);
+    }
+
+    div:nth-child(9) > div:nth-child(1):after {
+        content: '一';
+    }
+
+    div:nth-child(9) > div:nth-child(3):after {
+        content: '三';
+    }
+
+    div:nth-child(9) > div:nth-child(5):after {
+        content: '五';
+    }
+
+    div:nth-child(9) > div:nth-child(7):after {
+        content: '日';
+    }
+}
+
+.post_action {
+    .post_like {
+        align-items: center;
+        cursor: pointer;
+        display: flex;
+        height: 6rem;
+        position: relative;
+        text-align: center;
+        flex-direction: column;
+        justify-content: center;
+
+        svg {
+            fill: none;
+            stroke: var(--body-font-color);
+            height: 1.5em;
+            margin-inline-end: 00;
+            width: 1.5em;
+        }
+        &.active svg {
+            fill: var(--hint-color-danger);
+            stroke: var(--hint-color-danger);
+
+            animation: growAndFade 1s 1;
+            transform-origin: center;
+        }
+    }
+    .post_like_desc {
+        padding: 8px 0px;
+        color: var(--text-muted);
+        font-size: 14px;
+    }
+}
+
+@keyframes growAndFade {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(2);
+        opacity: 0.3; /* 这里调整透明度，以符合动画结束立即恢复的需求 */
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.marker {
+    /* 品牌色是默认值；足迹地图在暗色主题下用变量覆盖（_footprint.scss），/map 观感不变 */
+    background: var(--map-marker-bg, linear-gradient(180deg, #cf6609, #cc0000));
+    border-radius: 50%;
+    box-shadow:
+        0 16px 60px 0 rgba(0, 0, 0, 0.08),
+        0 6px 12px 0 rgba(0, 0, 0, 0.1);
+    background-size: cover;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    transition:
+        width 0.2s ease-out,
+        height 0.2s ease-out !important;
+    border: 2px solid #fff;
+}
+
+.img-post.marker {
+    background: transparent;
+    width: 30px;
+    height: 30px;
+    border-radius: 30%;
+}
+
+.img-post.marker {
+    &:before {
+        border-radius: 30%;
+    }
+
+    &:hover {
+        border-radius: 30%;
+        width: 80px;
+        height: 80px;
+    }
+}
+
+.no-post.marker {
+    background: var(--map-marker-bg-empty, linear-gradient(180deg, #89a9cd 0, #485f81));
+}
+
+/* 聚合点：数字来自 data-cardinality，/map 与足迹共用（原来只写在 .footer-map 作用域里） */
+.cluster:after {
+    content: attr(data-cardinality);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    block-size: 100%;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    transition: font-size 0.2s ease-out;
+}
+
+.cluster:hover:after {
+    font-size: 23px;
+}
+
+.marker:before {
+    position: absolute;
+    content: '';
+    width: 100%;
+    height: 100%;
+    background-image: var(--photo);
+    background-position: 20%;
+    background-size: cover;
+    -webkit-transition: opacity 0.5s ease-out;
+    transition: opacity 0.5s ease-out;
+    opacity: 1;
+    border-radius: 50%;
+}
+.marker:hover {
+    width: 38px;
+    height: 38px;
+    z-index: 100;
+}
+.marker:hover:before {
+    opacity: 1;
+}

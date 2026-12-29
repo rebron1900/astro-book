@@ -14,7 +14,10 @@ describe('影视时间线外链海报首字兜底（P1-2 回归）', () => {
     }
 
     it('影视外链封面叠放不依赖仅时间线加载的 timeline.scss 选择器', () => {
-        const scss = readFileSync('src/styles/pages/timeline.scss', 'utf8');
+        const scss = readFileSync('src/styles/pages/timeline/_intro-ledger.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/pages/timeline/_memo-cards.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/pages/timeline/_media-cards.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/pages/timeline/_timeline-tail.scss', 'utf8');
         expect(scss).toContain('.neodb-card .cover');
         expect(scss).toContain('display: grid;');
     });

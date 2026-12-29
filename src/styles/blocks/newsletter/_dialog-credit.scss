@@ -1,0 +1,391 @@
+@use './mixins' as *;
+
+/* ==========================================================================
+   3. 弹窗（原生 <dialog>，顶边三色斜纹封箱边 + 纯色背景）
+   ========================================================================== */
+
+.nl-dialog {
+    inset: 0;
+    margin: auto;
+    padding: 0;
+    inline-size: min(92vw, 25.75rem);
+    max-block-size: calc(100dvh - 2rem);
+    border: 1px solid var(--nl-border);
+    border-radius: var(--nl-radius-dialog);
+    corner-shape: squircle;
+    background: var(--nl-dialog-bg);
+    color: var(--nl-title-fg);
+    box-shadow:
+        0 6px 18px rgb(0 0 0 / 0.14),
+        0 26px 64px rgb(0 0 0 / 0.38);
+    overflow: hidden;
+    transition: border-color var(--motion-fast, 160ms) var(--ease-out, ease);
+
+    &:hover,
+    &:focus-within {
+        border-color: var(--nl-border-hover);
+
+        .nl-btn:not(:disabled) {
+            background: var(--nl-bulb-lit-bg);
+            color: var(--nl-bulb-lit-fg);
+            border-color: var(--nl-bulb-lit-border);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.65),
+                0 0 0 3px var(--nl-bulb-lit-ring),
+                0 0 18px var(--nl-bulb-lit-glow),
+                0 2px 6px rgba(0, 0, 0, 0.14);
+            transform: translateY(-1px);
+
+            .nl-bulb {
+                transform-origin: 50% 15%;
+                animation: nl-bulb-sway 1.8s ease-in-out infinite;
+            }
+
+            .nl-bulb-core {
+                fill: rgba(255, 250, 224, 0.62);
+            }
+
+            .nl-bulb-rays {
+                opacity: 1;
+                animation: nl-bulb-ray-burst 1.15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+            }
+        }
+    }
+
+    &[open] {
+        animation: nl-dialog-in 210ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+    }
+
+    &::backdrop {
+        background: rgb(0 0 0 / 0.54);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+    }
+
+    .nl-dialog-body {
+        position: relative;
+        padding: calc(var(--nl-stripe-h) + 1.45rem) 1.5rem 1.45rem;
+        overflow: auto;
+        max-block-size: calc(100dvh - 2rem);
+
+        &::before {
+            @include nl-top-stripe;
+        }
+    }
+
+    .nl-close {
+        position: absolute;
+        inset-block-start: calc(var(--nl-stripe-h) + 0.7rem);
+        inset-inline-end: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 1.9rem;
+        block-size: 1.9rem;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--nl-desc-fg);
+        cursor: pointer;
+        transition:
+            background-color var(--motion-fast, 160ms) ease,
+            color var(--motion-fast, 160ms) ease;
+
+        svg {
+            inline-size: 1rem;
+            block-size: 1rem;
+        }
+
+        &:hover {
+            background: color-mix(in srgb, var(--body-font-color) 10%, transparent);
+            color: var(--nl-title-fg);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--nl-bulb);
+            outline-offset: 2px;
+        }
+    }
+
+    .nl-title {
+        margin: 0 2rem 0.45rem 0;
+        font-size: 1.125rem;
+    }
+
+    .nl-desc {
+        margin-block-end: 1.15rem;
+        font-size: 0.8125rem;
+    }
+
+    .nl-form--dialog {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+
+        .nl-input {
+            inline-size: 100%;
+            block-size: 2.6rem;
+            padding: 0 1rem;
+            border: 1px solid var(--nl-input-border);
+            border-radius: 999px;
+            background: var(--nl-input-bg);
+            font-size: var(--fs-sm, 0.875rem);
+            transition:
+                border-color var(--motion-fast, 160ms) ease,
+                box-shadow var(--motion-fast, 160ms) ease;
+
+            &:focus {
+                outline: none;
+                border-color: color-mix(in srgb, var(--nl-bulb) 68%, transparent);
+                box-shadow: 0 0 0 3px color-mix(in srgb, var(--nl-bulb) 16%, transparent);
+            }
+        }
+
+        .nl-btn {
+            inline-size: 100%;
+            block-size: 2.6rem;
+            font-size: var(--fs-sm, 0.875rem);
+        }
+    }
+
+    .nl-msg:not(:empty) {
+        margin-block-start: 0;
+    }
+
+    /* 弹窗在浏览器顶层（top layer），错误提示以浮层胶囊居中呈现，不撑开布局 */
+    .nl-msg[data-state='error']:not(:empty) {
+        position: absolute;
+        inset-block-end: 0.65rem;
+        inset-inline: 1.5rem;
+        inline-size: auto;
+        block-size: auto;
+        margin: 0;
+        padding: 0.4rem 0.75rem;
+        overflow: visible;
+        clip-path: none;
+        white-space: normal;
+        text-align: center;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--hint-color-danger, #e46b75) 18%, var(--nl-dialog-bg));
+        border: 1px solid color-mix(in srgb, var(--hint-color-danger, #e46b75) 45%, transparent);
+        color: color-mix(in srgb, var(--hint-color-danger, #e46b75) 85%, var(--body-font-color));
+        font-size: 0.75rem;
+        line-height: 1.35;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    .nl-credit--dialog {
+        margin: 0.9rem 0 0;
+        justify-content: center;
+
+        a,
+        .nl-credit-link {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+            padding: 0;
+        }
+    }
+}
+
+.nl-dialog:not([open]) {
+    display: none;
+}
+
+@keyframes nl-dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.975);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ==========================================================================
+   寄件服务署名（amber.pub logo + 文案，位于卡片下方或弹窗底部）
+   ========================================================================== */
+
+.nl-credit {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    margin: 0.45rem 0 0.65rem;
+    padding-inline: 0.25rem;
+    font-size: 0.71875rem;
+    line-height: 1.3;
+    color: var(--text-muted);
+
+    a,
+    .nl-credit-link {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 0.35rem;
+        padding: 0;
+        color: inherit;
+        text-decoration: none;
+        white-space: nowrap;
+        opacity: 0.78;
+        transition:
+            opacity var(--motion-fast, 160ms) ease,
+            color var(--motion-fast, 160ms) ease;
+
+        &:hover {
+            opacity: 1;
+            color: var(--body-font-color);
+        }
+    }
+
+    span {
+        white-space: nowrap;
+    }
+
+    img {
+        display: block;
+        inline-size: 14px;
+        block-size: 14px;
+        border-radius: 3px;
+        object-fit: contain;
+        margin: 0;
+        flex: none;
+    }
+}
+
+/* ==========================================================================
+   4. 深色主题（非圣诞）适配
+   ========================================================================== */
+
+html.dark .nl {
+    --nl-bulb: #f0b95b;
+    --nl-bulb-lit-bg: #f5c85b;
+    --nl-bulb-lit-fg: #241807;
+    --nl-bulb-lit-border: #f8de8c;
+    --nl-bulb-lit-glow: rgba(245, 200, 91, 0.58);
+    --nl-bulb-lit-ring: rgba(245, 200, 91, 0.24);
+    --nl-bg: var(--surface-card);
+    --nl-dialog-bg: var(--body-background, #181818);
+    --nl-border: var(--surface-card-border);
+    --nl-border-hover: color-mix(in srgb, var(--nl-bulb) 44%, transparent);
+    --nl-btn-bg: color-mix(in srgb, var(--body-background, #181818) 62%, var(--body-font-color) 10%);
+    --nl-btn-fg: var(--body-font-color);
+    --nl-btn-border: color-mix(in srgb, var(--body-font-color) 22%, transparent);
+    --nl-input-bg: color-mix(in srgb, var(--body-background, #181818) 72%, #000000 28%);
+    --nl-input-border: color-mix(in srgb, var(--body-font-color) 15%, transparent);
+}
+
+/* ==========================================================================
+   5. 圣诞夜主题（html.christmas）—— 纯色松绿混色底 + 暖金通电亮灯
+   ========================================================================== */
+
+html.christmas .nl {
+    --nl-stripe-a: #d43c1e;
+    --nl-stripe-b: #f3f1ec;
+    --nl-stripe-c: #1d613e;
+    --nl-bulb: #f0be5e;
+    --nl-bulb-lit-bg: #f5c85b;
+    --nl-bulb-lit-fg: #241807;
+    --nl-bulb-lit-border: #f8de8c;
+    --nl-bulb-lit-glow: rgba(245, 200, 91, 0.58);
+    --nl-bulb-lit-ring: rgba(245, 200, 91, 0.24);
+    --nl-bg: var(--surface-card);
+    --nl-dialog-bg: var(--body-background, #0d1b16);
+    --nl-border: var(--surface-card-border);
+    --nl-border-hover: color-mix(in srgb, var(--nl-bulb) 46%, transparent);
+    --nl-btn-bg: color-mix(in srgb, var(--body-background, #0d1b16) 62%, var(--body-font-color) 10%);
+    --nl-btn-fg: #f3efe6;
+    --nl-btn-border: color-mix(in srgb, var(--body-font-color) 22%, transparent);
+    --nl-input-bg: color-mix(in srgb, var(--body-background, #0d1b16) 68%, transparent);
+    --nl-input-border: color-mix(in srgb, var(--body-font-color) 16%, transparent);
+    --nl-title-fg: #f3efe6;
+    --nl-desc-fg: #c2c8bc;
+}
+
+/* ==========================================================================
+   6. 移动端与减少动态偏好
+   ========================================================================== */
+
+@media (max-width: 480px) {
+    .nl--inline {
+        padding: calc(var(--nl-stripe-h) + 0.9rem) 1rem 1rem;
+        gap: 0.75rem;
+
+        .nl-field {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.5rem;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+
+            &:focus-within {
+                box-shadow: none;
+            }
+        }
+
+        .nl-input {
+            flex: 0 0 auto;
+            inline-size: 100%;
+            block-size: 2.5rem;
+            padding: 0 0.95rem;
+            border: 1px solid var(--nl-input-border);
+            background: var(--nl-input-bg);
+            font-size: var(--fs-sm, 0.875rem);
+
+            &:focus {
+                border-color: color-mix(in srgb, var(--nl-bulb) 68%, transparent);
+                box-shadow: 0 0 0 3px color-mix(in srgb, var(--nl-bulb) 15%, transparent);
+            }
+        }
+
+        .nl-btn {
+            inline-size: 100%;
+            block-size: 2.5rem;
+            font-size: var(--fs-sm, 0.875rem);
+        }
+    }
+
+    .nl-dialog .nl-dialog-body {
+        padding: calc(var(--nl-stripe-h) + 1.3rem) 1.2rem 1.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nl--inline,
+    .nl--inline:hover .nl-btn:not(:disabled) .nl-bulb,
+    .nl--inline:focus-within .nl-btn:not(:disabled) .nl-bulb,
+    .nl--inline:hover .nl-btn:not(:disabled) .nl-bulb-rays,
+    .nl--inline:focus-within .nl-btn:not(:disabled) .nl-bulb-rays,
+    .nl--sidebar .nl-trigger,
+    .nl--sidebar .nl-trigger-cta,
+    .nl--sidebar .nl-trigger:hover .nl-trigger-cta .nl-bulb,
+    .nl--sidebar .nl-trigger:hover .nl-trigger-cta .nl-bulb-rays,
+    .nl-dialog:hover .nl-btn:not(:disabled) .nl-bulb,
+    .nl-dialog:focus-within .nl-btn:not(:disabled) .nl-bulb,
+    .nl-dialog:hover .nl-btn:not(:disabled) .nl-bulb-rays,
+    .nl-dialog:focus-within .nl-btn:not(:disabled) .nl-bulb-rays,
+    .nl .nl-btn,
+    .nl .nl-btn .nl-bulb,
+    .nl .nl-btn .nl-bulb-rays,
+    .nl-dialog[open],
+    .nl-dialog .nl-close {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .nl--inline:hover .nl-btn:not(:disabled) .nl-bulb-rays,
+    .nl--inline:focus-within .nl-btn:not(:disabled) .nl-bulb-rays,
+    .nl--sidebar .nl-trigger:hover .nl-trigger-cta .nl-bulb-rays,
+    .nl-dialog:hover .nl-btn:not(:disabled) .nl-bulb-rays,
+    .nl-dialog:focus-within .nl-btn:not(:disabled) .nl-bulb-rays,
+    .nl .nl-btn:hover:not(:disabled) .nl-bulb-rays {
+        opacity: 1 !important;
+        transform: scale(1.25) !important;
+    }
+}

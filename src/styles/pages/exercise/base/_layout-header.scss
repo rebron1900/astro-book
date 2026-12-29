@@ -1,0 +1,273 @@
+/* ==========================================================================
+   运动页：布局 / 页头 / 卡片骨架 / 重播条（`ex-` 前缀）
+   结构：中间 = 页头 + 预览地图（吸顶）+ 时间线；右侧 = 运动统计
+   ========================================================================== */
+/* ==========================================================================
+   运动页面 /strava 专用样式（全局，`ex-` 前缀）
+   结构：中间 = 页头 + 预览地图（吸顶）+ 时间线；右侧 = 运动统计
+   ========================================================================== */
+
+/* ---------- 布局：右侧栏沿用主题标准宽度（16rem），只让内容可滚动 ---------- */
+body:has(.exercise-page) .book-toc .book-toc-content {
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+}
+
+/* 移动端 TOC 抽屉里的统计（主题标准的 h-toc 位置） */
+.ex-mobile-toc {
+    padding: 0.5rem 0.75rem 1rem;
+}
+
+.exercise-page {
+    max-inline-size: none;
+    inline-size: 100%;
+}
+
+/* ---------- 页头：走全站统一的 .page-head / .page-title / .page-intro ---------- */
+
+/* ---------- 预览地图：中间区顶部 + 滚动吸顶 ---------- */
+.ex-main {
+    position: relative;
+    min-inline-size: 0;
+}
+
+.ex-map-sentinel {
+    block-size: 1px;
+    margin-block-end: -1px;
+}
+
+.ex-map-hero {
+    position: sticky;
+    /* 让开移动端悬浮顶栏；桌面端 --bk-sticky-top 为 0 */
+    inset-block-start: var(--bk-sticky-top, 0px);
+    /* 高于时间线卡片（卡片是 position:relative），低于移动端抽屉菜单（见下方覆盖） */
+    z-index: 30;
+    margin-block-end: 1.6rem;
+    padding-block: 0;
+    background: transparent;
+    /* 未吸顶没有投影，吸顶才抬起：只过渡投影，避免顺带触发尺寸动画 */
+    transition: box-shadow 240ms ease;
+}
+
+/* 悬浮时地图贴边：不要内边距和白色底，否则底部会多出一条空白 */
+.ex-map-hero.is-stuck {
+    padding-block: 0;
+    border: 1px solid color-mix(in srgb, var(--gray-500) 45%, transparent);
+    border-radius: var(--radius-card);
+    corner-shape: squircle;
+    background: var(--body-background);
+    /* 和足迹小地图共用同一枚主题投影：单层 12% 在深色底上等于没有 */
+    box-shadow: var(--map-stuck-shadow);
+    overflow: hidden;
+}
+
+.ex-map-hero.is-stuck .ex-map-card {
+    border: 0;
+    border-radius: 0;
+    /* 阴影由外层 hero 统一给出，卡片本身不再投一层，避免压在筛选器上 */
+    box-shadow: none;
+}
+
+.ex-map-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    corner-shape: squircle;
+    background: var(--surface-card);
+
+    /* 地图上所有浮层（角标 /「全部」/ 播放 / 信息卡 / 提示条 / 重播控件）共用一套玻璃表面 */
+    --ex-map-glass: color-mix(in srgb, var(--body-background) 84%, transparent);
+    --ex-map-line: color-mix(in srgb, var(--body-font-color) 14%, transparent);
+    --ex-map-shadow: 0 2px 10px rgb(0 0 0 / 0.14);
+    --ex-map-blur: blur(8px) saturate(1.12);
+
+    transition:
+        border-radius 260ms ease,
+        box-shadow 260ms ease;
+}
+
+/* 吸顶只改外层窗口高度并裁切画面，地图容器保持完整高度、按中线位移：
+   这样切换时地图不会重新 resize / 取景，也就没有「先放大再缩回」的缩放跳变。 */
+.ex-map-viewport {
+    --ex-map-full: 21rem;
+    --ex-map-stuck: 15rem;
+    position: relative;
+    overflow: hidden;
+    block-size: var(--ex-map-full);
+    transition: block-size 300ms cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+.ex-map-hero.is-stuck .ex-map-viewport {
+    block-size: var(--ex-map-stuck);
+}
+
+.ex-map-canvas {
+    inline-size: 100%;
+    block-size: var(--ex-map-full);
+    background: var(--gray-100);
+    transition: transform 300ms cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+.ex-map-hero.is-stuck .ex-map-canvas {
+    transform: translateY(calc((var(--ex-map-stuck) - var(--ex-map-full)) / 2));
+}
+
+/* 窗口尺寸变化（含横竖屏切换）会跨断点改高度：直接切到新尺寸，不播放裁切动画 */
+.ex-map-hero.is-resizing .ex-map-viewport,
+.ex-map-hero.is-resizing .ex-map-canvas {
+    transition: none;
+}
+
+.ex-map-badge {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 0.45rem;
+    inset-inline-start: 0.45rem;
+    /* 右侧要避开「全部」按钮，长范围标签也不会压到它 */
+    max-inline-size: calc(100% - 3.55rem);
+    overflow: hidden;
+    padding: 0.14rem 0.5rem;
+    border: 1px solid var(--ex-map-line);
+    border-radius: 999px;
+    background: var(--ex-map-glass);
+    box-shadow: var(--ex-map-shadow);
+    color: var(--body-font-color);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    backdrop-filter: var(--ex-map-blur);
+    -webkit-backdrop-filter: var(--ex-map-blur);
+    pointer-events: none;
+}
+
+.ex-map-reset {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 0.45rem;
+    inset-inline-end: 0.45rem;
+    padding: 0.14rem 0.45rem;
+    border: 1px solid var(--ex-map-line);
+    border-radius: 999px;
+    background: var(--ex-map-glass);
+    box-shadow: var(--ex-map-shadow);
+    color: var(--body-font-color);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    cursor: pointer;
+    backdrop-filter: var(--ex-map-blur);
+    -webkit-backdrop-filter: var(--ex-map-blur);
+    transition:
+        color 140ms ease,
+        border-color 140ms ease;
+}
+
+.ex-map-reset:hover {
+    color: var(--color-link);
+    border-color: color-mix(in srgb, var(--color-link) 55%, var(--ex-map-line));
+}
+
+.ex-map-reset:focus-visible,
+.ex-map-state:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+/* 无轨迹 / 地图不可用的提示居中压在地图上：和「空状态」的位置直觉一致，
+   也不会和左上角角标、右上角「全部」、底部指标卡挤在同一行边缘。 */
+.ex-map-state {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    max-inline-size: calc(100% - 1.4rem);
+    overflow: hidden;
+    margin: 0;
+    padding: 0.18rem 0.55rem;
+    border: 1px solid var(--ex-map-line);
+    border-radius: 999px;
+    background: var(--ex-map-glass);
+    box-shadow: var(--ex-map-shadow);
+    color: var(--gray-700);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    backdrop-filter: var(--ex-map-blur);
+    -webkit-backdrop-filter: var(--ex-map-blur);
+    transform: translate(-50%, -50%);
+    /* 提示只是说明文字，不接管手势：居中也仍然可以拖着地图看底图 */
+    pointer-events: none;
+}
+
+.ex-map-state[hidden] {
+    display: none;
+}
+
+/* ---------- 右侧统计 ---------- */
+.ex-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-inline-size: 0;
+}
+
+.ex-stats-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-inline-size: 0;
+}
+
+.ex-stats-card {
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+}
+
+.ex-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.1rem;
+    padding: 0.12rem;
+    border-radius: 0.375rem;
+    background: var(--gray-100);
+}
+
+.ex-tab {
+    appearance: none;
+    padding: 0.26rem 0;
+    border: 0;
+    border-radius: 0.3rem;
+    background: transparent;
+    color: var(--gray-700);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    text-align: center;
+    cursor: pointer;
+    transition:
+        background 140ms ease,
+        color 140ms ease;
+}
+
+.ex-tab:hover {
+    color: var(--body-font-color);
+}
+
+.ex-tab.is-active {
+    background: var(--body-background);
+    color: var(--body-font-color);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.ex-tab:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 1px;
+}

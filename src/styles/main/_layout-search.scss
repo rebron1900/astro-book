@@ -1,0 +1,373 @@
+@use '../defaults' as *;
+@use '../utils' as *;
+
+.book-search {
+    position: relative;
+    margin: $padding-16 0;
+    border-bottom: 1px solid transparent;
+
+    input {
+        width: 100%;
+        padding: $padding-8;
+
+        border: 1px solid var(--gray-200);
+        border-radius: $border-radius;
+
+        background: var(--gray-200);
+        color: var(--body-font-color);
+
+        &:required + .book-search-spinner {
+            display: block;
+        }
+    }
+
+    .book-search-spinner {
+        position: absolute;
+        top: 0;
+        margin: $padding-8;
+        margin-inline-start: calc(100% - #{$padding-16 + $padding-8});
+
+        width: $padding-16;
+        height: $padding-16;
+
+        border: $padding-1 solid transparent;
+        border-top-color: var(--body-font-color);
+        border-radius: 50%;
+
+        @include spin(1s);
+    }
+
+    small {
+        opacity: 0.5;
+    }
+
+    /* 键盘上下选择时的高亮；空态用一行灰字，不占满列表 */
+    #book-search-results li.active > a {
+        color: var(--color-link);
+        font-weight: 600;
+    }
+
+    #book-search-results .book-search-empty {
+        padding: $padding-8 0;
+        color: var(--gray-600);
+        list-style: none;
+    }
+}
+
+.full-width {
+    max-width: 95%;
+
+    @media screen and (max-width: $mobile-breakpoint) {
+        max-width: 100%;
+    }
+}
+
+@keyframes slide-in-left {
+    from {
+        transform: translateX(-30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slide-out-right {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(30px);
+        opacity: 0;
+    }
+}
+
+.book-toc {
+    flex: 0 0 $toc-width;
+    inline-size: $toc-width;
+    min-inline-size: $toc-width;
+    font-size: $font-size-12;
+
+    &.full-width {
+        position: absolute;
+        right: 0px;
+    }
+
+    .book-toc-content {
+        width: $toc-width;
+        padding: $padding-16;
+
+        @include fixed;
+        a.active {
+            font-weight: bold;
+            color: var(--color-link);
+        }
+        li.active > a {
+            font-weight: bold;
+            color: var(--color-link);
+        }
+        /* 如果想让整条父级也变色 */
+    }
+
+    svg {
+        height: 1em;
+        width: 1em;
+    }
+
+    nav > ul > li:first-child {
+        margin-top: 0;
+    }
+}
+
+.book-footer {
+    padding: $padding-16 0;
+    font-size: $font-size-14;
+
+    svg {
+        height: 1em;
+        width: 1em;
+        margin-inline-end: $padding-8;
+    }
+}
+
+.book-comments {
+    margin-top: $padding-16;
+}
+
+.book-languages,
+.book-theme {
+    margin-block-end: $padding-16 * 2;
+
+    & > span:first-child {
+        font-weight: bolder;
+    }
+
+    ul ul {
+        padding-inline-start: 1.7em;
+        cursor: pointer;
+    }
+}
+
+// Responsive styles
+.book-menu-content,
+.book-toc-content,
+.book-page,
+.book-header aside,
+.markdown {
+    transition: 0.2s ease-in-out;
+    transition-property: transform, margin, opacity, visibility;
+    will-change: transform, margin, opacity;
+}
+
+@media screen and (max-width: $mobile-breakpoint) {
+    #menu-control,
+    #toc-control {
+        display: inline;
+        /* 固定在视口内：默认 absolute 落在文档 y=0，点 label 时浏览器聚焦复选框
+           会把它滚进视口，页面被直接拉回顶部 */
+        position: fixed;
+        top: 0;
+        left: 0;
+    }
+
+    .book-menu {
+        visibility: hidden;
+        margin-inline-start: -$menu-width;
+        font-size: $font-size-base;
+        /* 抽屉要压住遮罩（94）和正文 */
+        z-index: 95;
+    }
+
+    /* 目录/反链抽屉和左栏共用 fixed 定位；父级若有 will-change: transform，
+       fixed 会退化成相对 .book-page（滚到一半时抽屉会跑到视口外），这里关掉 */
+    .book-page,
+    .book-header aside {
+        will-change: auto;
+    }
+
+    .book-menu .book-menu-content {
+        background-color: var(--body-background);
+    }
+
+    .book-toc {
+        display: none;
+    }
+
+    .book-header {
+        display: block;
+    }
+
+    #menu-control:focus ~ main label[for='menu-control'] {
+        @include outline;
+    }
+
+    #menu-control:checked ~ main {
+        .book-menu {
+            visibility: initial;
+        }
+
+        .book-menu .book-menu-content {
+            /* 抽屉是浮在视口里的圆角面板，开合只靠自身的位移，见文末抽屉一节 */
+            transform: translateX(0);
+            background-color: var(--body-background);
+
+            span.menu-flag.current {
+                display: none;
+            }
+        }
+
+        .book-menu-overlay {
+            display: block;
+        }
+    }
+
+    #toc-control:focus ~ main label[for='toc-control'] {
+        @include outline;
+    }
+
+    /* 两个抽屉共用一块全屏遮罩：点空白处关闭；正文不再用整页 opacity 压暗。
+       遮罩不做模糊——全屏 backdrop-filter 每帧都要重算一次，是窄屏上最贵的一笔。 */
+    .book-menu-overlay,
+    .book-toc-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 94;
+        background: rgb(0 0 0 / 0.38);
+    }
+
+    /* 只在真的有目录/反链面板的页面铺遮罩，避免首页之类按到目录图标时只锁滚动。
+       活动页的右侧统计栏复用同一个 #toc-control，也走这块遮罩。 */
+    #toc-control:checked ~ main:has(.book-header aside) .book-toc-overlay,
+    #toc-control:checked ~ main:has(.activity-page) .book-toc-overlay {
+        display: block;
+    }
+
+    /* 移动端目录/反链：从右侧滑入的抽屉（右栏本来就在右边），
+       和左栏导航同一套遮罩、阴影与滚动锁定 */
+    .book-header aside {
+        display: block;
+        position: fixed;
+        inset-block: 0;
+        inset-inline-end: 0;
+        z-index: 96;
+        inline-size: min(17rem, calc(100vw - 2.75rem));
+        max-inline-size: 17rem;
+        margin: 0;
+        padding: 1rem 0.85rem 1.5rem;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        background: var(--body-background);
+        box-shadow: -14px 0 36px rgb(0 0 0 / 0.18);
+        transform: translateX(100%);
+        visibility: hidden;
+        font-size: $font-size-12;
+        line-height: 1.5;
+        transition:
+            transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+            visibility 240ms;
+
+        /* 抽屉里没有 `.book-toc` 那层样式，补齐目录与反链的列表/链接/高亮 */
+        ul {
+            list-style: none;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        a:hover {
+            color: var(--color-hover-link);
+        }
+
+        a.active,
+        li.active > a {
+            color: var(--color-link);
+            font-weight: bold;
+        }
+
+        nav > ul > li:first-child {
+            margin-top: 0;
+        }
+    }
+
+    #toc-control:checked ~ main .book-header aside {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    // for RTL support
+    body[dir='rtl'] #menu-control:checked ~ main {
+        .book-menu .book-menu-content {
+            transform: translateX(0);
+        }
+    }
+}
+
+/* 抽屉打开时锁住背景滚动，抽屉内容自己滚（只在移动端断点内生效） */
+@media screen and (max-width: $mobile-breakpoint) {
+    html.drawer-open,
+    html.drawer-open body {
+        overflow: hidden;
+    }
+}
+
+// Extra space for big screens
+@media screen and (min-width: $container-max-width) {
+    .book-page,
+    .book-menu .book-menu-content,
+    .book-toc .book-toc-content {
+        padding: $padding-16 * 2 $padding-16;
+    }
+}
+
+::view-transition-new(animation-theme-toggle) {
+    animation: reveal 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    clip-path: inset(0 0 0 0);
+    z-index: 99;
+}
+
+::view-transition-old(animation-theme-toggle) {
+    animation: none;
+    z-index: -1;
+}
+
+// 主题切换靠 html 的 view-transition-name(animation-theme-toggle) 做整页裁切动画。
+// 右侧栏有自己的 view-transition-name，换主题时要让它退回 root 快照
+// （左侧栏由 MenuTheme 脚本临时清空 scope 达到同样效果）。
+html[data-theme-changing] .book-toc-content {
+    view-transition-name: none;
+}
+
+@keyframes reveal {
+    0% {
+        clip-path: inset(var(--from));
+    }
+}
+
+.no-transition {
+    view-transition-name: none;
+}
+
+/* ==========================================================================
+   移动端：磨砂玻璃顶栏 + 抽屉
+   性能取向（这也是这套样式的前提）：
+   1) 模糊只铺在三个固定的小表面上（两颗 44px 圆按钮 + 中间一枚胶囊），
+      不给整页遮罩、不给滚动内容加 backdrop-filter——模糊面积直接决定每帧开销；
+   2) 开合、按压只动 transform / opacity，不参与布局，也不动画化模糊半径；
+   3) 低端机（核心少 / 内存小）或系统开了「降低透明效果」时，Header 的脚本会在
+      html 上写 data-bk-lite=on，这里直接把模糊关掉、换成接近实心的表面。
+   ========================================================================== */
+html {
+    --bk-bar-h: 2.75rem;
+    --bk-bar-gap: 0.65rem;
+    --bk-glass: color-mix(in srgb, var(--body-background) 74%, transparent);
+    --bk-glass-line: color-mix(in srgb, var(--gray-700) 22%, transparent);
+    --bk-glass-shadow: 0 1px 1px rgb(0 0 0 / 0.04), 0 6px 18px rgb(0 0 0 / 0.1);
+    --bk-sheet-w: 18.5rem;
+    /* 内容里需要吸顶的块（运动页 / 足迹地图）让开顶栏的高度；桌面端为 0 */
+    --bk-sticky-top: 0px;
+}

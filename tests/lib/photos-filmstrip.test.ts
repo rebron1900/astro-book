@@ -71,7 +71,9 @@ describe('photos / gallery 斜体行介绍折叠兼容', () => {
 
 describe('胶片横卷固定舞台高度与灯箱一致性守卫', () => {
     const component = readFileSync('src/components/blog/PhotosBlock.astro', 'utf8');
-    const styles = readFileSync('src/styles/blocks/_blog-embed.scss', 'utf8');
+    const styles = readFileSync('src/styles/blocks/blog-embed/_gallery-photos.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/blocks/blog-embed/_photos-cards.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/blocks/blog-embed/_embed-cards-extras.scss', 'utf8');
     const scssBlock = styles.slice(styles.indexOf('/* 动态相册：胶片横卷'), styles.indexOf('.blog-embed-card {', styles.indexOf('/* 动态相册：胶片横卷')));
 
     it('舞台固定高度：宽容器 400px、窄容器（≤34rem）300px，不随单张照片比例改高度', () => {

@@ -1,0 +1,309 @@
+.markdown .blog-embed-card .excerpt {
+    margin-block-start: 0.35rem;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+}
+
+.markdown .blog-embed-card dl dt {
+    margin-block-start: 0;
+    font-weight: 400;
+}
+
+.markdown .blog-embed-card dl dd {
+    margin-block-end: 0;
+}
+
+.markdown .blog-embed-card .rating {
+    line-height: 1;
+}
+
+.markdown .blog-embed-card .rating small {
+    font-size: 0.625rem;
+    line-height: inherit;
+}
+
+.markdown .blog-embed-card .reading-author {
+    font-size: 0.75rem;
+}
+
+/* 窄屏（≤34rem）首页时间线对书影音卡另有一套字号（timeline.scss），
+   文章内嵌卡在同档宽度下跟它一档，否则手机上又比首页大一号 */
+@media (max-width: 34rem) {
+    .markdown .blog-embed-card .neodb-card .entry-title {
+        font-size: 0.95rem;
+        line-height: 1.35;
+    }
+
+    .markdown .blog-embed-card .neodb-card .rating {
+        margin-block-start: 0;
+        font-size: 0.6875rem;
+    }
+
+    .markdown .blog-embed-card .neodb-card .excerpt {
+        margin-block-start: 0.25rem;
+        font-size: 0.8125rem;
+        line-height: 1.55;
+    }
+}
+
+.blog-embed-card .ledger-post,
+.blog-embed-card .memo-block,
+.blog-embed-card .reading-card,
+.blog-embed-card .strava-card,
+.blog-embed-card .music-card {
+    margin: 0;
+}
+
+.blog-bookmark {
+    display: flex;
+    gap: 1rem;
+    align-items: stretch;
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    corner-shape: squircle;
+    padding: 0.9rem 1rem;
+    text-decoration: none;
+    color: inherit;
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
+    margin: 1.35rem 0;
+}
+
+.blog-bookmark:hover {
+    border-color: var(--color-link, #2563eb);
+}
+
+.blog-bookmark-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.blog-bookmark-title {
+    font-weight: 600;
+    line-height: 1.45;
+    margin-bottom: 0.3rem;
+}
+
+.blog-bookmark-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted, #6b7280);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.blog-bookmark-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.55rem;
+    font-size: 0.78rem;
+    color: var(--text-muted, #6b7280);
+}
+
+.blog-bookmark-icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+}
+
+.blog-bookmark-thumb {
+    flex: 0 0 34%;
+    max-width: 220px;
+    overflow: hidden;
+    border-radius: var(--radius-media);
+    corner-shape: squircle;
+    background: var(--gray-200, #e5e7eb);
+}
+
+.blog-bookmark-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.blog-embed-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-media);
+    corner-shape: squircle;
+    overflow: hidden;
+    background: #000;
+}
+
+.blog-embed-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.blog-video {
+    display: flex;
+    justify-content: center;
+    margin: 1.35rem 0;
+}
+
+/* 有真实宽高：按原始比例居中，竖屏/超宽屏都不会被拉满或裁切 */
+.blog-video video,
+.markdown .blog-video video {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
+    border-radius: var(--radius-media);
+    corner-shape: squircle;
+    background: #000;
+    display: block;
+}
+
+/* 没有可用尺寸：铺满正文宽度（max-height 仍限制过高） */
+.blog-video--unsized video,
+.markdown .blog-video--unsized video {
+    width: 100%;
+}
+
+/* ==========================================================================
+   Obsidian callout（blog-sync 渲染为 .callout）：
+   - 折 A：带 +/- 的 <details class="callout"> 走博客原生 <details> 灰边框框，无彩色左边线
+   - 非折叠 <div class="callout">：标准 Obsidian 提示色 + 博客 color-mix 透明混色规则
+     （8% 透明底色；边线与标题色混入正文色/灰色，深浅主题都不刺眼、可读）
+   选择器用 details.callout 与 div.callout 拆开，折叠与非折叠互不串样式；均限定在 .markdown 内。
+   ========================================================================== */
+.markdown .callout {
+    margin: 1.2rem 0;
+}
+
+.markdown .callout .callout-body > :first-child {
+    margin-top: 0;
+}
+
+.markdown .callout .callout-body > :last-child {
+    margin-bottom: 0;
+}
+
+/* ---- 折 A：博客原生 details 灰边框框（对齐 _markdown.scss details 的 padding / 负 margin） ---- */
+.markdown details.callout {
+    padding: 1rem;
+    border: 1px solid var(--gray-200, #e9ecef);
+    border-inline-start: 1px solid var(--gray-200, #e9ecef);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--body-font-color, inherit);
+}
+
+.markdown details.callout > summary.callout-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: -1rem;
+    padding: 1rem;
+    list-style: none;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 600;
+    line-height: var(--lh-snug, 1.4);
+    color: var(--body-font-color, inherit);
+}
+
+.markdown details.callout[open] > summary.callout-title {
+    margin-bottom: 0;
+}
+
+.markdown details.callout > summary.callout-title::-webkit-details-marker {
+    display: none;
+}
+
+.markdown details.callout > summary.callout-title::marker {
+    content: '';
+}
+
+.markdown details.callout > summary.callout-title::before {
+    content: '▸';
+    flex: none;
+    font-size: 0.85em;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--text-muted, #6b7280);
+}
+
+.markdown details.callout[open] > summary.callout-title::before {
+    content: '▾';
+}
+
+/* ---- 非折叠提示块（仅 div.callout）：标准色细左边线 + 博客透明混色极淡底 ---- */
+.markdown div.callout {
+    padding: 0.72rem 1rem;
+    border: 0;
+    border-inline-start: 3px solid var(--callout-bar, color-mix(in srgb, var(--callout-color, #9e9e9e) 68%, var(--gray-500, #adb5bd)));
+    border-radius: 6px;
+    background: var(--callout-bg, color-mix(in srgb, var(--callout-color, #9e9e9e) 8%, transparent));
+    color: var(--body-font-color, inherit);
+}
+
+.markdown div.callout > .callout-title {
+    margin: 0 0 0.3rem;
+    padding: 0;
+    font-size: 0.95em;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--callout-title, color-mix(in srgb, var(--callout-color, #9e9e9e) 68%, var(--body-font-color, #1a1d21)));
+}
+
+/* 标准 Obsidian 色板：note 蓝 / info·abstract 亮蓝青 / tip 青绿 / success 绿 /
+   question 琥珀黄 / warning 橙 / failure·danger·bug 红 / example·important 紫 / quote 灰。
+   统一只定义标准基色 --callout-color，边线/底色/标题色由上方博客 color-mix 规则生成。 */
+.markdown div.callout.callout-note {
+    --callout-color: #086ddd;
+}
+
+.markdown div.callout.callout-info {
+    --callout-color: #00b0ff;
+}
+
+.markdown div.callout.callout-tip {
+    --callout-color: #00bfbc;
+}
+
+.markdown div.callout.callout-success {
+    --callout-color: #08b94e;
+}
+
+.markdown div.callout.callout-question {
+    --callout-color: #e0ac00;
+}
+
+.markdown div.callout.callout-warning {
+    --callout-color: #e99700;
+}
+
+.markdown div.callout.callout-failure,
+.markdown div.callout.callout-danger,
+.markdown div.callout.callout-bug {
+    --callout-color: #e93147;
+}
+
+.markdown div.callout.callout-example {
+    --callout-color: #7852ee;
+}
+
+.markdown div.callout.callout-quote {
+    --callout-color: #9e9e9e;
+}
+
+/* data-callout 保留原始类型时细分：abstract/summary/tldr 用标准亮青蓝，important 用标准紫（GFM important） */
+.markdown div.callout[data-callout='abstract'],
+.markdown div.callout[data-callout='summary'],
+.markdown div.callout[data-callout='tldr'] {
+    --callout-color: #00b0ff;
+}
+
+.markdown div.callout[data-callout='important'] {
+    --callout-color: #7852ee;
+}

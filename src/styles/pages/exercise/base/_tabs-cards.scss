@@ -1,0 +1,268 @@
+.ex-tab-panel {
+    padding-block-start: 0.55rem;
+}
+
+/* ---------- 地图下方：运动类型筛选（跟着地图一起吸顶，复用首页 filter-chip 样式） ---------- */
+.ex-map-filter {
+    margin-block-start: 0.55rem;
+    padding-inline: 0.55rem;
+}
+
+/* 吸顶后筛选器成为地图浮层的一部分：和地图共用白底，用一条细线区分 */
+.ex-map-hero.is-stuck .ex-map-filter {
+    margin-block-start: 0;
+    padding-block: 0.42rem 0.5rem;
+    border-block-start: 1px solid color-mix(in srgb, var(--gray-500) 24%, transparent);
+    background: var(--body-background);
+}
+
+/* 重播进度：贴着地图底边的窄条，左边暂停 / 右边关闭，中间是可拖动的小圆球 */
+.ex-map-replay-bar {
+    position: absolute;
+    z-index: 3;
+    inset-inline: 0;
+    inset-block-end: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.42rem 0.45rem 0.38rem;
+    background: linear-gradient(to top, color-mix(in srgb, var(--body-background) 88%, transparent), transparent);
+    pointer-events: auto;
+}
+
+/* 重播时底部的运动信息卡让位给进度条 */
+.ex-map-card.is-replaying .ex-map-info {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.ex-map-card .ex-map-info {
+    transition:
+        opacity 160ms ease,
+        visibility 160ms ease;
+}
+
+.ex-map-replay-control {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 1.3rem;
+    block-size: 1.3rem;
+    padding: 0;
+    border: 1px solid var(--ex-map-line);
+    border-radius: 999px;
+    background: var(--ex-map-glass);
+    box-shadow: var(--ex-map-shadow);
+    color: var(--body-font-color);
+    cursor: pointer;
+    backdrop-filter: var(--ex-map-blur);
+    -webkit-backdrop-filter: var(--ex-map-blur);
+    transition:
+        background 140ms ease,
+        color 140ms ease,
+        border-color 140ms ease;
+}
+
+.ex-map-replay-control:hover {
+    border-color: color-mix(in srgb, var(--color-link) 55%, transparent);
+    color: var(--color-link);
+}
+
+.ex-map-replay-control:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 1px;
+}
+
+.ex-map-replay-close {
+    color: var(--text-muted);
+}
+
+.ex-map-replay-icon {
+    inline-size: 0.7rem;
+    block-size: 0.7rem;
+}
+
+.ex-map-replay-range {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    block-size: 1.1rem;
+    margin: 0;
+    padding: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.ex-map-replay-range::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(
+        to right,
+        var(--color-link) 0 var(--ex-replay-progress, 0%),
+        color-mix(in srgb, var(--body-font-color) 26%, transparent) var(--ex-replay-progress, 0%) 100%
+    );
+}
+
+.ex-map-replay-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-top: calc((2px - 0.7rem) / 2);
+    border: 2px solid var(--color-link);
+    border-radius: 50%;
+    background: var(--body-background);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+
+.ex-map-replay-range::-moz-range-track {
+    height: 2px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(
+        to right,
+        var(--color-link) 0 var(--ex-replay-progress, 0%),
+        color-mix(in srgb, var(--body-font-color) 26%, transparent) var(--ex-replay-progress, 0%) 100%
+    );
+}
+
+.ex-map-replay-range::-moz-range-thumb {
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 2px solid var(--color-link);
+    border-radius: 50%;
+    background: var(--body-background);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+
+
+/* ---------- 时间线：沿用首页 ledger 结构 ---------- */
+.ex-timeline [hidden] {
+    display: none !important;
+}
+
+.ex-timeline.timeline-list {
+    inline-size: 100%;
+    margin-block: 0.5rem 1.5rem;
+}
+
+.ex-more {
+    display: block;
+    margin: 1.2rem auto 0;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--gray-200);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--gray-700);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+.ex-more:hover {
+    border-color: var(--body-font-color);
+    color: var(--body-font-color);
+}
+
+.ex-timeline .ledger-row {
+    position: relative;
+    --ledger-row-gap: 1.7rem;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 0.55rem;
+    row-gap: 0;
+    align-items: start;
+    min-inline-size: 0;
+}
+
+.ex-timeline .ledger-row + .ledger-row {
+    padding-block-start: var(--ledger-row-gap);
+    margin-block-start: 0;
+}
+
+/* 每行只在日期与图标之间的空隙画线，避免竖线穿过文字和 SVG。 */
+.ex-timeline .ledger-row + .ledger-row::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset-block-start: 0;
+    inset-inline-start: calc(1.5rem - 0.5px);
+    block-size: var(--ledger-row-gap);
+    inline-size: 1px;
+    background: var(--gray-200);
+    pointer-events: none;
+}
+
+.ex-timeline .ledger-date {
+    position: relative;
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-self: center;
+    gap: 0.08rem;
+    z-index: 2;
+    padding: 0 0.1rem 0.35rem;
+    color: var(--gray-700);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    cursor: pointer;
+}
+
+.ex-timeline .ledger-date .ledger-year {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.15;
+}
+
+.ex-timeline .ledger-date .ledger-date-value {
+    color: var(--body-font-color);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+
+.ex-timeline .ledger-date .ledger-weekday {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
+.ex-timeline .ledger-row.is-active .ledger-date-value {
+    color: var(--color-link);
+}
+
+.ex-timeline .ledger-rail {
+    position: relative;
+    display: flex;
+    grid-column: 1;
+    grid-row: 2;
+    align-self: stretch;
+    justify-content: center;
+}
+
+.ex-timeline .ledger-rail::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset-block: 0.95rem 0;
+    inset-inline-start: calc(1.5rem - 0.5px);
+    inline-size: 1px;
+    background: var(--gray-200);
+    pointer-events: none;
+}
+
+.ex-timeline .rail-marker {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: 0.95rem;
+    block-size: 0.95rem;
+    color: color-mix(in srgb, #18794e 55%, var(--gray-500));
+}

@@ -186,7 +186,9 @@ describe('灯箱氛围背景的切图状态机', () => {
 });
 
 describe('氛围背景样式不再使用滤镜合成层（移动端切图断层回归守卫）', () => {
-    const scss = readFileSync(new URL('../../src/styles/pages/photos/_lightbox.scss', import.meta.url), 'utf8');
+    const scss = readFileSync(new URL('../../src/styles/pages/photos/lightbox/_stage-properties.scss', import.meta.url), 'utf8') +
+        '\n' + readFileSync(new URL('../../src/styles/pages/photos/lightbox/_stage-image-nav.scss', import.meta.url), 'utf8') +
+        '\n' + readFileSync(new URL('../../src/styles/pages/photos/lightbox/_stage-controls.scss', import.meta.url), 'utf8');
 
     const ruleBody = (selector: string): string => {
         const start = scss.indexOf(`${selector} {`);

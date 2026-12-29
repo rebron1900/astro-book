@@ -1,0 +1,333 @@
+@use '../../blocks/badge' as *;
+
+/* 两侧翻页按钮：半透明磨砂圆钮，只在照片溢出时出现 */
+.memo-photo-nav {
+    position: absolute;
+    inset-block-start: 50%;
+    z-index: 6;
+    display: grid;
+    place-items: center;
+    inline-size: 1.65rem;
+    block-size: 1.65rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--body-background) 68%, transparent);
+    box-shadow:
+        0 2px 12px rgb(0 0 0 / 0.16),
+        inset 0 0 0 1px color-mix(in srgb, var(--gray-500) 32%, transparent);
+    color: var(--gray-700);
+    cursor: pointer;
+    transform: translateY(-50%);
+    backdrop-filter: blur(9px) saturate(1.25);
+    -webkit-backdrop-filter: blur(9px) saturate(1.25);
+    transition:
+        background 140ms ease,
+        color 140ms ease;
+}
+
+/* 按钮压在气泡的左右边线上：.memo-block 左右内边距相同（0.85rem），
+   所以左右用同一个偏移量，视觉上对称 */
+.memo-photo-nav.is-prev {
+    inset-inline-start: -0.675rem;
+}
+
+.memo-photo-nav.is-next {
+    inset-inline-end: -0.675rem;
+}
+
+.memo-photo-nav[hidden] {
+    display: none;
+}
+
+.memo-photo-nav:hover {
+    background: color-mix(in srgb, var(--body-background) 88%, transparent);
+    color: var(--body-font-color);
+}
+
+.memo-photo-nav:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+.memo-photo-nav svg {
+    inline-size: 0.9rem;
+    block-size: 0.9rem;
+}
+
+.memo-photo {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-thumb);
+    background: var(--memo-img-bg);
+    outline: 1px solid var(--memo-img-outline);
+    outline-offset: -1px;
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.memo-photo-stack.is-single > .memo-photo,
+.memo-photo-stack.is-single-video > .memo-photo {
+    max-inline-size: 100%;
+    border-radius: var(--radius-media);
+    corner-shape: squircle;
+}
+
+.memo-photo-stack.is-strip > .memo-photo {
+    --photo-h: 8rem;
+    flex: 0 0 auto;
+    inline-size: var(--photo-w-desktop);
+    block-size: var(--photo-h);
+    box-shadow:
+        0 3px 10px rgb(0 0 0 / 0.1),
+        0 1px 2px rgb(0 0 0 / 0.06);
+    transform: rotate(var(--tilt, 0deg));
+    transform-origin: center;
+    will-change: transform;
+    transition:
+        transform 220ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+        box-shadow 220ms ease;
+}
+
+.memo-photo-stack.is-strip > .memo-photo + .memo-photo {
+    margin-inline-start: -0.6rem;
+}
+
+.memo-photo-stack.is-strip > .memo-photo.is-right {
+    transform: translateX(1.25rem) rotate(var(--tilt, 0deg));
+}
+
+.memo-photo-stack.is-strip > .memo-photo.is-active,
+.memo-photo-stack.is-strip > .memo-photo:hover,
+.memo-photo-stack.is-strip > .memo-photo:focus-within {
+    z-index: 5;
+    transform: translateY(-2px) rotate(0deg) scale(1.035);
+    box-shadow:
+        0 6px 14px rgb(0 0 0 / 0.14),
+        0 2px 4px rgb(0 0 0 / 0.08);
+}
+
+.memo-photo-stack.is-strip > .memo-photo:hover ~ .memo-photo,
+.memo-photo-stack.is-strip > .memo-photo:focus-within ~ .memo-photo {
+    transform: translateX(1.25rem) rotate(var(--tilt, 0deg));
+}
+
+.memo-photo img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center;
+    cursor: zoom-in;
+    transition: transform 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.memo-photo.is-top-aligned img {
+    object-position: top center;
+}
+
+.memo-photo-stack.is-single > .memo-photo {
+    transition: box-shadow 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.memo-photo-stack.is-single > .memo-photo:hover img {
+    transform: scale(1.015);
+}
+
+.memo-photo-stack.is-single > .memo-photo:hover {
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+}
+
+.memo-photo-chip {
+    position: absolute;
+    inset-inline-end: 6px;
+    inset-block-end: 6px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    inline-size: 1.4rem;
+    block-size: 1.4rem;
+    padding: 0;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.52);
+    color: #fff;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    pointer-events: none;
+}
+
+.memo-photo-chip svg {
+    inline-size: 0.78rem;
+    block-size: 0.78rem;
+}
+
+.memo-photo.is-video {
+    background: #000;
+}
+
+.memo-photo video {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+}
+
+.memo-photo-stack.is-single-video > .memo-photo.is-video video {
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: 28rem;
+    max-block-size: 24rem;
+    width: min(100%, 28rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .memo-text,
+    .memo-photo,
+    .memo-photo img,
+    .memo-more svg {
+        transition: none;
+    }
+}
+
+/* NeoDB card */
+.neodb-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.8rem minmax(0, 1fr);
+    gap: 0.85rem;
+    padding: 0.75rem;
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    corner-shape: squircle;
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
+}
+
+.neodb-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+}
+
+@media (max-width: 64rem) {
+    .neodb-cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.neodb-card .cover {
+    display: grid;
+    place-items: center;
+    inline-size: 3.8rem;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-thumb);
+    background: var(--gray-200);
+    color: var(--gray-700);
+    font-size: 1.1rem;
+    outline: 1px solid rgb(0 0 0 / 0.1);
+    outline-offset: -1px;
+}
+
+.neodb-card .cover img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+
+.neodb-card .media-info {
+    min-inline-size: 0;
+}
+
+/* 阅读卡：文字区不再为角上图标预留右侧内边距（划线入口已移到第一行，评分走 flex 右对齐） */
+.neodb-card.reading-card .media-info {
+    padding-inline-end: 0;
+}
+
+/* 上段：kicker（含分类图标）与评分同一行，评分同行右对齐，不再绝对定位压标题 */
+.neodb-card .neodb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-inline-size: 0;
+}
+
+.neodb-card .neodb-head .kicker {
+    min-inline-size: 0;
+}
+.neodb-card .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.28rem;
+    margin: 0;
+}
+
+.neodb-card .kicker svg {
+    flex: 0 0 auto;
+    inline-size: 0.72rem;
+    block-size: 0.72rem;
+    stroke-width: 1.8;
+}
+.neodb-card .entry-title {
+    margin-block-start: 0.25rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.neodb-card .entry-title a {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.neodb-card .rating {
+    @include card-badge;
+    --badge-ink: var(--badge-rating-ink, #b45309);
+    @include card-badge-tone(var(--badge-ink));
+    flex: none;
+    gap: 3px;
+    margin: 0;
+}
+
+/* 简介：留在文字栏内（卡片右侧），2 行截断；/douban/ 与时间线共用这套卡片，
+   曾改成跨两列的整行，导致 /douban/ 看起来简介掉出卡片，已回退。 */
+.neodb-card .excerpt {
+    display: -webkit-box;
+    margin: 0.35rem 0 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+/* 没有短评时的回退文案（作品简介）：不是自己说的话，颜色淡一档，也不加引号 */
+.neodb-card .excerpt.is-brief {
+    color: color-mix(in srgb, var(--body-font-color) 74%, transparent);
+}
+
+.kicker {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.35;
+    letter-spacing: 0.035em;
+}
+
+.entry-title {
+    margin: 0;
+    color: var(--body-font-color);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+}
+
+.entry-title a {
+    color: var(--body-font-color);
+    text-decoration: none;
+}
+
+.entry-title a:hover {
+    color: var(--color-hover-link);
+}

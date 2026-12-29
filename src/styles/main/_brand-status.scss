@@ -1,0 +1,395 @@
+/* 空闲态：直接复用线上现行 20×20 默认 BadgeCheck 蓝勾，无底框、无扫光、无动画 */
+.book-brand .brand-badge .brand-check {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 2px;
+    display: block;
+    inline-size: 20px;
+    block-size: 20px;
+    margin: 0;
+    fill: var(--color-hover-link);
+    stroke: var(--body-background);
+}
+
+html.brand-listening .book-brand .brand-badge .brand-check,
+html.brand-watching .book-brand .brand-badge .brand-check {
+    display: none;
+}
+
+/* 活动面：S 档 18×18、圆角 5px、overflow:hidden 框内裁切 */
+.book-brand .brand-badge .brand-listen,
+.book-brand .brand-badge .brand-watch {
+    position: absolute;
+    inset-block-start: 1px;
+    inset-inline-start: 3px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--b-radius);
+    overflow: hidden;
+    text-decoration: none;
+    cursor: pointer;
+    transition: none;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.book-brand .brand-badge .brand-listen {
+    color: var(--b-listen);
+    background: color-mix(in srgb, var(--b-listen) 14%, transparent);
+}
+
+.book-brand .brand-badge .brand-watch {
+    color: var(--b-watch);
+    background: color-mix(in srgb, var(--b-watch) 15%, transparent);
+}
+
+/* 仅听歌 */
+html.brand-listening:not(.brand-watching) .book-brand .brand-badge .brand-listen {
+    display: flex;
+}
+
+/* 仅观影 / 观影暂停 */
+html.brand-watching:not(.brand-listening) .book-brand .brand-badge .brand-watch {
+    display: flex;
+}
+
+/* 双播：3.6s X 轴弹性翻牌，18 框左移让位右侧两点页码 */
+html.brand-listening.brand-watching .book-brand .brand-badge .brand-listen {
+    display: flex;
+    inset-inline-start: 0;
+    animation:
+        brandSpringFlipA 3.6s cubic-bezier(0.34, 1.38, 0.64, 1) infinite,
+        brandFlipZIndexA 3.6s linear infinite;
+}
+
+html.brand-listening.brand-watching .book-brand .brand-badge .brand-watch {
+    display: flex;
+    inset-inline-start: 0;
+    animation:
+        brandSpringFlipB 3.6s cubic-bezier(0.34, 1.38, 0.64, 1) infinite,
+        brandFlipZIndexB 3.6s linear infinite;
+}
+
+.book-brand .brand-badge .brand-badge-ico {
+    position: relative;
+    z-index: 3;
+    display: block;
+    width: 11px;
+    height: 11px;
+}
+
+.book-brand .brand-badge .brand-note-ico {
+    animation: brandNoteWiggle 1.15s ease-in-out infinite;
+}
+
+.book-brand .brand-badge .brand-play-ico {
+    animation: brandPlayBeat 1.45s ease-in-out infinite;
+}
+
+.book-brand .brand-badge .brand-pause-ico {
+    display: none;
+    animation: brandPauseBreath 2s ease-in-out infinite;
+}
+
+/* 观影暂停（非双播）切双杠轻呼吸面 */
+html.brand-watch-paused:not(.brand-listening) .book-brand .brand-badge .brand-watch {
+    color: var(--b-pause);
+    background: color-mix(in srgb, var(--b-pause) 16%, transparent);
+}
+
+html.brand-watch-paused:not(.brand-listening) .book-brand .brand-badge .brand-play-ico,
+html.brand-watch-paused:not(.brand-listening) .book-brand .brand-badge .brand-sheen {
+    display: none;
+}
+
+html.brand-watch-paused:not(.brand-listening) .book-brand .brand-badge .brand-pause-ico {
+    display: block;
+}
+
+/* 3 环中心连续同心涟漪：绝对定位 transform 缩放 + 透明度，方框内裁切 */
+.book-brand .brand-ripples {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 1;
+    width: 18px;
+    height: 18px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.book-brand .brand-ripples i {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.3px solid currentColor;
+    background: radial-gradient(circle, color-mix(in srgb, currentColor 20%, transparent) 0%, transparent 65%);
+    opacity: 0;
+    transform-origin: center center;
+    will-change: transform, opacity;
+    animation: brandCenterRippleIn 2.1s cubic-bezier(0.18, 0.55, 0.35, 1) infinite;
+}
+
+.book-brand .brand-ripples i:nth-child(2) {
+    animation-delay: -0.7s;
+}
+
+.book-brand .brand-ripples i:nth-child(3) {
+    animation-delay: -1.4s;
+}
+
+.book-brand .brand-sheen {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    border-radius: inherit;
+    background: linear-gradient(115deg, transparent 20%, var(--b-sheen-hi) 48%, transparent 72%);
+    transform: translateX(-140%);
+    pointer-events: none;
+    animation: brandSheenFast 2.4s ease-in-out infinite;
+}
+
+/* 双播右侧两点页码：2.6px 圆点、2.5px 点间距，槽内右对齐 */
+.book-brand .brand-badge .brand-pager {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    z-index: 4;
+    display: none;
+    flex-direction: column;
+    gap: 2.5px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.book-brand .brand-badge .brand-pager i {
+    display: block;
+    width: 2.6px;
+    height: 2.6px;
+    border-radius: 50%;
+    opacity: 0.28;
+}
+
+.book-brand .brand-badge .brand-pager i:first-child {
+    background: var(--b-listen);
+    animation: brandPgA 3.6s ease-in-out infinite;
+}
+
+.book-brand .brand-badge .brand-pager i:last-child {
+    background: var(--b-watch);
+    animation: brandPgB 3.6s ease-in-out infinite;
+}
+
+html.brand-listening.brand-watching .book-brand .brand-badge .brand-pager {
+    display: flex;
+}
+
+@keyframes brandCenterRippleIn {
+    0% {
+        transform: scale(0.14);
+        opacity: 0.86;
+    }
+    65% {
+        opacity: 0.36;
+    }
+    100% {
+        transform: scale(1.36);
+        opacity: 0;
+    }
+}
+
+@keyframes brandNoteWiggle {
+    0%,
+    100% {
+        transform: rotate(-9deg) translateY(0.6px);
+    }
+    50% {
+        transform: rotate(9deg) translateY(-1px);
+    }
+}
+
+@keyframes brandPlayBeat {
+    0%,
+    100% {
+        transform: scale(0.94);
+    }
+    50% {
+        transform: scale(1.12);
+    }
+}
+
+@keyframes brandPauseBreath {
+    0%,
+    100% {
+        opacity: 0.48;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes brandSheenFast {
+    0%,
+    42% {
+        transform: translateX(-140%);
+    }
+    100% {
+        transform: translateX(160%);
+    }
+}
+
+@keyframes brandPgA {
+    0%,
+    44% {
+        opacity: 1;
+        transform: scale(1.18);
+    }
+    50%,
+    94% {
+        opacity: 0.25;
+        transform: scale(0.85);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1.18);
+    }
+}
+
+@keyframes brandPgB {
+    0%,
+    44% {
+        opacity: 0.25;
+        transform: scale(0.85);
+    }
+    50%,
+    94% {
+        opacity: 1;
+        transform: scale(1.18);
+    }
+    100% {
+        opacity: 0.25;
+        transform: scale(0.85);
+    }
+}
+
+@keyframes brandSpringFlipA {
+    0%,
+    38% {
+        transform: rotateX(0deg) scale(1);
+        opacity: 1;
+    }
+    46% {
+        transform: rotateX(95deg) scale(0.88);
+        opacity: 0;
+    }
+    50%,
+    88% {
+        transform: rotateX(180deg) scale(0.88);
+        opacity: 0;
+    }
+    95% {
+        transform: rotateX(275deg) scale(0.95);
+        opacity: 0.6;
+    }
+    100% {
+        transform: rotateX(360deg) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes brandSpringFlipB {
+    0%,
+    38% {
+        transform: rotateX(-180deg) scale(0.88);
+        opacity: 0;
+    }
+    46% {
+        transform: rotateX(-85deg) scale(0.95);
+        opacity: 0.6;
+    }
+    50%,
+    88% {
+        transform: rotateX(0deg) scale(1);
+        opacity: 1;
+    }
+    95% {
+        transform: rotateX(95deg) scale(0.88);
+        opacity: 0;
+    }
+    100% {
+        transform: rotateX(180deg) scale(0.88);
+        opacity: 0;
+    }
+}
+
+/* 翻牌翻面时让朝前的一面获得点击/hover 命中层级：
+   与 brandSpringFlipA/B（cubic-bezier(.34,1.38,.64,1)）实际透明度交叉点 39.1776% / 89.3733% 对齐，
+   消除透明度已交换但 z-index 未切换导致的误命中低透明度面窗口。 */
+@keyframes brandFlipZIndexA {
+    0%,
+    39.177% {
+        z-index: 3;
+    }
+    39.178%,
+    89.373% {
+        z-index: 1;
+    }
+    89.374%,
+    100% {
+        z-index: 3;
+    }
+}
+
+@keyframes brandFlipZIndexB {
+    0%,
+    39.177% {
+        z-index: 1;
+    }
+    39.178%,
+    89.373% {
+        z-index: 3;
+    }
+    89.374%,
+    100% {
+        z-index: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .book-brand .brand-badge *,
+    .book-brand .brand-badge .brand-pager i {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .book-brand .brand-badge .brand-ripples i:first-child {
+        transform: scale(1.22);
+        opacity: 0.35;
+    }
+
+    .book-brand .brand-badge .brand-ripples i:nth-child(2),
+    .book-brand .brand-badge .brand-ripples i:nth-child(3) {
+        opacity: 0;
+    }
+
+    .book-brand .brand-badge .brand-pager i:first-child {
+        opacity: 1;
+    }
+
+    html.brand-listening.brand-watching .book-brand .brand-badge .brand-listen {
+        transform: none !important;
+        opacity: 1 !important;
+        z-index: 2 !important;
+    }
+
+    html.brand-listening.brand-watching .book-brand .brand-badge .brand-watch {
+        transform: none !important;
+        opacity: 0 !important;
+        z-index: 1 !important;
+        pointer-events: none;
+    }
+}

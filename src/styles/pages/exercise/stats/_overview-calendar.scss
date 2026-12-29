@@ -1,0 +1,334 @@
+/* ==========================================================================
+   运动页：右侧统计面板（日历 / 总览 / tooltip）
+   ========================================================================== */
+/* ==========================================================================
+   运动统计面板内部样式（全局，`ex-stats-` 前缀）
+   外框 .ex-stats / 页签 .ex-tabs / .ex-tab / .ex-tab-panel 由 `_base.scss` 提供，
+   这里只负责面板内部：标题、指标格、月历、柱状图、分项、记录行。
+   ========================================================================== */
+
+.ex-stats-body {
+    color: var(--body-font-color);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    container-type: inline-size;
+}
+
+.ex-stats-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    min-inline-size: 0;
+}
+
+/* ---------- 标题 / 翻页 ---------- */
+.ex-stats-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.4rem;
+    min-block-size: 1.4rem;
+    margin-block-end: 0.4rem;
+}
+
+.ex-stats-head-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.02rem;
+    min-inline-size: 0;
+}
+
+.ex-stats-head-title {
+    margin: 0;
+    color: var(--body-font-color);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.ex-stats-head-sub {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.ex-stats-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+        background 140ms ease,
+        color 140ms ease;
+}
+
+.ex-stats-nav:hover {
+    background: var(--gray-100);
+    color: var(--color-link);
+}
+
+.ex-stats-nav:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 1px;
+}
+
+.ex-stats-chev {
+    inline-size: 0.8rem;
+    block-size: 0.8rem;
+}
+
+/* ---------- 指标格 ---------- */
+.ex-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.32rem 0.3rem;
+    margin: 0;
+    padding: 0;
+}
+
+.ex-stats-grid.is-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ex-stats-grid.is-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ex-stats-cell {
+    min-inline-size: 0;
+}
+
+.ex-stats-cell-label {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+/* 数值与单位分开：数字不截断，单位用更小一号的灰字，窄格子也放得下 */
+.ex-stats-cell-value {
+    overflow: hidden;
+    margin: 0.03rem 0 0;
+    color: var(--body-font-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.ex-stats-grid.is-two .ex-stats-cell-value,
+.ex-stats-grid.is-three .ex-stats-cell-value {
+    font-size: 0.8125rem;
+}
+
+.ex-stats-cell-unit {
+    margin-inline-start: 0.14rem;
+    color: var(--gray-700);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+/* ---------- 月历 ---------- */
+.ex-stats-cal {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.12rem;
+}
+
+.ex-stats-cal-weekday {
+    padding-block-end: 0.1rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.ex-stats-cal-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    padding: 1px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--gray-700);
+    font: inherit;
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+button.ex-stats-cal-day {
+    color: var(--body-font-color);
+    cursor: pointer;
+}
+
+/* 圆形环：conic-gradient 画运动类型占比，中间挖空放日期数字 */
+.ex-stats-cal-ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 1.7rem;
+    block-size: 1.7rem;
+    border-radius: 50%;
+}
+
+.ex-stats-cal-day.has-donut .ex-stats-cal-ring {
+    background: var(--ex-donut, var(--gray-100));
+}
+
+.ex-stats-cal-day.has-donut .ex-stats-cal-ring::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: var(--body-background);
+}
+
+.ex-stats-cal-num {
+    position: relative;
+    z-index: 1;
+    font-size: 0.6875rem;
+    line-height: 1;
+}
+
+.ex-stats-cal-day.has-donut .ex-stats-cal-num {
+    font-weight: 600;
+}
+
+button.ex-stats-cal-day:hover .ex-stats-cal-ring {
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-link) 45%, transparent);
+}
+
+.ex-stats-cal-day.is-today .ex-stats-cal-ring {
+    box-shadow: inset 0 0 0 1px var(--gray-500);
+}
+
+.ex-stats-cal-day.is-selected .ex-stats-cal-ring,
+.ex-stats-cal-day.is-selected:hover .ex-stats-cal-ring {
+    box-shadow: 0 0 0 1.5px var(--color-link);
+}
+
+.ex-stats-cal-day:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 1px;
+}
+
+.ex-stats-cal-day.is-out {
+    color: var(--text-muted);
+    opacity: 0.4;
+}
+
+/* ---------- 小结 / 空状态 / 小节标题 ---------- */
+.ex-stats-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.16rem 0.5rem;
+    margin: 0.5rem 0 0;
+    color: var(--gray-700);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.ex-stats-summary-label {
+    color: var(--text-muted);
+}
+
+.ex-stats-summary-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.16rem;
+    white-space: nowrap;
+}
+
+.ex-stats-strong {
+    color: var(--body-font-color);
+    font-weight: 600;
+}
+
+.ex-stats-sep {
+    margin-inline: 0.28rem;
+    color: var(--text-muted);
+}
+
+.ex-stats-empty {
+    margin: 0.1rem 0;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.6;
+}
+
+.ex-stats-section {
+    margin: 0.06rem 0 -0.16rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+}
+
+.ex-stats-more {
+    margin: -0.14rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+/* ---------- 柱状图（周 / 年共用） ---------- */
+.ex-stats-bars {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.14rem;
+    margin-block-start: 0.1rem;
+}
+
+.ex-stats-bars.is-year {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0.1rem;
+}
+
+.ex-stats-bar-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+.ex-stats-bar-col:disabled {
+    cursor: default;
+}
+
+.ex-stats-bar-track {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    block-size: 2.6rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.ex-stats-bars.is-year .ex-stats-bar-track {
+    block-size: 3rem;
+}

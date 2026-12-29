@@ -1,0 +1,335 @@
+@media (prefers-reduced-motion: reduce) {
+    .timeline-load-more,
+    .timeline-list .ledger-post,
+    .timeline-list .memo-block,
+    .timeline-list .memo-block::before,
+    .timeline-list .neodb-card,
+    .timeline-list .reading-card,
+    .timeline-list .strava-card,
+    .timeline-month-list .memo-block,
+    .timeline-month-list .memo-block::before,
+    .timeline-month-list .neodb-card,
+    .timeline-month-list .reading-card,
+    .timeline-month-list .strava-card {
+        transition: none;
+    }
+
+    .timeline-load-more:active:not(:disabled),
+    .timeline-list .ledger-post:active,
+    .timeline-list .neodb-card:active,
+    .timeline-list .reading-card:active,
+    .timeline-list .strava-card:active,
+    .timeline-month-list .neodb-card:active,
+    .timeline-month-list .reading-card:active,
+    .timeline-month-list .strava-card:active {
+        transform: none;
+    }
+}
+
+.timeline-list .memo-block:hover,
+.timeline-list .memo-block:focus-within,
+.timeline-list .ledger-post:hover,
+.timeline-list .ledger-post:focus-within,
+.timeline-list .neodb-card:hover,
+.timeline-list .strava-card:hover,
+.timeline-list .reading-card:hover,
+.timeline-month-list .memo-block:hover,
+.timeline-month-list .neodb-card:hover,
+.timeline-month-list .strava-card:hover,
+.timeline-list .neodb-card:focus-within,
+.timeline-list .strava-card:focus-within,
+.timeline-list .reading-card:focus-within,
+.timeline-month-list .memo-block:focus-within,
+.timeline-month-list .neodb-card:focus-within,
+.timeline-month-list .reading-card:focus-within,
+.timeline-month-list .strava-card:focus-within {
+    --memo-border-color: color-mix(in srgb, var(--color-link) 34%, var(--surface-card-border));
+    border-color: color-mix(in srgb, var(--color-link) 34%, var(--surface-card-border));
+    transform: translateY(-1px);
+    box-shadow: 0 5px 18px rgb(0 0 0 / 0.06);
+}
+
+.card-foot {
+    display: flex;
+    /* 时间戳靠左下角：右下角让给 Reaction 角标（inset-inline-end: 10px） */
+    justify-content: flex-start;
+    margin-block-start: 0.55rem;
+}
+.card-time {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+}
+.ledger-row:hover .card-time,
+.ledger-row:focus-within .card-time {
+    opacity: 1;
+}
+
+@media (max-width: 34rem) {
+    .ledger-row {
+        --ledger-row-gap: 1.4rem;
+    }
+    .ledger-post {
+        padding: 0.65rem 0.75rem 0.7rem;
+    }
+    .ledger-post.has-thumb {
+        padding-inline-end: calc(7rem + 0.75rem);
+    }
+    .ledger-post .post-thumb {
+        inline-size: 7rem;
+    }
+}
+
+/* Ledger memo bubble (方案 B · 无白底微倾斜叠放照片条带) */
+.rx-card--fit {
+    max-inline-size: min(100%, 38rem);
+}
+
+.rx-card--fit > .memo-block {
+    max-inline-size: 100%;
+}
+
+.memo-block {
+    --bubble-bg: var(--surface-card);
+    --memo-border-color: var(--surface-card-border);
+    --memo-img-outline: color-mix(in srgb, var(--body-font-color) 11%, transparent);
+    --memo-img-bg: var(--gray-100);
+    position: relative;
+    inline-size: fit-content;
+    max-inline-size: min(100%, 38rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0.65rem 0.85rem 0.72rem;
+    border: 1px solid var(--memo-border-color);
+    border-radius: var(--radius-card-round, 12px);
+    background: var(--bubble-bg);
+    box-shadow: var(--surface-card-shadow);
+}
+
+.memo-block::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 1rem;
+    left: -5px;
+    box-sizing: border-box;
+    inline-size: 9px;
+    block-size: 9px;
+    background: var(--bubble-bg);
+    border-left: 1px solid var(--memo-border-color);
+    border-bottom: 1px solid var(--memo-border-color);
+    border-bottom-left-radius: 2.5px;
+    transform: rotate(45deg);
+    pointer-events: none;
+    transition: border-color var(--motion-fast) var(--ease-out);
+}
+
+.memo-block.short-text {
+    padding: 0.56rem 0.88rem;
+}
+
+.memo-text-wrap {
+    position: relative;
+    z-index: 2;
+    min-inline-size: 0;
+}
+
+.memo-text {
+    position: relative;
+    max-block-size: 10rem;
+    overflow: hidden;
+    line-height: 1.72;
+    transition: max-block-size 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.memo-text.is-expanded {
+    max-block-size: var(--memo-expanded-height, 100rem);
+    animation: memo-expand 260ms ease-out both;
+}
+
+.memo-text.is-collapsed::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    block-size: 3rem;
+    background: linear-gradient(to bottom, transparent 0%, var(--bubble-bg) 88%, var(--bubble-bg) 100%);
+    pointer-events: none;
+}
+
+/* 展开/收起按钮独立成行（不压字），恢复基线居中胶囊箭头样式 */
+.memo-more-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-block-start: 0.35rem;
+}
+
+.memo-more-bar[hidden] {
+    display: none;
+}
+
+.memo-more {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 1.35rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--body-font-color) 12%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--body-font-color) 4%, transparent);
+    color: var(--body-font-color);
+    cursor: pointer;
+    transform: none;
+}
+
+.memo-more:hover {
+    background: color-mix(in srgb, var(--body-font-color) 8%, transparent);
+    border-color: color-mix(in srgb, var(--body-font-color) 22%, transparent);
+}
+
+.memo-more:active {
+    transform: scale(0.97);
+}
+
+.memo-more:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+.memo-more:not([hidden]) {
+    animation: memo-more-fade 180ms ease-out both;
+}
+
+.memo-more[hidden] {
+    display: none;
+}
+
+.memo-more svg {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    transition: transform 180ms ease;
+}
+
+.memo-more[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+}
+
+@keyframes memo-more-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes memo-expand {
+    from {
+        opacity: 0.72;
+        transform: translateY(-2px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.memo-block .memo-content {
+    color: var(--body-font-color);
+    line-height: 1.72;
+    overflow-wrap: anywhere;
+}
+
+.memo-block .memo-content p {
+    margin-block: 0;
+}
+
+.memo-block .memo-content p + p {
+    margin-block-start: 0.45rem;
+}
+
+.memo-block .memo-content :first-child {
+    margin-block-start: 0;
+}
+
+.memo-block .memo-content :last-child {
+    margin-block-end: 0;
+}
+
+/* 媒体画廊（单图自适应分桶 + 多图等高横排条带，无双重 padding） */
+.memo-photo-gallery {
+    position: relative;
+    z-index: 2;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.memo-photo-stack {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.memo-photo-stack.is-single {
+    display: block;
+    max-inline-size: 100%;
+}
+
+.memo-photo-stack.is-single-video {
+    display: block;
+    max-inline-size: min(100%, 28rem);
+}
+
+/* 2 张及以上：微倾斜叠放照片条带（无拍立得白底相框，保留倾斜/叠压/悬停回正/缩放/右侧让位） */
+.memo-block:has(.memo-photo-stack.is-strip) {
+    gap: 0;
+    padding-block-end: 0;
+}
+
+/* 条带自带顶部内边距（= 单图文字→照片间距），图片是首个子元素时只留够 hover 抬起/倾角外扩的缓冲 */
+.memo-block > .memo-photo-gallery:first-child > .memo-photo-stack.is-strip {
+    padding-block-start: 0.5rem;
+}
+
+.memo-photo-stack.is-strip {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* 视觉间距口径与单图一致：顶部 0.75rem ≈ 单图 gap 0.625rem + 倾角外扩（最宽 2°/282px ≈ 5px），
+       底部 0.72rem 与单图气泡底边一致；左右内边距保证右侧让位（1.25rem）、hover 放大抬起
+       （scale 1.035 + translateY(-2px)）与阴影都在 padding box 内，不被 overflow 裁切 */
+    padding: 0.75rem 1.25rem 0.72rem 0.65rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-thumb-color) var(--sb-track-color);
+}
+
+/* 原生滚动条只在没有 JS（按钮不可用）时作为兜底；JS 接管后隐藏，改用两侧按钮翻页 */
+.memo-photo-gallery[data-gallery-ready='true'] .memo-photo-stack.is-strip {
+    scrollbar-width: none;
+}
+
+.memo-photo-gallery[data-gallery-ready='true'] .memo-photo-stack.is-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.memo-photo-stack.is-strip::-webkit-scrollbar {
+    block-size: var(--sb-size);
+    background: var(--sb-track-color);
+}
+
+.memo-photo-stack.is-strip::-webkit-scrollbar-track {
+    background: var(--sb-track-color);
+    border-radius: 3px;
+}
+
+.memo-photo-stack.is-strip::-webkit-scrollbar-thumb {
+    background: var(--sb-thumb-color);
+    border-radius: 3px;
+}

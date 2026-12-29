@@ -1,0 +1,177 @@
+.ex-timeline .rail-marker::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: 50%;
+    inline-size: 3px;
+    background: var(--body-background);
+    transform: translateX(-50%);
+}
+
+.ex-timeline .rail-marker svg {
+    position: relative;
+    z-index: 1;
+    inline-size: 0.78rem;
+    block-size: 0.78rem;
+    stroke-width: 2;
+    overflow: visible;
+}
+
+.ex-timeline .ledger-row.is-active .rail-marker {
+    color: var(--color-link);
+}
+
+.ex-timeline .ledger-body {
+    grid-column: 2;
+    grid-row: 2;
+    min-inline-size: 0;
+}
+
+.ex-timeline .ledger-content {
+    min-inline-size: 0;
+}
+
+/* ---------- 运动卡片：外观沿用 blocks/_strava-card.scss，这里只补运动页的交互 ---------- */
+.ex-timeline .strava-cards {
+    display: grid;
+    /* 与首页时间线一致：两列。单张卡片只占左列，不再拉满整行（老板 2026-11-29 口径）；
+       窄屏（≤60rem）由下面那条规则回成一张一行。 */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+}
+
+.ex-timeline .strava-card {
+    cursor: pointer;
+    transition:
+        transform var(--motion-fast) var(--ease-out),
+        border-color var(--motion-fast) var(--ease-out),
+        box-shadow var(--motion-fast) var(--ease-out);
+}
+
+/* 和首页时间线相同的入场方式：月份行进入视口时，卡片区域一起淡入上浮 */
+@media (prefers-reduced-motion: no-preference) {
+    .ex-timeline .ex-month-row.reveal-ready .ledger-body {
+        opacity: 0.65;
+        transform: translateY(8px);
+    }
+
+    .ex-timeline .ex-month-row.reveal-ready.is-visible .ledger-body {
+        opacity: 1;
+        transform: translateY(0);
+        transition:
+            opacity var(--motion-base) var(--ease-out),
+            transform var(--motion-slow) var(--ease-out);
+    }
+}
+
+.ex-timeline .strava-card:hover,
+.ex-timeline .strava-card:focus-within {
+    border-color: color-mix(in srgb, var(--color-link) 34%, var(--surface-card-border));
+    transform: translateY(-1px);
+    box-shadow: 0 5px 18px rgb(0 0 0 / 0.06);
+}
+
+.ex-timeline .strava-card:active {
+    transform: translateY(0) scale(0.99);
+}
+
+.ex-timeline .strava-card.is-active {
+    border-color: var(--color-link);
+    box-shadow: 0 0 0 0.5px var(--color-link);
+}
+
+/* 运动页卡片列更窄，统计列间距比首页版略小 */
+.ex-timeline .strava-stats {
+    column-gap: 0.75rem;
+}
+
+@media screen and (max-width: 22rem) {
+    .ex-timeline .strava-stats {
+        column-gap: 0.35rem;
+    }
+
+    .ex-timeline .strava-stats dd {
+        font-size: 0.75rem;
+    }
+}
+
+.ex-timeline .entry-title {
+    margin: 0;
+    color: var(--body-font-color);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+}
+
+.ex-timeline .entry-title a {
+    color: var(--body-font-color);
+    text-decoration: none;
+}
+
+.ex-timeline .entry-title a:hover {
+    color: var(--color-hover-link);
+}
+
+.ex-timeline .ext {
+    margin-inline-start: 0.15rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+.ex-empty {
+    margin: 2rem 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    text-align: center;
+}
+
+/* ---------- 移动端 ---------- */
+@media screen and (max-width: 60rem) {
+    .ex-timeline .strava-cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* 筛选器和首页时间线一样：小屏横向滚动，不折成两排 */
+@media screen and (max-width: 34rem) {
+    .ex-map-filter .filter-chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-block-end: 0.2rem;
+        scrollbar-width: none;
+    }
+
+    .ex-map-filter .filter-chips::-webkit-scrollbar {
+        display: none;
+    }
+
+    .ex-map-filter .filter-chip {
+        flex: none;
+    }
+}
+
+@media screen and (max-width: 47.84rem) {
+    /* 抽屉的层级由全局那套决定（抽屉 95 / 遮罩 94）。这里原来有一份
+       `z-index: 40 / 35` 的旧覆盖（当年吸顶地图层级更高），会把抽屉压到
+       顶栏（60）和地图下面，抽屉一开就被顶栏盖掉半截。地图现在最高 35，
+       交给全局层级即可，不要再覆盖。 */
+    .ex-map-viewport {
+        --ex-map-full: 13rem;
+        --ex-map-stuck: 10rem;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ex-map-hero,
+    .ex-map-viewport,
+    .ex-map-canvas,
+    .ex-map-card,
+    .ex-timeline .strava-card,
+    .ex-tab {
+        transition: none;
+    }
+}

@@ -1,0 +1,334 @@
+.ex-fp-tip[data-placement='bottom']::after {
+    inset-block-start: -8.5px;
+    inset-inline-start: calc(var(--tip-arrow, 50%) - 5.5px);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.ex-fp-tip[data-placement='left']::before {
+    inset-inline-end: -10px;
+    inset-block-start: calc(var(--tip-arrow, 50%) - 5.5px);
+    clip-path: polygon(0 0, 0 100%, 100% 50%);
+}
+
+.ex-fp-tip[data-placement='left']::after {
+    inset-inline-end: -8.5px;
+    inset-block-start: calc(var(--tip-arrow, 50%) - 5.5px);
+    clip-path: polygon(0 0, 0 100%, 100% 50%);
+}
+
+.ex-fp-tip[data-placement='right']::before {
+    inset-inline-start: -10px;
+    inset-block-start: calc(var(--tip-arrow, 50%) - 5.5px);
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+
+.ex-fp-tip[data-placement='right']::after {
+    inset-inline-start: -8.5px;
+    inset-block-start: calc(var(--tip-arrow, 50%) - 5.5px);
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+
+/* 单点 tooltip 里的游记链接 */
+.ex-fp-tip-article {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-inline-size: 0;
+    padding: var(--tip-row-pad);
+    border-radius: var(--tip-row-radius);
+    color: inherit;
+    text-decoration: none;
+    transition:
+        background 140ms ease,
+        color 140ms ease;
+}
+
+/* 和聚合气泡的地名项同一套 hover / focus 表现：整行浅底 + 主题色，不靠下划线 */
+.ex-fp-tip-article:hover,
+.ex-fp-tip-article:focus-visible {
+    background: var(--tip-row-bg);
+    color: var(--color-link);
+    text-decoration: none;
+}
+
+.ex-fp-tip-article:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 1px;
+}
+
+/* 超过 6 条的提示文字 */
+.ex-fp-tip-more {
+    margin: 0.35rem 0 0;
+    color: var(--gray-700);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+/* 聚合 tooltip 里的地名是可点按钮：点了直接飞到那个标点 */
+.ex-fp-tip-place {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-inline-size: 0;
+    padding: var(--tip-row-pad);
+    margin: 0;
+    border: 0;
+    border-radius: var(--tip-row-radius);
+    background: transparent;
+    color: inherit;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    text-align: start;
+    cursor: pointer;
+    transition:
+        background 140ms ease,
+        color 140ms ease;
+}
+
+.ex-fp-tip-place:hover,
+.ex-fp-tip-place:focus-visible {
+    background: var(--tip-row-bg);
+    color: var(--color-link);
+}
+
+.ex-fp-tip-place:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 1px;
+}
+
+.ex-fp-tip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ex-fp-tip-count {
+    flex: none;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+}
+
+/* ---------- 地图内右上角筛选 HUD（按钮 + 桌面面板） ---------- */
+.ex-fp-filter {
+    position: absolute;
+    z-index: 12;
+    inset-block: 0.7rem;
+    inset-inline-end: 0.7rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    inline-size: 14.5rem;
+    /* 容器本身透明，只让按钮和面板接管指针，别挡住地图拖拽 */
+    pointer-events: none;
+}
+
+.ex-fp-filter-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.32rem;
+    block-size: 1.8rem;
+    padding: 0 0.7rem;
+    border: 1px solid var(--ex-fp-line);
+    border-radius: 999px;
+    background: var(--ex-fp-glass);
+    color: var(--body-font-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+    box-shadow: var(--ex-fp-shadow);
+    backdrop-filter: var(--bk-bend, var(--ex-fp-blur));
+    -webkit-backdrop-filter: var(--bk-bend, var(--ex-fp-blur));
+    transition:
+        color 160ms ease,
+        border-color 160ms ease;
+}
+
+.ex-fp-filter-btn svg {
+    inline-size: 0.85rem;
+    block-size: 0.85rem;
+}
+
+.ex-fp-filter-btn:hover,
+.ex-fp-filter-btn[aria-expanded='true'] {
+    border-color: color-mix(in srgb, var(--color-link) 50%, var(--ex-fp-line));
+    color: var(--color-link);
+}
+
+.ex-fp-filter-btn:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+.ex-fp-filter-badge {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 1rem;
+    block-size: 1rem;
+    padding: 0 0.2rem;
+    border-radius: 999px;
+    background: var(--color-link);
+    color: var(--body-background);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* 桌面面板：从按钮正下方展开，一直撑到地图底部，内容自己滚 */
+.ex-fp-filter-panel {
+    display: flex;
+    /* 0 1 auto：内容少就只占内容高，内容多才被容器压到上限并在树内部滚动 */
+    flex: 0 1 auto;
+    flex-direction: column;
+    inline-size: 100%;
+    min-block-size: 0;
+    margin-block-start: 0.5rem;
+    overflow: hidden;
+    border: 1px solid var(--ex-fp-line);
+    border-radius: 0.8rem;
+    /* 和 tooltip / HUD 同一套玻璃表面，不再用实色白 */
+    background: var(--ex-fp-glass);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+    pointer-events: auto;
+    backdrop-filter: var(--ex-fp-blur);
+    -webkit-backdrop-filter: var(--ex-fp-blur);
+    transform-origin: top right;
+    animation: ex-fp-pop 170ms ease-out;
+}
+
+@keyframes ex-fp-pop {
+    from {
+        opacity: 0;
+        transform: translateY(-0.35rem) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ex-fp-filter-panel {
+        animation: none;
+    }
+}
+
+.ex-fp-filter-panel:focus {
+    outline: none;
+}
+
+.ex-fp-filter-head {
+    flex: none;
+    padding: 0.6rem 0.75rem 0.35rem;
+}
+
+.ex-fp-filter-title {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.ex-fp-filter-meta {
+    margin: 0.15rem 0 0;
+    color: var(--gray-700);
+    font-size: 0.75rem;
+    line-height: 1.45;
+}
+
+.ex-fp-filter-actions {
+    display: flex;
+    flex: none;
+    gap: 0.35rem;
+    padding: 0 0.75rem 0.5rem;
+}
+
+.ex-fp-filter-action {
+    padding: 0.15rem 0.55rem;
+    border: 1px solid var(--ex-fp-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--gray-700);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    cursor: pointer;
+    transition:
+        color 140ms ease,
+        border-color 140ms ease;
+}
+
+.ex-fp-filter-action:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--color-link) 50%, var(--ex-fp-line));
+    color: var(--color-link);
+}
+
+.ex-fp-filter-action:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.ex-fp-filter-action:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+/* ---------- 两级筛选树：省份行 + 展开后的标点 ---------- */
+.ex-fp-tree {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 0.4rem 0.55rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-thumb-color) var(--sb-track-color);
+}
+
+.ex-fp-tree::-webkit-scrollbar {
+    inline-size: var(--sb-size);
+}
+
+.ex-fp-tree::-webkit-scrollbar-track {
+    border-radius: 3px;
+    background: var(--sb-track-color);
+}
+
+.ex-fp-tree::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--sb-thumb-color);
+}
+
+.ex-fp-province + .ex-fp-province {
+    border-block-start: 1px solid color-mix(in srgb, var(--ex-fp-line) 70%, transparent);
+}
+
+.ex-fp-province-row {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    min-inline-size: 0;
+}
+
+.ex-fp-check {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.4rem;
+    min-inline-size: 0;
+    padding: 0.32rem 0.35rem;
+    border-radius: 0.4rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: background 140ms ease;
+}
+
+.ex-fp-check:hover {
+    background: color-mix(in srgb, var(--body-font-color) 5%, transparent);
+}

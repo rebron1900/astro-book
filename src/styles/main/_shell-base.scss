@@ -1,0 +1,420 @@
+@use '../defaults' as *;
+@use '../utils' as *;
+
+:root {
+    scrollbar-gutter: stable;
+}
+
+html {
+    --from: 100% 0 0 0;
+
+    font-size: $font-size-base;
+    scroll-behavior: smooth;
+    touch-action: manipulation;
+
+    /* 大屏阶梯放大根字号：全站基于 rem，三列比例、字号与卡片密度等比提升 */
+    @media screen and (min-width: 1680px) {
+        font-size: 17px;
+    }
+
+    @media screen and (min-width: 2200px) {
+        font-size: 18px;
+    }
+}
+
+body {
+    min-width: $body-min-width;
+    color: var(--body-font-color);
+    background: var(--body-background);
+
+    font-weight: $body-font-weight;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    box-sizing: border-box;
+    * {
+        box-sizing: inherit;
+    }
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+    font-weight: var(--fw-semibold);
+}
+
+a {
+    text-decoration: none;
+    color: var(--color-link);
+    transition: color 0.3s;
+
+    &:hover {
+        color: var(--color-hover-link);
+        transition: color 0.3s;
+    }
+}
+
+img {
+    vertical-align: baseline;
+}
+
+:focus {
+    @include outline;
+}
+
+.atk-main-editor:focus-within,
+#book-search-input:focus,
+#atk-memoslist .atk-content:hover,
+.db--item:hover,
+.footer-map:hover,
+.book-columns > div:hover {
+    box-shadow: 0px 0px 30px 0px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--gray-700) !important;
+    outline: 0;
+}
+
+.atk-main-editor,
+#book-search-input {
+    transition:
+        border-color var(--motion-fast) var(--ease-out),
+        box-shadow var(--motion-fast) var(--ease-out);
+}
+
+aside nav ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    li {
+        margin: 1em 0;
+        position: relative;
+    }
+
+    ul {
+        padding-inline-start: $padding-16;
+    }
+}
+
+ul.pagination {
+    display: flex;
+    justify-content: center;
+    list-style-type: none;
+    padding-inline-start: 0px;
+
+    .page-item a {
+        padding: $padding-16;
+    }
+}
+
+.container {
+    max-width: 73rem;
+    margin: 0 auto;
+    position: relative;
+}
+
+.book-icon {
+    height: 1em;
+    margin-inline-end: 0.5em;
+    width: 1em;
+    vertical-align: middle;
+}
+
+.book-copy {
+    .book-collspan {
+        color: var(--gray-700);
+    }
+}
+
+.book-brand {
+    display: flex;
+    align-items: center;
+    margin-top: 0;
+    margin-bottom: $padding-16;
+
+    img {
+        height: 1.8em;
+        width: 1.8em;
+        margin-inline-end: $padding-8;
+    }
+    .site-description {
+        width: 180px;
+        font-size: var(--fs-xs);
+        color: var(--gray-700);
+        line-height: var(--lh-normal);
+    }
+    .brand-info {
+        min-inline-size: 0;
+    }
+    .brand-title-row {
+        min-inline-size: 0;
+    }
+    .site-title {
+        min-inline-size: 0;
+        text-decoration: none;
+        font-weight: var(--fw-bold);
+        color: var(--color-link);
+        /* 收紧行高使 CJK 字面视觉中线贴近行框中线，与徽标视觉居中（实测偏差 <0.5px） */
+        line-height: 1.1;
+
+        svg {
+            margin-left: 5px;
+            width: 20px;
+            fill: var(--color-hover-link);
+            stroke: var(--body-background);
+        }
+    }
+
+    .site-logo {
+        position: relative;
+
+        img {
+            border-radius: $border-radius;
+        }
+    }
+
+    .actives {
+        position: absolute;
+        right: 3px;
+        bottom: -5px;
+        width: 20px;
+        height: 20px;
+        display: none;
+        animation: activesInFromRight 0.5s ease-in-out forwards;
+
+        img {
+            width: 20px !important;
+            height: 20px !important;
+            margin-inline-end: 0px;
+        }
+        &.exit {
+            animation: activesOutToLeft 0.5s ease-in-out forwards;
+        }
+    }
+}
+
+@keyframes activesOutToLeft {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+}
+
+@keyframes activesInFromRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes menuFlagFloat {
+    0%,
+    100% {
+        transform: translate(-10px, -2px);
+    }
+    50% {
+        transform: translate(-10px, 2px);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-astro-transition] .menu-flag-marker {
+        view-transition-name: menu-flag-marker;
+        animation: none;
+        transform: translateX(-10px);
+    }
+
+    ::view-transition-group(menu-flag-marker) {
+        animation-duration: 360ms;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    ::view-transition-old(menu-flag-marker),
+    ::view-transition-new(menu-flag-marker) {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+
+    ::view-transition-old(menu-flag-marker) {
+        opacity: 0;
+    }
+}
+
+.book-menu {
+    flex: 0 0 $menu-width;
+    font-size: $font-size-14;
+
+    .book-menu-content {
+        width: $menu-width;
+        padding: $padding-16;
+
+        -ms-overflow-style: none; /* 对于 IE 和 Edge */
+        scrollbar-width: none; /* 对于 Firefox */
+
+        @include fixed;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .book-menu-nav {
+        .book-collspan {
+            position: relative;
+            padding-left: 0;
+        }
+        .menu-flag-item {
+            position: relative;
+
+            > .menu-flag-marker {
+                position: absolute;
+                inset-block-start: 0.1em;
+                inset-inline-start: 0;
+                display: block;
+                width: 5px;
+                height: 1.2em;
+                border-radius: var(--sb-size);
+                background-color: var(--color-link);
+                transform: translateX(-10px);
+
+                @media (prefers-reduced-motion: no-preference) {
+                    animation: menuFlagFloat 1.8s ease-in-out infinite;
+                    will-change: transform;
+                }
+            }
+        }
+
+        a.current {
+            display: block;
+            color: var(--color-link);
+            font-weight: 600;
+        }
+    }
+
+    a,
+    label {
+        cursor: pointer;
+        word-wrap: break-word;
+        color: inherit;
+
+        svg {
+            width: 1.2em;
+            height: 1.2em;
+            vertical-align: text-top;
+        }
+
+        &:hover {
+            color: var(--color-hover-link);
+        }
+    }
+
+    a.active {
+        color: var(--color-link);
+    }
+
+    input.toggle + label + ul {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.2s ease-in-out;
+        will-change: max-height; /* 优化动画性能 */
+    }
+
+    input.toggle:checked + label + ul {
+        max-height: 1000px; /* 使用一个足够大的值确保内容完全展开 */
+        transition: max-height 0.2s ease-in-out; /* 延长展开时间使动画更流畅 */
+    }
+
+    input.toggle:checked + label + ul > li:hover {
+        color: var(--color-hover-link);
+    }
+
+    input.toggle + label::after {
+        content: '▸';
+    }
+
+    input.toggle:checked + label::after {
+        content: '▾';
+    }
+
+    /* 「配色」那一行：图标与文字同一档间距（对齐其它行里 .book-icon 的 0.5em 外边距），
+       图标直接当 flex 子项，不再包一层 span，尺寸和垂直居中跟路线牌的行一致 */
+    .book-theme .theme-toggle-main {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        min-inline-size: 0;
+
+        > svg {
+            flex: none;
+        }
+    }
+}
+
+// for RTL support
+body[dir='rtl'] .book-menu {
+    input.toggle + label::after {
+        content: '◂';
+    }
+
+    input.toggle:checked + label::after {
+        content: '▾';
+    }
+}
+
+.book-section-flat {
+    margin: $padding-16 * 2 0;
+
+    > a,
+    > span,
+    > label,
+    > li {
+        font-weight: bolder;
+    }
+
+    > ul {
+        padding-inline-start: 0;
+    }
+}
+
+.book-page {
+    min-width: $body-min-width;
+    flex-grow: 1;
+    padding: $padding-16;
+}
+
+.book-post,
+.book-page {
+    margin-bottom: $padding-16 * 3;
+
+    .book-post-meta {
+        font-family: var(--font-sans);
+        font-variant-numeric: tabular-nums;
+
+        div {
+            display: flex;
+            align-items: center;
+        }
+
+        span {
+            margin-right: 0.8rem;
+        }
+    }
+}
+
+// 移动端悬浮顶栏的详细样式见文件末尾「移动端：磨砂玻璃顶栏 + 抽屉」一节。
+.book-header {
+    display: none;
+    margin-bottom: $padding-16;
+}
+
+.book-pagination svg.book-icon {
+    width: 1.5em;
+    height: 1.5em;
+}

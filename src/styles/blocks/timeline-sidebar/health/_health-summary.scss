@@ -1,0 +1,263 @@
+/* ==========================================================================
+   时间线侧栏 · health 频道样式（由 _timeline-sidebar.scss 按原顺序 @use）
+   ========================================================================== */
+
+/* ---------- 6. 健康：身体状态环 + 28天节律 + 交互体征示波器 + 体能平衡仪 ---------- */
+
+.tside[data-kind='health'] {
+    gap: 1.4rem;
+    /* 28 天节律柱、图例与全期占比条统一取身体状态环的 5 级语义色（绿→蓝→琥珀→橙→红），
+       并各掺 14% 正文色柔化饱和度，浅色/暗色主题下都清爽不刺眼 */
+    --ring-5: #10b981;
+    --ring-4: #3b82f6;
+    --ring-3: #f59e0b;
+    --ring-2: #f97316;
+    --ring-1: #ef4444;
+    --hl-1: color-mix(in srgb, var(--ring-1) 86%, var(--body-font-color));
+    --hl-2: color-mix(in srgb, var(--ring-2) 86%, var(--body-font-color));
+    --hl-3: color-mix(in srgb, var(--ring-3) 86%, var(--body-font-color));
+    --hl-4: color-mix(in srgb, var(--ring-4) 86%, var(--body-font-color));
+    --hl-5: color-mix(in srgb, var(--ring-5) 86%, var(--body-font-color));
+    --hl-0: color-mix(in srgb, var(--body-font-color) 8%, transparent);
+}
+
+.tside-hhero {
+    display: flex;
+    align-items: center;
+    gap: 0.72rem;
+    margin-block-start: 0.55rem;
+    --ring-color: var(--ring-4);
+}
+
+.tside-hhero[data-level='5'] {
+    --ring-color: var(--ring-5);
+}
+.tside-hhero[data-level='4'] {
+    --ring-color: var(--ring-4);
+}
+.tside-hhero[data-level='3'] {
+    --ring-color: var(--ring-3);
+}
+.tside-hhero[data-level='2'] {
+    --ring-color: var(--ring-2);
+}
+.tside-hhero[data-level='1'] {
+    --ring-color: var(--ring-1);
+}
+
+.tside-hring {
+    position: relative;
+    inline-size: 3.35rem;
+    block-size: 3.35rem;
+    flex-shrink: 0;
+}
+
+.tside-hring svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    transform: rotate(-90deg);
+}
+
+.tside-hring-track {
+    fill: none;
+    stroke: color-mix(in srgb, var(--body-font-color) 9%, transparent);
+    stroke-width: 5;
+}
+
+.tside-hring-fill {
+    fill: none;
+    stroke: var(--ring-color);
+    stroke-width: 5;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--ring-color) 35%, transparent));
+}
+
+.tside-hring-val {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--body-font-color);
+    font-size: var(--tside-fs-title);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.tside-hhero-body {
+    flex: 1;
+    min-inline-size: 0;
+}
+
+.tside-hhero-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem;
+}
+
+.tside-hhero-title {
+    color: var(--body-font-color);
+    font-size: var(--tside-fs-kpi);
+    font-weight: 600;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tside-hhero-note {
+    margin: 0.14rem 0 0;
+    color: var(--gray-600);
+    font-size: 0.75rem;
+    line-height: 1.38;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tside-hhero-sub {
+    margin: 0.16rem 0 0;
+    color: var(--text-muted);
+    font-size: var(--tside-fs-meta);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+}
+
+/* 28 天节律细柱状图（单排 28 根，底部基线对齐，顶部圆角） */
+.tside-hstrip-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.5px;
+    align-self: center;
+}
+
+.tside-hstrip-legend i {
+    display: block;
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 1.5px;
+}
+
+.tside-hstrip {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    block-size: 1.9rem;
+    margin-block-start: 0.52rem;
+}
+
+.tside-hstrip-cell {
+    display: block;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    block-size: var(--h, 8%);
+    border-radius: 2px 2px 1px 1px;
+    background: var(--hl-0);
+    cursor: default;
+    outline: none;
+    /* 只过渡透明度：悬停/聚焦都不改变高度或位置，杜绝抖动 */
+    transition: opacity 120ms ease;
+}
+
+/* 无记录的浅灰底桩：只有 3px，保持基线不断档 */
+.tside-hstrip-cell[data-level='0'] {
+    block-size: 3px;
+    border-radius: 1.5px;
+    opacity: 0.75;
+}
+
+/* 单柱高亮：其余柱略降透明度，几何尺寸恒定 */
+.tside-hstrip:hover .tside-hstrip-cell,
+.tside-hstrip:focus-within .tside-hstrip-cell {
+    opacity: 0.42;
+}
+
+.tside-hstrip-cell:hover,
+.tside-hstrip-cell:focus-visible {
+    opacity: 1;
+}
+
+/* 高亮选择器带上父级提高优先级，确保被悬浮/聚焦的那根柱不被上面的降透明规则压住 */
+.tside-hstrip .tside-hstrip-cell:hover,
+.tside-hstrip .tside-hstrip-cell:focus-visible {
+    opacity: 1;
+}
+
+.tside-hstrip-cell:focus-visible {
+    box-shadow:
+        0 0 0 1.5px var(--body-background),
+        0 0 0 3px color-mix(in srgb, var(--body-font-color) 42%, transparent);
+}
+
+.tside-hstrip-cell[data-level='5'],
+.tside-hstrip-legend i[data-level='5'],
+.tside-hshares-seg[data-level='5'],
+.tside-hshares-meta i[data-level='5'] {
+    background: var(--hl-5);
+}
+
+.tside-hstrip-cell[data-level='4'],
+.tside-hstrip-legend i[data-level='4'],
+.tside-hshares-seg[data-level='4'],
+.tside-hshares-meta i[data-level='4'] {
+    background: var(--hl-4);
+}
+
+.tside-hstrip-cell[data-level='3'],
+.tside-hstrip-legend i[data-level='3'],
+.tside-hshares-seg[data-level='3'],
+.tside-hshares-meta i[data-level='3'] {
+    background: var(--hl-3);
+}
+
+.tside-hstrip-cell[data-level='2'],
+.tside-hstrip-legend i[data-level='2'],
+.tside-hshares-seg[data-level='2'],
+.tside-hshares-meta i[data-level='2'] {
+    background: var(--hl-2);
+}
+
+.tside-hstrip-cell[data-level='1'],
+.tside-hstrip-legend i[data-level='1'],
+.tside-hshares-seg[data-level='1'],
+.tside-hshares-meta i[data-level='1'] {
+    background: var(--hl-1);
+}
+
+/* 全期评级占比堆叠细条 */
+.tside-hshares {
+    margin-block-start: 0.6rem;
+}
+
+.tside-hshares-bar {
+    display: flex;
+    gap: 2px;
+    block-size: 5px;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.tside-hshares-seg {
+    display: block;
+    inline-size: var(--w, 0%);
+    block-size: 100%;
+    min-inline-size: 2px;
+    opacity: 0.85;
+    transition: opacity 120ms ease;
+}
+
+.tside-hshares-seg:hover {
+    opacity: 1;
+}
+
+.tside-hshares-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.55rem;
+    margin-block-start: 0.34rem;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,334 @@
+.ex-stats-best-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    min-inline-size: 0;
+}
+
+.ex-stats-best-label {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.ex-stats-best-value {
+    margin-inline-start: auto;
+    color: var(--body-font-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ex-stats-best-date {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.ex-stats-best-name {
+    overflow: hidden;
+    color: var(--body-font-color);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- 记录行 ---------- */
+.ex-stats-list,
+.ex-stats-marks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.02rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ex-stats-item {
+    display: grid;
+    grid-template-columns: auto 2.3rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.3rem;
+    inline-size: 100%;
+    padding: 0.22rem 0.25rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background 140ms ease;
+}
+
+.ex-stats-item:hover {
+    background: var(--gray-100);
+}
+
+.ex-stats-item.is-active {
+    background: color-mix(in srgb, var(--color-link) 9%, transparent);
+    box-shadow: inset 2px 0 0 var(--color-link);
+}
+
+.ex-stats-item:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: -1px;
+}
+
+.ex-stats-item-when {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.ex-stats-item-name {
+    overflow: hidden;
+    color: var(--body-font-color);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ex-stats-item-value {
+    color: var(--body-font-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ex-stats-line {
+    display: grid;
+    grid-template-columns: auto 3.7rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.32rem;
+    inline-size: 100%;
+    padding: 0.22rem 0.25rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background 140ms ease;
+}
+
+.ex-stats-line:hover {
+    background: var(--gray-100);
+}
+
+.ex-stats-line.is-active {
+    background: color-mix(in srgb, var(--color-link) 9%, transparent);
+    box-shadow: inset 2px 0 0 var(--color-link);
+}
+
+.ex-stats-line:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: -1px;
+}
+
+.ex-stats-line-label {
+    color: var(--gray-700);
+    font-size: 0.75rem;
+}
+
+.ex-stats-line-value {
+    overflow: hidden;
+    color: var(--body-font-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ex-stats-line-date {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* 右侧栏在 1280px 以下只有 16rem（内容宽约 206px）：指标格退回两列，
+   数字与单位才不会被挤掉（宁可多一行，也不要出现省略号）。 */
+@container (max-width: 265px) {
+    /* 窄栏里两列会挤到截断，退成一列 */
+    .ex-stats-sports.is-compact,
+    .ex-stats-marks.is-compact {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ex-stats-grid:not(.is-two) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ex-stats-week {
+        grid-template-columns: 1.9rem minmax(0, 1fr) auto;
+        gap: 0.3rem;
+    }
+
+    .ex-stats-item {
+        grid-template-columns: auto 2rem minmax(0, 1fr) auto;
+        gap: 0.25rem;
+    }
+
+    .ex-stats-cal-day {
+        block-size: 1.55rem;
+    }
+}
+
+/* 日历卡片：内容切换的淡入 + 标题居中 */
+.ex-cal-body {
+    padding: 0;
+    animation: ex-cal-in 240ms ease;
+}
+
+@keyframes ex-cal-in {
+    from {
+        opacity: 0.35;
+        transform: translateY(2px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* 上 / 下月按钮一边一个，月份标题居中 */
+.ex-stats-card--calendar .ex-stats-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.ex-stats-card--calendar .ex-stats-head-title {
+    grid-column: 2;
+    justify-self: center;
+}
+
+.ex-stats-card--calendar .ex-cal-nav {
+    inline-size: 1.4rem;
+    block-size: 1.4rem;
+    justify-self: start;
+}
+
+.ex-stats-card--calendar .ex-cal-nav:last-child {
+    justify-self: end;
+}
+
+/* ---------- 全部运动总览 ---------- */
+.ex-ov {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+}
+
+.ex-ov-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.ex-ov-title {
+    margin: 0;
+    color: var(--body-font-color);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.ex-ov-range {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ex-ov-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem 0.5rem;
+    margin: 0.6rem 0 0;
+}
+
+.ex-ov-metric {
+    min-inline-size: 0;
+}
+
+.ex-ov-metric dt {
+    display: flex;
+    align-items: center;
+    gap: 0.18rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.ex-ov-metric dd {
+    margin: 0.08rem 0 0;
+    color: var(--body-font-color);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.ex-ov-metric dd small {
+    margin-inline-start: 0.1rem;
+    color: var(--gray-700);
+    font-size: 0.6875rem;
+    font-weight: 500;
+}
+
+/* 侧栏内容宽约 201px：三列放不下「1101.99 km」这类宽数值，退成两列 */
+@container (max-width: 265px) {
+    .ex-ov-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.ex-ov-section {
+    margin: 0.7rem 0 0.3rem;
+    padding-block-start: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.ex-ov-share {
+    display: flex;
+    overflow: hidden;
+    block-size: 0.3rem;
+    border-radius: 999px;
+    background: var(--gray-100);
+}
+
+.ex-ov-share span {
+    min-inline-size: 2px;
+    block-size: 100%;
+}
+
+.ex-ov-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.18rem 0.55rem;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ex-ov-legend li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.22rem;
+    min-inline-size: 0;
+    font-size: 0.6875rem;
+}

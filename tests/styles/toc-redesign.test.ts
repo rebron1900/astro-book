@@ -96,7 +96,10 @@ describe('TOC V2 书目边栏：结构、编号与聚焦按钮', () => {
 describe('TOC V2 组件与样式约束', () => {
     const tocScss = readFileSync('src/styles/blocks/_article-toc.scss', 'utf8');
     const tocCss = compile('src/styles/blocks/_article-toc.scss', { style: 'expanded', quietDeps: true }).css;
-    const mainScss = readFileSync('src/styles/_main.scss', 'utf8');
+    const mainScss = readFileSync('src/styles/main/_shell-base.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/main/_layout-search.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/main/_drawer-responsive.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/main/_brand-status.scss', 'utf8');
     const tocAstro = readFileSync('src/components/islands/Toc.astro', 'utf8');
     const gardenAside = readFileSync('src/components/garden/GardenAside.astro', 'utf8');
     const gardenNote = readFileSync('src/components/garden/GardenNoteView.astro', 'utf8');
@@ -254,8 +257,13 @@ describe('全站侧栏零横向分割线', () => {
     it('运动 / 足迹右侧栏移除 ex-stats-divider、筛选与区块顶线，并增大 gap', () => {
         const activity = readFileSync('src/pages/activity.astro', 'utf8');
         const stats = readFileSync('src/components/islands/ExerciseStats.tsx', 'utf8');
-        const baseScss = readFileSync('src/styles/pages/exercise/_base.scss', 'utf8');
-        const statsScss = readFileSync('src/styles/pages/exercise/_stats.scss', 'utf8');
+        const baseScss = readFileSync('src/styles/pages/exercise/base/_layout-header.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/pages/exercise/base/_tabs-cards.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/pages/exercise/base/_timeline-responsive.scss', 'utf8');
+        const statsScss = readFileSync('src/styles/pages/exercise/stats/_overview-calendar.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/pages/exercise/stats/_bars-marks.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/pages/exercise/stats/_records-best.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/pages/exercise/stats/_overview-detail.scss', 'utf8');
 
         expect(activity).not.toContain('ex-stats-divider');
         expect(activity).not.toMatch(/<hr\b/);

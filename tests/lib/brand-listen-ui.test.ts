@@ -18,7 +18,10 @@ afterEach(() => {
 describe('左上角听歌徽标与统一浮卡（5A v5 定稿）', () => {
     it('Brand.astro 使用 5A S 档方框、3 环涟漪、音符/播放/暂停图标与两点页码，空闲保留原版 BadgeCheck 且无旧跑马/TV', () => {
         const brand = readFileSync('src/components/ui/Brand.astro', 'utf8');
-        const mainScss = readFileSync('src/styles/_main.scss', 'utf8');
+        const mainScss = readFileSync('src/styles/main/_shell-base.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/main/_layout-search.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/main/_drawer-responsive.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/main/_brand-status.scss', 'utf8');
 
         expect(brand).toContain('<BadgeCheck class="book-icon brand-check" />');
         expect(brand).toContain('class="brand-ripples"');
@@ -74,7 +77,9 @@ describe('左上角听歌徽标与统一浮卡（5A v5 定稿）', () => {
     });
 
     it('统一浮卡走同一个带箭头 SVG 裁切磨砂壳，且 _music-mini.scss 锁死 48×48 封面与相邻分隔线', () => {
-        const scss = readFileSync('src/styles/blocks/_music-mini.scss', 'utf8');
+        const scss = readFileSync('src/styles/blocks/music-mini/_cover-shell.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/blocks/music-mini/_listen-card.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/blocks/music-mini/_states-responsive.scss', 'utf8');
         const tooltipTs = readFileSync('src/lib/client/brand-status-tooltip.ts', 'utf8');
         const cardTs = readFileSync('src/lib/client/brand-status-card.ts', 'utf8');
 

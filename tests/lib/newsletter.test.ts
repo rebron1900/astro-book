@@ -210,8 +210,14 @@ describe('initNewsletter 表单交互', () => {
 
     it('弹窗底部 amber.pub 署名链接保持单行不被移动端抽屉链接规则覆盖为块级', () => {
         const component = readFileSync('src/components/ui/NewsletterSubscribe.astro', 'utf8');
-        const mainScss = readFileSync('src/styles/_main.scss', 'utf8');
-        const nlScss = readFileSync('src/styles/blocks/_newsletter.scss', 'utf8');
+        const mainScss = readFileSync('src/styles/main/_shell-base.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/main/_layout-search.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/main/_drawer-responsive.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/main/_brand-status.scss', 'utf8');
+        const nlScss = readFileSync('src/styles/blocks/newsletter/_base-tokens.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/blocks/newsletter/_mixins.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/blocks/newsletter/_inline-sidebar.scss', 'utf8') +
+        '\n' + readFileSync('src/styles/blocks/newsletter/_dialog-credit.scss', 'utf8');
 
         expect(component).toContain('class="nl-credit-link"');
         expect(mainScss).toContain('a:not(.toc-cat-link):not(.nl-credit-link)');

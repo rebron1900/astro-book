@@ -1,0 +1,337 @@
+.pv-page .pv-media-title {
+    display: -webkit-box;
+    margin: 0.3rem 0 0;
+    overflow: hidden;
+    color: var(--body-font-color);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.pv-page .pv-media-card:hover .pv-media-title {
+    color: var(--color-hover-link);
+}
+
+.pv-page .pv-media-rating {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.15rem;
+    margin-block-start: 0.25rem;
+    color: var(--badge-rating-ink, #b45309);
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+
+.pv-page .pv-media-rating small {
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-weight: 400;
+}
+
+.pv-page .pv-media-placeholder {
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: 100%;
+    color: var(--text-muted);
+    font-size: 1.6rem;
+    font-weight: 600;
+    background: var(--gray-100);
+}
+
+.pv-page .pv-empty {
+    padding-block: 2rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+@media (max-width: 34rem) {
+    .pv-page .pv-friend-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pv-page .pv-shelf-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem 0.7rem;
+    }
+
+    .pv-page .pv-lost-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 收藏室：目录式藏品，而不是海报墙。 */
+.pv-page .pv-collection-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    margin: 0 0 1.7rem;
+    padding-block: 0.7rem;
+    border-block: 1px solid var(--gray-200);
+}
+
+.pv-page .pv-collection-index a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    color: var(--gray-700);
+    font-size: var(--fs-xs);
+    text-decoration: none;
+}
+
+.pv-page .pv-collection-index a:hover {
+    color: var(--color-link);
+}
+
+.pv-page .pv-collection-index small {
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+}
+
+.pv-page .pv-collection-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+}
+
+.pv-page .pv-collection-item {
+    display: grid;
+    grid-template-columns: 4.2rem minmax(0, 1fr);
+    gap: 0.75rem;
+    min-inline-size: 0;
+    padding: 0.55rem;
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    corner-shape: squircle;
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
+    text-decoration: none;
+    transition:
+        transform var(--motion-instant) var(--ease-out),
+        border-color var(--motion-fast) ease,
+        background var(--motion-fast) ease;
+}
+
+.pv-page .pv-collection-item:hover {
+    border-color: color-mix(in srgb, var(--color-link) 36%, var(--surface-card-border));
+    background: color-mix(in srgb, var(--surface-card) 94%, var(--color-link));
+}
+
+.pv-page .pv-collection-item:active {
+    transform: scale(0.985);
+}
+
+.pv-page .pv-collection-cover {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-thumb);
+    background: var(--gray-100);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.08);
+}
+
+.pv-page .pv-collection-cover img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+
+.pv-page .pv-collection-meta {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 0.1rem;
+}
+
+.pv-page .pv-collection-kind {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.3;
+}
+
+.pv-page .pv-collection-item-title {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0.25rem 0 0;
+    color: var(--body-font-color);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.pv-page .pv-collection-item:hover .pv-collection-item-title {
+    color: var(--color-hover-link);
+}
+
+.pv-page .pv-collection-year {
+    margin-block-start: 0.3rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.pv-page .pv-collection-rating {
+    margin-block-start: 0.2rem;
+    color: var(--badge-rating-ink, #b45309);
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+
+.pv-page .pv-collection-rating small {
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-weight: 400;
+}
+
+@media (max-width: 34rem) {
+    .pv-page .pv-collection-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pv-page .pv-collection-item {
+        grid-template-columns: 3.6rem minmax(0, 1fr);
+        gap: 0.6rem;
+    }
+}
+
+.pv-page .pv-lost-list {
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 0.5rem;
+}
+
+.pv-page .pv-lost-item {
+    min-block-size: 2.1rem;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-media);
+    corner-shape: squircle;
+    background: var(--surface-card);
+}
+
+.pv-page .pv-lost-item span {
+    margin-inline-start: auto;
+    font-size: 0.75rem;
+}
+
+@media (max-width: 34rem) {
+    .pv-page .pv-friend-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+    }
+
+    .pv-page .pv-friend-card {
+        padding: 0.7rem 0.7rem 0.65rem;
+    }
+
+    .pv-page .pv-avatar {
+        inline-size: 1.45rem;
+        block-size: 1.45rem;
+        font-size: 0.75rem;
+    }
+
+    .pv-page .pv-friend-top {
+        gap: 0.45rem;
+    }
+
+    .pv-page .pv-friend-site-title {
+        font-size: 0.82rem;
+    }
+
+    .pv-page .pv-friend-domain {
+        font-size: 0.75rem;
+    }
+
+    .pv-page .pv-friend-latest {
+        margin-block-start: 0.65rem;
+        padding-block-start: 0.5rem;
+    }
+
+    .pv-page .pv-latest-label {
+        font-size: 0.75rem;
+    }
+
+    .pv-page .pv-friend-title {
+        font-size: 0.75rem;
+        line-height: 1.45;
+    }
+
+    .pv-page .pv-friend-date {
+        font-size: 0.75rem;
+    }
+
+    .pv-page .pv-lost-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 失联订阅图标必须限制尺寸，避免被文章图片样式放大。 */
+.pv-page .pv-lost-item img {
+    inline-size: 1rem;
+    block-size: 1rem;
+    max-inline-size: 1rem;
+    flex: 0 0 auto;
+    object-fit: contain;
+}
+
+/* 书影音：月份轴 + 当月多列卡片。 */
+.pv-page .pv-month-list {
+    margin-block-start: 1.8rem;
+}
+
+.pv-page .pv-month-section {
+    display: grid;
+    grid-template-columns: 3.4rem 1.1rem minmax(0, 1fr);
+    gap: 0.85rem;
+    align-items: start;
+}
+
+.pv-page .pv-month-section + .pv-month-section {
+    margin-block-start: 2.2rem;
+}
+
+.pv-page .pv-month-date {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.05rem;
+    padding-block-start: 0.08rem;
+    color: var(--gray-700);
+    font-variant-numeric: tabular-nums;
+}
+
+.pv-page .pv-month-year {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
+.pv-page .pv-month-value {
+    color: var(--body-font-color);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.pv-page .pv-month-rail {
+    position: relative;
+    display: flex;
+    align-self: stretch;
+    justify-content: center;
+}
+
+.pv-page .pv-month-rail::before {
+    content: '';
+    position: absolute;
+    inset-block: -2.2rem 0;
+    inline-size: 1px;
+    background: var(--gray-200);
+}
+
+.pv-page .pv-month-section:first-child .pv-month-rail::before {
+    inset-block-start: 0.55rem;
+}

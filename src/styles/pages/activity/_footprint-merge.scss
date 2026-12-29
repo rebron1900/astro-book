@@ -1,0 +1,269 @@
+.act-mode--footprint .ex-fp-tip {
+    max-inline-size: 15rem;
+    background: color-mix(in srgb, var(--body-background) 78%, transparent);
+}
+
+/* ---------- 游记列表：复用首页 / 足迹右栏的统一时间线 ---------- */
+
+/* 活动页内容列宽度和首页正文接近：日期列、行距直接用首页的几何，
+   每行都是「日期 + 竖线图标 + 文章卡片」，竖线在左侧合成一条连续时间轴 */
+.act-mode--footprint .ex-fp-panel .ledger-row {
+    --ledger-date-col: 3rem;
+    --ledger-row-gap: 1.7rem;
+}
+
+/* 同一天的游记卡片多列排：单条也占一列，不会被拉成整行满宽 */
+.act-mode--footprint .ex-fp-day-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+    gap: 1.1rem;
+}
+
+.act-mode--footprint .ex-fp-card {
+    position: relative;
+    display: block;
+    min-inline-size: 0;
+    block-size: 100%;
+    overflow: hidden;
+    padding: 1rem 1.25rem 0.9rem;
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--radius-card);
+    corner-shape: squircle;
+    background: var(--surface-card);
+    box-shadow: var(--surface-card-shadow);
+    transition:
+        transform 160ms ease,
+        border-color 160ms ease,
+        box-shadow 160ms ease;
+}
+
+/* 博客列表卡片的轻上浮 + 柔和描边 */
+.act-mode--footprint .ex-fp-card:hover,
+.act-mode--footprint .ex-fp-card:focus-within {
+    border-color: color-mix(in srgb, var(--color-link) 34%, var(--surface-card-border));
+    transform: translateY(-1px);
+    box-shadow: 0 5px 18px rgb(0 0 0 / 0.06);
+}
+
+.act-mode--footprint .ex-fp-card.is-active {
+    border-color: color-mix(in srgb, var(--color-link) 42%, var(--surface-card-border));
+}
+
+.act-mode--footprint .ex-fp-card .ex-fp-body {
+    gap: 0.45rem;
+    padding-block-end: 0;
+}
+
+.act-mode--footprint .ex-fp-card .ex-fp-row-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+}
+
+.act-mode--footprint .ex-fp-card .ex-fp-row-title a {
+    color: inherit;
+}
+
+.act-mode--footprint .ex-fp-card .ex-fp-row-text {
+    font-size: 0.875rem;
+    line-height: 1.7;
+    -webkit-line-clamp: 3;
+}
+
+/* 缩略图统一尺寸：不管 1 张、2 张还是 3 张，都按三列排、同高裁切，避免单图撑满卡片 */
+.act-mode--footprint .ex-fp-card .ex-fp-row-media,
+.act-mode--footprint .ex-fp-card .ex-fp-row-media.is-pair,
+.act-mode--footprint .ex-fp-card .ex-fp-row-media.is-single {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.3rem;
+}
+
+.act-mode--footprint .ex-fp-card .ex-fp-row-media img {
+    display: block;
+    inline-size: 100%;
+    block-size: 4.2rem;
+    aspect-ratio: auto;
+    border-radius: var(--radius-thumb);
+    object-fit: cover;
+}
+
+@media screen and (max-width: 47.84rem) {
+    /* 独立足迹页的 is-map-compact 会把地图压到 28svh；合并页固定一个高度，
+       所以把 compact 选择器的优先级也一起覆盖掉。
+       高度取基准窄屏的 15rem：卡片和地图是同一个数，地图才填得满。 */
+    .act-mode--footprint .ex-fp-map-wrap,
+    .act-mode--footprint .ex-fp.is-map-compact .ex-fp-map-wrap {
+        block-size: 15rem;
+        /* 基准样式给的最小高度也是 15rem；这里显式写一遍，防止和块高不一致时
+           卡片被撑高、地图底下露出一条空白带 */
+        min-block-size: 15rem;
+        max-block-size: 15rem;
+    }
+
+    /* 地图填满卡片：高度只由卡片这一处决定，地图不再自己定高 */
+    .act-mode--footprint .ex-fp-map {
+        block-size: 100%;
+    }
+}
+
+/* ---------- 右栏 ---------- */
+
+.act-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+}
+
+.act-side--footprint {
+    display: none;
+}
+
+body:has(.activity-page[data-activity-mode='footprint']) .act-side--exercise {
+    display: none;
+}
+
+body:has(.activity-page[data-activity-mode='footprint']) .act-side--footprint {
+    display: flex;
+}
+
+.act-side-title {
+    margin: 0 0 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* 成就行复用运动侧栏的纪录行样式，静态成就不要按钮光标 */
+.act-ov-records {
+    margin-block-start: 0.5rem;
+}
+
+.act-ov-record--static {
+    cursor: default;
+}
+
+.act-ov-record--static:hover {
+    background: transparent;
+}
+
+/* 活动页足迹侧栏的区块之间留出呼吸感；
+   .ex-stats-body 是实际装 section 的容器，间距要加在它身上而不是外层 stack */
+.act-side--footprint .ex-stats-stack,
+.act-side--footprint .ex-stats-body {
+    gap: 1.2rem;
+}
+
+.act-side--footprint .ex-stats-body {
+    display: flex;
+    flex-direction: column;
+}
+
+/* 成就行不再显示「北纬 / 东经」这类旧标记，三列即可 */
+.act-side--footprint .ex-ov-record {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+/* ---------- 分布柱状：标签 + 数值在上，轨道整行在下 ---------- */
+
+.act-bars {
+    display: grid;
+    gap: 0.42rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.act-bar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        'label value'
+        'track track';
+    align-items: baseline;
+    gap: 0.14rem 0.5rem;
+}
+
+.act-bar-label {
+    grid-area: label;
+    overflow: hidden;
+    color: var(--gray-700);
+    font-size: 0.6875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.act-bar-value {
+    grid-area: value;
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.act-bar-track {
+    grid-area: track;
+    block-size: 0.3rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--gray-500) 14%, transparent);
+    overflow: hidden;
+}
+
+.act-bar-fill {
+    display: block;
+    block-size: 100%;
+    inline-size: var(--w, 0%);
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--color-link) 70%, transparent);
+}
+
+/* ---------- 分布卡片的 tab ---------- */
+
+.act-tabs {
+    position: relative;
+}
+
+.act-tabs-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.act-tabs-head {
+    position: relative;
+    display: flex;
+    inline-size: 100%;
+    gap: 0.12rem;
+    margin-block-end: 0.55rem;
+    padding: 0.15rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--body-font-color) 5%, transparent);
+}
+
+/* 和顶部「运动 / 足迹」同一套滑块：选中底不再是文字自己的背景，而是滑动的胶囊 */
+.act-tabs-thumb {
+    --act-shift: 0px;
+    --act-sx: 1;
+    --act-sy: 1;
+    position: absolute;
+    inset-block: 0.15rem;
+    inset-inline-start: 0.15rem;
+    z-index: 0;
+    inline-size: calc((100% - 0.42rem) / 2);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--body-font-color) 76%, transparent);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.24),
+        inset 0 -1px 1px rgb(0 0 0 / 0.06),
+        0 2px 10px rgb(0 0 0 / 0.16);
+    -webkit-backdrop-filter: blur(6px) saturate(1.5);
+    backdrop-filter: blur(6px) saturate(1.5);
+    transform: translateX(var(--act-shift)) scale(var(--act-sx), var(--act-sy));
+    transform-origin: center;
+    transition:
+        transform 360ms var(--ease-spring),
+        background var(--motion-base) var(--ease-out),
+        box-shadow var(--motion-base) var(--ease-out);
+    will-change: transform;
+}
