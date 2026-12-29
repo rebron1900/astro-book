@@ -1,11 +1,115 @@
 [
   {
     "id": "2026-12-29",
-    "plays": 37,
-    "trackCount": 37,
-    "artists": 34,
-    "durationSecs": 6580,
+    "plays": 45,
+    "trackCount": 45,
+    "artists": 41,
+    "durationSecs": 8672,
     "tracks": [
+      {
+        "title": "思念是一种病",
+        "artist": "张震岳 / 蔡健雅",
+        "album": "OK",
+        "plays": 1,
+        "duration": 259,
+        "lastPlayedAt": 1798529621,
+        "time": "15:33",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/N61oLy0iLfEkZTHD2j87iA==/18693896697392706.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 147
+      },
+      {
+        "title": "下一个天亮",
+        "artist": "郭静",
+        "album": "下一个天亮",
+        "plays": 1,
+        "duration": 266,
+        "lastPlayedAt": 1798529355,
+        "time": "15:29",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/-ccXZvLLbvLQc99YEbylUA==/109951171316025348.jpg?param=240y240",
+        "genre": null,
+        "hue": 254
+      },
+      {
+        "title": "出现又离开 (Live)",
+        "artist": "梁博",
+        "album": "我是唱作人 第2期",
+        "plays": 1,
+        "duration": 403,
+        "lastPlayedAt": 1798528951,
+        "time": "15:22",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/mAV2OH6nPJd4XLwn80kwpA==/109951164054054313.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 333
+      },
+      {
+        "title": "情歌",
+        "artist": "梁静茹",
+        "album": "静茹&情歌",
+        "plays": 1,
+        "duration": 260,
+        "lastPlayedAt": 1798528593,
+        "time": "15:16",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/UfOKakR07SZ663uV6iJrmg==/109951172232905539.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 130
+      },
+      {
+        "title": "垃圾清理官",
+        "artist": "Keiko可口",
+        "album": "寻",
+        "plays": 1,
+        "duration": 191,
+        "lastPlayedAt": 1798528416,
+        "time": "15:13",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/f7HFbYew785HvyD-93mYLw==/109951169217347422.jpg?param=240y240",
+        "genre": null,
+        "hue": 141
+      },
+      {
+        "title": "茶花开了",
+        "artist": "王睿卓",
+        "album": "茶花开了",
+        "plays": 1,
+        "duration": 270,
+        "lastPlayedAt": 1798528147,
+        "time": "15:09",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/deLBSAVOOSGaXZ8M7nuwhQ==/109951172451774861.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 210
+      },
+      {
+        "title": "执着",
+        "artist": "许巍",
+        "album": "在路上……",
+        "plays": 1,
+        "duration": 278,
+        "lastPlayedAt": 1798527870,
+        "time": "15:04",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/4fstqUktGEIfi0IFN6i6Bg==/109951171415606565.jpg?param=240y240",
+        "genre": null,
+        "hue": 68
+      },
+      {
+        "title": "久久",
+        "artist": "张宇灵Zelf",
+        "album": "欢迎来到我的橙色宇宙",
+        "plays": 1,
+        "duration": 165,
+        "lastPlayedAt": 1798527705,
+        "time": "15:01",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/kdAoHGlAP2EH6ASs5R7x-g==/109951169632897828.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 315
+      },
       {
         "title": "鼓楼",
         "artist": "赵雷",
@@ -81,7 +185,7 @@
         "time": "14:24",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/kdAoHGlAP2EH6ASs5R7x-g==/109951169632897828.jpg?param=240y240",
-        "genre": null,
+        "genre": "说唱",
         "hue": 177
       },
       {
@@ -4000,7 +4104,7 @@
         "time": "16:57",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/WBuvfwag9OtDbU-f4mbM5A==/109951163237131764.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 239
       },
       {
@@ -8219,7 +8323,7 @@
         "time": "17:49",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/deLBSAVOOSGaXZ8M7nuwhQ==/109951172451774861.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 210
       },
       {
