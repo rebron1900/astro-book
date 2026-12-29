@@ -14,9 +14,10 @@
 | --- | --- | --- |
 | Batch 0 不可变基线 | `26ef14c` | 清缓存冷构建基线（`ci-local.mjs` 当时 6 步全绿），固化 18 个产物 CSS、1758 个 HTML 路由规则流指纹与 78 组多主题多视口截图/计算样式基线，并做未改代码自重复对照（78/78 通过零错位门禁） |
 | Batch 1 Sass 模块迁移 | `0d0d970` | 55 处活跃 `@import` 收敛（52 处转 `@use`，3 处 tippy 纯 CSS 移入位置不变的白名单 partial），删除空壳 `_variables.scss`，显式声明 `defaults`/`utils`/`badge` 跨文件符号依赖，`min-inline-size` 上移至嵌套规则上方消除 `mixed-decls`；18/18 产物 CSS sha256 与基线完全一致，`ci-local` 全绿 |
-| Batch 2 巨石拆分与 `is:global` 治理 | `f0a4a5a` | 15 个非豁免 SCSS 巨石按连续区段拆为 49 个 partial（单 partial 均 ≤447 行），入口保留原顺序 `@use`；`MenuOther.astro` 的 76 行 `is:global` 外迁至 `blocks/menu-other.scss` 由 frontmatter `import`；10 处测试原文读取改为按序拼接 partial 且不放宽断言；18/18 CSS sha256 仍与基线完全一致，`ci-local` 全绿 |
+| Batch 2 巨石拆分与 `is:global` 治理 | `f0a4a5a` | 15 个非豁免 SCSS 巨石按连续区段拆为 49 个 partial（单 partial 均 ≤447 行），入口保留原顺序 `@use`；`MenuOther.astro` 的 76 行 `is:global` 外迁至 `blocks/menu-other.scss` 由 frontmatter `import`；**8 个测试文件**的原文读取改为按序拼接 partial 且不放宽断言；18/18 CSS sha256 仍与基线完全一致，`ci-local` 全绿 |
 | Batch 3 语义安全治理 | `04bf7f0` | 删除 91 个严格三重零命中死规则块（约 752 行）与 7 个零引用自定义变量；浏览器 CSSOM 屏幕 78 组合 + `print` 实测后移除 3 处冗余 `!important`，非豁免保留的 `!important` 全部补具体原因注释；产物 CSS 净减 9,889 B；78 组视觉与计算样式对基线 0 错位，`ci-local` 全绿 |
-| Batch 4 门禁与文档 | 分支 HEAD（本报告提交） | 新增 `stylelint`、`stylelint-scss`、`stylelint-config-standard-scss` 至 `devDependencies`（runtime `dependencies` 0 改动）；新增 `.stylelintrc.cjs`、`scripts/check-styles.mjs` 并接入 `scripts/ci-local.mjs`；重写 `src/styles/README.md`、同步 `AGENTS.md`；`ci-local` 8 步全绿、`check-docs.mjs` 通过 |
+| Batch 4 门禁与文档 | `160332e`（`160332edfe905195a18a1b391a2e4e3cc9b64e51`） | 新增 `stylelint`、`stylelint-scss`、`stylelint-config-standard-scss` 至 `devDependencies`（runtime `dependencies` 0 改动）；新增 `.stylelintrc.cjs`、`scripts/check-styles.mjs` 并接入 `scripts/ci-local.mjs`；重写 `src/styles/README.md`、同步 `AGENTS.md`；`ci-local` 8 步全绿、`check-docs.mjs` 通过 |
+| Batch 4 独立审查后门禁补强 | 本报告同批脚本提交（仅改 `check-styles.mjs`、`ci-local.mjs` 与本报告，CSS/SCSS 0 改动） | 修复 `! important` / `!IMPORTANT` 绕过计数与注释检查；门禁遍历范围从 `.scss` 扩至 `.scss`+`.css`（显式豁免生成物 `animate-icons.css`、第三方 `normalize.css` 与既有 `plugins/**`、`_christmas.scss`）；tippy 白名单改为「总数恰为 3 且 3 条 multiset 各出现 1 次」；`ci-local.mjs --fast` 补跑 `check-styles.mjs --no-dist` |
 
 Batch 4 汇总相对基线的关键 diff：
 
@@ -109,6 +110,10 @@ Batch 4 汇总相对基线的关键 diff：
 - 单独验证过 `vitest run --maxWorkers=1`（156/1563 通过）与 Stylelint 负向测试（构造拼错的 `colr` 属性经 `--stdin` 输入，退出码为 2，证明未知属性检查有效拦截）。
 - Batch 4 最终集成后冷构建 `NODE_ENV=development node scripts/ci-local.mjs`（含 `lint:styles` 与 `check-styles.mjs` 的 8 步版本）→ **8/8 全部 PASS，退出码 0**（最近一次总耗时约 85s；`astro check` 0 error、`stylelint` 0 问题、`check-styles` 19 个 Sass 入口 0 警告且预算全过、隐私与泄露闸门通过）。
 - `node scripts/check-docs.mjs` → 通过（见提交前最后一次运行输出）。
+- 独立审查后门禁小修（仅改 `scripts/check-styles.mjs`、`scripts/ci-local.mjs` 与本报告，CSS/SCSS 0 改动）：
+  - 修改前复现 `! important`/`!IMPORTANT`、tippy 少 1 行、非豁免 `.css` 含 `@import`/`!important` 均错误返回 `exit 0`；修改后负向用例（`! important`、`!IMPORTANT`、tippy 缺 1 行、tippy 总行数 3 但重复 multiset、非豁免 `.css` 含 `@import` 或 `!IMPORTANT`）全部 `exit 1` 被拦，既有注释保留并改写为 `! important` 的正向对照 `exit 0`，临时改动均逐字节还原。
+  - `NODE_ENV=development VITEST_MAX_WORKERS=2 node scripts/ci-local.mjs --fast` → 7/7 PASS，实测执行「样式门禁 check-styles（源码与 Sass）」步骤；全量 `NODE_ENV=development VITEST_MAX_WORKERS=2 node scripts/ci-local.mjs` → 8/8 PASS（156 文件 / 1563 用例通过）。
+  - 全量构建后 `dist/_astro/*.css` 18/18 sha256 与改动前清单完全一致；`src/styles`、源码与全部红线文件 diff 均为 0；`node scripts/check-docs.mjs` 通过。
 
 ### 复跑方式（交给明鉴 / 知行）
 
@@ -131,5 +136,5 @@ node scripts/check-docs.mjs
 1. **视觉矩阵范围有限**：本轮像素与计算样式自动比对覆盖 13 条核心路由 × `light`/`dark`/`onojyun` × 2 个视口。以下场景**未做逐像素穷举**：其余主题 `auto`、`yayu`、`yuhang`、`herblue`、`dbushell`（hex 令牌替换因按 7 主题恒定性筛选未做近似替换而天然不影响这些主题；死规则与 `!important` 移除主要影响已验证组件，但仍建议明鉴抽查）；悬停、抽屉展开、弹窗打开、滚动中途、真机触摸与打印纸张实际输出未逐像素比对（`!important` 候选额外做了 `print` 计算属性断言与 `:hover` 排除保留）。
 2. **本地数据边界**：本地构建未拉取数字花园私有 vault（`.garden/content` 不存在），构建产物中 garden 集合为空，因此 `/garden/` 基线覆盖的是花园空态外壳而非真实笔记内容详情。默认构建内容源为仓库提交的 `ghost` 快照，未另跑 `BLOG_SOURCE=obsidian` 构建分支（本轮仅改样式层，不动内容源逻辑，但 `obsidian` 正文若含独有的内联类名，其死规则删除已把 `src/data/` 纳入检索，Obsidian 构建特有的动态正文类建议由明鉴在审查时留意）。
 3. **远端 CI 未运行**：`.github/workflows/ci.yml` 按要求未修改，远端 GitHub Actions 尚未运行新加的样式步骤；本地等价脚本 `scripts/ci-local.mjs` 8 步已全绿。`.stylelintrc.cjs` 为贴合项目关掉了部分格式/命名规则（理由已写入配置与 README），后续若要收紧格式规范需单独一批 `stylelint --fix` 处理并复测视觉。
-4. **仓外基线临时目录**：为做紧邻背靠背的基线对照，在 `/data/workspace/bots/筑成/css-baseline-worktree-084ff57` 建过临时 detached worktree（仅读不改源），交付核对完成后可清理移除；正式分支 worktree 为 `astro-book-css-normalization`。
+4. **仓外基线临时目录**：为做紧邻背靠背的基线对照，曾短暂使用 `/data/workspace/bots/筑成/css-baseline-worktree-084ff57` 临时 detached worktree（仅读不改源）；**该临时 worktree 在 Batch 4 交付前已清理移除**（复核 `git worktree list` 无此条目且目录不存在），仓外仅保留证据目录 `css-normalization-evidence/`，正式分支 worktree 为 `astro-book-css-normalization`。
 5. **授权边界**：本交付不代表已批准合并或上线。需先由明鉴做独立质量与浏览器回归审查，再由 1900/知行拍板是否合入 `main`，发布由守航按非强推流程执行。

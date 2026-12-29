@@ -8,10 +8,10 @@
  *
  * 检查项：
  *  1. 全量样式入口 Sass 编译通过且 0 警告（含 0 弃用警告）。
- *  2. 禁止新增 Sass `@import`：除 _vendor-tippy.scss 中 3 行第三方纯 CSS 白名单外必须归零。
- *  3. `!important` 治理：非豁免 SCSS 中每处代码级 `!important` 必须带行内「原因：...」块注释，
- *     且非豁免总数不得超过 Batch 3 治理后基线 124（只减不增）。
- *  4. 单文件行数预算：非豁免 SCSS 不超过 600 行（plugins/ 下历史/第三方文件与 _christmas.scss 豁免）。
+ *  2. 禁止新增 Sass/CSS `@import`：除 _vendor-tippy.scss 精确 3 行 tippy 纯 CSS 白名单（每条恰好 1 次）外必须归零。
+ *  3. `!important` 治理：非豁免样式文件（.scss/.css）中每处代码级 `!important`（兼容空格与大小写）
+ *     必须带行内「原因：...」块注释，且非豁免总数不得超过 Batch 3 治理后基线 124（只减不增）。
+ *  4. 单文件行数预算：非豁免样式文件不超过 600 行（plugins/、animate-icons.css、normalize.css 与 _christmas.scss 豁免）。
  *  5. CSS 体积预算：BaseLayout 与关键页面 chunk 及 `dist/_astro/*.css` 总体积不得超过基线 +5%。
  */
 import fs from 'node:fs';
@@ -65,10 +65,14 @@ function walkFiles(dir, out = []) {
 
 const relOf = (abs) => path.relative(ROOT, abs).split(path.sep).join('/');
 const allStyleFiles = walkFiles(STYLES_DIR).filter((f) => /\.(scss|css)$/.test(f)).sort();
-const allScss = allStyleFiles.filter((f) => f.endsWith('.scss'));
 
-// 豁免范围与 .stylelintrc.cjs 对齐：plugins/（第三方、_map 禁动区、_vendor-tippy 白名单）与 _christmas.scss
-const isGovernanceExempt = (rel) => rel.startsWith('src/styles/plugins/') || rel === 'src/styles/seasonal/_christmas.scss';
+// 豁免范围与 .stylelintrc.cjs 对齐：plugins/、生成物 animate-icons.css、第三方 normalize.css 与 _christmas.scss
+const GOVERNANCE_EXEMPT_FILES = new Set([
+    'src/styles/animate-icons.css', // 构建生成物
+    'src/styles/normalize.css', // 第三方 reset
+    'src/styles/seasonal/_christmas.scss' // 约定保留的节日代码
+]);
+const isGovernanceExempt = (rel) => rel.startsWith('src/styles/plugins/') || GOVERNANCE_EXEMPT_FILES.has(rel);
 
 // 1. Sass 编译 0 警告
 const entries = [
@@ -102,18 +106,19 @@ const TIPPY_WHITELIST = new Set([
     "@import 'tippy.js/animations/shift-away-subtle.css';"
 ]);
 const MAX_IMPORTANT_NON_EXEMPT = 124;
-const MAX_SCSS_LINES = 600;
+const MAX_FILE_LINES = 600;
+const TIPPY_VENDOR_REL = 'src/styles/plugins/_vendor-tippy.scss';
 let importantNonExempt = 0;
-let tippyImportCount = 0;
+const tippyImports = [];
 let maxFile = { rel: '', lines: 0 };
 
-for (const f of allScss) {
+for (const f of allStyleFiles) {
     const rel = relOf(f);
     const raw = fs.readFileSync(f, 'utf8');
     const lines = raw.split('\n');
     const masks = codeMasksOf(lines);
     if (!isGovernanceExempt(rel)) {
-        if (lines.length > MAX_SCSS_LINES) fail(`单文件超预算（>${MAX_SCSS_LINES} 行）${rel}: ${lines.length} 行`);
+        if (lines.length > MAX_FILE_LINES) fail(`单文件超预算（>${MAX_FILE_LINES} 行）${rel}: ${lines.length} 行`);
         if (lines.length > maxFile.lines) maxFile = { rel, lines: lines.length };
     }
     lines.forEach((line, idx) => {
@@ -121,30 +126,35 @@ for (const f of allScss) {
         const imports = cm.match(/@import\b/g) || [];
         if (imports.length) {
             const trimmed = line.trim();
-            if (rel === 'src/styles/plugins/_vendor-tippy.scss' && TIPPY_WHITELIST.has(trimmed)) tippyImportCount++;
-            else fail(`禁止新增 @import（仅允许 _vendor-tippy.scss 内 3 行 tippy 纯 CSS 白名单）${rel}:${idx + 1}: ${trimmed}`);
+            if (rel === TIPPY_VENDOR_REL && TIPPY_WHITELIST.has(trimmed)) tippyImports.push(trimmed);
+            else fail(`禁止新增 @import（仅允许 _vendor-tippy.scss 精确 3 行 tippy 纯 CSS 白名单）${rel}:${idx + 1}: ${trimmed}`);
         }
-        const impCount = (cm.match(/!important/g) || []).length;
-        if (!impCount || isGovernanceExempt(rel)) return;
-        importantNonExempt += impCount;
-        let cursor = 0;
-        for (let k = 0; k < impCount; k++) {
-            const pos = cm.indexOf('!important', cursor);
-            cursor = pos + 10;
-            const afterRaw = line.slice(pos + 10);
+        const importantMatches = [...cm.matchAll(/!\s*important\b/gi)];
+        if (!importantMatches.length || isGovernanceExempt(rel)) return;
+        importantNonExempt += importantMatches.length;
+        for (const m of importantMatches) {
+            const endPos = m.index + m[0].length;
+            const afterRaw = line.slice(endPos);
             if (!/^;?\s*\/\*\s*原因[：:][^*]+\*\//.test(afterRaw)) {
                 fail(`未注明原因的 !important：${rel}:${idx + 1}（请在同行补 /* 原因：... */）`);
             }
         }
     });
 }
-if (tippyImportCount > 3) fail(`tippy @import 白名单数量异常：${tippyImportCount}（上限 3）`);
+const tippyCounts = new Map([...TIPPY_WHITELIST].map((item) => [item, 0]));
+for (const item of tippyImports) tippyCounts.set(item, (tippyCounts.get(item) || 0) + 1);
+const tippyExact = tippyImports.length === TIPPY_WHITELIST.size
+    && [...tippyCounts.values()].every((count) => count === 1);
+if (!tippyExact) {
+    const detail = [...tippyCounts.entries()].map(([item, count]) => `${item} ×${count}`).join('，');
+    fail(`tippy @import 白名单必须精确为 3 行且每条恰好 1 次：实际 ${tippyImports.length} 行（${detail}）`);
+}
 if (importantNonExempt > MAX_IMPORTANT_NON_EXEMPT) {
     fail(`非豁免 !important 数量 ${importantNonExempt} 超过治理后基线上限 ${MAX_IMPORTANT_NON_EXEMPT}（只减不增）`);
 }
-console.log(`[check-styles] @import 白名单使用 ${tippyImportCount}/3（其余 Sass @import 为 0）`);
+console.log(`[check-styles] @import 白名单使用 ${tippyImports.length}/3（其余 Sass/CSS @import 为 0）`);
 console.log(`[check-styles] 非豁免 !important ${importantNonExempt}/${MAX_IMPORTANT_NON_EXEMPT}（全部带原因注释）`);
-console.log(`[check-styles] 非豁免 SCSS 最大单文件 ${maxFile.rel}（${maxFile.lines}/${MAX_SCSS_LINES} 行）`);
+console.log(`[check-styles] 非豁免样式文件最大单文件 ${maxFile.rel}（${maxFile.lines}/${MAX_FILE_LINES} 行）`);
 
 // 5. CSS 产物体积预算（+5% 余量，基数为 Batch 3 治理后实测值）
 const CHUNK_BASE_BYTES = {

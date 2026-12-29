@@ -8,7 +8,7 @@
  *
  * 用法：
  *   node scripts/ci-local.mjs            # 全量：类型 → 测试 → 样式 lint → 构建 → 样式门禁/体积预算 → 隐私/泄露闸门
- *   node scripts/ci-local.mjs --fast     # 跳过构建（只跑类型 + 测试 + 已有 dist 的两个闸门）
+ *   node scripts/ci-local.mjs --fast     # 跳过构建与产物体积预算（仍跑源码/Sass 样式门禁与隐私/泄露闸门）
  *   node scripts/ci-local.mjs --offline  # 构建阶段屏蔽一切出站网络（断网等价验证）
  *
  * 退出码：任一步失败即 1，并打印是哪一步；全部通过打印 PASS 汇总。
@@ -67,6 +67,8 @@ if (!fast) {
     }
     step(offline ? '构建 astro build（断网等价）' : '构建 astro build', 'npx', ['astro', 'build'], env);
     step('样式门禁 check-styles（含体积预算）', 'node', ['scripts/check-styles.mjs']);
+} else {
+    step('样式门禁 check-styles（源码与 Sass）', 'node', ['scripts/check-styles.mjs', '--no-dist']);
 }
 step('隐私闸门 check-public-data', 'node', ['scripts/check-public-data.mjs']);
 step('泄露闸门 check-no-modu-db', 'node', ['scripts/check-no-modu-db.mjs']);
