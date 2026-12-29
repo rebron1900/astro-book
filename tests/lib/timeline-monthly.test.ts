@@ -114,8 +114,10 @@ describe('全分类月末统计卡片聚合（真实数据 + 边界注入）', (
         expect(nov.ratio.length).toBeLessThanOrEqual(6);
         expect(nov.ratio.slice(0, -1).every((seg) => !nov.details.some((item) => item.title === seg.label))).toBe(true);
         expect(nov.ratio.every((seg) => /[\u4e00-\u9fa5]/.test(seg.label))).toBe(true);
-        expect(nov.ratioTitle).toBe('题材观看时长占比');
-        expect(nov.ratioAriaLabel.startsWith('题材观看时长占比：')).toBe(true);
+        expect(nov.ratioTitle).toBe('观影题材时长占比');
+        expect(nov.ratioAriaLabel.startsWith('观影题材时长占比：')).toBe(true);
+        // 底部作品清单颜色保持电影/剧集默认区分色（不跟题材条走）
+        expect(nov.details.every((item) => item.color === '#f59e0b' || item.color === '#8b5cf6')).toBe(true);
 
         const list = mediaMonthlySummaries(embyEntries, neodbMarks, novCheckNow);
         expect(list.some((item) => item.month === '2026-11')).toBe(true);
@@ -190,6 +192,20 @@ describe('全分类月末统计卡片聚合（真实数据 + 边界注入）', (
             { ...movie('8', '无题材剧集片', 90), type: 'episode' as const }
         ])!;
         expect(emptyRatio.ratio).toEqual([]);
+        expect(emptyRatio.ratioTitle).toBe('观影题材时长占比');
+
+        // NeoDB 命中优先于电影 meta 兜底；同一题材跨月同色；无题材作品不进占比也不影响已分类权重
+        const priority = summarizeMediaMonth(
+            '2026-10',
+            [movie('9', '双题材片', 100, '2024 · 爱情'), movie('10', '纯空片', 999)],
+            marks
+        )!;
+        expect(priority.ratio.map((seg) => [seg.label, seg.weight])).toEqual([
+            ['剧情', 50],
+            ['喜剧', 50]
+        ]);
+        expect(priority.ratio.find((seg) => seg.label === '剧情')?.color).toBe(summary.ratio[1].color);
+        expect(priority.ratio.every((seg) => seg.label !== '爱情')).toBe(true);
     });
 
     it('阅读 reading-month：2026-11 真实聚合（青黛强调色 #0d9488、各书占比、划线与逐日清单）', () => {
@@ -298,6 +314,42 @@ describe('全分类月末统计卡片聚合（真实数据 + 边界注入）', (
             }
         ])!;
         expect(noGenre.ratio).toEqual([]);
+
+        // 合成数据精确验证：按 genre 聚合时长（duration × plays）、跳过空 genre 曲目，只在前 5 之外才合并「其他」
+        const mkTrack = (title: string, genre: string | null, duration: number, plays: number) => ({
+            title,
+            artist: `歌手-${title}`,
+            album: '',
+            plays,
+            duration,
+            lastPlayedAt: 1,
+            time: '10:00',
+            src: 'test',
+            cover: null,
+            genre,
+            hue: 10
+        });
+        const synthetic = summarizeMusicMonth('2026-12', [
+            {
+                id: '2026-12-21',
+                plays: 11,
+                trackCount: 5,
+                artists: 5,
+                durationSecs: 1300,
+                tracks: [
+                    mkTrack('A', '摇滚', 100, 3), // 300
+                    mkTrack('B', '摇滚', 50, 2), // 100 → 摇滚共 400
+                    mkTrack('C', '民谣', 200, 1), // 200
+                    mkTrack('D', '', 500, 1), // 空 genre 忽略
+                    mkTrack('E', null, 300, 1) // 空 genre 忽略
+                ]
+            }
+        ])!;
+        expect(synthetic.ratio.map((seg) => [seg.label, seg.weight, seg.percent])).toEqual([
+            ['摇滚', 400, 67],
+            ['民谣', 200, 33]
+        ]);
+        expect(synthetic.ratioAriaLabel).toBe('音乐风格时长占比：摇滚 67%，民谣 33%');
 
         // 空月返回 null
         expect(summarizeMusicMonth('2026-01', musicDays)).toBeNull();

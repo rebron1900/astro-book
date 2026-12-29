@@ -160,14 +160,12 @@ function buildMediaGenreRatio(
     metaGenresByTitle: Map<string, string[]>,
     neodbGenres: Map<string, string[]>,
     limit = 5
-): { ratio: MonthRatioSegment[]; genresByTitle: Map<string, string[]> } {
+): MonthRatioSegment[] {
     const genreWeights = new Map<string, { label: string; weight: number; order: number }>();
-    const genresByTitle = new Map<string, string[]>();
 
     for (const work of works) {
         const fromNeodb = neodbGenres.get(normalizeWorkTitle(work.title));
         const genres = fromNeodb?.length ? fromNeodb : (metaGenresByTitle.get(work.title) ?? []);
-        genresByTitle.set(work.title, genres);
         if (genres.length === 0) continue;
 
         const weight = work.minutes > 0 ? work.minutes : Math.max(1, work.count);
@@ -180,7 +178,7 @@ function buildMediaGenreRatio(
     }
 
     const sorted = [...genreWeights.values()].sort((a, b) => b.weight - a.weight || a.order - b.order);
-    if (sorted.length === 0) return { ratio: [], genresByTitle };
+    if (sorted.length === 0) return [];
 
     const maxHead = Math.max(1, Math.floor(limit));
     const head = sorted.slice(0, maxHead);
@@ -194,16 +192,13 @@ function buildMediaGenreRatio(
         });
     }
     const percents = buildPercentages(raw.map((item) => item.weight));
-    return {
-        ratio: raw.map((item, index) => ({
-            label: item.label,
-            weight: item.weight,
-            percent: percents[index],
-            color: item.color,
-            title: `${item.label} · ${percents[index]}%`
-        })),
-        genresByTitle
-    };
+    return raw.map((item, index) => ({
+        label: item.label,
+        weight: item.weight,
+        percent: percents[index],
+        color: item.color,
+        title: `${item.label} · ${percents[index]}%`
+    }));
 }
 
 function buildNeodbMediaRatings(marks: NeoDBMark[] = []): Map<string, number> {
@@ -311,7 +306,7 @@ export function summarizeMediaMonth(
     const avgPerDayMinutes = activeDays > 0 ? totalMinutes / activeDays : 0;
     const avgPerDayLabel = formatHoursCompactFromMinutes(avgPerDayMinutes);
 
-    const { ratio, genresByTitle } = buildMediaGenreRatio(works, metaGenresByTitle, neodbGenres, 5);
+    const ratio = buildMediaGenreRatio(works, metaGenresByTitle, neodbGenres, 5);
 
     const compositionParts: string[] = [];
     if (episodeCount > 0) compositionParts.push(`${episodeCount} 集`);
@@ -411,9 +406,8 @@ export function summarizeMediaMonth(
     ];
 
     const details: MonthDetailItem[] = works.map((work) => {
-        const primaryGenre = genresByTitle.get(work.title)?.[0];
         return {
-            color: primaryGenre ? mediaGenreColor(primaryGenre) : work.type === 'movie' ? '#f59e0b' : '#8b5cf6',
+            color: work.type === 'movie' ? '#f59e0b' : '#8b5cf6',
             title: work.title,
             subtitle: [
                 work.type === 'episode' ? `剧集 · ${work.count} 集` : '电影',
@@ -434,8 +428,8 @@ export function summarizeMediaMonth(
         ariaLabel: `${meta.label}观影月度总结`,
         footTitle: `基于 ${meta.label}观影记录生成的月度汇总（月末 23:00）`,
         leadLines: [line1, line2],
-        ratioAriaLabel: `题材观看时长占比：${ratio.map((seg) => `${seg.label} ${seg.percent}%`).join('，')}`,
-        ratioTitle: '题材观看时长占比',
+        ratioAriaLabel: `观影题材时长占比：${ratio.map((seg) => `${seg.label} ${seg.percent}%`).join('，')}`,
+        ratioTitle: '观影题材时长占比',
         ratio,
         cells,
         toggleAriaLabel: `查看 ${meta.label}全部 ${workCount} 部观影清单`,
