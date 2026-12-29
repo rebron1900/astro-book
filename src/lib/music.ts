@@ -2,7 +2,7 @@
  * 时间线「音乐」卡的数据整形与文案。
  *
  * 数据源：ListenBrainz 公开收听记录（scripts/lib/sources/listenbrainz.mjs → src/data/music.json）。
- * 时间线里一天一条（kind: 'music'），顶部全宽汇总 + 按歌手收听时长占比细彩条 + 6 格紧凑曲目表，
+ * 时间线里一天一条（kind: 'music'），顶部全宽汇总 + 按音乐风格收听时长占比细彩条 + 3 格紧凑曲目表，
  * 底部按钮悬停 / 聚焦 / 点按由 tippy 弹出完整曲目清单。
  */
 export interface MusicTrack {
@@ -71,62 +71,121 @@ export function musicDaySummary(day: MusicDay): { plays: number; durationLabel: 
 }
 
 export interface MusicRatioSegment {
-    /** 歌手名或「其他」 */
+    /** 音乐风格名或「其他」 */
     label: string;
     /** 聚合权重（收听时长秒数；全为 0 时退化为播放次数） */
     weight: number;
     /** 四舍五入占比（0–100），用于无障碍标签与悬停提示 */
     percent: number;
-    /** 彩条颜色（前 N 位歌手取最高权重曲目的 c1，「其他」取中性色） */
+    /** 彩条颜色（按风格名固定色相取 musicCoverColors(hue).c1，「其他」取中性色） */
     color: string;
 }
 
-const OTHER_RATIO_COLOR = 'color-mix(in srgb, var(--text-muted) 42%, transparent)';
+export const OTHER_RATIO_COLOR = 'color-mix(in srgb, var(--text-muted) 42%, transparent)';
+
+/** 常见音乐风格固定色相：保证同一风格跨卡片/跨日期颜色稳定，常见风格间色相尽量错开。 */
+export const MUSIC_GENRE_HUE: Readonly<Record<string, number>> = {
+    华语流行: 338,
+    说唱: 22,
+    流行: 216,
+    粤语流行: 154,
+    原声: 56,
+    民谣: 104,
+    'R&B': 282,
+    电子: 182,
+    独立流行: 302,
+    摇滚: 4,
+    另类: 248,
+    古典: 126,
+    器乐: 80,
+    儿歌: 320,
+    法语流行: 39,
+    韩流: 199,
+    拉丁: 265,
+    乡村: 232,
+    新世纪: 140,
+    轻音乐: 168,
+    氛围: 351,
+    // 常见英文风格兜底（若上游未中文化）
+    pop: 216,
+    rock: 4,
+    'hip-hop': 22,
+    rap: 22,
+    'r&b': 282,
+    electronic: 182,
+    folk: 104,
+    soundtrack: 56,
+    classical: 126,
+    jazz: 198,
+    metal: 232,
+    indie: 302,
+    ambient: 351,
+    country: 232
+};
+
+const MUSIC_GENRE_HUE_LOWER = new Map(Object.entries(MUSIC_GENRE_HUE).map(([key, hue]) => [key.toLowerCase(), hue]));
+
+/** 未知风格用确定性哈希取色相（黄金比例散布），保证同名跨卡片颜色一致。 */
+export function musicGenreHue(genre: string): number {
+    const label = genre.trim();
+    const known = MUSIC_GENRE_HUE[label] ?? MUSIC_GENRE_HUE_LOWER.get(label.toLowerCase());
+    if (known !== undefined) return known;
+    let hash = 0;
+    for (let i = 0; i < label.length; i++) {
+        hash = (Math.imul(hash, 31) + label.charCodeAt(i)) | 0;
+    }
+    return Math.round((((hash >>> 0) * 0.618033988749895) % 1) * 360) % 360;
+}
+
+export function musicGenreColor(genre: string): string {
+    return musicCoverColors(musicGenreHue(genre)).c1;
+}
 
 /**
- * 按歌手聚合收听时长（duration * plays，若全为 0 则退化为 plays，再全为 0 则按曲目数兜底），
- * 取权重最高的前 limit 位歌手，超出部分合并为最后一段「其他」。
+ * 按音乐风格（track.genre）聚合收听时长占比：
+ * - 忽略空 genre 曲目；若全部曲目均无 genre，返回空数组（调用方隐藏细彩条）；
+ * - 权重沿用 duration * plays（已分类曲目全为 0 退化为 plays，再全为 0 按曲目数兜底）；
+ * - 取权重最高的前 limit 种风格，超出部分合并为最后一段「其他」（中性色）；
+ * - 同一风格固定色相，跨卡片/跨日期颜色稳定。
  */
 export function musicRatioSegments(tracks: MusicTrack[], limit = 5): MusicRatioSegment[] {
-    if (!tracks.length) return [];
+    const tagged = tracks
+        .map((track) => ({ track, genre: typeof track.genre === 'string' ? track.genre.trim() : '' }))
+        .filter((item) => item.genre.length > 0);
+    if (!tagged.length) return [];
 
-    const maxArtists = Math.max(1, Math.floor(limit));
-    const durationWeights = tracks.map((track) => Math.max(0, Number(track.duration) || 0) * Math.max(0, Number(track.plays) || 0));
+    const maxGenres = Math.max(1, Math.floor(limit));
+    const durationWeights = tagged.map(({ track }) => Math.max(0, Number(track.duration) || 0) * Math.max(0, Number(track.plays) || 0));
     const hasDuration = durationWeights.some((weight) => weight > 0);
-    const playWeights = tracks.map((track) => Math.max(0, Number(track.plays) || 0));
+    const playWeights = tagged.map(({ track }) => Math.max(0, Number(track.plays) || 0));
     const hasPlays = playWeights.some((weight) => weight > 0);
 
-    const groups = new Map<string, { artist: string; weight: number; bestWeight: number; bestHue: number; order: number }>();
+    const groups = new Map<string, { genre: string; weight: number; order: number }>();
 
-    tracks.forEach((track, index) => {
-        const artist = track.artist.trim() || '未知艺人';
+    tagged.forEach(({ genre }, index) => {
         const weight = hasDuration ? durationWeights[index] : hasPlays ? playWeights[index] : 1;
         if (weight <= 0) return;
 
-        const existing = groups.get(artist);
+        const existing = groups.get(genre);
         if (!existing) {
-            groups.set(artist, { artist, weight, bestWeight: weight, bestHue: track.hue, order: index });
+            groups.set(genre, { genre, weight, order: index });
             return;
         }
         existing.weight += weight;
-        if (weight > existing.bestWeight) {
-            existing.bestWeight = weight;
-            existing.bestHue = track.hue;
-        }
     });
 
     const sorted = Array.from(groups.values()).sort((a, b) => b.weight - a.weight || a.order - b.order);
     const total = sorted.reduce((sum, item) => sum + item.weight, 0);
     if (total <= 0) return [];
 
-    const head = sorted.slice(0, maxArtists);
-    const tail = sorted.slice(maxArtists);
+    const head = sorted.slice(0, maxGenres);
+    const tail = sorted.slice(maxGenres);
 
     const segments: MusicRatioSegment[] = head.map((item) => ({
-        label: item.artist,
+        label: item.genre,
         weight: item.weight,
         percent: Math.round((item.weight / total) * 100),
-        color: musicCoverColors(item.bestHue).c1
+        color: musicGenreColor(item.genre)
     }));
 
     if (tail.length > 0) {

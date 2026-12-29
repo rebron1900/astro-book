@@ -2,7 +2,7 @@
 /**
  * 时间线「音乐」卡（今日歌单）：
  * 外壳与节奏对齐月度运动统计卡 LedgerExerciseMonth.astro：
- * 顶部全宽两行汇总 + 5px 按歌手收听时长占比细彩条 + 紧凑曲目表（桌面 3 列最多 6 首 / 移动单列最多 3 首），
+ * 顶部全宽两行汇总 + 5px 按音乐风格收听时长占比细彩条 + 紧凑曲目表（桌面 3 列 1 行最多 3 首 / 移动单列最多 3 首），
  * 底部原生按钮悬停 / 聚焦 / 点按由 tippy 弹出可滚动完整曲目清单；
  * 悬停 / 聚焦 / 触屏点按任意曲目行，由 tippy 弹出 mini 播放器（见 lib/client/music-card.ts）。
  */
@@ -11,7 +11,7 @@ import { formatClock, musicCoverColors, musicDaySummary, musicRatioSegments } fr
 import { spaceText } from '../../lib/pangu';
 
 const { day } = Astro.props as { day: MusicDay };
-const VISIBLE_LIMIT = 6;
+const VISIBLE_LIMIT = 3;
 const summary = musicDaySummary(day);
 const top = summary.top;
 // 曲名里的空格用不换行空格，窄屏换行时不会把《Not Friendly》从中间拆开
@@ -70,7 +70,7 @@ function tipAttrs(track: MusicDay['tracks'][number]) {
     </div>
 
     {ratioSegments.length > 0 && (
-        <div class="music-ratio" role="img" aria-label={`收听时长占比：${ratioLabel}`}>
+        <div class="music-ratio" role="img" aria-label={`音乐风格时长占比：${ratioLabel}`}>
             {ratioSegments.map((seg) => (
                 <i style={`flex:${Math.max(1, Math.round(seg.weight))} 1 0;background:${seg.color}`} title={`${spaceText(seg.label)} ${seg.percent}%`} />
             ))}

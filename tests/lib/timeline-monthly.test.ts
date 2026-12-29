@@ -97,7 +97,7 @@ describe('全分类月末统计卡片聚合（真实数据 + 边界注入）', (
         expect(list.some((item) => item.month === '2026-12')).toBe(false);
     });
 
-    it('观影 media-month：2026-11 真实按作品聚合（剧集/电影计数、时长、均分、清单按作品聚合）', () => {
+    it('观影 media-month：2026-11 真实聚合（剧集/电影计数、时长、均分、清单按作品聚合）与题材进度条', () => {
         const nov = summarizeMediaMonth('2026-11', embyEntries, neodbMarks)!;
         expect(nov).not.toBeNull();
         expect(nov.kind).toBe('media-month');
@@ -108,10 +108,88 @@ describe('全分类月末统计卡片聚合（真实数据 + 边界注入）', (
         expect(nov.stats.avgRating).not.toBeNull();
         expect(nov.details).toHaveLength(26);
         expect(nov.cells[0].title).toBe('谷雨');
+        expect(nov.cells).toHaveLength(6);
+        // 进度条改为按题材分段（英文已转中文、前 5 + 其他），不再按作品标题分段
+        expect(nov.ratio.length).toBeGreaterThan(0);
+        expect(nov.ratio.length).toBeLessThanOrEqual(6);
+        expect(nov.ratio.slice(0, -1).every((seg) => !nov.details.some((item) => item.title === seg.label))).toBe(true);
+        expect(nov.ratio.every((seg) => /[\u4e00-\u9fa5]/.test(seg.label))).toBe(true);
+        expect(nov.ratioTitle).toBe('题材观看时长占比');
+        expect(nov.ratioAriaLabel.startsWith('题材观看时长占比：')).toBe(true);
 
         const list = mediaMonthlySummaries(embyEntries, neodbMarks, novCheckNow);
         expect(list.some((item) => item.month === '2026-11')).toBe(true);
         expect(list.some((item) => item.month === '2026-12')).toBe(false);
+    });
+
+    it('观影 media-month 题材进度条：多题材均分时长、电影 meta 兜底、无题材忽略、超 5 类合并「其他」', () => {
+        const baseTime = new Date('2026-10-10T12:00:00+08:00').getTime();
+        const movie = (id: string, title: string, minutes: number, meta?: string) => ({
+            id,
+            type: 'movie' as const,
+            title,
+            meta,
+            minutes,
+            rating: null,
+            seriesRating: null,
+            seriesOverview: null,
+            played: true,
+            playedPercent: 100,
+            lastPlayedAt: baseTime
+        });
+        const marks = [
+            {
+                shelf: 'watched',
+                visibility: 'public',
+                title: '双题材片',
+                comment_text: '',
+                rating_grade: 8,
+                type: 'mark',
+                created_time: '2026-10-10T13:00:00Z',
+                item: {
+                    uuid: 'u1',
+                    url: '',
+                    api_url: '',
+                    category: 'movie',
+                    parent_uuid: null,
+                    display_title: '双题材片',
+                    external_resources: [],
+                    genre: ['drama', 'comedy']
+                }
+            }
+        ];
+        const summary = summarizeMediaMonth(
+            '2026-10',
+            [
+                movie('1', '双题材片', 120), // 剧情 +60、喜剧 +60
+                movie('2', 'meta兜底片', 60, '2024 · 喜剧'), // 喜剧 +60（合计 120）
+                movie('3', '无题材片', 500), // 无题材忽略
+                movie('4', '超5类A', 60, '2024 · 动作'),
+                movie('5', '超5类B', 50, '2024 · 科幻'),
+                movie('6', '超5类C', 40, '2024 · 恐怖'),
+                movie('7', '超5类D', 30, '2024 · 爱情')
+            ],
+            marks
+        )!;
+        expect(summary.ratio.map((seg) => seg.label)).toEqual([
+            '喜剧',
+            '剧情',
+            '动作',
+            '科幻',
+            '恐怖',
+            '其他'
+        ]);
+        // 喜剧 120（双题材 60 + meta 兜底 60）、剧情 60、动作 60、科幻 50、恐怖 40 → 其他（爱情）30，总 360
+        expect(summary.ratio[0].weight).toBe(120);
+        expect(summary.ratio[1].weight).toBe(60);
+        expect(summary.ratio[5].weight).toBe(30);
+        expect(summary.ratio[5].title).toBe(`其他 · ${summary.ratio[5].percent}%`);
+
+        // 全部条目都无题材 → 空 ratio（组件隐藏彩条）
+        const emptyRatio = summarizeMediaMonth('2026-10', [
+            { ...movie('8', '无题材剧集片', 90), type: 'episode' as const }
+        ])!;
+        expect(emptyRatio.ratio).toEqual([]);
     });
 
     it('阅读 reading-month：2026-11 真实聚合（青黛强调色 #0d9488、各书占比、划线与逐日清单）', () => {
@@ -186,6 +264,40 @@ describe('全分类月末统计卡片聚合（真实数据 + 边界注入）', (
         expect(dec.cells).toHaveLength(6);
         expect(dec.details.length).toBeLessThanOrEqual(20);
         expect(dec.details.length).toBeGreaterThan(0);
+
+        // 月度音乐进度条改按音乐风格分段（前 5 + 其他、固定风格色），不再是 Top 歌手
+        expect(dec.ratio.length).toBeGreaterThan(1);
+        expect(dec.ratio.length).toBeLessThanOrEqual(6);
+        expect(dec.ratio.map((seg) => seg.label)).toContain('华语流行');
+        expect(dec.ratioTitle).toBe('音乐风格时长占比');
+        expect(dec.ratioAriaLabel.startsWith('音乐风格时长占比：')).toBe(true);
+
+        // 全部曲目无 genre 时月度音乐进度条为空数组
+        const noGenre = summarizeMusicMonth('2026-12', [
+            {
+                id: '2026-12-20',
+                plays: 2,
+                trackCount: 2,
+                artists: 1,
+                durationSecs: 400,
+                tracks: [
+                    {
+                        title: '纯音乐',
+                        artist: '某人',
+                        album: '',
+                        plays: 2,
+                        duration: 200,
+                        lastPlayedAt: 1,
+                        time: '10:00',
+                        src: 'BitChord',
+                        cover: null,
+                        genre: null,
+                        hue: 10
+                    }
+                ]
+            }
+        ])!;
+        expect(noGenre.ratio).toEqual([]);
 
         // 空月返回 null
         expect(summarizeMusicMonth('2026-01', musicDays)).toBeNull();

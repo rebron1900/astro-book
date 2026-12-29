@@ -1,7 +1,7 @@
 /* ==========================================================================
    时间线「音乐」卡片（今日歌单）
-   外壳、彩条与桌面端 6 格网格对齐月度运动统计卡 _exercise-month-card.scss；
-   移动端（<= 40rem）曲目列表收为单列且最多展示前 3 首。
+   外壳、彩条与 3 列网格对齐月度运动统计卡 _exercise-month-card.scss；
+   桌面端（3 列 1 行）与移动端（<= 40rem 单列）均最多展示前 3 首。
    ========================================================================== */
 
 .music-card {
@@ -56,7 +56,7 @@
     white-space: nowrap;
 }
 
-/* 收听时长占比细彩条（按歌手聚合） */
+/* 音乐风格时长占比细彩条（按 genre 聚合，忽略无风格曲目） */
 .music-ratio {
     display: flex;
     gap: 2px;
@@ -74,7 +74,7 @@
     border-radius: 2px;
 }
 
-/* 紧凑曲目表（桌面 3 列最多 6 首 / 移动单列最多 3 首） */
+/* 紧凑曲目表（桌面 3 列 1 行 / 移动单列，均最多 3 首） */
 .music-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -330,10 +330,6 @@
     .music-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 2px;
-    }
-
-    .music-row:nth-child(n + 4) {
-        display: none;
     }
 
     /* 单列下回归简洁横向 flex：左封面、中歌名+副信息两行省略、右等宽指标 */
