@@ -104,6 +104,19 @@
     "update_timestamp": 1798473600000
   },
   {
+    "title": "我的水平暂时达到了一种唬人的地步",
+    "url": "https://nightola-227.pages.dev/memos_archive/2026-12-28-01/",
+    "published_at": "2026-12-28T15:49:59Z",
+    "created_at": "2026-12-29T07:03:22.0366Z",
+    "feed": {
+      "id": 222,
+      "site_url": "https://nightola-227.pages.dev",
+      "title": "主页 on ･✦ Nightola-227 FM ✦･"
+    },
+    "feed_id": 222,
+    "update_timestamp": 1798472999000
+  },
+  {
     "title": "ChatGPT 写给我的 2026 年度记录｜原稿也留一份",
     "url": "https://scottyeung.top/2026/keep-the-original/",
     "published_at": "2026-12-28T14:43:00Z",
@@ -479,19 +492,6 @@
     },
     "feed_id": 201,
     "update_timestamp": 1798091990000
-  },
-  {
-    "title": "一个无用小技能之cos超天酱",
-    "url": "https://nightola-227.pages.dev/coscos/",
-    "published_at": "2026-12-24T00:00:00Z",
-    "created_at": "2026-12-26T01:49:00.49302Z",
-    "feed": {
-      "id": 222,
-      "site_url": "https://nightola-227.pages.dev",
-      "title": "主页 on ･✦ Nightola-227 FM ✦･"
-    },
-    "feed_id": 222,
-    "update_timestamp": 1798070400000
   },
   {
     "title": "有了 AI 之后，我把所有东西都存回了普通文件夹",
