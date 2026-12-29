@@ -1,11 +1,24 @@
 [
   {
     "id": "2026-12-29",
-    "plays": 76,
-    "trackCount": 75,
-    "artists": 71,
-    "durationSecs": 15675,
+    "plays": 84,
+    "trackCount": 82,
+    "artists": 76,
+    "durationSecs": 17386,
     "tracks": [
+      {
+        "title": "长大",
+        "artist": "盛宇D-SHINE",
+        "album": "长大",
+        "plays": 2,
+        "duration": 158,
+        "lastPlayedAt": 1798537507,
+        "time": "17:45",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/iwNDXo_9LCXsl5GWvEoeZw==/109951174424769349.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 162
+      },
       {
         "title": "12000KM",
         "artist": "功夫胖KUNGFU-PEN",
@@ -18,6 +31,97 @@
         "cover": "https://p2.music.126.net/Ujnodrd8cUhe8xf8ghjpKQ==/109951174409986211.jpg?param=240y240",
         "genre": "说唱",
         "hue": 329
+      },
+      {
+        "title": "灯塔",
+        "artist": "C-BLOCK",
+        "album": "灯塔",
+        "plays": 1,
+        "duration": 279,
+        "lastPlayedAt": 1798538599,
+        "time": "18:03",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/VtLgY_OpM46Y2zYR6LupWA==/109951164575712599.jpg?param=240y240",
+        "genre": "R&B",
+        "hue": 66
+      },
+      {
+        "title": "翻山越岭找到你",
+        "artist": "PRC / PRC Mission / 孙泽成_",
+        "album": "翻山越岭找到你",
+        "plays": 1,
+        "duration": 173,
+        "lastPlayedAt": 1798538442,
+        "time": "18:00",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/3O4qWAMAMbVnboWnL4YvDA==/109951164274015617.jpg?param=240y240",
+        "genre": null,
+        "hue": 60
+      },
+      {
+        "title": "恒久远",
+        "artist": "TWT",
+        "album": "A Gift 4 Hacchill",
+        "plays": 1,
+        "duration": 200,
+        "lastPlayedAt": 1798538256,
+        "time": "17:57",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/-9sQRaE8MADPpOwreu08Hg==/109951168765475663.jpg?param=240y240",
+        "genre": null,
+        "hue": 350
+      },
+      {
+        "title": "想化成吹在你脸上的风",
+        "artist": "丛日新",
+        "album": "肆野日新",
+        "plays": 1,
+        "duration": 246,
+        "lastPlayedAt": 1798538022,
+        "time": "17:53",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/xRCqkWjo55U8NjlIvvkBwg==/109951165057492389.jpg?param=240y240",
+        "genre": null,
+        "hue": 14
+      },
+      {
+        "title": "等你回家",
+        "artist": "寒风刺骨吹进胸膛",
+        "album": "守夜者",
+        "plays": 1,
+        "duration": 243,
+        "lastPlayedAt": 1798537784,
+        "time": "17:49",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/gm66szLrWWX4TT3qli9fYw==/109951169866144014.jpg?param=240y240",
+        "genre": null,
+        "hue": 224
+      },
+      {
+        "title": "雪花",
+        "artist": "Yee",
+        "album": "雪花",
+        "plays": 1,
+        "duration": 140,
+        "lastPlayedAt": 1798537651,
+        "time": "17:47",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/9FM8kVAPfebYrgXsdC4Mbw==/109951165723585055.jpg?param=240y240",
+        "genre": null,
+        "hue": 234
+      },
+      {
+        "title": "黄砖路",
+        "artist": "西奥Sio",
+        "album": "SUPertape",
+        "plays": 1,
+        "duration": 272,
+        "lastPlayedAt": 1798537257,
+        "time": "17:40",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/RkWaCiSjAOR3Bblkr2ygdg==/3262250999769698.jpg?param=240y240",
+        "genre": null,
+        "hue": 112
       },
       {
         "title": "守月亮的人",
@@ -642,19 +746,6 @@
         "cover": "https://p2.music.126.net/3OfTGpUI9nNdHxzFe8fmQg==/109951174184539288.jpg?param=240y240",
         "genre": null,
         "hue": 118
-      },
-      {
-        "title": "长大",
-        "artist": "盛宇D-SHINE",
-        "album": "长大",
-        "plays": 1,
-        "duration": 158,
-        "lastPlayedAt": 1798519504,
-        "time": "12:45",
-        "src": "BitChord",
-        "cover": "https://p1.music.126.net/iwNDXo_9LCXsl5GWvEoeZw==/109951174424769349.jpg?param=240y240",
-        "genre": "说唱",
-        "hue": 162
       },
       {
         "title": "Windy Hill",
