@@ -1,5 +1,22 @@
 [
   {
+    "id": "42410",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E12",
+    "episodeTitle": "林逸独立完成换瓣",
+    "overview": "林逸准备为患者实施换瓣手术，欧阳妲则努力维系与医院的业务关系。两人不同的职业选择逐渐影响周筱风。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1798549641000,
+    "imageTag": "e4fd8526ec79675449e509ef0d95a5f5_639340842905220843",
+    "cover": "https://image.tmdb.org/t/p/w342/5mkfDnM8ObcaT5lpQSZhtHQBFsu.jpg"
+  },
+  {
     "id": "42409",
     "type": "episode",
     "title": "问心",
@@ -48,23 +65,6 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798520656000,
     "imageTag": "f80db1d74911bb972e17a405c1e26317_639340842884830716",
-    "cover": "https://image.tmdb.org/t/p/w342/5mkfDnM8ObcaT5lpQSZhtHQBFsu.jpg"
-  },
-  {
-    "id": "42410",
-    "type": "episode",
-    "title": "问心",
-    "episodeCode": "S02E12",
-    "episodeTitle": "林逸独立完成换瓣",
-    "overview": "林逸准备为患者实施换瓣手术，欧阳妲则努力维系与医院的业务关系。两人不同的职业选择逐渐影响周筱风。",
-    "minutes": 46,
-    "rating": null,
-    "seriesRating": 8.4,
-    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": true,
-    "playedPercent": 100,
-    "lastPlayedAt": 1798520600000,
-    "imageTag": "e4fd8526ec79675449e509ef0d95a5f5_639340842905220843",
     "cover": "https://image.tmdb.org/t/p/w342/5mkfDnM8ObcaT5lpQSZhtHQBFsu.jpg"
   },
   {
