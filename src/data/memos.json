@@ -1,5 +1,27 @@
 [
   {
+    "id": "01MAZXA4HRDG8A2NB54PE8JZQN",
+    "content": "<p>Kimi3.2flash有一个很好的地方是干活的时候会同步告诉你他在做些什么，执行过程中你可以大概看到他的趋向性是不是正确方便及时纠正。</p><p>而deepseek1214则是闷头干就完了，几乎可以说是一句话都不会多说，一直到干完才会给吭声。</p>",
+    "createdTs": 1798514741,
+    "updatedTs": 1798514741,
+    "creatorName": "1900",
+    "resourceList": [],
+    "visibility": "PUBLIC",
+    "pinned": false,
+    "type": "memo"
+  },
+  {
+    "id": "01MAZX1RAGNV15FSET2KVAAAAE",
+    "content": "<p><span class=\"h-card\"><a href=\"https://social.sheep5.net/@sheep5\" class=\"u-url mention\" rel=\"nofollow noreferrer noopener\" target=\"_blank\">@<span>sheep5</span></a></span> 问我不如找AI许愿，大概就是告诉AI我想让我的xx博客发布文档时自动同步到我的gotosocial。</p>",
+    "createdTs": 1798514467,
+    "updatedTs": 1798514467,
+    "creatorName": "1900",
+    "resourceList": [],
+    "visibility": "PUBLIC",
+    "pinned": false,
+    "type": "memo"
+  },
+  {
     "id": "01MAZVVHXTND996DV07KDCV3QR",
     "content": "<p>打扰象友们了，之前设置了博文同步，但是一直没运行，刚刚排查发现是一处密钥填错了，修改后系统自动补发了部署之后堆积的几篇文章。</p><p>如有打扰，万分抱歉。</p>",
     "createdTs": 1798513215,
