@@ -53,7 +53,6 @@
 .astro-code {
     position: relative;
     max-width: 100%;
-    max-height: min(36rem, 70vh);
     margin: 1rem 0;
     padding: 1rem 1.125rem !important; /* 原因：保持代码块内边距不被 Markdown 内联代码规则覆盖 */
     border: 1px solid var(--gray-200);
@@ -259,9 +258,93 @@ html[data-theme-changing] .canvas-rail {
     }
 }
 
-pre:hover > .copy-button,
-pre:focus-within > .copy-button {
+.code-block {
+    --code-block-bg: var(--body-background);
+    position: relative;
+    margin: 1rem 0;
+    border-radius: 0.5rem;
+}
+
+.code-block > pre {
+    max-height: none;
+    margin: 0;
+}
+
+/* 展开态底部为折叠按钮预留独立安全条，避免压住末行代码或横向滚动条 */
+.code-block.is-foldable:not(.is-collapsed) {
+    padding-block-end: 2.75rem;
+}
+
+.code-block.is-collapsed {
+    max-height: 400px;
+    padding-block-end: 0;
+    overflow: hidden;
+}
+
+.code-block.is-collapsed > pre {
+    overflow: hidden;
+}
+
+.code-block.is-collapsed::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 1;
+    display: block;
+    block-size: 80px;
+    background: linear-gradient(180deg, transparent, var(--code-block-bg));
+    pointer-events: none;
+}
+
+.code-block:hover > .copy-button,
+.code-block:focus-within > .copy-button {
     opacity: 1;
+}
+
+.code-fold-button {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: 0.5rem;
+    z-index: 2;
+    min-block-size: 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--gray-500);
+    border-radius: 0.375rem;
+    background: var(--code-block-bg, var(--body-background));
+    color: var(--body-font-color);
+    cursor: pointer;
+    font-size: 0.75rem;
+    line-height: 1;
+    transform: translateX(-50%);
+    user-select: none;
+    box-shadow: 0 0.125rem 0.5rem rgb(0 0 0 / 0.12);
+    transition:
+        color var(--motion-instant) var(--ease-out),
+        border-color var(--motion-instant) var(--ease-out),
+        transform var(--motion-instant) var(--ease-out);
+
+    svg {
+        inline-size: 0.75rem;
+        block-size: 0.75rem;
+        margin-inline-end: 0;
+    }
+
+    &:hover {
+        border-color: var(--gray-700);
+    }
+
+    &:active {
+        transform: translateX(-50%) scale(0.96);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-link);
+        outline-offset: 2px;
+    }
 }
 
 .copy-button {

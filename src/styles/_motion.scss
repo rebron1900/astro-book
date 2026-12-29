@@ -32,6 +32,8 @@
     .aspect-ratio iframe,
     .aspect-ratio video,
     .fold-button,
+    .code-fold-button,
+    .copy-button,
     .actives,
     .post_like a.active svg {
         animation: none !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */

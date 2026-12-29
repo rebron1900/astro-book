@@ -114,6 +114,7 @@
     color: var(--text-muted);
 }
 
+.markdown .kg-code-card > .code-block,
 .markdown .kg-code-card > .astro-code,
 .markdown .kg-code-card > pre {
     margin-bottom: 0;
