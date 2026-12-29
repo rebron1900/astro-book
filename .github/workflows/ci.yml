@@ -434,6 +434,14 @@ jobs:
                       yarn test:data
                   fi
 
+            # 样式源码硬门禁：只在 push 且未跳过构建时阻断；覆盖 Stylelint、Sass 0 警告、
+            # @import 白名单、!important 原因注释与非豁免单文件行数上限。
+            - name: Check style rules
+              if: github.event_name == 'push' && env.skip_build != '1'
+              run: |
+                  yarn lint:styles
+                  node scripts/check-styles.mjs --no-dist
+
             # 常规构建不再清空增量缓存（否则等于全量构建）。
             # 只有全量校正（每周日 SYNC_FULL=1 / 手动 full=true）才丢弃 .astro 缓存，
             # 用来兜底「数据或模板被外部改动、但指纹没覆盖到」的极端情况。
@@ -445,6 +453,13 @@ jobs:
             - name: Build Astro project
               if: env.skip_build != '1'
               run: yarn build
+
+            # 产物体积预算首跑观察：CI 为 obsidian + 真实 .garden 构建，chunk 与本地 ghost 基线可能不同；
+            # 待首次真实构建日志确认 chunk 名称与基准体积后再收紧为阻断。
+            - name: Check built style budgets (observation)
+              if: github.event_name == 'push' && env.skip_build != '1'
+              continue-on-error: true
+              run: node scripts/check-styles.mjs
 
             # 隐私闸门：dist 与 src/data 里出现任何非公开 Memos 内容即失败（阻断部署）
             - name: Check public data (privacy gate)
