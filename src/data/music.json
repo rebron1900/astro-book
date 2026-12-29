@@ -1,10 +1,10 @@
 [
   {
     "id": "2026-12-29",
-    "plays": 96,
-    "trackCount": 88,
-    "artists": 80,
-    "durationSecs": 20202,
+    "plays": 97,
+    "trackCount": 89,
+    "artists": 81,
+    "durationSecs": 20471,
     "tracks": [
       {
         "title": "阴天",
@@ -68,7 +68,7 @@
         "time": "18:42",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/-ccXZvLLbvLQc99YEbylUA==/109951171316025348.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 254
       },
       {
@@ -109,6 +109,19 @@
         "cover": "https://p2.music.126.net/Ujnodrd8cUhe8xf8ghjpKQ==/109951174409986211.jpg?param=240y240",
         "genre": "说唱",
         "hue": 329
+      },
+      {
+        "title": "死了都要爱",
+        "artist": "信乐团",
+        "album": "挑信",
+        "plays": 1,
+        "duration": 269,
+        "lastPlayedAt": 1798542865,
+        "time": "19:14",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/tWryGdhmKvGZ1Hi4pvfXVQ==/109951170118027363.jpg?param=240y240",
+        "genre": null,
+        "hue": 339
       },
       {
         "title": "八方来财",
