@@ -1,11 +1,115 @@
 [
   {
     "id": "2026-12-29",
-    "plays": 68,
-    "trackCount": 68,
-    "artists": 64,
-    "durationSecs": 13825,
+    "plays": 76,
+    "trackCount": 75,
+    "artists": 71,
+    "durationSecs": 15675,
     "tracks": [
+      {
+        "title": "12000KM",
+        "artist": "功夫胖KUNGFU-PEN",
+        "album": "12000KM",
+        "plays": 2,
+        "duration": 173,
+        "lastPlayedAt": 1798537099,
+        "time": "17:38",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/Ujnodrd8cUhe8xf8ghjpKQ==/109951174409986211.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 329
+      },
+      {
+        "title": "守月亮的人",
+        "artist": "KAFE.HU胡懿 / 孟慧圆",
+        "album": "故障艺术家",
+        "plays": 1,
+        "duration": 250,
+        "lastPlayedAt": 1798536858,
+        "time": "17:34",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/ZLu11x3h5kg8_QlTLkODcg==/109951174270032918.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 77
+      },
+      {
+        "title": "Fire",
+        "artist": "Gavin DeGraw",
+        "album": "Fire",
+        "plays": 1,
+        "duration": 228,
+        "lastPlayedAt": 1798536631,
+        "time": "17:30",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/LhP8grCPiS1AMY9fXV8xHA==/109951166158577644.jpg?param=240y240",
+        "genre": null,
+        "hue": 37
+      },
+      {
+        "title": "敢爱敢做",
+        "artist": "林子祥",
+        "album": "花街70号",
+        "plays": 1,
+        "duration": 296,
+        "lastPlayedAt": 1798536336,
+        "time": "17:25",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/6hWtQD6etnGZrmae7fw8tg==/41781441856457.jpg?param=240y240",
+        "genre": null,
+        "hue": 165
+      },
+      {
+        "title": "月牙湾",
+        "artist": "F.I.R.",
+        "album": "爱·歌姬",
+        "plays": 1,
+        "duration": 305,
+        "lastPlayedAt": 1798535997,
+        "time": "17:19",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/Kk1nN9Wlg4sCFscPK839cA==/109951172303751220.jpg?param=240y240",
+        "genre": null,
+        "hue": 94
+      },
+      {
+        "title": "孤身",
+        "artist": "徐秉龙",
+        "album": "孤身",
+        "plays": 1,
+        "duration": 211,
+        "lastPlayedAt": 1798535787,
+        "time": "17:16",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/yVmtE5RFcJ1fhv-ivuyuRw==/109951164075300143.jpg?param=240y240",
+        "genre": null,
+        "hue": 247
+      },
+      {
+        "title": "处处吻",
+        "artist": "杨千嬅",
+        "album": "Simply Me",
+        "plays": 1,
+        "duration": 199,
+        "lastPlayedAt": 1798535590,
+        "time": "17:13",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/8w4C39C2OY2fRANvkSXo9Q==/109951163270254519.jpg?param=240y240",
+        "genre": null,
+        "hue": 325
+      },
+      {
+        "title": "Trip",
+        "artist": "Axero",
+        "album": "Trip",
+        "plays": 1,
+        "duration": 188,
+        "lastPlayedAt": 1798535403,
+        "time": "17:10",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/IHBaP2FnLibUS4JxTKmAAg==/109951164415666404.jpg?param=240y240",
+        "genre": null,
+        "hue": 22
+      },
       {
         "title": "夜夜夜夜",
         "artist": "齐秦",
@@ -523,7 +627,7 @@
         "time": "14:12",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/ZLu11x3h5kg8_QlTLkODcg==/109951174270032918.jpg?param=240y240",
-        "genre": null,
+        "genre": "说唱",
         "hue": 84
       },
       {
@@ -551,19 +655,6 @@
         "cover": "https://p1.music.126.net/iwNDXo_9LCXsl5GWvEoeZw==/109951174424769349.jpg?param=240y240",
         "genre": "说唱",
         "hue": 162
-      },
-      {
-        "title": "12000KM",
-        "artist": "功夫胖KUNGFU-PEN",
-        "album": "12000KM",
-        "plays": 1,
-        "duration": 173,
-        "lastPlayedAt": 1798519339,
-        "time": "12:42",
-        "src": "BitChord",
-        "cover": "https://p2.music.126.net/Ujnodrd8cUhe8xf8ghjpKQ==/109951174409986211.jpg?param=240y240",
-        "genre": "说唱",
-        "hue": 329
       },
       {
         "title": "Windy Hill",
