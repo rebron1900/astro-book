@@ -1,11 +1,89 @@
 [
   {
     "id": "2026-12-29",
-    "plays": 31,
-    "trackCount": 31,
-    "artists": 28,
-    "durationSecs": 5090,
+    "plays": 37,
+    "trackCount": 37,
+    "artists": 34,
+    "durationSecs": 6580,
     "tracks": [
+      {
+        "title": "鼓楼",
+        "artist": "赵雷",
+        "album": "无法长大",
+        "plays": 1,
+        "duration": 281,
+        "lastPlayedAt": 1798527238,
+        "time": "14:53",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/8_-DmVqzz-Gsqts8X5VNWg==/109951174184971804.jpg?param=240y240",
+        "genre": "民谣",
+        "hue": 79
+      },
+      {
+        "title": "炁",
+        "artist": "GAI周延",
+        "album": "炁",
+        "plays": 1,
+        "duration": 216,
+        "lastPlayedAt": 1798527022,
+        "time": "14:50",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/PNNS8YpMZByF5opmql2qAA==/109951171301730083.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 198
+      },
+      {
+        "title": "红豆",
+        "artist": "王菲",
+        "album": "唱游",
+        "plays": 1,
+        "duration": 256,
+        "lastPlayedAt": 1798526177,
+        "time": "14:36",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/W6MDlem6_FsymbnxKc_BKQ==/109951171530948990.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 187
+      },
+      {
+        "title": "一样的月光",
+        "artist": "徐佳莹",
+        "album": "LaLa首张创作专辑",
+        "plays": 1,
+        "duration": 240,
+        "lastPlayedAt": 1798525938,
+        "time": "14:32",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/b1hZLgWA9ihXkivZeqo81g==/109951168296446353.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 316
+      },
+      {
+        "title": "爱人错过",
+        "artist": "告五人",
+        "album": "我肯定在几百年前就说过爱你",
+        "plays": 1,
+        "duration": 292,
+        "lastPlayedAt": 1798525648,
+        "time": "14:27",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/awJUvRnQYOjyoUJbzfL-Ig==/109951172190059964.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 151
+      },
+      {
+        "title": "24",
+        "artist": "张宇灵Zelf",
+        "album": "欢迎来到我的橙色宇宙",
+        "plays": 1,
+        "duration": 205,
+        "lastPlayedAt": 1798525447,
+        "time": "14:24",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/kdAoHGlAP2EH6ASs5R7x-g==/109951169632897828.jpg?param=240y240",
+        "genre": null,
+        "hue": 177
+      },
       {
         "title": "火苗",
         "artist": "C-BLOCK",
@@ -7985,7 +8063,7 @@
         "time": "22:26",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/b1hZLgWA9ihXkivZeqo81g==/109951168296446353.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 316
       },
       {
