@@ -4,20 +4,202 @@
 import type { NeoDBMark } from '../../api/types';
 import type { EmbyEntry } from '../emby';
 import { monthEndPublishTime } from '../exercise-monthly';
+import { musicCoverColors } from '../music';
 import { cnDateKey } from '../utils/help';
 import {
-    buildRatioFromItems,
+    OTHER_RATIO_COLOR,
+    buildPercentages,
     formatHoursCompactFromMinutes,
     formatHoursLongFromMinutes,
     groupByMonth,
     monthMeta,
     normalizeWorkTitle
 } from './shared';
-import type { MonthDetailItem, MonthGridCell, MonthTextSegment, TimelineMonthSummary } from './types';
+import type { MonthDetailItem, MonthGridCell, MonthRatioSegment, MonthTextSegment, TimelineMonthSummary } from './types';
 
 const MEDIA_ACCENT = '#8b5cf6';
-const MEDIA_RATIO_PALETTE = ['#8b5cf6', '#a78bfa', '#ec4899', '#06b6d4'] as const;
 const MEDIA_CELL_PALETTE = ['#8b5cf6', '#a78bfa', '#ec4899'] as const;
+
+/** 常见影视题材固定色相（与音乐卡同一套 musicCoverColors(hue).c1 色板质感）。 */
+const MEDIA_GENRE_HUE: Readonly<Record<string, number>> = {
+    剧情: 248,
+    喜剧: 28,
+    动作: 4,
+    悬疑: 282,
+    犯罪: 342,
+    科幻: 200,
+    奇幻: 312,
+    爱情: 114,
+    动画: 71,
+    冒险: 157,
+    惊悚: 224,
+    恐怖: 49,
+    家庭: 92,
+    纪录: 135,
+    历史: 178,
+    传记: 265,
+    音乐: 297,
+    歌舞: 327,
+    战争: 16,
+    灾难: 212,
+    运动: 236,
+    真人秀: 60,
+    短片: 103,
+    古装: 146,
+    西部: 189
+};
+
+/** NeoDB item.genre（多为英文 TMDB 题材）→ 中文题材标签。 */
+const MEDIA_GENRE_EN_TO_ZH: Readonly<Record<string, string>> = {
+    drama: '剧情',
+    comedy: '喜剧',
+    action: '动作',
+    adventure: '冒险',
+    animation: '动画',
+    thriller: '惊悚',
+    mystery: '悬疑',
+    crime: '犯罪',
+    'sci-fi': '科幻',
+    'science fiction': '科幻',
+    fantasy: '奇幻',
+    romance: '爱情',
+    horror: '恐怖',
+    family: '家庭',
+    documentary: '纪录',
+    history: '历史',
+    biography: '传记',
+    biographical: '传记',
+    music: '音乐',
+    musical: '歌舞',
+    war: '战争',
+    western: '西部',
+    disaster: '灾难',
+    sports: '运动',
+    sport: '运动',
+    reality: '真人秀',
+    'reality-tv': '真人秀',
+    short: '短片',
+    'short-film': '短片',
+    'period-drama': '古装',
+    'ancient-costum': '古装',
+    'martial-arts': '动作',
+    erotica: '情色',
+    'gay/lesbian': '同性'
+};
+
+function mediaGenreColor(genre: string): string {
+    const known = MEDIA_GENRE_HUE[genre];
+    if (known !== undefined) return musicCoverColors(known).c1;
+    let hash = 0;
+    for (let i = 0; i < genre.length; i++) {
+        hash = (Math.imul(hash, 31) + genre.charCodeAt(i)) | 0;
+    }
+    const hue = Math.round((((hash >>> 0) * 0.618033988749895) % 1) * 360) % 360;
+    return musicCoverColors(hue).c1;
+}
+
+/** 单个原始题材串 → 中文题材数组（兼容英文、'古装、喜剧'、'动作冒险' 等写法）。 */
+function expandMediaGenreText(raw: unknown, splitSlash = false): string[] {
+    if (typeof raw !== 'string') return [];
+    const text = raw.trim();
+    if (!text) return [];
+    if (text === '动作冒险') return ['动作', '冒险'];
+    const wholeMapped = MEDIA_GENRE_EN_TO_ZH[text.toLowerCase()];
+    if (wholeMapped) return [wholeMapped];
+
+    const parts = text
+        .split(splitSlash ? /[、，,/]+/ : /[、，,]+/)
+        .map((part) => part.trim())
+        .filter(Boolean);
+    const labels: string[] = [];
+    for (const part of parts) {
+        const mapped = MEDIA_GENRE_EN_TO_ZH[part.toLowerCase()];
+        if (mapped) {
+            labels.push(mapped);
+        } else if (/^[\u4e00-\u9fa5]{1,6}$/.test(part)) {
+            labels.push(part === '纪录片' ? '纪录' : part);
+        }
+    }
+    return [...new Set(labels)];
+}
+
+/** 电影 entry.meta（如「2026 · 动作」）兜底提取题材。 */
+function mediaGenresFromMeta(meta: string | undefined): string[] {
+    if (typeof meta !== 'string' || !meta.trim()) return [];
+    const parts = meta
+        .split('·')
+        .map((part) => part.trim())
+        .filter(Boolean);
+    const genrePart = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
+    return expandMediaGenreText(genrePart, true);
+}
+
+/** 用 NeoDB movie/tv 标记按规范化标题建立题材索引（与评分索引同一匹配口径）。 */
+function buildNeodbMediaGenres(marks: NeoDBMark[] = []): Map<string, string[]> {
+    const map = new Map<string, string[]>();
+    for (const mark of marks) {
+        const category = mark?.item?.category;
+        if (category !== 'movie' && category !== 'tv') continue;
+        const rawGenres = Array.isArray(mark.item?.genre) ? (mark.item.genre as unknown[]) : [];
+        const genres = [...new Set(rawGenres.flatMap((item) => expandMediaGenreText(item)))];
+        if (genres.length === 0) continue;
+        const titles = [mark.item?.display_title, mark.item?.title_cn, mark.item?.title, mark.title].filter(
+            (value): value is string => typeof value === 'string' && value.trim().length > 0
+        );
+        for (const title of titles) {
+            const key = normalizeWorkTitle(title);
+            if (key && !map.has(key)) map.set(key, genres);
+        }
+    }
+    return map;
+}
+
+/** 按题材聚合观看时长：同一作品多题材均分时长，前 limit 类 + 其他；无题材作品不计入占比。 */
+function buildMediaGenreRatio(
+    works: Array<{ title: string; minutes: number; count: number; type: 'movie' | 'episode' }>,
+    metaGenresByTitle: Map<string, string[]>,
+    neodbGenres: Map<string, string[]>,
+    limit = 5
+): MonthRatioSegment[] {
+    const genreWeights = new Map<string, { label: string; weight: number; order: number }>();
+
+    for (const work of works) {
+        const fromNeodb = neodbGenres.get(normalizeWorkTitle(work.title));
+        const genres = fromNeodb?.length ? fromNeodb : (metaGenresByTitle.get(work.title) ?? []);
+        if (genres.length === 0) continue;
+
+        const weight = work.minutes > 0 ? work.minutes : Math.max(1, work.count);
+        const share = weight / genres.length;
+        for (const genre of genres) {
+            const existing = genreWeights.get(genre);
+            if (existing) existing.weight += share;
+            else genreWeights.set(genre, { label: genre, weight: share, order: genreWeights.size });
+        }
+    }
+
+    const sorted = [...genreWeights.values()].sort((a, b) => b.weight - a.weight || a.order - b.order);
+    if (sorted.length === 0) return [];
+
+    const maxHead = Math.max(1, Math.floor(limit));
+    const head = sorted.slice(0, maxHead);
+    const tail = sorted.slice(maxHead);
+    const raw = head.map((item) => ({ label: item.label, weight: item.weight, color: mediaGenreColor(item.label) }));
+    if (tail.length > 0) {
+        raw.push({
+            label: '其他',
+            weight: tail.reduce((sum, item) => sum + item.weight, 0),
+            color: OTHER_RATIO_COLOR
+        });
+    }
+    const percents = buildPercentages(raw.map((item) => item.weight));
+    return raw.map((item, index) => ({
+        label: item.label,
+        weight: item.weight,
+        percent: percents[index],
+        color: item.color,
+        title: `${item.label} · ${percents[index]}%`
+    }));
+}
 
 function buildNeodbMediaRatings(marks: NeoDBMark[] = []): Map<string, number> {
     const map = new Map<string, number>();
@@ -49,6 +231,8 @@ export function summarizeMediaMonth(
 
     const meta = monthMeta(month);
     const neodbRatings = buildNeodbMediaRatings(neodbMarks);
+    const neodbGenres = buildNeodbMediaGenres(neodbMarks);
+    const metaGenresByTitle = new Map<string, string[]>();
 
     interface MediaWorkBucket {
         key: string;
@@ -76,6 +260,9 @@ export function summarizeMediaMonth(
         else movieCount += 1;
 
         const title = entry.title.trim() || '未命名作品';
+        if (!metaGenresByTitle.has(title)) {
+            metaGenresByTitle.set(title, entry.type === 'movie' ? mediaGenresFromMeta(entry.meta) : []);
+        }
         const key = `${entry.type}\u0000${title}`;
         const rawRating = entry.type === 'episode' ? entry.seriesRating ?? entry.rating : entry.rating;
         const rating =
@@ -119,12 +306,7 @@ export function summarizeMediaMonth(
     const avgPerDayMinutes = activeDays > 0 ? totalMinutes / activeDays : 0;
     const avgPerDayLabel = formatHoursCompactFromMinutes(avgPerDayMinutes);
 
-    const { segments: ratio, colorByLabel } = buildRatioFromItems(
-        works.map((work) => ({ label: work.title, weight: Math.max(1, work.minutes || work.count) })),
-        MEDIA_RATIO_PALETTE,
-        4,
-        (rest) => `其余 ${rest} 部`
-    );
+    const ratio = buildMediaGenreRatio(works, metaGenresByTitle, neodbGenres, 5);
 
     const compositionParts: string[] = [];
     if (episodeCount > 0) compositionParts.push(`${episodeCount} 集`);
@@ -223,17 +405,19 @@ export function summarizeMediaMonth(
         { text: '。' }
     ];
 
-    const details: MonthDetailItem[] = works.map((work) => ({
-        color: colorByLabel.get(work.title) ?? (work.type === 'movie' ? '#f59e0b' : '#8b5cf6'),
-        title: work.title,
-        subtitle: [
-            work.type === 'episode' ? `剧集 · ${work.count} 集` : '电影',
-            work.rating !== null ? `${work.rating.toFixed(1)} 分` : ''
-        ]
-            .filter(Boolean)
-            .join(' · '),
-        value: work.minutes > 0 ? formatHoursCompactFromMinutes(work.minutes) : `${work.count} 集`
-    }));
+    const details: MonthDetailItem[] = works.map((work) => {
+        return {
+            color: work.type === 'movie' ? '#f59e0b' : '#8b5cf6',
+            title: work.title,
+            subtitle: [
+                work.type === 'episode' ? `剧集 · ${work.count} 集` : '电影',
+                work.rating !== null ? `${work.rating.toFixed(1)} 分` : ''
+            ]
+                .filter(Boolean)
+                .join(' · '),
+            value: work.minutes > 0 ? formatHoursCompactFromMinutes(work.minutes) : `${work.count} 集`
+        };
+    });
 
     return {
         kind: 'media-month',
@@ -244,8 +428,8 @@ export function summarizeMediaMonth(
         ariaLabel: `${meta.label}观影月度总结`,
         footTitle: `基于 ${meta.label}观影记录生成的月度汇总（月末 23:00）`,
         leadLines: [line1, line2],
-        ratioAriaLabel: `主力作品观看时长占比：${ratio.map((seg) => `${seg.label} ${seg.percent}%`).join('，')}`,
-        ratioTitle: '主力作品观看时长占比',
+        ratioAriaLabel: `观影题材时长占比：${ratio.map((seg) => `${seg.label} ${seg.percent}%`).join('，')}`,
+        ratioTitle: '观影题材时长占比',
         ratio,
         cells,
         toggleAriaLabel: `查看 ${meta.label}全部 ${workCount} 部观影清单`,

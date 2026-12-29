@@ -3,9 +3,8 @@
  */
 import { formatMonthDurationShort, monthEndPublishTime } from '../exercise-monthly';
 import type { MusicDay } from '../music';
-import { musicCoverColors } from '../music';
+import { musicCoverColors, musicRatioSegments } from '../music';
 import {
-    buildRatioFromItems,
     firstBadgeChar,
     formatHoursLongFromMinutes,
     groupByMonth,
@@ -14,7 +13,6 @@ import {
 import type { MonthDetailItem, MonthGridCell, MonthTextSegment, TimelineMonthSummary } from './types';
 
 const MUSIC_ACCENT = '#e11d48';
-const MUSIC_RATIO_PALETTE = ['#e11d48', '#f43f5e', '#f59e0b', '#8b5cf6'] as const;
 const MUSIC_CELL_PALETTE = ['#e11d48', '#f43f5e', '#f59e0b'] as const;
 
 export function summarizeMusicMonth(month: string, days: MusicDay[]): TimelineMonthSummary | null {
@@ -110,12 +108,11 @@ export function summarizeMusicMonth(month: string, days: MusicDay[]): TimelineMo
     const totalDurationLabel = formatHoursLongFromMinutes(totalSeconds / 60);
     const avgPlaysPerDay = Math.max(1, Math.round(totalPlays / activeDays));
 
-    const { segments: ratio } = buildRatioFromItems(
-        artists.map((item) => ({ label: item.artist, weight: item.seconds > 0 ? item.seconds : item.plays })),
-        MUSIC_RATIO_PALETTE,
-        4,
-        (rest) => `其余 ${rest} 位歌手`
-    );
+    // 进度条与每日音乐卡同一口径：按音乐风格聚合（忽略空 genre、前 5 + 其他、固定风格色相）
+    const ratio = musicRatioSegments(inMonth.flatMap((day) => day.tracks), 5).map((seg) => ({
+        ...seg,
+        title: `${seg.label} · ${seg.percent}%`
+    }));
 
     const cells: MonthGridCell[] = [
         ...artists.slice(0, 3).map((artist, index) => ({
@@ -205,8 +202,8 @@ export function summarizeMusicMonth(month: string, days: MusicDay[]): TimelineMo
         ariaLabel: `${meta.label}音乐月度总结`,
         footTitle: `基于 ${meta.label}收听记录生成的月度汇总（月末 23:00）`,
         leadLines: [line1, line2],
-        ratioAriaLabel: `Top 歌手收听时长占比：${ratio.map((seg) => `${seg.label} ${seg.percent}%`).join('，')}`,
-        ratioTitle: 'Top 歌手时长占比',
+        ratioAriaLabel: `音乐风格时长占比：${ratio.map((seg) => `${seg.label} ${seg.percent}%`).join('，')}`,
+        ratioTitle: '音乐风格时长占比',
         ratio,
         cells,
         toggleAriaLabel: `查看 ${meta.label}热播 Top ${top20.length} 曲目明细`,
