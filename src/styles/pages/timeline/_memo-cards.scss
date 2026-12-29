@@ -102,7 +102,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.625rem;
-    padding: 0.65rem 0.85rem 0.72rem;
+    padding: 0.65rem 0.85rem;
     border: 1px solid var(--memo-border-color);
     border-radius: var(--radius-card-round, 12px);
     background: var(--bubble-bg);
@@ -154,17 +154,24 @@
     content: '';
     position: absolute;
     inset: auto 0 0;
-    block-size: 3rem;
-    background: linear-gradient(to bottom, transparent 0%, var(--bubble-bg) 88%, var(--bubble-bg) 100%);
+    block-size: 3.25rem;
+    background: linear-gradient(to bottom, transparent 0%, var(--bubble-bg) 56%, var(--bubble-bg) 100%);
     pointer-events: none;
 }
 
-/* 展开/收起按钮独立成行（不压字），恢复基线居中胶囊箭头样式 */
+/* 展开/收起按钮默认在文档流独立成行（不压末行文字）；折叠态叠入底部遮罩，不额外撑高卡片 */
 .memo-more-bar {
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-block-start: 0.35rem;
+    margin-block-start: 0.4rem;
+}
+
+.memo-text.is-collapsed + .memo-more-bar {
+    position: absolute;
+    inset: auto 0 0;
+    margin: 0;
+    z-index: 2;
 }
 
 .memo-more-bar[hidden] {
@@ -182,14 +189,14 @@
     padding: 0;
     border: 1px solid color-mix(in srgb, var(--body-font-color) 12%, transparent);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--body-font-color) 4%, transparent);
+    background: color-mix(in srgb, var(--body-font-color) 4%, var(--bubble-bg));
     color: var(--body-font-color);
     cursor: pointer;
     transform: none;
 }
 
 .memo-more:hover {
-    background: color-mix(in srgb, var(--body-font-color) 8%, transparent);
+    background: color-mix(in srgb, var(--body-font-color) 8%, var(--bubble-bg));
     border-color: color-mix(in srgb, var(--body-font-color) 22%, transparent);
 }
 
