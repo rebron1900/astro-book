@@ -1,0 +1,6 @@
+// 第三方 tippy 纯 CSS 兼容入口：由 book.scss 在原层叠位置通过 @use 引入。
+// 为什么保留 @import：这三份纯 CSS 与 ExerciseStats.tsx 的 ESM import 共享 Vite 去重与打包顺序；
+// 若改用 Sass @use 内联，会位移 tippy 规则块并改变部分路由 CSS 规则数（已实测）。Sass 对显式 .css @import 不产生弃用警告。
+@import 'tippy.js/dist/tippy.css';
+@import 'tippy.js/dist/border.css';
+@import 'tippy.js/animations/shift-away-subtle.css';

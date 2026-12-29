@@ -1,3 +1,6 @@
+@use './defaults' as *;
+@use './utils' as *;
+
 .markdown {
     // {{< expand "Label" "icon" >}}
     .book-expand {

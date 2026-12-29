@@ -2,16 +2,16 @@
    首页 / 时间线列表（List.astro）
    由 List.astro 引入，只在渲染时间线的页面加载。
    ========================================================================== */
-@import '../blocks/filter-chips';
-@import '../blocks/strava-card';
-@import '../blocks/badge';
-@import '../blocks/health-card';
-@import '../blocks/music-card';
-@import '../blocks/exercise-month-card';
-@import '../blocks/ledger';
-@import '../blocks/reading-card';
-@import '../blocks/reaction';
-@import '../blocks/timeline-sidebar';
+@use '../blocks/filter-chips';
+@use '../blocks/strava-card';
+@use '../blocks/badge' as *;
+@use '../blocks/health-card';
+@use '../blocks/music-card';
+@use '../blocks/exercise-month-card';
+@use '../blocks/ledger';
+@use '../blocks/reading-card';
+@use '../blocks/reaction';
+@use '../blocks/timeline-sidebar';
 .timeline-intro {
     max-inline-size: 44rem;
     margin-block: 0.3rem 1.45rem;

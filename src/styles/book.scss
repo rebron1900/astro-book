@@ -1,37 +1,33 @@
-@import 'defaults';
-@import 'variables';
-@import 'motion';
-@import 'themes/auto';
+@use './defaults';
+@use './motion';
+@use './themes/auto';
 // 全站文字排版令牌：主题变量之后、基础排版之前定义，四层样式都能复用
-@import 'typography';
-@import 'normalize';
-@import 'utils';
-@import 'main';
-@import 'tabbar';
-@import 'lens';
+@use './typography';
+@use './normalize.css';
+@use './utils';
+@use './main';
+@use './tabbar';
+@use './lens';
 
-@import 'fonts';
+@use './fonts';
 
-@import 'print';
+@use './print';
 
-@import 'markdown';
-@import 'shortcodes';
+@use './markdown';
+@use './shortcodes';
 
 // Custom defined styles
-@import 'custom';
+@use './custom';
 // 指标小图标（运动页 + 首页运动卡片共用）
-@import 'blocks/spatial-bg';
-@import 'blocks/metric-icons';
-@import 'blocks/music-mini';
-@import 'plugins/ghost';
+@use './blocks/spatial-bg';
+@use './blocks/metric-icons';
+@use './blocks/music-mini';
+@use './plugins/ghost.css';
+@use './plugins/vendor-tippy';
 // 豆瓣 / NeoDB 卡片样式由 OGCard.astro 自己引入（只有文章类页面用到）
-@import 'tippy.js/dist/tippy.css';
-@import 'tippy.js/dist/border.css';
-@import 'tippy.js/animations/shift-away-subtle.css';
-// @import '@tippy.js/dist/tippy';
 // Artalk 评论样式由 Comments.astro 引入：首页 / 时间线 / 运动页没有评论区，不该为它付这份 CSS
-// @import 'mapbox-gl/dist/mapbox-gl.css';// 图片灯箱：站内实现（src/lib/client/lightbox.ts），样式走 blocks/_lightbox.scss
-@import 'blocks/lightbox';
-@import 'blocks/article-toc';
-@import 'blocks/newsletter';
-@import 'blocks/floating-rail';
+// 图片灯箱：站内实现（src/lib/client/lightbox.ts），样式走 blocks/_lightbox.scss
+@use './blocks/lightbox';
+@use './blocks/article-toc';
+@use './blocks/newsletter';
+@use './blocks/floating-rail';

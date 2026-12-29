@@ -1,3 +1,5 @@
+@use './defaults' as *;
+@use './utils' as *;
 :root {
     scrollbar-gutter: stable;
 }
@@ -949,14 +951,14 @@ html {
         .book-brand .site-title {
             font-size: 1rem;
             line-height: 1.1;
+            // min-inline-size 上移到嵌套规则上方：消除 Sass mixed-decls 弃用，规则块与层叠结果不变
+            min-inline-size: 0;
 
             svg {
                 inline-size: 0.95rem;
                 block-size: 0.95rem;
                 margin-inline-start: 0.25rem;
             }
-
-            min-inline-size: 0;
         }
 
         .book-brand .brand-badge {

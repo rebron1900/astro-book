@@ -3,11 +3,11 @@
    按原层叠顺序引入基础框架与各频道样式，外部引用路径保持不变
    ========================================================================== */
 
-@import 'timeline-sidebar/base';
-@import 'timeline-sidebar/post';
-@import 'timeline-sidebar/memo';
-@import 'timeline-sidebar/reading';
-@import 'timeline-sidebar/media';
-@import 'timeline-sidebar/strava';
-@import 'timeline-sidebar/health';
-@import 'timeline-sidebar/music';
+@use './timeline-sidebar/base';
+@use './timeline-sidebar/post';
+@use './timeline-sidebar/memo';
+@use './timeline-sidebar/reading';
+@use './timeline-sidebar/media';
+@use './timeline-sidebar/strava';
+@use './timeline-sidebar/health';
+@use './timeline-sidebar/music';

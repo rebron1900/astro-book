@@ -1,4 +1,4 @@
-@import 'variables';
+@use './defaults' as *;
 
 .markdown {
     font-size: var(--fs-prose);
