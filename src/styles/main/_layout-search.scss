@@ -132,10 +132,6 @@
     }
 }
 
-.book-comments {
-    margin-top: $padding-16;
-}
-
 .book-languages,
 .book-theme {
     margin-block-end: $padding-16 * 2;
@@ -346,10 +342,6 @@ html[data-theme-changing] .book-toc-content {
     0% {
         clip-path: inset(var(--from));
     }
-}
-
-.no-transition {
-    view-transition-name: none;
 }
 
 /* ==========================================================================

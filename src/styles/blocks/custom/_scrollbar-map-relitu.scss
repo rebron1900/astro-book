@@ -18,8 +18,8 @@
         }
 
         .ch-plugin-calendar-label-text {
-            fill: var(--gray-500) !important;
-            font-size: 12px !important;
+            fill: var(--gray-500) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+            font-size: 12px !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
             transform: translate(6px, 0px);
         }
 
@@ -97,7 +97,7 @@
     overflow: hidden;
 }
 .limit-hight:after {
-    background: linear-gradient(180deg, transparent, var(--body-background)) !important;
+    background: linear-gradient(180deg, transparent, var(--body-background)) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
     bottom: 0;
     content: ' ';
     display: block;
@@ -232,7 +232,7 @@
     cursor: pointer;
     transition:
         width 0.2s ease-out,
-        height 0.2s ease-out !important;
+        height 0.2s ease-out !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
     border: 2px solid #fff;
 }
 

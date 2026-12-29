@@ -146,7 +146,7 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-mode--footprint {
 /* 测最终高度时临时关掉所有尺寸过渡，量完立刻移除，避免把切换动画的中间值当目标值 */
 .act-mode .is-measuring-height,
 .act-mode .is-measuring-height * {
-    transition: none !important;
+    transition: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 /* display:none → block 会重放动画；只动 opacity，不动 transform，
@@ -206,7 +206,7 @@ body:has(.activity-page[data-activity-mode='footprint']) .act-mode--footprint {
 
 /* 合并页里不需要地图上的筛选入口 */
 .act-mode--footprint .ex-fp-filter {
-    display: none !important;
+    display: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 .act-mode--footprint .ex-fp-panel {

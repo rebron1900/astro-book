@@ -122,7 +122,7 @@ html.photos-canvas-active .book-toc,
 html.photos-canvas-active .book-header,
 html.photos-canvas-active .bk-tabs,
 html.photos-canvas-active .book-footer {
-    display: none !important;
+    display: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 html.photos-canvas-active .container,

@@ -55,13 +55,13 @@
     max-width: 100%;
     max-height: min(36rem, 70vh);
     margin: 1rem 0;
-    padding: 1rem 1.125rem !important;
+    padding: 1rem 1.125rem !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
     border: 1px solid var(--gray-200);
     border-radius: 0.5rem;
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
-    white-space: pre !important;
+    white-space: pre;
     font-size: 0.8125rem;
     line-height: 1.6;
     tab-size: 4;
@@ -92,10 +92,6 @@
     line-height: 1.5;
 }
 
-.medium-zoom-image--opened {
-    object-fit: contain;
-}
-
 @keyframes page-fade-in {
     from {
         opacity: 0;
@@ -119,12 +115,12 @@
 }
 
 html[data-theme-changing] .canvas-rail {
-    view-transition-name: none !important;
+    view-transition-name: none !important; /* 原因：主题切换期间禁止局部元素独立视图过渡 */
 }
 
 .book-title {
     &:before {
-        display: none !important;
+        display: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
     }
 
     a {
@@ -307,10 +303,6 @@ pre:focus-within > .copy-button {
 }
 
 :root {
-    --vp-c-brand-1: #00a98e;
     --vp-c-brand-light: #4ad1b4;
-    --vp-c-brand-lighter: #78fadc;
     --vp-c-brand-dark: #008269;
-    --vp-c-brand-darker: #005d47;
-    --vp-c-brand-next: #009ff7;
 }

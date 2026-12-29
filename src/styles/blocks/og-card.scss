@@ -54,7 +54,7 @@
     }
 
     p {
-        margin: 2px !important;
+        margin: 2px !important; /* 原因：覆盖 OG 第三方卡片正文的默认段落间距 */
         line-height: 1.5;
     }
 

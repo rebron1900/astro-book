@@ -41,25 +41,6 @@ html[data-theme-type='dark'] .brand-listen-card {
     }
 }
 
-.brand-listen-card--empty {
-    inline-size: auto;
-}
-
-.bl-empty {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 21px 14px 11px;
-    font-size: 0.78125rem;
-    color: var(--text-muted);
-}
-
-.bl-empty strong {
-    color: var(--body-font-color);
-    font-size: 0.8125rem;
-    font-weight: 650;
-}
-
 /* SVG 裁切路径定义（含箭头），由脚本按卡片实际尺寸写入 d */
 .bl-clip-svg {
     position: absolute;

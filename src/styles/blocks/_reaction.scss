@@ -530,7 +530,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
     .rx-particle {
-        display: none !important;
+        display: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
     }
     .rx-pill,
     .rx-trigger,
@@ -543,7 +543,7 @@
     .rd-ring-head,
     .rd-ring-pulse,
     .rd-cover-bubble {
-        transition: none !important;
-        animation: none !important;
+        transition: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        animation: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
     }
 }

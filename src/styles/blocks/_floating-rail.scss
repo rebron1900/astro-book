@@ -237,10 +237,10 @@ html[data-theme-type='dark'] .floating-rail {
 /* 移动端：统一停靠右下角 TabBar 上方，保留呼吸边距 */
 @media screen and (max-width: $mobile-breakpoint) {
     .floating-rail {
-        inset-inline-start: auto !important;
+        inset-inline-start: auto;
         inset-inline-end: 0.75rem;
         inset-block-end: calc(var(--bk-tab-space, 0px) + 0.75rem);
-        transform: none !important;
+        transform: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
     }
 
     .frail-tip {

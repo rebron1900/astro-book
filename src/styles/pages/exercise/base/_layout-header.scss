@@ -14,11 +14,6 @@ body:has(.exercise-page) .book-toc .book-toc-content {
     scrollbar-width: thin;
 }
 
-/* 移动端 TOC 抽屉里的统计（主题标准的 h-toc 位置） */
-.ex-mobile-toc {
-    padding: 0.5rem 0.75rem 1rem;
-}
-
 .exercise-page {
     max-inline-size: none;
     inline-size: 100%;
@@ -230,44 +225,9 @@ body:has(.exercise-page) .book-toc .book-toc-content {
     background: transparent;
 }
 
-.ex-tabs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.1rem;
-    padding: 0.12rem;
-    border-radius: 0.375rem;
-    background: var(--gray-100);
-}
-
-.ex-tab {
-    appearance: none;
-    padding: 0.26rem 0;
-    border: 0;
-    border-radius: 0.3rem;
-    background: transparent;
-    color: var(--gray-700);
-    font: inherit;
-    font-size: 0.75rem;
-    line-height: 1.4;
-    text-align: center;
-    cursor: pointer;
-    transition:
-        background 140ms ease,
-        color 140ms ease;
-}
-
-.ex-tab:hover {
-    color: var(--body-font-color);
-}
-
 .ex-tab.is-active {
     background: var(--body-background);
     color: var(--body-font-color);
     font-weight: 600;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-}
-
-.ex-tab:focus-visible {
-    outline: 2px solid var(--color-link);
-    outline-offset: 1px;
 }

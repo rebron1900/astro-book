@@ -1,6 +1,4 @@
-.ex-tab-panel {
-    padding-block-start: 0.55rem;
-}
+
 
 /* ---------- 地图下方：运动类型筛选（跟着地图一起吸顶，复用首页 filter-chip 样式） ---------- */
 .ex-map-filter {
@@ -139,7 +137,7 @@
 
 /* ---------- 时间线：沿用首页 ledger 结构 ---------- */
 .ex-timeline [hidden] {
-    display: none !important;
+    display: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 .ex-timeline.timeline-list {

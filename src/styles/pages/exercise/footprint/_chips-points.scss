@@ -74,7 +74,7 @@
         height 0.2s ease-out,
         opacity 180ms ease,
         border-color 160ms ease,
-        box-shadow 160ms ease !important;
+        box-shadow 160ms ease !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 /* 两类标点统一：不要边框（尺寸由 width/height 的 border-box 决定，去掉 border 不变小），
@@ -154,7 +154,7 @@
 
 /* 被筛掉：压暗到 13%。Mapbox 会给 marker 写内联 opacity，必须 !important */
 .ex-fp-point.is-dimmed {
-    opacity: 0.13 !important;
+    opacity: 0.13 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 /* hover / 卡片联动 / 选中的点要压过压暗，否则看着像「点没了」 */
@@ -162,7 +162,7 @@
 .ex-fp-point.is-dimmed:focus-visible,
 .ex-fp-point.is-highlighted,
 .ex-fp-point.is-active {
-    opacity: 1 !important;
+    opacity: 1 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 .ex-fp-point.is-highlighted {

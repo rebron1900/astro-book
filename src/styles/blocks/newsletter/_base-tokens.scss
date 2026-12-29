@@ -60,17 +60,17 @@
 
     /* 蜜罐字段：视觉与读屏均不暴露，保留在 DOM 中供过滤机器人 */
     .nl-hp {
-        position: absolute !important;
-        inline-size: 1px !important;
-        block-size: 1px !important;
-        overflow: hidden !important;
-        clip-path: inset(50%) !important;
-        white-space: nowrap !important;
-        border: 0 !important;
-        padding: 0 !important;
-        margin: -1px !important;
-        opacity: 0 !important;
-        pointer-events: none !important;
+        position: absolute !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        inline-size: 1px !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        block-size: 1px !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        overflow: hidden !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        clip-path: inset(50%) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        white-space: nowrap !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        border: 0 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        padding: 0 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        margin: -1px !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        opacity: 0 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        pointer-events: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
     }
 
     .nl-title {

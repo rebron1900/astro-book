@@ -103,30 +103,6 @@
     font-size: var(--fs-xs);
 }
 
-.tside-caption {
-    margin: 0.45rem 0 0;
-    color: var(--text-muted);
-    font-size: var(--tside-fs-meta);
-    line-height: 1.45;
-}
-
-.tside-footnote {
-    margin: 0.55rem 0 0;
-    color: var(--text-muted);
-    font-size: var(--tside-fs-meta);
-    line-height: 1.5;
-}
-
-.tside-footnote a {
-    color: var(--gray-700);
-    text-decoration: none;
-}
-
-.tside-footnote a:hover {
-    color: var(--color-link);
-    text-decoration: underline;
-}
-
 /* ---------- 通用小积木：竖柱图 / 紧凑横向细条 / 三列数字 ---------- */
 
 .tside-vbars {

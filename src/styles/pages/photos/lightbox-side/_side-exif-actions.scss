@@ -101,36 +101,36 @@
 }
 
 .plb .atk-main-editor {
-    background: rgb(255 255 255 / 0.05) !important;
-    border: 1px solid rgb(255 255 255 / 0.12) !important;
+    background: rgb(255 255 255 / 0.05) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    border: 1px solid rgb(255 255 255 / 0.12) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
     border-radius: 0.55rem;
 }
 
 .plb .atk-main-editor .atk-header {
-    border-block-end: 1px solid rgb(255 255 255 / 0.08) !important;
+    border-block-end: 1px solid rgb(255 255 255 / 0.08) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 .plb .atk-main-editor .atk-header input,
 .plb .atk-main-editor .atk-header .atk-name,
 .plb .atk-main-editor .atk-header .atk-email,
 .plb .atk-main-editor .atk-header .atk-link {
-    color: rgb(255 255 255 / 0.86) !important;
+    color: rgb(255 255 255 / 0.86) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 .plb .atk-error-layer {
-    display: none !important;
+    display: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 .plb .atk-list-header .atk-comment-count,
 .plb .atk-list-header .atk-text,
 .plb .atk-list-footer .atk-copyright {
-    color: rgb(255 255 255 / 0.45) !important;
+    color: rgb(255 255 255 / 0.45) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 .plb .atk-comment .atk-header,
 .plb .atk-comment .atk-content,
 .plb .atk-comment .atk-content p {
-    color: rgb(255 255 255 / 0.8) !important;
+    color: rgb(255 255 255 / 0.8) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 .plb .atk-main .atk-textarea,
@@ -141,14 +141,14 @@
 
 .plb .atk-main .atk-textarea,
 .plb .atk-main .atk-input {
-    background: rgb(255 255 255 / 0.06) !important;
-    border: 1px solid rgb(255 255 255 / 0.12) !important;
-    color: #fff !important;
+    background: rgb(255 255 255 / 0.06) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    border: 1px solid rgb(255 255 255 / 0.12) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    color: #fff !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 .plb .atk-main .atk-textarea::placeholder,
 .plb .atk-main .atk-input::placeholder {
-    color: rgb(255 255 255 / 0.38) !important;
+    color: rgb(255 255 255 / 0.38) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 .plb .atk-main .atk-btn {
@@ -156,7 +156,7 @@
 }
 
 .plb .atk-main .atk-comment {
-    border-block-end-color: rgb(255 255 255 / 0.08) !important;
+    border-block-end-color: rgb(255 255 255 / 0.08) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 .plb .atk-main .atk-comment .atk-content {

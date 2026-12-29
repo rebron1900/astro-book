@@ -7,16 +7,6 @@
     margin-block: 0.3rem 1.45rem;
 }
 
-.timeline-intro-kicker {
-    margin: 0;
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
-    line-height: 1.4;
-    text-transform: uppercase;
-}
-
 .timeline-intro-title {
     margin: 0.38rem 0 0.55rem;
     color: var(--body-font-color);
@@ -32,19 +22,6 @@
     color: var(--gray-700);
     font-size: 0.875rem;
     line-height: 1.85;
-}
-
-.timeline-intro-link {
-    margin-inline-start: 0.35rem;
-    white-space: nowrap;
-}
-
-.timeline-intro-note {
-    margin: 0.5rem 0 0;
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    letter-spacing: 0.01em;
-    line-height: 1.5;
 }
 
 .timeline-toolbar {
@@ -95,7 +72,7 @@
 }
 
 .book-pagination[hidden] {
-    display: none !important;
+    display: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 .timeline-sentinel {

@@ -13,6 +13,6 @@
 
   main {
     // Fix for https://bugzilla.mozilla.org/show_bug.cgi?id=939897
-    display: block !important;
+    display: block !important; /* 原因：Firefox 打印块级显示修复（Mozilla bug 939897） */
   }
 }

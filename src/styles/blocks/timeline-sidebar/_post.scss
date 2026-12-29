@@ -1,36 +1,4 @@
-/* ==========================================================================
-   时间线侧栏 · post 频道样式（由 _timeline-sidebar.scss 按原顺序 @use）
-   ========================================================================== */
 
-/* ---------- 1. 文章：扉页版记 + 权重标签云 + 目录 + 旧书 ---------- */
-
-.tside-colophon-num {
-    display: flex;
-    align-items: baseline;
-    gap: 0.28rem;
-    line-height: 1.1;
-}
-
-.tside-colophon-num strong {
-    color: var(--body-font-color);
-    font-size: 1.05rem;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-}
-
-.tside-colophon-num span {
-    color: var(--gray-600);
-    font-size: var(--fs-xs);
-}
-
-.tside-colophon-sub {
-    margin: 0.24rem 0 0;
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.45;
-}
 
 .tside-tagcloud {
     display: flex;

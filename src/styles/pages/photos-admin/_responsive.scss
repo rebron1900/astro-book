@@ -148,7 +148,7 @@
     *,
     *::before,
     *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        transition-duration: 0.01ms !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
     }
 }

@@ -319,18 +319,18 @@
     @media print {
         hr,
         html.onojyun & hr {
-            height: 0 !important;
-            width: 100% !important;
-            margin: 1.5rem 0 !important;
-            border: 0 !important;
-            border-top: 1px solid var(--gray-300) !important;
-            border-radius: 0 !important;
-            background: none !important;
+            height: 0 !important; /* 原因：打印样式覆盖屏幕端分隔线装饰，保证黑白输出一致 */
+            width: 100% !important; /* 原因：打印样式覆盖屏幕端分隔线装饰，保证黑白输出一致 */
+            margin: 1.5rem 0 !important; /* 原因：打印样式覆盖屏幕端分隔线装饰，保证黑白输出一致 */
+            border: 0 !important; /* 原因：打印样式覆盖屏幕端分隔线装饰，保证黑白输出一致 */
+            border-top: 1px solid var(--gray-300) !important; /* 原因：打印样式覆盖屏幕端分隔线装饰，保证黑白输出一致 */
+            border-radius: 0 !important; /* 原因：打印样式覆盖屏幕端分隔线装饰，保证黑白输出一致 */
+            background: none !important; /* 原因：打印样式覆盖屏幕端分隔线装饰，保证黑白输出一致 */
 
             &::before,
             &::after {
-                display: none !important;
-                content: none !important;
+                display: none !important; /* 原因：打印样式覆盖屏幕端分隔线装饰，保证黑白输出一致 */
+                content: none !important; /* 原因：打印样式覆盖屏幕端分隔线装饰，保证黑白输出一致 */
             }
         }
     }

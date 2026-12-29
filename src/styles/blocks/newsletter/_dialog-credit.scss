@@ -375,8 +375,8 @@ html.christmas .nl {
     .nl .nl-btn .nl-bulb-rays,
     .nl-dialog[open],
     .nl-dialog .nl-close {
-        animation: none !important;
-        transition: none !important;
+        animation: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        transition: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
     }
 
     .nl--inline:hover .nl-btn:not(:disabled) .nl-bulb-rays,
@@ -385,7 +385,7 @@ html.christmas .nl {
     .nl-dialog:hover .nl-btn:not(:disabled) .nl-bulb-rays,
     .nl-dialog:focus-within .nl-btn:not(:disabled) .nl-bulb-rays,
     .nl .nl-btn:hover:not(:disabled) .nl-bulb-rays {
-        opacity: 1 !important;
-        transform: scale(1.25) !important;
+        opacity: 1 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        transform: scale(1.25) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
     }
 }

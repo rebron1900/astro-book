@@ -13,7 +13,6 @@
     --motion-glide: 300ms;
 
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --ease-smooth: cubic-bezier(0.2, 0.7, 0.2, 1);
     --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
     --ease-spring: cubic-bezier(0.34, 1.22, 0.34, 1);
 }
@@ -22,7 +21,7 @@
     ::view-transition-group(*),
     ::view-transition-old(*),
     ::view-transition-new(*) {
-        animation: none !important;
+        animation: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
     }
 
     .og-card,
@@ -35,7 +34,7 @@
     .fold-button,
     .actives,
     .post_like a.active svg {
-        animation: none !important;
-        transition: none !important;
+        animation: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        transition: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
     }
 }

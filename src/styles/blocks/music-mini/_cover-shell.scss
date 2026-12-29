@@ -230,11 +230,11 @@
 .tippy-box[data-theme~='brand-listen'] {
     --bl-shadow: drop-shadow(0 14px 26px rgb(0 0 0 / 0.16)) drop-shadow(0 2px 6px rgb(0 0 0 / 0.08));
 
-    border-radius: 0 !important;
-    border: 0 !important;
-    background: transparent !important;
-    background-color: transparent !important;
-    box-shadow: none !important;
+    border-radius: 0 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    border: 0 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    background: transparent !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    background-color: transparent !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    box-shadow: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
 }
 
 .tippy-box[data-theme~='brand-listen'] .tippy-content {
