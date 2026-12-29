@@ -23,16 +23,16 @@
 /** artalk配色跟随主题变动  **/
 .artalk,
 .atk-layer-wrap {
-    --at-color-font: var(--body-font-color) !important; /* 原因：覆盖 Artalk 第三方组件皮肤与布局规则 */
-    --at-color-border: var(--gray-200) !important; /* 原因：覆盖 Artalk 第三方组件皮肤与布局规则 */
-    --at-color-bg: var(--gray-200) !important; /* 原因：覆盖 Artalk 第三方组件皮肤与布局规则 */
-    --at-color-main: var(--body-font-color) !important; /* 原因：覆盖 Artalk 第三方组件皮肤与布局规则 */
-    --at-color-grey: var(--gray-500) !important; /* 原因：覆盖 Artalk 第三方组件皮肤与布局规则 */
-    --at-color-meta: var(--gray-700) !important; /* 原因：覆盖 Artalk 第三方组件皮肤与布局规则 */
-    --at-color-bg-transl: var(--body-background) !important; /* 原因：覆盖 Artalk 第三方组件皮肤与布局规则 */
-    --at-color-bg-grey: var(--at-color-bg) !important; /* 原因：覆盖 Artalk 第三方组件皮肤与布局规则 */
-    --at-color-bg-grey-transl: var(--gray-500) !important; /* 原因：覆盖 Artalk 第三方组件皮肤与布局规则 */
-    --at-color-gradient: linear-gradient(180deg, transparent, var(--body-background)) !important; /* 原因：覆盖 Artalk 第三方组件皮肤与布局规则 */
+    --at-color-font: var(--body-font-color) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
+    --at-color-border: var(--gray-200) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
+    --at-color-bg: var(--gray-200) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
+    --at-color-main: var(--body-font-color) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
+    --at-color-grey: var(--gray-500) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
+    --at-color-meta: var(--gray-700) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
+    --at-color-bg-transl: var(--body-background) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
+    --at-color-bg-grey: var(--at-color-bg) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
+    --at-color-bg-grey-transl: var(--gray-500) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
+    --at-color-gradient: linear-gradient(180deg, transparent, var(--body-background)) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
 
     .atk-icon:after {
         background-color: var(--gray-700);
@@ -67,13 +67,13 @@
     .atk-list > .atk-list-header {
         .atk-dropdown-wrap {
             .atk-dropdown {
-                background-color: var(--body-background) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+                background-color: var(--body-background) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
             }
         }
     }
 
     .atk-actions > span:hover {
-        color: var(--color-link) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        color: var(--color-link) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
     }
 
     .atk-editor-plug-emoticons > .atk-grp-wrap > .atk-grp[data-type='image'] > .atk-item {
@@ -100,7 +100,7 @@
     background: transparent;
 
     > .atk-layer-dialog:not(:has(.atk-checker-iframe-wrap)) {
-        width: min(24rem, 90vw) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        width: min(24rem, 90vw) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
         padding: 1.25rem;
         border: 1px solid var(--gray-200);
         border-radius: 0.75rem;

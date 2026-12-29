@@ -18,7 +18,8 @@
         "build:icons": "node scripts/build-anim-icons.mjs",
         "build:cards": "node scripts/build-cards-index.mjs",
         "sync:blog": "node scripts/sync-blog.mjs",
-        "sync:ratings": "node scripts/sync-photo-ratings.mjs"
+        "sync:ratings": "node scripts/sync-photo-ratings.mjs",
+        "lint:styles": "stylelint \"src/styles/**/*.{scss,css}\""
     },
     "dependencies": {
         "@astrojs/rss": "4.0.19",
@@ -51,6 +52,9 @@
         "prettier": "^3.3.2",
         "sass": "^1.78.0",
         "satteri": "0.11.7",
+        "stylelint": "16.26.1",
+        "stylelint-config-standard-scss": "14.0.0",
+        "stylelint-scss": "6.14.0",
         "typescript": "^5.5.4",
         "vitest": "^4.1.9"
     },

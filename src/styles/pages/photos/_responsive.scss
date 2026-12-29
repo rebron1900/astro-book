@@ -362,8 +362,8 @@
     .canvas-dock-glide,
     .canvas-island-label,
     .photo-filter-popover {
-        transition: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-        animation: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        transition: none !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */
+        animation: none !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */
     }
 }
 
@@ -382,7 +382,7 @@
 
 @media (max-width: 600px) {
     .tippy-box[data-theme~='photo-credit'] {
-        max-width: calc(100vw - 24px) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        max-width: calc(100vw - 24px) !important; /* 原因：覆盖 Tippy 第三方浮层及其箭头的默认外观 */
     }
 }
 

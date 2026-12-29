@@ -8,13 +8,13 @@
 /* ---------------- 页面骨架（全屏画廊 + 左侧悬浮动态图标竖条） ---------------- */
 
 body:has(.photos-page) .book-toc {
-    display: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    display: none !important; /* 原因：相册画布激活态强制隐藏冲突的全局导航、目录或页脚 */
 }
 
 /* 只要站点还处在「带侧栏的桌面版」，相册就接管全屏：隐去侧栏、常显悬浮竖条，避免 768–896 这一段只剩侧栏、没有竖条。 */
 @media (min-width: 47.85rem) {
     body:has(.photos-page) .book-menu {
-        display: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        display: none !important; /* 原因：相册画布激活态强制隐藏冲突的全局导航、目录或页脚 */
     }
 }
 
@@ -32,9 +32,9 @@ body:has(.photos-page) .container {
 }
 
 .photos-page {
-    animation: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-    opacity: 1 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-    transform: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    animation: none !important; /* 原因：相册画布模式下覆盖全局页面入场动效与初始变换 */
+    opacity: 1 !important; /* 原因：相册画布模式下覆盖全局页面入场动效与初始变换 */
+    transform: none !important; /* 原因：相册画布模式下覆盖全局页面入场动效与初始变换 */
     will-change: auto;
     max-inline-size: none;
     padding: 0 1.6rem 3.5rem 5.15rem;

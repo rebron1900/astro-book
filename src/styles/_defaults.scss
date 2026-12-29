@@ -403,13 +403,11 @@ $hint-colors: (
 
     .book-title {
         a {
-            text-decoration: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+            text-decoration: none !important; /* 原因：onojyun 主题标题链接去除下划线覆盖全局链接规则 */
         }
     }
 
     .book-article {
-        p {
-        }
         strong {
             text-decoration: underline;
             text-decoration-style: dotted;

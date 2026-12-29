@@ -34,8 +34,8 @@
         p,
         h3,
         button {
-            margin-top: 0 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-            margin-bottom: 0px !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+            margin-top: 0 !important; /* 原因：覆盖 Mapbox Popup 默认内边距 */
+            margin-bottom: 0px !important; /* 原因：覆盖 Mapbox Popup 默认内边距 */
             color: var(--body-font-color);
         }
     }
@@ -74,16 +74,16 @@ h3.card-title {
 }
 
 .tippy-box[data-placement^='top'] > .tippy-arrow::before {
-    border-top-color: var(--body-background) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    border-top-color: var(--body-background) !important; /* 原因：覆盖 Tippy 第三方浮层及其箭头的默认外观 */
 }
 .tippy-box[data-placement^='bottom'] > .tippy-arrow::before {
-    border-bottom-color: var(--body-background) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    border-bottom-color: var(--body-background) !important; /* 原因：覆盖 Tippy 第三方浮层及其箭头的默认外观 */
 }
 .tippy-box[data-placement^='left'] > .tippy-arrow::before {
-    border-left-color: var(--body-background) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    border-left-color: var(--body-background) !important; /* 原因：覆盖 Tippy 第三方浮层及其箭头的默认外观 */
 }
 .tippy-box[data-placement^='right'] > .tippy-arrow::before {
-    border-right-color: var(--body-background) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    border-right-color: var(--body-background) !important; /* 原因：覆盖 Tippy 第三方浮层及其箭头的默认外观 */
 }
 
 .tippy-content blockquote {
@@ -97,19 +97,19 @@ h3.card-title {
 }
 
 .tippy-box {
-    background-color: var(--body-background) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-    color: var(--body-font-color) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    background-color: var(--body-background) !important; /* 原因：覆盖 Tippy 第三方浮层及其箭头的默认外观 */
+    color: var(--body-font-color) !important; /* 原因：覆盖 Tippy 第三方浮层及其箭头的默认外观 */
     /* 和日历 tooltip 共用的卡片外观：更明确的边界、更大的圆角与投影 */
-    border: solid 1px color-mix(in srgb, var(--body-font-color) 16%, var(--gray-200)) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-    border-radius: 0.7rem !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    border: solid 1px color-mix(in srgb, var(--body-font-color) 16%, var(--gray-200)) !important; /* 原因：覆盖 Tippy 第三方浮层及其箭头的默认外观 */
+    border-radius: 0.7rem !important; /* 原因：覆盖 Tippy 第三方浮层及其箭头的默认外观 */
     box-shadow:
         0 18px 44px -16px rgb(0 0 0 / 0.36),
-        0 3px 10px rgb(0 0 0 / 0.08) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        0 3px 10px rgb(0 0 0 / 0.08) !important; /* 原因：覆盖 Tippy 第三方浮层及其箭头的默认外观 */
     font-family: var(--font-sans);
-    font-size: var(--fs-xs) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-    line-height: var(--lh-snug) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    font-size: var(--fs-xs) !important; /* 原因：覆盖 Tippy 第三方浮层及其箭头的默认外观 */
+    line-height: var(--lh-snug) !important; /* 原因：覆盖 Tippy 第三方浮层及其箭头的默认外观 */
     /* 保留箭头，同时让内容自身按圆角裁切，避免溢出卡片 */
-    overflow: visible !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    overflow: visible !important; /* 原因：覆盖 Tippy 第三方浮层及其箭头的默认外观 */
 }
 
 .tippy-box .tippy-content {

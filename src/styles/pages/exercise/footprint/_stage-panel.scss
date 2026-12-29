@@ -90,7 +90,7 @@
 /* 右下角的版权 / 左下角 logo 和运动页预览地图保持一致，不显示 */
 .ex-fp-map .mapboxgl-ctrl-logo,
 .ex-fp-map .mapboxgl-ctrl-attrib {
-    display: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    display: none !important; /* 原因：隐藏足迹地图默认版权信息控件层 */
 }
 
 .ex-fp-map .mapboxgl-canvas {

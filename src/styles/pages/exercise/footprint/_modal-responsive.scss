@@ -266,14 +266,14 @@ body.is-fp-modal {
 /* 被筛掉的标点压暗到 13%：留在原位保留地理感，hover/focus 时恢复可读。
    Mapbox 会给 marker 元素写内联 `opacity: 1`，普通声明盖不住，这里必须 !important。 */
 .ex-fp-point.is-dimmed {
-    opacity: 0.13 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    opacity: 0.13 !important; /* 原因：覆盖 Mapbox 标记内联样式或通用标记过渡规则 */
 }
 
 .ex-fp-point.is-dimmed:hover,
 .ex-fp-point.is-dimmed:focus-visible,
 .ex-fp-point.is-highlighted,
 .ex-fp-point.is-active {
-    opacity: 1 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    opacity: 1 !important; /* 原因：覆盖 Mapbox 标记内联样式或通用标记过渡规则 */
 }
 
 /* ---------- 窄屏：地图在上（吸顶）、时间线在下 ---------- */

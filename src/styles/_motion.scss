@@ -21,7 +21,7 @@
     ::view-transition-group(*),
     ::view-transition-old(*),
     ::view-transition-new(*) {
-        animation: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        animation: none !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */
     }
 
     .og-card,
@@ -34,7 +34,7 @@
     .fold-button,
     .actives,
     .post_like a.active svg {
-        animation: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-        transition: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        animation: none !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */
+        transition: none !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */
     }
 }

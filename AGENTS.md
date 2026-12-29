@@ -26,7 +26,9 @@
 | `yarn sync:data` | 通过 registry + executor 同步外部数据（**13 源全部走执行器**） |
 | `yarn sync:garden` / `yarn check:garden` | 数字花园同步 / 脱敏校验 |
 | `yarn sync:blog` / `yarn sync:ratings` | Obsidian 博客快照生成 / 相册评分快照手动拉取 |
-| `node scripts/ci-local.mjs` | 本地 CI 等价门禁 6 步（`--fast` 跳过 build；`--offline` 构建期断网） |
+| `node scripts/ci-local.mjs` | 本地 CI 等价门禁全量 8 步（`--fast` 跳过构建与产物样式体积预算；`--offline` 构建期断网） |
+| `yarn lint:styles` | Stylelint 样式规范检查（配置 `.stylelintrc.cjs`，忽略生成物、vendor/`_map.scss`、`_christmas.scss`） |
+| `node scripts/check-styles.mjs` | 样式门禁：Sass 0 警告、`@import` 白名单、`!important` 原因注释与上限、行数与 CSS 体积预算（需先构建 `dist`，`--no-dist` 跳过体积） |
 | `node scripts/check-public-data.mjs` | 隐私闸门：检查 `src/data` 与 `dist` 无非法公开级 Memos |
 | `node scripts/check-docs.mjs` | 文档检查：断链、归档横幅、疑似明文密钥模式 |
 
@@ -66,22 +68,26 @@
 
 ## 3. 样式规则
 
-四层结构，按「谁需要、何时加载」选层：
+四层结构，按「谁需要、何时加载」选层；完整目录契约、巨石 partial 对照与预算表见 [`src/styles/README.md`](src/styles/README.md)，规范化改动证据见 [`docs/reviews/css-normalization-report.md`](docs/reviews/css-normalization-report.md)：
 
-1. **全局**：`src/styles/book.scss`（由 `BaseLayout` 引入，产物 `BaseLayout.*.css` 未压缩约 **205.7 KB** / 205,736 B）。
-   - 只放设计令牌、基础排版、跨页面全局样式与第三方覆盖；`_custom.scss` 不放单页专用样式。
+1. **全局**：`src/styles/book.scss`（由 `BaseLayout` 引入，产物 `BaseLayout.*.css` 当前实测 **212,478 B** 未压缩 / 约 207.5 KB，gzip 约 42,801 B）。
+   - `book.scss` 只做按固定层叠顺序 `@use` 各模块，不直接写规则；只放设计令牌、基础排版、跨页面全局样式与第三方覆盖；`_custom.scss` 不放单页专用样式。
 2. **页面级**：`src/styles/pages/*.scss`，由页面/列表组件 frontmatter `import`：
    - `timeline.scss`、`timeline-month.scss`、`exercise.scss`（内含 `exercise/` 子模块）**与 `activity.scss`**（两者都由 `activity.astro` 引入）、`links.scss`、`tags.scss`、`archives.scss`、`now.scss`、`photos.scss`（内部 `@use photos/*` 分块）、`photos-admin.scss`。
 3. **共享块**：`src/styles/blocks/*.scss`：
-   - 被 Sass `@import` 的块用下划线（`_filter-chips.scss`、`_strava-card.scss`、`_spatial-bg.scss` 等）；被 Astro frontmatter 直接 `import` 的块**不能用下划线**（Vite 不走 Sass partial 解析）。
-   - 只有单页使用的组件样式放 `blocks/` 并由页面 scss `@import` 引入；**不要**给组件加只服务自己的 `<style is:global>`（实测 dev 下可能不生效且污染全局）。
-4. **组件内 `<style>`**：只服务该组件内部时用（默认 scoped）。仅第三方 DOM（Mapbox/Artalk）、Solid 岛内部节点或多组件共用类名时才用 `is:global`。**不再新增「只含样式」的 `.astro` 组件。**
+   - Sass `@use` partial 用下划线（`_filter-chips.scss`、`_strava-card.scss`、`_spatial-bg.scss` 等），`@use` 写**显式相对路径并省略下划线与扩展名**（如 `@use '../blocks/filter-chips';`）；被 Astro frontmatter 直接 `import` 的块写显式完整文件名路径（如 `_blog-embed.scss`、`strava-embed.scss`）。
+   - 巨石文件拆分后保留原入口作为有序 `@use` facade，partial 放同名子目录（如 `_main.scss` → `main/`、`_newsletter.scss` → `blocks/newsletter/`）；facade 的 `@use` 顺序即原层叠顺序，**不得按字母排序或调整**。
+   - 单页使用的样式放 `pages/` 或对应子模块并由页面 scss `@use` 引入；不给组件新增只服务自己的 `<style is:global>`（如 `MenuOther` 原 76 行已迁至 `blocks/menu-other.scss` 并由组件 frontmatter `import`）。
+4. **组件内 `<style>`**：只服务该组件内部时用（默认 scoped，如 `GardenGraphPanel.astro` 主体）。仅第三方 DOM（Mapbox/Artalk）、Solid 岛内部节点或多组件共用类名时才用 `is:global`。**不再新增「只含样式」的 `.astro` 组件。**
 
 约定：
 
 - 页面前缀避免冲突：运动 `ex-` / 合并页切换 `act-`、友链 `pv-`、标签 `tags-`、相册 `photos-` 系；时间线沿用 `ledger-*`、`memo-*`、`strava-*`。
-- 页面级 scss 拿不到 `book.scss` 的 Sass 变量（如 `$font-size-12`），用字面量、`var(--fs-*)` 令牌或单独 `@use`。
+- **禁止 Sass `@import`**（唯一白名单：`plugins/_vendor-tippy.scss` 中 3 行 tippy 第三方纯 CSS，为保持与 `ExerciseStats.tsx` ESM import 共享的 Vite 去重顺序而保留）。跨文件 Sass 变量/mixin 必须在文件顶部显式 `@use ... as *`（如 `defaults`、`utils`、`badge`）。
+- 页面级 scss 不自动获得 `book.scss` 的 Sass 变量（如 `$font-size-12`），用 `var(--fs-*)` CSS 令牌或显式 `@use` 相对路径引入 `defaults`；不要近似替换主题色 hex。
+- 非豁免 SCSS 的 `!important` 必须带同行 `/* 原因：... */` 注释且总数只减不增（上限 124 由 `check-styles.mjs` 卡住）；非豁免 SCSS 单文件 ≤600 行。
 - Ghost 卡片完整样式 `ghost-cards.css` 由 `ContentMarkup.astro` 与 `golink.astro` 按需引入，不要塞回 `book.scss`。
+- 样式红线 0 改动：`src/styles/plugins/_map.scss`、`src/lib/map.ts`、`src/pages/map.astro`、`src/styles/animate-icons.css`、`src/styles/seasonal/_christmas.scss`（注意 `pages/exercise/_map.scss` 是运动页样式，非该红线文件）。
 
 ---
 
@@ -129,7 +135,7 @@ onPageLoad(() => {
 - 构建：`yarn build` → `dist/`（RSS、sitemap、`search-data.json`、`cards-picker-index.json`、`exercise-routes.json` 均为构建产物；其中 `public/cards-picker-index.json` 每次 `build-cards-index.mjs` 也会写出并公开上线供 OB 插件读取）。
 - **`experimental.incrementalBuild: true`（`astro@7.4.11`）**，缓存位于 `node_modules/.astro`：
   - **Astro 7 增量构建 3 条官方限制**：① **`build.concurrency > 1` 时禁用增量构建**（保持 concurrency=1）；② 使用 server islands 时需固定 **`ASTRO_KEY`**，否则跨构建无法解密 props；③ **middleware 改动不会触发缓存失效**，改 middleware 后须清缓存或 `--force` 重建。
-  - **已知坑**：只改 CSS（尤其 Sass `@import` 链里的全局样式）时，缓存页面可能保留旧 hash 的 CSS 引用而旧文件已被清理 → 线上无样式。改 CSS/JS 后本地验证先冷构建：
+  - **已知坑**：只改 CSS（尤其全局 `@use` 链里的全局样式）时，缓存页面可能保留旧 hash 的 CSS 引用而旧文件已被清理 → 线上无样式。改 CSS/JS 后本地验证先冷构建：
 
     ```bash
     rm -rf .astro node_modules/.astro/dist node_modules/.astro/incremental-build.json
@@ -142,7 +148,7 @@ onPageLoad(() => {
   - `garden-sync` 缓存（含 `public/garden` 等 4 个路径）与 `blog-sync` 缓存用 Vault SHA + 脚本哈希**精确 key、无 `restore-keys`**。
 - 部署：GitHub Actions `push main` 或 `workflow_dispatch` → 构建 → `rsync -avzc --delete` 到 VPS Nginx（`--exclude='.prerender/'`、`--exclude='/garden/99-Rsources/Assets/'`）。**不要手改 workflow 里的 secrets 表达式或 cache key 规则**（本地看到的可能已脱敏）。
   - **高危事实**：手动 `workflow_dispatch` 传 `sources=blog` 会强制以 `obsidian` 源构建且**直接部署到线上主站**（不是隔离验证）；切换内容源后 `rsync --delete` 会删掉另一源独有的旧页面（如 `/albums/`、`/all-the-styles/`）。详见 `docs/operations/deployment-and-rollback.md`。
-- 体积基线（未压缩）：`BaseLayout.css` ~205.7 KB（`ghost-cards.css` ~39 KB 按需）、`timeline.css` ~103 KB；mapbox / artalk / OGCard 独立 chunk。`vite.build.rollupOptions.manualChunks` 按包拆 chunk，不随意改。
+- 体积基线与预算（未压缩）：`BaseLayout.css` 当前 212,478 B（门禁预算上限 223,102 B）、`timeline.css` 100,914 B、`activity.css` 71,650 B（`ghost-cards.css` 38,759 B 按需）；mapbox / artalk / OGCard 独立 chunk。预算由 `scripts/check-styles.mjs` 按基线 +5% 卡住，有意增加全局样式需同步说明并评估调整预算。`vite.build.rollupOptions.manualChunks` 按包拆 chunk，不随意改。
 
 ---
 
@@ -174,7 +180,7 @@ onPageLoad(() => {
 
 ## 9. 常见坑
 
-- **Sass 变量上下文**：页面级 scss 用不了 `book.scss` 的 Sass 变量；Vite 直接 `import './blocks/xxx.scss'` 用真实文件名，Sass `@import 'xxx'` 才解析 `_xxx.scss`。
+- **Sass 变量上下文**：页面级 scss 不自动继承 `book.scss` 的 Sass 变量；需要 Sass 变量/mixin 时在文件顶部显式 `@use '../defaults' as *`（相对路径按目录深度调整），普通样式模块用 `@use` 保持显式相对路径顺序；Vite 直接 `import` 写含扩展名的真实文件路径，Sass `@use` 省略 partial 的下划线与扩展名。
 - **地图 / WebGL 时序**：顶层不能碰 `window`；初始化放进 `src/lib/client/idle.ts` 的 `afterTransition()`。站点有 `/map/`（`src/lib/map.ts`）、`/activity/` 运动与足迹（两套独立 Mapbox 控制器）与 `/photos/` 相册 OSM 地图，彼此不要交叉 import 控制器。
 - **`/activity/` 双模式而非独立足迹路由**：`activity.astro` 是一张页面靠 `.act-switch`（`.act-switch-btn[data-act-mode]`）与 `.activity-page[data-activity-mode]` 切换运动/足迹，`src/lib/client/activity-mode.ts` 统筹生命周期；旧 `ExerciseNav.astro`、`body:has(.footprint-page)`、独立 `/exercise/footprint/` 均已删除。`astro.config.mjs` 的 `/strava/`、`/exercise/`、`/exercise/footprint/` 重定向是构建期生成的 **`<meta http-equiv="refresh">` 静态跳转页**（直接到 `/activity/`），非 HTTP 301，仓库无 `_redirects`。
 - **页面背景是 `.spatial-bg`**：旧 `.page-bg` 与 `_defaults.scss` 的 `gradientback` 已移除。现行 `SpatialBackground.astro` + `blocks/_spatial-bg.scss` 用 `transition:persist="spatial-bg"` 跨页复用同一节点，**不要加 `view-transition-name`**（快照会盖在内容之上），也不要加不透明底色盖住纸纹。

@@ -70,7 +70,7 @@ img {
 .footer-map:hover,
 .book-columns > div:hover {
     box-shadow: 0px 0px 30px 0px rgba(0, 0, 0, 0.1);
-    border: 1px solid var(--gray-700) !important; /* 原因：书页分栏悬停描边覆盖通用边框色规则 */
+    border: 1px solid var(--gray-700) !important; /* 原因：书页分栏悬停描边覆盖通用边框颜色 */
     outline: 0;
 }
 
@@ -183,8 +183,8 @@ ul.pagination {
         animation: activesInFromRight 0.5s ease-in-out forwards;
 
         img {
-            width: 20px !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-            height: 20px !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+            width: 20px !important; /* 原因：固定头像图片尺寸覆盖通用图片自适应规则 */
+            height: 20px !important; /* 原因：固定头像图片尺寸覆盖通用图片自适应规则 */
             margin-inline-end: 0px;
         }
         &.exit {

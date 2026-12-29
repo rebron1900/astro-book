@@ -7,7 +7,7 @@
  * 但它不替代 CI：CI 还会跑 garden vault 拉取（要 GARDEN_VAULT_TOKEN）和定时取数。
  *
  * 用法：
- *   node scripts/ci-local.mjs            # 全量：类型 → 测试 → 构建 → 隐私闸门 → 泄露闸门
+ *   node scripts/ci-local.mjs            # 全量：类型 → 测试 → 样式 lint → 构建 → 样式门禁/体积预算 → 隐私/泄露闸门
  *   node scripts/ci-local.mjs --fast     # 跳过构建（只跑类型 + 测试 + 已有 dist 的两个闸门）
  *   node scripts/ci-local.mjs --offline  # 构建阶段屏蔽一切出站网络（断网等价验证）
  *
@@ -57,6 +57,7 @@ function step(name, command, argv, env = {}) {
 
 step('类型检查 astro check', 'npx', ['astro', 'check']);
 step('单元测试 vitest', 'npx', ['vitest', 'run']);
+step('样式规范检查 stylelint', 'node', ['node_modules/stylelint/bin/stylelint.mjs', 'src/styles/**/*.{scss,css}']);
 step('生成 cards-index', 'node', ['scripts/build-cards-index.mjs']);
 if (!fast) {
     const env = { ASTRO_TELEMETRY_DISABLED: '1' };
@@ -65,6 +66,7 @@ if (!fast) {
         env.NODE_OPTIONS = process.env.NODE_OPTIONS ? `${process.env.NODE_OPTIONS} ${preload}` : preload;
     }
     step(offline ? '构建 astro build（断网等价）' : '构建 astro build', 'npx', ['astro', 'build'], env);
+    step('样式门禁 check-styles（含体积预算）', 'node', ['scripts/check-styles.mjs']);
 }
 step('隐私闸门 check-public-data', 'node', ['scripts/check-public-data.mjs']);
 step('泄露闸门 check-no-modu-db', 'node', ['scripts/check-no-modu-db.mjs']);

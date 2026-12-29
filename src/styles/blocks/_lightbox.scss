@@ -7,7 +7,7 @@ html.lb-open {
 }
 
 img[data-lb-source='hidden'] {
-    visibility: hidden !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    visibility: hidden !important; /* 原因：灯箱打开期间强制隐藏原图占位节点 */
 }
 
 .lb {
@@ -298,7 +298,7 @@ img[data-lb-source='hidden'] {
     .lb-nav,
     .lb-count,
     .lb-meta {
-        transition: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        transition: none !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */
     }
 }
 

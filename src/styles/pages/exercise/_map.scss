@@ -268,12 +268,12 @@
 /* 右下角的版权信息 / 左下角 logo 不显示 */
 .ex-map-canvas .mapboxgl-ctrl-logo,
 .ex-map-canvas .mapboxgl-ctrl-attrib {
-    display: none !important;
+    display: none !important; /* 原因：隐藏足迹地图默认版权信息控件层 */
 }
 
 /* 触屏上单指滑动滚页面时不再弹全屏黑色提示；双指手势本身就能拖动地图 */
 .ex-map-canvas .mapboxgl-touch-pan-blocker {
-    display: none !important;
+    display: none !important; /* 原因：隐藏 Mapbox 地图默认控件与触屏手势拦截提示层 */
 }
 
 /* 拖拽平移时的抓手光标由 Mapbox 自己写在 canvas 的内联样式上，这里不用干预 */

@@ -14,12 +14,13 @@
             position: absolute;
             top: 20px;
             left: 30px;
+            // stylelint-disable-next-line property-no-unknown -- 历史热力图规则遗留的非标准声明，保留原样避免行为变化
             gutter: 5px;
         }
 
         .ch-plugin-calendar-label-text {
-            fill: var(--gray-500) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-            font-size: 12px !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+            fill: var(--gray-500) !important; /* 原因：覆盖热力图插件生成的 SVG 文本标签样式 */
+            font-size: 12px !important; /* 原因：覆盖热力图插件生成的 SVG 文本标签样式 */
             transform: translate(6px, 0px);
         }
 
@@ -97,7 +98,7 @@
     overflow: hidden;
 }
 .limit-hight:after {
-    background: linear-gradient(180deg, transparent, var(--body-background)) !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    background: linear-gradient(180deg, transparent, var(--body-background)) !important; /* 原因：覆盖折叠区域底部渐变遮罩背景防主题底色冲突 */
     bottom: 0;
     content: ' ';
     display: block;
@@ -232,7 +233,7 @@
     cursor: pointer;
     transition:
         width 0.2s ease-out,
-        height 0.2s ease-out !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        height 0.2s ease-out !important; /* 原因：覆盖 Mapbox 标记内联样式或通用标记过渡规则 */
     border: 2px solid #fff;
 }
 

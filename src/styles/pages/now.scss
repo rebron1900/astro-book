@@ -10,8 +10,8 @@
         margin-bottom: 0px;
     }
     .atk-body {
-        overflow: visible !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-        display: flex !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        overflow: visible !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
+        display: flex !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
 
         &:hover {
             .atk-content-footer {

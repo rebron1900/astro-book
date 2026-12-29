@@ -137,7 +137,7 @@
 
 /* ---------- 时间线：沿用首页 ledger 结构 ---------- */
 .ex-timeline [hidden] {
-    display: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    display: none !important; /* 原因：确保带 hidden 属性的元素优先隐藏不被布局 display 覆盖 */
 }
 
 .ex-timeline.timeline-list {

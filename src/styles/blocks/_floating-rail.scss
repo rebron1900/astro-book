@@ -240,7 +240,7 @@ html[data-theme-type='dark'] .floating-rail {
         inset-inline-start: auto;
         inset-inline-end: 0.75rem;
         inset-block-end: calc(var(--bk-tab-space, 0px) + 0.75rem);
-        transform: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        transform: none !important; /* 原因：覆盖浮动工具栏在移动端媒体查询中的起始定位偏移 */
     }
 
     .frail-tip {

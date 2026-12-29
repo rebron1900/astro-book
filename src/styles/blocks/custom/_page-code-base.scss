@@ -55,7 +55,7 @@
     max-width: 100%;
     max-height: min(36rem, 70vh);
     margin: 1rem 0;
-    padding: 1rem 1.125rem !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+    padding: 1rem 1.125rem !important; /* 原因：保持代码块内边距不被 Markdown 内联代码规则覆盖 */
     border: 1px solid var(--gray-200);
     border-radius: 0.5rem;
     overflow: auto;
@@ -115,12 +115,12 @@
 }
 
 html[data-theme-changing] .canvas-rail {
-    view-transition-name: none !important; /* 原因：主题切换期间禁止局部元素独立视图过渡 */
+    view-transition-name: none !important; /* 原因：主题切换期间禁止画布轨道参与独立视图过渡 */
 }
 
 .book-title {
     &:before {
-        display: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        display: none !important; /* 原因：隐藏站点标题前的默认装饰伪元素 */
     }
 
     a {

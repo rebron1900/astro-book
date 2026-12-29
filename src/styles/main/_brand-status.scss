@@ -362,8 +362,8 @@ html.brand-listening.brand-watching .book-brand .brand-badge .brand-pager {
 @media (prefers-reduced-motion: reduce) {
     .book-brand .brand-badge *,
     .book-brand .brand-badge .brand-pager i {
-        animation: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-        transition: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        animation: none !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */
+        transition: none !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */
     }
 
     .book-brand .brand-badge .brand-ripples i:first-child {
@@ -381,15 +381,15 @@ html.brand-listening.brand-watching .book-brand .brand-badge .brand-pager {
     }
 
     html.brand-listening.brand-watching .book-brand .brand-badge .brand-listen {
-        transform: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-        opacity: 1 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-        z-index: 2 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        transform: none !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */
+        opacity: 1 !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */
+        z-index: 2 !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */
     }
 
     html.brand-listening.brand-watching .book-brand .brand-badge .brand-watch {
-        transform: none !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-        opacity: 0 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
-        z-index: 1 !important; /* 原因：覆盖同选择器高优先级或后加载的组件主题规则 */
+        transform: none !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */
+        opacity: 0 !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */
+        z-index: 1 !important; /* 原因：降低动态效果模式下覆盖常规动效与状态位移 */
         pointer-events: none;
     }
 }
