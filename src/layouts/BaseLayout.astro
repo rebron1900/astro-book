@@ -104,7 +104,9 @@ const isFullWidth = post && (post.slug === 'photos' || post.slug?.startsWith('ph
     import { onPageLoad } from '../lib/client/mount';
     import { bindMobileDrawers } from '../lib/client/mobile-drawers';
     import { initFilterChipsFocus } from '../lib/client/filter-chips';
+    import { initCopyButton } from '../lib/client/code';
 
     bindMobileDrawers();
     onPageLoad(initFilterChipsFocus);
+    onPageLoad(initCopyButton);
 </script>
