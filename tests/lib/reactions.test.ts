@@ -402,33 +402,27 @@ describe('手机端 Reaction 统计小窗模型', () => {
 });
 
 describe('手机端汇总胶囊模型 reactionSummaryModel', () => {
-    it('0 互动返回 total=0 与空 icons', () => {
-        expect(reactionSummaryModel(emptyReactionEntry())).toEqual({ total: 0, icons: [] });
+    it('0 互动返回 total=0', () => {
+        expect(reactionSummaryModel(emptyReactionEntry())).toEqual({ total: 0 });
     });
 
-    it('仅联邦点赞（local=0, fediLikes=3）计入 ❤️ 与总数', () => {
+    it('仅联邦点赞（local=0, fediLikes=3）计入总数且不返回具体表情图标', () => {
         const entry = mergeServerFediLikes(emptyReactionEntry(), 3);
-        expect(reactionSummaryModel(entry)).toEqual({ total: 3, icons: ['❤️'] });
+        expect(reactionSummaryModel(entry)).toEqual({ total: 3 });
     });
 
-    it('超过 3 种表情只取默认顺序前 3 个图标，total 仍为全部次数之和', () => {
+    it('多种表情混合时 total 为本地与联邦全部次数之和', () => {
         const entry: ReactionEntry = {
             counts: { thumbs: 2, fire: 4, joy: 1, tada: 5 },
             mine: {},
             fediLikes: 3
         };
-        const model = reactionSummaryModel(entry);
-        expect(model.total).toBe(3 + 2 + 1 + 5 + 4);
-        expect(model.icons).toEqual(['❤️', '👍', '😂']);
-        expect(reactionSummaryModel(entry, 2)).toEqual({ total: model.total, icons: ['❤️', '👍'] });
+        expect(reactionSummaryModel(entry)).toEqual({ total: 3 + 2 + 1 + 5 + 4 });
     });
 
-    it('maxIcons 为 0、负数、NaN 时安全截断，负数/非法计数字段不混入', () => {
+    it('负数与小数等非法计数字段不混入总数', () => {
         const entry: ReactionEntry = { counts: { heart: -2, thumbs: 2.9 }, mine: {} };
-        expect(reactionSummaryModel(entry)).toEqual({ total: 2, icons: ['👍'] });
-        expect(reactionSummaryModel(entry, 0).icons).toEqual([]);
-        expect(reactionSummaryModel(entry, -1).icons).toEqual([]);
-        expect(reactionSummaryModel(entry, Number.NaN).icons).toEqual(['👍']);
+        expect(reactionSummaryModel(entry)).toEqual({ total: 2 });
     });
 });
 

@@ -359,27 +359,18 @@ export function reactionStatsModel(entry: ReactionEntry): { total: number; items
 }
 
 /**
- * 手机端卡片汇总胶囊数据模型：总数与 reactionStatsModel 一致（含联邦点赞），
- * icons 按展示顺序取前 maxIcons 个 count > 0 的表情字符（用于微缩图标紧排）。
+ * 手机端卡片汇总胶囊数据模型：总数与 reactionStatsModel 一致（含联邦点赞 fediLikes）。
+ * 胶囊统一渲染中性双人线性图标 + 数字，不展示具体表情字符，避免误导成「全是点赞」。
  */
-export function reactionSummaryModel(
-    entry: ReactionEntry,
-    maxIcons = 3
-): { total: number; icons: string[] } {
-    const stats = reactionStatsModel(entry);
-    const limit = typeof maxIcons === 'number' && Number.isFinite(maxIcons) ? Math.max(0, Math.floor(maxIcons)) : 3;
-    const icons = stats.items
-        .filter((item) => item.count > 0)
-        .slice(0, limit)
-        .map((item) => item.emoji);
-    return { total: stats.total, icons };
+export function reactionSummaryModel(entry: ReactionEntry): { total: number } {
+    return { total: reactionStatsModel(entry).total };
 }
 
 /**
  * 窄气泡由骑线元素撑开所需的最小宽度（px）。
  * - 桌面端：胶囊右缘距卡片右边 10px，预留悬停「☺+」（22px + 4px 间距）与左余量 12px；0 胶囊不撑宽。
- * - 手机端：0 互动（mobileSummaryWidth ≤ 0）只预留「☺+」所需 40px；有汇总胶囊时预留
- *   「汇总胶囊宽 + 4px 间距 + 22px ☺+ + 10px 右内缩 + 12px 左余量」，避免激活后短气泡被撑出左界。
+ * - 手机端：0 互动（mobileSummaryWidth ≤ 0）只预留激活态「☺+」所需 40px；汇总胶囊常显时统一预留
+ *   「汇总胶囊宽 + 4px 间距 + 22px ☺+ + 10px 右内缩 + 12px 左余量」，让未激活/激活态短气泡都稳稳托住。
  */
 export function reactionMinCardWidth(
     pillsWidth: number,

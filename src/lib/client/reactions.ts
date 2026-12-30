@@ -32,6 +32,10 @@ import {
 
 const API_BASE = ((import.meta.env.PUBLIC_REACTIONS_API_BASE as string | undefined) ?? '').replace(/\/+$/, '') || REACTION_API_BASE;
 
+/** 汇总胶囊固定使用的中性双人轮廓线性图标（24 网格，与 ☺+ 同风格，13px 显示）。 */
+const SUMMARY_ICON_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+
 /** 当前网页上的 Reaction 实例清理函数；模块级保证同一时间只有一个。 */
 let activeCleanup: (() => void) | null = null;
 
@@ -185,25 +189,20 @@ export function initReactions(): (() => void) | void {
         pills.replaceChildren(...dockReactionIds(entry, flat).map((id) => buildPill(rid, id, entry, changed)));
         const summary = dock.querySelector<HTMLButtonElement>('[data-rx-summary]');
         if (summary) {
-            const model = reactionSummaryModel(entry, 3);
+            const model = reactionSummaryModel(entry);
             summary.hidden = model.total === 0;
-            const sig = JSON.stringify([model.icons, model.total]);
+            const sig = String(model.total);
             if (summary.dataset.sig !== sig) {
                 summary.dataset.sig = sig;
-                const iconsWrap = document.createElement('span');
-                iconsWrap.className = 'rx-summary-icons';
-                iconsWrap.setAttribute('aria-hidden', 'true');
-                for (const glyph of model.icons) {
-                    const icon = document.createElement('span');
-                    icon.className = 'rx-summary-e';
-                    icon.textContent = glyph;
-                    iconsWrap.appendChild(icon);
-                }
+                const iconWrap = document.createElement('span');
+                iconWrap.className = 'rx-summary-icon';
+                iconWrap.setAttribute('aria-hidden', 'true');
+                iconWrap.innerHTML = SUMMARY_ICON_SVG;
                 const number = document.createElement('span');
                 number.className = 'rx-summary-n';
                 number.textContent = String(model.total);
                 number.setAttribute('aria-hidden', 'true');
-                summary.replaceChildren(iconsWrap, number);
+                summary.replaceChildren(iconWrap, number);
             }
             const label = `查看互动列表，共 ${model.total} 次反应`;
             summary.setAttribute('aria-label', label);
@@ -231,8 +230,8 @@ export function initReactions(): (() => void) | void {
         let summaryWidth = 0;
         if (isMobile) {
             const summary = dock.querySelector<HTMLButtonElement>('[data-rx-summary]');
-            // 未激活时汇总胶囊以 0 宽 + 0 padding 收起，scrollWidth 读内容自然宽度，补回展开态约 14px 水平 padding
-            if (summary && !summary.hidden) summaryWidth = Math.max(summary.offsetWidth, summary.scrollWidth + 14);
+            // 手机端汇总胶囊 total>0 时常显，offsetWidth 即真实布局宽度（含 padding 与 border）
+            if (summary && !summary.hidden) summaryWidth = Math.max(summary.offsetWidth, summary.scrollWidth);
         }
         const px = reactionMinCardWidth(pills?.offsetWidth ?? 0, isMobile, summaryWidth);
         const value = px > 0 ? `min(${px}px, 100%)` : '';
