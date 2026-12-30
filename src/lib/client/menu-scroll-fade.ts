@@ -1,8 +1,9 @@
 /**
- * 普通博客左栏中间导航滚动区（`.menu-nav-scroll`）的上下边缘渐隐。
+ * 侧栏桌面滚动渐隐：
+ * 1. 普通博客左栏中间导航滚动区（`.menu-nav-scroll`）的上下边缘渐隐（溢出的方向才开）；
+ * 2. 矮屏展开「配色」时主题选项列表（`ul.book-theme .book-collspan ul`）的紧凑渐隐。
  *
- * 桌面端三段式布局里只有中间导航区滚动，滚离顶部/未到底时对应一侧渐隐提示还有内容；
- * 窄屏抽屉整栏一起滚，滚动区自身 `overflow-y: visible` 时不加遮罩。
+ * 窄屏抽屉整栏一起滚，上述列表自身 `overflow-y` 为 `visible`（或主题列表为 `hidden`）时不加遮罩。
  */
 export interface MenuScrollFadeState {
     fadedTop: boolean;
@@ -17,36 +18,97 @@ export function menuScrollFadeState(scrollTop: number, clientHeight: number, scr
     };
 }
 
+/** 主题选项列表仅在本桌面「配色」展开且列表进入内部滚动（overflowY: auto）时开启渐隐 */
+export function themeListFadeState(
+    toggleChecked: boolean,
+    overflowY: string,
+    scrollTop: number,
+    clientHeight: number,
+    scrollHeight: number
+): MenuScrollFadeState {
+    if (!toggleChecked || overflowY !== 'auto') return { fadedTop: false, fadedBottom: false };
+    return menuScrollFadeState(scrollTop, clientHeight, scrollHeight);
+}
+
 export default function initMenuScrollFade(): (() => void) | void {
-    const scroll = document.querySelector<HTMLElement>('[data-menu-nav-scroll]');
-    if (!scroll || scroll.dataset.menuFadeReady === 'true') return;
+    const cleanups: Array<() => void> = [];
 
-    const update = () => {
-        if (window.getComputedStyle(scroll).overflowY === 'visible') {
-            scroll.classList.remove('is-faded-top', 'is-faded-bottom');
-            return;
+    const navScroll = document.querySelector<HTMLElement>('[data-menu-nav-scroll]');
+    if (navScroll && navScroll.dataset.menuFadeReady !== 'true') {
+        navScroll.dataset.menuFadeReady = 'true';
+        const update = () => {
+            if (window.getComputedStyle(navScroll).overflowY === 'visible') {
+                navScroll.classList.remove('is-faded-top', 'is-faded-bottom');
+                return;
+            }
+            const state = menuScrollFadeState(navScroll.scrollTop, navScroll.clientHeight, navScroll.scrollHeight);
+            navScroll.classList.toggle('is-faded-top', state.fadedTop);
+            navScroll.classList.toggle('is-faded-bottom', state.fadedBottom);
+        };
+
+        navScroll.addEventListener('scroll', update, { passive: true });
+        let observer: ResizeObserver | null = null;
+        if (typeof ResizeObserver !== 'undefined') {
+            observer = new ResizeObserver(update);
+            observer.observe(navScroll);
+            if (navScroll.firstElementChild) observer.observe(navScroll.firstElementChild);
         }
-        const state = menuScrollFadeState(scroll.scrollTop, scroll.clientHeight, scroll.scrollHeight);
-        scroll.classList.toggle('is-faded-top', state.fadedTop);
-        scroll.classList.toggle('is-faded-bottom', state.fadedBottom);
-    };
+        update();
 
-    scroll.dataset.menuFadeReady = 'true';
-    scroll.addEventListener('scroll', update, { passive: true });
-
-    let observer: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined') {
-        observer = new ResizeObserver(update);
-        observer.observe(scroll);
-        if (scroll.firstElementChild) observer.observe(scroll.firstElementChild);
+        cleanups.push(() => {
+            navScroll.removeEventListener('scroll', update);
+            observer?.disconnect();
+            delete navScroll.dataset.menuFadeReady;
+            navScroll.classList.remove('is-faded-top', 'is-faded-bottom');
+        });
     }
 
-    update();
+    document.querySelectorAll<HTMLElement>('ul.book-theme .book-collspan ul').forEach((list) => {
+        if (list.dataset.themeFadeReady === 'true') return;
+        list.dataset.themeFadeReady = 'true';
+        const input = list.closest('li')?.querySelector<HTMLInputElement>('input.toggle') ?? null;
+        const update = () => {
+            const state = themeListFadeState(
+                Boolean(input?.checked),
+                window.getComputedStyle(list).overflowY,
+                list.scrollTop,
+                list.clientHeight,
+                list.scrollHeight
+            );
+            list.classList.toggle('is-faded-top', state.fadedTop);
+            list.classList.toggle('is-faded-bottom', state.fadedBottom);
+        };
+        const onInputChange = () => {
+            update();
+            // max-height 过渡结束后兜底同步一次（ResizeObserver 负责过渡中每一帧）
+            setTimeout(update, 260);
+        };
+        const onTransitionEnd = (event: TransitionEvent) => {
+            if (event.propertyName === 'max-height') update();
+        };
 
-    return () => {
-        scroll.removeEventListener('scroll', update);
-        observer?.disconnect();
-        delete scroll.dataset.menuFadeReady;
-        scroll.classList.remove('is-faded-top', 'is-faded-bottom');
-    };
+        list.addEventListener('scroll', update, { passive: true });
+        list.addEventListener('transitionend', onTransitionEnd);
+        input?.addEventListener('change', onInputChange);
+
+        let observer: ResizeObserver | null = null;
+        if (typeof ResizeObserver !== 'undefined') {
+            observer = new ResizeObserver(update);
+            observer.observe(list);
+            if (list.firstElementChild) observer.observe(list.firstElementChild);
+        }
+        update();
+
+        cleanups.push(() => {
+            list.removeEventListener('scroll', update);
+            list.removeEventListener('transitionend', onTransitionEnd);
+            input?.removeEventListener('change', onInputChange);
+            observer?.disconnect();
+            delete list.dataset.themeFadeReady;
+            list.classList.remove('is-faded-top', 'is-faded-bottom');
+        });
+    });
+
+    if (!cleanups.length) return;
+    return () => cleanups.forEach((fn) => fn());
 }

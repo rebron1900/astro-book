@@ -1,3 +1,5 @@
+@use './scroll-fade-mask' as *;
+
 // 页脚「其他」V4-A 紧凑块全局样式（由 MenuOther.astro frontmatter 引入）
 // 颜色统一走站点现有 CSS 变量 / color-mix，自动适配月牙白、极夜黑、莫比乌斯、雅余黄、她的蓝等主题。
 
@@ -64,24 +66,19 @@
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
         -ms-overflow-style: none;
+        /* 多色标柔和渐隐：底 46px / 顶 26px，未溢出方向变量为 0px 全清晰 */
         --menu-nav-fade-top: 0px;
         --menu-nav-fade-bottom: 0px;
-        -webkit-mask-image: linear-gradient(
-            to bottom,
-            transparent 0,
-            #000 var(--menu-nav-fade-top),
-            #000 calc(100% - var(--menu-nav-fade-bottom)),
-            transparent 100%
-        );
-        mask-image: linear-gradient(to bottom, transparent 0, #000 var(--menu-nav-fade-top), #000 calc(100% - var(--menu-nav-fade-bottom)), transparent 100%);
+
+        @include vertical-scroll-fade('--menu-nav-fade-top', '--menu-nav-fade-bottom');
     }
 
     .menu-nav-scroll.is-faded-top {
-        --menu-nav-fade-top: 16px;
+        --menu-nav-fade-top: 26px;
     }
 
     .menu-nav-scroll.is-faded-bottom {
-        --menu-nav-fade-bottom: 16px;
+        --menu-nav-fade-bottom: 46px;
     }
 
     .menu-nav-scroll::-webkit-scrollbar {
@@ -103,11 +100,30 @@
     }
 
     /* 矮屏展开「配色」兜底：主题选项列表限高并内部滚动（高屏 1000px 原值不受影响，
-       视口变矮时才收紧），给花园模式顶部「花园目录标题 + 返回博客」留出空间，
-       保证固定头部 + 底部页脚之和接近一屏时页脚仍完整钉底可见且与普通侧栏对齐。 */
+       视口变矮时才收紧），配紧凑多色标渐隐（顶 18px / 底 28px，仅溢出对应方向开启），
+       消灭被截断主题项的硬切，同时保证页脚仍完整钉底并与普通侧栏对齐。 */
     .book-menu-content > nav .book-theme input.toggle:checked + label + ul {
         max-height: min(1000px, max(56px, calc(100vh - 522px)));
         overflow-y: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        --theme-list-fade-top: 0px;
+        --theme-list-fade-bottom: 0px;
+
+        @include vertical-scroll-fade('--theme-list-fade-top', '--theme-list-fade-bottom');
+    }
+
+    .book-menu-content > nav .book-theme input.toggle:checked + label + ul.is-faded-top {
+        --theme-list-fade-top: 18px;
+    }
+
+    .book-menu-content > nav .book-theme input.toggle:checked + label + ul.is-faded-bottom {
+        --theme-list-fade-bottom: 28px;
+    }
+
+    .book-menu-content > nav .book-theme input.toggle:checked + label + ul::-webkit-scrollbar {
+        inline-size: 0;
+        block-size: 0;
     }
 
     .book-menu-content > nav:not([data-garden='true']) > .book-copy-wrap {

@@ -1,5 +1,6 @@
 /* 花园左栏目录树样式（按需随 GardenMenu.astro 加载）：
    品牌 / 搜索 / 配色 / 「花园目录」标题与「返回博客」固定在顶部，只有目录树滚动，页脚固定在底部。 */
+@use './scroll-fade-mask' as *;
 
 .book-menu-content:has(> nav[data-garden='true']) {
     overflow-y: hidden;
@@ -85,31 +86,19 @@
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    /* 和首页 memo 卡片一样在边缘渐隐：滚动到顶/底时对应一侧自动收掉 */
+    /* 多色标柔和渐隐：底 46px / 顶 26px，未溢出或窄屏时收为 0px / none */
     --garden-fade-top: 0px;
     --garden-fade-bottom: 0px;
-    -webkit-mask-image: linear-gradient(
-        to bottom,
-        transparent 0,
-        #000 var(--garden-fade-top),
-        #000 calc(100% - var(--garden-fade-bottom)),
-        transparent 100%
-    );
-    mask-image: linear-gradient(
-        to bottom,
-        transparent 0,
-        #000 var(--garden-fade-top),
-        #000 calc(100% - var(--garden-fade-bottom)),
-        transparent 100%
-    );
+
+    @include vertical-scroll-fade('--garden-fade-top', '--garden-fade-bottom');
 }
 
 .garden-menu-scroll.is-faded-top {
-    --garden-fade-top: 16px;
+    --garden-fade-top: 26px;
 }
 
 .garden-menu-scroll.is-faded-bottom {
-    --garden-fade-bottom: 16px;
+    --garden-fade-bottom: 46px;
 }
 
 .garden-menu-scroll::-webkit-scrollbar {
