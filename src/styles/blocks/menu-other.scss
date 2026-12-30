@@ -5,16 +5,53 @@
     margin: 0;
 }
 
-/* 桌面端：左侧栏 nav 纵向 flex 撑满可视高度，底部块 margin-top: auto 沉底；
-   长目录或矮屏内容超高时 nav 自然增高、随 .book-menu-content 一起滚动，不遮挡上方导航。 */
+/* 桌面端：普通博客左侧栏 nav 纵向 flex 撑满可视高度，底部块 margin-top: auto 沉底；
+   长目录或矮屏内容超高时 nav 自然增高、随 .book-menu-content 一起滚动，不遮挡上方导航。
+   Garden 模式在 garden-menu.scss 已有自己的 flex 布局，这里不介入。 */
 @media screen and (min-width: 47.85rem) {
-    .book-menu-content > nav {
+    .book-menu-content > nav:not([data-garden='true']) {
         display: flex;
         flex-direction: column;
         min-height: 100%;
     }
 
-    .book-copy-wrap {
+    /* flex 子项是独立格式化上下文，ul 内 .book-section-flat 的 2rem 上下 margin 不再穿出折叠。
+       把折叠后的实际外边距换算到 flex 子项本身，保证各栏目像素位置与 block 基线一致。 */
+    .book-menu-content > nav:not([data-garden='true']) > .book-brand {
+        margin-bottom: 0;
+    }
+
+    .book-menu-content > nav:not([data-garden='true']) > .book-search {
+        margin-bottom: 32px;
+    }
+
+    .book-menu-content > nav:not([data-garden='true']) > .book-theme {
+        margin-top: 0;
+        margin-bottom: 0;
+
+        > .book-section-flat {
+            margin-block: 0;
+
+            > .book-collspan > li:last-child {
+                margin-bottom: 0;
+            }
+        }
+    }
+
+    .book-menu-content > nav:not([data-garden='true']) > .book-menu-nav {
+        margin-top: 32px;
+        margin-bottom: 32px;
+
+        > .book-section-flat {
+            margin-block: 0;
+
+            > .book-collspan > li:last-child {
+                margin-bottom: 0;
+            }
+        }
+    }
+
+    .book-menu-content > nav:not([data-garden='true']) > .book-copy-wrap {
         margin-top: auto;
     }
 
