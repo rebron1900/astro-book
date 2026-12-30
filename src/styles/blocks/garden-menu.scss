@@ -1,5 +1,5 @@
 /* 花园左栏目录树样式（按需随 GardenMenu.astro 加载）：
-   品牌 / 搜索 / 配色 / 「返回博客」/ 「花园目录」标题固定在顶部，只有目录树滚动，页脚固定在底部。 */
+   品牌 / 搜索 / 配色 / 「花园目录」标题与「返回博客」固定在顶部，只有目录树滚动，页脚固定在底部。 */
 
 .book-menu-content:has(> nav[data-garden='true']) {
     overflow-y: hidden;
@@ -12,7 +12,7 @@
     min-block-size: 0;
 }
 
-/* 固定区（品牌、搜索、配色、返回博客、花园目录标题）和页脚不参与滚动 */
+/* 固定区（品牌、搜索、配色、花园目录标题、返回博客）和页脚不参与滚动 */
 .book-menu-content > nav[data-garden='true'] > :not(.garden-menu-scroll) {
     flex: 0 0 auto;
 }
@@ -52,12 +52,13 @@
     font-weight: bolder;
 }
 
-/* 「返回博客」固定在「配色」下方、「花园目录」标题上方：不随目录树滚动。
-   上方承接 .book-theme 的 32px 下边距（位置与改前「花园目录」标题起点一致），
-   下方与标题之间留 14px（与左栏菜单项 li 的 1em 边距同档）。 */
+/* 「返回博客」在「花园目录」标题下方、滚动区外固定置顶：不随目录树滚动。
+   「配色 → 花园目录」保持 .book-theme 32px 下边距（标题起点 236.88px 与改前一致）；
+   标题下方留 12px，使返回博客行顶与博客侧栏首行（路线牌 → 首页）对齐，
+   目录树首项靠 li 的 14px 上边距与之保持同一行距（pitch 31.8px）。 */
 .garden-return-nav {
     flex: 0 0 auto;
-    margin-block: 0 14px;
+    margin-block: 12px 0;
     padding-block-start: 0;
 }
 
@@ -66,6 +67,7 @@
 }
 
 .garden-return {
+    display: block;
     text-decoration: none;
 }
 
@@ -186,7 +188,7 @@
         margin-block-end: 0.85rem;
     }
 
-    /* 「配色」到「花园目录」的间距按抽屉里的栏目间距收紧 */
+    /* 「配色」到「花园目录」的间距按抽屉里的栏目间距收紧（0.3 + 标题 0.6 = 0.9rem） */
     .book-menu-content > nav[data-garden='true'] .book-theme {
         margin-block: 0 0.3rem;
     }
@@ -251,15 +253,15 @@
 
     /* 「返回博客」在窄屏里跟其它导航行完全一致：
        不要那条只有它有的分隔线，行高/缩进由 _main.scss 那套平铺行接管。
-       它在「配色」（margin-bottom 0.3rem）下方，nav 是 flex 容器外边距不相合：
-       上方 0.3 + 0.6 = 0.9rem，下方 0.3 + 标题 0.6 = 0.9rem，与普通抽屉栏目间距一致。 */
+       紧跟「花园目录」标题（与博客抽屉「路线牌 → 首页」一样 0 间距紧贴），
+       下方与目录树首行（花园首页）也 0 间距连排，整列行高统一 40px。 */
     .book-menu-content > nav[data-garden='true'] .garden-return-nav {
-        margin-block: 0.6rem 0.3rem;
+        margin-block: 0;
         padding-block-start: 0;
         border-block-start: 0;
     }
 
-    /* 「关于本站」也是一块，跟「返回博客」同样留一档间距 */
+    /* 「关于本站」跟目录树之间留一档栏目间距（与普通抽屉一致） */
     .book-menu-content > nav[data-garden='true'] .book-copy-wrap {
         margin-block-start: 0.9rem;
     }

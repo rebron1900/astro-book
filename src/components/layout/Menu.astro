@@ -1,5 +1,4 @@
 ---
-import { HouseHeart } from '@lucide/astro';
 import Brand from '../ui/Brand.astro';
 import MenuNav from './MenuNav.astro';
 import GardenMenu from './GardenMenu.astro';
@@ -17,14 +16,6 @@ const { title, garden = false } = Astro.props;
 
     {garden ? (
         <>
-            <ul class="book-menu-nav garden-return-nav">
-                <li class="menu-flag-item">
-                    <a class="menu-flag ellipsis garden-return" href="/">
-                        <HouseHeart class="book-icon" aria-hidden="true" />
-                        返回博客
-                    </a>
-                </li>
-            </ul>
             <GardenMenu />
             <MenuOther />
         </>
