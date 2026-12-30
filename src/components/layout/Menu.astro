@@ -17,7 +17,6 @@ const { title, garden = false } = Astro.props;
 
     {garden ? (
         <>
-            <GardenMenu />
             <ul class="book-menu-nav garden-return-nav">
                 <li class="menu-flag-item">
                     <a class="menu-flag ellipsis garden-return" href="/">
@@ -26,12 +25,22 @@ const { title, garden = false } = Astro.props;
                     </a>
                 </li>
             </ul>
+            <GardenMenu />
             <MenuOther />
         </>
     ) : (
         <>
-            <MenuNav title={title} />
+            <div class="menu-nav-scroll" data-menu-nav-scroll>
+                <MenuNav title={title} />
+            </div>
             <MenuOther />
         </>
     )}
 </nav>
+
+<script>
+    import { onPageLoad } from '../../lib/client/mount';
+    import initMenuScrollFade from '../../lib/client/menu-scroll-fade';
+
+    onPageLoad(initMenuScrollFade);
+</script>

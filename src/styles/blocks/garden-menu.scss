@@ -1,5 +1,5 @@
 /* 花园左栏目录树样式（按需随 GardenMenu.astro 加载）：
-   品牌 / 搜索 / 配色 / 「花园目录」标题固定在顶部，只有目录树滚动，页脚固定在底部。 */
+   品牌 / 搜索 / 配色 / 「返回博客」/ 「花园目录」标题固定在顶部，只有目录树滚动，页脚固定在底部。 */
 
 .book-menu-content:has(> nav[data-garden='true']) {
     overflow-y: hidden;
@@ -12,7 +12,7 @@
     min-block-size: 0;
 }
 
-/* 固定区（品牌、搜索、配色、花园目录标题）和页脚不参与滚动 */
+/* 固定区（品牌、搜索、配色、返回博客、花园目录标题）和页脚不参与滚动 */
 .book-menu-content > nav[data-garden='true'] > :not(.garden-menu-scroll) {
     flex: 0 0 auto;
 }
@@ -52,10 +52,12 @@
     font-weight: bolder;
 }
 
-/* 侧栏底部的返回博客出口：和博客左栏导航项同一套结构，固定在「其他」上方 */
+/* 「返回博客」固定在「配色」下方、「花园目录」标题上方：不随目录树滚动。
+   上方承接 .book-theme 的 32px 下边距（位置与改前「花园目录」标题起点一致），
+   下方与标题之间留 14px（与左栏菜单项 li 的 1em 边距同档）。 */
 .garden-return-nav {
     flex: 0 0 auto;
-    margin-block-start: 14px;
+    margin-block: 0 14px;
     padding-block-start: 0;
 }
 
@@ -118,13 +120,10 @@
     margin-block-start: 0;
 }
 
-/* 页脚固定在底部：flex 下 li 的 2rem 上下边距会把整块撑高，改由 ul 留白 */
-.book-menu-content > nav[data-garden='true'] .book-copy {
-    margin-block: 16px 0;
-    padding-block-start: 16px;
-}
-
-.book-menu-content > nav[data-garden='true'] .book-copy .book-section-flat {
+/* 页脚固定在底部：与博客左栏共用 .other-v4 的 24px 顶部内边距，不另叠 margin，
+   保证花园与普通侧栏的页脚位置逐像素对齐（旧 .book-copy 选择器早已失效，清理掉）。 */
+.book-menu-content > nav[data-garden='true'] > .book-copy-wrap {
+    flex: 0 0 auto;
     margin-block: 0;
 }
 
@@ -252,10 +251,10 @@
 
     /* 「返回博客」在窄屏里跟其它导航行完全一致：
        不要那条只有它有的分隔线，行高/缩进由 _main.scss 那套平铺行接管。
-       它前面的目录树自带 0.3rem 下边距，这里再补 0.6rem，
-       合计和「配色 → 花园目录」同一档（0.9rem）。 */
+       它在「配色」（margin-bottom 0.3rem）下方，nav 是 flex 容器外边距不相合：
+       上方 0.3 + 0.6 = 0.9rem，下方 0.3 + 标题 0.6 = 0.9rem，与普通抽屉栏目间距一致。 */
     .book-menu-content > nav[data-garden='true'] .garden-return-nav {
-        margin-block-start: 0.6rem;
+        margin-block: 0.6rem 0.3rem;
         padding-block-start: 0;
         border-block-start: 0;
     }

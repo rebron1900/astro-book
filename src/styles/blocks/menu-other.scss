@@ -5,14 +5,24 @@
     margin: 0;
 }
 
-/* 桌面端：普通博客左侧栏 nav 纵向 flex 撑满可视高度，底部块 margin-top: auto 沉底；
-   长目录或矮屏内容超高时 nav 自然增高、随 .book-menu-content 一起滚动，不遮挡上方导航。
+/* 桌面端：普通博客左侧栏与花园模式同步三段式——顶部品牌/搜索/配色固定、
+   中间 .menu-nav-scroll 独立滚动、底部「关于本站」.book-copy-wrap 固定贴底常显。
+   外层 .book-menu-content 不再整栏滚动，避免矮屏或展开配色时把页脚滚出视口。
    Garden 模式在 garden-menu.scss 已有自己的 flex 布局，这里不介入。 */
 @media screen and (min-width: 47.85rem) {
+    .book-menu-content:has(> nav:not([data-garden='true'])) {
+        overflow-y: hidden;
+    }
+
     .book-menu-content > nav:not([data-garden='true']) {
         display: flex;
         flex-direction: column;
-        min-height: 100%;
+        block-size: 100%;
+        min-block-size: 0;
+    }
+
+    .book-menu-content > nav:not([data-garden='true']) > :not(.menu-nav-scroll) {
+        flex: 0 0 auto;
     }
 
     /* flex 子项是独立格式化上下文，ul 内 .book-section-flat 的 2rem 上下 margin 不再穿出折叠。
@@ -38,7 +48,48 @@
         }
     }
 
-    .book-menu-content > nav:not([data-garden='true']) > .book-menu-nav {
+    /* 滚动容器内 ul 的 32px 上下外边距留在滚动内容里：scrollTop=0 时首块位置与改前一致，
+       滚到底部时也保留与页脚上方一致的留白，不被贴边裁切。 */
+    .book-menu-content > nav:not([data-garden='true']) .menu-nav-scroll {
+        position: relative;
+        flex: 1 1 auto;
+        min-block-size: 0;
+        /* 激活 flag 是 translateX(-10px) 的绝对定位元素，向左借 10px 再补等量内边距，
+           内容位置不变、竖条留在可视区内（与花园 .garden-menu-scroll 同一借位手法）。 */
+        margin-inline-start: -10px;
+        padding-inline-start: 10px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        --menu-nav-fade-top: 0px;
+        --menu-nav-fade-bottom: 0px;
+        -webkit-mask-image: linear-gradient(
+            to bottom,
+            transparent 0,
+            #000 var(--menu-nav-fade-top),
+            #000 calc(100% - var(--menu-nav-fade-bottom)),
+            transparent 100%
+        );
+        mask-image: linear-gradient(to bottom, transparent 0, #000 var(--menu-nav-fade-top), #000 calc(100% - var(--menu-nav-fade-bottom)), transparent 100%);
+    }
+
+    .menu-nav-scroll.is-faded-top {
+        --menu-nav-fade-top: 16px;
+    }
+
+    .menu-nav-scroll.is-faded-bottom {
+        --menu-nav-fade-bottom: 16px;
+    }
+
+    .menu-nav-scroll::-webkit-scrollbar {
+        inline-size: 0;
+        block-size: 0;
+    }
+
+    .book-menu-content > nav:not([data-garden='true']) .menu-nav-scroll > .book-menu-nav {
         margin-top: 32px;
         margin-bottom: 32px;
 
@@ -51,8 +102,17 @@
         }
     }
 
+    /* 矮屏展开「配色」兜底：主题选项列表限高并内部滚动（高屏 1000px 原值不受影响，
+       视口变矮时才收紧），给花园模式顶部「返回博客 + 花园目录标题」留出空间，
+       保证固定头部 + 底部页脚之和接近一屏时页脚仍完整钉底可见且与普通侧栏对齐。 */
+    .book-menu-content > nav .book-theme input.toggle:checked + label + ul {
+        max-height: min(1000px, max(56px, calc(100vh - 522px)));
+        overflow-y: auto;
+    }
+
     .book-menu-content > nav:not([data-garden='true']) > .book-copy-wrap {
-        margin-top: auto;
+        flex: 0 0 auto;
+        margin-top: 0;
     }
 
     .book-copy-summary {
