@@ -1,5 +1,40 @@
 [
   {
+    "id": "2026-12-30",
+    "plays": 2,
+    "trackCount": 2,
+    "artists": 2,
+    "durationSecs": 426,
+    "tracks": [
+      {
+        "title": "写给讨厌我的人",
+        "artist": "KAFE.HU胡懿 / 王以太",
+        "album": "故障艺术家",
+        "plays": 1,
+        "duration": 253,
+        "lastPlayedAt": 1798602808,
+        "time": "11:53",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/ZLu11x3h5kg8_QlTLkODcg==/109951174270032918.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 346
+      },
+      {
+        "title": "12000KM",
+        "artist": "功夫胖KUNGFU-PEN",
+        "album": "12000KM",
+        "plays": 1,
+        "duration": 173,
+        "lastPlayedAt": 1798602643,
+        "time": "11:50",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/Ujnodrd8cUhe8xf8ghjpKQ==/109951174409986211.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 329
+      }
+    ]
+  },
+  {
     "id": "2026-12-29",
     "plays": 97,
     "trackCount": 89,
