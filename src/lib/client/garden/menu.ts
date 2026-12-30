@@ -6,6 +6,7 @@
  *
  * 由 GardenMenu.astro 通过 `onPageLoad(initGardenMenu)` 挂载，导航前自动清理监听与观察器。
  */
+import { menuScrollFadeState, type MenuScrollFadeState } from '../menu-scroll-fade';
 
 const STORAGE_KEY = 'garden:explorer';
 const SCROLL_KEY = 'garden:explorer-scroll';
@@ -34,13 +35,24 @@ const saveScrollTop = (top: number): void => {
 };
 
 /**
- * 目录树真正滚动的盒子。桌面是它自己（固定表头 + 树滚动）；窄屏抽屉里
- * 整栏一起滚（见样式里的 max-width 那段），目标指向 .book-menu-content。
+ * 目录树真正滚动的盒子。桌面是滚动容器自身（固定表头 + 树滚动）；窄屏抽屉里
+ * 树自身 overflow-y: visible、整栏一起滚，目标指向 .book-menu-content。
+ * 按布局 overflowY 判断而非瞬时 scrollHeight，避免桌面首屏目录收起放得下、
+ * 后续展开撑高后仍把整栏当成滚动容器，导致渐隐和位置记录失效。
  */
+const isTreeSelfScroller = (el: HTMLElement): boolean => getComputedStyle(el).overflowY !== 'visible';
+
 const scrollBoxOf = (el: HTMLElement): HTMLElement => {
     const menu = el.closest<HTMLElement>('.book-menu-content');
-    return menu && el.scrollHeight <= el.clientHeight + 1 ? menu : el;
+    return menu && !isTreeSelfScroller(el) ? menu : el;
 };
+
+/** 桌面目录树边缘渐隐状态：窄屏树不单独滚动（overflowY: visible）时不开渐隐。 */
+export function gardenTreeFadeState(overflowY: string, scrollTop: number, clientHeight: number, scrollHeight: number): MenuScrollFadeState {
+    return overflowY === 'visible'
+        ? { fadedTop: false, fadedBottom: false }
+        : menuScrollFadeState(scrollTop, clientHeight, scrollHeight);
+}
 
 /**
  * 换页后恢复目录树的滚动位置。
@@ -143,23 +155,19 @@ export function initGardenMenu(): (() => void) | void {
     if (scroll && scroll.dataset.fadeReady !== 'true') {
         scroll.dataset.fadeReady = 'true';
 
-        // 窄屏抽屉里树不单独滚（mask 也关了），监听整栏那层
-        const box = scrollBoxOf(scroll);
-        const own = box === scroll;
-
         const update = () => {
-            if (!own) return;
-            const remaining = scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop;
-            scroll.classList.toggle('is-faded-top', scroll.scrollTop > 1);
-            scroll.classList.toggle('is-faded-bottom', remaining > 1);
+            const state = gardenTreeFadeState(getComputedStyle(scroll).overflowY, scroll.scrollTop, scroll.clientHeight, scroll.scrollHeight);
+            scroll.classList.toggle('is-faded-top', state.fadedTop);
+            scroll.classList.toggle('is-faded-bottom', state.fadedBottom);
         };
 
+        // 桌面树自身滚动时更新渐隐与位置；窄屏整栏滚时树 scroll 不触发，也不开树遮罩
         const onScroll = () => {
             update();
-            saveScrollTop(box.scrollTop);
+            saveScrollTop(scrollBoxOf(scroll).scrollTop);
         };
 
-        box.addEventListener('scroll', onScroll, { passive: true });
+        scroll.addEventListener('scroll', onScroll, { passive: true });
 
         // 展开/收起文件夹或换页后会改变内容高度，尺寸监听顺带修正底部渐隐
         let observer: ResizeObserver | null = null;
@@ -174,7 +182,7 @@ export function initGardenMenu(): (() => void) | void {
         cleanups.push(() => {
             // 换页前再存一次，避免用户刚点链接、滚动事件还没落盘就换页
             saveScrollTop(scrollBoxOf(scroll).scrollTop);
-            box.removeEventListener('scroll', onScroll);
+            scroll.removeEventListener('scroll', onScroll);
             observer?.disconnect();
             delete scroll.dataset.fadeReady;
         });

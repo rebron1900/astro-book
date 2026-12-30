@@ -11,7 +11,7 @@
  * 文件行用 StickyNote 图标，和博客左栏导航项保持一致。
  */
 import { getCollection } from 'astro:content';
-import { StickyNote } from '@lucide/astro';
+import { HouseHeart, StickyNote } from '@lucide/astro';
 import GardenMenuNode from './GardenMenuNode.astro';
 import { gardenMetaOf } from '../../lib/garden/meta';
 import '../../styles/blocks/garden-menu.scss';
@@ -97,6 +97,16 @@ const currentId = pathname === '/garden' ? '' : pathname.replace(/^\/garden\//, 
 <div class="garden-explorer-head">
     <span class="garden-explorer-title">花园目录</span>
 </div>
+
+{/* 属于「花园目录」区块的第一行，放在滚动区外固定置顶，不随目录树滚动 */}
+<ul class="book-menu-nav garden-return-nav">
+    <li class="menu-flag-item">
+        <a class="menu-flag ellipsis garden-return" href="/">
+            <HouseHeart class="book-icon" aria-hidden="true" />
+            返回博客
+        </a>
+    </li>
+</ul>
 
 <div class="garden-menu-scroll" data-garden-scroll>
     <ul class="book-menu-nav garden-explorer" data-garden-explorer>

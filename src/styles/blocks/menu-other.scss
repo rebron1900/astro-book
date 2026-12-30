@@ -1,3 +1,5 @@
+@use './scroll-fade-mask' as *;
+
 // 页脚「其他」V4-A 紧凑块全局样式（由 MenuOther.astro frontmatter 引入）
 // 颜色统一走站点现有 CSS 变量 / color-mix，自动适配月牙白、极夜黑、莫比乌斯、雅余黄、她的蓝等主题。
 
@@ -5,14 +7,24 @@
     margin: 0;
 }
 
-/* 桌面端：普通博客左侧栏 nav 纵向 flex 撑满可视高度，底部块 margin-top: auto 沉底；
-   长目录或矮屏内容超高时 nav 自然增高、随 .book-menu-content 一起滚动，不遮挡上方导航。
+/* 桌面端：普通博客左侧栏与花园模式同步三段式——顶部品牌/搜索/配色固定、
+   中间 .menu-nav-scroll 独立滚动、底部「关于本站」.book-copy-wrap 固定贴底常显。
+   外层 .book-menu-content 不再整栏滚动，避免矮屏或展开配色时把页脚滚出视口。
    Garden 模式在 garden-menu.scss 已有自己的 flex 布局，这里不介入。 */
 @media screen and (min-width: 47.85rem) {
+    .book-menu-content:has(> nav:not([data-garden='true'])) {
+        overflow-y: hidden;
+    }
+
     .book-menu-content > nav:not([data-garden='true']) {
         display: flex;
         flex-direction: column;
-        min-height: 100%;
+        block-size: 100%;
+        min-block-size: 0;
+    }
+
+    .book-menu-content > nav:not([data-garden='true']) > :not(.menu-nav-scroll) {
+        flex: 0 0 auto;
     }
 
     /* flex 子项是独立格式化上下文，ul 内 .book-section-flat 的 2rem 上下 margin 不再穿出折叠。
@@ -38,7 +50,45 @@
         }
     }
 
-    .book-menu-content > nav:not([data-garden='true']) > .book-menu-nav {
+    /* 滚动容器内 ul 的 32px 上下外边距留在滚动内容里：scrollTop=0 时首块位置与改前一致，
+       滚到底部时也保留与页脚上方一致的留白，不被贴边裁切。 */
+    .book-menu-content > nav:not([data-garden='true']) .menu-nav-scroll {
+        position: relative;
+        flex: 1 1 auto;
+        min-block-size: 0;
+        /* 激活 flag 是 translateX(-10px) 的绝对定位元素，向左借 10px 再补等量内边距，
+           内容位置不变、竖条留在可视区内（与花园 .garden-menu-scroll 同一借位手法）。 */
+        margin-inline-start: -10px;
+        padding-inline-start: 10px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        /* 多色标柔和渐隐：底 46px / 顶 26px，未溢出方向变量为 0px 全清晰 */
+        --menu-nav-fade-top: 0px;
+        --menu-nav-fade-bottom: 0px;
+
+        @include vertical-scroll-fade('--menu-nav-fade-top', '--menu-nav-fade-bottom');
+    }
+
+    /* 选择器权重必须高于上方 .book-menu-content > nav:not(...) .menu-nav-scroll（0,3,0），
+       否则 --menu-nav-fade-* 会被基础规则的 0px 压住导致渐隐不生效。 */
+    .book-menu-content > nav:not([data-garden='true']) .menu-nav-scroll.is-faded-top {
+        --menu-nav-fade-top: 26px;
+    }
+
+    .book-menu-content > nav:not([data-garden='true']) .menu-nav-scroll.is-faded-bottom {
+        --menu-nav-fade-bottom: 46px;
+    }
+
+    .menu-nav-scroll::-webkit-scrollbar {
+        inline-size: 0;
+        block-size: 0;
+    }
+
+    .book-menu-content > nav:not([data-garden='true']) .menu-nav-scroll > .book-menu-nav {
         margin-top: 32px;
         margin-bottom: 32px;
 
@@ -51,8 +101,37 @@
         }
     }
 
+    /* 矮屏展开「配色」兜底：主题选项列表限高并内部滚动（高屏 1000px 原值不受影响，
+       视口高度低于约 769px 时才收紧），配紧凑多色标渐隐（顶 18px / 底 28px，仅溢出对应方向开启）。
+       calc(100vh - 514px) 让 1280×600 下第 3 项「雅余黄」主体落入底部 28px 渐隐带柔和消融，
+       而第 2 项「极夜黑」保持清晰；同时页脚仍完整钉底并与普通侧栏对齐。 */
+    .book-menu-content > nav .book-theme input.toggle:checked + label + ul {
+        max-height: min(1000px, max(56px, calc(100vh - 514px)));
+        overflow-y: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        --theme-list-fade-top: 0px;
+        --theme-list-fade-bottom: 0px;
+
+        @include vertical-scroll-fade('--theme-list-fade-top', '--theme-list-fade-bottom');
+    }
+
+    .book-menu-content > nav .book-theme input.toggle:checked + label + ul.is-faded-top {
+        --theme-list-fade-top: 18px;
+    }
+
+    .book-menu-content > nav .book-theme input.toggle:checked + label + ul.is-faded-bottom {
+        --theme-list-fade-bottom: 28px;
+    }
+
+    .book-menu-content > nav .book-theme input.toggle:checked + label + ul::-webkit-scrollbar {
+        inline-size: 0;
+        block-size: 0;
+    }
+
     .book-menu-content > nav:not([data-garden='true']) > .book-copy-wrap {
-        margin-top: auto;
+        flex: 0 0 auto;
+        margin-top: 0;
     }
 
     .book-copy-summary {

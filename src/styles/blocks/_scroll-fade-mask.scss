@@ -1,0 +1,38 @@
+/* 多色标纵向柔和渐隐遮罩：带高由传入的 CSS 自定义属性驱动。
+   变量为 0px 时所有色标收拢到同一端点，整段保持全不透明（不出现硬边或残留透明缝）。 */
+@mixin vertical-scroll-fade($top-var, $bottom-var) {
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0px,
+        rgb(0 0 0 / 0.06) calc(var(#{$top-var}) * 0.18),
+        rgb(0 0 0 / 0.2) calc(var(#{$top-var}) * 0.36),
+        rgb(0 0 0 / 0.42) calc(var(#{$top-var}) * 0.55),
+        rgb(0 0 0 / 0.68) calc(var(#{$top-var}) * 0.74),
+        rgb(0 0 0 / 0.88) calc(var(#{$top-var}) * 0.9),
+        #000 var(#{$top-var}),
+        #000 calc(100% - var(#{$bottom-var})),
+        rgb(0 0 0 / 0.88) calc(100% - var(#{$bottom-var}) * 0.9),
+        rgb(0 0 0 / 0.68) calc(100% - var(#{$bottom-var}) * 0.74),
+        rgb(0 0 0 / 0.42) calc(100% - var(#{$bottom-var}) * 0.55),
+        rgb(0 0 0 / 0.2) calc(100% - var(#{$bottom-var}) * 0.36),
+        rgb(0 0 0 / 0.06) calc(100% - var(#{$bottom-var}) * 0.18),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0px,
+        rgb(0 0 0 / 0.06) calc(var(#{$top-var}) * 0.18),
+        rgb(0 0 0 / 0.2) calc(var(#{$top-var}) * 0.36),
+        rgb(0 0 0 / 0.42) calc(var(#{$top-var}) * 0.55),
+        rgb(0 0 0 / 0.68) calc(var(#{$top-var}) * 0.74),
+        rgb(0 0 0 / 0.88) calc(var(#{$top-var}) * 0.9),
+        #000 var(#{$top-var}),
+        #000 calc(100% - var(#{$bottom-var})),
+        rgb(0 0 0 / 0.88) calc(100% - var(#{$bottom-var}) * 0.9),
+        rgb(0 0 0 / 0.68) calc(100% - var(#{$bottom-var}) * 0.74),
+        rgb(0 0 0 / 0.42) calc(100% - var(#{$bottom-var}) * 0.55),
+        rgb(0 0 0 / 0.2) calc(100% - var(#{$bottom-var}) * 0.36),
+        rgb(0 0 0 / 0.06) calc(100% - var(#{$bottom-var}) * 0.18),
+        transparent 100%
+    );
+}

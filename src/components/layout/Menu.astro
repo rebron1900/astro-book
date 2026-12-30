@@ -1,5 +1,4 @@
 ---
-import { HouseHeart } from '@lucide/astro';
 import Brand from '../ui/Brand.astro';
 import MenuNav from './MenuNav.astro';
 import GardenMenu from './GardenMenu.astro';
@@ -18,20 +17,21 @@ const { title, garden = false } = Astro.props;
     {garden ? (
         <>
             <GardenMenu />
-            <ul class="book-menu-nav garden-return-nav">
-                <li class="menu-flag-item">
-                    <a class="menu-flag ellipsis garden-return" href="/">
-                        <HouseHeart class="book-icon" aria-hidden="true" />
-                        返回博客
-                    </a>
-                </li>
-            </ul>
             <MenuOther />
         </>
     ) : (
         <>
-            <MenuNav title={title} />
+            <div class="menu-nav-scroll" data-menu-nav-scroll>
+                <MenuNav title={title} />
+            </div>
             <MenuOther />
         </>
     )}
 </nav>
+
+<script>
+    import { onPageLoad } from '../../lib/client/mount';
+    import initMenuScrollFade from '../../lib/client/menu-scroll-fade';
+
+    onPageLoad(initMenuScrollFade);
+</script>
