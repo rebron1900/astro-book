@@ -5,15 +5,15 @@
     > .atk-main-editor {
         position: relative;
         margin-bottom: 20px;
-        border: 1px solid var(--gray-200);
+        border: 1px solid var(--surface-card-border);
         border-radius: var(--bubble-radius);
         background-color: var(--body-background);
-        box-shadow: 0 4px 18px -8px rgb(0 0 0 / 0.08);
+        box-shadow: var(--surface-card-shadow);
         overflow: hidden;
         transition: border-color 0.24s var(--ease-out), box-shadow 0.26s var(--ease-out);
 
         &:hover {
-            border-color: color-mix(in srgb, var(--body-font-color) 18%, var(--gray-200));
+            border-color: var(--gray-300);
         }
 
         &:focus-within {
@@ -23,7 +23,7 @@
         }
 
         &.is-shaking {
-            border-color: #d93025;
+            border-color: var(--badge-level-1);
             animation: atkShakeX 0.38s var(--ease-out);
         }
     }
@@ -74,8 +74,8 @@
         }
 
         &.is-invalid {
-            border-color: #d93025;
-            box-shadow: 0 0 0 3px rgb(217 48 37 / 0.12);
+            border-color: var(--badge-level-1);
+            box-shadow: 0 0 0 3px var(--red-soft);
             animation: atkShakeX 0.34s var(--ease-out);
         }
     }
@@ -152,7 +152,7 @@
 
         .req {
             margin-left: 2px;
-            color: #d93025;
+            color: var(--badge-level-1);
         }
     }
 
@@ -165,8 +165,8 @@
         width: 15px;
         height: 15px;
         border-radius: 50%;
-        background-color: rgb(26 127 55 / 0.15);
-        color: #1a7f37;
+        background-color: var(--green-soft);
+        color: var(--badge-level-5);
         opacity: 0;
         transform: translateY(-50%) scale(0.5);
         pointer-events: none;
@@ -220,7 +220,7 @@
     .atk-textarea-wrap {
         &.is-invalid {
             > .atk-textarea {
-                box-shadow: 0 0 0 3px rgb(217 48 37 / 0.14);
+                box-shadow: 0 0 0 3px var(--red-soft);
             }
         }
 
@@ -385,7 +385,8 @@
         font-variant-numeric: tabular-nums;
     }
 
-    .atk-send-btn {
+    /* 提升特异性至 (0,3,0) 压过 Artalk 原生 .atk-main-editor>.atk-bottom .atk-send-btn 的 color:#fff */
+    .atk-bottom .atk-send-btn {
         position: relative;
         display: inline-flex;
         align-items: center;
@@ -397,7 +398,8 @@
         border: 0;
         border-radius: var(--bubble-radius);
         background-color: var(--color-link);
-        color: #fff;
+        /* 随主题自适应的高对比前景：浅/宣纸主题为白，深/暖暗主题为深底，7 主题实测均 ≥ 4.5:1 */
+        color: var(--body-background);
         font-size: var(--fs-xs);
         font-weight: 600;
         line-height: 33px;
@@ -415,7 +417,7 @@
         }
     }
 
-    .is-sending .atk-send-btn {
+    .is-sending .atk-bottom .atk-send-btn {
         pointer-events: none;
         opacity: 0.88;
 
@@ -425,15 +427,15 @@
             width: 12px;
             height: 12px;
             margin-right: 6px;
-            border: 2px solid rgb(255 255 255 / 0.35);
-            border-top-color: #fff;
+            border: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+            border-top-color: currentColor;
             border-radius: 50%;
             animation: atkSpin 0.65s linear infinite;
         }
     }
 
-    .is-sent-flash .atk-send-btn {
-        background-color: #1a7f37;
-        box-shadow: 0 2px 10px rgb(26 127 55 / 0.28);
+    .is-sent-flash .atk-bottom .atk-send-btn {
+        background-color: var(--badge-level-5);
+        box-shadow: 0 2px 10px var(--green-soft);
     }
 }

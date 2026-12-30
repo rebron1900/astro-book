@@ -32,7 +32,7 @@
             > span {
                 flex: 0 0 auto;
                 padding: 3px 10px;
-                border: 1px solid color-mix(in srgb, var(--body-font-color) 8%, transparent);
+                border: 1px solid var(--surface-card-border);
                 border-radius: var(--bubble-radius);
                 background-color: transparent;
                 color: var(--text-muted);
@@ -115,11 +115,16 @@
         pre {
             max-width: 100%;
             padding: 8px 10px;
+            border: 1px solid var(--surface-card-border);
             border-radius: var(--bubble-radius-sm);
-            background-color: #1e222b;
-            color: #e6edf3;
+            background-color: var(--surface-card);
+            color: var(--body-font-color);
             overflow-x: auto;
             font-size: var(--fs-xs);
+
+            code span[style] {
+                color: inherit !important; /* 原因：覆盖第三方 hanabi 代码高亮的内联固定 hex 色，预览代码同样跟随主题正文字色 */
+            }
         }
 
         blockquote {
@@ -142,11 +147,18 @@
     .atk-notify-wrap .atk-notify {
         margin-top: 6px;
         padding: 8px 12px;
+        border: 1px solid var(--badge-level-1);
+        border-left-width: 3px;
         border-radius: var(--bubble-radius);
-        background-color: #d93025;
+        background-color: var(--surface-card);
+        color: var(--body-font-color);
         font-size: var(--fs-xs);
         line-height: 1.5;
-        box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+        box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+
+        .atk-notify-content {
+            color: inherit;
+        }
     }
 }
 
@@ -241,8 +253,15 @@
             color: var(--text-muted);
         }
 
-        .meta-admin-badge {
+        .atk-meta-toggle .meta-admin-badge {
             display: none;
+            margin: 0;
+            padding: 0 6px;
+            border-radius: var(--bubble-radius-sm);
+            background-color: var(--color-link);
+            color: var(--body-background);
+            font-size: var(--fs-2xs);
+            line-height: 17px;
 
             &.is-shown {
                 display: inline-flex;

@@ -9,17 +9,29 @@
     margin: 0 auto;
 }
 
-/* 对齐站点 7 套主题的 Artalk 皮肤变量（不加 !important，靠更高特异性与加载顺序覆盖） */
+/* 对齐站点主题变量的 Artalk 全量皮肤令牌：必须包含 .artalk.atk-dark-mode（0,2,0），
+   否则暖暗色主题（雅余/昱行粉等）会被 Artalk 原生 .artalk.atk-dark-mode 覆盖回冷灰黑 */
 .artalk,
+.artalk.atk-dark-mode,
 .atk-layer-wrap,
 .atk-layer-wrap.atk-dark-mode {
     --at-color-font: var(--body-font-color);
-    --at-color-grey: var(--gray-600);
+    --at-color-deep: var(--body-font-color);
+    --at-color-sub: var(--text-muted);
+    --at-color-grey: var(--text-muted);
     --at-color-meta: var(--text-muted);
-    --at-color-border: var(--gray-200);
+    --at-color-border: var(--surface-card-border);
     --at-color-bg: var(--body-background);
-    --at-color-bg-grey: color-mix(in srgb, var(--body-font-color) 6%, var(--body-background));
+    --at-color-bg-transl: color-mix(in srgb, var(--body-background) 94%, transparent);
+    --at-color-bg-grey: var(--surface-card);
+    --at-color-bg-grey-transl: color-mix(in srgb, var(--surface-card) 92%, transparent);
+    --at-color-bg-light: var(--bubble-link-soft);
+    --at-color-light: var(--color-hover-link);
     --at-color-main: var(--color-link);
+    --at-color-red: var(--badge-level-1);
+    --at-color-pink: var(--badge-level-2);
+    --at-color-yellow: var(--badge-level-3);
+    --at-color-green: var(--badge-level-5);
     --at-color-gradient: linear-gradient(180deg, transparent, var(--body-background));
 }
 
@@ -92,7 +104,7 @@
         align-items: center;
         gap: 5px;
         margin: 0;
-        color: #666;
+        color: var(--text-muted);
         font-size: 14px;
     }
 
