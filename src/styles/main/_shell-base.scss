@@ -63,7 +63,6 @@ img {
     @include outline;
 }
 
-.atk-main-editor:focus-within,
 #book-search-input:focus,
 #atk-memoslist .atk-content:hover,
 .db--item:hover,
@@ -74,7 +73,6 @@ img {
     outline: 0;
 }
 
-.atk-main-editor,
 #book-search-input {
     transition:
         border-color var(--motion-fast) var(--ease-out),

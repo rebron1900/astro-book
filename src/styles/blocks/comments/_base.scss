@@ -1,0 +1,103 @@
+/* ==========================================================================
+   评论区基础层：作用域容器、Artalk 颜色令牌对齐与联邦宇宙回应样式
+   注意：`.at-comments` 气泡布局只在 `.at-bubble` 下生效，
+   不影响 `/now/`（`.page-memos`）与照片灯箱的轻量评论。
+   ========================================================================== */
+
+#comments {
+    max-width: 50rem;
+    margin: 0 auto;
+}
+
+/* 对齐站点 7 套主题的 Artalk 皮肤变量（不加 !important，靠更高特异性与加载顺序覆盖） */
+.artalk,
+.atk-layer-wrap,
+.atk-layer-wrap.atk-dark-mode {
+    --at-color-font: var(--body-font-color);
+    --at-color-grey: var(--gray-600);
+    --at-color-meta: var(--text-muted);
+    --at-color-border: var(--gray-200);
+    --at-color-bg: var(--body-background);
+    --at-color-bg-grey: color-mix(in srgb, var(--body-font-color) 6%, var(--body-background));
+    --at-color-main: var(--color-link);
+    --at-color-gradient: linear-gradient(180deg, transparent, var(--body-background));
+}
+
+.at-comments.artalk .atk-content {
+    font-family: inherit;
+    overflow-wrap: break-word;
+}
+
+/* 联邦宇宙互动区块 */
+#activitypub {
+    &[hidden] {
+        display: none;
+    }
+
+    &.loaded {
+        opacity: 1;
+        transition: opacity var(--motion-base) var(--ease-out);
+    }
+
+    .discussion-meta {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin: 20px 0;
+    }
+
+    .social-note {
+        margin-bottom: 1em;
+        font-size: var(--fs-xs);
+        color: var(--text-muted);
+        line-height: var(--lh-normal);
+        overflow-wrap: break-word;
+    }
+
+    .discussion-avatar-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        list-style: none;
+        padding: 0 1em;
+        margin: 0;
+        padding-bottom: 2em;
+    }
+
+    .discussion-avatar-list li {
+        flex: 0 0 auto;
+    }
+
+    .comment-user-avatar img {
+        border-radius: 50%;
+        width: 1.8em;
+        height: 1.8em;
+        object-fit: cover;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .comment-user-avatar.like {
+        position: relative;
+
+        &::after {
+            content: '💖';
+            position: absolute;
+            right: 18px;
+            bottom: 18px;
+        }
+    }
+
+    .discussion-meta-info {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin: 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .svg-icon {
+        fill: currentColor;
+        vertical-align: middle;
+    }
+}

@@ -1,0 +1,311 @@
+@use '../../defaults' as *;
+
+/* 表情/Markdown 预览面板（含通用 .atk-plug-* 样式，未来开启图片上传自动沿用）、通知与移动端资料折叠条 */
+.at-bubble {
+    > .atk-main-editor > .atk-plug-panel-wrap {
+        height: 200px;
+        border-top: 1px solid var(--gray-200);
+        background-color: var(--bubble-inset);
+        animation: atkPanelFade 0.24s var(--ease-out);
+        transition: height 0.24s var(--ease-out);
+    }
+
+    /* 分组标签放顶部，下方网格滚动（面板固定高供 Artalk height:100% 内部继承） */
+    .atk-editor-plug-emoticons {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+
+        > .atk-grp-switcher {
+            position: static;
+            order: -1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            height: auto;
+            padding: 8px 12px 6px;
+            border: 0;
+            background: transparent;
+            overflow-x: auto;
+
+            > span {
+                flex: 0 0 auto;
+                padding: 3px 10px;
+                border: 1px solid var(--gray-200);
+                border-radius: var(--bubble-radius);
+                background-color: var(--body-background);
+                color: var(--text-muted);
+                font-size: var(--fs-2xs);
+                line-height: 1.4;
+                cursor: pointer;
+                transition: all 0.16s var(--ease-out);
+
+                &:hover {
+                    border-color: color-mix(in srgb, var(--color-link) 32%, transparent);
+                    color: var(--color-link);
+                }
+
+                &.active {
+                    border-color: color-mix(in srgb, var(--color-link) 35%, transparent);
+                    background-color: var(--bubble-link-soft);
+                    color: var(--color-link);
+                    font-weight: 600;
+                }
+            }
+        }
+
+        > .atk-grp-wrap {
+            flex: 1;
+            height: auto;
+            min-height: 0;
+            padding: 4px 10px 8px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+
+        .atk-grp {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-content: flex-start;
+
+            > .atk-item {
+                width: 40px;
+                min-width: 40px;
+                height: 40px;
+                margin: 0;
+                padding: 4px;
+                border-radius: var(--bubble-radius);
+                transition: transform 0.18s var(--ease-spring), background-color 0.16s;
+
+                &:hover {
+                    background-color: var(--bubble-link-soft);
+                    transform: scale(1.12);
+                }
+            }
+
+            &[data-type='image'] > .atk-item {
+                width: 40px;
+                height: 40px;
+
+                > img {
+                    width: 28px;
+                    height: 28px;
+                    max-height: 100%;
+                    object-fit: contain;
+                }
+            }
+        }
+    }
+
+    .atk-editor-plug-preview {
+        padding: 12px 16px;
+        font-size: var(--fs-sm);
+        line-height: var(--lh-normal);
+        color: var(--body-font-color);
+        overflow-x: hidden;
+
+        > :first-child {
+            margin-top: 0;
+        }
+
+        pre {
+            max-width: 100%;
+            padding: 8px 10px;
+            border-radius: var(--bubble-radius-sm);
+            background-color: #1e222b;
+            color: #e6edf3;
+            overflow-x: auto;
+            font-size: var(--fs-xs);
+        }
+
+        blockquote {
+            margin: 6px 0;
+            padding: 4px 10px;
+            border-left: 3px solid var(--color-link);
+            color: var(--text-muted);
+        }
+    }
+
+    > .atk-main-editor > .atk-notify-wrap {
+        right: 12px;
+        bottom: 58px;
+        width: auto;
+        max-width: min(320px, calc(100% - 24px));
+        opacity: 1;
+        z-index: 20;
+    }
+
+    .atk-notify-wrap .atk-notify {
+        margin-top: 6px;
+        padding: 8px 12px;
+        border-radius: var(--bubble-radius);
+        background-color: #d93025;
+        font-size: var(--fs-xs);
+        line-height: 1.5;
+        box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+    }
+}
+
+@media (max-width: 640px) {
+    .at-bubble {
+        > .atk-main-editor {
+            margin-bottom: 16px;
+        }
+
+        > .atk-main-editor > .atk-meta-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            margin: 0;
+            padding: 9px 13px;
+            border: 0;
+            border-bottom: 1px solid var(--gray-200);
+            background-color: var(--bubble-inset);
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: var(--fs-xs);
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .meta-toggle-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .meta-mini-avatar {
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            width: 28px;
+            height: 28px;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--bubble-radius);
+            overflow: hidden;
+            background-color: var(--bubble-link-soft);
+            color: var(--color-link);
+            font-size: var(--fs-xs);
+            font-weight: 700;
+
+            img {
+                display: block;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            &.is-admin-ring {
+                border-color: color-mix(in srgb, var(--color-link) 60%, transparent);
+                box-shadow: 0 0 0 2px var(--bubble-link-soft);
+            }
+        }
+
+        .meta-id-stack {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            line-height: 1.25;
+        }
+
+        .meta-id-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 100%;
+        }
+
+        .meta-id-name,
+        .meta-id-sub {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .meta-id-name {
+            max-width: 150px;
+            font-size: var(--fs-xs);
+            font-weight: 600;
+            color: var(--body-font-color);
+        }
+
+        .meta-id-sub {
+            max-width: 195px;
+            font-size: var(--fs-2xs);
+            color: var(--text-muted);
+        }
+
+        .meta-admin-badge {
+            display: none;
+
+            &.is-shown {
+                display: inline-flex;
+            }
+        }
+
+        .meta-toggle-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            font-size: var(--fs-2xs);
+            color: var(--text-muted);
+        }
+
+        .meta-chevron {
+            width: 14px;
+            height: 14px;
+            transition: transform 0.28s var(--ease-out);
+        }
+
+        .atk-meta-toggle[aria-expanded='true'] .meta-chevron {
+            transform: rotate(180deg);
+            color: var(--color-link);
+        }
+
+        .atk-meta-accordion {
+            &:not(.is-open) {
+                grid-template-rows: 0fr;
+                opacity: 0;
+
+                > .atk-accordion-inner > .atk-header {
+                    visibility: hidden;
+                    transition: visibility 0s 0.26s;
+                }
+            }
+
+            > .atk-accordion-inner > .atk-header {
+                transition: visibility 0s;
+            }
+        }
+
+        > .atk-main-editor.is-header-hidden > .atk-meta-toggle {
+            display: none;
+        }
+
+        .atk-main-editor .atk-header {
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+            padding: 10px 12px;
+        }
+
+        .field-link {
+            grid-column: 1 / -1;
+        }
+
+        .atk-plug-btn .plug-label,
+        .char-hint {
+            display: none;
+        }
+
+        > .atk-main-editor > .atk-plug-panel-wrap {
+            height: 186px;
+        }
+    }
+}

@@ -1,0 +1,112 @@
+@use '../../defaults' as *;
+
+/* 气泡令牌：圆角 $padding-8（8px），底色用不透明混色保证箭头与气泡零接缝 */
+.at-bubble {
+    --bubble-radius: #{$padding-8};
+    --bubble-radius-sm: calc(var(--bubble-radius) * 0.75);
+    --bubble-inset: color-mix(in srgb, var(--body-font-color) 3.5%, var(--body-background));
+    --bubble-link-soft: color-mix(in srgb, var(--color-link) 10%, transparent);
+    --bubble-ink-soft: color-mix(in srgb, var(--body-font-color) 5%, transparent);
+
+    --b-v-bg: color-mix(in srgb, var(--body-font-color) 5%, var(--body-background));
+    --b-v-bg-hover: color-mix(in srgb, var(--body-font-color) 9%, var(--body-background));
+    --b-v-bd: color-mix(in srgb, var(--body-font-color) 9%, var(--body-background));
+    --b-v-bd-hover: color-mix(in srgb, var(--body-font-color) 17%, var(--body-background));
+    --b-a-bg: color-mix(in srgb, var(--color-link) 10%, var(--body-background));
+    --b-a-bg-hover: color-mix(in srgb, var(--color-link) 16%, var(--body-background));
+    --b-a-bd: color-mix(in srgb, var(--color-link) 26%, var(--body-background));
+    --b-a-bd-hover: color-mix(in srgb, var(--color-link) 44%, var(--body-background));
+
+    --at-color-main: var(--color-link);
+    font-family: inherit;
+    color: var(--body-font-color);
+
+    > .atk-list > .atk-list-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 2px 2px 10px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid var(--gray-200);
+        font-size: var(--fs-xs);
+        color: var(--text-muted);
+    }
+
+    .atk-comment-count {
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        color: var(--body-font-color);
+    }
+
+    .atk-comment-count-num {
+        color: var(--color-link);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .atk-right-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .atk-list-header .atk-dropdown-wrap .atk-dropdown {
+        background-color: var(--body-background);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--bubble-radius);
+        box-shadow: 0 10px 28px rgb(0 0 0 / 0.1);
+        color: var(--body-font-color);
+    }
+
+    .atk-dropdown-item {
+        margin: 2px 4px;
+        padding: 4px 10px;
+        border-radius: var(--bubble-radius-sm);
+        color: var(--body-font-color);
+
+        &:hover,
+        &.atk-on {
+            background-color: var(--bubble-link-soft);
+            color: var(--color-link);
+        }
+    }
+
+    .atk-list-body {
+        min-height: 80px;
+    }
+
+    .atk-list-comments-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 4px 0 8px;
+    }
+
+    .atk-list-footer .atk-copyright {
+        padding: 12px 0 4px;
+        text-align: center;
+        font-size: var(--fs-xs);
+        color: var(--text-muted);
+        opacity: 0.7;
+    }
+
+    .atk-list-read-more {
+        display: flex;
+        justify-content: center;
+        margin: 10px 0 14px;
+        font-size: var(--fs-xs);
+        color: var(--color-link);
+        cursor: pointer;
+    }
+
+    .atk-no-comment {
+        margin: 12px 0 20px;
+        padding: 18px 16px;
+        border: 1px dashed var(--gray-200);
+        border-radius: var(--bubble-radius);
+        background: var(--bubble-inset);
+        text-align: center;
+        color: var(--text-muted);
+        font-size: var(--fs-xs);
+    }
+}

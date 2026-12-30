@@ -163,9 +163,12 @@ const CHUNK_BASE_BYTES = {
     activity: 71650,
     photos: 69914,
     links: 18460,
-    index: 30005
+    index: 30005,
+    // 2026-12-30 Artalk 气泡评论区：Comments 为按需加载独立 chunk（仅挂载评论区页面引入，不进 BaseLayout）
+    Comments: 33370
 };
-const TOTAL_CSS_BASE_BYTES = 681640;
+// 2026-12-30 同步：纳入 origin/main 已合入的侧栏/页脚等增量，以及 Artalk 气泡评论区净增量（实测总体积 725,509 B）
+const TOTAL_CSS_BASE_BYTES = 725509;
 
 if (!skipDist) {
     if (!fs.existsSync(DIST_CSS_DIR)) {

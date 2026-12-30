@@ -1,0 +1,60 @@
+/* ==========================================================================
+   Artalk 浮层与验证码弹窗（挂载在 body 下的 .atk-layer-wrap）
+   保留验证码去白底与遮罩透明修复（color-scheme: light 必须保留）
+   ========================================================================== */
+
+.atk-layer-wrap .atk-icon::after {
+    background-color: var(--text-muted);
+}
+
+.atk-layer-wrap .atk-dropdown {
+    background-color: var(--body-background);
+    border-color: var(--gray-200);
+    color: var(--body-font-color);
+}
+
+/** 验证码/身份校验弹窗去掉全屏遮罩底色，仅保留居中弹窗窗口 **/
+.atk-layer-wrap:has(> .atk-layer-item[data-layer-name^='checker-']):not(
+        :has(> .atk-layer-item[data-layer-name='sidebar']:not([style*='display: none']))
+    )
+    > .atk-layer-mask {
+    background: transparent;
+}
+
+.atk-layer-wrap > .atk-layer-item[data-layer-name^='checker-'] > .atk-layer-dialog-wrap {
+    background: transparent;
+
+    > .atk-layer-dialog:not(:has(.atk-checker-iframe-wrap)) {
+        width: min(24rem, 90vw) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
+        padding: 1.25rem;
+        border: 1px solid var(--gray-200);
+        border-radius: 0.75rem;
+        background: var(--body-background);
+        color: var(--body-font-color);
+        box-shadow: 0 12px 40px rgb(0 0 0 / 0.18);
+    }
+
+    > .atk-layer-dialog .atk-checker-iframe-wrap > iframe {
+        background: transparent;
+        // 服务端 captcha 页面未声明 color-scheme（默认 light）；站点声明了 light dark，
+        // 深色模式下不显式对齐为 light 会被浏览器强行铺一层不透明白色画布。
+        // 若后续 artalk.1900.live/api/v2/captcha/ 补充 color-scheme: light dark，可移除此行。
+        color-scheme: light;
+    }
+}
+
+.atk-layer-wrap.atk-dark-mode
+    > .atk-layer-item[data-layer-name^='checker-']
+    > .atk-layer-dialog-wrap
+    > .atk-layer-dialog:not(:has(.atk-checker-iframe-wrap)) {
+    border-color: rgb(255 255 255 / 0.14);
+    background: #1e2224;
+    color: #fff;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.45);
+
+    .atk-layer-dialog-content input {
+        border-color: rgb(255 255 255 / 0.16);
+        background-color: rgb(255 255 255 / 0.08);
+        color: #fff;
+    }
+}

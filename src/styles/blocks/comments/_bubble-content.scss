@@ -1,0 +1,167 @@
+@use '../../defaults' as *;
+
+/* 气泡正文嵌入元素：代码块、图片、长链接、表格、引用块 */
+.at-bubble {
+    .atk-main .atk-body > .atk-content {
+        position: relative;
+        z-index: 1;
+        max-width: 100%;
+        font-size: var(--fs-sm);
+        line-height: var(--lh-normal);
+        color: var(--body-font-color);
+        overflow-wrap: anywhere;
+        word-break: normal;
+
+        > :first-child {
+            margin-top: 0;
+        }
+
+        > :last-child {
+            margin-bottom: 0;
+        }
+
+        > .atk-pending {
+            margin: 0 0 6px;
+            font-size: var(--fs-2xs);
+            color: #b45309;
+        }
+
+        > .atk-collapsed {
+            margin: 0;
+            padding: 8px 12px;
+            border-radius: var(--bubble-radius-sm);
+            background-color: var(--bubble-ink-soft);
+            font-size: var(--fs-xs);
+            color: var(--text-muted);
+        }
+    }
+
+    .atk-collapsed .atk-show-btn {
+        margin-left: 8px;
+        color: var(--color-link);
+        cursor: pointer;
+    }
+
+    .atk-content {
+        p {
+            margin: 0 0 6px;
+            text-indent: 0;
+        }
+
+        a {
+            color: var(--color-link);
+            text-decoration: underline;
+            text-decoration-color: color-mix(in srgb, var(--color-link) 35%, transparent);
+            text-underline-offset: 2px;
+            overflow-wrap: anywhere;
+            word-break: break-all;
+        }
+
+        ul,
+        ol {
+            margin: 6px 0;
+            padding-left: 1.35em;
+        }
+
+        blockquote {
+            margin: 6px 0;
+            padding: 6px 10px;
+            border-left: 3px solid var(--color-link);
+            border-radius: var(--bubble-radius-sm);
+            background-color: var(--bubble-ink-soft);
+            color: var(--text-muted);
+            font-style: normal;
+        }
+
+        code:not(pre code) {
+            display: inline;
+            padding: 1px 5px;
+            border-radius: var(--bubble-radius-sm);
+            background-color: color-mix(in srgb, var(--body-font-color) 8%, transparent);
+            color: var(--body-font-color);
+            font-family: var(--font-mono);
+            font-size: 0.88em;
+            overflow-wrap: anywhere;
+        }
+
+        table {
+            display: block;
+            max-width: 100%;
+            margin: 8px 0;
+            border-collapse: collapse;
+            overflow-x: auto;
+            font-size: var(--fs-xs);
+        }
+
+        th,
+        td {
+            border: 1px solid var(--gray-200);
+            padding: 4px 8px;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: var(--bubble-radius);
+        }
+
+        img:not([atk-emoticon]) {
+            display: block;
+            margin: 6px auto;
+            box-shadow: 0 0 0 1px rgb(15 23 42 / 0.08);
+            cursor: zoom-in;
+        }
+
+        img[atk-emoticon] {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            margin: 0 1px;
+            border-radius: 0;
+            box-shadow: none;
+            vertical-align: -6px;
+        }
+    }
+
+    .atk-content pre {
+        max-width: 100%;
+        margin: 8px 0;
+        padding: 0;
+        border: 1px solid rgb(255 255 255 / 0.08);
+        border-radius: var(--bubble-radius);
+        background-color: #1e222b;
+        overflow-x: auto;
+        box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+
+        &[data-lang]::before {
+            content: attr(data-lang);
+            display: block;
+            padding: 4px 12px;
+            background-color: rgb(255 255 255 / 0.06);
+            color: #9aa5b4;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        code {
+            display: block;
+            margin: 0;
+            padding: 10px 12px;
+            background-color: transparent;
+            background-image: none;
+            color: #e6edf3;
+            font-family: var(--font-mono);
+            font-size: var(--fs-xs);
+            line-height: 1.6;
+            white-space: pre !important; /* 原因：覆盖 Artalk 原生 pre code 的 pre-wrap !important，使长代码在气泡内横向滚动而不撑破 */
+            overflow-x: auto;
+            counter-reset: none;
+            overflow-wrap: break-word;
+
+            .line::before {
+                display: none;
+            }
+        }
+    }
+}
