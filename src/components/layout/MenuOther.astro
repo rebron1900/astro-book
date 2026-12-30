@@ -1,27 +1,113 @@
 ---
-import config from '../../config';
+import { socialLinks, footerLinks } from '../../config';
+import { getBuildMeta } from '../../lib/build-meta';
 import '../../styles/blocks/menu-other.scss';
+
+// 严格按 nav.ts 原数组顺序：前 5 颗常显，第 6 颗起收进 `···` 的 Tippy 浮层
+const visibleSocials = socialLinks.slice(0, 5);
+const moreSocials = socialLinks.slice(5);
+const buildMeta = getBuildMeta();
+const platformLabel = (name: string) => (name ? name.charAt(0).toUpperCase() + name.slice(1) : name);
 ---
 
 <details class="book-copy-wrap" open>
     <summary class="book-copy-summary">关于本站</summary>
-    <ul class="book-copy">
-        <li class="book-section-flat">
-            <span>其他</span>
-            <ul class="book-collspan">
+    <div class="book-copy-body other-v4">
+        <div class="book-copy-v4-inner">
+            <div class="social-row">
                 {
-                    config.footer.map((item) => (
-                        <li>
-                            {/* 包一层 p：抽屉里的菜单行样式只认 li 的直接子元素，页脚这几行要当普通小字 */}
-                            <p class="book-copy-line">
-                                <Fragment set:html={item.html} />
-                            </p>
-                        </li>
+                    visibleSocials.map((item) => (
+                        <a
+                            class="social-icon"
+                            href={item.url}
+                            target="_blank"
+                            rel="me noopener noreferrer"
+                            title={item.title}
+                            aria-label={item.title}
+                            data-social-name={item.name}
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <use href={`/icons.svg#${item.name}`} xlink:href={`/icons.svg#${item.name}`} />
+                            </svg>
+                        </a>
                     ))
                 }
-            </ul>
-        </li>
-    </ul>
+                {
+                    moreSocials.length > 0 && (
+                        <button
+                            type="button"
+                            class="social-more-btn"
+                            aria-label="更多社交链接"
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                            data-social-more
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <circle cx="5" cy="12" r="1.8" fill="currentColor"></circle>
+                                <circle cx="12" cy="12" r="1.8" fill="currentColor"></circle>
+                                <circle cx="19" cy="12" r="1.8" fill="currentColor"></circle>
+                            </svg>
+                        </button>
+                    )
+                }
+            </div>
+
+            {
+                moreSocials.length > 0 && (
+                    <template data-social-tippy-template>
+                        <div class="social-tippy-panel">
+                            <div class="social-tippy-head">
+                                <span>更多社交</span>
+                                <span>+{moreSocials.length}</span>
+                            </div>
+                            <ul class="social-tippy-list">
+                                {moreSocials.map((item) => (
+                                    <li>
+                                        <a class="social-tippy-item" href={item.url} target="_blank" rel="me noopener noreferrer">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                <use href={`/icons.svg#${item.name}`} xlink:href={`/icons.svg#${item.name}`} />
+                                            </svg>
+                                            <span class="social-tippy-meta">
+                                                <span class="social-tippy-name">{platformLabel(item.name)}</span>
+                                                <span class="social-tippy-handle">{item.title}</span>
+                                            </span>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </template>
+                )
+            }
+
+            <div class="meta-line">
+                <span>{buildMeta.label}</span>
+                <span class="status-dot" role="img" aria-label="站点运行中" title="站点运行中"></span>
+            </div>
+
+            <nav class="dot-links" aria-label="页脚链接">
+                {
+                    footerLinks.map((link, index) => (
+                        <>
+                            {index > 0 && (
+                                <span class="dot-sep" aria-hidden="true">
+                                    ·
+                                </span>
+                            )}
+                            <a
+                                href={link.href}
+                                target={link.external ? '_blank' : undefined}
+                                rel={link.external ? 'noopener noreferrer' : undefined}
+                            >
+                                {link.label}
+                            </a>
+                        </>
+                    ))
+                }
+            </nav>
+        </div>
+    </div>
+
     <script is:inline>
         // 首屏在移动端同步收起，避免页脚先展开一帧再收起
         if (window.matchMedia('(max-width: 47.84rem)').matches) {
@@ -32,10 +118,11 @@ import '../../styles/blocks/menu-other.scss';
 
 <script>
     import { onPageLoad } from '../../lib/client/mount';
+    import { createScopedTippyPool, VIEWPORT_POPPER_OPTIONS } from '../../lib/client/tippy';
 
     const MOBILE_QUERY = '(max-width: 47.84rem)';
 
-    // 桌面端保持展开；移动端默认收起。SPA 换页后新 DOM 会重新同步一次。
+    // 桌面端保持展开；移动端默认收起。SPA 换页后新 DOM 会重新同步一次并销毁旧 Tippy。
     onPageLoad(() => {
         const details = document.querySelector<HTMLDetailsElement>('.book-copy-wrap');
         if (!details) return;
@@ -48,7 +135,48 @@ import '../../styles/blocks/menu-other.scss';
         sync();
         media.addEventListener('change', sync);
 
-        return () => media.removeEventListener('change', sync);
+        const moreBtn = details.querySelector<HTMLButtonElement>('[data-social-more]');
+        const template = details.querySelector<HTMLTemplateElement>('[data-social-tippy-template]');
+        // 侧栏是常驻 UI：用独立池避免首页大量卡片 tippy 超出全局 80 条上限时把页脚实例挤掉销毁
+        const tippyPool = createScopedTippyPool();
+        if (moreBtn && template) {
+            tippyPool.createOne(moreBtn, {
+                content: () => {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'social-tippy-wrap';
+                    wrap.appendChild(template.content.cloneNode(true));
+                    return wrap;
+                },
+                interactive: true,
+                trigger: 'mouseenter click focusin',
+                placement: 'top',
+                appendTo: document.body,
+                maxWidth: 280,
+                offset: [0, 8],
+                popperOptions: VIEWPORT_POPPER_OPTIONS,
+                onShow() {
+                    moreBtn.setAttribute('aria-expanded', 'true');
+                    moreBtn.classList.add('is-open');
+                },
+                onHide() {
+                    moreBtn.setAttribute('aria-expanded', 'false');
+                    moreBtn.classList.remove('is-open');
+                }
+            });
+        }
+
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape') return;
+            tippyPool.instances().forEach((instance) => {
+                if (instance.state.isVisible) instance.hide();
+            });
+        };
+        document.addEventListener('keydown', onKeyDown);
+
+        return () => {
+            document.removeEventListener('keydown', onKeyDown);
+            media.removeEventListener('change', sync);
+            tippyPool.destroy();
+        };
     });
 </script>
-
