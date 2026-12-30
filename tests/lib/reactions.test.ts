@@ -3,6 +3,8 @@ import {
     REACTION_EMOJI_IDS,
     REACTION_RID_RE,
     chunkRids,
+    cloneReactionEntry,
+    displayReactionCount,
     dockReactionIds,
     emptyReactionEntry,
     hashKey,
@@ -11,6 +13,7 @@ import {
     mediaRid,
     memoRid,
     mergeServerCounts,
+    mergeServerFediLikes,
     musicRid,
     neodbRid,
     parseMineStore,
@@ -20,6 +23,7 @@ import {
     readingBookKey,
     readingRid,
     ridFor,
+    sanitizeFediLikes,
     sanitizeRidToken,
     serializeMineStore,
     setReactionCount,
@@ -236,6 +240,115 @@ describe('Reaction 纯状态', () => {
 
     it('默认表情白名单是 6 个，id 固定', () => {
         expect(REACTION_EMOJI_IDS).toEqual(['heart', 'thumbs', 'joy', 'tada', 'eyes', 'fire']);
+    });
+});
+
+describe('联邦点赞并入 heart 展示（fediLikes）', () => {
+    it('纯联邦点赞（local=0, fediLikes=3）：显示 heart 胶囊 3 且非 mine，不污染本地 counts', () => {
+        const entry = mergeServerFediLikes(emptyReactionEntry(), 3);
+        expect(entry.counts).toEqual({});
+        expect(entry.mine).toEqual({});
+        expect(entry.fediLikes).toBe(3);
+        expect(displayReactionCount(entry, 'heart')).toBe(3);
+        expect(displayReactionCount(entry, 'thumbs')).toBe(0);
+        expect(visibleReactionIds(entry)).toEqual(['heart']);
+        expect(dockReactionIds(entry, false)).toEqual(['heart']);
+        expect(dockReactionIds(entry, true)).toEqual([...REACTION_EMOJI_IDS]);
+
+        const stats = reactionStatsModel(entry);
+        expect(stats.total).toBe(3);
+        expect(stats.items.find((item) => item.id === 'heart')).toMatchObject({ count: 3, mine: false });
+    });
+
+    it('混合计数（local=1, fediLikes=3）显示 heart 4 且 mine=true；其他表情不加 fediLikes', () => {
+        const base = mergeServerFediLikes(emptyReactionEntry(), 3);
+        const entry = toggleReaction(base, 'heart').entry;
+        expect(entry.counts).toEqual({ heart: 1 });
+        expect(entry.mine).toEqual({ heart: true });
+        expect(displayReactionCount(entry, 'heart')).toBe(4);
+        expect(displayReactionCount(entry, 'thumbs')).toBe(0);
+    });
+
+    it('点击切换与取消完整链路：3 -> 4 -> 3，切到 👍 后 ❤️ 退回 3 且 👍 为 1（total=4）', () => {
+        let entry = mergeServerFediLikes(emptyReactionEntry(), 3);
+        entry = toggleReaction(entry, 'heart').entry;
+        expect(displayReactionCount(entry, 'heart')).toBe(4);
+
+        entry = toggleReaction(entry, 'heart').entry;
+        expect(displayReactionCount(entry, 'heart')).toBe(3);
+        expect(entry.mine).toEqual({});
+        expect(entry.counts).toEqual({});
+
+        // 先点 ❤️（local 1 + fedi 3 = 4），再切到 👍：本地 heart 减回 0，fediLikes 仍为 3
+        entry = toggleReaction(entry, 'heart').entry;
+        const switched = toggleReaction(entry, 'thumbs');
+        expect(switched.ops).toEqual([
+            { emoji: 'heart', op: 'remove', delta: -1 },
+            { emoji: 'thumbs', op: 'add', delta: 1 }
+        ]);
+        entry = switched.entry;
+        expect(entry.fediLikes).toBe(3);
+        expect(displayReactionCount(entry, 'heart')).toBe(3);
+        expect(displayReactionCount(entry, 'thumbs')).toBe(1);
+        expect(entry.mine).toEqual({ thumbs: true });
+        expect(visibleReactionIds(entry)).toEqual(['heart', 'thumbs']);
+
+        const stats = reactionStatsModel(entry);
+        expect(stats.total).toBe(4);
+        expect(stats.items.find((item) => item.id === 'heart')).toMatchObject({ count: 3, mine: false });
+        expect(stats.items.find((item) => item.id === 'thumbs')).toMatchObject({ count: 1, mine: true });
+    });
+
+    it('setReactionCount / mergeServerCounts / toggleReaction / cloneReactionEntry 均完整保留 fediLikes', () => {
+        const start: ReactionEntry = { counts: { heart: 2, thumbs: 1 }, mine: { heart: true }, fediLikes: 5 };
+        expect(cloneReactionEntry(start)).toEqual(start);
+
+        const set = setReactionCount(start, 'heart', 4);
+        expect(set.counts.heart).toBe(4);
+        expect(set.fediLikes).toBe(5);
+        expect(displayReactionCount(set, 'heart')).toBe(9);
+
+        const setZero = setReactionCount(start, 'heart', 0);
+        expect(setZero.fediLikes).toBe(5);
+        expect(displayReactionCount(setZero, 'heart')).toBe(5);
+
+        const merged = mergeServerCounts(start, { heart: 10, joy: 2 });
+        expect(merged.fediLikes).toBe(5);
+        expect(merged.counts).toEqual({ heart: 10, joy: 2 });
+
+        const toggled = toggleReaction(start, 'thumbs').entry;
+        expect(toggled.fediLikes).toBe(5);
+
+        // mergeServerFediLikes 不改动本地 counts / mine
+        const onlyFedi = mergeServerFediLikes(start, 7);
+        expect(onlyFedi.counts).toEqual(start.counts);
+        expect(onlyFedi.mine).toEqual(start.mine);
+        expect(onlyFedi.fediLikes).toBe(7);
+    });
+
+    it('serializeMineStore 绝不写入 fediLikes', () => {
+        const raw = serializeMineStore({
+            'post:abc': { counts: {}, mine: {}, fediLikes: 8 },
+            'memo:xyz': { counts: { heart: 1 }, mine: { heart: true }, fediLikes: 8 }
+        });
+        expect(raw).not.toContain('fediLikes');
+        expect(JSON.parse(raw)).toEqual({ 'memo:xyz': { heart: true } });
+    });
+
+    it('fediLikes 缺失/负数/小数/字符串/NaN/Infinity 等非法值安全降级为 0', () => {
+        for (const bad of [undefined, null, -1, -0.5, 1.5, '5', '', true, {}, [], Number.NaN, Number.POSITIVE_INFINITY]) {
+            expect(sanitizeFediLikes(bad)).toBe(0);
+        }
+        expect(sanitizeFediLikes(0)).toBe(0);
+        expect(sanitizeFediLikes(5)).toBe(5);
+
+        for (const bad of [undefined, -2, 2.7, '12']) {
+            const entry = mergeServerFediLikes({ counts: { heart: 1 }, mine: { heart: true }, fediLikes: 9 }, bad);
+            expect(entry.fediLikes ?? 0).toBe(0);
+            expect(displayReactionCount(entry, 'heart')).toBe(1);
+            expect(entry.mine).toEqual({ heart: true });
+        }
+        expect(visibleReactionIds(mergeServerFediLikes(emptyReactionEntry(), -3))).toEqual([]);
     });
 });
 

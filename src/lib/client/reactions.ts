@@ -12,9 +12,12 @@ import {
     REACTION_EMOJIS,
     REACTION_STORE_KEY,
     chunkRids,
+    cloneReactionEntry,
+    displayReactionCount,
     dockReactionIds,
     emptyReactionEntry,
     mergeServerCounts,
+    mergeServerFediLikes,
     parseMineStore,
     reactionEmojiMeta,
     reactionMinCardWidth,
@@ -138,7 +141,7 @@ export function initReactions(): (() => void) | void {
 
     function buildPill(rid: string, id: string, entry: ReactionEntry, changed: Changed | null): HTMLButtonElement {
         const meta = emojiMeta(id);
-        const count = Math.max(0, Math.floor(Number(entry.counts[id]) || 0));
+        const count = displayReactionCount(entry, id);
         const mine = Boolean(entry.mine[id]);
         const justCreated = Boolean(changed && changed.id === id && changed.justCreated);
         const pop = Boolean(changed && changed.id === id && changed.delta > 0);
@@ -179,7 +182,7 @@ export function initReactions(): (() => void) | void {
                 : null;
         pills.replaceChildren(...dockReactionIds(entry, flat).map((id) => buildPill(rid, id, entry, changed)));
         syncCardMinWidth(dock, flat);
-        const heartCount = String(Math.max(0, Math.floor(Number(entry.counts.heart) || 0)));
+        const heartCount = String(displayReactionCount(entry, 'heart'));
         document.querySelectorAll<HTMLElement>(`[data-rx-heart-count="${rid}"]`).forEach((node) => {
             node.textContent = heartCount;
         });
@@ -388,12 +391,23 @@ export function initReactions(): (() => void) | void {
                         headers: { accept: 'application/json' }
                     });
                     if (!response.ok) throw new Error(`GET ${response.status}`);
-                    const payload = (await response.json()) as { ok?: boolean; data?: Record<string, Record<string, number>> };
+                    const payload = (await response.json()) as {
+                        ok?: boolean;
+                        data?: Record<string, Record<string, number>>;
+                        fediLikes?: Record<string, unknown>;
+                    };
                     if (!payload?.ok || !payload.data) throw new Error('bad payload');
                     for (const rid of chunk) {
-                        // 请求期间用户点过这张卡：服务端这份计数可能落后，丢掉不覆盖乐观值
-                        if (seqOf(rid) !== snapshots.get(rid)) continue;
-                        const entry = mergeServerCounts(ensureEntry(rid), payload.data[rid]);
+                        if (seqOf(rid) !== snapshots.get(rid)) {
+                            // 请求期间用户点过：本地计数不覆盖乐观值，但联邦点赞与本地点击无关，单独合并防丢
+                            const next = mergeServerFediLikes(ensureEntry(rid), payload.fediLikes?.[rid]);
+                            store.set(rid, next);
+                            renderDock(rid);
+                            if (open?.rid === rid) renderPopoverContent(rid);
+                            continue;
+                        }
+                        const merged = mergeServerCounts(ensureEntry(rid), payload.data[rid]);
+                        const entry = mergeServerFediLikes(merged, payload.fediLikes?.[rid]);
                         store.set(rid, entry);
                         renderDock(rid);
                         if (open?.rid === rid) renderPopoverContent(rid);
@@ -412,7 +426,7 @@ export function initReactions(): (() => void) | void {
         const nextSeq = seqOf(rid) + 1;
         seq.set(rid, nextSeq);
         const before = ensureEntry(rid);
-        const snapshot: ReactionEntry = { counts: { ...before.counts }, mine: { ...before.mine } };
+        const snapshot: ReactionEntry = cloneReactionEntry(before);
         const result = toggleReaction(before, emojiId);
         store.set(rid, result.entry);
         persist();
@@ -420,7 +434,7 @@ export function initReactions(): (() => void) | void {
         renderDock(rid, {
             id: emojiId,
             delta: result.delta,
-            justCreated: result.delta > 0 && !snapshot.counts[emojiId]
+            justCreated: result.delta > 0 && displayReactionCount(snapshot, emojiId) === 0
         });
         if (open?.rid === rid) {
             renderPopoverContent(rid);
