@@ -20,6 +20,7 @@ import {
     postRid,
     reactionMinCardWidth,
     reactionStatsModel,
+    reactionSummaryModel,
     readingBookKey,
     readingRid,
     ridFor,
@@ -400,6 +401,37 @@ describe('手机端 Reaction 统计小窗模型', () => {
     });
 });
 
+describe('手机端汇总胶囊模型 reactionSummaryModel', () => {
+    it('0 互动返回 total=0 与空 icons', () => {
+        expect(reactionSummaryModel(emptyReactionEntry())).toEqual({ total: 0, icons: [] });
+    });
+
+    it('仅联邦点赞（local=0, fediLikes=3）计入 ❤️ 与总数', () => {
+        const entry = mergeServerFediLikes(emptyReactionEntry(), 3);
+        expect(reactionSummaryModel(entry)).toEqual({ total: 3, icons: ['❤️'] });
+    });
+
+    it('超过 3 种表情只取默认顺序前 3 个图标，total 仍为全部次数之和', () => {
+        const entry: ReactionEntry = {
+            counts: { thumbs: 2, fire: 4, joy: 1, tada: 5 },
+            mine: {},
+            fediLikes: 3
+        };
+        const model = reactionSummaryModel(entry);
+        expect(model.total).toBe(3 + 2 + 1 + 5 + 4);
+        expect(model.icons).toEqual(['❤️', '👍', '😂']);
+        expect(reactionSummaryModel(entry, 2)).toEqual({ total: model.total, icons: ['❤️', '👍'] });
+    });
+
+    it('maxIcons 为 0、负数、NaN 时安全截断，负数/非法计数字段不混入', () => {
+        const entry: ReactionEntry = { counts: { heart: -2, thumbs: 2.9 }, mine: {} };
+        expect(reactionSummaryModel(entry)).toEqual({ total: 2, icons: ['👍'] });
+        expect(reactionSummaryModel(entry, 0).icons).toEqual([]);
+        expect(reactionSummaryModel(entry, -1).icons).toEqual([]);
+        expect(reactionSummaryModel(entry, Number.NaN).icons).toEqual(['👍']);
+    });
+});
+
 describe('骑线胶囊撑宽窄气泡最小宽度', () => {
     it('桌面端按胶囊宽度预留悬停 ☺+、右内缩 10px 与左余量 12px', () => {
         expect(reactionMinCardWidth(32, false)).toBe(80);
@@ -407,9 +439,17 @@ describe('骑线胶囊撑宽窄气泡最小宽度', () => {
         expect(reactionMinCardWidth(262, false)).toBe(310);
     });
 
-    it('桌面 0 胶囊不额外撑宽，手机端只预留激活态 ☺+ 所需宽度', () => {
+    it('桌面 0 胶囊不额外撑宽，手机端 0 互动只预留激活态 ☺+ 所需宽度', () => {
         expect(reactionMinCardWidth(0, false)).toBe(0);
         expect(reactionMinCardWidth(Number.NaN, false)).toBe(0);
         expect(reactionMinCardWidth(260, true)).toBe(40);
+        expect(reactionMinCardWidth(80, true, 0)).toBe(40);
+    });
+
+    it('手机端有汇总胶囊时预留胶囊 + 4px 间距 + ☺+ + 边距，非法宽度回退 40px', () => {
+        expect(reactionMinCardWidth(0, true, 52)).toBe(100);
+        expect(reactionMinCardWidth(0, true, 52.2)).toBe(101);
+        expect(reactionMinCardWidth(0, true, Number.NaN)).toBe(40);
+        expect(reactionMinCardWidth(0, true, -10)).toBe(40);
     });
 });

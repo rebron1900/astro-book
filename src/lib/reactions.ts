@@ -359,13 +359,37 @@ export function reactionStatsModel(entry: ReactionEntry): { total: number; items
 }
 
 /**
- * 窄气泡由骑线胶囊撑开所需的最小宽度（px）。
- * 胶囊保持骑线绝对定位：右缘距卡片右边 10px；桌面端预留悬停展开的「☺+」（22px + 4px 间距），
- * 使悬停时胶囊左移也不会越出气泡左缘；左侧再留 12px 余量。
- * 无胶囊时不额外撑宽桌面卡片；手机端卡面只显示「☺+」，预留 40px 即可。
+ * 手机端卡片汇总胶囊数据模型：总数与 reactionStatsModel 一致（含联邦点赞），
+ * icons 按展示顺序取前 maxIcons 个 count > 0 的表情字符（用于微缩图标紧排）。
  */
-export function reactionMinCardWidth(pillsWidth: number, isMobile: boolean): number {
-    if (isMobile) return 40;
+export function reactionSummaryModel(
+    entry: ReactionEntry,
+    maxIcons = 3
+): { total: number; icons: string[] } {
+    const stats = reactionStatsModel(entry);
+    const limit = typeof maxIcons === 'number' && Number.isFinite(maxIcons) ? Math.max(0, Math.floor(maxIcons)) : 3;
+    const icons = stats.items
+        .filter((item) => item.count > 0)
+        .slice(0, limit)
+        .map((item) => item.emoji);
+    return { total: stats.total, icons };
+}
+
+/**
+ * 窄气泡由骑线元素撑开所需的最小宽度（px）。
+ * - 桌面端：胶囊右缘距卡片右边 10px，预留悬停「☺+」（22px + 4px 间距）与左余量 12px；0 胶囊不撑宽。
+ * - 手机端：0 互动（mobileSummaryWidth ≤ 0）只预留「☺+」所需 40px；有汇总胶囊时预留
+ *   「汇总胶囊宽 + 4px 间距 + 22px ☺+ + 10px 右内缩 + 12px 左余量」，避免激活后短气泡被撑出左界。
+ */
+export function reactionMinCardWidth(
+    pillsWidth: number,
+    isMobile: boolean,
+    mobileSummaryWidth = 0
+): number {
+    if (isMobile) {
+        const summaryWidth = Number.isFinite(mobileSummaryWidth) ? Math.ceil(mobileSummaryWidth) : 0;
+        return summaryWidth > 0 ? summaryWidth + 48 : 40;
+    }
     const width = Number.isFinite(pillsWidth) ? Math.ceil(pillsWidth) : 0;
     if (width <= 0) return 0;
     return width + 26 + 10 + 12;

@@ -201,9 +201,9 @@
     pointer-events: auto;
 }
 /* 只有左侧已有胶囊时才加 4px 间距；0 反应卡片直接贴 right:10px */
-.rx-card:hover > .rx-dock .rx-pills:not(:empty) + .rx-trigger,
-.rx-card:has(:focus-visible) > .rx-dock .rx-pills:not(:empty) + .rx-trigger,
-.rx-card.is-picker-open > .rx-dock .rx-pills:not(:empty) + .rx-trigger {
+.rx-card:hover > .rx-dock .rx-pills:not(:empty) ~ .rx-trigger,
+.rx-card:has(:focus-visible) > .rx-dock .rx-pills:not(:empty) ~ .rx-trigger,
+.rx-card.is-picker-open > .rx-dock .rx-pills:not(:empty) ~ .rx-trigger {
     margin-inline-start: 4px;
 }
 .rx-trigger:hover,
@@ -214,6 +214,28 @@
 }
 .rx-trigger:active {
     transform: scale(0.9);
+}
+
+/* 互动汇总胶囊：仅手机端非平铺 dock 在激活态展示，桌面与文章内页一律隐藏 */
+.rx-summary {
+    display: none;
+}
+.rx-summary-icons {
+    display: inline-flex;
+    align-items: center;
+}
+.rx-summary-e {
+    display: inline-block;
+    font-size: 0.78rem;
+    line-height: 1;
+}
+.rx-summary-e + .rx-summary-e {
+    margin-inline-start: -2px;
+}
+.rx-summary-n {
+    display: inline-block;
+    min-width: 0.55em;
+    text-align: center;
 }
 
 /* ==========================================================================
@@ -256,10 +278,50 @@
         block-size: 24px;
     }
 
-    /* 小屏卡片表面不再铺表情胶囊：所有反应与计数只在弹窗里展示。
-     * 只保留右下角原骑缝位置的「☺+」，默认收起（0 宽透明），
-     * 点按激活卡片（.is-rx-active）或键盘聚焦时才展开。 */
+    /* 小屏卡片表面不铺单独表情胶囊：激活后展示「汇总胶囊（有互动时）+ ☺+」。
+     * 默认两者均 0 宽透明收起，点按激活卡片（.is-rx-active）或键盘聚焦时才展开。 */
     .rx-dock:not(.rx-dock--inline) .rx-pills {
+        display: none;
+    }
+
+    .rx-dock:not(.rx-dock--inline) .rx-summary {
+        appearance: none;
+        box-sizing: border-box;
+        pointer-events: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        inline-size: 0;
+        block-size: 22px;
+        margin-inline-start: 0;
+        padding: 0;
+        border-radius: 999px;
+        border: 0 solid var(--rx-border);
+        background: var(--rx-surface);
+        box-shadow: none;
+        color: var(--body-font-color);
+        font: inherit;
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        cursor: pointer;
+        user-select: none;
+        white-space: nowrap;
+        opacity: 0;
+        overflow: hidden;
+        transform: scale(0.65);
+        transition:
+            inline-size 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+            margin-inline-start 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+            opacity 150ms ease-out,
+            transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+            border-color 140ms ease,
+            color 140ms ease,
+            background-color 140ms ease;
+    }
+
+    .rx-dock:not(.rx-dock--inline) .rx-summary[hidden] {
         display: none;
     }
 
@@ -273,7 +335,10 @@
         margin-inline-start: 0;
     }
 
-    .rx-card > .rx-dock .rx-pills:not(:empty) + .rx-trigger {
+    .rx-card > .rx-dock:not(.rx-dock--inline) .rx-summary + .rx-trigger,
+    .rx-card:hover > .rx-dock:not(.rx-dock--inline) .rx-pills:not(:empty) ~ .rx-trigger,
+    .rx-card:has(:focus-visible) > .rx-dock:not(.rx-dock--inline) .rx-pills:not(:empty) ~ .rx-trigger,
+    .rx-card.is-picker-open > .rx-dock:not(.rx-dock--inline) .rx-pills:not(:empty) ~ .rx-trigger {
         margin-inline-start: 0;
     }
 
@@ -286,6 +351,33 @@
         opacity: 1;
         transform: scale(1);
         pointer-events: auto;
+    }
+
+    .rx-card.is-rx-active > .rx-dock:not(.rx-dock--inline) .rx-summary:not([hidden]),
+    .rx-card.is-picker-open > .rx-dock:not(.rx-dock--inline) .rx-summary:not([hidden]),
+    .rx-card:has(:focus-visible) > .rx-dock:not(.rx-dock--inline) .rx-summary:not([hidden]) {
+        inline-size: auto;
+        padding: 0 7px 0 6px;
+        border-width: 1px;
+        box-shadow: var(--rx-shadow);
+        opacity: 1;
+        transform: scale(1);
+        pointer-events: auto;
+    }
+
+    .rx-card.is-rx-active > .rx-dock:not(.rx-dock--inline) .rx-summary:not([hidden]) + .rx-trigger,
+    .rx-card.is-picker-open > .rx-dock:not(.rx-dock--inline) .rx-summary:not([hidden]) + .rx-trigger,
+    .rx-card:has(:focus-visible) > .rx-dock:not(.rx-dock--inline) .rx-summary:not([hidden]) + .rx-trigger {
+        margin-inline-start: 4px;
+    }
+
+    .rx-dock:not(.rx-dock--inline) .rx-summary[aria-expanded='true'] {
+        border-color: var(--rx-border-hover);
+        background: color-mix(in srgb, var(--body-font-color) 6%, var(--rx-surface));
+    }
+
+    .rx-dock:not(.rx-dock--inline) .rx-summary:active {
+        transform: scale(0.93);
     }
 }
 
@@ -383,7 +475,7 @@
 }
 
 /* ==========================================================================
-   2.1 手机端统计小窗（点卡片「☺+」弹出，仅在 ≤600px 由脚本加 .is-stats）
+   2.1 互动统计列表小窗（手机端点汇总胶囊 [data-rx-summary] 弹出 .is-stats）
    ========================================================================== */
 .rx-popover.is-stats {
     flex-direction: column;
@@ -534,6 +626,7 @@
     }
     .rx-pill,
     .rx-trigger,
+    .rx-summary,
     .rx-popover,
     .rx-opt,
     .rx-stat,
