@@ -175,10 +175,12 @@ export function neodbRid(mark: NeodbRidSource): string {
 /* ------------------------------------------------------------------------- */
 
 export interface ReactionEntry {
-    /** emoji id → 计数；0 计数不保留。 */
+    /** emoji id → 本地计数；0 计数不保留。 */
     counts: Record<string, number>;
     /** emoji id → 本浏览器是否点过。 */
     mine: Record<string, boolean>;
+    /** 联邦点赞数（仅用于 heart 展示合并，不写 localStorage，不计入本地 counts）。 */
+    fediLikes?: number;
 }
 
 /** 一次点击需要发给后端的单表情原子操作；切换表情时由 remove(旧) + add(新) 组成。 */
@@ -202,7 +204,34 @@ export function emptyReactionEntry(): ReactionEntry {
 }
 
 export function cloneReactionEntry(entry: ReactionEntry): ReactionEntry {
-    return { counts: { ...entry.counts }, mine: { ...entry.mine } };
+    return withFediLikes({ ...entry.counts }, { ...entry.mine }, entry.fediLikes);
+}
+
+function withFediLikes(
+    counts: Record<string, number>,
+    mine: Record<string, boolean>,
+    fediSource: unknown
+): ReactionEntry {
+    const fediLikes = sanitizeFediLikes(fediSource);
+    return fediLikes > 0 ? { counts, mine, fediLikes } : { counts, mine };
+}
+
+/** 联邦点赞清洗：只接受非负整数，负数/小数/字符串/NaN 等一律降级为 0。 */
+export function sanitizeFediLikes(value: unknown): number {
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) return 0;
+    return Math.min(Number.MAX_SAFE_INTEGER, value);
+}
+
+/** 展示计数：heart = 本地计数 + 联邦点赞；其它表情只取本地计数。 */
+export function displayReactionCount(entry: ReactionEntry, emojiId: string): number {
+    const local = sanitizeCount(entry.counts[emojiId]);
+    if (emojiId !== 'heart') return local;
+    return Math.min(Number.MAX_SAFE_INTEGER, local + sanitizeFediLikes(entry.fediLikes));
+}
+
+/** 只合并联邦点赞数，不动本地 counts 与 mine。 */
+export function mergeServerFediLikes(entry: ReactionEntry, fediLikes: unknown): ReactionEntry {
+    return withFediLikes({ ...entry.counts }, { ...entry.mine }, fediLikes);
 }
 
 function sanitizeCount(value: unknown): number {
@@ -231,7 +260,7 @@ export function toggleReaction(entry: ReactionEntry, emojiId: string): ToggleRes
     if (wasMine) {
         removeOne(counts, mine, emojiId);
         return {
-            entry: { counts, mine },
+            entry: withFediLikes(counts, mine, entry.fediLikes),
             op: 'remove',
             delta: -1,
             ops: [{ emoji: emojiId, op: 'remove', delta: -1 }]
@@ -246,7 +275,7 @@ export function toggleReaction(entry: ReactionEntry, emojiId: string): ToggleRes
     counts[emojiId] = sanitizeCount(counts[emojiId]) + 1;
     mine[emojiId] = true;
     ops.push({ emoji: emojiId, op: 'add', delta: 1 });
-    return { entry: { counts, mine }, op: 'add', delta: 1, ops };
+    return { entry: withFediLikes(counts, mine, entry.fediLikes), op: 'add', delta: 1, ops };
 }
 
 /** 用服务端返回的准确计数覆盖某个表情；0 计数移除。 */
@@ -255,7 +284,7 @@ export function setReactionCount(entry: ReactionEntry, emojiId: string, count: u
     const counts = { ...entry.counts };
     if (safe === 0) delete counts[emojiId];
     else counts[emojiId] = safe;
-    return { counts, mine: { ...entry.mine } };
+    return withFediLikes(counts, { ...entry.mine }, entry.fediLikes);
 }
 
 /**
@@ -280,16 +309,16 @@ export function mergeServerCounts(
         if (!entry.mine[id]) continue;
         if (!counts[id]) counts[id] = 1;
     }
-    return { counts, mine: { ...entry.mine } };
+    return withFediLikes(counts, { ...entry.mine }, entry.fediLikes);
 }
 
-/** 角标展示顺序：默认表情顺序在前，其余有计数的在后；只留下 count>0 的。 */
+/** 角标展示顺序：默认表情顺序在前，其余有计数的在后；只留下展示计数 >0 的（heart 含 fediLikes）。 */
 export function visibleReactionIds(entry: ReactionEntry): string[] {
     const ordered = [
         ...REACTION_EMOJI_IDS,
         ...Object.keys(entry.counts).filter((id) => !REACTION_EMOJI_IDS.includes(id))
     ];
-    return ordered.filter((id) => sanitizeCount(entry.counts[id]) > 0);
+    return ordered.filter((id) => displayReactionCount(entry, id) > 0);
 }
 
 /**
@@ -318,11 +347,11 @@ export interface ReactionStatItem extends ReactionEmoji {
 export function reactionStatsModel(entry: ReactionEntry): { total: number; items: ReactionStatItem[] } {
     const ids = [
         ...REACTION_EMOJI_IDS,
-        ...Object.keys(entry.counts).filter((id) => !REACTION_EMOJI_IDS.includes(id) && sanitizeCount(entry.counts[id]) > 0)
+        ...Object.keys(entry.counts).filter((id) => !REACTION_EMOJI_IDS.includes(id) && displayReactionCount(entry, id) > 0)
     ];
     const items = ids.map((id) => ({
         ...reactionEmojiMeta(id),
-        count: sanitizeCount(entry.counts[id]),
+        count: displayReactionCount(entry, id),
         mine: Boolean(entry.mine[id])
     }));
     const total = items.reduce((sum, item) => sum + item.count, 0);
