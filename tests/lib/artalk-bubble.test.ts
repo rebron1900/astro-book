@@ -180,6 +180,7 @@ describe('Artalk 气泡评论区增强逻辑', () => {
 
         expect(nameEl.textContent).toBe('填写昵称、邮箱（必填）');
         expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        expect(toggle.classList.contains('is-filled')).toBe(false);
 
         toggle.click();
         expect(toggle.getAttribute('aria-expanded')).toBe('true');
@@ -199,6 +200,15 @@ describe('Artalk 气泡评论区增强逻辑', () => {
         expect(emailInput.closest('.field-wrap')?.classList.contains('is-valid')).toBe(true);
         expect(nameInput.closest('.field-wrap')?.classList.contains('is-valid')).toBe(true);
         expect(toggle.querySelector('.meta-mini-avatar img')?.getAttribute('src')).toBe(gravatarUrlForEmail('luoluo@hux.ink'));
+        expect(toggle.classList.contains('is-filled')).toBe(true);
+
+        nameInput.value = '';
+        nameInput.dispatchEvent(new (editor.ownerDocument.defaultView as unknown as { Event: typeof Event }).Event('input'));
+        expect(toggle.classList.contains('is-filled')).toBe(false);
+
+        const css = compile('src/styles/blocks/comments.scss', { style: 'expanded', quietDeps: true }).css.replace(/\/\*[\s\S]*?\*\//g, '');
+        expect(css).toMatch(/@media \(max-width: 640px\)[\s\S]*\.at-bubble > \.atk-main-editor > \.atk-meta-toggle\.is-filled\s*\{[^}]*margin-bottom:\s*6px;[^}]*border-bottom:\s*1px solid var\(--gray-200\);/);
+        expect(css).toMatch(/\.at-bubble > \.atk-main-editor > \.atk-meta-toggle\s*\{[^}]*border:\s*0;/);
         handle.destroy();
     });
 
@@ -364,7 +374,8 @@ describe('Artalk 气泡评论区增强逻辑', () => {
 
 describe('评论区样式与装配约束', () => {
     it('ARTALK_BUBBLE_INIT_CONF 强制 flatMode + 固定编辑器，避免服务端 flatMode:false 覆盖', () => {
-        expect(ARTALK_BUBBLE_INIT_CONF).toEqual({ flatMode: true, editorTravel: false, preferRemoteConf: false });
+        expect(ARTALK_BUBBLE_INIT_CONF).toMatchObject({ flatMode: true, editorTravel: false, preferRemoteConf: false });
+        expect(typeof ARTALK_BUBBLE_INIT_CONF.listFetchParamsModifier).toBe('function');
     });
 
     it('Comments.astro 在 Artalk.css 之后加载自定义样式，并正确挂载/清理增强', () => {
@@ -443,5 +454,39 @@ describe('评论区样式与装配约束', () => {
         expect(limitBtn).toContain('left: auto');
         expect(limitBtn).toContain('width: auto');
         expect(limitBtn).toContain('transform: none');
+    });
+
+    it('评论默认按发布时间正序（date_asc）请求，且 footer 操作项原生右边距被重置', () => {
+        const params: { sort_by?: 'date_asc' | 'date_desc' | 'vote'; limit?: number } = { sort_by: 'date_desc', limit: 20 };
+        ARTALK_BUBBLE_INIT_CONF.listFetchParamsModifier(params);
+        expect(params.sort_by).toBe('date_asc');
+        expect(params.limit).toBe(20);
+
+        const css = compile('src/styles/blocks/comments.scss', { style: 'expanded', quietDeps: true }).css.replace(/\/\*[\s\S]*?\*\//g, '');
+        const footerRule = (css.match(/[^{}]*\{[^{}]*\}/g) || []).find((b) => b.split('{')[0].trim() === '.at-bubble .atk-comment > .atk-main > .atk-footer .atk-actions > span:not(:last-child):not(.atk-hide)');
+        expect(footerRule).toContain('margin-right: 0');
+    });
+
+    it('评论数量栏无底线、资料框常驻无可见描边、正文框带雾面底色且占位原地隐藏', () => {
+        const css = compile('src/styles/blocks/comments.scss', { style: 'expanded', quietDeps: true }).css.replace(/\/\*[\s\S]*?\*\//g, '');
+        const blocks = css.match(/[^{}]*\{[^{}]*\}/g) || [];
+        const ruleBody = (selector: string) =>
+            blocks.filter((b) => b.split('{')[0].split(',').some((s) => s.trim() === selector)).map((b) => b.split('{')[1].slice(0, -1)).join('\n');
+
+        expect(ruleBody('.at-bubble > .atk-list > .atk-list-header')).toContain('border-bottom: 0');
+
+        const fieldWrap = ruleBody('.at-bubble .field-wrap');
+        expect(fieldWrap).toContain('border: 1px solid transparent');
+        expect(fieldWrap).not.toMatch(/border-color\s*:\s*(?!transparent)/);
+
+        const textarea = ruleBody('.at-bubble .atk-textarea-wrap > .atk-textarea');
+        expect(textarea).toContain('background-color: var(--bubble-field-bg)');
+        expect(textarea).toContain('padding: 12px 14px');
+        expect(textarea).toContain('min-height: 96px');
+
+        const hideLabel = ruleBody('.at-bubble .atk-textarea:focus + .textarea-float-label') + ruleBody('.at-bubble .atk-textarea:not(:placeholder-shown) + .textarea-float-label');
+        expect(hideLabel).toContain('opacity: 0');
+        expect(hideLabel).toContain('visibility: hidden');
+        expect(hideLabel).not.toMatch(/\btop\s*:/);
     });
 });

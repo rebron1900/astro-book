@@ -22,7 +22,11 @@ const GRAVATAR_PARAMS = 'd=mp&s=80';
 export const ARTALK_BUBBLE_INIT_CONF = {
     flatMode: true,
     editorTravel: false,
-    preferRemoteConf: false
+    preferRemoteConf: false,
+    // 默认按发布时间正序（先发布的在上面）；用户仍可点右上角原生下拉切换「最新/最热/最早」
+    listFetchParamsModifier: (params: { sort_by?: 'date_asc' | 'date_desc' | 'vote' }) => {
+        params.sort_by = 'date_asc';
+    }
 } as const;
 
 const ICON_USER =
@@ -358,6 +362,7 @@ export function setupBubbleEditor(editorEl: HTMLElement, doc: Document = documen
         badge?.classList.toggle('is-shown', isAdmin);
         if (actionText) actionText.textContent = metaOpen ? '收起' : n ? '编辑' : '展开';
         metaToggle.setAttribute('aria-expanded', metaOpen ? 'true' : 'false');
+        metaToggle.classList.toggle('is-filled', Boolean(n));
 
         if (miniAvatar) {
             miniAvatar.classList.toggle('is-filled', Boolean(n));

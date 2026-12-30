@@ -62,17 +62,13 @@
         position: relative;
         height: 46px;
         min-width: 0;
-        border: 1px solid color-mix(in srgb, var(--body-font-color) 8%, transparent);
+        /* 常驻 1px 透明描边占位防尺寸抖动；默认/已填/hover 均无可见描边，仅保留聚焦光晕与报错红框 */
+        border: 1px solid transparent;
         border-radius: var(--bubble-radius);
         background-color: var(--bubble-field-bg);
-        transition: all 0.2s var(--ease-out);
-
-        &:hover {
-            border-color: color-mix(in srgb, var(--color-link) 24%, transparent);
-        }
+        transition: background-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
 
         &:focus-within {
-            border-color: var(--color-link);
             box-shadow: 0 0 0 3px var(--bubble-link-soft);
             transform: translateY(-1px);
         }
@@ -190,7 +186,7 @@
     > .atk-main-editor > .atk-textarea-wrap {
         position: relative;
         margin: 0;
-        padding: 2px 14px;
+        padding: 4px 14px 6px;
         border: 0;
         background-color: transparent;
     }
@@ -198,12 +194,13 @@
     .atk-textarea-wrap > .atk-textarea {
         display: block;
         width: 100%;
-        min-height: 92px;
+        min-height: 96px;
         max-height: 240px;
         margin: 0;
-        padding: 22px 2px 8px;
+        padding: 12px 14px;
         border: 0;
-        background: transparent;
+        border-radius: var(--bubble-radius);
+        background-color: var(--bubble-field-bg);
         color: var(--body-font-color);
         font-family: inherit;
         font-size: var(--fs-sm);
@@ -213,13 +210,18 @@
         box-shadow: none;
         overflow-x: hidden;
         overflow-y: auto;
-        transition: height 0.18s var(--ease-out);
+        transition: box-shadow 0.2s var(--ease-out);
+
+        &:focus {
+            box-shadow: 0 0 0 3px var(--bubble-link-soft);
+        }
     }
 
     .atk-textarea-wrap {
         &.is-invalid {
-            border-radius: var(--bubble-radius);
-            box-shadow: inset 0 0 0 1px rgb(217 48 37 / 0.4);
+            > .atk-textarea {
+                box-shadow: 0 0 0 3px rgb(217 48 37 / 0.14);
+            }
         }
 
         > .atk-comment-closed {
@@ -231,24 +233,21 @@
         }
     }
 
+    /* 占位提示与正文首行坐标完全重合；聚焦/有值直接原地淡出，绝不挤占高度或位移 */
     .textarea-float-label {
-        left: 16px;
-        top: 24px;
-        max-width: calc(100% - 32px);
+        left: 28px;
+        top: 16px;
+        max-width: calc(100% - 56px);
         font-size: var(--fs-sm);
+        line-height: 1.6;
         transform-origin: left top;
     }
 
     .atk-textarea {
         &:focus + .textarea-float-label,
         &:not(:placeholder-shown) + .textarea-float-label {
-            top: 8px;
-            transform: scale(0.82);
-            font-weight: 500;
-        }
-
-        &:focus + .textarea-float-label {
-            color: var(--color-link);
+            opacity: 0;
+            visibility: hidden;
         }
     }
 

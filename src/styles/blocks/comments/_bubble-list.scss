@@ -383,6 +383,11 @@
         transition: all 0.2s var(--ease-out);
     }
 
+    /* 原生 .atk-comment>.atk-main>.atk-footer .atk-actions>span:not(:last-child):not(.atk-hide) 特异性 (0,6,1) 会压过上方按钮 margin:0 */
+    .atk-comment > .atk-main > .atk-footer .atk-actions > span:not(:last-child):not(.atk-hide) {
+        margin-right: 0;
+    }
+
     .atk-comment-wrap:hover .atk-actions,
     .atk-comment-wrap:focus-within .atk-actions {
         opacity: 1;
