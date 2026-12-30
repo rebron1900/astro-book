@@ -8,8 +8,8 @@
 }
 
 .atk-layer-wrap .atk-dropdown {
-    background-color: var(--body-background);
-    border-color: var(--gray-200);
+    background-color: var(--surface-card);
+    border-color: var(--surface-card-border);
     color: var(--body-font-color);
 }
 
@@ -27,9 +27,9 @@
     > .atk-layer-dialog:not(:has(.atk-checker-iframe-wrap)) {
         width: min(24rem, 90vw) !important; /* 原因：覆盖 Artalk 第三方评论组件的皮肤变量或布局样式 */
         padding: 1.25rem;
-        border: 1px solid var(--gray-200);
+        border: 1px solid var(--surface-card-border);
         border-radius: 0.75rem;
-        background: var(--body-background);
+        background: var(--surface-card);
         color: var(--body-font-color);
         box-shadow: 0 12px 40px rgb(0 0 0 / 0.18);
     }
@@ -47,14 +47,14 @@
     > .atk-layer-item[data-layer-name^='checker-']
     > .atk-layer-dialog-wrap
     > .atk-layer-dialog:not(:has(.atk-checker-iframe-wrap)) {
-    border-color: rgb(255 255 255 / 0.14);
-    background: #1e2224;
-    color: #fff;
-    box-shadow: 0 12px 40px rgb(0 0 0 / 0.45);
+    border-color: var(--surface-card-border);
+    background: var(--surface-card);
+    color: var(--body-font-color);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.3);
 
     .atk-layer-dialog-content input {
-        border-color: rgb(255 255 255 / 0.16);
-        background-color: rgb(255 255 255 / 0.08);
-        color: #fff;
+        border-color: var(--surface-card-border);
+        background-color: var(--body-background);
+        color: var(--body-font-color);
     }
 }

@@ -148,8 +148,8 @@
         padding: 0 6px;
         border: 0;
         border-radius: var(--bubble-radius-sm);
-        background-color: color-mix(in srgb, var(--color-link) 45%, #0f172a) !important; /* 原因：覆盖服务端内联 badge_color，确保浅色/深色/雅余等主题下 Admin 徽章白字对比度均 ≥ 4.5:1 */
-        color: #fff;
+        background-color: var(--color-link) !important; /* 原因：覆盖服务端内联 badge_color，改用主题链接色 */
+        color: var(--body-background) !important; /* 原因：覆盖原生/内联白字，随主题取高对比底色前景（7 主题实测 ≥ 4.7:1） */
         font-size: var(--fs-2xs);
         font-weight: 600;
         line-height: 17px;
@@ -158,9 +158,9 @@
     .atk-main > .atk-header .atk-pinned-badge {
         margin-right: 0;
         padding: 0 6px;
-        border: 1px solid var(--gray-200);
+        border: 1px solid var(--surface-card-border);
         border-radius: var(--bubble-radius-sm);
-        background: color-mix(in srgb, var(--body-font-color) 7%, var(--body-background));
+        background: var(--gray-100);
         color: var(--body-font-color);
         font-size: var(--fs-2xs);
         line-height: 15px;
@@ -240,7 +240,7 @@
         }
 
         .atk-body > .atk-reply-to {
-            background-color: color-mix(in srgb, var(--body-background) 72%, transparent);
+            background-color: var(--bubble-ink-soft);
 
             &::before {
                 background-color: color-mix(in srgb, var(--color-link) 62%, transparent);
@@ -372,9 +372,9 @@
         align-items: center;
         gap: 2px;
         padding: 2px 4px;
-        border: 1px solid var(--gray-200);
+        border: 1px solid var(--surface-card-border);
         border-radius: var(--bubble-radius);
-        background-color: color-mix(in srgb, var(--body-background) 94%, transparent);
+        background-color: var(--surface-card);
         backdrop-filter: blur(8px);
         box-shadow: 0 2px 8px rgb(0 0 0 / 0.06);
         opacity: 0;
@@ -416,7 +416,8 @@
         }
 
         &.atk-btn-confirm {
-            background-color: rgb(180 83 9 / 0.12);
+            background-color: var(--red-soft);
+            color: var(--body-font-color);
         }
     }
 

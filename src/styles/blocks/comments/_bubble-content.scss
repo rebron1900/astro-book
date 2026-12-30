@@ -24,8 +24,12 @@
 
         > .atk-pending {
             margin: 0 0 6px;
+            padding: 4px 8px;
+            border-left: 3px solid var(--badge-level-1);
+            border-radius: var(--bubble-radius-sm);
+            background-color: var(--red-soft);
             font-size: var(--fs-2xs);
-            color: #b45309;
+            color: var(--body-font-color);
         }
 
         > .atk-collapsed {
@@ -79,7 +83,7 @@
             display: inline;
             padding: 1px 5px;
             border-radius: var(--bubble-radius-sm);
-            background-color: color-mix(in srgb, var(--body-font-color) 8%, transparent);
+            background-color: var(--gray-200);
             color: var(--body-font-color);
             font-family: var(--font-mono);
             font-size: 0.88em;
@@ -110,7 +114,7 @@
         img:not([atk-emoticon]) {
             display: block;
             margin: 4px auto;
-            box-shadow: 0 0 0 1px rgb(15 23 42 / 0.08);
+            box-shadow: 0 0 0 1px var(--surface-card-border);
             cursor: zoom-in;
         }
 
@@ -133,18 +137,19 @@
         max-width: 100%;
         margin: 8px 0;
         padding: 0;
-        border: 1px solid rgb(255 255 255 / 0.08);
+        border: 1px solid var(--surface-card-border);
         border-radius: var(--bubble-radius);
-        background-color: #1e222b;
+        background-color: var(--surface-card);
         overflow-x: auto;
-        box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+        box-shadow: var(--surface-card-shadow);
 
         &[data-lang]::before {
             content: attr(data-lang);
             display: block;
             padding: 4px 12px;
-            background-color: rgb(255 255 255 / 0.06);
-            color: #9aa5b4;
+            border-bottom: 1px solid var(--surface-card-border);
+            background-color: var(--surface-card);
+            color: var(--text-muted);
             font-family: var(--font-mono);
             font-size: 11px;
             line-height: 1.4;
@@ -156,7 +161,7 @@
             padding: 10px 12px;
             background-color: transparent;
             background-image: none;
-            color: #e6edf3;
+            color: var(--body-font-color);
             font-family: var(--font-mono);
             font-size: var(--fs-xs);
             line-height: 1.6;
@@ -164,6 +169,11 @@
             overflow-x: auto;
             counter-reset: none;
             overflow-wrap: break-word;
+
+            /* 覆盖 Artalk 内置 hanabi 着色器写死的内联 style="color:#..."（固定高亮色在浅色纸面上对比度不足 4.5:1），统一继承主题正文字色 */
+            span[style] {
+                color: inherit !important; /* 原因：覆盖第三方 hanabi 代码高亮的内联固定 hex 色，确保代码在原生卡片纸面上对比度达标 */
+            }
 
             .line::before {
                 display: none;

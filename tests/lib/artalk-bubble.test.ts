@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { compile } from 'sass';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseHTML } from 'linkedom';
@@ -488,5 +488,18 @@ describe('评论区样式与装配约束', () => {
         expect(hideLabel).toContain('opacity: 0');
         expect(hideLabel).toContain('visibility: hidden');
         expect(hideLabel).not.toMatch(/\btop\s*:/);
+    });
+
+    it('方案 A 原生主题令牌：评论区零硬编码 hex 色值，且覆盖 .artalk.atk-dark-mode 防冷灰回退', () => {
+        const dir = 'src/styles/blocks/comments';
+        for (const file of readdirSync(dir).filter((n) => n.endsWith('.scss'))) {
+            const code = readFileSync(`${dir}/${file}`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+            expect(code.match(/#[0-9a-fA-F]{3,8}\b/g), `${file} 不应残留写死 hex 色值`).toBeNull();
+        }
+        const css = compile('src/styles/blocks/comments.scss', { style: 'expanded', quietDeps: true }).css.replace(/\/\*[\s\S]*?\*\//g, '');
+        expect(css).toMatch(/\.artalk\.atk-dark-mode[^{]*\{[^}]*--at-color-bg-grey:\s*var\(--surface-card\);/);
+        expect(css).toContain('--bubble-field-bg: var(--surface-card)');
+        expect(css).toContain('--b-v-bg: var(--surface-card)');
+        expect(css).toMatch(/pre code span\[style\]\s*\{[^}]*color:\s*inherit\s*!important/);
     });
 });
