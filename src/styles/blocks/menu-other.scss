@@ -1,75 +1,330 @@
-// 页脚「其他」折叠块全局样式（原 MenuOther.astro is:global 外迁，由组件 frontmatter 引入以保持按需分块）
-    /* 页脚每行包在 p 里，默认段落外边距会把它抻开 */
-    .book-copy-line {
-        margin: 0;
+// 页脚「其他」V4-A 紧凑块全局样式（由 MenuOther.astro frontmatter 引入）
+// 颜色统一走站点现有 CSS 变量 / color-mix，自动适配月牙白、极夜黑、莫比乌斯、雅余黄、她的蓝等主题。
+
+.book-copy-wrap .book-copy-line {
+    margin: 0;
+}
+
+/* 桌面端：普通博客左侧栏 nav 纵向 flex 撑满可视高度，底部块 margin-top: auto 沉底；
+   长目录或矮屏内容超高时 nav 自然增高、随 .book-menu-content 一起滚动，不遮挡上方导航。
+   Garden 模式在 garden-menu.scss 已有自己的 flex 布局，这里不介入。 */
+@media screen and (min-width: 47.85rem) {
+    .book-menu-content > nav:not([data-garden='true']) {
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
     }
 
-    /* 桌面端保持原样：隐藏 summary，details 默认就是展开的 */
-    @media screen and (min-width: 47.85rem) {
-        .book-copy-summary {
-            display: none;
+    /* flex 子项是独立格式化上下文，ul 内 .book-section-flat 的 2rem 上下 margin 不再穿出折叠。
+       把折叠后的实际外边距换算到 flex 子项本身，保证各栏目像素位置与 block 基线一致。 */
+    .book-menu-content > nav:not([data-garden='true']) > .book-brand {
+        margin-bottom: 0;
+    }
+
+    .book-menu-content > nav:not([data-garden='true']) > .book-search {
+        margin-bottom: 32px;
+    }
+
+    .book-menu-content > nav:not([data-garden='true']) > .book-theme {
+        margin-top: 0;
+        margin-bottom: 0;
+
+        > .book-section-flat {
+            margin-block: 0;
+
+            > .book-collspan > li:last-child {
+                margin-bottom: 0;
+            }
         }
     }
 
-    /* 移动端左抽屉：底部「其他」收成一行，目录树多出约 220px 可视高度 */
-    @media screen and (max-width: 47.84rem) {
-        .book-copy-wrap {
-            margin-block-start: 0.2rem;
-            padding-block-start: 0;
-        }
+    .book-menu-content > nav:not([data-garden='true']) > .book-menu-nav {
+        margin-top: 32px;
+        margin-bottom: 32px;
 
-        /* 和「配色」「路线牌」同一套小标题：深色、加粗，不带底色 */
-        .book-copy-summary {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.7rem 0.65rem 0.25rem;
-            color: var(--body-font-color);
-            font-size: 0.85rem;
-            font-weight: 700;
-            line-height: 1.4;
-            list-style: none;
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-        }
+        > .book-section-flat {
+            margin-block: 0;
 
-        .book-copy-summary::-webkit-details-marker {
-            display: none;
-        }
-
-        .book-copy-summary::after {
-            content: '▾';
-            color: var(--text-muted);
-            transition: transform 160ms ease;
-        }
-
-        .book-copy-wrap[open] .book-copy-summary::after {
-            transform: rotate(180deg);
-        }
-
-        /* 展开后不再重复显示「其他」小标题，summary 本身就是标题 */
-        .book-copy-wrap .book-copy .book-section-flat > span {
-            display: none;
-        }
-
-        /* 页脚这些小字也跟着站内那套走：灰、小、行距松，不加卡片 */
-        .book-copy-wrap .book-copy {
-            padding: 0 0.65rem 0.4rem;
-            color: var(--gray-700);
-            font-size: 0.78rem;
-            line-height: 1.75;
-        }
-
-        .book-copy-wrap .book-copy li {
-            margin: 0;
-            padding: 0;
-        }
-
-        .book-copy-wrap .book-copy-line {
-            margin: 0;
-        }
-
-        .book-copy-wrap .book-copy a {
-            color: inherit;
+            > .book-collspan > li:last-child {
+                margin-bottom: 0;
+            }
         }
     }
+
+    .book-menu-content > nav:not([data-garden='true']) > .book-copy-wrap {
+        margin-top: auto;
+    }
+
+    .book-copy-summary {
+        display: none;
+    }
+}
+
+.book-copy-wrap .other-v4 {
+    margin: 0;
+    padding-top: 24px;
+    font-style: normal;
+    color: var(--text-muted);
+}
+
+.book-copy-wrap .book-copy-v4-inner {
+    padding-top: 14px;
+    border-top: 1px solid color-mix(in srgb, var(--body-font-color) 9%, transparent);
+}
+
+/* 社交行：左对齐紧凑排布（26px 容器 + gap 2px），左偏 -4px 抵消容器内边距，
+   使首颗 16px 图标视觉左缘与下方文字左缘齐平 */
+.book-copy-wrap .social-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    margin: 0 0 10px -4px;
+    padding: 0;
+}
+
+.book-copy-wrap .social-icon,
+.book-copy-wrap .social-more-btn {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    padding: 0;
+    color: color-mix(in srgb, var(--body-font-color) 58%, transparent);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition:
+        color 150ms ease,
+        background-color 150ms ease,
+        transform 150ms ease;
+}
+
+.book-copy-wrap .social-icon svg,
+.book-copy-wrap .social-more-btn svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    vertical-align: middle;
+}
+
+.book-copy-wrap .social-more-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+.book-copy-wrap .social-icon:hover,
+.book-copy-wrap .social-icon:focus-visible,
+.book-copy-wrap .social-more-btn:hover,
+.book-copy-wrap .social-more-btn:focus-visible,
+.book-copy-wrap .social-more-btn.is-open {
+    color: var(--body-font-color);
+    background-color: var(--gray-100);
+    transform: translateY(-1px);
+}
+
+.book-copy-wrap .social-icon:focus-visible,
+.book-copy-wrap .social-more-btn:focus-visible {
+    outline: 1px solid var(--color-link);
+    outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .book-copy-wrap .social-icon,
+    .book-copy-wrap .social-more-btn {
+        transition: none;
+    }
+
+    .book-copy-wrap .social-icon:hover,
+    .book-copy-wrap .social-icon:focus-visible,
+    .book-copy-wrap .social-more-btn:hover,
+    .book-copy-wrap .social-more-btn:focus-visible,
+    .book-copy-wrap .social-more-btn.is-open {
+        transform: none;
+    }
+}
+
+/* 第二行：构建元信息 + 末尾小绿点（间距 8px） */
+.book-copy-wrap .meta-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+    color: color-mix(in srgb, var(--body-font-color) 56%, transparent);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    line-height: 1.45;
+}
+
+.book-copy-wrap .status-dot {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    background-color: #4d9e68;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2.5px rgb(77 158 104 / 0.18);
+}
+
+/* 底部链接行：`·` 分隔、自动换行、静音小字 */
+.book-copy-wrap .dot-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    color: color-mix(in srgb, var(--body-font-color) 58%, transparent);
+    font-size: 11.5px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.68;
+}
+
+.book-copy-wrap .dot-links a {
+    display: inline-block;
+    color: inherit;
+    text-decoration: none;
+    transition: color 140ms ease;
+}
+
+.book-copy-wrap .dot-links a:hover {
+    color: var(--color-hover-link);
+}
+
+.book-copy-wrap .dot-sep {
+    margin: 0 5px;
+    color: color-mix(in srgb, var(--body-font-color) 28%, transparent);
+    user-select: none;
+}
+
+/* Tippy 浮层内部：卡片外观沿用全局 .tippy-box，这里只管竖排列表排版（挂在 body 下，不能套 .book-copy-wrap） */
+.social-tippy-wrap {
+    min-width: 11.5rem;
+    max-width: min(15rem, calc(100vw - 2rem));
+}
+
+.social-tippy-panel .social-tippy-head {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 8px 4px;
+    color: color-mix(in srgb, var(--body-font-color) 56%, transparent);
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+}
+
+.social-tippy-panel .social-tippy-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.social-tippy-panel .social-tippy-list li {
+    margin: 0;
+    padding: 0;
+}
+
+.social-tippy-panel .social-tippy-item,
+.social-tippy-panel .social-tippy-item:hover {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 8px;
+    color: var(--body-font-color);
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: 7px;
+    transition:
+        background-color 130ms ease,
+        color 130ms ease;
+}
+
+.social-tippy-panel .social-tippy-item:hover {
+    color: var(--color-hover-link);
+    background-color: var(--gray-100);
+}
+
+.social-tippy-panel .social-tippy-item svg {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    color: color-mix(in srgb, var(--body-font-color) 58%, transparent);
+    vertical-align: middle;
+}
+
+.social-tippy-panel .social-tippy-item:hover svg {
+    color: var(--color-hover-link);
+}
+
+.social-tippy-panel .social-tippy-meta {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+.social-tippy-panel .social-tippy-name {
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+.social-tippy-panel .social-tippy-handle {
+    color: color-mix(in srgb, var(--body-font-color) 56%, transparent);
+    font-size: 10.5px;
+}
+
+/* 移动端左抽屉：保留「关于本站」折叠行，展开后直接显示新版内容（无多余顶线与沉底撑空） */
+@media screen and (max-width: 47.84rem) {
+    .book-copy-wrap {
+        margin-block-start: 0.2rem;
+        padding-block-start: 0;
+    }
+
+    .book-copy-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.7rem 0.65rem 0.25rem;
+        color: var(--body-font-color);
+        font-size: 0.85rem;
+        font-weight: 700;
+        line-height: 1.4;
+        list-style: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .book-copy-summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .book-copy-summary::after {
+        content: '▾';
+        color: var(--text-muted);
+        transition: transform 160ms ease;
+    }
+
+    .book-copy-wrap[open] .book-copy-summary::after {
+        transform: rotate(180deg);
+    }
+
+    .book-copy-wrap .other-v4 {
+        padding: 10px 0.65rem 0.4rem;
+    }
+
+    .book-copy-wrap .book-copy-v4-inner {
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .book-copy-wrap .social-row {
+        margin-top: 0;
+    }
+}

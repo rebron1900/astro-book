@@ -1,7 +1,7 @@
 export { siteConfig } from './site';
 export { themes } from './theme';
 export type { ThemeConfig } from './theme';
-export { headerNavLinks, socialLinks, footer } from './nav';
+export { headerNavLinks, socialLinks, footer, footerLinks } from './nav';
 export type { NavLink } from './nav';
 
 // 向后兼容：聚合默认导出，保持 `import config from '../config'` + `config.xxx` 用法不变

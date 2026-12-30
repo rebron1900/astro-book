@@ -21,6 +21,16 @@ export const socialLinks = [
     { name: 'unsplash', title: '我的Unsplash', url: 'https://unsplash.com/@rebron1900' }
 ];
 
+// 左侧栏底部 V4-A 紧凑小字链接（`·` 分隔、自动换行）；旧 footer HTML 保留兼容其他潜在引用
+export const footerLinks = [
+    { name: 'about', label: '关于', href: "/about/", external: false },
+    { name: 'rss', label: 'RSS', href: "/rss.xml", external: false },
+    { name: 'theme', label: 'Astro-book 源码', href: "https://github.com/rebron1900/astro-book", external: true },
+    { name: 'copyright', label: 'CC BY-NC-ND 4.0', href: "https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans", external: true },
+    { name: 'upyun', label: '又拍云', href: "https://www.upyun.com/?utm_source=lianmeng&utm_medium=referral", external: true },
+    { name: 'icp', label: '蜀ICP备16022135号-2', href: "https://beian.miit.gov.cn/", external: true }
+];
+
 // 注：footer 含内联 HTML，本阶段保留在配置中，Phase 4 移入 Footer 组件渲染
 export const footer = [
     { name: 'rss', html: "<a href='https://github.com/rebron1900' target='_blank'>Github</a> / <a href='/rss'  target='_blank'>Rss</a>" },
