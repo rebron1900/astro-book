@@ -295,6 +295,15 @@
             padding: 4px 12px 2px;
         }
 
+        > .atk-main-editor > .atk-textarea-wrap {
+            padding: 4px 12px 6px;
+        }
+
+        .textarea-float-label {
+            left: 26px;
+            max-width: calc(100% - 52px);
+        }
+
         .field-link {
             grid-column: 1 / -1;
         }

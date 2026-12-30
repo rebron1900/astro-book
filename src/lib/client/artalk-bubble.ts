@@ -22,7 +22,11 @@ const GRAVATAR_PARAMS = 'd=mp&s=80';
 export const ARTALK_BUBBLE_INIT_CONF = {
     flatMode: true,
     editorTravel: false,
-    preferRemoteConf: false
+    preferRemoteConf: false,
+    // 默认按发布时间正序（先发布的在上面）；用户仍可点右上角原生下拉切换「最新/最热/最早」
+    listFetchParamsModifier: (params: { sort_by?: 'date_asc' | 'date_desc' | 'vote' }) => {
+        params.sort_by = 'date_asc';
+    }
 } as const;
 
 const ICON_USER =
