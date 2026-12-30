@@ -1,0 +1,487 @@
+@use '../../defaults' as *;
+
+/* 气泡列表：访客左 / 管理员右、居中箭头、hover 同步、引用跳转卡与操作胶囊 */
+.at-bubble {
+    .atk-comment-wrap {
+        position: relative;
+        overflow: hidden;
+        margin: 0 -6px;
+        padding: 4px 6px;
+        border: 0;
+        border-radius: var(--bubble-radius);
+        scroll-margin-top: 84px;
+        --b-bg: var(--b-v-bg);
+        --b-bd: var(--b-v-bd);
+        --b-sh: 0 1px 2px rgb(0 0 0 / 0.04);
+        transition: background-color 0.22s var(--ease-out);
+
+        &::before {
+            display: none;
+        }
+
+        &:hover,
+        &:focus-within {
+            --b-bg: var(--b-v-bg-hover);
+            --b-bd: var(--b-v-bd-hover);
+            --b-sh: 0 4px 12px -2px rgb(0 0 0 / 0.1);
+            background-color: transparent;
+        }
+
+        &.is-admin {
+            --b-bg: var(--b-a-bg);
+            --b-bd: var(--b-a-bd);
+            --b-sh: 0 1px 3px var(--bubble-link-soft);
+        }
+
+        &.is-admin:hover,
+        &.is-admin:focus-within {
+            --b-bg: var(--b-a-bg-hover);
+            --b-bd: var(--b-a-bd-hover);
+            --b-sh: 0 4px 14px -2px color-mix(in srgb, var(--color-link) 24%, transparent);
+        }
+
+        &.atk-flash-once {
+            animation: atkBubbleWrapFlash 1.35s var(--ease-out);
+
+            .atk-body {
+                animation: atkBubbleRingFlash 1.35s var(--ease-out);
+            }
+        }
+    }
+
+    .atk-list-comments-wrap > .atk-comment-wrap.atk-fade-in {
+        animation: atkBubbleEnter 0.38s var(--ease-out);
+    }
+
+    .atk-comment {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 4px 0;
+    }
+
+    .atk-avatar {
+        float: none;
+        flex: 0 0 auto;
+        margin: 22px 0 0;
+        padding: 0;
+
+        img {
+            display: block;
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--bubble-radius);
+            object-fit: cover;
+            box-shadow: 0 1px 4px rgb(0 0 0 / 0.07);
+            transition: transform 0.24s var(--ease-spring);
+        }
+    }
+
+    .atk-comment-wrap:hover .atk-avatar img {
+        transform: scale(1.04);
+    }
+
+    .atk-main {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin-left: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    /* 头部 18px 行高 + 4px 间距 = 22px 与头像顶对齐；箭头 top 14 + 5 = 19px 对准 38px 头像中心 */
+    .atk-main > .atk-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        min-height: 18px;
+        margin: 0 0 4px;
+        overflow: visible;
+        font-size: var(--fs-xs);
+        line-height: 18px;
+        color: var(--text-muted);
+    }
+
+    .atk-main .atk-header .atk-item {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: var(--fs-xs);
+    }
+
+    .atk-main .atk-header .atk-item.atk-nick {
+        max-width: 100%;
+        color: var(--body-font-color);
+        font-size: var(--fs-xs);
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .atk-main .atk-header .atk-item.atk-nick a {
+        color: var(--body-font-color);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--color-link);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+    }
+
+    .atk-date {
+        font-size: var(--fs-2xs);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .atk-badge-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .atk-main > .atk-header .atk-badge-wrap .atk-badge {
+        display: inline-flex;
+        align-items: center;
+        margin-right: 0;
+        padding: 0 6px;
+        border: 0;
+        border-radius: var(--bubble-radius-sm);
+        background-color: color-mix(in srgb, var(--color-link) 45%, #0f172a) !important; /* 原因：覆盖服务端内联 badge_color，确保浅色/深色/雅余等主题下 Admin 徽章白字对比度均 ≥ 4.5:1 */
+        color: #fff;
+        font-size: var(--fs-2xs);
+        font-weight: 600;
+        line-height: 17px;
+    }
+
+    .atk-main > .atk-header .atk-pinned-badge {
+        margin-right: 0;
+        padding: 0 6px;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--bubble-radius-sm);
+        background: color-mix(in srgb, var(--body-font-color) 7%, var(--body-background));
+        color: var(--body-font-color);
+        font-size: var(--fs-2xs);
+        line-height: 15px;
+    }
+
+    .atk-ua-wrap {
+        font-size: var(--fs-2xs);
+        color: var(--text-muted);
+    }
+
+    /* 气泡与箭头共用 --b-* 与同一过渡时间，hover 100% 同步 */
+    .atk-main .atk-body {
+        position: relative;
+        width: fit-content;
+        max-width: min(82%, 448px);
+        min-width: 44px;
+        margin: 0;
+        padding: 10px 14px;
+        background-color: var(--b-bg);
+        border: 1px solid var(--b-bd);
+        border-radius: var(--bubble-radius);
+        box-shadow: var(--b-sh);
+        overflow: visible;
+        transition: all 0.22s var(--ease-out);
+
+        &::before {
+            content: '';
+            position: absolute;
+            top: 14px;
+            left: -5.5px;
+            width: 10px;
+            height: 10px;
+            background-color: var(--b-bg);
+            border-left: 1px solid var(--b-bd);
+            border-bottom: 1px solid var(--b-bd);
+            border-bottom-left-radius: 2px;
+            transform: rotate(45deg);
+            pointer-events: none;
+            transition: all 0.22s var(--ease-out);
+        }
+
+        &:has(pre) {
+            width: min(100%, 520px);
+            max-width: min(92%, 520px);
+        }
+
+        &:has(img:not([atk-emoticon])) {
+            max-width: min(86%, 372px);
+            padding: 8px;
+        }
+    }
+
+    .is-admin > .atk-comment {
+        flex-direction: row-reverse;
+
+        .atk-main {
+            align-items: flex-end;
+        }
+
+        .atk-main > .atk-header {
+            justify-content: flex-end;
+        }
+
+        .atk-avatar img {
+            border-color: color-mix(in srgb, var(--color-link) 45%, transparent);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-link) 12%, transparent);
+        }
+
+        .atk-body::before {
+            left: auto;
+            right: -5.5px;
+            border-left: 0;
+            border-bottom: 0;
+            border-top: 1px solid var(--b-bd);
+            border-right: 1px solid var(--b-bd);
+            border-radius: 2px 2px 0 0;
+        }
+
+        .atk-body > .atk-reply-to {
+            background-color: color-mix(in srgb, var(--body-background) 72%, transparent);
+
+            &::before {
+                background-color: color-mix(in srgb, var(--color-link) 62%, transparent);
+            }
+        }
+    }
+
+    /* 微信式引用卡片：左右统一左对齐，圆角竖条 + 悬停跳转提示 */
+    .atk-main .atk-body > .atk-reply-to {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        max-width: 100%;
+        margin: 0 0 8px;
+        padding: 6px 10px 6px 12px;
+        border: 0;
+        border-radius: var(--bubble-radius-sm);
+        background-color: var(--bubble-ink-soft);
+        color: var(--text-muted);
+        text-align: left;
+        cursor: pointer;
+        transition: background-color 0.18s var(--ease-out);
+
+        &::before {
+            content: '';
+            position: absolute;
+            left: 4px;
+            top: 6px;
+            bottom: 6px;
+            width: 2.5px;
+            border-radius: 999px;
+            background-color: color-mix(in srgb, var(--body-font-color) 28%, transparent);
+            transition: background-color 0.18s;
+        }
+
+        &:hover {
+            background-color: var(--bubble-link-soft);
+
+            &::before {
+                background-color: var(--color-link);
+            }
+
+            .jump-hint {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .atk-meta {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: var(--fs-2xs);
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .atk-content {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            font-size: var(--fs-xs);
+            line-height: 1.5;
+            color: var(--text-muted);
+            overflow-wrap: anywhere;
+
+            > p {
+                margin: 0;
+            }
+
+            img,
+            pre {
+                display: none;
+            }
+        }
+    }
+
+    .jump-hint {
+        margin-left: auto;
+        font-size: var(--fs-2xs);
+        color: var(--color-link);
+        opacity: 0;
+        transform: translateX(-4px);
+        transition: all 0.18s var(--ease-out);
+    }
+
+    /* 限高折叠渐隐跟随当前气泡底色（含 hover 同步）；圆角由外层 .atk-content 统一裁切，避免遮罩圆角缺口透出图片 */
+    .atk-height-limit::after {
+        height: 64px;
+        background: linear-gradient(180deg, transparent, var(--b-bg) 85%);
+        border-radius: 0;
+    }
+
+    .atk-height-limit-btn {
+        position: absolute;
+        bottom: 10px;
+        left: auto;
+        right: 12px;
+        z-index: 2;
+        width: auto;
+        max-width: calc(100% - 24px);
+        padding: 3px 12px;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--bubble-radius);
+        background-color: var(--body-background);
+        color: var(--color-link);
+        font-size: var(--fs-2xs);
+        line-height: 1.4;
+        transform: none;
+        cursor: pointer;
+        transition: background-color 0.16s;
+    }
+
+    /* 操作栏：PC hover / focus-within 浮现胶囊，触屏与窄屏常驻淡色 */
+    .atk-footer {
+        display: flex;
+        align-items: center;
+        min-height: 22px;
+        margin: 4px 0 0;
+        padding: 0 1px;
+    }
+
+    .atk-actions {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2px;
+        padding: 2px 4px;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--bubble-radius);
+        background-color: color-mix(in srgb, var(--body-background) 94%, transparent);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 2px 8px rgb(0 0 0 / 0.06);
+        opacity: 0;
+        transform: translateY(-3px);
+        pointer-events: none;
+        transition: all 0.2s var(--ease-out);
+    }
+
+    .atk-comment-wrap:hover .atk-actions,
+    .atk-comment-wrap:focus-within .atk-actions {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+    }
+
+    .atk-actions .atk-common-action-btn {
+        margin: 0;
+        padding: 2px 7px;
+        border-radius: var(--bubble-radius-sm);
+        color: var(--text-muted);
+        font-size: var(--fs-2xs);
+        line-height: 1.5;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 0.14s, color 0.14s;
+
+        &:not([atk-only-admin-show]) {
+            display: inline-flex;
+        }
+
+        &:hover {
+            background-color: var(--bubble-link-soft);
+            color: var(--color-link);
+        }
+
+        &.atk-btn-confirm {
+            background-color: rgb(180 83 9 / 0.12);
+        }
+    }
+
+    @media (hover: none), (max-width: 640px) {
+        .atk-actions {
+            padding: 0;
+            gap: 6px;
+            border-color: transparent;
+            background-color: transparent;
+            backdrop-filter: none;
+            box-shadow: none;
+            opacity: 0.88;
+            transform: none;
+            pointer-events: auto;
+        }
+
+        .atk-actions .atk-common-action-btn {
+            padding: 2px 6px;
+            background-color: var(--bubble-ink-soft);
+            font-size: var(--fs-xs);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .atk-list-comments-wrap {
+            gap: 12px;
+        }
+
+        .atk-comment-wrap {
+            margin: 0 -2px;
+            padding: 3px 2px;
+        }
+
+        .atk-comment {
+            gap: 11px;
+            padding: 3px 0;
+        }
+
+        .atk-avatar {
+            margin-top: 21px;
+
+            img {
+                width: 32px;
+                height: 32px;
+            }
+        }
+
+        .atk-main > .atk-header {
+            min-height: 17px;
+            margin-bottom: 4px;
+            gap: 5px;
+            line-height: 17px;
+        }
+
+        .atk-main .atk-body {
+            max-width: calc(100% - 26px);
+            padding: 9px 12px;
+
+            &::before {
+                top: 11px;
+            }
+
+            &:has(pre) {
+                width: 100%;
+                max-width: calc(100% - 12px);
+            }
+
+            &:has(img:not([atk-emoticon])) {
+                max-width: calc(100% - 16px);
+            }
+        }
+    }
+}

@@ -1,0 +1,440 @@
+@use '../../defaults' as *;
+
+/* 输入表单：卡片、移动端折叠条、4 项浮动标签、底部工具栏与回复横幅 */
+.at-bubble {
+    > .atk-main-editor {
+        position: relative;
+        margin-bottom: 20px;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--bubble-radius);
+        background-color: var(--body-background);
+        box-shadow: 0 4px 18px -8px rgb(0 0 0 / 0.08);
+        overflow: hidden;
+        transition: border-color 0.24s var(--ease-out), box-shadow 0.26s var(--ease-out);
+
+        &:hover {
+            border-color: color-mix(in srgb, var(--body-font-color) 18%, var(--gray-200));
+        }
+
+        &:focus-within {
+            border-color: var(--color-link);
+            box-shadow: 0 0 0 3px var(--bubble-link-soft);
+            outline: 0;
+        }
+
+        &.is-shaking {
+            border-color: #d93025;
+            animation: atkShakeX 0.38s var(--ease-out);
+        }
+    }
+
+    .atk-meta-toggle {
+        display: none;
+        padding: 0;
+        border: 0;
+        background-color: transparent;
+        font-family: inherit;
+    }
+
+    .atk-meta-accordion {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 0.28s var(--ease-out), opacity 0.22s var(--ease-out);
+
+        > .atk-accordion-inner {
+            overflow: hidden;
+            min-height: 0;
+        }
+    }
+
+    /* 资料/正文/工具栏/折叠条全部透明继承外层卡片底色，靠留白与按钮轻重分层，不做色块拼接 */
+    .atk-main-editor .atk-header {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin: 0;
+        padding: 14px 14px 4px;
+        border: 0;
+        background-color: transparent;
+    }
+
+    .field-wrap {
+        position: relative;
+        height: 46px;
+        min-width: 0;
+        border: 1px solid color-mix(in srgb, var(--body-font-color) 8%, transparent);
+        border-radius: var(--bubble-radius);
+        background-color: var(--bubble-field-bg);
+        transition: all 0.2s var(--ease-out);
+
+        &:hover {
+            border-color: color-mix(in srgb, var(--color-link) 24%, transparent);
+        }
+
+        &:focus-within {
+            border-color: var(--color-link);
+            box-shadow: 0 0 0 3px var(--bubble-link-soft);
+            transform: translateY(-1px);
+        }
+
+        &.is-invalid {
+            border-color: #d93025;
+            box-shadow: 0 0 0 3px rgb(217 48 37 / 0.12);
+            animation: atkShakeX 0.34s var(--ease-out);
+        }
+    }
+
+    .field-icon {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        display: grid;
+        place-items: center;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        pointer-events: none;
+        transition: all 0.2s var(--ease-spring);
+    }
+
+    .field-wrap:focus-within .field-icon {
+        color: var(--color-link);
+        transform: translateY(-50%) scale(1.08);
+    }
+
+    .atk-main-editor .atk-header .field-wrap > input {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 17px 26px 5px 32px;
+        border: 0;
+        background: transparent;
+        color: var(--body-font-color);
+        font-size: var(--fs-xs);
+        outline: none;
+        box-shadow: none;
+
+        &:-webkit-autofill {
+            box-shadow: 0 0 0 1000px var(--bubble-field-bg) inset;
+            -webkit-text-fill-color: var(--body-font-color);
+        }
+
+        &:focus + .float-label,
+        &:not(:placeholder-shown) + .float-label,
+        &:-webkit-autofill + .float-label {
+            top: 11px;
+            transform: translateY(-50%) scale(0.8);
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        &:focus + .float-label {
+            color: var(--color-link);
+        }
+    }
+
+    .float-label,
+    .textarea-float-label {
+        position: absolute;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--text-muted);
+        pointer-events: none;
+        transition: all 0.22s var(--ease-out);
+    }
+
+    .float-label {
+        left: 32px;
+        top: 50%;
+        transform: translateY(-50%);
+        transform-origin: left center;
+        max-width: calc(100% - 42px);
+        font-size: var(--fs-xs);
+
+        .req {
+            margin-left: 2px;
+            color: #d93025;
+        }
+    }
+
+    .field-check {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        display: grid;
+        place-items: center;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background-color: rgb(26 127 55 / 0.15);
+        color: #1a7f37;
+        opacity: 0;
+        transform: translateY(-50%) scale(0.5);
+        pointer-events: none;
+        transition: all 0.26s var(--ease-spring);
+    }
+
+    .field-wrap.is-valid .field-check {
+        opacity: 1;
+        transform: translateY(-50%) scale(1);
+
+        path {
+            stroke-dasharray: 18;
+            animation: atkCheckDraw 0.28s var(--ease-out);
+        }
+    }
+
+    > .atk-main-editor > .atk-textarea-wrap {
+        position: relative;
+        margin: 0;
+        padding: 2px 14px;
+        border: 0;
+        background-color: transparent;
+    }
+
+    .atk-textarea-wrap > .atk-textarea {
+        display: block;
+        width: 100%;
+        min-height: 92px;
+        max-height: 240px;
+        margin: 0;
+        padding: 22px 2px 8px;
+        border: 0;
+        background: transparent;
+        color: var(--body-font-color);
+        font-family: inherit;
+        font-size: var(--fs-sm);
+        line-height: 1.6;
+        resize: none;
+        outline: none;
+        box-shadow: none;
+        overflow-x: hidden;
+        overflow-y: auto;
+        transition: height 0.18s var(--ease-out);
+    }
+
+    .atk-textarea-wrap {
+        &.is-invalid {
+            border-radius: var(--bubble-radius);
+            box-shadow: inset 0 0 0 1px rgb(217 48 37 / 0.4);
+        }
+
+        > .atk-comment-closed {
+            padding: 8px 4px;
+            border-top: 0;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: var(--fs-xs);
+        }
+    }
+
+    .textarea-float-label {
+        left: 16px;
+        top: 24px;
+        max-width: calc(100% - 32px);
+        font-size: var(--fs-sm);
+        transform-origin: left top;
+    }
+
+    .atk-textarea {
+        &:focus + .textarea-float-label,
+        &:not(:placeholder-shown) + .textarea-float-label {
+            top: 8px;
+            transform: scale(0.82);
+            font-weight: 500;
+        }
+
+        &:focus + .textarea-float-label {
+            color: var(--color-link);
+        }
+    }
+
+    > .atk-main-editor > .atk-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 14px 12px;
+        border: 0;
+        background-color: transparent;
+    }
+
+    .atk-bottom-left {
+        display: flex;
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        margin: 0;
+
+        > .atk-state-wrap {
+            margin: 0;
+
+            &:not(:empty) {
+                flex: 0 0 100%;
+                margin-bottom: 4px;
+            }
+        }
+    }
+
+    .atk-bottom .atk-state-btn {
+        display: flex;
+        width: 100%;
+        height: auto;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border: 1px solid color-mix(in srgb, var(--color-link) 14%, transparent);
+        border-radius: var(--bubble-radius);
+        background: var(--bubble-link-soft);
+        color: var(--body-font-color);
+        font-size: var(--fs-xs);
+        line-height: 1.5;
+        cursor: pointer;
+        animation: atkPanelFade 0.24s var(--ease-out);
+
+        &::before {
+            content: '';
+            flex: 0 0 auto;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--color-link);
+            animation: atkPulseDot 1.8s ease-in-out infinite;
+        }
+
+        .atk-text-wrap {
+            display: block;
+            flex: 1;
+            max-width: none;
+            padding: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .atk-cancel {
+            margin-left: auto;
+            padding: 2px 6px;
+            border-radius: var(--bubble-radius-sm);
+            color: var(--text-muted);
+            background-color: var(--bubble-ink-soft);
+        }
+    }
+
+    .atk-bottom .atk-plug-btn-wrap {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .atk-bottom .atk-plug-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        height: 32px;
+        min-width: 34px;
+        padding: 0 10px;
+        border: 1px solid transparent;
+        border-radius: var(--bubble-radius);
+        background-color: transparent;
+        color: var(--text-muted);
+        font-size: var(--fs-xs);
+        cursor: pointer;
+        transition: all 0.18s var(--ease-out);
+
+        i {
+            display: inline-flex;
+            align-items: center;
+            color: inherit;
+        }
+
+        &:hover {
+            background-color: var(--gray-100);
+            color: var(--body-font-color);
+        }
+
+        &:active {
+            transform: scale(0.94);
+        }
+
+        &.active {
+            border-color: color-mix(in srgb, var(--color-link) 30%, transparent);
+            background-color: var(--bubble-link-soft);
+            color: var(--color-link);
+            font-weight: 600;
+        }
+    }
+
+    .atk-bottom > .atk-item:last-child {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-left: auto;
+    }
+
+    .char-hint {
+        font-size: var(--fs-2xs);
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .atk-send-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 80px;
+        height: 33px;
+        margin: 0;
+        padding: 0 16px;
+        border: 0;
+        border-radius: var(--bubble-radius);
+        background-color: var(--color-link);
+        color: #fff;
+        font-size: var(--fs-xs);
+        font-weight: 600;
+        line-height: 33px;
+        cursor: pointer;
+        box-shadow: 0 2px 8px var(--bubble-link-soft);
+        transition: all 0.18s var(--ease-spring);
+
+        &:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        &:active {
+            transform: scale(0.96);
+        }
+    }
+
+    .is-sending .atk-send-btn {
+        pointer-events: none;
+        opacity: 0.88;
+
+        &::before {
+            content: '';
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            margin-right: 6px;
+            border: 2px solid rgb(255 255 255 / 0.35);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: atkSpin 0.65s linear infinite;
+        }
+    }
+
+    .is-sent-flash .atk-send-btn {
+        background-color: #1a7f37;
+        box-shadow: 0 2px 10px rgb(26 127 55 / 0.28);
+    }
+}

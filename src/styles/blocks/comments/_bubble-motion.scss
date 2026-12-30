@@ -1,0 +1,103 @@
+/* 气泡评论区关键帧与 prefers-reduced-motion 降级 */
+
+@keyframes atkBubbleEnter {
+    0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes atkBubbleWrapFlash {
+    0% {
+        background-color: color-mix(in srgb, var(--color-link) 18%, transparent);
+    }
+    45% {
+        background-color: color-mix(in srgb, var(--color-link) 10%, transparent);
+    }
+    100% {
+        background-color: transparent;
+    }
+}
+
+@keyframes atkBubbleRingFlash {
+    0%,
+    35% {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-link) 32%, transparent);
+        border-color: var(--color-link);
+    }
+    100% {
+        box-shadow: var(--b-sh);
+        border-color: var(--b-bd);
+    }
+}
+
+@keyframes atkShakeX {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    20% {
+        transform: translateX(-5px);
+    }
+    45% {
+        transform: translateX(4px);
+    }
+    70% {
+        transform: translateX(-2px);
+    }
+    88% {
+        transform: translateX(1px);
+    }
+}
+
+@keyframes atkCheckDraw {
+    from {
+        stroke-dashoffset: 18;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes atkPulseDot {
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.45;
+        transform: scale(0.82);
+    }
+}
+
+@keyframes atkSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes atkPanelFade {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .at-bubble *,
+    .at-bubble *::before,
+    .at-bubble *::after {
+        animation-duration: 0.01ms !important; /* 原因：降低动态效果模式下关闭评论区动画 */
+        transition-duration: 0.01ms !important; /* 原因：降低动态效果模式下关闭评论区过渡位移 */
+        scroll-behavior: auto !important; /* 原因：降低动态效果模式下关闭平滑滚动 */
+    }
+}

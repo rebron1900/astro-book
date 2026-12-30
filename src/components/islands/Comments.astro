@@ -39,6 +39,7 @@ const { postID, slug, showFediverse = true } = Astro.props as { postID?: string;
     import { normalizePageKey } from '../../lib/site-stats';
     import { buildGolinkUrl, isHttpTarget } from '../../lib/golink';
     import { onPageLoad } from '../../lib/client/mount';
+    import { ARTALK_BUBBLE_INIT_CONF, initArtalkBubbleComments, isDarkSiteTheme } from '../../lib/client/artalk-bubble';
 
     const commentinfo = { type: 'artalk', name: ARTALK_SITE, server: ARTALK_SERVER, el: '.at-comments' };
 
@@ -68,8 +69,12 @@ const { postID, slug, showFediverse = true } = Astro.props as { postID?: string;
             server: commentinfo.server, // 后端地址
             site: commentinfo.name, // 你的站点名
             pageKey,
-            pvAdd: false
+            pvAdd: false,
+            ...ARTALK_BUBBLE_INIT_CONF,
+            darkMode: isDarkSiteTheme(document)
         });
+
+        const cleanupBubble = initArtalkBubbleComments({ artalk, root: commentsEl });
 
         const destroyable = artalk as unknown as { destroy?: () => void };
 
@@ -90,6 +95,7 @@ const { postID, slug, showFediverse = true } = Astro.props as { postID?: string;
         });
 
         return () => {
+            cleanupBubble();
             destroyable.destroy?.();
             // 取消在途互动请求并销毁头像墙的 Tippy 实例，避免换页后写旧 DOM
             cleanupActivityPubInteractions();
