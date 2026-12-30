@@ -180,6 +180,7 @@ describe('Artalk 气泡评论区增强逻辑', () => {
 
         expect(nameEl.textContent).toBe('填写昵称、邮箱（必填）');
         expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        expect(toggle.classList.contains('is-filled')).toBe(false);
 
         toggle.click();
         expect(toggle.getAttribute('aria-expanded')).toBe('true');
@@ -199,6 +200,15 @@ describe('Artalk 气泡评论区增强逻辑', () => {
         expect(emailInput.closest('.field-wrap')?.classList.contains('is-valid')).toBe(true);
         expect(nameInput.closest('.field-wrap')?.classList.contains('is-valid')).toBe(true);
         expect(toggle.querySelector('.meta-mini-avatar img')?.getAttribute('src')).toBe(gravatarUrlForEmail('luoluo@hux.ink'));
+        expect(toggle.classList.contains('is-filled')).toBe(true);
+
+        nameInput.value = '';
+        nameInput.dispatchEvent(new (editor.ownerDocument.defaultView as unknown as { Event: typeof Event }).Event('input'));
+        expect(toggle.classList.contains('is-filled')).toBe(false);
+
+        const css = compile('src/styles/blocks/comments.scss', { style: 'expanded', quietDeps: true }).css.replace(/\/\*[\s\S]*?\*\//g, '');
+        expect(css).toMatch(/@media \(max-width: 640px\)[\s\S]*\.at-bubble > \.atk-main-editor > \.atk-meta-toggle\.is-filled\s*\{[^}]*margin-bottom:\s*6px;[^}]*border-bottom:\s*1px solid var\(--gray-200\);/);
+        expect(css).toMatch(/\.at-bubble > \.atk-main-editor > \.atk-meta-toggle\s*\{[^}]*border:\s*0;/);
         handle.destroy();
     });
 

@@ -362,6 +362,7 @@ export function setupBubbleEditor(editorEl: HTMLElement, doc: Document = documen
         badge?.classList.toggle('is-shown', isAdmin);
         if (actionText) actionText.textContent = metaOpen ? '收起' : n ? '编辑' : '展开';
         metaToggle.setAttribute('aria-expanded', metaOpen ? 'true' : 'false');
+        metaToggle.classList.toggle('is-filled', Boolean(n));
 
         if (miniAvatar) {
             miniAvatar.classList.toggle('is-filled', Boolean(n));
