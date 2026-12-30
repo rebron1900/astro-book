@@ -541,8 +541,10 @@ function excerptText(value: string | null | undefined, max = 150) {
     import { initMusicCards } from '../../lib/client/music-card';
     import { initExerciseMonthCards } from '../../lib/client/exercise-month-card';
     import { initReactions } from '../../lib/client/reactions';
+    import { initRailRelativeTime } from '../../lib/client/rail-relative-time';
 
     onPageLoad(initTimeline);
+    onPageLoad(initRailRelativeTime);
     onPageLoad(initReadingTips);
     onPageLoad(initReadingTruncation);
     onPageLoad(initEmbyGroups);
