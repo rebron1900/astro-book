@@ -1,5 +1,22 @@
 [
   {
+    "id": "42412",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E14",
+    "episodeTitle": "林逸面临艰难抉择",
+    "overview": "心脏移植供体出现，林逸在鲁大冬与小睿之间陷入痛苦抉择。最终，他重新面对医生的职业原则。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": true,
+    "playedPercent": 100,
+    "lastPlayedAt": 1798635315000,
+    "imageTag": "b1a54679d9a27e3be34e323ade8e2a4a_639340842918419814",
+    "cover": "https://image.tmdb.org/t/p/w342/5mkfDnM8ObcaT5lpQSZhtHQBFsu.jpg"
+  },
+  {
     "id": "42411",
     "type": "episode",
     "title": "问心",
@@ -337,23 +354,6 @@
     "playedPercent": 100,
     "lastPlayedAt": 1798398133000,
     "imageTag": "39fe2e6bcd83367a2b40f1495325ea41_639340842925180133",
-    "cover": "https://image.tmdb.org/t/p/w342/5mkfDnM8ObcaT5lpQSZhtHQBFsu.jpg"
-  },
-  {
-    "id": "42412",
-    "type": "episode",
-    "title": "问心",
-    "episodeCode": "S02E14",
-    "episodeTitle": "林逸面临艰难抉择",
-    "overview": "心脏移植供体出现，林逸在鲁大冬与小睿之间陷入痛苦抉择。最终，他重新面对医生的职业原则。",
-    "minutes": 46,
-    "rating": null,
-    "seriesRating": 8.4,
-    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": true,
-    "playedPercent": 100,
-    "lastPlayedAt": 1798395628000,
-    "imageTag": "b1a54679d9a27e3be34e323ade8e2a4a_639340842918419814",
     "cover": "https://image.tmdb.org/t/p/w342/5mkfDnM8ObcaT5lpQSZhtHQBFsu.jpg"
   },
   {
@@ -4484,7 +4484,7 @@
     "played": true,
     "playedPercent": 100,
     "lastPlayedAt": 1792681781000,
-    "imageTag": "eb69ec6643c311990144d36f41a2f844_639340805639800082",
+    "imageTag": "eb69ec6643c311990144d36f41a2f844_639342323814462619",
     "cover": "https://image.tmdb.org/t/p/w342/l1HU17a5UbK5YufHw8jGSimvnW4.jpg"
   },
   {
