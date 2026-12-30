@@ -1,16 +1,42 @@
 [
   {
-    "title": "ChatGPT 搜索排名机制详解：从 OpenAI 官方文档重新理解 GEO",
-    "url": "https://plogs.top/2026/12/30/chatgpt-search-ranking-geo/",
-    "published_at": "2026-12-30T14:15:23Z",
-    "created_at": "2026-12-30T15:03:18.865787Z",
+    "title": "【说说】2026年的最后一天",
+    "url": "https://www.rpzm.com/status.html#status-11276",
+    "published_at": "2026-12-30T16:01:00Z",
+    "created_at": "2026-12-30T17:03:20.103217Z",
+    "feed": {
+      "id": 191,
+      "site_url": "https://blog.rpzm.com",
+      "title": "如品之茗"
+    },
+    "feed_id": 191,
+    "update_timestamp": 1798646460000
+  },
+  {
+    "title": "2026-12-30 23:27",
+    "url": "https://suus.me/rambles/2026/12/20261230-232738/",
+    "published_at": "2026-12-30T15:27:38Z",
+    "created_at": "2026-12-30T17:03:20.673536Z",
+    "feed": {
+      "id": 162,
+      "site_url": "https://suus.me",
+      "title": "蘇 SU"
+    },
+    "feed_id": 162,
+    "update_timestamp": 1798644458000
+  },
+  {
+    "title": "时隔多年重回华强北：顺道修了个 Switch 屏幕，偶遇二手手机超市",
+    "url": "https://plogs.top/2026/12/30/huaqiangbei-switch-screen-repair/",
+    "published_at": "2026-12-30T15:09:18Z",
+    "created_at": "2026-12-30T17:03:19.655949Z",
     "feed": {
       "id": 20,
       "site_url": "https://plogs.top",
       "title": "Justin写Plogs的地方"
     },
     "feed_id": 20,
-    "update_timestamp": 1798640123000
+    "update_timestamp": 1798643358000
   },
   {
     "title": "AI 小项目盘点Ⅱ：给旧项目做减法",
@@ -270,19 +296,6 @@
     },
     "feed_id": 138,
     "update_timestamp": 1798585168000
-  },
-  {
-    "title": "2026-12-30 00:16",
-    "url": "https://suus.me/rambles/2026/12/20261230-001619/",
-    "published_at": "2026-12-29T16:16:19Z",
-    "created_at": "2026-12-29T17:03:21.29345Z",
-    "feed": {
-      "id": 162,
-      "site_url": "https://suus.me",
-      "title": "蘇 SU"
-    },
-    "feed_id": 162,
-    "update_timestamp": 1798560979000
   },
   {
     "title": "AI 提效的悖论",
@@ -569,19 +582,6 @@
     },
     "feed_id": 187,
     "update_timestamp": 1798276927000
-  },
-  {
-    "title": "【说说】兑换手机话费",
-    "url": "https://www.rpzm.com/status.html#status-11177",
-    "published_at": "2026-12-25T18:29:49Z",
-    "created_at": "2026-12-25T19:03:18.855349Z",
-    "feed": {
-      "id": 191,
-      "site_url": "https://blog.rpzm.com",
-      "title": "如品之茗"
-    },
-    "feed_id": 191,
-    "update_timestamp": 1798223389000
   },
   {
     "title": "2026年社员旅行",
