@@ -73,11 +73,13 @@
         @include vertical-scroll-fade('--menu-nav-fade-top', '--menu-nav-fade-bottom');
     }
 
-    .menu-nav-scroll.is-faded-top {
+    /* 选择器权重必须高于上方 .book-menu-content > nav:not(...) .menu-nav-scroll（0,3,0），
+       否则 --menu-nav-fade-* 会被基础规则的 0px 压住导致渐隐不生效。 */
+    .book-menu-content > nav:not([data-garden='true']) .menu-nav-scroll.is-faded-top {
         --menu-nav-fade-top: 26px;
     }
 
-    .menu-nav-scroll.is-faded-bottom {
+    .book-menu-content > nav:not([data-garden='true']) .menu-nav-scroll.is-faded-bottom {
         --menu-nav-fade-bottom: 46px;
     }
 
