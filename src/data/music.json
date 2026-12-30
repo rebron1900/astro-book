@@ -1,11 +1,76 @@
 [
   {
     "id": "2026-12-30",
-    "plays": 18,
-    "trackCount": 18,
-    "artists": 14,
-    "durationSecs": 4198,
+    "plays": 23,
+    "trackCount": 23,
+    "artists": 19,
+    "durationSecs": 5382,
     "tracks": [
+      {
+        "title": "相见恨晚",
+        "artist": "彭佳慧",
+        "album": "美声荣耀",
+        "plays": 1,
+        "duration": 254,
+        "lastPlayedAt": 1798607731,
+        "time": "13:15",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/vwfTbbxxNC2dvOqPZi-Tig==/109951172128622723.jpg?param=240y240",
+        "genre": null,
+        "hue": 10
+      },
+      {
+        "title": "我们俩",
+        "artist": "郭顶",
+        "album": "微微",
+        "plays": 1,
+        "duration": 193,
+        "lastPlayedAt": 1798607494,
+        "time": "13:11",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/Zxb_k2LI77GLmXGg-k2r0g==/109951170514277229.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 289
+      },
+      {
+        "title": "你的微笑 (live)",
+        "artist": "徐洁儿 / 毛不易",
+        "album": "声生不息·天涯共此时 第6期",
+        "plays": 1,
+        "duration": 253,
+        "lastPlayedAt": 1798607241,
+        "time": "13:07",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/ZsqXmX3NFeCDyJCZQbCloA==/109951174519319767.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 348
+      },
+      {
+        "title": "打上花火",
+        "artist": "Daoko / 米津玄師",
+        "album": "打上花火",
+        "plays": 1,
+        "duration": 289,
+        "lastPlayedAt": 1798606941,
+        "time": "13:02",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/ZUCE_1Tl_hkbtamKmSNXEg==/109951163009282836.jpg?param=240y240",
+        "genre": null,
+        "hue": 35
+      },
+      {
+        "title": "婚书烬  (Live)",
+        "artist": "喻言 / 薛之谦",
+        "album": "音乐缘计划3 第8期",
+        "plays": 1,
+        "duration": 195,
+        "lastPlayedAt": 1798606746,
+        "time": "12:59",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/V6pFN57-HRhSmxRjFLxAcA==/109951174519598173.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 177
+      },
       {
         "title": "恰嘴巴",
         "artist": "Jio吉欧 / 张润发Omega",
@@ -2708,7 +2773,7 @@
         "time": "12:43",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/wSMfGvFzOAYRU_yVIfquAA==/2946691248081599.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 242
       },
       {
@@ -6797,7 +6862,7 @@
         "time": "19:47",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/wSMfGvFzOAYRU_yVIfquAA==/2946691248081599.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 242
       },
       {
