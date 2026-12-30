@@ -102,10 +102,11 @@
     }
 
     /* 矮屏展开「配色」兜底：主题选项列表限高并内部滚动（高屏 1000px 原值不受影响，
-       视口变矮时才收紧），配紧凑多色标渐隐（顶 18px / 底 28px，仅溢出对应方向开启），
-       消灭被截断主题项的硬切，同时保证页脚仍完整钉底并与普通侧栏对齐。 */
+       视口高度低于约 769px 时才收紧），配紧凑多色标渐隐（顶 18px / 底 28px，仅溢出对应方向开启）。
+       calc(100vh - 514px) 让 1280×600 下第 3 项「雅余黄」主体落入底部 28px 渐隐带柔和消融，
+       而第 2 项「极夜黑」保持清晰；同时页脚仍完整钉底并与普通侧栏对齐。 */
     .book-menu-content > nav .book-theme input.toggle:checked + label + ul {
-        max-height: min(1000px, max(56px, calc(100vh - 522px)));
+        max-height: min(1000px, max(56px, calc(100vh - 514px)));
         overflow-y: auto;
         scrollbar-width: none;
         -ms-overflow-style: none;
