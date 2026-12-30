@@ -28,16 +28,28 @@ const smilePlus = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
     <div class="rx-pills"></div>
     {
         !flat && (
-            <button
-                type="button"
-                class="rx-trigger"
-                data-rx-trigger={rid}
-                aria-haspopup="true"
-                aria-expanded="false"
-                aria-label="添加反应"
-                title="添加反应"
-                set:html={smilePlus}
-            />
+            <>
+                <button
+                    type="button"
+                    class="rx-summary"
+                    data-rx-summary={rid}
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    aria-label="查看互动列表"
+                    title="查看互动列表"
+                    hidden
+                />
+                <button
+                    type="button"
+                    class="rx-trigger"
+                    data-rx-trigger={rid}
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    aria-label="添加反应"
+                    title="添加反应"
+                    set:html={smilePlus}
+                />
+            </>
         )
     }
 </div>

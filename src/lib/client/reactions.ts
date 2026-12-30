@@ -22,6 +22,7 @@ import {
     reactionEmojiMeta,
     reactionMinCardWidth,
     reactionStatsModel,
+    reactionSummaryModel,
     serializeMineStore,
     setReactionCount,
     toggleReaction,
@@ -30,6 +31,10 @@ import {
 } from '../reactions';
 
 const API_BASE = ((import.meta.env.PUBLIC_REACTIONS_API_BASE as string | undefined) ?? '').replace(/\/+$/, '') || REACTION_API_BASE;
+
+/** 汇总胶囊固定使用的中性双人轮廓线性图标（24 网格，与 ☺+ 同风格，13px 显示）。 */
+const SUMMARY_ICON_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
 
 /** 当前网页上的 Reaction 实例清理函数；模块级保证同一时间只有一个。 */
 let activeCleanup: (() => void) | null = null;
@@ -43,6 +48,7 @@ interface Changed {
 interface PopoverTarget {
     rid: string;
     trigger: HTMLButtonElement;
+    mode: 'picker' | 'stats';
 }
 
 function readMineStore(): Record<string, Record<string, boolean>> {
@@ -76,7 +82,7 @@ function emojiMeta(id: string): ReactionEmoji {
     return reactionEmojiMeta(id);
 }
 
-function mobileStatsMode(): boolean {
+function mobileViewport(): boolean {
     return window.matchMedia('(max-width: 600px)').matches;
 }
 
@@ -181,6 +187,27 @@ export function initReactions(): (() => void) | void {
                 ? (active.closest<HTMLElement>('[data-rx-pill]')?.dataset.emojiId ?? null)
                 : null;
         pills.replaceChildren(...dockReactionIds(entry, flat).map((id) => buildPill(rid, id, entry, changed)));
+        const summary = dock.querySelector<HTMLButtonElement>('[data-rx-summary]');
+        if (summary) {
+            const model = reactionSummaryModel(entry);
+            summary.hidden = model.total === 0;
+            const sig = String(model.total);
+            if (summary.dataset.sig !== sig) {
+                summary.dataset.sig = sig;
+                const iconWrap = document.createElement('span');
+                iconWrap.className = 'rx-summary-icon';
+                iconWrap.setAttribute('aria-hidden', 'true');
+                iconWrap.innerHTML = SUMMARY_ICON_SVG;
+                const number = document.createElement('span');
+                number.className = 'rx-summary-n';
+                number.textContent = String(model.total);
+                number.setAttribute('aria-hidden', 'true');
+                summary.replaceChildren(iconWrap, number);
+            }
+            const label = `查看互动列表，共 ${model.total} 次反应`;
+            summary.setAttribute('aria-label', label);
+            summary.title = label;
+        }
         syncCardMinWidth(dock, flat);
         const heartCount = String(displayReactionCount(entry, 'heart'));
         document.querySelectorAll<HTMLElement>(`[data-rx-heart-count="${rid}"]`).forEach((node) => {
@@ -199,7 +226,14 @@ export function initReactions(): (() => void) | void {
         if (!card) return;
         const pills = dock.querySelector<HTMLElement>('.rx-pills');
         // offsetWidth 取布局宽度，不受新胶囊入场 scale 动画影响
-        const px = reactionMinCardWidth(pills?.offsetWidth ?? 0, mobileStatsMode());
+        const isMobile = mobileViewport();
+        let summaryWidth = 0;
+        if (isMobile) {
+            const summary = dock.querySelector<HTMLButtonElement>('[data-rx-summary]');
+            // 手机端汇总胶囊 total>0 时常显，offsetWidth 即真实布局宽度（含 padding 与 border）
+            if (summary && !summary.hidden) summaryWidth = Math.max(summary.offsetWidth, summary.scrollWidth);
+        }
+        const px = reactionMinCardWidth(pills?.offsetWidth ?? 0, isMobile, summaryWidth);
         const value = px > 0 ? `min(${px}px, 100%)` : '';
         if (card.style.minInlineSize !== value) card.style.minInlineSize = value;
         const bubble = card.querySelector<HTMLElement>(':scope > .memo-block');
@@ -219,7 +253,7 @@ export function initReactions(): (() => void) | void {
 
     function renderPopoverContent(rid: string): void {
         const entry = ensureEntry(rid);
-        const statsMode = mobileStatsMode();
+        const statsMode = open?.mode === 'stats';
         popover.classList.toggle('is-stats', statsMode);
         popover.setAttribute('aria-label', statsMode ? '表情反应统计' : '选择反应');
 
@@ -314,7 +348,7 @@ export function initReactions(): (() => void) | void {
         popover.style.top = `${Math.round(top)}px`;
     }
 
-    function closePopover(focusBack = false): void {
+    function closePopover(focusBack = false, keepCardActive = false): void {
         if (!open) return;
         const target = open.trigger;
         popover.classList.remove('is-open');
@@ -322,22 +356,26 @@ export function initReactions(): (() => void) | void {
         popover.setAttribute('aria-hidden', 'true');
         target.setAttribute('aria-expanded', 'false');
         const card = target.closest('.rx-card');
+        card?.querySelectorAll<HTMLElement>('[data-rx-trigger][aria-expanded="true"], [data-rx-summary][aria-expanded="true"]').forEach(
+            (node) => node.setAttribute('aria-expanded', 'false')
+        );
         card?.classList.remove('is-picker-open');
-        if (!focusBack) card?.classList.remove('is-rx-active');
+        if (!focusBack && !keepCardActive) card?.classList.remove('is-rx-active');
         open = null;
         if (focusBack && target.isConnected) target.focus();
     }
 
-    function openPopover(rid: string, trigger: HTMLButtonElement): void {
-        if (open && open.rid === rid && open.trigger === trigger) {
-            closePopover();
+    function openPopover(rid: string, trigger: HTMLButtonElement, mode: 'picker' | 'stats'): void {
+        if (open && open.rid === rid && open.trigger === trigger && open.mode === mode) {
+            closePopover(false, true);
             return;
         }
-        closePopover();
-        open = { rid, trigger };
+        if (open) closePopover(false, true);
+        open = { rid, trigger, mode };
         trigger.setAttribute('aria-expanded', 'true');
-        trigger.closest('.rx-card')?.classList.add('is-picker-open');
-        if (mobileStatsMode()) trigger.closest('.rx-card')?.classList.add('is-rx-active');
+        const card = trigger.closest('.rx-card');
+        card?.classList.add('is-picker-open');
+        if (mobileViewport()) card?.classList.add('is-rx-active');
         renderPopoverContent(rid);
         popover.inert = false;
         popover.removeAttribute('aria-hidden');
@@ -403,14 +441,20 @@ export function initReactions(): (() => void) | void {
                             const next = mergeServerFediLikes(ensureEntry(rid), payload.fediLikes?.[rid]);
                             store.set(rid, next);
                             renderDock(rid);
-                            if (open?.rid === rid) renderPopoverContent(rid);
+                            if (open?.rid === rid) {
+                                renderPopoverContent(rid);
+                                positionPopover();
+                            }
                             continue;
                         }
                         const merged = mergeServerCounts(ensureEntry(rid), payload.data[rid]);
                         const entry = mergeServerFediLikes(merged, payload.fediLikes?.[rid]);
                         store.set(rid, entry);
                         renderDock(rid);
-                        if (open?.rid === rid) renderPopoverContent(rid);
+                        if (open?.rid === rid) {
+                            renderPopoverContent(rid);
+                            positionPopover();
+                        }
                     }
                 } catch {
                     // 后端短时 500 / 断网：保留本地状态，下次插入新卡片或换页时再取
@@ -495,11 +539,11 @@ export function initReactions(): (() => void) | void {
         const target = event.target instanceof Element ? event.target : null;
         if (!target) return;
 
-        // 手机端「激活卡片」：点卡片非交互区域切换激活（露出 ☺+），点别处或别的卡片取消激活。
-        if (mobileStatsMode()) {
+        // 手机端「激活卡片」：点卡片非交互区域切换激活（露出汇总胶囊与 ☺+），点别处或别的卡片取消激活。
+        if (mobileViewport()) {
             const card = target.closest<HTMLElement>('.rx-card');
             if (card && !target.closest('.rx-dock--inline') && !target.closest('.rx-popover')) {
-                if (target.closest('[data-rx-trigger]')) {
+                if (target.closest('[data-rx-trigger], [data-rx-summary]')) {
                     clearCardActivation(card);
                     card.classList.add('is-rx-active');
                 } else if (!target.closest('a, button, input, textarea, select, summary, label')) {
@@ -512,11 +556,19 @@ export function initReactions(): (() => void) | void {
             }
         }
 
+        const summaryBtn = target.closest<HTMLButtonElement>('[data-rx-summary]');
+        if (summaryBtn) {
+            event.preventDefault();
+            const rid = summaryBtn.dataset.rxSummary;
+            if (rid) openPopover(rid, summaryBtn, 'stats');
+            return;
+        }
+
         const trigger = target.closest<HTMLButtonElement>('[data-rx-trigger]');
         if (trigger) {
             event.preventDefault();
             const rid = trigger.dataset.rxTrigger;
-            if (rid) openPopover(rid, trigger);
+            if (rid) openPopover(rid, trigger, 'picker');
             return;
         }
 
@@ -577,8 +629,9 @@ export function initReactions(): (() => void) | void {
             syncAllCardMinWidths();
         }
         if (!open) return;
-        if (open.trigger.isConnected && popover.classList.contains('is-stats') !== mobileStatsMode()) {
-            renderPopoverContent(open.rid);
+        if (open.mode === 'stats' && !mobileViewport()) {
+            closePopover();
+            return;
         }
         positionPopover();
     }
