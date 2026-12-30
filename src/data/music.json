@@ -1,11 +1,115 @@
 [
   {
     "id": "2026-12-30",
-    "plays": 10,
-    "trackCount": 10,
-    "artists": 9,
-    "durationSecs": 2347,
+    "plays": 18,
+    "trackCount": 18,
+    "artists": 14,
+    "durationSecs": 4198,
     "tracks": [
+      {
+        "title": "恰嘴巴",
+        "artist": "Jio吉欧 / 张润发Omega",
+        "album": "东屯渡Mixtape Vol.1",
+        "plays": 1,
+        "duration": 134,
+        "lastPlayedAt": 1798606620,
+        "time": "12:57",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/0v2C6gRhGGiCHR_e_Y3hgQ==/109951173651463729.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 207
+      },
+      {
+        "title": "普通歌手",
+        "artist": "Yee",
+        "album": "E",
+        "plays": 1,
+        "duration": 195,
+        "lastPlayedAt": 1798606433,
+        "time": "12:53",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/3OfTGpUI9nNdHxzFe8fmQg==/109951174184539288.jpg?param=240y240",
+        "genre": null,
+        "hue": 118
+      },
+      {
+        "title": "学生",
+        "artist": "KAFE.HU胡懿",
+        "album": "故障艺术家",
+        "plays": 1,
+        "duration": 206,
+        "lastPlayedAt": 1798606195,
+        "time": "12:49",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/ZLu11x3h5kg8_QlTLkODcg==/109951174270032918.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 37
+      },
+      {
+        "title": "好不容易 (live)",
+        "artist": "毛不易 / 曾沛慈",
+        "album": "声生不息·天涯共此时 第3期",
+        "plays": 1,
+        "duration": 285,
+        "lastPlayedAt": 1798605909,
+        "time": "12:45",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/8uWeDexuH0Ec6Xv4rFb3MA==/109951174397773561.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 210
+      },
+      {
+        "title": "自由的你",
+        "artist": "G.E.M.邓紫棋",
+        "album": "自由的你",
+        "plays": 1,
+        "duration": 296,
+        "lastPlayedAt": 1798605601,
+        "time": "12:40",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/qu42OhTbF0WNUU0vokhHhA==/109951174189215515.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 169
+      },
+      {
+        "title": "你要的全拿走",
+        "artist": "胡彦斌",
+        "album": "覅忒好",
+        "plays": 1,
+        "duration": 299,
+        "lastPlayedAt": 1798605303,
+        "time": "12:35",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/mASak-Tv2UwVlqY6Czm4xg==/109951173981297286.jpg?param=240y240",
+        "genre": null,
+        "hue": 249
+      },
+      {
+        "title": "慢性病  (Live)",
+        "artist": "周深 / 薛之谦",
+        "album": "音乐缘计划3 第8期",
+        "plays": 1,
+        "duration": 263,
+        "lastPlayedAt": 1798605039,
+        "time": "12:30",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/V6pFN57-HRhSmxRjFLxAcA==/109951174519598173.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 13
+      },
+      {
+        "title": "地下故事会",
+        "artist": "Jio吉欧 / 张润发Omega / Shouvwin谢文翰 / FIJIDAYTONA500",
+        "album": "东屯渡Mixtape Vol.1",
+        "plays": 1,
+        "duration": 173,
+        "lastPlayedAt": 1798604876,
+        "time": "12:27",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/0v2C6gRhGGiCHR_e_Y3hgQ==/109951173651463729.jpg?param=240y240",
+        "genre": "说唱",
+        "hue": 11
+      },
       {
         "title": "公寓",
         "artist": "Yee",
@@ -94,7 +198,7 @@
         "time": "12:00",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/0v2C6gRhGGiCHR_e_Y3hgQ==/109951173651463729.jpg?param=240y240",
-        "genre": null,
+        "genre": "说唱",
         "hue": 217
       },
       {
@@ -3085,7 +3189,7 @@
         "time": "10:09",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/hti_a0LADoFMBHvOBwAtRA==/1369991500930171.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 39
       },
       {
