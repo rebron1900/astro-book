@@ -5,6 +5,8 @@
     --bubble-radius: #{$padding-8};
     --bubble-radius-sm: calc(var(--bubble-radius) * 0.75);
     --bubble-inset: color-mix(in srgb, var(--body-font-color) 3.5%, var(--body-background));
+    /* 资料框与卡片同一色系的极轻雾面（两端均为不透明色，混色结果亦不透明，兼容 autofill 内阴影） */
+    --bubble-field-bg: color-mix(in srgb, var(--body-font-color) 3%, var(--body-background));
     --bubble-link-soft: color-mix(in srgb, var(--color-link) 10%, transparent);
     --bubble-ink-soft: color-mix(in srgb, var(--body-font-color) 5%, transparent);
 

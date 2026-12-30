@@ -148,7 +148,7 @@
         padding: 0 6px;
         border: 0;
         border-radius: var(--bubble-radius-sm);
-        background-color: var(--color-link);
+        background-color: color-mix(in srgb, var(--color-link) 45%, #0f172a) !important; /* 原因：覆盖服务端内联 badge_color，确保浅色/深色/雅余等主题下 Admin 徽章白字对比度均 ≥ 4.5:1 */
         color: #fff;
         font-size: var(--fs-2xs);
         font-weight: 600;
@@ -160,8 +160,8 @@
         padding: 0 6px;
         border: 1px solid var(--gray-200);
         border-radius: var(--bubble-radius-sm);
-        background: var(--gray-100);
-        color: var(--text-muted);
+        background: color-mix(in srgb, var(--body-font-color) 7%, var(--body-background));
+        color: var(--body-font-color);
         font-size: var(--fs-2xs);
         line-height: 15px;
     }
@@ -330,24 +330,29 @@
         transition: all 0.18s var(--ease-out);
     }
 
-    /* 限高折叠渐隐跟随当前气泡底色（含 hover 同步） */
+    /* 限高折叠渐隐跟随当前气泡底色（含 hover 同步）；圆角由外层 .atk-content 统一裁切，避免遮罩圆角缺口透出图片 */
     .atk-height-limit::after {
-        height: 56px;
-        background: linear-gradient(180deg, transparent, var(--b-bg));
-        border-radius: 0 0 var(--bubble-radius) var(--bubble-radius);
+        height: 64px;
+        background: linear-gradient(180deg, transparent, var(--b-bg) 85%);
+        border-radius: 0;
     }
 
     .atk-height-limit-btn {
         position: absolute;
-        bottom: 6px;
-        right: 10px;
+        bottom: 10px;
+        left: auto;
+        right: 12px;
         z-index: 2;
+        width: auto;
+        max-width: calc(100% - 24px);
         padding: 3px 12px;
         border: 1px solid var(--gray-200);
         border-radius: var(--bubble-radius);
         background-color: var(--body-background);
         color: var(--color-link);
         font-size: var(--fs-2xs);
+        line-height: 1.4;
+        transform: none;
         cursor: pointer;
         transition: background-color 0.16s;
     }

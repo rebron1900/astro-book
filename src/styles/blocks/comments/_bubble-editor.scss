@@ -30,6 +30,10 @@
 
     .atk-meta-toggle {
         display: none;
+        padding: 0;
+        border: 0;
+        background-color: transparent;
+        font-family: inherit;
     }
 
     .atk-meta-accordion {
@@ -43,27 +47,28 @@
         }
     }
 
+    /* 资料/正文/工具栏/折叠条全部透明继承外层卡片底色，靠留白与按钮轻重分层，不做色块拼接 */
     .atk-main-editor .atk-header {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
         margin: 0;
-        padding: 12px 14px;
-        border-bottom: 1px solid var(--gray-200);
-        background-color: var(--bubble-inset);
+        padding: 14px 14px 4px;
+        border: 0;
+        background-color: transparent;
     }
 
     .field-wrap {
         position: relative;
         height: 46px;
         min-width: 0;
-        border: 1px solid var(--gray-200);
+        border: 1px solid color-mix(in srgb, var(--body-font-color) 8%, transparent);
         border-radius: var(--bubble-radius);
-        background-color: var(--body-background);
+        background-color: var(--bubble-field-bg);
         transition: all 0.2s var(--ease-out);
 
         &:hover {
-            border-color: color-mix(in srgb, var(--body-font-color) 22%, var(--gray-200));
+            border-color: color-mix(in srgb, var(--color-link) 24%, transparent);
         }
 
         &:focus-within {
@@ -112,7 +117,7 @@
         box-shadow: none;
 
         &:-webkit-autofill {
-            box-shadow: 0 0 0 1000px var(--body-background) inset;
+            box-shadow: 0 0 0 1000px var(--bubble-field-bg) inset;
             -webkit-text-fill-color: var(--body-font-color);
         }
 
@@ -185,9 +190,9 @@
     > .atk-main-editor > .atk-textarea-wrap {
         position: relative;
         margin: 0;
-        padding: 6px 14px;
+        padding: 2px 14px;
         border: 0;
-        background-color: var(--body-background);
+        background-color: transparent;
     }
 
     .atk-textarea-wrap > .atk-textarea {
@@ -196,7 +201,7 @@
         min-height: 92px;
         max-height: 240px;
         margin: 0;
-        padding: 22px 2px 6px;
+        padding: 22px 2px 8px;
         border: 0;
         background: transparent;
         color: var(--body-font-color);
@@ -228,7 +233,7 @@
 
     .textarea-float-label {
         left: 16px;
-        top: 28px;
+        top: 24px;
         max-width: calc(100% - 32px);
         font-size: var(--fs-sm);
         transform-origin: left top;
@@ -253,9 +258,9 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 8px 12px 10px;
-        border-top: 1px solid var(--gray-200);
-        background-color: var(--bubble-inset);
+        padding: 6px 14px 12px;
+        border: 0;
+        background-color: transparent;
     }
 
     .atk-bottom-left {
@@ -284,9 +289,9 @@
         align-items: center;
         gap: 8px;
         padding: 8px 12px;
-        border: 1px solid color-mix(in srgb, var(--color-link) 18%, var(--gray-200));
+        border: 1px solid color-mix(in srgb, var(--color-link) 14%, transparent);
         border-radius: var(--bubble-radius);
-        background: linear-gradient(90deg, var(--bubble-link-soft), transparent);
+        background: var(--bubble-link-soft);
         color: var(--body-font-color);
         font-size: var(--fs-xs);
         line-height: 1.5;

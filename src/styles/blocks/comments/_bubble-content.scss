@@ -6,9 +6,11 @@
         position: relative;
         z-index: 1;
         max-width: 100%;
+        border-radius: calc(var(--bubble-radius) - 2px);
         font-size: var(--fs-sm);
         line-height: var(--lh-normal);
         color: var(--body-font-color);
+        overflow: hidden; /* 圆角内裁切嵌入图/背景块；代码块与表格在内部自行横向滚动 */
         overflow-wrap: anywhere;
         word-break: normal;
 
@@ -107,9 +109,13 @@
 
         img:not([atk-emoticon]) {
             display: block;
-            margin: 6px auto;
+            margin: 4px auto;
             box-shadow: 0 0 0 1px rgb(15 23 42 / 0.08);
             cursor: zoom-in;
+        }
+
+        > p:last-child > img:not([atk-emoticon]):only-child {
+            margin-bottom: 0;
         }
 
         img[atk-emoticon] {

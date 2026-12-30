@@ -206,6 +206,7 @@ export function setupBubbleEditor(editorEl: HTMLElement, doc: Document = documen
 
     let isAdmin = Boolean(readStoredUser().is_admin);
     let metaOpen = false;
+    let localNotifyKind: 'meta' | 'text' | null = null;
     let notifyTimer: ReturnType<typeof setTimeout> | undefined;
     let shakeTimer: ReturnType<typeof setTimeout> | undefined;
     let doneTimer: ReturnType<typeof setTimeout> | undefined;
@@ -289,6 +290,7 @@ export function setupBubbleEditor(editorEl: HTMLElement, doc: Document = documen
             wrap.classList.remove('is-invalid');
             updateFieldValidity(input);
             updateMetaSummary();
+            clearLocalNotifyIfResolved();
         };
         input.addEventListener('input', onFieldChange, { signal });
         input.addEventListener('change', onFieldChange, { signal });
@@ -322,6 +324,7 @@ export function setupBubbleEditor(editorEl: HTMLElement, doc: Document = documen
             () => {
                 textareaWrap?.classList.remove('is-invalid');
                 updateCharHint();
+                clearLocalNotifyIfResolved();
             },
             { signal }
         );
@@ -404,9 +407,34 @@ export function setupBubbleEditor(editorEl: HTMLElement, doc: Document = documen
         editorEl.classList.toggle('is-header-hidden', headerEl?.style.display === 'none');
     }
 
-    function showLocalNotify(message: string): void {
+    /** Artalk 编辑评论时隐藏 $header（style.display='none'），且公开评论数据无 email 明文，必须跳过资料必填校验 */
+    function isEditMode(): boolean {
+        return Boolean(editorEl.classList.contains('is-header-hidden') || (headerEl && headerEl.style.display === 'none'));
+    }
+
+    function clearLocalNotify(): void {
+        localNotifyKind = null;
+        if (notifyTimer) {
+            clearTimeout(notifyTimer);
+            notifyTimer = undefined;
+        }
+        notifyWrap?.querySelectorAll('.atk-bubble-local-notify').forEach((el) => el.remove());
+    }
+
+    /** 补填有效值后即刻清除对应的本地错误提示（不等 3.2s 自动消失） */
+    function clearLocalNotifyIfResolved(): void {
+        if (!localNotifyKind) return;
+        const infoOk = isEditMode() || (Boolean(nameInput?.value.trim()) && EMAIL_RE.test(emailInput?.value.trim() || ''));
+        const textOk = Boolean(textarea?.value.trim());
+        if ((localNotifyKind === 'meta' && infoOk) || (localNotifyKind === 'text' && textOk)) {
+            clearLocalNotify();
+        }
+    }
+
+    function showLocalNotify(message: string, kind: 'meta' | 'text'): void {
         if (!notifyWrap) return;
-        notifyWrap.querySelector('.atk-bubble-local-notify')?.remove();
+        clearLocalNotify();
+        localNotifyKind = kind;
         const item = doc.createElement('div');
         item.className = 'atk-notify atk-bubble-local-notify';
         const content = doc.createElement('span');
@@ -414,8 +442,11 @@ export function setupBubbleEditor(editorEl: HTMLElement, doc: Document = documen
         content.textContent = message;
         item.appendChild(content);
         notifyWrap.appendChild(item);
-        if (notifyTimer) clearTimeout(notifyTimer);
-        notifyTimer = setTimeout(() => item.remove(), 3200);
+        notifyTimer = setTimeout(() => {
+            item.remove();
+            if (localNotifyKind === kind) localNotifyKind = null;
+            notifyTimer = undefined;
+        }, 3200);
     }
 
     function shake(): void {
@@ -429,26 +460,27 @@ export function setupBubbleEditor(editorEl: HTMLElement, doc: Document = documen
 
     // 捕获阶段拦截基础缺项：避免空昵称/空邮箱触发一次无效 POST / 验证码弹层，并展开移动端折叠资料栏
     const onSubmitClickCapture = (event: MouseEvent) => {
-        if (!nameInput || !emailInput || !textarea) return;
-        const badName = !nameInput.value.trim();
-        const badEmail = !EMAIL_RE.test(emailInput.value.trim());
+        if (!textarea) return;
+        const editing = isEditMode();
+        const badName = !editing && Boolean(nameInput && !nameInput.value.trim());
+        const badEmail = !editing && Boolean(emailInput && !EMAIL_RE.test(emailInput.value.trim()));
         const badText = !textarea.value.trim();
 
-        fieldWraps.get(nameInput)?.classList.toggle('is-invalid', badName);
-        fieldWraps.get(emailInput)?.classList.toggle('is-invalid', badEmail);
+        if (nameInput) fieldWraps.get(nameInput)?.classList.toggle('is-invalid', badName);
+        if (emailInput) fieldWraps.get(emailInput)?.classList.toggle('is-invalid', badEmail);
         textareaWrap?.classList.toggle('is-invalid', badText);
 
         if (!badName && !badEmail && !badText) {
-            notifyWrap?.querySelector('.atk-bubble-local-notify')?.remove();
+            clearLocalNotify();
             return;
         }
 
         event.preventDefault();
         event.stopImmediatePropagation();
-        setMetaOpen(true);
+        if (badName || badEmail) setMetaOpen(true);
         shake();
-        showLocalNotify(badName || badEmail ? '请先填写昵称和有效的邮箱' : '评论内容不能为空');
-        const target = badName ? nameInput : badEmail ? emailInput : textarea;
+        showLocalNotify(badName || badEmail ? '请先填写昵称和有效的邮箱' : '评论内容不能为空', badName || badEmail ? 'meta' : 'text');
+        const target = badName && nameInput ? nameInput : badEmail && emailInput ? emailInput : textarea;
         target.focus?.();
     };
     submitBtn?.addEventListener('click', onSubmitClickCapture, { capture: true, signal });
@@ -507,6 +539,7 @@ export function setupBubbleEditor(editorEl: HTMLElement, doc: Document = documen
             observer.disconnect();
             clearTimeout(initSyncTimer);
             if (notifyTimer) clearTimeout(notifyTimer);
+            localNotifyKind = null;
             if (shakeTimer) clearTimeout(shakeTimer);
             if (doneTimer) clearTimeout(doneTimer);
             delete (editorEl as HTMLElement & { __atkBubbleHandle?: BubbleEditorHandle }).__atkBubbleHandle;

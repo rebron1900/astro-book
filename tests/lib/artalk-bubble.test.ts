@@ -226,6 +226,86 @@ describe('Artalk 气泡评论区增强逻辑', () => {
         handle.destroy();
     });
 
+    it('提交捕获校验：管理员编辑态隐藏资料栏且 email 为空时跳过昵称/邮箱必填，仍可正常提交', () => {
+        const { document } = setupDom();
+        const editor = document.querySelector('.atk-main-editor') as HTMLElement;
+        const win = editor.ownerDocument.defaultView as Window;
+        const handle = setupBubbleEditor(editor, document);
+        const header = editor.querySelector('.atk-header') as HTMLElement;
+        const sendBtn = editor.querySelector('.atk-send-btn') as HTMLElement;
+        const nativeSubmitSpy = vi.fn();
+        sendBtn.addEventListener('click', nativeSubmitSpy);
+
+        // 模拟 Artalk StateEdit.edit()：隐藏 header、写入正文，公开接口评论无 email 明文
+        header.style.display = 'none';
+        (editor.querySelector('.atk-textarea') as HTMLTextAreaElement).value = '编辑后的评论正文';
+
+        sendBtn.dispatchEvent(new (win as unknown as { Event: typeof Event }).Event('click', { bubbles: true, cancelable: true }));
+        expect(nativeSubmitSpy).toHaveBeenCalledTimes(1);
+        expect(editor.querySelector('.atk-bubble-local-notify')).toBeNull();
+        expect((editor.querySelector('[name="email"]') as HTMLInputElement).closest('.field-wrap')?.classList.contains('is-invalid')).toBe(false);
+
+        // 编辑态正文为空仍拦截提示，但不强制展开资料栏
+        (editor.querySelector('.atk-textarea') as HTMLTextAreaElement).value = '   ';
+        sendBtn.dispatchEvent(new (win as unknown as { Event: typeof Event }).Event('click', { bubbles: true, cancelable: true }));
+        expect(nativeSubmitSpy).toHaveBeenCalledTimes(1);
+        expect(editor.querySelector('.atk-bubble-local-notify')?.textContent).toContain('评论内容不能为空');
+        expect(editor.querySelector('.atk-meta-accordion')?.classList.contains('is-open')).toBe(false);
+
+        // 退出编辑态恢复 header 后，未填资料仍恢复必填拦截
+        header.style.display = '';
+        sendBtn.dispatchEvent(new (win as unknown as { Event: typeof Event }).Event('click', { bubbles: true, cancelable: true }));
+        expect(nativeSubmitSpy).toHaveBeenCalledTimes(1);
+        expect(editor.querySelector('.atk-bubble-local-notify')?.textContent).toContain('昵称');
+        handle.destroy();
+    });
+
+    it('本地错误提示：补填对应项变有效后即刻移除 DOM 并清理定时器，无需等 3.2s', () => {
+        vi.useFakeTimers();
+        try {
+            const { document } = setupDom();
+            const editor = document.querySelector('.atk-main-editor') as HTMLElement;
+            const win = editor.ownerDocument.defaultView as Window;
+            const handle = setupBubbleEditor(editor, document);
+            const sendBtn = editor.querySelector('.atk-send-btn') as HTMLElement;
+            const nameInput = editor.querySelector('[name="name"]') as HTMLInputElement;
+            const emailInput = editor.querySelector('[name="email"]') as HTMLInputElement;
+            const textarea = editor.querySelector('.atk-textarea') as HTMLTextAreaElement;
+            const fireInput = (el: HTMLInputElement | HTMLTextAreaElement) =>
+                el.dispatchEvent(new (win as unknown as { Event: typeof Event }).Event('input', { bubbles: true }));
+
+            textarea.value = '正文已有内容';
+            sendBtn.dispatchEvent(new (win as unknown as { Event: typeof Event }).Event('click', { bubbles: true, cancelable: true }));
+            expect(editor.querySelector('.atk-bubble-local-notify')?.textContent).toContain('昵称');
+
+            // 只填昵称仍缺邮箱：资料提示仍在
+            nameInput.value = '落落vici';
+            fireInput(nameInput);
+            expect(editor.querySelector('.atk-bubble-local-notify')).not.toBeNull();
+
+            // 邮箱补填有效：资料提示立即消失（即便正文本就没问题/或正文清空也不影响资料提示解除）
+            emailInput.value = 'luoluo@hux.ink';
+            fireInput(emailInput);
+            expect(editor.querySelector('.atk-bubble-local-notify')).toBeNull();
+            expect(editor.querySelector('.field-wrap.is-invalid')).toBeNull();
+
+            // 正文为空的提示在正文补填后同样立即消失
+            nameInput.value = 'A';
+            emailInput.value = 'a@b.co';
+            textarea.value = '';
+            sendBtn.dispatchEvent(new (win as unknown as { Event: typeof Event }).Event('click', { bubbles: true, cancelable: true }));
+            expect(editor.querySelector('.atk-bubble-local-notify')?.textContent).toContain('评论内容不能为空');
+            textarea.value = '补写正文';
+            fireInput(textarea);
+            expect(editor.querySelector('.atk-bubble-local-notify')).toBeNull();
+            vi.runAllTimers();
+            expect(editor.querySelector('.atk-bubble-local-notify')).toBeNull();
+            handle.destroy();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it('initArtalkBubbleComments：作用域 class、list-loaded 打标、引用点击委托、主题 dark 同步与清理', () => {
         const { document } = setupDom(`
             <div>${EDITOR_HTML}<div class="atk-list-comments-wrap"></div></div>`);
@@ -334,5 +414,34 @@ describe('评论区样式与装配约束', () => {
 
         const shellBase = readFileSync('src/styles/main/_shell-base.scss', 'utf8');
         expect(shellBase).not.toContain('.atk-main-editor:focus-within');
+    });
+
+    it('表单整体统一底色且无内部分隔线；限高按钮重置 left/width/transform 防压字', () => {
+        const css = compile('src/styles/blocks/comments.scss', { style: 'expanded', quietDeps: true }).css.replace(/\/\*[\s\S]*?\*\//g, '');
+        const ruleBody = (selectorPart: string) => {
+            const re = new RegExp(`\\{[^{}]*\\}`, 'g');
+            const blocks = css.match(new RegExp(`[^{}]*\\{[^{}]*\\}`, 'g')) || [];
+            void re;
+            return blocks.filter((b) => b.split('{')[0].split(',').some((s) => s.trim() === selectorPart)).map((b) => b.split('{')[1].slice(0, -1));
+        };
+        for (const sel of [
+            '.at-bubble .atk-main-editor .atk-header',
+            '.at-bubble > .atk-main-editor > .atk-textarea-wrap',
+            '.at-bubble > .atk-main-editor > .atk-bottom',
+            '.at-bubble > .atk-main-editor > .atk-plug-panel-wrap',
+            '.at-bubble > .atk-main-editor > .atk-meta-toggle'
+        ]) {
+            const bodies = ruleBody(sel);
+            expect(bodies.length, sel).toBeGreaterThan(0);
+            for (const body of bodies) {
+                expect(body, sel).not.toMatch(/border-(top|bottom)\s*:\s*[^0]/);
+                expect(body, sel).not.toContain('var(--bubble-inset)');
+                expect(body, sel).not.toMatch(/background(?:-color)?\s*:\s*(?!transparent)[a-z#]/);
+            }
+        }
+        const limitBtn = ruleBody('.at-bubble .atk-height-limit-btn').join('\n');
+        expect(limitBtn).toContain('left: auto');
+        expect(limitBtn).toContain('width: auto');
+        expect(limitBtn).toContain('transform: none');
     });
 });
