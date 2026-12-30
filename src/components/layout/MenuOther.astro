@@ -22,8 +22,8 @@ const platformLabel = (name: string) => (name ? name.charAt(0).toUpperCase() + n
                             href={item.url}
                             target="_blank"
                             rel="me noopener noreferrer"
-                            title={item.title}
                             aria-label={item.title}
+                            data-social-tip={item.title}
                             data-social-name={item.name}
                         >
                             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -139,6 +139,17 @@ const platformLabel = (name: string) => (name ? name.charAt(0).toUpperCase() + n
         const template = details.querySelector<HTMLTemplateElement>('[data-social-tippy-template]');
         // 侧栏是常驻 UI：用独立池避免首页大量卡片 tippy 超出全局 80 条上限时把页脚实例挤掉销毁
         const tippyPool = createScopedTippyPool();
+        details.querySelectorAll<HTMLAnchorElement>('[data-social-tip]').forEach((el) => {
+            tippyPool.createOne(el, {
+                content: el.dataset.socialTip ?? '',
+                placement: 'top',
+                appendTo: document.body,
+                arrow: true,
+                offset: [0, 8],
+                trigger: 'mouseenter focus',
+                popperOptions: VIEWPORT_POPPER_OPTIONS
+            });
+        });
         if (moreBtn && template) {
             tippyPool.createOne(moreBtn, {
                 content: () => {
