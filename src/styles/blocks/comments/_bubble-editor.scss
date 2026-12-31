@@ -13,11 +13,11 @@
         transition: border-color 0.24s var(--ease-out), box-shadow 0.26s var(--ease-out);
 
         &:hover {
-            border-color: var(--gray-300);
+            border-color: var(--bubble-hover-bd);
         }
 
         &:focus-within {
-            border-color: color-mix(in srgb, var(--color-link) 32%, var(--surface-card-border));
+            border-color: color-mix(in srgb, var(--color-link) 38%, var(--surface-card-border));
             box-shadow: 0 0 0 3px var(--bubble-link-soft);
             outline: 0;
         }
@@ -356,8 +356,9 @@
         }
 
         &:hover {
-            background-color: var(--gray-100);
-            color: var(--body-font-color);
+            border-color: var(--bubble-hover-bd);
+            background-color: var(--bubble-link-soft);
+            color: var(--color-link);
         }
 
         &:active {

@@ -9,17 +9,19 @@
     --bubble-field-bg: var(--surface-card);
     --bubble-link-soft: color-mix(in srgb, var(--color-link) 10%, transparent);
     --bubble-ink-soft: var(--gray-100);
+    /* 全站卡片统一 hover 描边签名：34% 链接色混入卡片描边基底 */
+    --bubble-hover-bd: color-mix(in srgb, var(--color-link) 34%, var(--surface-card-border));
 
-    /* 访客：原生卡片纸面 + 卡片描边；hover 混不透明墨色微抬，箭头不透底 */
+    /* 访客：原生卡片纸面 + 卡片描边；hover 混主题链接色微抬，两端不透明保证箭头零接缝 */
     --b-v-bg: var(--surface-card);
     --b-v-bg-hover: color-mix(in srgb, var(--body-font-color) 4%, var(--surface-card));
     --b-v-bd: var(--surface-card-border);
-    --b-v-bd-hover: color-mix(in srgb, var(--body-font-color) 20%, var(--surface-card));
+    --b-v-bd-hover: color-mix(in srgb, var(--color-link) 34%, var(--surface-card));
     /* 管理员：以卡片纸面为基底轻混主题链接色，保留轻度区分且不偏离当前主题色温 */
     --b-a-bg: color-mix(in srgb, var(--color-link) 8%, var(--surface-card));
     --b-a-bg-hover: color-mix(in srgb, var(--color-link) 12%, var(--surface-card));
     --b-a-bd: color-mix(in srgb, var(--color-link) 26%, var(--surface-card));
-    --b-a-bd-hover: color-mix(in srgb, var(--color-link) 42%, var(--surface-card));
+    --b-a-bd-hover: color-mix(in srgb, var(--color-link) 34%, var(--surface-card));
 
     --at-color-main: var(--color-link);
     font-family: inherit;
@@ -60,6 +62,11 @@
         border-radius: var(--bubble-radius);
         box-shadow: 0 10px 28px rgb(0 0 0 / 0.1);
         color: var(--body-font-color);
+        transition: border-color 0.2s var(--ease-out);
+    }
+
+    .atk-list-header .atk-dropdown-wrap:hover .atk-dropdown {
+        border-color: var(--bubble-hover-bd);
     }
 
     .atk-dropdown-item {
@@ -101,6 +108,18 @@
         font-size: var(--fs-xs);
         color: var(--color-link);
         cursor: pointer;
+
+        .atk-list-read-more-inner {
+            border-color: var(--surface-card-border);
+            border-radius: var(--bubble-radius);
+            background-color: var(--surface-card);
+            transition: border-color 0.18s var(--ease-out), background-color 0.18s var(--ease-out);
+
+            &:hover {
+                border-color: var(--bubble-hover-bd);
+                background-color: var(--bubble-link-soft);
+            }
+        }
     }
 
     .atk-no-comment {

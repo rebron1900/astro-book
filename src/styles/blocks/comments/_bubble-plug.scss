@@ -42,7 +42,7 @@
                 transition: all 0.16s var(--ease-out);
 
                 &:hover {
-                    border-color: color-mix(in srgb, var(--color-link) 32%, transparent);
+                    border-color: var(--bubble-hover-bd);
                     color: var(--color-link);
                 }
 
@@ -115,6 +115,11 @@
         overflow-x: hidden;
         overflow-y: auto;
         scrollbar-width: thin;
+        transition: border-color 0.2s var(--ease-out);
+
+        &:hover {
+            border-color: var(--bubble-hover-bd);
+        }
 
         > :first-child {
             margin-top: 0;
