@@ -17,7 +17,7 @@
         }
 
         &:focus-within {
-            border-color: var(--color-link);
+            border-color: color-mix(in srgb, var(--color-link) 32%, var(--surface-card-border));
             box-shadow: 0 0 0 3px var(--bubble-link-soft);
             outline: 0;
         }
@@ -186,7 +186,7 @@
     > .atk-main-editor > .atk-textarea-wrap {
         position: relative;
         margin: 0;
-        padding: 4px 14px 6px;
+        padding: 4px 14px 2px;
         border: 0;
         background-color: transparent;
     }
@@ -256,28 +256,25 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        padding: 6px 14px 12px;
+        gap: 4px 8px;
+        padding: 4px 14px 8px;
         border: 0;
         background-color: transparent;
     }
 
-    .atk-bottom-left {
-        display: flex;
-        flex: 1 1 auto;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px;
-        min-width: 0;
-        margin: 0;
+    /* 展平 bottom-left 包装层：空 state-wrap 不占位；回复横幅整行通栏，按钮与发送键仍在下一行同排 */
+    > .atk-main-editor > .atk-bottom > .atk-bottom-left {
+        display: contents;
 
-        > .atk-state-wrap {
+        > .atk-state-wrap:empty {
+            display: none;
+        }
+
+        > .atk-state-wrap:not(:empty) {
+            flex: 1 1 100%;
+            width: 100%;
+            min-width: 0;
             margin: 0;
-
-            &:not(:empty) {
-                flex: 0 0 100%;
-                margin-bottom: 4px;
-            }
         }
     }
 
@@ -328,18 +325,21 @@
 
     .atk-bottom .atk-plug-btn-wrap {
         display: inline-flex;
+        flex: 1 1 auto;
         flex-wrap: wrap;
         align-items: center;
         gap: 4px;
+        min-width: 0;
     }
 
-    .atk-bottom .atk-plug-btn {
+    .atk-bottom .atk-plug-btn-wrap .atk-plug-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 5px;
         height: 32px;
         min-width: 34px;
+        margin-right: 0;
         padding: 0 10px;
         border: 1px solid transparent;
         border-radius: var(--bubble-radius);
@@ -365,7 +365,7 @@
         }
 
         &.active {
-            border-color: color-mix(in srgb, var(--color-link) 30%, transparent);
+            border-color: transparent;
             background-color: var(--bubble-link-soft);
             color: var(--color-link);
             font-weight: 600;
@@ -392,7 +392,7 @@
         align-items: center;
         justify-content: center;
         min-width: 80px;
-        height: 33px;
+        height: 32px;
         margin: 0;
         padding: 0 16px;
         border: 0;
@@ -402,7 +402,7 @@
         color: var(--body-background);
         font-size: var(--fs-xs);
         font-weight: 600;
-        line-height: 33px;
+        line-height: 32px;
         cursor: pointer;
         box-shadow: 0 2px 8px var(--bubble-link-soft);
         transition: all 0.18s var(--ease-spring);

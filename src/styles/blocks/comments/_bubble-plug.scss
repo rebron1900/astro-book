@@ -100,27 +100,61 @@
         }
     }
 
+    /* 内嵌预览纸面：与上方实色输入框、外层卡片明确分层，避免连成一片纯色区块 */
     .atk-editor-plug-preview {
-        padding: 4px 16px 8px;
-        background-color: transparent;
+        width: calc(100% - 28px);
+        height: calc(100% - 6px);
+        margin: 2px 14px 4px;
+        padding: 10px 14px;
+        border: 1px solid var(--surface-card-border);
+        border-radius: var(--bubble-radius);
+        background-color: color-mix(in srgb, var(--color-link) 3%, var(--body-background));
         font-size: var(--fs-sm);
-        line-height: var(--lh-normal);
+        line-height: 1.65;
         color: var(--body-font-color);
         overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-width: thin;
 
         > :first-child {
             margin-top: 0;
         }
 
+        > :last-child {
+            margin-bottom: 0;
+        }
+
+        p {
+            margin: 8px 0;
+        }
+
+        code {
+            padding: 0.1em 0.35em;
+            border-radius: var(--bubble-radius-sm);
+            background-color: color-mix(in srgb, var(--body-font-color) 8%, transparent);
+            color: inherit;
+        }
+
         pre {
             max-width: 100%;
-            padding: 8px 10px;
+            margin: 8px 0;
+            padding: 10px 12px;
             border: 1px solid var(--surface-card-border);
             border-radius: var(--bubble-radius-sm);
             background-color: var(--surface-card);
             color: var(--body-font-color);
+            line-height: 1.6;
             overflow-x: auto;
             font-size: var(--fs-xs);
+
+            code {
+                display: block;
+                margin: 0;
+                padding: 0;
+                background-color: transparent;
+                font-size: inherit;
+                line-height: 1.6;
+            }
 
             code span[style] {
                 color: inherit !important; /* 原因：覆盖第三方 hanabi 代码高亮的内联固定 hex 色，预览代码同样跟随主题正文字色 */
@@ -128,9 +162,11 @@
         }
 
         blockquote {
-            margin: 6px 0;
-            padding: 4px 10px;
+            margin: 8px 0;
+            padding: 6px 12px;
             border-left: 3px solid var(--color-link);
+            border-radius: 0 var(--bubble-radius-sm) var(--bubble-radius-sm) 0;
+            background-color: color-mix(in srgb, var(--color-link) 7%, transparent);
             color: var(--text-muted);
         }
     }
@@ -321,7 +357,7 @@
         }
 
         > .atk-main-editor > .atk-textarea-wrap {
-            padding: 4px 12px 6px;
+            padding: 4px 12px 2px;
         }
 
         .textarea-float-label {
