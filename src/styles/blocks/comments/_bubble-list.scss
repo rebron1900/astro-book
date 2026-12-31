@@ -346,7 +346,7 @@
         width: auto;
         max-width: calc(100% - 24px);
         padding: 3px 12px;
-        border: 1px solid var(--gray-200);
+        border: 1px solid var(--surface-card-border);
         border-radius: var(--bubble-radius);
         background-color: var(--body-background);
         color: var(--color-link);
@@ -354,7 +354,12 @@
         line-height: 1.4;
         transform: none;
         cursor: pointer;
-        transition: background-color 0.16s;
+        transition: background-color 0.16s, border-color 0.16s;
+
+        &:hover {
+            border-color: var(--bubble-hover-bd);
+            background-color: var(--bubble-link-soft);
+        }
     }
 
     /* 操作栏：PC hover / focus-within 浮现胶囊，触屏与窄屏常驻淡色 */
@@ -418,6 +423,13 @@
         &.atk-btn-confirm {
             background-color: var(--red-soft);
             color: var(--body-font-color);
+        }
+    }
+
+    /* 操作胶囊整体 hover 描边（仅精确指针，避免触屏 sticky hover 给无边框胶囊描边） */
+    @media (hover: hover) {
+        .atk-actions:hover {
+            border-color: var(--bubble-hover-bd);
         }
     }
 
