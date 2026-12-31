@@ -10,6 +10,16 @@
     "last_entry_at": "2026-11-10T08:08:00.000Z"
   },
   {
+    "id": 28,
+    "title": "三棵树阁",
+    "site_url": "http://www.sksren.com",
+    "reason": "error",
+    "first_seen_at": "2026-12-31T17:51:48.977Z",
+    "feed_url": "http://www.sksren.com/feed",
+    "error": "由于意外的 HTTP 状态码 522，网站暂不可用。这不是 Miniflux 的问题，请稍后重试。",
+    "last_entry_at": "2026-12-31T07:38:52.000Z"
+  },
+  {
     "id": 212,
     "title": "Frevia's Blog!",
     "site_url": "https://www.frevia.me",

@@ -103,19 +103,6 @@
     "update_timestamp": 1798703280000
   },
   {
-    "title": "试用Helium浏览器",
-    "url": "https://www.sksren.com/archives/2225.html",
-    "published_at": "2026-12-31T07:38:52Z",
-    "created_at": "2026-12-31T11:03:19.617528Z",
-    "feed": {
-      "id": 28,
-      "site_url": "http://www.sksren.com",
-      "title": "三棵树阁"
-    },
-    "feed_id": 28,
-    "update_timestamp": 1798702732000
-  },
-  {
     "title": "写在 2026 的尾巴，2027 见",
     "url": "https://hellodk.cn/post/1232",
     "published_at": "2026-12-31T07:37:44Z",
@@ -298,6 +285,19 @@
     "update_timestamp": 1798646400000
   },
   {
+    "title": "许木的2026：陪伴折腾博客的一年",
+    "url": "https://fangtang.net/post/xumu-2026",
+    "published_at": "2026-12-30T16:00:00Z",
+    "created_at": "2026-12-31T17:03:21.38644Z",
+    "feed": {
+      "id": 195,
+      "site_url": "https://fangtang.net",
+      "title": "方糖"
+    },
+    "feed_id": 195,
+    "update_timestamp": 1798646400000
+  },
+  {
     "title": "时隔多年重回华强北：顺道修了个 Switch 屏幕，偶遇二手手机超市",
     "url": "https://plogs.top/2026/12/30/huaqiangbei-switch-screen-repair/",
     "published_at": "2026-12-30T15:09:18Z",
@@ -374,6 +374,18 @@
     },
     "feed_id": 42,
     "update_timestamp": 1798612001000
+  },
+  {
+    "title": "上下文压缩与管理",
+    "url": "https://blog.xlab.app/p/4266d352/",
+    "published_at": "2026-12-30T04:06:40.000Z",
+    "feed": {
+      "id": 51,
+      "site_url": "https://blog.xlab.app",
+      "title": "明天的乌云"
+    },
+    "feed_id": 51,
+    "update_timestamp": 1798603600000
   },
   {
     "title": "Toots 451 2026 Dec.20 - Dec.26",
@@ -842,19 +854,6 @@
     },
     "feed_id": 214,
     "update_timestamp": 1797990300000
-  },
-  {
-    "title": "我的2026",
-    "url": "https://fangtang.net/post/wo-de-2026",
-    "published_at": "2026-12-22T16:00:00Z",
-    "created_at": "2026-12-23T16:03:21.960728Z",
-    "feed": {
-      "id": 195,
-      "site_url": "https://fangtang.net",
-      "title": "方糖"
-    },
-    "feed_id": 195,
-    "update_timestamp": 1797955200000
   },
   {
     "title": "12月周记二",
@@ -1500,18 +1499,6 @@
     },
     "feed_id": 199,
     "update_timestamp": 1784499420000
-  },
-  {
-    "title": "Harness Engineering实践和分享",
-    "url": "https://blog.xlab.app/p/c3ac2cfd/",
-    "published_at": "2026-06-28T12:51:06.000Z",
-    "feed": {
-      "id": 51,
-      "site_url": "https://blog.xlab.app",
-      "title": "明天的乌云"
-    },
-    "feed_id": 51,
-    "update_timestamp": 1782651066000
   },
   {
     "title": "领克900半年使用体验",
