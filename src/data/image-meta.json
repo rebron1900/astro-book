@@ -12874,5 +12874,9 @@
   "size_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01MB4SQSW405SNWTVEG1F0D8RG.jpeg": {
     "width": 1920,
     "height": 4160
+  },
+  "error_https://s3.996288.xyz/01SV363TAXYS6VB89TAX89H6N9/attachment/original/01MB4VGGKSVAXAG9FB3ESYW4DC.jpeg": {
+    "timestamp": 1798680904806,
+    "error": "图片头字节里没有可识别的尺寸"
   }
 }
