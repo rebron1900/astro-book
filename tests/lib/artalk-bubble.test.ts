@@ -373,9 +373,10 @@ describe('Artalk 气泡评论区增强逻辑', () => {
 });
 
 describe('评论区样式与装配约束', () => {
-    it('ARTALK_BUBBLE_INIT_CONF 强制 flatMode + 固定编辑器，避免服务端 flatMode:false 覆盖', () => {
+    it('ARTALK_BUBBLE_INIT_CONF 强制 flatMode + 固定编辑器，且不覆写评论排序参数', () => {
         expect(ARTALK_BUBBLE_INIT_CONF).toMatchObject({ flatMode: true, editorTravel: false, preferRemoteConf: false });
-        expect(typeof ARTALK_BUBBLE_INIT_CONF.listFetchParamsModifier).toBe('function');
+        expect('listFetchParamsModifier' in ARTALK_BUBBLE_INIT_CONF).toBe(false);
+        expect('sort_by' in ARTALK_BUBBLE_INIT_CONF).toBe(false);
     });
 
     it('Comments.astro 在 Artalk.css 之后加载自定义样式，并正确挂载/清理增强', () => {
@@ -456,11 +457,11 @@ describe('评论区样式与装配约束', () => {
         expect(limitBtn).toContain('transform: none');
     });
 
-    it('评论默认按发布时间正序（date_asc）请求，且 footer 操作项原生右边距被重置', () => {
-        const params: { sort_by?: 'date_asc' | 'date_desc' | 'vote'; limit?: number } = { sort_by: 'date_desc', limit: 20 };
-        ARTALK_BUBBLE_INIT_CONF.listFetchParamsModifier(params);
-        expect(params.sort_by).toBe('date_asc');
-        expect(params.limit).toBe(20);
+    it('评论排序不覆写 sort_by（恢复 Artalk 原生默认），且 footer 操作项原生右边距被重置', () => {
+        expect('listFetchParamsModifier' in ARTALK_BUBBLE_INIT_CONF).toBe(false);
+        const astro = readFileSync('src/components/islands/Comments.astro', 'utf8');
+        expect(astro).not.toContain('listFetchParamsModifier');
+        expect(astro).not.toContain('sort_by');
 
         const css = compile('src/styles/blocks/comments.scss', { style: 'expanded', quietDeps: true }).css.replace(/\/\*[\s\S]*?\*\//g, '');
         const footerRule = (css.match(/[^{}]*\{[^{}]*\}/g) || []).find((b) => b.split('{')[0].trim() === '.at-bubble .atk-comment > .atk-main > .atk-footer .atk-actions > span:not(:last-child):not(.atk-hide)');

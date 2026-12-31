@@ -164,8 +164,10 @@ const CHUNK_BASE_BYTES = {
     photos: 69914,
     links: 18460,
     index: 30005,
-    // 2026-12-30 Artalk 气泡评论区：Comments 为按需加载独立 chunk（仅挂载评论区页面引入，不进 BaseLayout），origin/main 原为 4,668 B
-    Comments: 33667
+    // 2026-12-30 Artalk 气泡评论区：Comments 为按需加载独立 chunk（仅挂载评论区页面引入，不进 BaseLayout）
+    // 2026-12-31 校准：原生主题变量改造后 origin/main@865789a 实测已为 35,183 B（原基线 33,667 B 余量仅剩 168 B）；
+    // 本分支增加预览面板分层与底栏/激活态精修后实测 36,179 B（较 origin/main +996 B），同步校准基线（仍按 +5% 上限约束）
+    Comments: 36179
 };
 // 2026-12-30 实测校准：origin/main@f7a14f5 总 CSS 为 697,210 B（未超原上限 681,640×1.05=715,722 B）；
 // 本分支 Comments chunk 4,668→33,667 B，_shell-base.scss 移除全局编辑器阴影覆盖使非 Comments 部分净减 47 B，总实测 726,162 B。
