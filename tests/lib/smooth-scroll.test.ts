@@ -1,5 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
-import { createSmoothScrollController, type SmoothScrollDeps } from '../../src/lib/client/smooth-scroll';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+    cancelSmoothScroll,
+    createSmoothScrollController,
+    initSmoothScroll,
+    type SmoothScrollDeps
+} from '../../src/lib/client/smooth-scroll';
 
 type MockEl = {
     nodeType: number;
@@ -10,6 +15,7 @@ type MockEl = {
     clientHeight: number;
     classList: { contains: (cls: string) => boolean };
     matches: (sel: string) => boolean;
+    closest?: (sel: string) => MockEl | null;
 };
 
 function makeHarness(opts: { maxScroll?: number; initialScroll?: number; reducedMotion?: boolean } = {}) {
@@ -79,6 +85,14 @@ function makeHarness(opts: { maxScroll?: number; initialScroll?: number; reduced
         now: () => clock,
         getComputedStyle: (el) => (styles.get(el as MockEl) ?? { overflowY: 'visible', overscrollBehaviorY: 'auto', position: 'static' }) as any
     };
+    win.performance = { now: () => clock };
+    win.getComputedStyle = deps.getComputedStyle;
+    win.requestAnimationFrame = (cb: (t: number) => void) => {
+        const id = nextRafId++;
+        rafQueue.set(id, cb);
+        return id;
+    };
+    win.cancelAnimationFrame = (id: number) => rafQueue.delete(id);
 
     const dispatch = (type: string, event: Record<string, unknown>) => {
         const e = {
@@ -128,6 +142,7 @@ function makeHarness(opts: { maxScroll?: number; initialScroll?: number; reduced
         stepFrames,
         scrollCalls,
         pendingRafCount: () => rafQueue.size,
+        pendingCallbacks: () => [...rafQueue.values()],
         advanceClock: (ms: number) => {
             clock += ms;
         },
@@ -148,6 +163,7 @@ function makeChild(h: ReturnType<typeof makeHarness>, tag: string, style: Record
         clientHeight: 0,
         classList: { contains: () => false },
         matches: (sel) => sel.split(', ').some((s) => s === tag || (s.startsWith('.') && tag === s.slice(1))),
+        closest: () => null,
         ...extra
     };
     h.setStyle(el, style);
@@ -370,5 +386,188 @@ describe('smooth-scroll 页面滚动阻尼', () => {
         h.stepFrames(80);
         expect(h.win.scrollY).toBeCloseTo(100, 0);
         c2.destroy();
+    });
+
+    describe('外部平滑滚动（悬浮栏回到顶部 / 到评论区）与阻尼互不冲突', () => {
+        afterEach(() => {
+            vi.unstubAllGlobals();
+        });
+
+        function mountActive(h: ReturnType<typeof makeHarness>) {
+            vi.stubGlobal('window', h.win);
+            vi.stubGlobal('document', h.doc);
+            const cleanup = initSmoothScroll();
+            return cleanup;
+        }
+
+        it('阻尼 rAF 运行中调用 cancelSmoothScroll(true) 立即停帧并同步真实位置，后续原生滚动不被覆盖', () => {
+            const h = makeHarness({ initialScroll: 500 });
+            const cleanup = mountActive(h);
+            try {
+                h.dispatch('wheel', { deltaY: 240 });
+                h.stepFrames(3);
+                expect(h.pendingRafCount()).toBe(1);
+
+                cancelSmoothScroll(true);
+                expect(h.pendingRafCount()).toBe(0);
+                const atCancel = h.win.scrollY;
+                const callsAtCancel = h.scrollCalls.length;
+
+                // 模拟外部 smooth scrollTo 持续前进
+                h.win.scrollY = 2400;
+                h.dispatch('scroll', {});
+                h.stepFrames(20);
+                expect(h.win.scrollY).toBe(2400);
+                expect(h.win.scrollY).not.toBe(atCancel);
+                // cancel 之后未再发出任何阻尼 scrollTo
+                expect(h.scrollCalls.slice(callsAtCancel)).toHaveLength(0);
+            } finally {
+                cleanup();
+            }
+        });
+
+        it('原生平滑滚动活跃期间滚轮接管：先发一次 instant 终止原生滚动，再从当前位置阻尼前进且不被 onScroll 掐断', () => {
+            const h = makeHarness({ initialScroll: 3000 });
+            const cleanup = mountActive(h);
+            try {
+                cancelSmoothScroll(true);
+                h.win.scrollY = 2960;
+                h.dispatch('scroll', {}); // 原生平滑滚动推进并刷新窗口
+
+                const callsBefore = h.scrollCalls.length;
+                const ev = h.dispatch('wheel', { deltaY: 240 });
+                expect(ev.preventDefault).toHaveBeenCalledTimes(1);
+                expect(h.scrollCalls[callsBefore]).toEqual({ top: 2960, behavior: 'instant' });
+
+                // 模拟外部迟到的原生 scroll 事件（位置略有偏差），随后推进多帧阻尼
+                const positions = h.stepFrames(40);
+                expect(positions.length).toBeGreaterThan(10);
+                expect(h.win.scrollY).toBeGreaterThan(3100);
+                expect(h.win.scrollY).toBeCloseTo(2960 + 240, 0);
+            } finally {
+                cleanup();
+            }
+        });
+
+        it('programmaticActive 过期（窗口内无 scroll 刷新）后，普通 wheel 不发额外的前置 instant scrollTo', () => {
+            const h = makeHarness({ initialScroll: 3000 });
+            const cleanup = mountActive(h);
+            try {
+                cancelSmoothScroll(true);
+                h.advanceClock(250); // 超过 180ms 窗口且无 scroll 事件刷新
+
+                const callsBefore = h.scrollCalls.length;
+                h.dispatch('wheel', { deltaY: 120 });
+                expect(h.scrollCalls.length).toBe(callsBefore); // 同步阶段无额外 scrollTo
+                h.stepFrames(2);
+                expect(h.scrollCalls.every((c) => c.top !== 3000)).toBe(true); // 全是阻尼推进位置
+            } finally {
+                cleanup();
+            }
+        });
+
+        it('终止原生平滑后 120ms 窗口内的残余合成帧偏移被吸收进阻尼位置，不触发 stop 掐断', () => {
+            const h = makeHarness({ initialScroll: 2000, maxScroll: 8000 });
+            const cleanup = mountActive(h);
+            try {
+                cancelSmoothScroll(true);
+                h.dispatch('wheel', { deltaY: 240 });
+                h.stepFrames(2);
+
+                // 模拟浏览器取消原生平滑后异步提交一帧 -44px 残余漂移（随后紧接一帧阻尼推进）
+                h.win.scrollY -= 44;
+                h.dispatch('scroll', {});
+                const positions = h.stepFrames(1);
+                // 继续手动逐帧推进（避免 harness 用累计历史 scrollCalls 重放旧 scroll 事件）
+                let clockT = 1200;
+                for (let i = 0; i < 80 && h.pendingRafCount(); i++) {
+                    clockT += 16.67;
+                    const cbs = h.pendingCallbacks();
+                    for (const cb of cbs) cb(clockT);
+                    h.dispatch('scroll', {});
+                    positions.push(h.win.scrollY);
+                }
+                // 若未吸收漂移，onScroll 会把阻尼 stop 掉并停在残余位置附近
+                expect(positions.length).toBeGreaterThan(10);
+                expect(h.win.scrollY).toBeGreaterThan(2100);
+                expect(h.win.scrollY).toBeCloseTo(2000 - 44 + 240, 0);
+            } finally {
+                cleanup();
+            }
+        });
+
+        it('pointerdown / touchstart / INTERRUPT_KEYS 清除 programmatic 标记，后续 wheel 不发前置 instant', () => {
+            const h = makeHarness({ initialScroll: 1000 });
+            const cleanup = mountActive(h);
+            try {
+                for (const [type, extra] of [
+                    ['pointerdown', {}],
+                    ['touchstart', {}],
+                    ['keydown', { key: 'PageDown' }]
+                ] as const) {
+                    cancelSmoothScroll(true);
+                    h.dispatch(type, extra);
+                    const callsBefore = h.scrollCalls.length;
+                    h.dispatch('wheel', { deltaY: 120 });
+                    expect(h.scrollCalls.length).toBe(callsBefore);
+                    h.stepFrames(60);
+                }
+            } finally {
+                cleanup();
+            }
+        });
+
+        it('[data-floating-rail] 内的 fixed 元素不绕过阻尼，其他 fixed 元素仍放行原生', () => {
+            const h = makeHarness({ initialScroll: 1000 });
+            const c = createSmoothScrollController(h.deps);
+            const rail = makeChild(h, 'nav', { position: 'fixed', overflowY: 'visible', overscrollBehaviorY: 'auto' });
+            (rail as any).closest = (sel: string) => (sel === '[data-floating-rail]' ? rail : null);
+            const btn = makeChild(h, 'button', { position: 'relative', overflowY: 'visible', overscrollBehaviorY: 'auto' });
+            btn.parentNode = rail;
+            (btn as any).closest = (sel: string) => (sel === '[data-floating-rail]' ? rail : null);
+
+            const onBtn = h.dispatch('wheel', { deltaY: 120, target: btn, composedPath: () => [btn, rail, h.body, h.docEl] });
+            expect(onBtn.preventDefault).toHaveBeenCalledTimes(1);
+            h.stepFrames(40);
+            expect(h.win.scrollY).toBeCloseTo(1120, 0);
+
+            const otherFixed = makeChild(h, 'aside', { position: 'fixed', overflowY: 'visible', overscrollBehaviorY: 'auto' });
+            const onOther = h.dispatch('wheel', { deltaY: 120, target: otherFixed, composedPath: () => [otherFixed, h.body, h.docEl] });
+            expect(onOther.preventDefault).not.toHaveBeenCalled();
+            c.destroy();
+        });
+
+        it('模拟 back-to-top 冲突场景：pointerdown→尾随 wheel→cancelSmoothScroll(true) 与直接 cancelSmoothScroll(true) 均不回拉', () => {
+            const h = makeHarness({ initialScroll: 4800, maxScroll: 8000 });
+            const cleanup = mountActive(h);
+            try {
+                // 场景 1：点击前的 pointerdown 停了 rAF，但 pointerdown 与 click 之间夹了尾随 wheel 重启 rAF
+                h.dispatch('pointerdown', {});
+                h.dispatch('wheel', { deltaY: 120 });
+                h.stepFrames(2);
+                expect(h.pendingRafCount()).toBe(1);
+
+                cancelSmoothScroll(true); // back-to-top 在原生平滑跳转前调用
+                // 原生平滑滚动从当前位置一路到 5347
+                let y = h.win.scrollY;
+                for (let i = 1; i <= 30; i++) {
+                    y = h.win.scrollY + (5347 - h.win.scrollY) * 0.2;
+                    h.win.scrollY = y;
+                    h.dispatch('scroll', {});
+                    // 手动执行残留 rAF 回调以验证不会写回旧 target
+                    for (const cb of h.pendingCallbacks()) cb(1000 + i * 16.7);
+                }
+                expect(h.win.scrollY).toBeGreaterThan(5000);
+
+                // 场景 2：无 pointerdown（键盘 Enter 或程序 .click()）直接跳转回顶
+                cancelSmoothScroll(true);
+                h.win.scrollY = 0;
+                h.dispatch('scroll', {});
+                for (const cb of h.pendingCallbacks()) cb(2000);
+                expect(h.win.scrollY).toBe(0);
+            } finally {
+                cleanup();
+            }
+        });
     });
 });

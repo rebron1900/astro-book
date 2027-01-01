@@ -9,6 +9,8 @@
  * 事件委托挂在 document 上只绑一次，兼容 ClientRouter 换页。
  */
 
+import { cancelSmoothScroll } from './smooth-scroll';
+
 const RING_RADIUS = 12.6;
 const RING_CIRC = 2 * Math.PI * RING_RADIUS;
 const SCROLL_SHOW_THRESHOLD = 120;
@@ -111,6 +113,7 @@ export default function initBackToTop() {
         if (topBtn) {
             event.preventDefault();
             triggerFireAnimation(topBtn);
+            cancelSmoothScroll(true);
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
         }
@@ -119,7 +122,10 @@ export default function initBackToTop() {
             event.preventDefault();
             triggerFireAnimation(commentBtn);
             const anchor = document.getElementById('join-comments');
-            anchor?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (anchor) {
+                cancelSmoothScroll(true);
+                anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         }
     };
 

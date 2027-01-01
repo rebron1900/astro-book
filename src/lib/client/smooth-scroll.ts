@@ -69,9 +69,21 @@ const clamp = (v: number, min: number, max: number): number => (v < min ? min : 
 
 export interface SmoothScrollController {
     stop: (syncToActual?: boolean) => void;
+    cancel: (markProgrammatic?: boolean) => void;
     destroy: () => void;
     /** 仅供调试/测试读取当前状态 */
     isRunning: () => boolean;
+}
+
+/** 当前挂载的控制器实例（供悬浮工具栏等外部平滑滚动调用 cancelSmoothScroll） */
+let activeController: SmoothScrollController | null = null;
+
+/**
+ * 外部程序化平滑滚动（如回到顶部 / 跳评论区）前调用：立即停掉阻尼 rAF 并同步到真实位置，
+ * markProgrammatic 为 true 时标记一段短窗口，避免随后的原生平滑滚动或滚轮接管互相打架。
+ */
+export function cancelSmoothScroll(markProgrammatic = false): void {
+    activeController?.cancel(markProgrammatic);
 }
 
 export function createSmoothScrollController(
@@ -99,6 +111,9 @@ export function createSmoothScrollController(
     let lastWheelAt = 0;
     let lastWheelDelta = 0;
     let writing = false;
+    let programmaticActive = false;
+    let programmaticUntil = 0;
+    let absorbNativeDriftUntil = 0;
     let destroyed = false;
 
     const getMaxScroll = (): number => {
@@ -165,7 +180,8 @@ export function createSmoothScrollController(
 
             const style = deps.getComputedStyle(el);
             if (!style) continue;
-            if (style.position === 'fixed') return true; // 固定定位侧栏/工具条/遮罩不驱动主文档阻尼
+            // 固定定位侧栏/遮罩不驱动主文档阻尼；悬浮工具栏（28px 小按钮）本身放行页面阻尼，避免指针停在上面时绕过阻尼
+            if (style.position === 'fixed' && !el.closest?.('[data-floating-rail]')) return true;
 
             const oy = style.overflowY;
             const oby = style.overscrollBehaviorY;
@@ -253,6 +269,20 @@ export function createSmoothScrollController(
 
         event.preventDefault();
         const now = deps.now();
+        if (programmaticActive) {
+            programmaticActive = false;
+            if (now < programmaticUntil) {
+                // 原生平滑滚动途中用户滚轮接管：先发 instant 终止在途原生动画，避免下一帧 onScroll 误判外部跳转掐断阻尼
+                writing = true;
+                try {
+                    win.scrollTo({ top: win.scrollY, left: win.scrollX, behavior: 'instant' });
+                } finally {
+                    writing = false;
+                }
+                // 浏览器取消原生平滑后仍可能提交 1 帧残余合成位置，留短窗口由 onScroll 吸收偏移而非停掉阻尼
+                absorbNativeDriftUntil = now + 120;
+            }
+        }
         if (!running) {
             running = true;
             current = win.scrollY;
@@ -270,12 +300,23 @@ export function createSmoothScrollController(
 
     const onScroll = (): void => {
         if (writing) return;
+        if (programmaticActive) {
+            programmaticUntil = deps.now() + 180;
+        }
         if (!running) {
             current = target = lastApplied = win.scrollY;
             return;
         }
         // 与上一帧自己写入的位置不一致 → 外部 scrollTo / 锚点平滑滚动 / 拖滚动条等，立即让位
         if (Math.abs(win.scrollY - lastApplied) > 2) {
+            if (deps.now() < absorbNativeDriftUntil) {
+                // 刚终止原生平滑滚动后的残余提交帧：把漂移量平移进 current/target，保持相对步长不变、不回拉也不停帧
+                const drift = win.scrollY - lastApplied;
+                current += drift;
+                target = clamp(target + drift, 0, getMaxScroll());
+                lastApplied = win.scrollY;
+                return;
+            }
             stop(true);
         }
     };
@@ -283,14 +324,17 @@ export function createSmoothScrollController(
     const onKeyDown = (event: KeyboardEvent): void => {
         if (!INTERRUPT_KEYS.has(event.key)) return;
         if (isTypingTarget(event.target)) return;
+        programmaticActive = false;
         if (running) stop(true);
     };
 
     const onPointerDown = (): void => {
+        programmaticActive = false;
         if (running) stop(true);
     };
 
     const onTouchStart = (): void => {
+        programmaticActive = false;
         if (running) stop(true);
     };
 
@@ -314,9 +358,19 @@ export function createSmoothScrollController(
 
     return {
         stop,
+        cancel: (markProgrammatic = false) => {
+            stop(true);
+            if (markProgrammatic) {
+                programmaticActive = true;
+                programmaticUntil = deps.now() + 180;
+            } else {
+                programmaticActive = false;
+            }
+        },
         isRunning: () => running,
         destroy: () => {
             destroyed = true;
+            programmaticActive = false;
             stop(true);
             win.removeEventListener('wheel', onWheel);
             win.removeEventListener('scroll', onScroll);
@@ -340,7 +394,13 @@ export function initSmoothScroll(): () => void {
         now: () => win.performance.now(),
         getComputedStyle: (el) => win.getComputedStyle(el)
     });
-    return () => controller.destroy();
+    activeController = controller;
+    return () => {
+        controller.destroy();
+        if (activeController === controller) {
+            activeController = null;
+        }
+    };
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
