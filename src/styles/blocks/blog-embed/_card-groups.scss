@@ -19,10 +19,8 @@
     align-self: start;
 }
 
-/* 卡片自带外壳（blog-embed-card / blog-bookmark / og-card）的上下外边距归 0，避免与 grid gap 叠加 */
-.blog-card-group .blog-embed-card,
-.blog-card-group .blog-bookmark,
-.blog-card-group .og-card {
+/* 进组卡片外壳（blog-embed-card）的上下外边距归 0，避免与 grid gap 叠加 */
+.blog-card-group .blog-embed-card {
     margin: 0;
 }
 
