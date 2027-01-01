@@ -23,6 +23,7 @@ import BookmarkBlock from './BookmarkBlock.astro';
 import EmbedBlock from './EmbedBlock.astro';
 import VideoBlock from './VideoBlock.astro';
 import { attachBlockCaptions } from '../../lib/blog/block-captions';
+import { groupAdjacentCards } from '../../lib/blog/group-cards';
 
 interface Props {
     content: string;
@@ -30,7 +31,7 @@ interface Props {
 }
 
 const { content, components: extra } = Astro.props;
-const preparedContent = attachBlockCaptions(content);
+const preparedContent = groupAdjacentCards(attachBlockCaptions(content));
 const components: Record<string, unknown> = {
     pre: CodeSlot,
     img: RemotePicture,

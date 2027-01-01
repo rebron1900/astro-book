@@ -1,0 +1,37 @@
+/* ==========================================================================
+   正文连续同类型卡片多列分组（group-cards.ts 生成 .blog-card-group）
+   - 宽屏双列；< 70rem（1120px）时侧栏挤占使正文 < 580px，回退单列避免卡片过窄
+   - 不用 container-type: inline-size，避免 containment 改变 fixed 浮层/lightbox 定位上下文
+   ========================================================================== */
+
+.blog-card-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0.8rem;
+    /* 1.25rem：与 _reaction.scss 一致，给互动角标下探 11px 留足空间 */
+    row-gap: 1.25rem;
+    margin: 1.4rem 0;
+}
+
+.blog-card-group > * {
+    min-width: 0;
+    margin-block: 0;
+    align-self: start;
+}
+
+/* 进组卡片外壳（blog-embed-card）的上下外边距归 0，避免与 grid gap 叠加 */
+.blog-card-group .blog-embed-card {
+    margin: 0;
+}
+
+/* 防嵌套：neodb/reading/media 与 strava/health 内层网格在宽屏自带双列，进组后必须覆写为单列，避免压成 1/4 宽 */
+.blog-card-group .blog-embed-card .neodb-cards,
+.blog-card-group .blog-embed-card .strava-cards {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 70rem) {
+    .blog-card-group {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

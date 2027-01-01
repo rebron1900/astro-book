@@ -71,7 +71,7 @@
 | `pages/activity.scss` | `pages/activity/` | 3 |
 | `pages/links.scss` | `pages/links/` | 3 |
 | `blocks/_newsletter.scss` | `blocks/newsletter/` | 3 个规则子模块 + 1 个纯 mixin `_mixins.scss` |
-| `blocks/_blog-embed.scss` | `blocks/blog-embed/` | 3 |
+| `blocks/_blog-embed.scss` | `blocks/blog-embed/` | 4 |
 | `blocks/_music-mini.scss` | `blocks/music-mini/` | 3 |
 | `blocks/timeline-sidebar/_health.scss` | `blocks/timeline-sidebar/health/` | 2 |
 
