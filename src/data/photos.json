@@ -1,6 +1,6 @@
 {
-  "rev": 1031,
-  "generatedAt": "2026-12-27T12:25:04.232Z",
+  "rev": 1053,
+  "generatedAt": "2027-01-01T07:52:47.285Z",
   "albums": [
     {
       "id": "alb_b8fd56ca50bab9a6",
@@ -169,6 +169,18 @@
       "sortOrder": 1797501250178,
       "createdAt": "2026-12-17T09:54:10.178Z",
       "updatedAt": "2026-12-17T09:54:24.757Z"
+    },
+    {
+      "id": "alb_62d387340ec37123",
+      "slug": "20260-kua-nian",
+      "title": "2026跨年",
+      "description": "",
+      "coverPhotoId": "ph_f9b0e12f5d896c6a3828",
+      "coverUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_f9b0e12f5d896c6a3828/thumb.webp",
+      "photoCount": 15,
+      "sortOrder": 1798787939255,
+      "createdAt": "2027-01-01T07:18:59.255Z",
+      "updatedAt": "2027-01-01T07:21:06.709Z"
     }
   ],
   "photos": [
@@ -15853,6 +15865,561 @@
       "hue": 200,
       "sat": 0.02,
       "light": 0.52,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_f9b0e12f5d896c6a3828",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "暖灯小吧台",
+      "caption": "暖黄串灯与竹帘下的吧台，散落着小物件与绿植，氛围温馨。",
+      "width": 4000,
+      "height": 3000,
+      "thumbHash": "FSkKDYKkSIdYh3hgiIiId6NEgG0E",
+      "dateTaken": "2026-12-31T11:10:57.000Z",
+      "city": "",
+      "tags": [
+        "室内",
+        "暖调",
+        "静物"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/50s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 288
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_f9b0e12f5d896c6a3828/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_f9b0e12f5d896c6a3828/thumb.webp",
+      "dominantColor": "#6b573d",
+      "hue": 34,
+      "sat": 0.28,
+      "light": 0.33,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_6bafc96c1cf604db8481",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "夜色中的小院餐厅",
+      "caption": "夜晚亮着霓虹招牌的小院，白墙砖房与户外桌椅透着暖意。",
+      "width": 4000,
+      "height": 3000,
+      "thumbHash": "0/cNJYQFendLlod3eXd3d5mQsQko",
+      "dateTaken": "2026-12-31T11:10:20.000Z",
+      "city": "",
+      "tags": [
+        "建筑",
+        "夜景",
+        "暖调"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/50s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 319
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_6bafc96c1cf604db8481/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_6bafc96c1cf604db8481/thumb.webp",
+      "dominantColor": "#4a4e50",
+      "hue": 200,
+      "sat": 0.04,
+      "light": 0.3,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_be9e6c1186247feb31fa",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "夜色中的心形灯拱门",
+      "caption": "夜间庭院里，木质台阶通向白色砖墙，心形暖光灯带环绕其上，植物点缀两侧。",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "kQgOHQJnV4eHCIk4l3qYh2Z6IIQH",
+      "dateTaken": "2026-12-31T11:10:28.000Z",
+      "city": "",
+      "tags": [
+        "建筑",
+        "夜景",
+        "暖调"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/33s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 783
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_be9e6c1186247feb31fa/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_be9e6c1186247feb31fa/thumb.webp",
+      "dominantColor": "#4e4a37",
+      "hue": 49,
+      "sat": 0.17,
+      "light": 0.26,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_51a2bb3e5635fd21f979",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "谧境小院夜色门庭",
+      "caption": "夜色中，小院门楣挂匾、灯影温暖，庭院深处有人影。",
+      "width": 4000,
+      "height": 3000,
+      "thumbHash": "lDkKJYTWMHJ9l3eSlFmJhnh/hvdn",
+      "dateTaken": "2026-12-31T11:11:16.000Z",
+      "city": "",
+      "tags": [
+        "建筑",
+        "夜景",
+        "暖调"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/100s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 274
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_51a2bb3e5635fd21f979/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_51a2bb3e5635fd21f979/thumb.webp",
+      "dominantColor": "#71542e",
+      "hue": 35,
+      "sat": 0.42,
+      "light": 0.31,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_5f0be903955f86969e50",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "营业中门牌与书法",
+      "caption": "粗糙墙面上悬挂着营业中的木牌，旁边是朱红色书法竖幅，暖光投下清晰影。",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "mkkKFQgHaX+HlnZYeXiIeB98+Jh4",
+      "dateTaken": "2026-12-31T11:11:25.000Z",
+      "city": "",
+      "tags": [
+        "静物",
+        "建筑",
+        "暖调"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/100s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 120
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_5f0be903955f86969e50/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_5f0be903955f86969e50/thumb.webp",
+      "dominantColor": "#8d6946",
+      "hue": 29,
+      "sat": 0.34,
+      "light": 0.41,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_0deff0bb2429c3a84ebd",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "藤编吊灯暖光",
+      "caption": "编织网格吊灯内透出暖光，在暗处映出细腻光影。",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "0ygKFQITmG+GCGiIaHNahweOdOA4",
+      "dateTaken": "2026-12-31T11:11:30.000Z",
+      "city": "",
+      "tags": [
+        "静物",
+        "室内",
+        "暖调"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/50s",
+        "focalLength": "13mm",
+        "fNumber": 5.6,
+        "iso": 123
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_0deff0bb2429c3a84ebd/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_0deff0bb2429c3a84ebd/thumb.webp",
+      "dominantColor": "#604c3a",
+      "hue": 28,
+      "sat": 0.25,
+      "light": 0.3,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_8c0cfb9ae7f80bd5c11c",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "暖光下的木质匾额",
+      "caption": "暖光照亮一块木质匾额，书法字迹古朴雅致，背景是深色木梁屋顶。",
+      "width": 4000,
+      "height": 3000,
+      "thumbHash": "VFoKHYZkV2j1aHd2iYd2hg3/0PIs",
+      "dateTaken": "2026-12-31T11:11:40.000Z",
+      "city": "",
+      "tags": [
+        "静物",
+        "室内",
+        "暖调"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/100s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 134
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_8c0cfb9ae7f80bd5c11c/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_8c0cfb9ae7f80bd5c11c/thumb.webp",
+      "dominantColor": "#81541e",
+      "hue": 33,
+      "sat": 0.63,
+      "light": 0.31,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_fc09510cca67b166dc5f",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "紫藤垂落木匾静谧",
+      "caption": "紫色花穗垂落黄墙，暖光下木匾字样与投影相映，氛围安静。",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "lTkKHQJfeHxhWIV3hneXiK+F8mgZ",
+      "dateTaken": "2026-12-31T11:12:03.000Z",
+      "city": "",
+      "tags": [
+        "静物",
+        "室内",
+        "暖调"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/100s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 211
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_fc09510cca67b166dc5f/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_fc09510cca67b166dc5f/thumb.webp",
+      "dominantColor": "#755832",
+      "hue": 35,
+      "sat": 0.4,
+      "light": 0.33,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_be3a2a8b723fab974a48",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "室内直播角",
+      "caption": "暖光室内，一人俯身在小桌前操作，周围绿植与布置构成直播角。",
+      "width": 4000,
+      "height": 3000,
+      "thumbHash": "1RgKDYQSmWhfemaMZ2Z5hTqpn/ZY",
+      "dateTaken": "2026-12-31T11:12:20.000Z",
+      "city": "",
+      "tags": [
+        "室内",
+        "人像",
+        "暖调"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/100s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 118
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_be3a2a8b723fab974a48/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_be3a2a8b723fab974a48/thumb.webp",
+      "dominantColor": "#655842",
+      "hue": 39,
+      "sat": 0.21,
+      "light": 0.33,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_7a0f87f9f4199a0e6aaf",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "绿植暖光餐厅一角",
+      "caption": "绿植垂挂、纱幔轻垂的餐厅里，几桌人围坐用餐，灯光暖黄而安静。",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "1BgKDQKZaZ+YWHgnh3enh0JtL7X2",
+      "dateTaken": "2026-12-31T11:12:32.000Z",
+      "city": "",
+      "tags": [
+        "室内",
+        "餐饮",
+        "暖调"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/100s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 167
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_7a0f87f9f4199a0e6aaf/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_7a0f87f9f4199a0e6aaf/thumb.webp",
+      "dominantColor": "#60543e",
+      "hue": 39,
+      "sat": 0.22,
+      "light": 0.31,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_882e26429167a34bf0cc",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "绿植掩映的温馨室内角",
+      "caption": "白墙上挂着彩色风景画，纱幔与吊灯垂落，粉色沙发和绿植营造出温馨沉静的角落。",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "3xgKDQKHd39oJ1bHd4OImHevm/u4",
+      "dateTaken": "2026-12-31T11:12:27.000Z",
+      "city": "",
+      "tags": [
+        "室内",
+        "植物",
+        "暖调"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/50s",
+        "focalLength": "13mm",
+        "fNumber": 5.6,
+        "iso": 148
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_882e26429167a34bf0cc/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_882e26429167a34bf0cc/thumb.webp",
+      "dominantColor": "#8d816b",
+      "hue": 39,
+      "sat": 0.14,
+      "light": 0.49,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_98439a9fd3b8d839f053",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "暖光聚餐长桌",
+      "caption": "暖光下多人围坐长桌共享丰盛饭菜，气氛热闹。",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "FSkKFQJilcpHOZj5ZoxWaWHfPffL",
+      "dateTaken": "2026-12-31T11:12:50.000Z",
+      "city": "",
+      "tags": [
+        "餐饮",
+        "室内",
+        "美食"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/50s",
+        "focalLength": "13mm",
+        "fNumber": 5.6,
+        "iso": 216
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_98439a9fd3b8d839f053/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_98439a9fd3b8d839f053/thumb.webp",
+      "dominantColor": "#6b573d",
+      "hue": 34,
+      "sat": 0.28,
+      "light": 0.33,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_499ba190ee66fc2f7c0e",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "暗夜篝火熊熊燃起",
+      "caption": "黑暗中一堆木柴燃起熊熊火焰，橙红火光映亮四周。",
+      "width": 3072,
+      "height": 4096,
+      "thumbHash": "hCgGHQYzfIRqB6vUNmhoiCOEMEMI",
+      "dateTaken": "2026-12-31T11:49:38.000Z",
+      "city": "",
+      "tags": [
+        "夜景",
+        "暖调",
+        "自然风光"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/240s",
+        "focalLength": "13mm",
+        "fNumber": 2.57,
+        "iso": 71
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_499ba190ee66fc2f7c0e/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_499ba190ee66fc2f7c0e/thumb.webp",
+      "dominantColor": "#210d03",
+      "hue": 20,
+      "sat": 0.85,
+      "light": 0.07,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_006c451de98a9af404e7",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "2027新年装饰角",
+      "caption": "墙面上鹿与树枝彩绘，圣诞树和2027气球装点出温暖的新年氛围。",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "VDkGDQRXZ453CIiJdpc4pwaBdAWX",
+      "dateTaken": "2026-12-31T11:12:40.000Z",
+      "city": "",
+      "tags": [
+        "室内",
+        "静物",
+        "暖调"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/100s",
+        "focalLength": "7mm",
+        "fNumber": 4,
+        "iso": 267
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_006c451de98a9af404e7/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_006c451de98a9af404e7/thumb.webp",
+      "dominantColor": "#6e5233",
+      "hue": 31,
+      "sat": 0.36,
+      "light": 0.32,
+      "visibility": "public"
+    },
+    {
+      "id": "ph_ebfc31b69f137d70d9fc",
+      "albumIds": [
+        "alb_62d387340ec37123"
+      ],
+      "albumSlugs": [
+        "20260-kua-nian"
+      ],
+      "title": "暗夜焰火与飞溅星火",
+      "caption": "黑暗中手持燃烧烟花绽放金色火花，背景火光虚化成温暖光斑。",
+      "width": 3000,
+      "height": 4000,
+      "thumbHash": "jEkKNQpFd6BneKaXeHGph1aQdwV4",
+      "dateTaken": "2026-12-31T13:52:05.000Z",
+      "city": "",
+      "tags": [
+        "夜景",
+        "静物",
+        "暖调"
+      ],
+      "exif": {
+        "make": "vivo",
+        "model": "vivo X200 Pro mini",
+        "exposureTime": "1/100s",
+        "focalLength": "7mm",
+        "fNumber": 16,
+        "iso": 72
+      },
+      "gps": null,
+      "originalUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_ebfc31b69f137d70d9fc/orig.jpg",
+      "thumbUrl": "https://photos.996288.xyz/photos/pub/2027/01/ph_ebfc31b69f137d70d9fc/thumb.webp",
+      "dominantColor": "#54300d",
+      "hue": 29,
+      "sat": 0.72,
+      "light": 0.19,
       "visibility": "public"
     }
   ]
