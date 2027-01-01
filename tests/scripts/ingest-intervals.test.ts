@@ -1,4 +1,4 @@
-import { describe, expect, it, afterEach } from 'vitest';
+import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,8 +11,9 @@ import { validateDataset } from '../../scripts/lib/ingest/validate.mjs';
  *
  * golden 来源：迁移前实现（0b3487a 的 syncIntervals）在同一冻结响应 + 同一份上一版 activities.json
  * 上的产物。覆盖：分年窗口去重、轨迹缓存复用（i3）、新拉轨迹（i1）、室内活动不请求轨迹（i2）、
- * 升序输出。年窗口数量随年份变化，stub 只对「第一个 activities 请求」返回数据，之后返回 []，
- * 因此 golden 与用例不随运行年份漂移。
+ * 升序输出。stub 只对「第一个 activities 请求」返回数据，之后返回 []；
+ * 由于生产代码按当前 UTC 年生成 2015–今年 的年窗口，而 requests.json 写死到 2026，
+ * 这里仅冻结 Date 到 2026-12-31（保留真实 setTimeout，避免卡住异步/超时定时器），保证跨年运行不漂移。
  */
 
 const FIXTURES = path.join(__dirname, '..', 'fixtures', 'ingest', 'intervals');
@@ -58,7 +59,13 @@ function stubFetch(overrides: Record<string, { status: number; body?: unknown }>
     return { seen, fetchImpl };
 }
 
+beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-31T00:00:00Z'));
+});
+
 afterEach(() => {
+    vi.useRealTimers();
     for (const root of tempRoots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
