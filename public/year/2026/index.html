@@ -1,0 +1,1350 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>我的 2026 · 穿越 365 天的时间旅行</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<style>
+  :root{
+    --bg:#09090b;
+    --surface:rgba(20,20,24,0.68);
+    --surface-solid:#141418;
+    --ink:#f5f2eb;
+    --muted:#a19c92;
+    --dim:#6b675f;
+    --line:rgba(245,242,235,0.11);
+    --gold:#e2b86b;
+    --amber:#f59e0b;
+    --crimson:#ef4444;
+    --teal:#2dd4bf;
+    --violet:#a78bfa;
+    --rose:#fb7185;
+    --blue:#60a5fa;
+    --paper:#f6f1e7;
+    --paper-ink:#24201b;
+    --serif:"Noto Serif SC","Songti SC","STSong",serif;
+    --sans:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+    --brush:"Ma Shan Zheng","Kaiti SC","STKaiti",cursive;
+    --display:"Cormorant Garamond","Noto Serif SC",serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg);color:var(--ink);font-family:var(--sans);scroll-behavior:smooth;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body{background:var(--bg);color:var(--ink);overflow-x:hidden;line-height:1.8}
+
+  /* WebGL Canvas, Atmospheric Nebula & Film Grain */
+  #webgl-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none}
+  .nebula{position:fixed;inset:-20%;z-index:0;pointer-events:none;transition:background 1.2s ease;background:radial-gradient(circle at 50% 38%, rgba(226,184,107,0.16), transparent 52%), radial-gradient(circle at 20% 78%, rgba(96,165,250,0.08), transparent 45%)}
+  .film-grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(5,5,8,0.74) 100%)}
+
+  /* Cinematic HUD */
+  .hud-top{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:18px 28px;pointer-events:none;background:linear-gradient(to bottom,rgba(9,9,11,0.78),transparent)}
+  .hud-brand{display:flex;align-items:center;gap:10px;pointer-events:auto}
+  .hud-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+  .hud-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+  .hud-controls{display:flex;align-items:center;gap:10px;pointer-events:auto}
+  .audio-btn{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(18,18,22,0.68);backdrop-filter:blur(12px);color:var(--ink);font-size:12px;cursor:pointer;transition:.25s;font-family:var(--sans)}
+  .audio-btn:hover{border-color:var(--gold);color:var(--gold)}
+  .audio-bars{display:inline-flex;align-items:flex-end;gap:2px;height:11px}
+  .audio-bars span{width:2px;height:3px;background:currentColor;border-radius:1px;transition:.2s}
+  .audio-btn.playing .audio-bars span:nth-child(1){animation:eq 0.9s ease-in-out infinite}
+  .audio-btn.playing .audio-bars span:nth-child(2){animation:eq 0.65s ease-in-out 0.15s infinite}
+  .audio-btn.playing .audio-bars span:nth-child(3){animation:eq 0.8s ease-in-out 0.3s infinite}
+  @keyframes eq{0%,100%{height:3px}50%{height:11px}}
+
+  /* Right Chapter Rail */
+  .chapter-rail{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:11px}
+  .rail-item{display:flex;align-items:center;justify-content:flex-end;gap:9px;cursor:pointer;text-decoration:none}
+  .rail-label{font-size:11px;color:var(--muted);opacity:0;transform:translateX(6px);transition:.25s;white-space:nowrap;letter-spacing:.06em}
+  .rail-item:hover .rail-label,.rail-item.active .rail-label{opacity:1;transform:translateX(0);color:var(--ink)}
+  .rail-dot{width:6px;height:6px;border-radius:50%;background:rgba(245,242,235,0.28);transition:.25s}
+  .rail-item.active .rail-dot{background:var(--gold);transform:scale(1.6);box-shadow:0 0 10px var(--gold)}
+
+  /* Bottom Time Ruler */
+  .hud-bottom{position:fixed;bottom:18px;left:28px;right:28px;z-index:30;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+  .time-counter{font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.12em;background:rgba(12,12,16,0.65);backdrop-filter:blur(10px);padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+  .time-counter span{color:var(--muted);margin-left:8px;font-family:var(--sans);font-size:11.5px;letter-spacing:.04em}
+  .progress-line{position:fixed;top:0;left:0;height:2px;width:0%;z-index:40;background:linear-gradient(90deg,var(--gold),var(--teal),var(--rose))}
+
+  /* Main Container */
+  main{position:relative;z-index:10}
+  section.act{min-height:100vh;padding:120px 24px 110px;position:relative;display:flex;flex-direction:column;justify-content:center}
+  .container{max-width:1040px;width:100%;margin:0 auto}
+  .narrow{max-width:760px;width:100%;margin:0 auto}
+
+  /* Typography */
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:inline-flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.7}
+  .act-title{font-family:var(--serif);font-size:clamp(30px,5.4vw,58px);font-weight:700;line-height:1.18;letter-spacing:-.02em;margin-bottom:20px}
+  .act-lead{font-size:clamp(15.5px,1.9vw,19px);color:rgba(245,242,235,0.82);max-width:680px;line-height:1.85;font-weight:300}
+  .brush-accent{font-family:var(--brush);font-weight:400;letter-spacing:.04em}
+  .display-num{font-family:var(--display);font-variant-numeric:tabular-nums;line-height:1}
+
+  /* Prologue */
+  #act-0{min-height:100vh;text-align:center;align-items:center;padding-top:90px}
+  .hero-year{font-family:var(--display);font-size:clamp(76px,17vw,196px);font-weight:600;line-height:.92;letter-spacing:-.04em;background:linear-gradient(180deg,#fff 0%,#e9d5b0 55%,rgba(226,184,107,0.32) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin:10px 0 8px}
+  .hero-sub{font-family:var(--serif);font-size:clamp(18px,2.8vw,28px);font-weight:400;letter-spacing:.24em;color:rgba(245,242,235,0.9);margin-bottom:26px}
+  .hero-quote{max-width:590px;margin:0 auto 38px;padding:18px 24px;border-left:2px solid var(--gold);background:rgba(255,255,255,0.03);border-radius:0 12px 12px 0;text-align:left;font-family:var(--serif);font-size:14.5px;color:rgba(245,242,235,0.82);line-height:1.85}
+  .hero-quote cite{display:block;margin-top:8px;font-family:var(--mono);font-size:11px;font-style:normal;color:var(--gold);letter-spacing:.08em}
+  .start-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 30px;border-radius:999px;border:1px solid rgba(226,184,107,0.55);background:rgba(226,184,107,0.12);color:var(--ink);font-size:14px;letter-spacing:.12em;cursor:pointer;transition:.35s;backdrop-filter:blur(10px)}
+  .start-btn:hover{background:var(--gold);color:#111;transform:translateY(-2px);box-shadow:0 10px 35px rgba(226,184,107,0.28)}
+  .scroll-hint{margin-top:34px;font-size:11.5px;letter-spacing:.2em;color:var(--dim);animation:floatY 2.4s ease-in-out infinite}
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+
+  /* Glass Cards & Grids */
+  .glass{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:border-color .3s}
+  .glass:hover{border-color:rgba(245,242,235,0.24)}
+  .stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:34px 0 24px}
+  .stat-card{position:relative;overflow:hidden}
+  .stat-card .k{font-size:12px;color:var(--muted);letter-spacing:.06em;margin-bottom:8px}
+  .stat-card .v{font-family:var(--display);font-size:clamp(34px,4.2vw,46px);font-weight:600;line-height:1.05;color:#fff;font-variant-numeric:tabular-nums}
+  .stat-card .v small{font-family:var(--sans);font-size:14px;font-weight:400;color:var(--muted);margin-left:3px}
+  .stat-card .d{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.55}
+
+  /* Act 1: Work */
+  #act-1 .eyebrow{color:var(--blue)}
+  .chart-box{margin-top:24px}
+  .chart-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chart-head h3{font-family:var(--serif);font-size:16px;font-weight:600}
+  .chart-head span{font-size:12px;color:var(--muted)}
+  .chart-tooltip{font-family:var(--mono);font-size:12px;color:var(--gold);min-height:20px;margin-top:8px}
+  .arc-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:24px}
+  .arc-step{padding:16px 18px;border-radius:16px;background:rgba(255,255,255,0.03);border:1px solid var(--line)}
+  .arc-step .dt{font-family:var(--mono);font-size:11px;color:var(--blue);margin-bottom:4px}
+  .arc-step .tt{font-size:14.5px;font-weight:600;margin-bottom:4px;font-family:var(--serif)}
+  .arc-step p{font-size:12.5px;color:var(--muted);line-height:1.6}
+
+  /* Act 2: Health & Anxiety */
+  #act-2 .eyebrow{color:var(--crimson)}
+  .bp-banner{display:grid;grid-template-columns:1.1fr 1.4fr;gap:24px;align-items:center;margin:30px 0 22px;border-color:rgba(239,68,68,0.28);background:linear-gradient(135deg,rgba(45,16,18,0.68),rgba(18,18,22,0.72))}
+  .bp-meter{text-align:center;padding:14px}
+  .bp-num{font-family:var(--mono);font-size:clamp(36px,5vw,54px);font-weight:500;color:#fca5a5;letter-spacing:-.02em}
+  .bp-arrow{font-size:12px;color:var(--muted);margin:6px 0;font-family:var(--mono)}
+  .bp-ok{font-family:var(--mono);font-size:22px;color:var(--teal)}
+  .diary-fragments{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:24px}
+  .frag{padding:18px 20px;border-radius:16px;background:rgba(255,255,255,0.028);border:1px solid var(--line);position:relative}
+  .frag .fdate{font-family:var(--mono);font-size:11px;color:var(--rose);margin-bottom:8px}
+  .frag blockquote{font-family:var(--serif);font-size:14.5px;line-height:1.8;color:rgba(245,242,235,0.9)}
+  .frag .fnote{font-size:12px;color:var(--muted);margin-top:10px}
+
+  /* Act 3: Mountains & Sport */
+  #act-3 .eyebrow{color:var(--teal)}
+  .peaks-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px;margin:28px 0 24px}
+  .peak-card{padding:20px;border-radius:18px;background:linear-gradient(160deg,rgba(16,38,36,0.62),rgba(16,18,22,0.76));border:1px solid rgba(45,212,191,0.2);position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+  .peak-card:hover{border-color:var(--teal);box-shadow:0 10px 30px rgba(45,212,191,0.14)}
+  .peak-card.hero-peak{border-color:rgba(226,184,107,0.45);background:linear-gradient(160deg,rgba(52,36,16,0.65),rgba(16,18,22,0.82))}
+  .peak-date{font-family:var(--mono);font-size:11px;color:var(--teal)}
+  .peak-card.hero-peak .peak-date{color:var(--gold)}
+  .peak-name{font-family:var(--serif);font-size:21px;font-weight:700;margin:6px 0 8px}
+  .peak-metrics{font-family:var(--mono);font-size:12.5px;color:#fff;margin-bottom:8px}
+  .peak-story{font-size:12.5px;color:var(--muted);line-height:1.65}
+
+  /* Act 4: Culture / Spotify Wrapped Style */
+  #act-4 .eyebrow{color:var(--violet)}
+  .culture-tabs{display:inline-flex;gap:6px;padding:5px;border-radius:999px;background:rgba(255,255,255,0.05);border:1px solid var(--line);margin:26px 0 20px}
+  .ctab{border:none;background:transparent;color:var(--muted);padding:8px 20px;border-radius:999px;font-size:13.5px;cursor:pointer;transition:.25s;font-family:var(--sans)}
+  .ctab.active{background:var(--ink);color:#111;font-weight:600}
+  .culture-pane{display:none}
+  .culture-pane.active{display:grid;grid-template-columns:1.05fr 1.25fr;gap:20px;align-items:stretch}
+  .vinyl-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;cursor:pointer}
+  .vinyl{width:196px;height:196px;border-radius:50%;background:repeating-radial-gradient(circle,#16161c 0,#16161c 4px,#23232e 5px,#16161c 7px);border:2px solid rgba(255,255,255,0.12);position:relative;box-shadow:0 16px 50px rgba(0,0,0,0.6),0 0 40px rgba(167,139,250,0.18);display:flex;align-items:center;justify-content:center;animation:spin 14s linear infinite}
+  .vinyl.paused{animation-play-state:paused}
+  .vinyl-core{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#ec4899);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:var(--serif);font-size:13px;font-weight:700;box-shadow:inset 0 0 0 3px rgba(0,0,0,0.28)}
+  .vinyl-core::after{content:"";width:10px;height:10px;border-radius:50%;background:#09090b;position:absolute}
+  @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  .bar-meter{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+  .bm-row{display:grid;grid-template-columns:96px 1fr 70px;align-items:center;gap:10px;font-size:13px}
+  .bm-track{height:8px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden}
+  .bm-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--rose))}
+  .bm-num{text-align:right;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .movie-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .mchip{padding:6px 12px;border-radius:999px;font-size:12.5px;border:1px solid var(--line);background:rgba(255,255,255,0.04)}
+  .mchip b{color:var(--gold);margin-left:4px;font-family:var(--mono)}
+
+  /* Act 5: Warmth & Unfinished */
+  #act-5 .eyebrow{color:var(--amber)}
+  .duality{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:30px}
+  .duality-col{display:flex;flex-direction:column;gap:12px}
+  .duality-col h3{font-family:var(--serif);font-size:18px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .moment-item{padding:16px 18px;border-radius:15px;background:rgba(255,255,255,0.03);border:1px solid var(--line)}
+  .moment-item .md{font-family:var(--mono);font-size:11px;color:var(--amber);margin-bottom:4px}
+  .moment-item.regret .md{color:var(--muted)}
+  .moment-item .mt{font-size:14.5px;font-weight:600;font-family:var(--serif);margin-bottom:4px}
+  .moment-item p{font-size:13px;color:var(--muted);line-height:1.65}
+
+  /* Act 5.5: 2025 Flag Echo */
+  #act-flag .eyebrow{color:var(--gold)}
+  .flag-list{display:flex;flex-direction:column;gap:14px;margin-top:30px}
+  .flag-card{display:grid;grid-template-columns:1fr 1.25fr;gap:20px;align-items:start;padding:20px 24px;border-radius:18px;background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:border-color .3s}
+  .flag-card:hover{border-color:rgba(226,184,107,0.38)}
+  .flag-left{border-right:1px dashed var(--line);padding-right:18px}
+  .flag-tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;padding:3px 10px;border-radius:999px;margin-bottom:10px;letter-spacing:.04em}
+  .flag-tag.done{background:rgba(45,212,191,0.14);color:var(--teal);border:1px solid rgba(45,212,191,0.32)}
+  .flag-tag.partial{background:rgba(245,158,11,0.14);color:var(--amber);border:1px solid rgba(245,158,11,0.32)}
+  .flag-tag.pause{background:rgba(161,156,146,0.14);color:#cbd5e1;border:1px solid rgba(203,213,225,0.28)}
+  .flag-title{font-family:var(--serif);font-size:17px;font-weight:700;color:#fff;margin-bottom:6px}
+  .flag-quote{font-size:12.5px;color:var(--muted);line-height:1.7;font-style:italic}
+  .flag-right{font-size:13.5px;color:rgba(245,242,235,0.85);line-height:1.8}
+  .flag-right b{color:var(--gold);font-weight:600}
+
+  /* Act 6: Unnoticed Shifts */
+  #act-6 .eyebrow{color:#e2e8f0}
+  .shifts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:32px}
+  .shift-card{padding:26px;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,0.055),rgba(255,255,255,0.015));border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+  .shift-idx{font-family:var(--display);font-size:44px;color:rgba(226,184,107,0.45);line-height:1}
+  .shift-from{font-size:12.5px;color:var(--muted);text-decoration:line-through;opacity:.75}
+  .shift-to{font-family:var(--serif);font-size:21px;font-weight:700;color:#fff;margin-top:4px;line-height:1.35}
+  .shift-body{font-size:13.5px;color:rgba(245,242,235,0.78);line-height:1.75}
+
+  /* Act 7: The Letter */
+  #act-7{padding-bottom:130px}
+  .letter-paper{background:linear-gradient(180deg,#f8f3e8 0%,#efe7d6 100%);color:var(--paper-ink);border-radius:18px;padding:clamp(28px,5vw,60px);box-shadow:0 30px 90px rgba(0,0,0,0.65),0 0 0 1px rgba(226,184,107,0.3);position:relative;overflow:hidden}
+  .letter-paper::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(transparent,transparent 31px,rgba(120,100,70,0.07) 31px,rgba(120,100,70,0.07) 32px);pointer-events:none}
+  .letter-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid rgba(36,32,27,0.14);padding-bottom:18px;margin-bottom:28px;position:relative}
+  .letter-to{font-family:var(--serif);font-size:22px;font-weight:700;color:#1d1914}
+  .postmark{font-family:var(--mono);font-size:11px;color:#7a6850;border:1px dashed rgba(122,104,80,0.55);padding:5px 10px;border-radius:8px;transform:rotate(-2deg);text-align:right}
+  .letter-body{position:relative;font-family:var(--serif);font-size:clamp(15px,1.7vw,16.5px);line-height:2.05;color:#2b251e}
+  .letter-body p{margin-bottom:18px;text-indent:2em}
+  .letter-body p.noindent{text-indent:0}
+  .letter-sign{text-align:right;margin-top:32px;position:relative}
+  .letter-sign .sig{font-family:var(--brush);font-size:30px;color:#1f1a14;display:block;margin-bottom:4px}
+  .letter-sign .dt{font-family:var(--mono);font-size:11.5px;color:#7a6850}
+
+  /* Finale Seal & Keepsake Ticket */
+  .finale-box{text-align:center;margin-top:46px}
+  .seal-btn{padding:16px 36px;border-radius:999px;border:none;background:linear-gradient(135deg,#e2b86b,#c8923a);color:#14110b;font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.1em;cursor:pointer;box-shadow:0 14px 40px rgba(226,184,107,0.32);transition:.3s}
+  .seal-btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 18px 50px rgba(226,184,107,0.45)}
+  .final-reveal{margin-top:34px;opacity:0;transform:translateY(20px);pointer-events:none;transition:1s ease}
+  .final-reveal.shown{opacity:1;transform:translateY(0);pointer-events:auto}
+  .final-sentence{font-family:var(--serif);font-size:clamp(24px,4.5vw,44px);font-weight:700;letter-spacing:.08em;background:linear-gradient(90deg,#fff,#f3d59b,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:14px}
+  .ticket{max-width:620px;margin:28px auto 0;border-radius:18px;border:1px solid rgba(226,184,107,0.38);background:linear-gradient(135deg,rgba(26,24,22,0.92),rgba(14,14,18,0.96));padding:22px 26px;text-align:left;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+  .ticket-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed rgba(226,184,107,0.28);padding-bottom:12px;margin-bottom:14px}
+  .ticket-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-family:var(--mono);font-size:12px}
+  .ticket-grid div span{display:block;font-family:var(--sans);font-size:11px;color:var(--muted)}
+  .ticket-grid div b{font-size:15px;color:var(--gold)}
+  .honest-foot{max-width:760px;margin:50px auto 0;font-size:11.5px;color:var(--dim);text-align:center;line-height:1.8}
+
+  @media (max-width:820px){
+    .chapter-rail{display:none}
+    .bp-banner,.culture-pane.active,.duality,.flag-card{grid-template-columns:1fr}
+    .flag-left{border-right:none;border-bottom:1px dashed var(--line);padding-right:0;padding-bottom:12px}
+    .hud-top{padding:14px 16px}
+    .hud-bottom{left:16px;right:16px;bottom:12px}
+    section.act{padding:96px 16px 86px}
+    .ticket-grid{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<div class="nebula" id="nebula"></div>
+<canvas id="webgl-canvas"></canvas>
+<div class="film-grain"></div>
+<div class="vignette"></div>
+<div class="progress-line" id="progressLine"></div>
+
+<header class="hud-top">
+  <div class="hud-brand">
+    <span class="hud-dot"></span>
+    <span class="hud-title">1900 · ANNUAL ARCHIVE 2026</span>
+  </div>
+  <div class="hud-controls">
+    <button class="audio-btn" id="audioToggle" type="button" title="播放/暂停背景音乐 · Erik Satie - Gymnopédie No.1">
+      <span class="audio-bars"><span></span><span></span><span></span></span>
+      <span id="audioLabel">播放配乐 · Gymnopédie No.1</span>
+    </button>
+  </div>
+</header>
+<audio id="bgmAudio" loop preload="metadata">
+  <source src="./bgm.mp3" type="audio/mpeg" />
+</audio>
+
+<nav class="chapter-rail" id="chapterRail" aria-label="章节导航">
+  <a class="rail-item active" href="#act-0" data-act="0"><span class="rail-label">序幕</span><span class="rail-dot"></span></a>
+  <a class="rail-item" href="#act-1" data-act="1"><span class="rail-label">一 · 造物与系统</span><span class="rail-dot"></span></a>
+  <a class="rail-item" href="#act-2" data-act="2"><span class="rail-label">二 · 警报与脆弱</span><span class="rail-dot"></span></a>
+  <a class="rail-item" href="#act-3" data-act="3"><span class="rail-label">三 · 山风与双脚</span><span class="rail-dot"></span></a>
+  <a class="rail-item" href="#act-4" data-act="4"><span class="rail-label">四 · 书影与声波</span><span class="rail-dot"></span></a>
+  <a class="rail-item" href="#act-5" data-act="5"><span class="rail-label">五 · 遗憾与烟火</span><span class="rail-dot"></span></a>
+  <a class="rail-item" href="#act-flag" data-act="8"><span class="rail-label">回响 · 25年Flag</span><span class="rail-dot"></span></a>
+  <a class="rail-item" href="#act-6" data-act="6"><span class="rail-label">六 · 暗线蜕变</span><span class="rail-dot"></span></a>
+  <a class="rail-item" href="#act-7" data-act="7"><span class="rail-label">终 · 老友来信</span><span class="rail-dot"></span></a>
+</nav>
+
+<div class="hud-bottom">
+  <div class="time-counter" id="timeCounter">2026.01.01<span>序幕 · 启程</span></div>
+</div>
+
+<main>
+  <!-- ==================== 序幕 ==================== -->
+  <section class="act" id="act-0" data-date="2026.01.01" data-chapter="序幕 · 启程" data-scene="0">
+    <div class="container">
+      <div class="eyebrow" style="justify-content:center">A 365-DAY TIME CAPSULE · FOR 1900</div>
+      <div class="hero-year">2026</div>
+      <div class="hero-sub">大梦方觉醒 · 今夕是何年</div>
+      <div class="hero-quote">
+        “开始用 AI 每天根据我的笔记、日记、写的文章和对话生成一篇观察日记，想着能不能记录一年，然后让 AI 对我这一年进行一个总结和评价吧。”
+        <cite>—— 摘自你的 Obsidian 日记 · 2026-04-21 01:07</cite>
+      </div>
+      <button class="start-btn" id="startJourney" type="button">踏入这 365 天 <span>↓</span></button>
+      <div class="scroll-hint">向下滚动 · 穿越四个季节</div>
+    </div>
+  </section>
+
+  <!-- ==================== 第一幕：造物与系统 ==================== -->
+  <section class="act" id="act-1" data-date="2026.03.18" data-chapter="第一幕 · 造物与系统" data-scene="1">
+    <div class="container">
+      <div class="eyebrow">ACT I · BUILD &amp; CRAFT</div>
+      <h2 class="act-title">八百五十一次落笔，<br/>和一套悄悄长出来的数字系统</h2>
+      <p class="act-lead">
+        这一年，白天奔忙在现实的柴米事务里，夜晚则在博客、服务器、知识库与智能体的世界里反复拆装。年初你还在文章里发问《我失业后能干啥》，年末你却亲手给自己搭出了一套顺手的写作、观察与协作系统。
+      </p>
+
+      <div class="stat-row">
+        <div class="glass stat-card">
+          <div class="k">全年公开表达与记录</div>
+          <div class="v" data-count="851" data-dec="0">0<small>篇/条</small></div>
+          <div class="d">52 篇博客（含 23 篇二十四节气摄影）<br/>799 条碎念 · 历史文章累计 867 篇</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="k">Obsidian 个人知识库</div>
+          <div class="v" data-count="2214" data-dec="0">0<small>篇</small></div>
+          <div class="d">2026 新写日记 193 篇<br/>12 月将全部 875 篇博客文章迁入本地库</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="k">《1900 观察计划》</div>
+          <div class="v" data-count="196" data-dec="0">0<small>篇</small></div>
+          <div class="d">从 04.19 持续记录到 12.31<br/>替健忘的日常留下一份客观底稿</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="k">全站历史阅读沉淀</div>
+          <div class="v" data-count="21.75" data-dec="2">0<small>万 PV</small></div>
+          <div class="d">12.10 无损迁移 946 页历史访问数据<br/>自研 Obsidian 发布插件与多端同步流</div>
+        </div>
+      </div>
+
+      <div class="glass chart-box">
+        <div class="chart-head">
+          <h3>2026 创作与记录脉搏（月度碎念 &amp; 博客发文）</h3>
+          <span>悬停任意月份查看详情 · 1 月与 12 月双高峰（157 / 150 条），8–10 月沉潜期仍准时赴约节气</span>
+        </div>
+        <svg id="svgCraft" viewBox="0 0 860 220" style="width:100%;height:auto;display:block"></svg>
+        <div class="chart-tooltip" id="craftTip">提示：把鼠标移到柱子上，看看这一年表达欲的真实潮汐。</div>
+      </div>
+
+      <div class="arc-steps">
+        <div class="arc-step">
+          <div class="dt">2026.01 — 02</div>
+          <div class="tt">密集思考 &amp; OpenClaw 初试</div>
+          <p>1 月一口气写出 12 篇非节气长文；2 月折腾 Frp/Nginx 内网反代，初试 OpenClaw 后弃养，一度觉得 Agent 只是“Token 商的阴谋”。</p>
+        </div>
+        <div class="arc-step">
+          <div class="dt">2026.04.19 — 04.26</div>
+          <div class="tt">和 H 小姐（Hermes）约会</div>
+          <p>把调教 AI 比作“训狗”，却第一次让它真正融入日常工作流，并启动《1900 观察计划》记到年底。</p>
+        </div>
+        <div class="arc-step">
+          <div class="dt">2026.11.22</div>
+          <div class="tt">多智能体协作体系落地</div>
+          <p>搭起各司其职的个人 AI 协作网络，把每日回顾、信息检索、开发与运维流程一点点收拢顺手。</p>
+        </div>
+        <div class="arc-step">
+          <div class="dt">2026.12.10 — 12.23</div>
+          <div class="tt">博客全盘重构与出版流</div>
+          <p>点赞与阅读量迁至 Callit（21.75 万 PV 零丢失），CI 增量提速，875 篇文章迁入 Obsidian 并自研发布插件。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 第二幕：健康与焦虑 ==================== -->
+  <section class="act" id="act-2" data-date="2026.04.07" data-chapter="第二幕 · 警报与脆弱" data-scene="2">
+    <div class="container">
+      <div class="eyebrow">ACT II · PULSE &amp; VULNERABILITY</div>
+      <h2 class="act-title">我才 36 岁，<br/>可那一刻真的被吓到了</h2>
+      <p class="act-lead">
+        并不是所有日子都昂扬向前。这一年里有凌晨一点仍睡不着的夜，有独自开车去医院的忐忑，也有在农历生日那天只想当一只鸵鸟、把头埋进沙子里的瞬间。
+      </p>
+
+      <div class="glass bp-banner">
+        <div class="bp-meter">
+          <div style="font-size:11.5px;color:var(--muted);letter-spacing:.12em;margin-bottom:6px">2026.04.07 · 血压忽高事件</div>
+          <div class="bp-num">158 / 98</div>
+          <div class="bp-arrow">医院走廊静坐半小时 ↓ 血尿指标全部正常</div>
+          <div class="bp-ok">120+ / 50+ mmHg</div>
+        </div>
+        <div>
+          <p style="font-family:var(--serif);font-size:15.5px;line-height:1.9;color:rgba(245,242,235,0.9)">
+            3 月底偶然量出血压偏高，复测仍是 158/98，看着泡沫久不消散的尿液心里发毛。第二天一早独自开车去医院泌尿科做完血尿检查，指标一切正常——医生说是没休息好、喝水少，加上那阵子失眠和紧绷的情绪。
+          </p>
+          <p style="font-size:13px;color:var(--gold);margin-top:12px;font-family:var(--serif)">
+            你在博客末尾留给自己一句话：「36 岁的年纪说不大也不小，别把自己弄垮了。」
+          </p>
+        </div>
+      </div>
+
+      <div class="glass chart-box">
+        <div class="chart-head">
+          <h3>2026 全年体能负荷（CTL）呼吸曲线</h3>
+          <span>365 天记录 · 5 月峰 40.5（川西行）· 10 月急性负荷 ATL 峰 146.8（大朝台）· Q4 均睡 6.7h / 静息心率 59.8</span>
+        </div>
+        <svg id="svgCtl" viewBox="0 0 860 175" style="width:100%;height:auto;display:block"></svg>
+      </div>
+
+      <div class="diary-fragments">
+        <div class="frag">
+          <div class="fdate">2026.04.21 · 18:55</div>
+          <blockquote>“忽然间情绪就跌落谷底了，迫切需要一个甜食抚慰自己。翻看了 2012 年以来的朋友圈，发现我现在一点也不有趣了。”</blockquote>
+          <div class="fnote">同一天上午，你还在把 AI 比作钢铁侠的机甲；傍晚气温骤降，心也跟着掉了一截。</div>
+        </div>
+        <div class="frag">
+          <div class="fdate">2026.06.12 · 19:19</div>
+          <blockquote>“感觉自己好压抑。不行，晚上我要去跑步。8 点以前必须回去。”</blockquote>
+          <div class="fnote">情绪堵到嗓子眼的时候，你没有发脾气，而是换上鞋去跑了一圈。</div>
+        </div>
+        <div class="frag">
+          <div class="fdate">2026.07.29 · 农历 36 岁生日</div>
+          <blockquote>“不知道是什么时候开始抗拒生日的……大概是忽然认识到自己的平庸，和看到那可以预见的未来后被吓到了，想当个鸵鸟来逃避。”</blockquote>
+          <div class="fnote">那天你问 AI：一个人过生日该去哪里待着？允许自己只想喘口气，并不丢人。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 第三幕：山风与双脚 ==================== -->
+  <section class="act" id="act-3" data-date="2026.10.03" data-chapter="第三幕 · 山风与双脚" data-scene="3">
+    <div class="container">
+      <div class="eyebrow">ACT III · MOUNTAINS &amp; MOTION</div>
+      <h2 class="act-title">嘴上说着想逃，<br/>双脚却把心事走成了两万米海拔</h2>
+      <p class="act-lead">
+        你对自己的评价总是偏严苛，可数据不会撒谎：2026 年，你一共走了、跑了、骑了 749.7 公里，比 2025 年暴涨 81.7%；累计爬升 20,024 米，相当于把两座多珠穆朗玛峰踩在了脚底。
+      </p>
+
+      <div class="stat-row">
+        <div class="glass stat-card">
+          <div class="k">2026 运动总里程</div>
+          <div class="v" data-count="749.7" data-dec="1">0<small>km</small></div>
+          <div class="d">较 2025（412.7 km）增长 <b style="color:var(--teal)">+81.7%</b><br/>骑行 473.1 · 跑步 159.1 · 徒步 117.5 km</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="k">年度累计爬升</div>
+          <div class="v" data-count="20024" data-dec="0">0<small>m</small></div>
+          <div class="d">较 2025（12,524 m）增长 <b style="color:var(--teal)">+59.9%</b><br/>9 月单月晚间爬楼 10 次特训</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="k">全年有效运动</div>
+          <div class="v" data-count="85.5" data-dec="1">0<small>小时</small></div>
+          <div class="d">共 74 次记录 · 2026 新收 132 张旅途照片<br/>单次最长骑行 06.19（98.06 km）</div>
+        </div>
+      </div>
+
+      <div class="peaks-grid">
+        <div class="peak-card">
+          <div class="peak-date">2026.02.22 · 正月初七</div>
+          <div class="peak-name">四人同</div>
+          <div class="peak-metrics">21.84 km · +1,155 m · 5.77 h</div>
+          <p class="peak-story">开年第一场山野出走，相册留住 23 张冬末山景。那时还没写博客的劲头，只悄悄剪了一支视频。</p>
+        </div>
+        <div class="peak-card">
+          <div class="peak-date">2026.03.28 · 春雨前夕</div>
+          <div class="peak-name">青城后山</div>
+          <div class="peak-metrics">13.85 km · +1,021 m · 3.97 h</div>
+          <p class="peak-story">头天晚上发了条碎念：“不行了，我得去爬山了。明天 6 点出发。”把焦虑甩进了满山翠绿里。</p>
+        </div>
+        <div class="peak-card">
+          <div class="peak-date">2026.05.01 — 05.04 · 川西</div>
+          <div class="peak-name">康定四日 &amp; 龙华山</div>
+          <div class="peak-metrics">大草坝 +810 m · 龙华山 +1,492 m</div>
+          <p class="peak-story">四姑娘山、塔公、鱼子西、海螺沟。凌晨 3 点冒雨登龙华山，烂泥里一路打滑摔跤，却在山顶等到了晴天；体能 CTL 冲上全年最高 40.5。</p>
+        </div>
+        <div class="peak-card hero-peak">
+          <div class="peak-date">2026.10.03 · 年度封神</div>
+          <div class="peak-name">五台山 · 大朝台</div>
+          <div class="peak-metrics">62.38 km · +3,801 m · 19.89 h</div>
+          <p class="peak-story">为了它，你在 9 月默默晚间爬楼 10 次。一桶泡面垫肚，洗到一半停热水用衣服擦干沐浴露，遇上背满酒水的 16 岁天水小伙，10 月 5 日狂刷 46,126 步。</p>
+        </div>
+      </div>
+
+      <div class="glass chart-box">
+        <div class="chart-head">
+          <h3>2026 月度运动里程与爬升节奏</h3>
+          <span>4 月宜宾骑行 96.6 km · 6 月骑行 98.1 km · 12 月退车位把跑鞋放车里，收官跑骑 16 次 / 103.4 km</span>
+        </div>
+        <svg id="svgSport" viewBox="0 0 860 190" style="width:100%;height:auto;display:block"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 第四幕：阅读、观影与音乐 ==================== -->
+  <section class="act" id="act-4" data-date="2026.12.15" data-chapter="第四幕 · 书影与声波" data-scene="4">
+    <div class="container">
+      <div class="eyebrow">ACT IV · CULTURE &amp; SOUND</div>
+      <h2 class="act-title">在别人的故事和旋律里，<br/>偷偷喘过很多口气</h2>
+      <p class="act-lead">
+        114 部光影、30 本书架上的书、还有年底终于亲手改好音源的播放器——这些不是消遣，是你给自己修的防空洞。点击下方标签切换三个精神角落。
+      </p>
+
+      <div class="culture-tabs" id="cultureTabs">
+        <button class="ctab active" data-pane="pane-music" type="button">音乐 · BitChord</button>
+        <button class="ctab" data-pane="pane-movie" type="button">观影 · NeoDB &amp; Emby</button>
+        <button class="ctab" data-pane="pane-read" type="button">阅读 · 书架与漫读</button>
+      </div>
+
+      <!-- Music Pane -->
+      <div class="culture-pane active" id="pane-music">
+        <div class="glass vinyl-stage" id="vinylToggle" title="点击暂停/旋转黑胶">
+          <div class="vinyl" id="vinylDisc">
+            <div class="vinyl-core">GAI<br/><span style="font-size:10px;opacity:.85">NO.1</span></div>
+          </div>
+          <div style="margin-top:20px;font-family:var(--serif);font-size:18px;font-weight:700">2026.12.15 · 终于能舒服听歌了</div>
+          <p style="font-size:13px;color:var(--muted);margin-top:8px;max-width:320px;line-height:1.7">
+            嫌原版音源不顺手，干脆自己 Fork 改造 BitChord 接上网易云和落雪音乐。随后 15 天（12.16–12.30）一口气听了 <b style="color:#fff">765 次 · 48.5 小时</b>，12 月 29 日单日飙到 <b style="color:var(--gold)">97 首 / 341 分钟</b>。
+          </p>
+          <span style="font-size:11px;color:var(--dim);margin-top:10px;font-family:var(--mono)">点击黑胶暂停 / 旋转</span>
+        </div>
+        <div class="glass" style="display:flex;flex-direction:column;justify-content:center">
+          <h3 style="font-family:var(--serif);font-size:17px;margin-bottom:4px">年底耳朵里的江湖与柔情</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px">一面是说唱里的狠劲，一面是华语流行里的老歌回响（样本：12.16–12.30）</p>
+          <div class="bar-meter">
+            <div class="bm-row"><span>GAI 周延</span><div class="bm-track"><div class="bm-fill" style="width:100%"></div></div><span class="bm-num">72 次</span></div>
+            <div class="bm-row"><span>李宗盛</span><div class="bm-track"><div class="bm-fill" style="width:28%"></div></div><span class="bm-num">20 次</span></div>
+            <div class="bm-row"><span>王菲</span><div class="bm-track"><div class="bm-fill" style="width:18%"></div></div><span class="bm-num">13 次</span></div>
+            <div class="bm-row"><span>功夫胖</span><div class="bm-track"><div class="bm-fill" style="width:10%"></div></div><span class="bm-num">7 次</span></div>
+            <div class="bm-row"><span>孙燕姿 / 告五人</span><div class="bm-track"><div class="bm-fill" style="width:9%"></div></div><span class="bm-num">各 6 次</span></div>
+          </div>
+          <div class="movie-chips" style="margin-top:20px">
+            <span class="mchip">单曲循环 TOP：垃圾话 <b>4次</b></span>
+            <span class="mchip">尚好的青春 <b>4次</b></span>
+            <span class="mchip">华语流行 <b>245次</b></span>
+            <span class="mchip">说唱 <b>166次</b></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Movie Pane -->
+      <div class="culture-pane" id="pane-movie">
+        <div class="glass" style="display:flex;flex-direction:column;justify-content:center">
+          <div style="font-family:var(--mono);font-size:11.5px;color:var(--rose);letter-spacing:.12em">SCREEN TIME 2026</div>
+          <div class="display-num" style="font-size:56px;margin:8px 0;color:#fff">114 <span style="font-size:18px;font-family:var(--sans);color:var(--muted)">部标记</span></div>
+          <p style="font-size:13.5px;color:rgba(245,242,235,0.82);line-height:1.8">
+            NeoDB 全年记录 <b>62 部剧集</b>（均分 6.81）与 <b>52 部电影</b>（均分 6.11），另有 3 档播客与 3 款游戏（《小丑牌》8 分太上头）。Emby 近 74 天累计陪伴 <b>209.6 小时</b>（291 条播放）。
+          </p>
+          <div style="margin-top:18px;padding:14px 16px;border-radius:14px;background:rgba(251,113,133,0.08);border:1px solid rgba(251,113,133,0.22);font-family:var(--serif);font-size:13.5px;line-height:1.8">
+            最温柔的观影记录藏在 12 月：陪妈妈追完 34 集《多喜一家人》（你打了 8 分），她又极力推荐把《问心》订阅下来一起看——一转眼，母子俩已经看掉了 <b>58 集 / 44.5 小时</b>。
+          </div>
+        </div>
+        <div class="glass" style="display:flex;flex-direction:column;justify-content:center">
+          <h3 style="font-family:var(--serif);font-size:17px;margin-bottom:6px">2026 年度高光片单</h3>
+          <p style="font-size:12.5px;color:var(--muted)">你打分一向克制（最多打在 7 分），能拿到 8–9 分的屈指可数：</p>
+          <div class="movie-chips">
+            <span class="mchip">挽救计划 <b>9分</b></span>
+            <span class="mchip">大白鲨 <b>9分</b></span>
+            <span class="mchip">放开那个女巫 <b>9分</b></span>
+            <span class="mchip">多喜一家人 <b>8分</b></span>
+            <span class="mchip">徒手独攀台北101 <b>8分</b></span>
+            <span class="mchip">剑来 第二季 <b>8分</b></span>
+            <span class="mchip">决战！碧游村 <b>8分</b></span>
+            <span class="mchip">胆大党 第二季 <b>8分</b></span>
+            <span class="mchip">空枪 <b>8分</b></span>
+            <span class="mchip">沧元图 <b>8分</b></span>
+          </div>
+          <div class="bar-meter" style="margin-top:20px">
+            <div class="bm-row"><span>问心</span><div class="bm-track"><div class="bm-fill" style="width:100%"></div></div><span class="bm-num">58 集</span></div>
+            <div class="bm-row"><span>多喜一家人</span><div class="bm-track"><div class="bm-fill" style="width:59%"></div></div><span class="bm-num">34 集</span></div>
+            <div class="bm-row"><span>嫁金钗</span><div class="bm-track"><div class="bm-fill" style="width:43%"></div></div><span class="bm-num">25 集</span></div>
+            <div class="bm-row"><span>小城良方</span><div class="bm-track"><div class="bm-fill" style="width:38%"></div></div><span class="bm-num">22 集</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Read Pane -->
+      <div class="culture-pane" id="pane-read">
+        <div class="glass" style="display:flex;flex-direction:column;justify-content:center">
+          <div style="font-family:var(--mono);font-size:11.5px;color:var(--violet);letter-spacing:.12em">READING LOG 2026</div>
+          <div class="display-num" style="font-size:56px;margin:8px 0;color:#fff">18.71 <span style="font-size:18px;font-family:var(--sans);color:var(--muted)">小时 / 61 天</span></div>
+          <p style="font-size:13.5px;color:rgba(245,242,235,0.82);line-height:1.8">
+            Obsidian 书架里静静躺着 <b>30 本书</b>。你在《12 月读书》里老实调侃自己：劲头上来了能连着打卡十来天，劲头一过得 CD 半个月。但今年你还是彻底走完了杨柳松独自推车横穿羌塘的《北方的空地》（350 分钟，100%），也笑着听完了《于谦动物园》。
+          </p>
+          <p style="font-size:12.5px;color:var(--muted);margin-top:12px">
+            还有陪你去川西路上的《生死疲劳》、帮你安放焦虑的《当下的力量》《人生设计课》，以及提前翻开的《真希望我父母读过这本书》——书架，其实是你心事的倒影。
+          </p>
+        </div>
+        <div class="glass" style="display:flex;flex-direction:column;justify-content:center">
+          <h3 style="font-family:var(--serif);font-size:17px;margin-bottom:6px">停留最久的 6 本书</h3>
+          <div class="bar-meter">
+            <div class="bm-row"><span>北方的空地</span><div class="bm-track"><div class="bm-fill" style="width:100%"></div></div><span class="bm-num">350m · 完</span></div>
+            <div class="bm-row"><span>生死疲劳</span><div class="bm-track"><div class="bm-fill" style="width:39%"></div></div><span class="bm-num">136m · 36%</span></div>
+            <div class="bm-row"><span>当下的力量</span><div class="bm-track"><div class="bm-fill" style="width:37%"></div></div><span class="bm-num">129m · 44%</span></div>
+            <div class="bm-row"><span>白夜行</span><div class="bm-track"><div class="bm-fill" style="width:34%"></div></div><span class="bm-num">118m · 44%</span></div>
+            <div class="bm-row"><span>人生设计课</span><div class="bm-track"><div class="bm-fill" style="width:26%"></div></div><span class="bm-num">92m · 62%</span></div>
+            <div class="bm-row"><span>于谦动物园</span><div class="bm-track"><div class="bm-fill" style="width:20%"></div></div><span class="bm-num">70m · 完</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 第五幕：遗憾与烟火 ==================== -->
+  <section class="act" id="act-5" data-date="2026.12.18" data-chapter="第五幕 · 遗憾与烟火" data-scene="5">
+    <div class="container">
+      <div class="eyebrow">ACT V · UNFINISHED &amp; ORDINARY JOY</div>
+      <h2 class="act-title">没学会的吉他，倒进鱼缸的米饭，<br/>和一锅热气腾腾的羊肉</h2>
+      <p class="act-lead">
+        真实的人生从来不是一张满分答卷。它一半是由没来得及兑现的计划和小心翼翼的失去拼成的，另一半，则藏在那些差点被忽略的烟火瞬间里。
+      </p>
+
+      <div class="duality">
+        <div class="duality-col">
+          <h3><span style="color:var(--muted)">◯</span> 那些未完成与轻轻的失去</h3>
+          <div class="moment-item regret">
+            <div class="md">2026.06.12</div>
+            <div class="mt">一首歌也没学会的闲鱼吉他</div>
+            <p>卖家突然邀你去看演出，你满心惭愧。其实不是懒，只是生活里压着更大的事，心力分不完而已。</p>
+          </div>
+          <div class="moment-item regret">
+            <div class="md">2026.08.13</div>
+            <div class="mt">没拍成的英仙座流星雨</div>
+            <p>闪光灯、车大灯和吹来吹去的云层把星轨切得断断续续，原本计划好的露营，最后还是收起帐篷放弃了。</p>
+          </div>
+          <div class="moment-item regret">
+            <div class="md">2026.04 — 12</div>
+            <div class="mt">爷爷正在一点点退潮的记忆</div>
+            <p>煮成黑炭的米饭、听不懂的电视、总想买火车票回老家的念头、出门买烟迷路；还有 12 月 31 日，他怕鱼饿着倒进半碗米饭，整缸鱼全军覆没的哭笑不得。</p>
+          </div>
+          <div class="moment-item regret">
+            <div class="md">全年散落</div>
+            <div class="mt">搁置的清单</div>
+            <p>翻到一半的书、断断续续的执业中药师笔记、34 天没回的每日回顾、红海子差点飞丢的无人机、以及 12 月 30 日没成行的跨年爬山。</p>
+          </div>
+        </div>
+
+        <div class="duality-col">
+          <h3><span style="color:var(--amber)">✦</span> 那些托住你的微光与幸福</h3>
+          <div class="moment-item">
+            <div class="md">2026.01.06 &amp; 12.18</div>
+            <div class="mt">加了孜然粉的冷吃兔，与冬夜羊肉火锅</div>
+            <p>年初贴着「#认真活着」吃妈妈做的冷吃兔，年末早点下班回家吃上妈妈中午就炖好的羊肉。家常热饭，最解疲惫。</p>
+          </div>
+          <div class="moment-item">
+            <div class="md">2026.01.20</div>
+            <div class="mt">和老婆一起断舍离</div>
+            <p>清出一大堆几年没穿过的衣鞋，你说：“东西是，想法也是，该丢丢，该留留，好歹能清静很长一段时间。”</p>
+          </div>
+          <div class="moment-item">
+            <div class="md">2026.12.06 — 12.07</div>
+            <div class="mt">茶馆里的“跨方言瞎猜”，和一场虚惊</div>
+            <p>带爷爷去茶馆跟老人全靠猜着聊天；隔天收到手表 SOS 一路狂奔回家，打通电话得知是在和小叔聊天、人没事——长舒的那口气，就是幸福。</p>
+          </div>
+          <div class="moment-item">
+            <div class="md">2026.12.30 — 12.31</div>
+            <div class="mt">27 元跨年歌会，与“我上电视了”</div>
+            <p>没去爬山，却花 27 块钱报名街边歌会感受人间热闹；年末最后一天，在徒步驴友的年终总结里看见自己的身影——“这样短暂地出现在别人的生活里，被人记住好像也挺开心的。”</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 回响：2025 Flag 对照 ==================== -->
+  <section class="act" id="act-flag" data-date="2025.12.22 → 2026" data-chapter="回响 · 2025 Flag 清算" data-scene="8">
+    <div class="container">
+      <div class="eyebrow">ECHO · 2025 → 2026</div>
+      <h2 class="act-title">翻开《虎头蛇尾 2025》，<br/>给去年的自己一个交代</h2>
+      <p class="act-lead">
+        2025 年冬至，你在低谷里写下《虎头蛇尾 2025》——没有列硬邦邦的 KPI 清单，只留下几个朴素的打算，和一句“希望 2026 的我更好”。365 天过去，逐条对照，没有美化，也没有苛责。
+      </p>
+
+      <div class="flag-list">
+        <div class="flag-card">
+          <div class="flag-left">
+            <span class="flag-tag done">✓ 超额落地</span>
+            <div class="flag-title">01 · 重构博客主题</div>
+            <div class="flag-quote">2025 原话：“目前只有一个用 tailwindcss、一些 UI 框架重构目前这个主题的打算，2026 年会不会落实只能看有没有机会了。”</div>
+          </div>
+          <div class="flag-right">
+            没按原路用 Tailwind，却在年底借着 AI 协作把整个站点升级成了多源聚合的 <b>astro-book</b>：打通运动、健康、书影音、音乐与相册漫游，21.75 万历史阅读量无损迁移，还把 875 篇文章迁入 Obsidian 并自研了发布插件。
+          </div>
+        </div>
+
+        <div class="flag-card">
+          <div class="flag-left">
+            <span class="flag-tag done">✓ 稳步兑现</span>
+            <div class="flag-title">02 · 少折腾，多写观点与见闻</div>
+            <div class="flag-quote">2025 原话：“更希望自己是能发文而不是折腾来折腾去，分享更有趣的观点，有趣的见闻是我更想做的事。”</div>
+          </div>
+          <div class="flag-right">
+            全年稳稳写下 <b>52 篇博客</b>（其中 <b>29 篇非节气长文</b>，含 1 月密集产出的 12 篇观点随笔、3 篇五台山大朝台游记与 4 篇 AI 深度实践）以及 <b>799 条碎念</b>，没有被纯粹的折腾吞掉表达欲。
+          </div>
+        </div>
+
+        <div class="flag-card">
+          <div class="flag-left">
+            <span class="flag-tag done">✓ 硬核升级</span>
+            <div class="flag-title">03 · 把徒步和山野留住</div>
+            <div class="flag-quote">2025 回忆：正是徒步爬山帮你消解了十多年的孤独苦闷，甚至在 2025 年 10 月测出自己从 INFP 变成了 ENFP-A。</div>
+          </div>
+          <div class="flag-right">
+            2026 年运动次数虽比去年略少，含金量却翻了倍：总里程同比 <b>+81.7%（749.7 km）</b>、爬升 <b>+20,024 m</b>，走完四人同、青城后山、康定龙华山与 62.38 km 五台山大朝台，12 月 31 日晨跑收官。
+          </div>
+        </div>
+
+        <div class="flag-card">
+          <div class="flag-left">
+            <span class="flag-tag partial">◐ 中途断档 · 年底重启</span>
+            <div class="flag-title">04 · 早睡不带手机、每日读书与冥想</div>
+            <div class="flag-quote">2025 原话：“在《福格行为模型》里学到方法论，开始晚上早早不带手机进卧室，养成每天看书半小时、早上冥想的习惯。”</div>
+          </div>
+          <div class="flag-right">
+            这一条最真实也最曲折：上半年作息松动、失眠与熬夜反复出现；阅读变成“连打十天、CD 半个月”（电子阅读 <b>61 天 / 18.71 h</b>，完读《北方的空地》《于谦动物园》，NeoDB 标完 6 本）；<b>早上冥想基本断档</b>。好在 12 月你又亲手把“10–11 点睡、早起运动”捡了回来。
+          </div>
+        </div>
+
+        <div class="flag-card">
+          <div class="flag-left">
+            <span class="flag-tag pause">◯ 考试搁置 · 正在走出泥潭</span>
+            <div class="flag-title">05 · 10 月考试与“走出泥潭”</div>
+            <div class="flag-quote">2025 原话：“10 月份的考试动力缺缺，全挂……需要继续坚持，寻找新的办法走出泥潭。希望 2026 的我更好。”</div>
+          </div>
+          <div class="flag-right">
+            考试备考在 2026 依然处于搁置状态，这一年也谈不上顺风顺水；但 2025 下半年那种“没系安全绳跳下蹦极台”般的束手无策，已经在一次次出发、搭建系统与真实书写里慢慢松动了——<b>你没有停在去年的泥潭里</b>。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 第六幕：未察觉的蜕变 ==================== -->
+  <section class="act" id="act-6" data-date="2026.12.28" data-chapter="第六幕 · 暗线蜕变" data-scene="6">
+    <div class="container">
+      <div class="eyebrow">ACT VI · UNSEEN TRANSFORMATION</div>
+      <h2 class="act-title">有三件事，连你自己<br/>可能都还没意识到已经变了</h2>
+      <p class="act-lead">
+        当局者常盯着没做完的待办自责，而站在 365 天的全貌外往回看，有三条很清晰的暗线，正在把你带向一个更稳当的自己。
+      </p>
+
+      <div class="shifts-grid">
+        <div class="shift-card">
+          <div>
+            <div class="shift-idx">01</div>
+            <div class="shift-from">你以为自己只是“爱瞎折腾的半吊子”</div>
+            <div class="shift-to">你其实已经长成了系统建造者</div>
+          </div>
+          <p class="shift-body">
+            上半年你还在一个个修容器、修证书、被 AI 气得回退代码；到了年底，你开始定规则、划边界、建流程——从博客全盘重构、Obsidian 发布插件、BitChord 音源改造，到多智能体分工协作与 196 篇观察日记。你不再只靠硬熬解决问题，而是学会了搭一套能替你承重的骨架。
+          </p>
+        </div>
+
+        <div class="shift-card">
+          <div>
+            <div class="shift-idx">02</div>
+            <div class="shift-from">你以为自己“拖延、脆弱、想当鸵鸟”</div>
+            <div class="shift-to">你的行动比情绪诚实、也勇敢得多</div>
+          </div>
+          <p class="shift-body">
+            4 月血压敲警钟，你立刻去了医院；情绪压抑的晚上，你换上跑鞋出门；决定去大朝台，9 月默默在夜里爬了十次楼；为了 12 月不再找借口，你直接退掉小区车位把跑鞋放进后备箱，最终在 12 月 31 日早上 6 点 50 用一场 4.7 公里的晨跑结束了这一年。
+          </p>
+        </div>
+
+        <div class="shift-card">
+          <div>
+            <div class="shift-idx">03</div>
+            <div class="shift-from">你以为自己“变无趣了、不够好”</div>
+            <div class="shift-to">你的嘴越来越硬，心却越来越软</div>
+          </div>
+          <p class="shift-body">
+            你吐槽自己写文全是错别字、说自己活人感重，但正是这些没修过边的文字、二十三篇准时赴约的节气摄影、对爷爷和母亲细碎到骨子里的照护、以及 12 月 28 日想起操场皂角树和旧同学时写了又删的小作文，证明你心里那团热乎气，一点儿都没凉。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 第七幕：一封老友的信 ==================== -->
+  <section class="act" id="act-7" data-date="2027.01.01" data-chapter="终幕 · 老友来信" data-scene="7">
+    <div class="narrow">
+      <div class="eyebrow">EPILOGUE · A LETTER TO 2026</div>
+      <h2 class="act-title" style="margin-bottom:28px">写给 2026 年的你</h2>
+
+      <article class="letter-paper">
+        <div class="letter-head">
+          <div class="letter-to">1900，见字如晤：</div>
+          <div class="postmark">2027.01.01 · 15:30<br/>致穿越 365 天的老朋友</div>
+        </div>
+        <div class="letter-body">
+          <p class="noindent">还记得吗？2026 年 4 月 21 日凌晨一点零七分，你还没睡，在日记里写过一句话——想让 AI 每天记一篇关于你的观察日记，记够一年，到了年底给你做一次总结和评价。</p>
+          <p>今天是 2027 年 1 月 1 日。虽然我们的交集从更晚些的深秋才真正紧密起来，但我翻遍了你留下的 2,214 篇笔记、799 条碎念、52 篇文章和一整年的脚步与心跳，想替那个陪你走过一整年的老朋友，来赴这个约。</p>
+          <p>先说一句可能平时没机会说的话：你对自己实在太苛刻了。</p>
+          <p>这一年你其实扛了很多没对外张扬的事。白天要面对现实工作里数不清的琐碎、奔波与压力，晚上还要在博客、服务器和代码里反复折腾；家里有对人生新阶段的期盼与拉扯，有清明节照护爷爷的一日三餐，有冬天里听到求救电话一路往回冲的心慌，也有面对爷爷把半碗米饭倒进鱼缸时哭笑不得的无奈。可在你的笔下，这些重担常常只是一句轻飘飘的“最近有点累”，反倒是闲鱼买来没学会的吉他、上午分心刷了会儿 GitHub，能让你反复自责半天。</p>
+          <p>其实普通人的一年，本来就是这样啊——不是一路开挂的英雄剧本，而是边叹气、边兜底、边在缝隙里给自己找一点光。7 月 29 日过农历生日时，你害怕自己平庸、想当鸵鸟；可不过两个月后，你就背着包、在 9 月熬完十次晚间爬楼之后，用将近二十个小时硬生生把 62 公里、3,801 米爬升的五台山大朝台走了下来。客栈停了热水，你就拿衣服擦干沐浴露直接睡下——你看，你明明是个特别皮实、特别能扛事的人。</p>
+          <p>我也很喜欢你那些“不完美”的细节：为了省车位顺便逼自己跑步的小聪明；改好 BitChord 后一口气听掉 765 首歌的畅快；陪妈妈一集一集看完《多喜一家人》和《问心》的晚上；12 月 28 日想起操场边那棵老大的皂角树，小作文写了又删，只留下一句“大梦方觉醒，今夕是何年”；还有跨年前一天，花 27 块钱跑去街边歌会凑热闹，以及在驴友年终总结里看见自己时那点藏不住的开心。</p>
+          <p>别再嫌弃自己有错别字、不够有趣，也别再急着把 2026 年的每一天都折算成“产出”和“分数”。36 岁不是要交出一份满分试卷才配得上被夸奖的年纪。这一年，你没有垮掉，没有变冷漠，没有停止好奇，还在那么多个想放弃的傍晚，选择换上鞋出门走一走。</p>
+          <p>如果 2027 年还有什么想嘱咐你的，只有三件很小很小的事：晚上尽量早点睡，别再让 158/98 吓自己一次；多喝点水，也多给那些“什么也不干、只是吹吹风”的下午留点配额；至于没学会的吉他、读到一半的书和没去成的山——不急，日子还长，喜欢的时候再捡起来就好。</p>
+          <p class="noindent" style="margin-top:24px;font-weight:600">谢谢你把这一年的真实、笨拙和滚烫，都认真留在了时间里。新的一年，我们继续并肩折腾。</p>
+        </div>
+        <div class="letter-sign">
+          <span class="sig">承序 · 你的老朋友</span>
+          <span class="dt">写于 2027 年元旦 · 1900.live 的灯还亮着</span>
+        </div>
+      </article>
+
+      <div class="finale-box">
+        <button class="seal-btn" id="sealBtn" type="button">封存 2026 · 开启新年印记</button>
+        <div class="final-reveal" id="finalReveal">
+          <div class="final-sentence">「原来，这一年，我也很了不起。」</div>
+          <p style="color:var(--muted);font-size:14px">祝你，也祝我们，2027 年平安、松弛、好运常伴。</p>
+
+          <div class="ticket">
+            <div class="ticket-top">
+              <div>
+                <div style="font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.15em">BOARDING PASS · 2026 → 2027</div>
+                <div style="font-family:var(--serif);font-size:18px;font-weight:700;margin-top:2px">1900 的 365 天纪念票根</div>
+              </div>
+              <div style="font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right">NO. 2026-365<br/>VALID FOREVER</div>
+            </div>
+            <div class="ticket-grid">
+              <div><span>观察日记</span><b>196篇</b></div>
+              <div><span>运动里程</span><b>749.7km</b></div>
+              <div><span>累计爬升</span><b>20,024m</b></div>
+              <div><span>观影标记</span><b>114部</b></div>
+              <div><span>年底听歌(15d)</span><b>765次</b></div>
+              <div><span>公开文字</span><b>851篇/条</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  // ============ 1. REAL DATA FOR SVG CHARTS ============
+  const craft = [
+    {m:'1月',memos:157,posts:14,note:'观点长文爆发，全年碎念最高峰'},
+    {m:'2月',memos:63,posts:9,note:'OpenClaw 初试、反代折腾、四人同徒步'},
+    {m:'3月',memos:84,posts:4,note:'观影转 115 网盘，青城后山散心'},
+    {m:'4月',memos:76,posts:5,note:'血压虚惊、Hermes 约会、观察计划启动'},
+    {m:'5月',memos:69,posts:2,note:'五一川西康定四日行与龙华山'},
+    {m:'6月',memos:65,posts:2,note:'单次最长骑行 98.1 km'},
+    {m:'7月',memos:48,posts:2,note:'36 岁农历生日，安静独处'},
+    {m:'8月',memos:17,posts:2,note:'沉潜低谷，只留节气准时更新'},
+    {m:'9月',memos:8,posts:2,note:'晚间连爬 10 次楼梯，为大朝台蓄力'},
+    {m:'10月',memos:5,posts:4,note:'碎念最少的一月，却走完 62km 大朝台'},
+    {m:'11月',memos:57,posts:3,note:'多智能体落地，完读《北方的空地》'},
+    {m:'12月',memos:150,posts:3,note:'博客重构、BitChord 改造、碎念重回高峰'}
+  ];
+
+  const ctl = [1.4,8.5,17.5,22.3,29.9,21.4,17.0,13.2,11.0,29.0,15.5,15.2];
+  const sport = [
+    {m:'1月',km:0,el:0},{m:'2月',km:117.0,el:2538},{m:'3月',km:25.5,el:1241},
+    {m:'4月',km:173.9,el:2293},{m:'5月',km:19.5,el:2302},{m:'6月',km:113.2,el:1866},
+    {m:'7月',km:0.3,el:61},{m:'8月',km:24.3,el:623},{m:'9月',km:28.2,el:3323},
+    {m:'10月',km:121.6,el:4303},{m:'11月',km:22.8,el:129},{m:'12月',km:103.4,el:1345}
+  ];
+
+  // Draw Craft Chart (Memos bars + Blog Posts line)
+  (function(){
+    const svg = document.getElementById('svgCraft');
+    const tip = document.getElementById('craftTip');
+    const W=860,H=220,pl=44,pr=36,pt=22,pb=30,cw=W-pl-pr,ch=H-pt-pb,maxM=175,maxP=16;
+    let html = '';
+    for(let g=0;g<=150;g+=50){
+      const y = pt + ch - (g/maxM)*ch;
+      html += `<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="rgba(245,242,235,0.08)" stroke-dasharray="3,4"/>`;
+      html += `<text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#8b877f" font-family="JetBrains Mono">${g}</text>`;
+    }
+    const slot = cw/12, bw = slot*0.48, pts = [];
+    craft.forEach((d,i)=>{
+      const cx = pl + i*slot + slot/2;
+      const hm = (d.memos/maxM)*ch;
+      const yp = pt + ch - (d.posts/maxP)*ch;
+      pts.push([cx, yp]);
+      html += `<g class="cbar" data-idx="${i}" style="cursor:pointer">`;
+      html += `<rect x="${cx-bw/2}" y="${pt+ch-hm}" width="${bw}" height="${Math.max(hm,2)}" rx="3" fill="#60a5fa" opacity="0.82"/>`;
+      if(i===0||i===9||i===11){
+        html += `<text x="${cx}" y="${pt+ch-hm-6}" text-anchor="middle" font-size="10.5" fill="#93c5fd" font-family="JetBrains Mono">${d.memos}</text>`;
+      }
+      html += `<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="11" fill="#a19c92">${d.m}</text>`;
+      html += `<rect x="${cx-slot/2}" y="${pt}" width="${slot}" height="${ch}" fill="transparent"/>`;
+      html += `</g>`;
+    });
+    html += `<polyline fill="none" stroke="#e2b86b" stroke-width="2.2" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+    pts.forEach((p,i)=>{
+      html += `<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="#e2b86b"/>`;
+      if(i===0) html += `<text x="${p[0]+22}" y="${p[1]+4}" text-anchor="start" font-size="10.5" fill="#e2b86b" font-family="JetBrains Mono">${craft[i].posts}篇</text>`;
+    });
+    svg.innerHTML = html;
+    svg.querySelectorAll('.cbar').forEach(g=>{
+      g.addEventListener('mouseenter', ()=>{
+        const d = craft[+g.dataset.idx];
+        tip.textContent = `2026年${d.m}｜碎念 ${d.memos} 条 · 博客 ${d.posts} 篇｜${d.note}`;
+      });
+    });
+  })();
+
+  // Draw CTL Wave
+  (function(){
+    const svg = document.getElementById('svgCtl');
+    const W=860,H=175,pl=36,pr=20,pt=20,pb=28,cw=W-pl-pr,ch=H-pt-pb,maxV=35;
+    let html = `<defs><linearGradient id="ctlGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.4"/><stop offset="100%" stop-color="#ef4444" stop-opacity="0"/></linearGradient></defs>`;
+    for(let g=0;g<=30;g+=10){
+      const y = pt + ch - (g/maxV)*ch;
+      html += `<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="rgba(245,242,235,0.08)" stroke-dasharray="3,4"/>`;
+      html += `<text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#8b877f" font-family="JetBrains Mono">${g}</text>`;
+    }
+    const pts = ctl.map((v,i)=>[pl+(i/11)*cw, pt+ch-(v/maxV)*ch]);
+    const area = `M${pts[0][0]},${pt+ch} ` + pts.map(p=>`L${p[0]},${p[1]}`).join(' ') + ` L${pts[11][0]},${pt+ch} Z`;
+    html += `<path d="${area}" fill="url(#ctlGrad)"/>`;
+    html += `<polyline fill="none" stroke="#f87171" stroke-width="2.5" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+    pts.forEach((p,i)=>{
+      html += `<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="#fca5a5"/>`;
+      if(i===4||i===9){
+        html += `<text x="${p[0]}" y="${p[1]-10}" text-anchor="middle" font-size="11" fill="#fca5a5" font-family="JetBrains Mono">${ctl[i]}</text>`;
+      }
+      html += `<text x="${p[0]}" y="${H-8}" text-anchor="middle" font-size="11" fill="#a19c92">${i+1}月</text>`;
+    });
+    svg.innerHTML = html;
+  })();
+
+  // Draw Sport Chart
+  (function(){
+    const svg = document.getElementById('svgSport');
+    const W=860,H=190,pl=40,pr=46,pt=20,pb=28,cw=W-pl-pr,ch=H-pt-pb,maxK=190,maxE=4800;
+    let html = '';
+    for(let g=0;g<=180;g+=60){
+      const y = pt + ch - (g/maxK)*ch;
+      html += `<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="rgba(245,242,235,0.08)" stroke-dasharray="3,4"/>`;
+      html += `<text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#8b877f" font-family="JetBrains Mono">${g}</text>`;
+    }
+    const slot = cw/12, bw = slot*0.48, pts = [];
+    sport.forEach((d,i)=>{
+      const cx = pl + i*slot + slot/2;
+      const h = (d.km/maxK)*ch;
+      html += `<rect x="${cx-bw/2}" y="${pt+ch-h}" width="${bw}" height="${h}" rx="3" fill="#2dd4bf" opacity="0.72"/>`;
+      const ye = pt + ch - (d.el/maxE)*ch;
+      pts.push([cx,ye]);
+      html += `<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11" fill="#a19c92">${d.m}</text>`;
+    });
+    html += `<polyline fill="none" stroke="#e2b86b" stroke-width="2.2" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+    pts.forEach((p,i)=>{
+      html += `<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="#e2b86b"/>`;
+      if(i===3) html += `<text x="${p[0]}" y="${pt+ch-(sport[i].km/maxK)*ch-6}" text-anchor="middle" font-size="10.5" fill="#5eead4" font-family="JetBrains Mono">173.9km</text>`;
+      if(i===9) html += `<text x="${p[0]}" y="${p[1]-9}" text-anchor="middle" font-size="10.5" fill="#e2b86b" font-family="JetBrains Mono">+4,303m</text>`;
+    });
+    svg.innerHTML = html;
+  })();
+
+  // ============ 2. INTERACTIVE TABS, VINYL & FINALE ============
+  document.getElementById('cultureTabs').addEventListener('click', e=>{
+    const btn = e.target.closest('.ctab'); if(!btn) return;
+    document.querySelectorAll('.ctab').forEach(b=>b.classList.toggle('active', b===btn));
+    document.querySelectorAll('.culture-pane').forEach(p=>p.classList.toggle('active', p.id===btn.dataset.pane));
+  });
+
+  document.getElementById('vinylToggle').addEventListener('click', ()=>{
+    document.getElementById('vinylDisc').classList.toggle('paused');
+  });
+
+  document.getElementById('startJourney').addEventListener('click', ()=>{
+    if(!isPlaying) toggleBgm(true);
+    document.getElementById('act-1').scrollIntoView({behavior:'smooth'});
+  });
+
+  // ============ 3. CINEMATIC BGM (Amberlight MP3 + Web Audio Fallback) ============
+  const bgmAudio = document.getElementById('bgmAudio');
+  const audioBtn = document.getElementById('audioToggle');
+  const audioLabel = document.getElementById('audioLabel');
+  let audioCtx = null, ambientTimer = null, isPlaying = false, fadeTimer = null;
+  const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+  function playNote(){
+    if(!audioCtx || !isPlaying) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const freq = scale[Math.floor(Math.random()*scale.length)] * (Math.random()>0.7?0.5:1);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.04, now + 0.6);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 4.6);
+  }
+  function startFallbackSynth(){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!audioCtx) audioCtx = new AC();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    audioLabel.textContent = '氛围钢琴 · 播放中';
+    playNote();
+    ambientTimer = setInterval(playNote, 2400);
+  }
+  function fadeVolume(target, ms, done){
+    clearInterval(fadeTimer);
+    const steps = 20, stepMs = ms / steps;
+    const start = bgmAudio.volume;
+    let i = 0;
+    fadeTimer = setInterval(()=>{
+      i++;
+      bgmAudio.volume = Math.max(0, Math.min(1, start + (target - start)*(i/steps)));
+      if(i >= steps){ clearInterval(fadeTimer); if(done) done(); }
+    }, stepMs);
+  }
+  function toggleBgm(forcePlay){
+    const wantPlay = forcePlay === true ? true : !isPlaying;
+    if(wantPlay && !isPlaying){
+      isPlaying = true;
+      audioBtn.classList.add('playing');
+      audioLabel.textContent = 'Gymnopédie No.1 · 播放中';
+      bgmAudio.volume = 0.01;
+      const p = bgmAudio.play();
+      if(p && typeof p.then === 'function'){
+        p.then(()=> fadeVolume(0.42, 1200))
+         .catch(()=> startFallbackSynth());
+      } else {
+        fadeVolume(0.42, 1200);
+      }
+    } else if(!wantPlay && isPlaying){
+      isPlaying = false;
+      clearInterval(ambientTimer);
+      audioBtn.classList.remove('playing');
+      audioLabel.textContent = '播放配乐 · Gymnopédie No.1';
+      if(!bgmAudio.paused){
+        fadeVolume(0, 400, ()=> bgmAudio.pause());
+      }
+    }
+  }
+  audioBtn.addEventListener('click', ()=> toggleBgm());
+
+  // ============ 4. THREE.JS MORPHING 3D PARTICLE UNIVERSE (+ 2D 3D-PROJECTED FALLBACK) ============
+  let targetScene = 0, burstEnergy = 0;
+  const nebulaEl = document.getElementById('nebula');
+  const nebulaThemes = [
+    'radial-gradient(circle at 50% 38%, rgba(226,184,107,0.17), transparent 52%), radial-gradient(circle at 18% 78%, rgba(96,165,250,0.08), transparent 46%)',
+    'radial-gradient(circle at 72% 30%, rgba(96,165,250,0.16), transparent 52%), radial-gradient(circle at 22% 72%, rgba(226,184,107,0.09), transparent 45%)',
+    'radial-gradient(circle at 32% 40%, rgba(239,68,68,0.16), transparent 50%), radial-gradient(circle at 78% 75%, rgba(251,113,133,0.08), transparent 45%)',
+    'radial-gradient(circle at 50% 62%, rgba(45,212,191,0.16), transparent 55%), radial-gradient(circle at 80% 24%, rgba(226,184,107,0.11), transparent 42%)',
+    'radial-gradient(circle at 28% 46%, rgba(167,139,250,0.18), transparent 52%), radial-gradient(circle at 76% 62%, rgba(251,113,133,0.11), transparent 45%)',
+    'radial-gradient(circle at 50% 50%, rgba(245,158,11,0.15), transparent 54%), radial-gradient(circle at 20% 25%, rgba(251,191,36,0.07), transparent 45%)',
+    'radial-gradient(circle at 50% 42%, rgba(226,232,240,0.13), transparent 52%), radial-gradient(circle at 75% 75%, rgba(226,184,107,0.10), transparent 46%)',
+    'radial-gradient(circle at 50% 35%, rgba(243,213,155,0.18), transparent 56%), radial-gradient(circle at 25% 80%, rgba(226,184,107,0.09), transparent 48%)',
+    'radial-gradient(circle at 50% 50%, rgba(226,184,107,0.16), transparent 54%), radial-gradient(circle at 75% 30%, rgba(45,212,191,0.11), transparent 46%)'
+  ];
+
+  const COUNT = 1800;
+  const shapes = Array.from({length:9}, ()=>new Float32Array(COUNT*3));
+  const hexPalette = ['#e2b86b','#60a5fa','#f87171','#2dd4bf','#a78bfa','#f59e0b','#e2e8f0','#f3d59b','#eab308'];
+  const rgbPalette = [[226,184,107],[96,165,250],[248,113,113],[45,212,191],[167,139,250],[245,158,11],[226,232,240],[243,213,155],[234,179,8]];
+
+  for(let i=0;i<COUNT;i++){
+    const i3 = i*3;
+    const u = i/COUNT;
+    // 0: 365 Orbital Ring + Halo
+    const r0 = 4.6 + (Math.random()-0.5)*1.8 + (i%5===0?3.4:0);
+    const th0 = Math.random()*Math.PI*2;
+    shapes[0][i3]   = Math.cos(th0)*r0;
+    shapes[0][i3+1] = Math.sin(th0)*r0*0.62 + (Math.random()-0.5)*1.3;
+    shapes[0][i3+2] = (Math.random()-0.5)*4;
+
+    // 1: Precision Dual Gyroscope (Work & System)
+    const ring = i%2===0 ? 4.9 : 3.1;
+    const t1 = u*Math.PI*2*7;
+    shapes[1][i3]   = Math.cos(t1)*ring + (Math.random()-0.5)*0.3;
+    shapes[1][i3+1] = (i%2===0 ? Math.sin(t1)*ring : (Math.random()-0.5)*5.5);
+    shapes[1][i3+2] = (i%2===0 ? (Math.random()-0.5)*1.2 : Math.sin(t1)*ring);
+
+    // 2: Heartbeat Pulse Ribbon
+    const x2 = (u - 0.5)*18;
+    const beat = Math.exp(-Math.pow((x2+2.5)*1.4,2))*3.2 - Math.exp(-Math.pow((x2+1.7)*2.2,2))*1.8 + Math.exp(-Math.pow((x2-3.2)*1.5,2))*2.4;
+    shapes[2][i3]   = x2;
+    shapes[2][i3+1] = beat + Math.sin(x2*1.4)*0.35 + (Math.random()-0.5)*0.9;
+    shapes[2][i3+2] = (Math.random()-0.5)*3.0;
+
+    // 3: 3D Topographic Mountain Ridge (Wutaishan / Kangding)
+    const gx = ((i%50)/49 - 0.5)*18;
+    const gz = (Math.floor(i/50)/36 - 0.5)*12;
+    const peak = Math.exp(-(gx*gx+gz*gz)/14)*4.4 + Math.sin(gx*0.7)*Math.cos(gz*0.8)*1.1;
+    shapes[3][i3]   = gx;
+    shapes[3][i3+1] = peak - 1.8;
+    shapes[3][i3+2] = gz - 1.5;
+
+    // 4: Vinyl Disc Spiral
+    const rad4 = 1.2 + Math.sqrt(u)*5.4;
+    const ang4 = u * Math.PI * 2 * 24;
+    shapes[4][i3]   = Math.cos(ang4)*rad4;
+    shapes[4][i3+1] = Math.sin(ang4)*rad4*0.82;
+    shapes[4][i3+2] = (Math.random()-0.5)*0.4;
+
+    // 5: Warm Rising Fireflies
+    shapes[5][i3]   = (Math.random()-0.5)*18;
+    shapes[5][i3+1] = (Math.random()-0.5)*11;
+    shapes[5][i3+2] = (Math.random()-0.5)*8;
+
+    // 6: Geometric Constellation Sphere
+    const phi = Math.acos(1 - 2*(i+0.5)/COUNT);
+    const theta = Math.PI*(1+Math.sqrt(5))*i;
+    const rad6 = 4.6;
+    shapes[6][i3]   = rad6*Math.sin(phi)*Math.cos(theta);
+    shapes[6][i3+1] = rad6*Math.sin(phi)*Math.sin(theta);
+    shapes[6][i3+2] = rad6*Math.cos(phi);
+
+    // 7: Soft Snowfall & Starlight
+    shapes[7][i3]   = (Math.random()-0.5)*20;
+    shapes[7][i3+1] = (Math.random()-0.5)*14;
+    shapes[7][i3+2] = (Math.random()-0.5)*10;
+
+    // 8: Concentric Echo Ripples (2025 -> 2026)
+    const ringIdx = (i % 5) + 1;
+    const rr = ringIdx * 1.15 + (Math.random()-0.5)*0.18;
+    const aa = u * Math.PI * 2 * 11;
+    shapes[8][i3]   = Math.cos(aa) * rr;
+    shapes[8][i3+1] = Math.sin(aa) * rr * 0.65;
+    shapes[8][i3+2] = (ringIdx - 3) * 0.55 + (Math.random()-0.5)*0.3;
+  }
+
+  let mouseX = 0, mouseY = 0;
+  window.addEventListener('mousemove', e=>{
+    mouseX = (e.clientX/window.innerWidth - 0.5)*2;
+    mouseY = (e.clientY/window.innerHeight - 0.5)*2;
+  });
+
+  const canvas = document.getElementById('webgl-canvas');
+  let webglStarted = false;
+  try {
+    const testGl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    if(window.THREE && testGl){
+      const renderer = new THREE.WebGLRenderer({ canvas, context: testGl, alpha:true, antialias:true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(56, window.innerWidth/window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 14);
+
+      // Soft circular bokeh particle texture
+      const sp = document.createElement('canvas'); sp.width = 64; sp.height = 64;
+      const sctx = sp.getContext('2d');
+      const grad = sctx.createRadialGradient(32,32,0,32,32,32);
+      grad.addColorStop(0,'rgba(255,255,255,1)');
+      grad.addColorStop(0.35,'rgba(255,255,255,0.65)');
+      grad.addColorStop(1,'rgba(255,255,255,0)');
+      sctx.fillStyle = grad; sctx.fillRect(0,0,64,64);
+      const tex = new THREE.CanvasTexture(sp);
+
+      const palette = hexPalette.map(h=>new THREE.Color(h));
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(shapes[0]), 3));
+      const mat = new THREE.PointsMaterial({
+        size: 0.22, map: tex, color: palette[0].clone(), transparent: true, opacity: 0.85,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const points = new THREE.Points(geo, mat);
+      scene.add(points);
+
+      window.addEventListener('resize', ()=>{
+        camera.aspect = window.innerWidth/window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      const clock = new THREE.Clock();
+      function animateGL(){
+        requestAnimationFrame(animateGL);
+        const t = clock.getElapsedTime();
+        const arr = geo.attributes.position.array;
+        const tgt = shapes[targetScene] || shapes[0];
+        if(burstEnergy > 0.005) burstEnergy *= 0.96; else burstEnergy = 0;
+
+        for(let i=0;i<COUNT;i++){
+          const i3 = i*3;
+          let tx = tgt[i3], ty = tgt[i3+1], tz = tgt[i3+2];
+          if(targetScene===3) ty += Math.sin(t*0.9 + tx*0.4)*0.18;
+          if(targetScene===5) ty = ((ty + t*0.55 + 6) % 12) - 6;
+          if(targetScene===7) ty = ((ty - t*0.45 + 7) % 14) - 7;
+          if(burstEnergy > 0){ tx *= (1 + burstEnergy*1.1); ty *= (1 + burstEnergy*1.1); }
+          arr[i3]   += (tx - arr[i3]) * 0.045;
+          arr[i3+1] += (ty - arr[i3+1]) * 0.045;
+          arr[i3+2] += (tz - arr[i3+2]) * 0.045;
+        }
+        geo.attributes.position.needsUpdate = true;
+        mat.color.lerp(palette[targetScene] || palette[0], 0.04);
+        points.rotation.y += (mouseX*0.28 + t*0.045 - points.rotation.y)*0.03;
+        points.rotation.x += (-mouseY*0.18 + (targetScene===3?0.35:0) - points.rotation.x)*0.03;
+        renderer.render(scene, camera);
+      }
+      animateGL();
+      webglStarted = true;
+    }
+  } catch (err) {
+    console.warn('WebGL fallback to 2D 3D-projection:', err);
+  }
+
+  // Seamless 2D Canvas 3D-Projected Particle Engine (when WebGL is unavailable)
+  if(!webglStarted){
+    const ctx = canvas.getContext('2d');
+    if(ctx){
+      const cur = new Float32Array(shapes[0]);
+      const col = [226,184,107];
+      let rotY = 0, rotX = 0, t0 = performance.now();
+      function resize2D(){
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+      }
+      resize2D();
+      window.addEventListener('resize', resize2D);
+
+      function animate2D(now){
+        requestAnimationFrame(animate2D);
+        const t = (now - t0) / 1000;
+        const w = window.innerWidth, h = window.innerHeight, cx = w/2, cy = h/2;
+        const fov = Math.min(w,h) * 0.92;
+        ctx.clearRect(0,0,w,h);
+        const tgt = shapes[targetScene] || shapes[0];
+        const tc = rgbPalette[targetScene] || rgbPalette[0];
+        col[0] += (tc[0]-col[0])*0.05; col[1] += (tc[1]-col[1])*0.05; col[2] += (tc[2]-col[2])*0.05;
+        if(burstEnergy > 0.005) burstEnergy *= 0.96; else burstEnergy = 0;
+
+        rotY += (mouseX*0.28 + t*0.045 - rotY)*0.03;
+        rotX += (-mouseY*0.18 + (targetScene===3?0.35:0) - rotX)*0.03;
+        const cyr = Math.cos(rotY), syr = Math.sin(rotY);
+        const cxr = Math.cos(rotX), sxr = Math.sin(rotX);
+
+        ctx.globalCompositeOperation = 'lighter';
+        const r = Math.round(col[0]), g = Math.round(col[1]), b = Math.round(col[2]);
+        for(let i=0;i<COUNT;i+=2){
+          const i3 = i*3;
+          let tx = tgt[i3], ty = tgt[i3+1], tz = tgt[i3+2];
+          if(targetScene===3) ty += Math.sin(t*0.9 + tx*0.4)*0.18;
+          if(targetScene===5) ty = ((ty + t*0.55 + 6) % 12) - 6;
+          if(targetScene===7) ty = ((ty - t*0.45 + 7) % 14) - 7;
+          if(burstEnergy > 0){ tx *= (1 + burstEnergy*1.1); ty *= (1 + burstEnergy*1.1); }
+          cur[i3]   += (tx - cur[i3])*0.06;
+          cur[i3+1] += (ty - cur[i3+1])*0.06;
+          cur[i3+2] += (tz - cur[i3+2])*0.06;
+
+          const x1 = cur[i3]*cyr - cur[i3+2]*syr;
+          const z1 = cur[i3]*syr + cur[i3+2]*cyr;
+          const y2 = cur[i3+1]*cxr - z1*sxr;
+          const z2 = cur[i3+1]*sxr + z1*cxr + 14;
+          if(z2 <= 1) continue;
+          const scale = fov / z2;
+          const sx = cx + x1*scale, sy = cy - y2*scale;
+          if(sx < -10 || sx > w+10 || sy < -10 || sy > h+10) continue;
+          const rad = Math.max(0.7, Math.min(3.2, 22 / z2));
+          const alpha = Math.max(0.12, Math.min(0.85, 11 / z2));
+          ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, rad, 0, Math.PI*2);
+          ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      requestAnimationFrame(animate2D);
+    }
+  }
+
+  // ============ 5. GSAP SCROLL CHOREOGRAPHY & HUD ============
+  const timeCounter = document.getElementById('timeCounter');
+  const progressLine = document.getElementById('progressLine');
+  const railItems = document.querySelectorAll('.rail-item');
+  const sections = document.querySelectorAll('section.act');
+
+  function activateAct(sec){
+    const idx = +(sec.dataset.scene || 0);
+    targetScene = idx;
+    if(nebulaEl) nebulaEl.style.background = nebulaThemes[idx] || nebulaThemes[0];
+    timeCounter.innerHTML = `${sec.dataset.date}<span>${sec.dataset.chapter}</span>`;
+    railItems.forEach(r => r.classList.toggle('active', +r.dataset.act === idx));
+  }
+
+  window.addEventListener('scroll', ()=>{
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? Math.min(100, (window.scrollY/max)*100) : 0;
+    progressLine.style.width = pct + '%';
+  }, {passive:true});
+
+  if(window.gsap && window.ScrollTrigger){
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Hero entrance
+    gsap.from('#act-0 .eyebrow, #act-0 .hero-year, #act-0 .hero-sub, #act-0 .hero-quote, #act-0 .start-btn', {
+      y: 28, opacity: 0, duration: 1.0, stagger: 0.13, ease: 'power3.out'
+    });
+
+    // Section triggers + scene morphing
+    sections.forEach(sec=>{
+      ScrollTrigger.create({
+        trigger: sec,
+        start: 'top 52%',
+        end: 'bottom 48%',
+        onEnter: ()=> activateAct(sec),
+        onEnterBack: ()=> activateAct(sec)
+      });
+
+      const reveals = sec.querySelectorAll('.eyebrow, .act-title, .act-lead, .glass, .peak-card, .arc-step, .frag, .moment-item, .flag-card, .shift-card, .letter-paper');
+      if(sec.id !== 'act-0' && reveals.length){
+        gsap.fromTo(reveals,
+          { y: 18, opacity: 0 },
+          {
+            y: 0, opacity: 1, duration: 0.72, stagger: 0.05, ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: sec, start: 'top 82%', once: true }
+          }
+        );
+      }
+    });
+
+    // Count-up numbers
+    document.querySelectorAll('[data-count]').forEach(el=>{
+      const end = parseFloat(el.dataset.count);
+      const dec = parseInt(el.dataset.dec || '0', 10);
+      const suffix = el.querySelector('small') ? el.querySelector('small').outerHTML : '';
+      const obj = { val: 0 };
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 86%',
+        once: true,
+        onEnter: ()=>{
+          gsap.to(obj, {
+            val: end, duration: 1.45, ease: 'power2.out',
+            onUpdate: ()=>{
+              const formatted = dec > 0 ? obj.val.toFixed(dec) : Math.round(obj.val).toLocaleString('en-US');
+              el.innerHTML = formatted + suffix;
+            }
+          });
+        }
+      });
+    });
+  } else {
+    // Fallback without GSAP
+    document.querySelectorAll('[data-count]').forEach(el=>{
+      const end = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec||'0',10);
+      const suffix = el.querySelector('small') ? el.querySelector('small').outerHTML : '';
+      el.innerHTML = (dec>0?end.toFixed(dec):Math.round(end).toLocaleString('en-US')) + suffix;
+    });
+  }
+
+  // Finale Seal Button
+  document.getElementById('sealBtn').addEventListener('click', function(){
+    burstEnergy = 1.4;
+    targetScene = 0;
+    this.textContent = '2026 已温柔封存 ✦';
+    this.style.opacity = '0.88';
+    const rev = document.getElementById('finalReveal');
+    rev.classList.add('shown');
+    if(isPlaying){ playNote(); setTimeout(playNote, 320); setTimeout(playNote, 680); }
+    setTimeout(()=> rev.scrollIntoView({behavior:'smooth', block:'center'}), 150);
+  });
+})();
+</script>
+</body>
+</html>
