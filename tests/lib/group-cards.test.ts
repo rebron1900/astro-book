@@ -107,12 +107,20 @@ describe('groupAdjacentCards：正文连续同类型卡片归组', () => {
         expect(out).not.toContain('<p>');
     });
 
-    it('music 与 memo 默认保留单列，不参与多列分组', () => {
-        const html = [card('music', 'm1'), card('music', 'm2'), card('memo', 'mm1'), card('memo', 'mm2')].join('\n');
+    it('post、music 与 memo 默认保留单列，不参与多列分组', () => {
+        const html = [
+            card('post', 'p1'),
+            card('post', 'p2'),
+            card('music', 'm1'),
+            card('music', 'm2'),
+            card('memo', 'mm1'),
+            card('memo', 'mm2')
+        ].join('\n');
         expect(groupAdjacentCards(html)).toBe(html);
+        expect(countGroups(groupAdjacentCards(`${card('post', 'a')}\n${card('post', 'b')}`))).toBe(0);
     });
 
-    it('bookmark、ogcard、post、neodb、health 可分组，但 bookmark 不会与 ogcard 混成一组', () => {
+    it('bookmark、ogcard、neodb、health 可分组，但 bookmark 不会与 ogcard 混成一组', () => {
         const bm = (u: string) => `<blog-bookmark data-fields="{&quot;url&quot;:&quot;${u}&quot;,&quot;title&quot;:&quot;T&quot;}"></blog-bookmark>`;
         const og = (u: string) => `<ogcard href="${u}"></ogcard>`;
         const bmOut = groupAdjacentCards(`${bm('https://a.com/?x=1&y=2')}\n${bm('https://b.com/')}`);
@@ -124,7 +132,6 @@ describe('groupAdjacentCards：正文连续同类型卡片归组', () => {
         expect(ogOut).toContain('data-card-group="ogcard"');
 
         expect(countGroups(groupAdjacentCards(`${bm('https://a.com')}\n${og('https://b.com')}`))).toBe(0);
-        expect(countGroups(groupAdjacentCards(`${card('post', 'p1')}\n${card('post', 'p2')}`))).toBe(1);
         expect(countGroups(groupAdjacentCards(`${card('neodb', 'n1')}\n${card('neodb', 'n2')}`))).toBe(1);
         expect(countGroups(groupAdjacentCards(`${card('health', 'h1')}\n${card('health', 'h2')}`))).toBe(1);
     });

@@ -12,8 +12,12 @@ const ELEMENT_NODE = 1;
 const TEXT_NODE = 2;
 const COMMENT_NODE = 3;
 
-/** 纳入多列分组的 `blog-card` 类型（music 自带多列曲目网格、memo 长图文画廊，保持单列）。 */
-const GROUPABLE_CARD_KINDS = new Set(['strava', 'media', 'reading', 'neodb', 'health', 'post']);
+/**
+ * 纳入多列分组的 `blog-card` 类型。
+ * `post`（文章）、`memo`（随记）、`music`（音乐，自带多列曲目网格）均保持单列；
+ * 各分类月度统计卡片（若未来新增正文短代码）同样不纳入多列。
+ */
+const GROUPABLE_CARD_KINDS = new Set(['strava', 'media', 'reading', 'neodb', 'health']);
 const SKIP_SUBTREE_TAGS = new Set(['pre', 'code', 'script', 'style', 'textarea']);
 
 interface CardToken {
