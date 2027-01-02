@@ -222,6 +222,7 @@ export function bindTabLens(nav: HTMLElement): TabLensController {
     let holdTimer: number | null = null;
     let suppressClick = false;
     let suppressTimer: number | null = null;
+    let dispatchingSyntheticClick = false;
 
     type Gesture = {
         id: number;
@@ -453,6 +454,22 @@ export function bindTabLens(nav: HTMLElement): TabLensController {
         }, 400);
     };
 
+    const fireSyntheticClick = (target: HTMLElement) => {
+        armSuppressClick();
+        dispatchingSyntheticClick = true;
+        try {
+            target.click();
+        } finally {
+            dispatchingSyntheticClick = false;
+        }
+    };
+
+    const isOutsideElement = (el: HTMLElement, clientX: number, clientY: number): boolean => {
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return false;
+        return clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom;
+    };
+
     const onPointerUp = (event: PointerEvent) => {
         if (!gesture || event.pointerId !== gesture.id) return;
         const box = nav.getBoundingClientRect();
@@ -469,7 +486,7 @@ export function bindTabLens(nav: HTMLElement): TabLensController {
 
         if (!moved) {
             settle();
-            if (!anchor.hasAttribute('href')) {
+            if (!anchor.hasAttribute('href') || outside || isOutsideElement(anchor, event.clientX, event.clientY)) {
                 if (liteMode()) nav.style.setProperty('--bk-index', String(previous));
                 else if (!nav.classList.contains('is-idle') && Math.abs(pos - previous) > 0.01) glideTo(previous);
             }
@@ -487,8 +504,7 @@ export function bindTabLens(nav: HTMLElement): TabLensController {
             if (liteMode()) nav.style.setProperty('--bk-index', String(previous));
             else if (!nav.classList.contains('is-idle')) glideTo(previous);
             if (target) {
-                target.click();
-                armSuppressClick();
+                fireSyntheticClick(target);
             }
             return;
         }
@@ -497,8 +513,7 @@ export function bindTabLens(nav: HTMLElement): TabLensController {
             if (!liteMode() && targetIndex === previous && !nav.classList.contains('is-idle')) {
                 glideTo(previous);
             }
-            target.click();
-            armSuppressClick();
+            fireSyntheticClick(target);
         } else if (targetIndex !== previous) {
             if (liteMode()) nav.style.setProperty('--bk-index', String(previous));
             else if (!nav.classList.contains('is-idle')) glideTo(previous);
@@ -517,7 +532,7 @@ export function bindTabLens(nav: HTMLElement): TabLensController {
     };
 
     const onClickCapture = (event: MouseEvent) => {
-        if (!suppressClick) return;
+        if (dispatchingSyntheticClick || !suppressClick) return;
         clearSuppressClick();
         event.preventDefault();
         event.stopPropagation();

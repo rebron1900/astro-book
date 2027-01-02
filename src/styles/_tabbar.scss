@@ -116,9 +116,19 @@ html[data-theme-type='dark'] {
             block-size 260ms cubic-bezier(0.32, 1.35, 0.38, 1),
             inline-size 260ms cubic-bezier(0.32, 1.35, 0.38, 1),
             box-shadow 220ms ease,
+            background 220ms ease;
+        will-change: transform;
+    }
+
+    /* 仅在 .is-idle 退场时淡出，避免首屏挂上 .is-lens-ready 时出现瞬时淡入空窗 */
+    .bk-tabs.is-idle .bk-lens {
+        transition:
+            inset-block-start 260ms cubic-bezier(0.32, 1.35, 0.38, 1),
+            block-size 260ms cubic-bezier(0.32, 1.35, 0.38, 1),
+            inline-size 260ms cubic-bezier(0.32, 1.35, 0.38, 1),
+            box-shadow 220ms ease,
             background 220ms ease,
             opacity var(--motion-fast) ease;
-        will-change: transform;
     }
 
     .bk-tabs:is(.is-lens-ready:not(.is-idle), .is-lifted, .is-dragging) .bk-lens {
@@ -147,8 +157,7 @@ html[data-theme-type='dark'] {
         transition:
             inset-block-start 240ms cubic-bezier(0.32, 1.35, 0.38, 1),
             block-size 240ms cubic-bezier(0.32, 1.35, 0.38, 1),
-            box-shadow 180ms ease,
-            opacity var(--motion-fast) ease;
+            box-shadow 180ms ease;
     }
 
     /* 按压 / 拖动抬起态：加高加宽浮起 + 清透玻璃 + 1.5px 蓝粉微色散倒角 */
@@ -421,6 +430,7 @@ html[data-theme-type='dark'] {
         .bk-tab,
         .bk-tabs,
         .bk-lens,
+        .bk-tabs.is-idle .bk-lens,
         .bk-more-sheet,
         .bk-more-scrim,
         .bk-more-list a {

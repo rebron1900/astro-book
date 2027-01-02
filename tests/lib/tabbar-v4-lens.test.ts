@@ -352,4 +352,104 @@ describe('v4 双层映射放大透镜交互与降级回归', () => {
         expect(Number.parseFloat(env.nav.style.getPropertyValue('--bk-drag'))).toBeCloseTo(80, 4);
         ctrl.destroy();
     });
+
+    it('P2：长按非激活格后直上/移出锚点矩形松手取消，立即回弹至原激活格且不留错位', () => {
+        vi.useFakeTimers();
+        const env = createTabEnv({ activeIndex: 0 });
+        const items = getTabBaseItems(env.nav);
+        const slotW = (env.barW - 8) / 5;
+        items[1].getBoundingClientRect = () =>
+            ({
+                left: 12 + 4 + slotW,
+                top: 764,
+                right: 12 + 4 + slotW * 2,
+                bottom: 818,
+                width: slotW,
+                height: 54,
+                x: 12 + 4 + slotW,
+                y: 764,
+                toJSON: () => ({})
+            }) as DOMRect;
+
+        const ctrl = bindTabLens(env.nav);
+        env.pointerEvent('pointerdown', items[1], env.slotCenterX(1), 790);
+        vi.advanceTimersByTime(150);
+        expect(env.nav.classList.contains('is-lifted')).toBe(true);
+        expect(Number.parseFloat(env.nav.dataset.lensPos ?? '0')).toBeCloseTo(1, 3);
+
+        // 情形 1：直上滑出底栏（dx=0, dy=-120px, outside=true）
+        env.pointerEvent('pointermove', env.window, env.slotCenterX(1), 670);
+        env.pointerEvent('pointerup', env.window, env.slotCenterX(1), 670);
+        expect(env.nav.classList.contains('is-lifted')).toBe(false);
+        expect(env.nav.classList.contains('is-gliding')).toBe(true);
+        for (let i = 0; i < 20; i += 1) env.flushRaf(30);
+        expect(Number.parseFloat(env.nav.dataset.lensPos ?? '1')).toBeCloseTo(0, 3);
+        expect(env.nav.classList.contains('is-gliding')).toBe(false);
+
+        // 情形 2：仅移出锚点顶部（top=764 -> clientY=750，仍在 box.top-28=732 内但超出 anchor）
+        env.pointerEvent('pointerdown', items[1], env.slotCenterX(1), 790);
+        vi.advanceTimersByTime(150);
+        expect(Number.parseFloat(env.nav.dataset.lensPos ?? '0')).toBeCloseTo(1, 3);
+        env.pointerEvent('pointermove', env.window, env.slotCenterX(1), 750);
+        env.pointerEvent('pointerup', env.window, env.slotCenterX(1), 750);
+        expect(env.nav.classList.contains('is-gliding')).toBe(true);
+        for (let i = 0; i < 20; i += 1) env.flushRaf(30);
+        expect(Number.parseFloat(env.nav.dataset.lensPos ?? '1')).toBeCloseTo(0, 3);
+
+        // 情形 3：仍在锚点内松手不强行回弹（允许原生 click 跳转）
+        env.pointerEvent('pointerdown', items[1], env.slotCenterX(1), 790);
+        vi.advanceTimersByTime(150);
+        env.pointerEvent('pointerup', env.window, env.slotCenterX(1), 790);
+        expect(env.nav.classList.contains('is-gliding')).toBe(false);
+        expect(Number.parseFloat(env.nav.dataset.lensPos ?? '0')).toBeCloseTo(1, 3);
+        ctrl.destroy();
+    });
+
+    it('P2-lite：data-bk-lite="on" 长按/移出取消时写回 --bk-index', () => {
+        const env = createTabEnv({ lite: true, activeIndex: 0 });
+        const items = getTabBaseItems(env.nav);
+        const ctrl = bindTabLens(env.nav);
+        env.nav.style.setProperty('--bk-index', '1');
+        env.pointerEvent('pointerdown', items[1], env.slotCenterX(1), 790);
+        env.pointerEvent('pointerup', env.window, env.slotCenterX(1), 670);
+        expect(env.nav.style.getPropertyValue('--bk-index')).toBe('0');
+        ctrl.destroy();
+    });
+
+    it('P3-2：拖至「更多」先武装抑制再派发合成点击——合成点击放行，紧随其后的二次点击被拦截', () => {
+        const env = createTabEnv({ activeIndex: 0 });
+        const items = getTabBaseItems(env.nav);
+        const moreBtn = items[4];
+        const clicks: string[] = [];
+        moreBtn.addEventListener('click', () => {
+            clicks.push('more-click');
+        });
+        const base = env.nav.querySelector('.bk-tab-base') as HTMLElement;
+        base.addEventListener('click', () => {
+            clicks.push('base-bubble');
+        });
+
+        const ctrl = bindTabLens(env.nav);
+        env.pointerEvent('pointerdown', items[0], env.slotCenterX(0));
+        env.pointerEvent('pointermove', env.window, env.slotCenterX(4));
+        env.pointerEvent('pointerup', env.window, env.slotCenterX(4));
+
+        // 合成点击已成功触发一次
+        expect(clicks).toEqual(['more-click', 'base-bubble']);
+
+        // 模拟紧随 pointerup 到达的原生 click（落在 .bk-tab-base 或按钮上）
+        // 注：linkedom 不严格阻断子元素 bubble，故 spy stopPropagation 并校验 defaultPrevented（真实浏览器已由 CDP 实测）
+        const nativeClick = new env.window.Event('click', { bubbles: true, cancelable: true });
+        const stopSpy = vi.spyOn(nativeClick, 'stopPropagation');
+        base.dispatchEvent(nativeClick);
+        expect(nativeClick.defaultPrevented).toBe(true);
+        expect(stopSpy).toHaveBeenCalledTimes(1);
+
+        // 抑制已被消费，后续正常点击放行
+        const nextClick = new env.window.Event('click', { bubbles: true, cancelable: true });
+        moreBtn.dispatchEvent(nextClick);
+        expect(nextClick.defaultPrevented).toBe(false);
+        expect(clicks.filter((c) => c === 'more-click')).toHaveLength(2);
+        ctrl.destroy();
+    });
 });
