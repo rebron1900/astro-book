@@ -8,12 +8,16 @@
  * 1. 上浮：`.bk-glide` 的 transform 由 CSS 变量 --bk-sx / --bk-sy 驱动，JS 只切换状态，
  *    换页时那段 View Transition 的弹性滑动仍然走原来的 `--bk-index`；
  * 2. 弯折：按圆角矩形在 canvas 上生成一张位移图（R/G 通道 = 水平/垂直位移），
- *    塞进 SVG 的 feImage + feDisplacementMap，作为元素的 backdrop-filter
- *    （Chromium / Safari 支持 backdrop-filter 引用 SVG 滤镜；不支持的浏览器只留模糊）；
+ *    塞进 SVG 的 feImage + feDisplacementMap，作为元素的 backdrop-filter。
+ *    注意 WebKit Bug #245510：Safari / iOS 全内核只认 backdrop-filter 的 blur 等基础函数，
+ *    不支持引用带 feImage/feDisplacementMap 的 SVG 滤镜（滤镜失效导致发白），
+ *    因此仅放行非 iOS 的 Chromium/Blink 桌面与安卓内核，其余一律退回纯 CSS 模糊；
  * 3. 拖动：按住选中格可以左右拖，透镜跟着手指走，松手落到最近一格并导航。
  *
  * 位移图按「宽 × 高 × 圆角」缓存，同一尺寸只生成一次；地图按钮按各自尺寸懒生成。
+ * WebGL2 底栏接管拖动时（nav.dataset.bkGlTabs === 'on' 或支持 WebGL2 且未降级），不再重复绑定。
  */
+import { canUseTabWebgl } from './tabbar-webgl';
 
 const GROW_X = 22;
 const GROW_Y = 16;
@@ -21,11 +25,30 @@ const GROW_Y = 16;
 /** 位移图的最大位移（像素，指的是滤镜坐标里的像素，最终会按元素缩放）。 */
 const BEND_STRENGTH = 9;
 
-const reducedMotion = (): boolean =>
-    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = (): boolean => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** 系统或降级模式关掉了透明效果：不做弯折，只保留 CSS 的模糊。 */
 const liteMode = (): boolean => document.documentElement.dataset.bkLite === 'on';
+
+/**
+ * 当前浏览器是否真能渲染 `backdrop-filter: url(#svg)`（含 feImage + feDisplacementMap）。
+ * - Safari（含 macOS/iOS）与 iOS 上所有浏览器（含 CriOS 套壳 WebKit）不支持（WebKit Bug #245510）；
+ * - Firefox 不支持 backdrop-filter 引用 SVG 位移滤镜；
+ * - 仅 Chromium / Edge / Chrome（Blink）放行，并叠一层 CSS.supports 基础校验。
+ * 参数可注入，便于在 Node 单测里直接验证 UA 分级。
+ */
+export function supportsSvgBackdropFilter(
+    ua: string = typeof navigator === 'undefined' ? '' : navigator.userAgent,
+    maxTouchPoints: number = typeof navigator === 'undefined' ? 0 : navigator.maxTouchPoints || 0
+): boolean {
+    if (typeof CSS === 'undefined' || typeof CSS.supports !== 'function') return false;
+    if (!CSS.supports('backdrop-filter', 'blur(2px)') || !CSS.supports('backdrop-filter', 'url(#bk-lens)')) return false;
+    if (/Firefox\/|FxiOS\/|Android.*; wv\)/i.test(ua)) return false;
+    if (/iP(hone|ad|od)/i.test(ua) || (/Macintosh/i.test(ua) && maxTouchPoints > 1)) return false;
+    // Chrome iOS（CriOS）与 Edge iOS（EdgiOS）底层仍是 WebKit
+    if (/CriOS\/|EdgiOS\//i.test(ua)) return false;
+    return /Chrome\/|Chromium\//.test(ua);
+}
 
 /* ------------------------------------------------------------------ *
  * 位移图 + SVG 滤镜
@@ -109,6 +132,7 @@ function host(): SVGSVGElement {
 
 /** 取（或按尺寸生成）一张透镜滤镜，返回 `url("#id")` 供 backdrop-filter 使用。 */
 function lensFilter(width: number, height: number, radius: number): string | null {
+    if (!supportsSvgBackdropFilter() || liteMode() || reducedMotion()) return null;
     const key = `${Math.round(width)}x${Math.round(height)}x${Math.round(radius)}`;
     const cached = maps.get(key);
     if (cached) return cached.filter;
@@ -157,6 +181,8 @@ const DRAG_START = 6;
 type TabLens = { destroy: () => void };
 
 function bindTabLens(nav: HTMLElement): TabLens {
+    // WebGL2 原版 tabLens 接管底栏按压/拖动时，避免两套手势监听互相抢指针
+    if (nav.dataset.bkGlTabs === 'on' || canUseTabWebgl(nav)) return { destroy: () => {} };
     const lens = nav.querySelector<HTMLElement>('.bk-glide');
     const items = [...nav.querySelectorAll<HTMLElement>('.bk-tab')];
     if (!lens || items.length === 0) return { destroy: () => {} };
@@ -419,16 +445,21 @@ const BUTTON_SELECTOR = '.bk-btn, .ex-fp-hud-btn, .ex-fp-filter-btn, .ex-map-res
 function bindButtonLens(): () => void {
     let pressed: HTMLElement | null = null;
 
-    const paint = (element: HTMLElement) => {
+    const boxWidth = (element: HTMLElement) => element.getBoundingClientRect().width * 1.08;
+    const boxHeight = (element: HTMLElement) => element.getBoundingClientRect().height * 1.16;
+
+    const paint = (element: HTMLElement, clientX?: number, clientY?: number) => {
         if (reducedMotion() || liteMode()) return;
         const box = element.getBoundingClientRect();
         if (box.width < 4 || box.height < 4) return;
-        const bend = lensFilter(box.width * 1.08, box.height * 1.16, (box.height * 1.16) / 2);
-        if (!bend) return;
-        // 直接写到行内：这些按钮的 backdrop-filter 在别处还有一条同优先级的模糊声明，
-        // 只靠 --bk-bend 会被后加载的样式盖掉
-        element.style.setProperty('-webkit-backdrop-filter', bend);
-        element.style.backdropFilter = bend;
+        if (clientX !== undefined && clientY !== undefined && element.classList.contains('bk-btn')) {
+            element.style.setProperty('--lg-x', `${Math.round(((clientX - box.left) / box.width) * 100)}%`);
+            element.style.setProperty('--lg-y', `${Math.round(((clientY - box.top) / box.height) * 100)}%`);
+        }
+        const bend = lensFilter(boxWidth(element), boxHeight(element), boxHeight(element) / 2);
+        // 只写 CSS 自定义属性，绝不写行内 backdrop-filter：按压滤镜由 .is-lens-pressed 类挂载，
+        // 松手移除类并清理变量后即恢复元素原本的 blur(...) 玻璃样式，零行内残留
+        if (bend) element.style.setProperty('--bk-bend', bend);
     };
 
     const onPointerDown = (event: PointerEvent) => {
@@ -436,12 +467,20 @@ function bindButtonLens(): () => void {
         const button = (event.target as Element | null)?.closest<HTMLElement>(BUTTON_SELECTOR);
         if (!button || button.hasAttribute('disabled')) return;
         pressed = button;
-        paint(button);
+        paint(button, event.clientX, event.clientY);
         button.classList.add('is-lens-pressed');
     };
 
     const release = () => {
-        pressed?.classList.remove('is-lens-pressed');
+        if (pressed) {
+            pressed.classList.remove('is-lens-pressed');
+            pressed.style.removeProperty('--bk-bend');
+            pressed.style.removeProperty('--lg-x');
+            pressed.style.removeProperty('--lg-y');
+            // 防御历史版本或第三方脚本写过的行内 backdrop-filter 残留
+            pressed.style.removeProperty('backdrop-filter');
+            pressed.style.removeProperty('-webkit-backdrop-filter');
+        }
         pressed = null;
     };
 

@@ -16,6 +16,7 @@ import { resolveTabIndex } from '../tabbar';
 import { onPageLoad } from './mount';
 import { bindAnimIcons, playAnimIcon } from './anim-icons';
 import { bindLenses } from './lens';
+import { bindTabWebgl } from './tabbar-webgl';
 import { currentConnection, pickPrefetchTargets, prefetchDocument, shouldPrefetch } from './tabbar-prefetch';
 
 const GLIDE_DURATION = 300;
@@ -108,12 +109,7 @@ const paint = (nav: HTMLElement, items: HTMLElement[], index: number, animate: b
     // 往右走从左边拉长、往左走从右边拉长，才是「液体被拖过去」的方向感
     fill.style.transformOrigin = index > previous ? 'left center' : 'right center';
     fill.animate(
-        [
-            { transform: 'scaleX(1)' },
-            { transform: 'scaleX(1.18)', offset: 0.3 },
-            { transform: 'scaleX(0.98)', offset: 0.72 },
-            { transform: 'scaleX(1)' }
-        ],
+        [{ transform: 'scaleX(1)' }, { transform: 'scaleX(1.18)', offset: 0.3 }, { transform: 'scaleX(0.98)', offset: 0.72 }, { transform: 'scaleX(1)' }],
         { duration: GLIDE_DURATION, easing: 'cubic-bezier(0.34, 1.22, 0.34, 1)' }
     );
 };
@@ -371,11 +367,15 @@ export function bindTabBar(): void {
         bindAnimIcons();
         const cancelPrefetch = scheduleTabPrefetch();
         const cleanupSheet = bindMoreSheet();
+        // WebGL2 底栏透镜先挂载并标记 data-bk-gl-tabs=on，lens.ts 内旧 SVG 拖动自动让位
+        const nav = document.querySelector<HTMLElement>('[data-bk-tabs]');
+        const webglTabs = nav ? bindTabWebgl(nav) : null;
         const stopLens = bindLenses();
         return () => {
             cancelPrefetch();
             cleanupSheet();
             stopLens();
+            webglTabs?.suspend();
         };
     });
 }

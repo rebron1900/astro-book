@@ -359,7 +359,32 @@ html {
     --bk-glass: color-mix(in srgb, var(--body-background) 74%, transparent);
     --bk-glass-line: color-mix(in srgb, var(--gray-700) 22%, transparent);
     --bk-glass-shadow: 0 1px 1px rgb(0 0 0 / 0.04), 0 6px 18px rgb(0 0 0 / 0.1);
+    /* v4 顶栏液态玻璃：浅色清透白调，深色深玻调（html[data-theme-type='dark'] 覆盖），
+       焦散色跟随各主题 --color-link，兼容全部明暗主题 */
+    --lg-tint: rgba(255, 255, 255, 0.36);
+    --lg-tint-strong: rgba(255, 255, 255, 0.56);
+    --lg-rim-a: rgba(255, 255, 255, 0.96);
+    --lg-rim-b: rgba(255, 255, 255, 0.14);
+    --lg-rim-c: rgba(255, 255, 255, 0.6);
+    --lg-inner-hi: rgba(255, 255, 255, 0.9);
+    --lg-inner-lo: rgba(15, 23, 42, 0.11);
+    --lg-shadow: 0 2px 6px rgba(15, 23, 42, 0.06), 0 12px 28px rgba(15, 23, 42, 0.14);
+    --lg-sheen: rgba(255, 255, 255, 0.52);
+    --lg-caustic: color-mix(in srgb, var(--color-link) 12%, transparent);
     --bk-sheet-w: 18.5rem;
     /* 内容里需要吸顶的块（运动页 / 足迹地图）让开顶栏的高度；桌面端为 0 */
     --bk-sticky-top: 0px;
+}
+
+html[data-theme-type='dark'] {
+    --lg-tint: rgba(20, 25, 38, 0.42);
+    --lg-tint-strong: rgba(32, 40, 58, 0.6);
+    --lg-rim-a: rgba(255, 255, 255, 0.6);
+    --lg-rim-b: rgba(255, 255, 255, 0.07);
+    --lg-rim-c: rgba(148, 197, 255, 0.32);
+    --lg-inner-hi: rgba(255, 255, 255, 0.4);
+    --lg-inner-lo: rgba(0, 0, 0, 0.4);
+    --lg-shadow: 0 2px 8px rgba(0, 0, 0, 0.36), 0 14px 34px rgba(0, 0, 0, 0.56);
+    --lg-sheen: rgba(255, 255, 255, 0.22);
+    --lg-caustic: color-mix(in srgb, var(--color-link) 20%, transparent);
 }
