@@ -55,6 +55,21 @@ export function photoFormFromPhoto(photo: Photo): PhotoForm {
     };
 }
 
+/** 判断检视器表单相对原始照片是否有未保存编辑（避免 AI 直跑覆盖用户草稿）。 */
+export function isPhotoFormDirty(photo: Photo, form: PhotoForm): boolean {
+    const baseline = photoFormFromPhoto(photo);
+    return (
+        form.title !== baseline.title ||
+        form.caption !== baseline.caption ||
+        form.dateTaken !== baseline.dateTaken ||
+        form.city !== baseline.city ||
+        form.albumId !== baseline.albumId ||
+        form.sortOrder !== baseline.sortOrder ||
+        form.exposeGps !== baseline.exposeGps ||
+        JSON.stringify(form.tags) !== JSON.stringify(baseline.tags)
+    );
+}
+
 /**
  * 检视器保存 payload：相册或标签只有相对原值变化才附带，
  * 避免改标题时把 AI/XMP 标签误标为 manual。

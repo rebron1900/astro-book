@@ -48,13 +48,16 @@ export function createLibraryController(options: LibraryControllerOptions) {
         setAlbums([]);
     }
 
-    async function loadLibrary() {
+    async function loadLibrary(loadOptions?: { silent?: boolean }) {
+        const silent = loadOptions?.silent === true;
         loadAbort?.abort();
         const controller = new AbortController();
         loadAbort = controller;
         const seq = ++loadSeq;
-        setLoading(true);
-        setLoadError('');
+        if (!silent) {
+            setLoading(true);
+            setLoadError('');
+        }
         try {
             const albumResult = await request<{ albums: Album[] }>('/admin/albums', { signal: controller.signal });
             if (seq !== loadSeq) return;
@@ -79,10 +82,10 @@ export function createLibraryController(options: LibraryControllerOptions) {
             if (cursor !== null) options.toastMessage('照片数量超过 12000 张，列表只加载了前 12000 张', 'error');
         } catch (error) {
             if (controller.signal.aborted) return;
-            if (seq === loadSeq) setLoadError(friendlyMessage(error));
+            if (!silent && seq === loadSeq) setLoadError(friendlyMessage(error));
         } finally {
             if (loadAbort === controller) loadAbort = null;
-            if (seq === loadSeq) setLoading(false);
+            if (!silent && seq === loadSeq) setLoading(false);
         }
     }
 

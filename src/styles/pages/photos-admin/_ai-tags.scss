@@ -153,3 +153,61 @@
 .adm-ai .adm-inline-actions .adm-muted {
     font-size: 12px;
 }
+
+.adm-inline-warn {
+    margin: 2px 0 10px;
+    padding: 7px 10px;
+    border: 1px solid rgba(234, 179, 8, 0.35);
+    border-radius: var(--adm-radius-sm);
+    background: rgba(234, 179, 8, 0.1);
+    color: #a16207;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+@media (prefers-color-scheme: dark) {
+    .adm-inline-warn {
+        color: #fbbf24;
+    }
+}
+
+.adm-ai-progress {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--adm-border);
+    background: var(--adm-subtle);
+    font-size: 12px;
+}
+
+.adm-ai-progress-spin {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+}
+
+.adm-ai-progress-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    min-width: 0;
+}
+
+.adm-ai-progress-text strong {
+    font-weight: 600;
+    color: var(--adm-text);
+}
+
+@media (max-width: 560px) {
+    .adm-ai-progress {
+        padding: 8px 12px;
+    }
+
+    .adm-ai-progress-text {
+        gap: 2px 8px;
+    }
+}

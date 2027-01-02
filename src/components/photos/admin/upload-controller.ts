@@ -47,7 +47,8 @@ export interface UploadControllerOptions {
     uploadVisibility: Accessor<'public' | 'private'>;
     setUploadVisibility: (value: 'public' | 'private') => void;
     onUploadBatchJump: (albumId: string) => void;
-    loadLibrary: () => Promise<void>;
+    loadLibrary: (options?: { silent?: boolean }) => Promise<void>;
+    onUploadAiReady?: (pendingCount: number) => void;
 }
 
 export function createUploadController(options: UploadControllerOptions) {
@@ -272,7 +273,7 @@ export function createUploadController(options: UploadControllerOptions) {
             }
             stage = '保存信息';
             updateUpload(item.id, { status: '保存信息', progress: 88 });
-            await request('/admin/photos/commit', {
+            const commitResult = await request<{ photo?: { tagStatus?: string } }>('/admin/photos/commit', {
                 method: 'POST',
                 body: {
                     photoId: slot.photoId,
@@ -298,6 +299,7 @@ export function createUploadController(options: UploadControllerOptions) {
                 }
             });
             updateUpload(item.id, { status: '完成', progress: 100 });
+            return { needsAi: commitResult?.photo?.tagStatus === 'pending' };
         } catch (error) {
             if (error && typeof error === 'object') {
                 try {
@@ -317,13 +319,17 @@ export function createUploadController(options: UploadControllerOptions) {
         if (uploadRunning() || !items.length) return;
         setUploadRunning(true);
         const queue = [...items];
+        let succeeded = 0;
+        let pendingAi = 0;
         const worker = async () => {
             for (;;) {
                 const queued = queue.shift();
                 if (!queued) return;
                 const fresh = uploads().find((item) => item.id === queued.id) ?? queued;
                 try {
-                    await uploadOne(fresh);
+                    const outcome = await uploadOne(fresh);
+                    succeeded += 1;
+                    if (outcome?.needsAi) pendingAi += 1;
                 } catch (error) {
                     const failedStage = stageOfError(error, fresh.failedStage);
                     const current = uploads().find((item) => item.id === queued.id);
@@ -350,7 +356,17 @@ export function createUploadController(options: UploadControllerOptions) {
             }
         }
         const failed = failedUploadsOf(uploads()).length;
-        toastMessage(failed ? `上传结束，${failed} 张失败，可在队列里重试` : '上传完成', failed ? 'error' : 'info');
+        if (succeeded > 0 && pendingAi > 0) {
+            options.onUploadAiReady?.(pendingAi);
+            toastMessage(
+                failed
+                    ? `上传结束，${failed} 张失败；${pendingAi} 张已进入后台 AI 识别`
+                    : `上传完成，${pendingAi} 张已开始后台 AI 识别`,
+                failed ? 'error' : 'info'
+            );
+        } else {
+            toastMessage(failed ? `上传结束，${failed} 张失败，可在队列里重试` : '上传完成', failed ? 'error' : 'info');
+        }
     }
 
     async function startUploads() {

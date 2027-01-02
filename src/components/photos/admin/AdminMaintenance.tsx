@@ -24,6 +24,11 @@ export interface AdminMaintenanceProps {
     apiBase: Accessor<string>;
     request: ApiClient['request'];
     toast: (text: string, kind?: 'info' | 'error') => void;
+    drainRunning?: Accessor<boolean>;
+    drainStopping?: Accessor<boolean>;
+    drainRevision?: Accessor<number>;
+    onStartDrain?: (options?: { initialRemaining?: number | null }) => void;
+    onStopDrain?: () => void;
     onRestoreKey: (value: string) => void;
     onRestoreConfirm: (value: string) => void;
     onEndpointDraft: (value: string) => void;
@@ -103,7 +108,15 @@ export default function AdminMaintenance(props: AdminMaintenanceProps) {
                 </dl>
             </section>
 
-            <AiSettings request={props.request} toast={props.toast} />
+            <AiSettings
+                request={props.request}
+                toast={props.toast}
+                drainRunning={props.drainRunning}
+                drainStopping={props.drainStopping}
+                drainRevision={props.drainRevision}
+                onStartDrain={props.onStartDrain}
+                onStopDrain={props.onStopDrain}
+            />
 
             <section class="adm-block">
                 <h2>站点发布</h2>

@@ -3,7 +3,8 @@
  *
  * 密钥只写不回显：输入框留空 = 保留旧值，勾选「清空」才会删除；界面只显示尾号。
  */
-import { For, Show, createSignal, onMount } from 'solid-js';
+import { For, Show, createEffect, createMemo, createSignal, onMount, type Accessor } from 'solid-js';
+import { formatDurationCompact } from './ai-drain';
 import { friendlyMessage, type ApiClient } from './api';
 import {
     aiFormFromConfig,
@@ -16,6 +17,8 @@ import {
     emptyAiForm,
     formatAiProcessToast,
     modelIdsWithCurrent,
+    normalizeImageDetail,
+    primaryMinuteLimitWarning,
     type AiConfigView,
     type AiForm,
     type AiModelOption,
@@ -26,6 +29,11 @@ import {
 interface Props {
     request: ApiClient['request'];
     toast: (text: string, kind?: 'info' | 'error') => void;
+    drainRunning?: Accessor<boolean>;
+    drainStopping?: Accessor<boolean>;
+    drainRevision?: Accessor<number>;
+    onStartDrain?: (options?: { initialRemaining?: number | null }) => void;
+    onStopDrain?: () => void;
 }
 
 export default function AiSettings(props: Props) {
@@ -42,23 +50,29 @@ export default function AiSettings(props: Props) {
     const [manualModel, setManualModel] = createSignal(false);
 
     const patch = (next: Partial<AiForm>) => setForm({ ...form(), ...next });
+    const isDraining = () => Boolean(props.drainRunning?.());
+    const isStopping = () => Boolean(props.drainStopping?.());
+    const minuteWarning = createMemo(() => primaryMinuteLimitWarning(form().primaryPerMinute, form().concurrency));
 
     const modelIds = (current: string): string[] => modelIdsWithCurrent(models(), current);
 
-    async function load() {
-        setLoading(true);
+    async function load(options?: { silent?: boolean }) {
+        const silent = options?.silent === true;
+        if (!silent) setLoading(true);
         try {
             const result = await props.request<{ config: AiConfigView; runtime: AiRuntimeView }>('/admin/ai/config');
             const config = result.config;
-            setForm(aiFormFromConfig(config));
-            setHint(aiKeyHintLabel(config));
-            setDefaultPrompt(config.defaultPrompt || '');
+            if (!silent) {
+                setForm(aiFormFromConfig(config));
+                setHint(aiKeyHintLabel(config));
+                setDefaultPrompt(config.defaultPrompt || '');
+                if (config.apiBaseUrl) void pullModels(true);
+            }
             setRuntime(result.runtime);
-            if (config.apiBaseUrl) void pullModels(true);
         } catch (error) {
-            props.toast(friendlyMessage(error), 'error');
+            if (!silent) props.toast(friendlyMessage(error), 'error');
         } finally {
-            setLoading(false);
+            if (!silent) setLoading(false);
         }
     }
 
@@ -158,6 +172,14 @@ export default function AiSettings(props: Props) {
     }
 
     async function processNow() {
+        if (isDraining()) {
+            props.onStopDrain?.();
+            return;
+        }
+        if (props.onStartDrain) {
+            props.onStartDrain({ initialRemaining: runtime()?.queue ?? null });
+            return;
+        }
         setBusy('process');
         try {
             const result = await props.request<{ processed: number; tagged: number; failed: number; paused: boolean; disabled: boolean; skipped?: string }>(
@@ -165,7 +187,7 @@ export default function AiSettings(props: Props) {
                 { method: 'POST' }
             );
             props.toast(formatAiProcessToast(result));
-            await load();
+            await load({ silent: true });
         } catch (error) {
             props.toast(friendlyMessage(error), 'error');
         } finally {
@@ -180,14 +202,28 @@ export default function AiSettings(props: Props) {
                 method: 'POST',
                 body: { includeFailed: true }
             });
-            props.toast(`已入队 ${result.queued} 张，跳过 ${result.skipped} 张（已有标签或手工标签）`);
-            await load();
+            if (result.queued > 0 && props.onStartDrain) {
+                props.toast(`已入队 ${result.queued} 张，跳过 ${result.skipped} 张，开始后台连续处理…`);
+                props.onStartDrain({ initialRemaining: result.queued });
+            } else {
+                props.toast(`已入队 ${result.queued} 张，跳过 ${result.skipped} 张（已有标签或手工标签）`);
+            }
+            await load({ silent: true });
         } catch (error) {
             props.toast(friendlyMessage(error), 'error');
         } finally {
             setBusy('');
         }
     }
+
+    let lastSeenRevision = 0;
+    createEffect(() => {
+        const rev = props.drainRevision?.() ?? 0;
+        if (rev > lastSeenRevision) {
+            lastSeenRevision = rev;
+            void load({ silent: true });
+        }
+    });
 
     onMount(() => {
         void load();
@@ -334,6 +370,44 @@ export default function AiSettings(props: Props) {
                 </div>
             </div>
 
+            <h3 class="adm-ai-sub">并发与推理</h3>
+            <div class="adm-form-row adm-form-row-3">
+                <label class="adm-field">
+                    <span>并发数（1-6）</span>
+                    <input
+                        type="number"
+                        min="1"
+                        max="6"
+                        value={form().concurrency}
+                        onInput={(event) => patch({ concurrency: event.currentTarget.value })}
+                    />
+                    <em class="adm-muted">默认 3；如网关 429 频发可调至 1-2</em>
+                </label>
+                <label class="adm-field">
+                    <span>单轮上限（1-20）</span>
+                    <input
+                        type="number"
+                        min="1"
+                        max="20"
+                        value={form().roundMaxItems}
+                        onInput={(event) => patch({ roundMaxItems: event.currentTarget.value })}
+                    />
+                    <em class="adm-muted">默认 12；受 23s 安全预算动态约束</em>
+                </label>
+                <label class="adm-field">
+                    <span>视觉精度（detail）</span>
+                    <select
+                        value={form().imageDetail}
+                        onChange={(event) => patch({ imageDetail: normalizeImageDetail(event.currentTarget.value) })}
+                    >
+                        <option value="auto">自动（默认兼容）</option>
+                        <option value="low">极速（low）</option>
+                        <option value="high">精细（high）</option>
+                    </select>
+                    <em class="adm-muted">自动模式省略 detail 字段；可点「测试连接」对比耗时</em>
+                </label>
+            </div>
+
             <h3 class="adm-ai-sub">熔断与限流</h3>
             <div class="adm-form-row adm-form-row-3">
                 <label class="adm-field">
@@ -395,6 +469,9 @@ export default function AiSettings(props: Props) {
                     <input type="number" value={form().maxRetries} onInput={(event) => patch({ maxRetries: event.currentTarget.value })} />
                 </label>
             </div>
+            <Show when={minuteWarning()}>
+                {(text) => <p class="adm-inline-warn">{text()}</p>}
+            </Show>
 
             <div class="adm-inline-actions">
                 <button type="button" class="adm-btn is-primary" disabled={Boolean(busy())} onClick={() => void save()}>
@@ -403,8 +480,13 @@ export default function AiSettings(props: Props) {
                 <button type="button" class="adm-btn" disabled={Boolean(busy())} onClick={() => void testConnection()}>
                     {busy() === 'test' ? '测试中…' : '测试连接'}
                 </button>
-                <button type="button" class="adm-btn" disabled={Boolean(busy())} onClick={() => void processNow()}>
-                    {busy() === 'process' ? '处理中…' : '立即处理一轮'}
+                <button
+                    type="button"
+                    class={isDraining() ? 'adm-btn is-danger' : 'adm-btn'}
+                    disabled={Boolean(busy()) || isStopping()}
+                    onClick={() => void processNow()}
+                >
+                    {isDraining() ? (isStopping() ? '停止中…' : '停止处理') : busy() === 'process' ? '处理中…' : '连续处理队列'}
                 </button>
                 <button type="button" class="adm-btn" disabled={Boolean(busy())} onClick={() => void backfill()}>
                     {busy() === 'backfill' ? '入队中…' : '一键为无标签老图补标'}
@@ -462,6 +544,19 @@ export default function AiSettings(props: Props) {
                             <div>
                                 <dt>最近 Cron</dt>
                                 <dd>{beijingTime(info().cronLastAt)}</dd>
+                            </div>
+                            <div>
+                                <dt>最近均耗（总 / 模型 / 拉图）</dt>
+                                <dd class="adm-mono">
+                                    <Show
+                                        when={info().metrics && info().metrics!.samples > 0}
+                                        fallback={<span>—</span>}
+                                    >
+                                        {formatDurationCompact(info().metrics!.avgTotalMs)} / {formatDurationCompact(info().metrics!.avgModelMs)} /{' '}
+                                        {formatDurationCompact(info().metrics!.avgThumbMs)}
+                                        <span class="adm-muted">（近 {info().metrics!.samples} 张）</span>
+                                    </Show>
+                                </dd>
                             </div>
                         </dl>
                         <Show when={info().lastAlert}>

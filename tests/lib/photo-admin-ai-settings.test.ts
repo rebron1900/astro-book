@@ -6,10 +6,14 @@ import {
     buildAiModelsPayload,
     buildAiSavePayload,
     buildAiTestPayload,
+    clampConcurrency,
     clampMaxTags,
+    clampRoundMaxItems,
     emptyAiForm,
     formatAiProcessToast,
     modelIdsWithCurrent,
+    normalizeImageDetail,
+    primaryMinuteLimitWarning,
     type AiConfigView
 } from '../../src/components/photos/admin/ai-settings-model';
 
@@ -25,6 +29,9 @@ const config = (patch: Partial<AiConfigView> = {}): AiConfigView => ({
     maxTags: 5,
     autoPublishOnDrain: false,
     timeoutMs: 20000,
+    concurrency: 4,
+    roundMaxItems: 10,
+    imageDetail: 'low',
     failureThreshold: 4,
     cooldownMinutes: 10,
     cooldownStepsMinutes: [10, 20, 40],
@@ -45,6 +52,9 @@ describe('photo-admin ai-settings-model.ts', () => {
         expect(form.maxTags).toBe('5');
         expect(form.primaryLimitAction).toBe('pause');
         expect(form.timeoutMs).toBe('20000');
+        expect(form.concurrency).toBe('4');
+        expect(form.roundMaxItems).toBe('10');
+        expect(form.imageDetail).toBe('low');
         expect(aiKeyHintLabel(config())).toBe('已配置 ****abcd');
         expect(aiKeyHintLabel(config({ apiKeyConfigured: false }))).toBe('未配置');
     });
@@ -75,6 +85,31 @@ describe('photo-admin ai-settings-model.ts', () => {
         expect('apiKey' in buildAiTestPayload(form)).toBe(false);
         expect(buildAiTestPayload({ ...form, apiKey: ' k ' }).apiKey).toBe('k');
         expect(buildAiTestPayload(form).model).toBe(form.primaryModel);
+        expect(buildAiTestPayload({ ...form, imageDetail: 'low' }).imageDetail).toBe('low');
+        expect(buildAiTestPayload(form).imageDetail).toBe('auto');
+    });
+
+    it('concurrency / roundMaxItems / imageDetail clamp 与低限流提示', () => {
+        expect(clampConcurrency('0')).toBe(1);
+        expect(clampConcurrency('99')).toBe(6);
+        expect(clampConcurrency('bad')).toBe(3);
+
+        expect(clampRoundMaxItems('0')).toBe(1);
+        expect(clampRoundMaxItems('50')).toBe(20);
+        expect(clampRoundMaxItems('bad')).toBe(12);
+
+        expect(normalizeImageDetail('LOW')).toBe('low');
+        expect(normalizeImageDetail('high')).toBe('high');
+        expect(normalizeImageDetail('other')).toBe('auto');
+
+        expect(primaryMinuteLimitWarning('5', '3')).toContain('5 次');
+        expect(primaryMinuteLimitWarning('12', '3')).toBe('');
+        expect(primaryMinuteLimitWarning('0', '3')).toBe('');
+
+        const saved = buildAiSavePayload({ ...emptyAiForm(), concurrency: '9', roundMaxItems: '0', imageDetail: 'high' });
+        expect(saved.concurrency).toBe(6);
+        expect(saved.roundMaxItems).toBe(1);
+        expect(saved.imageDetail).toBe('high');
     });
 
     it('clampMaxTags / modelIdsWithCurrent / formatAiProcessToast / beijingTime', () => {

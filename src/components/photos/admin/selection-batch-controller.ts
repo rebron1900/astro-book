@@ -20,24 +20,14 @@ import { nextSelectionState } from './view-model';
 export interface SelectionBatchControllerOptions {
     request: ApiClient['request'];
     toastMessage: (text: string, kind?: ToastKind) => void;
-    loadLibrary: () => Promise<void>;
+    loadLibrary: (options?: { silent?: boolean }) => Promise<void>;
     photos: Accessor<Photo[]>;
     albumTitleOf: (albumId: string) => string | undefined;
     sorted: Accessor<Photo[]>;
     visible: Accessor<Photo[]>;
     filtered: Accessor<Photo[]>;
+    onStartAiDrain?: (options?: { initialRemaining?: number | null }) => void;
 }
-
-type AiProcessSummary = {
-    ok?: boolean;
-    processed?: number;
-    tagged?: number;
-    failed?: number;
-    disabled?: boolean;
-    paused?: boolean;
-    skipped?: string;
-    errors?: string[];
-};
 
 export function createSelectionBatchController(options: SelectionBatchControllerOptions) {
     const { request, toastMessage } = options;
@@ -165,36 +155,26 @@ export function createSelectionBatchController(options: SelectionBatchController
         });
     }
 
-    async function processAiOnce(): Promise<AiProcessSummary | null> {
-        try {
-            return await request<AiProcessSummary>('/admin/ai/process', { method: 'POST' });
-        } catch {
-            return null;
-        }
-    }
-
     async function retagSelected() {
         const ids = [...selected()];
         if (!ids.length || batch() !== null) return;
         setBatch({ label: 'AI 重新识别', done: 0, total: ids.length });
         try {
-            const result = await request<{ ok?: boolean; queued?: number; skipped?: number }>('/admin/photos/retag', {
+            const result = await request<{ ok?: boolean; queued?: number; skipped?: number; priority?: string }>('/admin/photos/retag', {
                 method: 'POST',
-                body: { photoIds: ids, force: true }
+                body: { photoIds: ids, force: true, priority: 'front' }
             });
-            setBatch({ label: 'AI 重新识别', done: ids.length, total: ids.length });
-            const summary = await processAiOnce();
-            await options.loadLibrary();
+            setBatch(null);
+            await options.loadLibrary({ silent: true });
             setSelected([]);
-            const parts = [`已加入打标队列 ${result.queued || 0} 张`];
+            const queued = result.queued || 0;
+            const parts = [`已置顶入队 ${queued} 张`];
             if (result.skipped) parts.push(`跳过 ${result.skipped} 张`);
-            if (!summary) parts.push('本轮未取得处理结果');
-            else if (summary.disabled) parts.push('AI 打标尚未启用');
-            else if (summary.skipped === 'locked') parts.push('另一轮打标进行中，稍后自动处理');
-            else if (summary.paused) parts.push('AI 打标已暂停');
-            else if ((summary.tagged || 0) > 0) parts.push(`本轮已重新识别 ${summary.tagged} 张`);
-            else if ((summary.failed || 0) > 0) parts.push('本轮识别失败，可稍后重试');
-            toastMessage(parts.join('，'), summary && (summary.failed || 0) > 0 ? 'error' : 'info');
+            if (queued > 0) {
+                parts.push('正在后台连续识别…');
+                options.onStartAiDrain?.({ initialRemaining: queued });
+            }
+            toastMessage(parts.join('，'), 'info');
         } catch (error) {
             toastMessage(friendlyMessage(error), 'error');
         } finally {
