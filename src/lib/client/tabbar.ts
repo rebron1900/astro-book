@@ -2,22 +2,21 @@
  * 移动端底部导航的四件事：
  *
  * 1. 单一状态源与立即起滑：标签栏是 `transition:persist` 持久真 DOM，由本模块统一维护
- *    `--bk-index` / `data-bk-index` / `is-active` / `aria-current`；点击或拖动松手立刻把
- *    滑块滑向目标格，不等网络或 `after-swap`，也不再用 `transition:none` 快照强切 hack；
+ *    `--bk-index` / `data-bk-index` / `is-active` / `aria-current`，并驱动 v4 双层映射放大透镜
+ *    （`.bk-lens`）立即平滑滑行（降级模式 `data-bk-lite='on'` 走纯 WAAPI 位移与反向续滑）；
  * 2. 主 Tab 轻切页与滚动记忆：4 个常驻主 Tab 互切时跳过整页 View Transition 快照动画
  *    （底栏不拍快照、真 DOM 连续滑动），并记忆各自 scrollY 在切回时无感恢复；浏览器
  *    前进/后退、`#hash` 锚点与普通文章页进出仍走原生滚动/过渡；
  * 3. 再点当前已激活主 Tab 平滑回顶（已在顶部则拦截无意义重载）；导航失败/取消靠
  *    `page-load` 与兜底计时器按真实地址复位；
- * 4. 空闲预取：首屏空闲时把其余常驻入口取进缓存（省流量 / 2G 跳过），「更多」展开时
- *    再取浮层里的入口，`touchstart` 补一次同地址兜底。
+ * 4. 空闲预取：首屏空闲时把其余常驻入口取进内存缓存（兼容 iOS Safari，省流量 / 2G 跳过），
+ *    「更多」展开时再取浮层里的入口，`touchstart` 补一次同地址兜底。
  */
 import { resolveTabIndex, TAB_PRIMARY } from '../tabbar';
 import { normalizePath } from '../utils/active-url';
 import { onPageLoad } from './mount';
 import { bindAnimIcons, playAnimIcon } from './anim-icons';
-import { bindLenses } from './lens';
-import { bindTabWebgl } from './tabbar-webgl';
+import { bindLenses, getTabBaseItems, getTabLensController } from './lens';
 import { markTabGlideWindow } from './idle';
 import { applyTocViewTransitionNames } from './toc-view-transition';
 import {
@@ -58,7 +57,7 @@ let activeGlideAnim: Animation | null = null;
 let tabClickFromBar = false;
 let tabClickFromBarTimer: number | null = null;
 
-/** 读取 .bk-glide 当前合成位移 tx（px），用于在 after-swap 后接续被 DOM 重挂取消的 CSS 滑动。 */
+/** 读取 .bk-lens 当前合成位移 tx（px），用于在降级模式 after-swap 后接续被 DOM 重挂取消的 CSS 滑动。 */
 const currentTranslateX = (el: HTMLElement): number => {
     const transform = getComputedStyle(el).transform;
     if (!transform || transform === 'none') return 0;
@@ -82,8 +81,8 @@ const cancelGlideAnim = (): void => {
     activeGlideAnim = null;
 };
 
-const animateGlide = (glide: HTMLElement, fromTx: number, targetTx: number, duration: number): void => {
-    const anim = glide.animate(
+const animateGlide = (lens: HTMLElement, fromTx: number, targetTx: number, duration: number): void => {
+    const anim = lens.animate(
         [{ transform: `translate3d(${fromTx}px, 0, 0)` }, { transform: `translate3d(${targetTx}px, 0, 0)` }],
         { duration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
     );
@@ -99,10 +98,13 @@ export const isPrimaryTabPath = (pathname: string): boolean => PRIMARY_TAB_KEYS.
 
 const reducedMotion = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const isLiteMode = () => document.documentElement.dataset.bkLite === 'on';
+
 /** 用户明确省流量（Save-Data / 减少数据用量）时不预取。 */
 const reducedData = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-data: reduce)').matches;
 
-const tabItems = (nav: HTMLElement): HTMLElement[] => [...nav.querySelectorAll<HTMLElement>('.bk-tab')];
+/** 严格限定底层真实交互层 `.bk-tab-base > .bk-tab`，绝不触及 `.bk-lens-track` 静态克隆行。 */
+const tabItems = (nav: HTMLElement): HTMLElement[] => getTabBaseItems(nav);
 
 const applyActiveItem = (items: HTMLElement[], index: number): void => {
     items.forEach((item, i) => {
@@ -113,7 +115,6 @@ const applyActiveItem = (items: HTMLElement[], index: number): void => {
     });
 };
 
-/** 落定滑块位置：只改 --bk-index，连续位移完全交给 .bk-glide 的 CSS transform 临界阻尼补间。 */
 const setSlider = (nav: HTMLElement, index: number): void => {
     nav.style.setProperty('--bk-index', String(Math.max(index, 0)));
 };
@@ -126,7 +127,7 @@ const indexForPath = (items: HTMLElement[], pathname: string): number =>
     );
 
 /**
- * 把激活态、`--bk-index`、图标动效一次性落定。
+ * 把激活态、`--bk-index`、v4 透镜滑行与图标动效一次性落定。
  * `animate` 为真是「真的换了格子」才动；首次渲染、地址没变都不该抖。
  */
 const paint = (nav: HTMLElement, items: HTMLElement[], index: number, animate: boolean): void => {
@@ -134,36 +135,51 @@ const paint = (nav: HTMLElement, items: HTMLElement[], index: number, animate: b
 
     const previous = Number.parseInt(nav.dataset.bkIndex ?? '', 10);
     const moving = animate && Number.isFinite(previous) && previous >= 0 && previous !== index;
-    const glide = moving ? nav.querySelector<HTMLElement>('.bk-glide') : null;
+    const enteringFromIdle = animate && Number.isFinite(previous) && previous < 0 && index >= 0;
+    const lens = moving ? nav.querySelector<HTMLElement>('.bk-lens') : null;
     const hadActiveAnim = Boolean(activeGlideAnim);
-    const resumeFromTx = moving && hadActiveAnim && glide ? currentTranslateX(glide) : 0;
-    const resumeSlotW = moving && hadActiveAnim && glide ? glide.getBoundingClientRect().width : 0;
+    const resumeFromTx = moving && hadActiveAnim && lens ? currentTranslateX(lens) : 0;
+    const resumeSlotW = moving && hadActiveAnim && lens ? lens.getBoundingClientRect().width : 0;
     if (moving) cancelGlideAnim();
     setSlider(nav, index);
     nav.dataset.bkIndex = String(index);
     nav.classList.toggle('is-idle', index < 0);
 
-    // 反向连点：上一轮 Web Animation 还在飞时从当前 tx 顺滑续滑到新目标格，避免瞬跳
+    const controller = getTabLensController();
+    if (index >= 0) {
+        if (controller?.nav === nav) {
+            // 仅在「真的换格」或「从 idle 进入主 Tab」时才驱动/落位；
+            // click 之后紧跟的 before-preparation / after-swap 绝不能 snap 打断正在飞的滑行！
+            if (moving) {
+                controller.glideTo(index, { snap: isLiteMode() });
+            } else if (enteringFromIdle) {
+                controller.glideTo(index, { snap: true });
+            }
+        }
+    } else if (controller?.nav === nav) {
+        controller.cancelGlide();
+    }
+
+    // 降级模式反向连点：上一轮 Web Animation 还在飞时从当前 tx 顺滑续滑到新目标格，避免瞬跳（P2-2）
     if (
         moving &&
         hadActiveAnim &&
-        glide &&
+        lens &&
         resumeSlotW > 0 &&
         index >= 0 &&
+        isLiteMode() &&
         !reducedMotion() &&
-        !nav.classList.contains('is-gl-active') &&
-        typeof glide.animate === 'function'
+        typeof lens.animate === 'function'
     ) {
         const targetTx = index * resumeSlotW;
         const dist = Math.abs(targetTx - resumeFromTx);
         if (dist > 2) {
             const spanDist = Math.abs(index - previous) * resumeSlotW;
             const duration = Math.round(300 * Math.min(1, Math.max(0.35, spanDist > 0 ? dist / spanDist : 1)));
-            animateGlide(glide, resumeFromTx, targetTx, duration);
+            animateGlide(lens, resumeFromTx, targetTx, duration);
         }
     }
 
-    // 只有真的换了格子才播图标动效；滑块本体只做单调 transform 补间，不叠加 scaleX 反拉
     if (!moving || index < 0) return;
     playAnimIcon(items[index]);
 };
@@ -188,7 +204,7 @@ const syncActive = (): void => {
     paint(nav, items, indexForPath(items, window.location.pathname), true);
 };
 
-/** 乐观反馈：点击 / 导航开始的那一刻立刻点亮目标格并驱动滑块起滑（不再扣留到 after-swap）。 */
+/** 乐观反馈：点击 / 导航开始的那一刻立刻点亮目标格并驱动透镜起滑。 */
 const optimisticTo = (pathname: string, nav: HTMLElement, items: HTMLElement[]): void => {
     if (items.length === 0) return;
     const target = indexForPath(items, pathname);
@@ -197,7 +213,6 @@ const optimisticTo = (pathname: string, nav: HTMLElement, items: HTMLElement[]):
     clearOptimisticTimer();
     optimisticTimer = window.setTimeout(() => {
         optimisticTimer = null;
-        // 导航失败、被取消、或者根本没发出去：清轻切页状态与标记，按地址把状态拉回来
         resetLightSwitchAttr();
         pendingNav = null;
         syncActive();
@@ -217,7 +232,6 @@ const navLinkOf = (target: EventTarget | null): HTMLAnchorElement | null => {
     return link;
 };
 
-/** 站内地址才算数（外链点了也不会走 ClientRouter）。 */
 const sameOriginPath = (link: HTMLAnchorElement): string | null => {
     try {
         const url = new URL(link.href, window.location.href);
@@ -238,10 +252,9 @@ const scheduleTabPrefetch = (): (() => void) => {
     const nav = document.querySelector<HTMLElement>('[data-bk-tabs]');
     if (!nav) return () => {};
 
-    const urls = [...nav.querySelectorAll<HTMLElement>('.bk-tab[data-nav]')].map((item) => item.dataset.nav);
+    const urls = [...nav.querySelectorAll<HTMLElement>('.bk-tab-base > .bk-tab[data-nav]')].map((item) => item.dataset.nav);
 
     const run = () => {
-        // 换页后旧 nav 可能已经不在文档里；桌面端底栏 display:none 时也不预取
         if (!nav.isConnected || nav.getClientRects().length === 0) return;
         if (!shouldPrefetch(currentConnection()) || reducedData()) return;
         for (const path of pickPrefetchTargets(window.location.pathname, urls)) {
@@ -285,14 +298,12 @@ const bindMoreSheet = (): (() => void) => {
     const close = () => {
         if (!root.classList.contains('bk-more-open')) return;
         setOpen(false);
-        // 焦点回到「更多」按钮本身：手机上的点击不一定把焦点给它，回 lastFocus 会落空
         openBtn.focus({ preventScroll: true });
     };
 
     const open = () => {
         setOpen(true);
         prefetchMoreLinks(sheet);
-        // 焦点落到面板第一项，键盘和读屏才跟得上；等一帧让面板先变成可见
         requestAnimationFrame(() => {
             sheet.querySelector<HTMLElement>('.bk-more-list a')?.focus({ preventScroll: true });
         });
@@ -307,7 +318,6 @@ const bindMoreSheet = (): (() => void) => {
             else open();
             return;
         }
-        // 点遮罩，或点了面板里的链接（页面已经要走人了）都收起
         if (root.classList.contains('bk-more-open') && (target.closest('[data-bk-more-close]') || target.closest('.bk-more-list a'))) {
             setOpen(false);
         }
@@ -320,7 +330,6 @@ const bindMoreSheet = (): (() => void) => {
             close();
             return;
         }
-        // Tab 只在面板里转，别跑到背后的正文上
         if (event.key !== 'Tab') return;
         const focusables = [...sheet.querySelectorAll<HTMLElement>('a[href], button')].filter((el) => !el.hasAttribute('disabled') && el.tabIndex >= 0);
         if (event.shiftKey && document.activeElement === focusables[0]) {
@@ -334,8 +343,6 @@ const bindMoreSheet = (): (() => void) => {
 
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', onKeydown);
-
-    // 换页后一律从关闭态开始（标签栏与面板都是 persist 的，DOM 上的类不会自己清）
     setOpen(false);
 
     return () => {
@@ -371,7 +378,6 @@ const savePrimaryScrollForPath = (pathname: string): void => {
     const y = Math.max(0, Math.round(window.scrollY || 0));
     primaryScrollMemory.set(key, y);
     try {
-        // 只保留 4 个主 Tab 键，合并已有键后整体覆写一个小 JSON，不膨胀
         const next = { ...readSessionMemory(), [key]: y };
         const bounded: Record<string, number> = {};
         for (const k of PRIMARY_TAB_KEYS) if (typeof next[k] === 'number') bounded[k] = next[k];
@@ -389,7 +395,6 @@ const readPrimaryScroll = (key: string): number | undefined => {
     return stored;
 };
 
-/** 有界防二次跳动：恢复后短窗口内仅在用户未主动滚动且位置被异步高度挤偏时轻量重对齐。 */
 const SCROLL_RESTORE_WINDOW_MS = 450;
 let cancelActiveRestore: (() => void) | null = null;
 
@@ -431,7 +436,6 @@ const scheduleScrollRestore = (targetY: number): void => {
         const docHeight = document.documentElement?.scrollHeight || 0;
         const maxScroll = docHeight > 0 ? docHeight - (window.innerHeight || 0) : targetY;
         const delta = Math.abs((window.scrollY || 0) - targetY);
-        // 懒加载把上方高度挤塌、或浏览器暂时截断最大滚动高度时，等下一轮高度长出来再对齐
         if (delta > 2 && maxScroll >= targetY - 4) {
             window.scrollTo({ top: targetY, left: 0, behavior: 'instant' });
         }
@@ -460,14 +464,12 @@ const clearTabClickFromBar = (): void => {
     }
 };
 
-/** 文档级、只绑一次的导航感知（点击 + ClientRouter 导航开始）。 */
 let navigationBound = false;
 
 const bindNavigation = (): void => {
     if (navigationBound) return;
     navigationBound = true;
 
-    // 捕获阶段：在 ClientRouter 接管之前先把滑块移过去（或拦截当前主 Tab 的重复导航）
     document.addEventListener(
         'click',
         (event) => {
@@ -487,7 +489,6 @@ const bindNavigation = (): void => {
             }
 
             // 再点当前已激活主 Tab（纯路径无 query）：不在顶部则平滑回顶，已在顶部则不做无意义重载
-            // 若当前或目标带 query，放行正常导航以清理/应用参数，不做回顶拦截
             if (
                 isPrimaryTabPath(path) &&
                 !url.hash &&
@@ -514,7 +515,6 @@ const bindNavigation = (): void => {
         true
     );
 
-    // 键盘回车、浏览器前进后退、站内程序化跳转都走这里
     document.addEventListener('astro:before-preparation', (rawEvent) => {
         const ev = rawEvent as Event & {
             to?: string | URL;
@@ -526,7 +526,6 @@ const bindNavigation = (): void => {
             newDocument?: Document;
             loader?: () => Promise<void>;
         };
-        // 每次新导航先清上一轮可能残留的轻切页标记与未完结恢复循环
         resetLightSwitchAttr();
         cancelScrollRestore();
 
@@ -547,9 +546,6 @@ const bindNavigation = (): void => {
         }
 
         const navigationType = ev.navigationType ?? 'push';
-
-        // 离开前按 fromUrl 的真实路径记录当前主 Tab 的 scrollY（popstate 下 location 可能已指向目标页；
-        // traverse 由原生 history 恢复滚动，query 视图也不覆写干净路径的记忆键）
         if (navigationType !== 'traverse' && !fromUrl.search) savePrimaryScrollForPath(fromUrl.pathname);
 
         const nav = document.querySelector<HTMLElement>('[data-bk-tabs]');
@@ -570,8 +566,7 @@ const bindNavigation = (): void => {
             document.documentElement.dataset.bkTabSwitch = 'on';
         }
 
-        // 命中主 Tab 内存预取缓存时直接解析 newDocument（跳过网络请求，兼容 iOS Safari）。
-        // 严格排除 traverse、formData、?query 与 #hash，并兼容 toc-view-transition 的命名逻辑。
+        // 命中主 Tab 内存预取缓存时直接解析 newDocument（兼容 iOS Safari），严格隔离 traverse / query / hash / formData
         if (
             navigationType !== 'traverse' &&
             !ev.formData &&
@@ -602,34 +597,30 @@ const bindNavigation = (): void => {
         }
     });
 
-    // 主 Tab 互切：跳过整页 View Transition 动画（DOM 照常 swap），底栏保持纯活 DOM 真滑动
     document.addEventListener('astro:before-swap', (rawEvent) => {
         const ev = rawEvent as Event & {
             newDocument?: Document;
             viewTransition?: { skipTransition?: () => void; ready?: Promise<unknown> };
         };
-        // 保留设备降级标记：swapRootAttributes 会覆写 html 属性，避免低端机首次切页后丢失 data-bk-lite
         const currentLite = document.documentElement.dataset.bkLite;
         if (currentLite && ev.newDocument?.documentElement) {
             ev.newDocument.documentElement.dataset.bkLite = currentLite;
         }
 
-        // 降级/纯 CSS 模式下 Astro swapBodyElement 重挂 persisted nav 会触发 transitioncancel；
-        // 在 swap 前记下 .bk-glide 当前 tx，after-swap 后用 Web Animation 接续滑完剩余航程
+        // 降级模式：Astro swapBodyElement 重挂 persisted nav 会取消 CSS 过渡，在 swap 前记下 .bk-lens 当前 tx
         pendingGlideResume = null;
-        if (pendingNav?.lightSwitch && !reducedMotion()) {
+        if (pendingNav?.lightSwitch && isLiteMode() && !reducedMotion()) {
             const nav = document.querySelector<HTMLElement>('[data-bk-tabs]');
-            const glide = nav?.querySelector<HTMLElement>('.bk-glide');
-            if (nav && glide && !nav.classList.contains('is-gl-active')) {
+            const lens = nav?.querySelector<HTMLElement>('.bk-lens');
+            if (nav && lens) {
                 const fromIndex = indexForPath(tabItems(nav), window.location.pathname);
-                pendingGlideResume = { fromTx: currentTranslateX(glide), fromIndex };
+                pendingGlideResume = { fromTx: currentTranslateX(lens), fromIndex };
             }
         }
 
         if (!pendingNav?.lightSwitch) return;
         if (!reducedMotion()) markTabGlideWindow(320);
         try {
-            // skipTransition() 会 reject ready（AbortError），Astro 只为内部 abort 兜底，外部调用须自行吞掉避免 unhandledrejection
             ev.viewTransition?.ready?.catch?.(() => {});
             ev.viewTransition?.skipTransition?.();
         } catch {
@@ -639,24 +630,23 @@ const bindNavigation = (): void => {
 
     document.addEventListener('astro:after-swap', () => {
         resetLightSwitchAttr();
-        // 持久化底栏按最终真实地址对齐（非 instant hack，残留偏差也走同一 CSS 曲线平滑归位）
         syncActive();
 
         const glideResume = pendingGlideResume;
         pendingGlideResume = null;
-        if (glideResume && !reducedMotion()) {
+        if (glideResume && isLiteMode() && !reducedMotion()) {
             const nav = document.querySelector<HTMLElement>('[data-bk-tabs]');
-            const glide = nav?.querySelector<HTMLElement>('.bk-glide');
+            const lens = nav?.querySelector<HTMLElement>('.bk-lens');
             const targetIndex = Number.parseInt(nav?.dataset.bkIndex ?? '-1', 10);
-            if (nav && glide && typeof glide.animate === 'function' && !nav.classList.contains('is-gl-active') && targetIndex >= 0) {
-                const slotW = glide.getBoundingClientRect().width;
+            if (nav && lens && typeof lens.animate === 'function' && targetIndex >= 0) {
+                const slotW = lens.getBoundingClientRect().width;
                 const targetTx = targetIndex * slotW;
                 const dist = Math.abs(targetTx - glideResume.fromTx);
                 if (slotW > 0 && dist > 2) {
                     const spanDist = Math.abs(targetIndex - glideResume.fromIndex) * slotW;
                     const duration = Math.round(300 * Math.min(1, Math.max(0.35, spanDist > 0 ? dist / spanDist : 1)));
                     cancelGlideAnim();
-                    animateGlide(glide, glideResume.fromTx, targetTx, duration);
+                    animateGlide(lens, glideResume.fromTx, targetTx, duration);
                 }
             }
         }
@@ -675,11 +665,9 @@ const bindNavigation = (): void => {
     });
 
     document.addEventListener('astro:page-load', () => {
-        // 若导航在 before-swap 前被取消/中止，及时清理轻切页属性，绝不残留影响下次快照
         if (!document.documentElement.hasAttribute('data-astro-transition')) resetLightSwitchAttr();
     });
 
-    // 触屏兜底：手指按下去就取，不等 click（部分机型 click 会晚 100ms+）
     document.addEventListener(
         'touchstart',
         (event) => {
@@ -700,7 +688,6 @@ const bindNavigation = (): void => {
     );
 };
 
-/** TabBar.astro 的脚本在 ClientRouter 每次导航后可能重跑，但监听只该绑一次。 */
 let barBound = false;
 
 export function bindTabBar(): void {
@@ -708,20 +695,15 @@ export function bindTabBar(): void {
     barBound = true;
     bindNavigation();
     onPageLoad(() => {
+        const stopLens = bindLenses();
         syncActive();
         bindAnimIcons();
         const cancelPrefetch = scheduleTabPrefetch();
         const cleanupSheet = bindMoreSheet();
-        // WebGL2 底栏透镜先挂载并标记 data-bk-gl-tabs=on，lens.ts 内旧 SVG 拖动自动让位
-        const nav = document.querySelector<HTMLElement>('[data-bk-tabs]');
-        const webglTabs = nav ? bindTabWebgl(nav) : null;
-        const stopLens = bindLenses();
         return () => {
             cancelPrefetch();
             cleanupSheet();
             stopLens();
-            // 先挂起保留上下文；若 transition:persist 未保留该 nav，astro:after-swap 内会自动 destroy 释放资源
-            webglTabs?.suspend();
         };
     });
 }

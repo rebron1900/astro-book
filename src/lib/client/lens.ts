@@ -1,40 +1,31 @@
 /**
- * 液态玻璃「透镜」（lens）—— 底部导航的选中格，以及地图上的小玻璃按钮。
+ * 液态玻璃「透镜」（lens）—— v4 双层映射放大透镜（底栏）+ 顶栏圆按钮/地图按钮按压折射。
  *
- * 效果参考 glisse（MIT，Kelvin Zhang，https://github.com/0kzh/glisse）的 Tab Bar / Button：
- * 玻璃表面被按住时按弹簧曲线上浮（横向 +22px、纵向 +16px 的膨胀），边缘把背后的内容
- * 轻轻弯折，松手落回。这里没有搬那套 React 引擎，只保留看得见的三件事：
- *
- * 1. 上浮：`.bk-glide` 的 transform 由 CSS 变量 --bk-sx / --bk-sy 驱动，JS 只切换状态，
- *    换页时那段 View Transition 的弹性滑动仍然走原来的 `--bk-index`；
- * 2. 弯折：按圆角矩形在 canvas 上生成一张位移图（R/G 通道 = 水平/垂直位移），
- *    塞进 SVG 的 feImage + feDisplacementMap，作为元素的 backdrop-filter。
- *    注意 WebKit Bug #245510：Safari / iOS 全内核只认 backdrop-filter 的 blur 等基础函数，
- *    不支持引用带 feImage/feDisplacementMap 的 SVG 滤镜（滤镜失效导致发白），
- *    因此仅放行非 iOS 的 Chromium/Blink 桌面与安卓内核，其余一律退回纯 CSS 模糊；
- * 3. 拖动：按住选中格可以左右拖，透镜跟着手指走，松手落到最近一格并导航。
- *
- * 位移图按「宽 × 高 × 圆角」缓存，同一尺寸只生成一次；地图按钮按各自尺寸懒生成。
- * 仅当 WebGL2 底栏已真实挂载成功（nav.dataset.bkGlTabs === 'on'）时才让位，不重复绑定。
+ * - 底部导航（方案 A · hybrid）：纯 CSS/GPU 双层结构（.bk-tab-base z:1 + .bk-lens > .bk-lens-track z:3），
+ *   零 WebGL、零 <canvas>、零 elementsFromPoint、零滚动监听；按住/拖动时透镜上浮放大 1.24×，
+ *   配合动态 mask-image 挖空实现零重影；主 Tab 切换走单调 cubic-bezier(0.22, 1, 0.36, 1) rAF 滑行，
+ *   与 --lens-x / mask-image 严格帧同步且跨 astro:after-swap 不断档。
+ * - data-bk-lite='on' 降级模式：关闭模糊与放大，退化为底层平面胶囊 + WAAPI 位移；起拖时取消非
+ *   CSSTransition 的运行中 WAAPI 动画（防止动画压死拖动）。
+ * - 顶栏圆按钮（.bk-btn）与地图小按钮：仅在非 iOS 的 Chromium/Blink 内核挂载 SVG 位移滤镜
+ *   （通过 CSS 变量 --bk-bend + .is-lens-pressed 类应用，绝不写行内 backdrop-filter）。
  */
 
-const GROW_X = 22;
-const GROW_Y = 16;
-
-/** 位移图的最大位移（像素，指的是滤镜坐标里的像素，最终会按元素缩放）。 */
 const BEND_STRENGTH = 9;
+const LENS_MAG = 1.24;
+const LENS_WIDE = 1.44;
+const DRAG_START = 6;
+const HOLD_LIFT_MS = 120;
+const GLIDE_DURATION_MS = 300;
 
-const reducedMotion = (): boolean => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = (): boolean =>
+    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** 系统或降级模式关掉了透明效果：不做弯折，只保留 CSS 的模糊。 */
 const liteMode = (): boolean => document.documentElement.dataset.bkLite === 'on';
 
 /**
  * 当前浏览器是否真能渲染 `backdrop-filter: url(#svg)`（含 feImage + feDisplacementMap）。
- * - Safari（含 macOS/iOS）与 iOS 上所有浏览器（含 CriOS 套壳 WebKit）不支持（WebKit Bug #245510）；
- * - Firefox 不支持 backdrop-filter 引用 SVG 位移滤镜；
- * - 仅 Chromium / Edge / Chrome（Blink）放行，并叠一层 CSS.supports 基础校验。
- * 参数可注入，便于在 Node 单测里直接验证 UA 分级。
+ * Safari（含 macOS/iOS）与 iOS 上所有浏览器（含 CriOS/EdgiOS）及 Firefox 一律退回纯 CSS 模糊。
  */
 export function supportsSvgBackdropFilter(
     ua: string = typeof navigator === 'undefined' ? '' : navigator.userAgent,
@@ -44,23 +35,37 @@ export function supportsSvgBackdropFilter(
     if (!CSS.supports('backdrop-filter', 'blur(2px)') || !CSS.supports('backdrop-filter', 'url(#bk-lens)')) return false;
     if (/Firefox\/|FxiOS\/|Android.*; wv\)/i.test(ua)) return false;
     if (/iP(hone|ad|od)/i.test(ua) || (/Macintosh/i.test(ua) && maxTouchPoints > 1)) return false;
-    // Chrome iOS（CriOS）与 Edge iOS（EdgiOS）底层仍是 WebKit
     if (/CriOS\/|EdgiOS\//i.test(ua)) return false;
     return /Chrome\/|Chromium\//.test(ua);
 }
 
+/** 求解 cubic-bezier(0.22, 1, 0.36, 1)（与全局 --ease-tab-glide 一致，严格单调、0 过冲、0 回拉）。 */
+export function easeTabGlide(t: number): number {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    const cx1 = 0.22;
+    const cy1 = 1;
+    const cx2 = 0.36;
+    const cy2 = 1;
+    const sampleX = (u: number) => 3 * (1 - u) * (1 - u) * u * cx1 + 3 * (1 - u) * u * u * cx2 + u * u * u;
+    const sampleY = (u: number) => 3 * (1 - u) * (1 - u) * u * cy1 + 3 * (1 - u) * u * u * cy2 + u * u * u;
+    let lo = 0;
+    let hi = 1;
+    let u = t;
+    for (let i = 0; i < 12; i += 1) {
+        u = (lo + hi) * 0.5;
+        if (sampleX(u) < t) lo = u;
+        else hi = u;
+    }
+    return sampleY(u);
+}
+
 /* ------------------------------------------------------------------ *
- * 位移图 + SVG 滤镜
+ * 位移图 + SVG 滤镜（仅用于顶栏圆按钮 / 分段 / 地图按钮的按压折射）
  * ------------------------------------------------------------------ */
 
-type MapKey = string;
+const maps = new Map<string, { url: string; filter: string }>();
 
-const maps = new Map<MapKey, { url: string; filter: string }>();
-
-/**
- * 画一张圆角矩形的位移图：中心是 (127.5, 127.5) 表示不位移，
- * 越靠近边缘，法线方向的偏移越大，形成一个「边缘厚、中心平」的玻璃透镜。
- */
 function paintDisplacement(width: number, height: number, radius: number): string {
     const density = Math.min(window.devicePixelRatio || 1, 2);
     const canvas = document.createElement('canvas');
@@ -69,7 +74,6 @@ function paintDisplacement(width: number, height: number, radius: number): strin
     const context = canvas.getContext('2d');
     if (!context) return '';
     const image = context.createImageData(canvas.width, canvas.height);
-    // 玻璃边缘的厚度：太薄看不出弯折，太厚会把中间的内容也拽歪
     const bezel = Math.max(5, Math.min(Math.min(width, height) * 0.16, 14));
     const halfW = width / 2;
     const halfH = height / 2;
@@ -97,7 +101,6 @@ function paintDisplacement(width: number, height: number, radius: number): strin
                 distance = qy - radius;
                 ny = Math.sign(py || 1);
             }
-            // 只在边缘一圈里位移：sin 曲线从边缘的 0 涨到峰值再回落到 0
             let shift = 0;
             if (distance <= 0 && distance > -bezel) {
                 const t = -distance / bezel;
@@ -129,7 +132,6 @@ function host(): SVGSVGElement {
     return svg;
 }
 
-/** 取（或按尺寸生成）一张透镜滤镜，返回 `url("#id")` 供 backdrop-filter 使用。 */
 function lensFilter(width: number, height: number, radius: number): string | null {
     if (!supportsSvgBackdropFilter() || liteMode() || reducedMotion()) return null;
     const key = `${Math.round(width)}x${Math.round(height)}x${Math.round(radius)}`;
@@ -159,7 +161,6 @@ function lensFilter(width: number, height: number, radius: number): string | nul
     const displace = document.createElementNS('http://www.w3.org/2000/svg', 'feDisplacementMap');
     displace.setAttribute('in', 'SourceGraphic');
     displace.setAttribute('in2', 'map');
-    // 位移图里 ±BEND_STRENGTH 的偏移 → 实际位移要乘 2
     displace.setAttribute('scale', String(BEND_STRENGTH * 2));
     displace.setAttribute('xChannelSelector', 'R');
     displace.setAttribute('yChannelSelector', 'G');
@@ -172,83 +173,205 @@ function lensFilter(width: number, height: number, radius: number): string | nul
 }
 
 /* ------------------------------------------------------------------ *
- * 底部导航：选中格上浮成透镜，按住可拖动
+ * 底部导航：v4 双层映射放大透镜（纯 CSS/GPU transform + mask-image）
  * ------------------------------------------------------------------ */
 
-const DRAG_START = 6;
+export type TabLensController = {
+    nav: HTMLElement;
+    measure: () => void;
+    glideTo: (index: number, options?: { snap?: boolean }) => void;
+    cancelGlide: () => void;
+    destroy: () => void;
+};
 
-type TabLens = { destroy: () => void };
+/** 仅查询底栏真实交互层的 5 项，避免误扫 .bk-lens-track 克隆行。 */
+export function getTabBaseItems(nav: HTMLElement): HTMLElement[] {
+    return [...nav.querySelectorAll<HTMLElement>('.bk-tab-base > .bk-tab')];
+}
 
-function bindTabLens(nav: HTMLElement): TabLens {
-    // WebGL2 原版 tabLens 接管底栏按压/拖动时，避免两套手势监听互相抢指针
-    if (nav.dataset.bkGlTabs === 'on') return { destroy: () => {} };
-    const lens = nav.querySelector<HTMLElement>('.bk-glide');
-    const items = [...nav.querySelectorAll<HTMLElement>('.bk-tab')];
-    if (!lens || items.length === 0) return { destroy: () => {} };
+function cancelLensAnimations(el: HTMLElement): void {
+    if (typeof el.getAnimations !== 'function') return;
+    for (const anim of el.getAnimations()) {
+        const isCssTransition = typeof CSSTransition === 'function' ? anim instanceof CSSTransition : 'transitionProperty' in anim;
+        if (isCssTransition) continue;
+        anim.cancel();
+    }
+}
 
-    let slot = 0;
-    let height = 0;
-    let growX = 1;
-    let growY = 1;
-    type Gesture = { id: number; startX: number; startY: number; startIndex: number; previous: number; moved: boolean; anchor: HTMLElement };
+export function bindTabLens(nav: HTMLElement): TabLensController {
+    const lens = nav.querySelector<HTMLElement>('.bk-lens');
+    const items = getTabBaseItems(nav);
+    if (!lens || items.length === 0) {
+        return {
+            nav,
+            measure: () => {},
+            glideTo: () => {},
+            cancelGlide: () => {},
+            destroy: () => {}
+        };
+    }
+
+    let barW = 0;
+    let pad = 4;
+    let slotW = 0;
+    const initialIdx = Number.parseInt(nav.dataset.bkIndex ?? nav.style.getPropertyValue('--bk-index'), 10);
+    let pos = Number.isFinite(initialIdx) && initialIdx >= 0 ? Math.min(items.length - 1, initialIdx) : 0;
+    let lifted = false;
+    let gliding = false;
+    let glideRaf = 0;
+    let holdTimer: number | null = null;
+    let suppressClick = false;
+    let suppressTimer: number | null = null;
+    let dispatchingSyntheticClick = false;
+
+    type Gesture = {
+        id: number;
+        startX: number;
+        startY: number;
+        startIndex: number;
+        previous: number;
+        moved: boolean;
+        anchor: HTMLElement;
+    };
     let gesture: Gesture | null = null;
 
-    const measure = () => {
-        // 量的是没上浮时的原始尺寸：先摘掉缩放，避免越量越大
-        nav.classList.remove('is-lifted');
-        slot = lens.offsetWidth;
-        height = lens.offsetHeight;
-        if (slot <= 0 || height <= 0) return;
-        growX = (slot + GROW_X) / slot;
-        growY = (height + GROW_Y) / height;
-        if (reducedMotion() || liteMode()) return;
-        const bend = lensFilter(slot + GROW_X, height + GROW_Y, (height + GROW_Y) / 2);
-        if (bend) lens.style.setProperty('--bk-bend', bend);
-    };
-
-    const indexAt = (clientX: number): number => {
-        const box = nav.getBoundingClientRect();
-        const style = getComputedStyle(nav);
-        const padding = parseFloat(style.paddingLeft) || 0;
-        const offset = clientX - box.left - padding;
-        return Math.min(items.length - 1, Math.max(0, Math.round((offset - slot / 2) / slot)));
-    };
-
-    const cancelLensAnimations = (el: HTMLElement) => {
-        if (typeof el.getAnimations !== 'function') return;
-        for (const anim of el.getAnimations()) {
-            const isCssTransition = typeof CSSTransition === 'function' ? anim instanceof CSSTransition : 'transitionProperty' in anim;
-            if (isCssTransition) continue;
-            anim.cancel();
+    const clearHoldTimer = () => {
+        if (holdTimer !== null) {
+            window.clearTimeout(holdTimer);
+            holdTimer = null;
         }
     };
 
-    const lift = (index: number) => {
-        nav.style.setProperty('--bk-index', String(index));
-        nav.style.setProperty('--bk-sx', String(growX));
-        nav.style.setProperty('--bk-sy', String(growY));
-        nav.classList.add('is-lifted');
+    const clearSuppressClick = () => {
+        suppressClick = false;
+        if (suppressTimer !== null) {
+            window.clearTimeout(suppressTimer);
+            suppressTimer = null;
+        }
     };
 
-    const settle = () => {
+    const applyLensVars = () => {
+        if (slotW <= 0 || barW <= 0) return;
+        const canMagnify = lifted && !liteMode() && !reducedMotion();
+        const mag = canMagnify ? LENS_MAG : 1;
+        const lensW = canMagnify ? slotW * LENS_WIDE : slotW;
+        const centerX = pad + (pos + 0.5) * slotW;
+        nav.style.setProperty('--bar-w', `${barW}px`);
+        nav.style.setProperty('--lens-w', `${lensW}px`);
+        nav.style.setProperty('--lens-x', `${centerX}px`);
+        nav.style.setProperty('--lens-mag', String(mag));
+        nav.dataset.lensPos = pos.toFixed(3);
+        nav.classList.add('is-lens-ready');
+    };
+
+    const measure = () => {
+        const rect = nav.getBoundingClientRect();
+        const width = rect.width || nav.offsetWidth || 0;
+        if (width <= 0) return;
+        const style = getComputedStyle(nav);
+        const parsedPad = parseFloat(style.paddingLeft);
+        pad = Number.isFinite(parsedPad) && parsedPad >= 0 ? parsedPad : 4;
+        barW = width;
+        slotW = Math.max(0, (barW - pad * 2) / items.length);
+        if (slotW <= 0) return;
+        applyLensVars();
+    };
+
+    const cancelGlide = () => {
+        if (glideRaf) {
+            cancelAnimationFrame(glideRaf);
+            glideRaf = 0;
+        }
+        if (gliding) {
+            gliding = false;
+            nav.classList.remove('is-gliding');
+        }
+    };
+
+    const glideTo = (index: number, options: { snap?: boolean } = {}) => {
+        if (index < 0 || index >= items.length) {
+            cancelGlide();
+            return;
+        }
+        const target = Math.max(0, Math.min(items.length - 1, index));
+        // 降级模式交给 tabbar.ts 的 CSS / WAAPI 平面位移，这里只同步浮点位置
+        if (liteMode()) {
+            cancelGlide();
+            pos = target;
+            if (slotW > 0) applyLensVars();
+            return;
+        }
+        if (options.snap || reducedMotion() || slotW <= 0 || Math.abs(target - pos) < 0.004) {
+            cancelGlide();
+            pos = target;
+            if (slotW > 0) applyLensVars();
+            return;
+        }
+
+        cancelGlide();
+        cancelLensAnimations(lens);
+        const from = pos;
+        const dist = Math.abs(target - from);
+        const duration = Math.max(120, Math.min(GLIDE_DURATION_MS, Math.round(GLIDE_DURATION_MS * Math.min(1, dist / 2 + 0.45))));
+        const startAt = performance.now();
+        gliding = true;
+        nav.classList.add('is-gliding');
+
+        const step = (now: number) => {
+            const elapsed = Math.max(0, now - startAt);
+            const t = Math.min(1, elapsed / duration);
+            const eased = easeTabGlide(t);
+            pos = from + (target - from) * eased;
+            applyLensVars();
+            if (t < 1 && gliding) {
+                glideRaf = requestAnimationFrame(step);
+            } else {
+                glideRaf = 0;
+                gliding = false;
+                pos = target;
+                nav.classList.remove('is-gliding');
+                applyLensVars();
+            }
+        };
+        glideRaf = requestAnimationFrame(step);
+    };
+
+    const posFromClientX = (clientX: number): number => {
+        const box = nav.getBoundingClientRect();
+        if (slotW <= 0) return pos;
+        const raw = (clientX - box.left - pad) / slotW - 0.5;
+        return Math.max(0, Math.min(items.length - 1, raw));
+    };
+
+    const setLifted = (value: boolean) => {
+        lifted = value;
+        nav.classList.toggle('is-lifted', value);
+        if (slotW > 0) applyLensVars();
+    };
+
+    const settle = (resetDrag = true) => {
+        clearHoldTimer();
         nav.classList.remove('is-dragging');
-        nav.classList.remove('is-lifted');
-        nav.style.setProperty('--bk-drag', '0px');
-        // 回落到原始大小：scale 与位移同一条 transform，用同一个弹性曲线落回去
-        nav.style.setProperty('--bk-sx', '1');
-        nav.style.setProperty('--bk-sy', '1');
+        if (resetDrag) nav.style.setProperty('--bk-drag', '0px');
+        setLifted(false);
     };
 
-    const release = () => {
+    const release = (): Gesture | null => {
         if (!gesture) return null;
         const old = gesture;
         gesture = null;
-        if (nav.hasPointerCapture?.(old.id)) nav.releasePointerCapture(old.id);
+        clearHoldTimer();
+        if (nav.hasPointerCapture?.(old.id)) {
+            try {
+                nav.releasePointerCapture(old.id);
+            } catch {
+                /* 忽略非活跃指针释放异常 */
+            }
+        }
         return old;
     };
 
     const onDragStart = (event: DragEvent) => {
-        // 锚点默认可拖动：手机上按住一拖就变成「拖链接」，pointermove 直接被取消
         event.preventDefault();
     };
 
@@ -256,26 +379,41 @@ function bindTabLens(nav: HTMLElement): TabLens {
         if (!event.isPrimary || event.button !== 0 || gesture) return;
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const tab = (event.target as Element | null)?.closest<HTMLElement>('.bk-tab');
-        if (!tab) return;
+        if (!tab || !nav.contains(tab)) return;
         const index = items.indexOf(tab);
         if (index < 0) return;
-        if (!slot) measure();
-        const previous = Number.parseInt(nav.style.getPropertyValue('--bk-index'), 10) || 0;
+        if (!slotW) measure();
+
+        const rawPrev = Number.parseInt(nav.dataset.bkIndex ?? nav.style.getPropertyValue('--bk-index'), 10);
+        const previous = Number.isFinite(rawPrev) && rawPrev >= 0 ? rawPrev : Math.round(pos);
         gesture = {
             id: event.pointerId,
             startX: event.clientX,
             startY: event.clientY,
             startIndex: index,
-            // 按下去之前的落点：点「更多」或取消拖动时，退回原位
             previous,
             moved: false,
             anchor: tab
         };
-        // 只有按在当前激活格上才立刻上浮；点按其他格时不要提前改 --bk-index，
-        // 避免 CSS 补间跑到半路被 View Transition 快照截断造成「中断回弹」
-        if (!nav.classList.contains('is-idle') && index === previous) {
+
+        // 按下即取消运行的非 CSSTransition WAAPI 动画，防止降级模式动画压死拖动（P2-1）
+        const activeOnCurrent = !nav.classList.contains('is-idle') && index === previous;
+        if (activeOnCurrent || gliding) {
             cancelLensAnimations(lens);
-            lift(index);
+            if (!gliding) {
+                pos = index;
+                setLifted(true);
+            }
+        } else if (!liteMode()) {
+            // 非当前格轻点不立即跳变；持续按住超过 HOLD_LIFT_MS 才抬起成 1.24× 放大透镜
+            holdTimer = window.setTimeout(() => {
+                holdTimer = null;
+                if (!gesture || gesture.moved) return;
+                cancelGlide();
+                cancelLensAnimations(lens);
+                pos = gesture.startIndex;
+                setLifted(true);
+            }, HOLD_LIFT_MS);
         }
     };
 
@@ -285,9 +423,11 @@ function bindTabLens(nav: HTMLElement): TabLens {
         const dy = event.clientY - gesture.startY;
         if (!gesture.moved && Math.abs(dx) > DRAG_START && Math.abs(dx) > Math.abs(dy)) {
             gesture.moved = true;
+            clearHoldTimer();
+            cancelGlide();
             cancelLensAnimations(lens);
-            if (!nav.classList.contains('is-lifted')) lift(gesture.startIndex);
             nav.classList.add('is-dragging');
+            setLifted(true);
             try {
                 nav.setPointerCapture(event.pointerId);
             } catch {
@@ -295,63 +435,90 @@ function bindTabLens(nav: HTMLElement): TabLens {
             }
         }
         if (!gesture.moved) return;
-        // 拖到边界就停住，不要跟着手指跑出底栏
-        const min = -gesture.startIndex * slot;
-        const max = (items.length - 1 - gesture.startIndex) * slot;
-        nav.style.setProperty('--bk-drag', `${Math.min(max, Math.max(min, dx))}px`);
+        if (liteMode()) {
+            const min = -gesture.startIndex * slotW;
+            const max = (items.length - 1 - gesture.startIndex) * slotW;
+            nav.style.setProperty('--bk-drag', `${Math.min(max, Math.max(min, dx))}px`);
+        } else {
+            pos = posFromClientX(event.clientX);
+            applyLensVars();
+        }
     };
 
-    let suppressClick = false;
+    const armSuppressClick = () => {
+        clearSuppressClick();
+        suppressClick = true;
+        suppressTimer = window.setTimeout(() => {
+            suppressClick = false;
+            suppressTimer = null;
+        }, 400);
+    };
+
+    const fireSyntheticClick = (target: HTMLElement) => {
+        armSuppressClick();
+        dispatchingSyntheticClick = true;
+        try {
+            target.click();
+        } finally {
+            dispatchingSyntheticClick = false;
+        }
+    };
+
+    const isOutsideElement = (el: HTMLElement, clientX: number, clientY: number): boolean => {
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return false;
+        return clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom;
+    };
 
     const onPointerUp = (event: PointerEvent) => {
         if (!gesture || event.pointerId !== gesture.id) return;
-        // 手指离开了底栏（竖直滑动滚页面）：取消，不导航，滑块退回原位
         const box = nav.getBoundingClientRect();
         const outside = event.clientY < box.top - 28 || event.clientY > box.bottom + 28;
-        if (outside && gesture.moved) {
-            const { previous } = gesture;
-            release();
-            settle();
-            nav.style.setProperty('--bk-index', String(previous));
-            return;
-        }
-        const moved = gesture.moved;
-        const index = moved ? indexAt(event.clientX) : gesture.startIndex;
-        const from = gesture.startIndex;
-        const { previous, anchor } = gesture;
+        const { moved, startIndex, previous, anchor } = gesture;
         release();
-        if (!moved) {
-            // 普通点按：交给原生 click / View Transition 接管位置滑动；
-            // 「更多」或未移动的其他格保持原位
+
+        if (outside && moved) {
             settle();
-            if (!anchor.hasAttribute('href')) nav.style.setProperty('--bk-index', String(previous));
+            if (liteMode()) nav.style.setProperty('--bk-index', String(previous));
+            else if (!nav.classList.contains('is-idle')) glideTo(previous);
             return;
         }
-        // 拖过之后落到最近一格：拖到非链接项（「更多」）退回原位；
-        // 拖到新格不抢写 --bk-index，交由 target.click() → tabbar.ts 统一写入
-        const target = items[index];
-        const isMoreButton = !target || !target.hasAttribute('href') || target.hasAttribute('data-bk-more-open');
-        settle();
-        if (isMoreButton) {
-            nav.style.setProperty('--bk-index', String(previous));
-            if (target) {
-                target.click();
-                suppressClick = true;
-                window.setTimeout(() => {
-                    suppressClick = false;
-                }, 400);
+
+        if (!moved) {
+            settle();
+            if (!anchor.hasAttribute('href') || outside || isOutsideElement(anchor, event.clientX, event.clientY)) {
+                if (liteMode()) nav.style.setProperty('--bk-index', String(previous));
+                else if (!nav.classList.contains('is-idle') && Math.abs(pos - previous) > 0.01) glideTo(previous);
             }
             return;
         }
-        if (index !== from && target) {
-            // 先走我们这一次 click，再把浏览器随 pointerup 补发的那次吞掉（否则会导航回原来那一格）
-            target.click();
-            suppressClick = true;
-            window.setTimeout(() => {
-                suppressClick = false;
-            }, 400);
-        } else if (index !== previous) {
-            nav.style.setProperty('--bk-index', String(previous));
+
+        const targetIndex = liteMode()
+            ? Math.min(items.length - 1, Math.max(0, Math.round((event.clientX - box.left - pad - slotW / 2) / (slotW || 1))))
+            : Math.min(items.length - 1, Math.max(0, Math.round(pos)));
+        const target = items[targetIndex];
+        const isMoreButton = !target || !target.hasAttribute('href') || target.hasAttribute('data-bk-more-open');
+        settle();
+
+        if (isMoreButton) {
+            if (liteMode()) nav.style.setProperty('--bk-index', String(previous));
+            else if (!nav.classList.contains('is-idle')) glideTo(previous);
+            if (target) {
+                fireSyntheticClick(target);
+            }
+            return;
+        }
+
+        if (targetIndex !== startIndex && target) {
+            if (!liteMode() && targetIndex === previous && !nav.classList.contains('is-idle')) {
+                glideTo(previous);
+            }
+            fireSyntheticClick(target);
+        } else if (targetIndex !== previous) {
+            if (liteMode()) nav.style.setProperty('--bk-index', String(previous));
+            else if (!nav.classList.contains('is-idle')) glideTo(previous);
+        } else if (!liteMode()) {
+            glideTo(targetIndex);
         }
     };
 
@@ -360,47 +527,56 @@ function bindTabLens(nav: HTMLElement): TabLens {
         const { previous } = gesture;
         release();
         settle();
-        nav.style.setProperty('--bk-index', String(previous));
+        if (liteMode()) nav.style.setProperty('--bk-index', String(previous));
+        else if (!nav.classList.contains('is-idle')) glideTo(previous);
     };
 
     const onClickCapture = (event: MouseEvent) => {
-        if (!suppressClick) return;
-        suppressClick = false;
+        if (dispatchingSyntheticClick || !suppressClick) return;
+        clearSuppressClick();
         event.preventDefault();
         event.stopPropagation();
     };
 
-    // 换页前只释放手势并收起上浮，不做 transition:none 强切，绝不打断 .bk-glide 的左右滑动补间
-    const onNavigate = () => {
-        release();
-        settle();
-    };
-
     const onResize = () => {
-        settle();
+        if (gesture?.moved) {
+            release();
+            settle();
+        }
         measure();
     };
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(() => measure());
+        ro.observe(nav);
+    }
 
     measure();
     nav.addEventListener('pointerdown', onPointerDown);
     nav.addEventListener('dragstart', onDragStart);
-    // 移动 / 松开挂在 window 上：手指拖出底栏、或者底栏本身被换掉，都不会把状态卡在「按住」
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerCancel);
     nav.addEventListener('click', onClickCapture, true);
-    document.addEventListener('astro:before-preparation', onNavigate);
     window.addEventListener('resize', onResize);
 
     return {
+        nav,
+        measure,
+        glideTo,
+        cancelGlide,
         destroy() {
+            release();
+            cancelGlide();
+            clearSuppressClick();
+            ro?.disconnect();
             nav.removeEventListener('pointerdown', onPointerDown);
             nav.removeEventListener('dragstart', onDragStart);
             window.removeEventListener('pointermove', onPointerMove);
             window.removeEventListener('pointerup', onPointerUp);
             window.removeEventListener('pointercancel', onPointerCancel);
             nav.removeEventListener('click', onClickCapture, true);
-            document.removeEventListener('astro:before-preparation', onNavigate);
             window.removeEventListener('resize', onResize);
         }
     };
@@ -454,13 +630,14 @@ function bindSegments(): () => void {
 }
 
 /* ------------------------------------------------------------------ *
- * 地图上的小玻璃按钮：按下上浮 + 弯折背后的地图
+ * 顶栏圆按钮 / 胶囊高光 / 地图小玻璃按钮：按压微放大 + 按需折射
  * ------------------------------------------------------------------ */
 
 const BUTTON_SELECTOR = '.bk-btn, .ex-fp-hud-btn, .ex-fp-filter-btn, .ex-map-reset, .ex-map-play, .ex-map-replay-control';
 
 function bindButtonLens(): () => void {
     let pressed: HTMLElement | null = null;
+    const pill = document.querySelector<HTMLElement>('.bk-pill');
 
     const boxWidth = (element: HTMLElement) => element.getBoundingClientRect().width * 1.08;
     const boxHeight = (element: HTMLElement) => element.getBoundingClientRect().height * 1.16;
@@ -474,8 +651,7 @@ function bindButtonLens(): () => void {
             element.style.setProperty('--lg-y', `${Math.round(((clientY - box.top) / box.height) * 100)}%`);
         }
         const bend = lensFilter(boxWidth(element), boxHeight(element), boxHeight(element) / 2);
-        // 只写 CSS 自定义属性，绝不写行内 backdrop-filter：按压滤镜由 .is-lens-pressed 类挂载，
-        // 松手移除类并清理变量后即恢复元素原本的 blur(...) 玻璃样式，零行内残留
+        // 只写 CSS 自定义属性，绝不写行内 backdrop-filter
         if (bend) element.style.setProperty('--bk-bend', bend);
     };
 
@@ -488,13 +664,20 @@ function bindButtonLens(): () => void {
         button.classList.add('is-lens-pressed');
     };
 
+    const onPillMove = (event: PointerEvent) => {
+        if (!pill || reducedMotion() || liteMode()) return;
+        const box = pill.getBoundingClientRect();
+        if (box.width < 4 || box.height < 4) return;
+        pill.style.setProperty('--lg-x', `${Math.round(((event.clientX - box.left) / box.width) * 100)}%`);
+        pill.style.setProperty('--lg-y', `${Math.round(((event.clientY - box.top) / box.height) * 100)}%`);
+    };
+
     const release = () => {
         if (pressed) {
             pressed.classList.remove('is-lens-pressed');
             pressed.style.removeProperty('--bk-bend');
             pressed.style.removeProperty('--lg-x');
             pressed.style.removeProperty('--lg-y');
-            // 防御历史版本或第三方脚本写过的行内 backdrop-filter 残留
             pressed.style.removeProperty('backdrop-filter');
             pressed.style.removeProperty('-webkit-backdrop-filter');
         }
@@ -505,31 +688,53 @@ function bindButtonLens(): () => void {
     document.addEventListener('pointerup', release);
     document.addEventListener('pointercancel', release);
     window.addEventListener('blur', release);
+    pill?.addEventListener('pointermove', onPillMove);
 
     return () => {
         document.removeEventListener('pointerdown', onPointerDown);
         document.removeEventListener('pointerup', release);
         document.removeEventListener('pointercancel', release);
         window.removeEventListener('blur', release);
+        pill?.removeEventListener('pointermove', onPillMove);
+        release();
     };
 }
 
 /* ------------------------------------------------------------------ */
 
+let activeTabLens: TabLensController | null = null;
 let bound = false;
 
-/** 绑定一次：底部导航的透镜 + 地图按钮的上浮。 */
+/** 获取当前持久化底栏的透镜控制器（若尚未挂载则返回 null）。 */
+export function getTabLensController(): TabLensController | null {
+    return activeTabLens;
+}
+
+/** 绑定一次：持久化底栏仅在元素更换/断连时重建，页面按钮与分段控件随页面重绑。 */
 export function bindLenses(): () => void {
     if (bound) return () => {};
     bound = true;
+
     const nav = document.querySelector<HTMLElement>('[data-bk-tabs]');
-    const tabs = nav ? bindTabLens(nav) : { destroy: () => {} };
+    if (!nav) {
+        activeTabLens?.destroy();
+        activeTabLens = null;
+    } else if (activeTabLens?.nav !== nav) {
+        activeTabLens?.destroy();
+        activeTabLens = bindTabLens(nav);
+    } else {
+        activeTabLens.measure();
+    }
+
     const stopButtons = bindButtonLens();
     const stopSegments = bindSegments();
     return () => {
-        tabs.destroy();
         stopButtons();
         stopSegments();
+        if (activeTabLens && !activeTabLens.nav.isConnected) {
+            activeTabLens.destroy();
+            activeTabLens = null;
+        }
         bound = false;
     };
 }

@@ -29,7 +29,8 @@
     }
 
     .bk-btn,
-    .bk-pill {
+    .bk-pill,
+    .bk-tabs {
         position: relative;
         isolation: isolate;
         border: 0;
@@ -51,14 +52,17 @@
     }
 
     html[data-theme-type='dark'] .bk-btn,
-    html[data-theme-type='dark'] .bk-pill {
+    html[data-theme-type='dark'] .bk-pill,
+    html[data-theme-type='dark'] .bk-tabs {
         -webkit-backdrop-filter: blur(9px) saturate(1.75) brightness(1.1);
         backdrop-filter: blur(9px) saturate(1.75) brightness(1.1);
     }
 
     /* 方向性菲涅尔高光倒角只挂 ::before，严禁占用圣诞帽使用的 ::after */
     .bk-btn::before,
-    .bk-pill::before {
+    .bk-pill::before,
+    .bk-tabs::before,
+    .bk-lens::before {
         content: '';
         position: absolute;
         inset: 0;
@@ -429,7 +433,8 @@
 
     /* 兜底：不支持模糊，或被降级时，表面接近实心，布局与圆角完全一致 */
     html[data-bk-lite='on'] .bk-btn,
-    html[data-bk-lite='on'] .bk-pill {
+    html[data-bk-lite='on'] .bk-pill,
+    html[data-bk-lite='on'] .bk-tabs {
         border: 1px solid var(--bk-glass-line);
         background: color-mix(in srgb, var(--body-background) 96%, transparent);
         box-shadow: var(--bk-glass-shadow);
@@ -438,22 +443,28 @@
     }
 
     html[data-bk-lite='on'] .bk-btn::before,
-    html[data-bk-lite='on'] .bk-pill::before {
+    html[data-bk-lite='on'] .bk-pill::before,
+    html[data-bk-lite='on'] .bk-tabs::before,
+    html[data-bk-lite='on'] .bk-lens::before {
         display: none;
     }
 
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
         .bk-btn,
         .bk-pill,
+        .bk-tabs,
         html[data-theme-type='dark'] .bk-btn,
-        html[data-theme-type='dark'] .bk-pill {
+        html[data-theme-type='dark'] .bk-pill,
+        html[data-theme-type='dark'] .bk-tabs {
             background: color-mix(in srgb, var(--body-background) 96%, transparent);
             -webkit-backdrop-filter: none;
             backdrop-filter: none;
         }
 
         .bk-btn::before,
-        .bk-pill::before {
+        .bk-pill::before,
+        .bk-tabs::before,
+        .bk-lens::before {
             display: none;
         }
     }
@@ -461,15 +472,19 @@
     @media (prefers-reduced-transparency: reduce) {
         .bk-btn,
         .bk-pill,
+        .bk-tabs,
         html[data-theme-type='dark'] .bk-btn,
-        html[data-theme-type='dark'] .bk-pill {
+        html[data-theme-type='dark'] .bk-pill,
+        html[data-theme-type='dark'] .bk-tabs {
             background: color-mix(in srgb, var(--body-background) 96%, transparent);
             -webkit-backdrop-filter: none;
             backdrop-filter: none;
         }
 
         .bk-btn::before,
-        .bk-pill::before {
+        .bk-pill::before,
+        .bk-tabs::before,
+        .bk-lens::before {
             display: none;
         }
     }

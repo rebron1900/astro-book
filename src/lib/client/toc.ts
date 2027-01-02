@@ -224,6 +224,8 @@ let activeCleanup: (() => void) | null = null;
 let swapBound = false;
 
 function teardown() {
+    pendingThumbDefer?.();
+    pendingThumbDefer = null;
     activeCleanup?.();
     activeCleanup = null;
 }

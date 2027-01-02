@@ -40,7 +40,7 @@ async function setupTabBar(initialPath = '/') {
         )
         .join('');
     const { document, window } = parseHTML(
-        `<!doctype html><html data-bk-lite="on"><body><nav class="bk-tabs" data-bk-tabs data-bk-index="0"><span class="bk-glide"><span class="bk-glide-fill"></span></span>${tabsHtml}<button type="button" class="bk-tab bk-tab-more" data-bk-more-open>更多</button></nav><button id="outside">外部</button></body></html>`
+        `<!doctype html><html data-bk-lite="on"><body><nav class="bk-tabs" data-bk-tabs data-bk-index="0"><div class="bk-tab-base">${tabsHtml}<button type="button" class="bk-tab bk-tab-more" data-bk-more-open>更多</button></div><div class="bk-lens" aria-hidden="true"><div class="bk-lens-track"></div></div></nav><button id="outside">外部</button></body></html>`
     );
     const nav = document.querySelector<HTMLElement>('[data-bk-tabs]') as unknown as HTMLElement;
     // 令 getClientRects 为空：canUseTabWebgl 与 scheduleTabPrefetch 直接走纯 DOM/不预取分支
@@ -156,36 +156,39 @@ describe('方案 C：底栏单一状态源与立即起滑', () => {
         const env = await setupTabBar('/');
         (env.document as Document & { startViewTransition?: () => unknown }).startViewTransition = () => ({});
 
-        const glide = env.nav.querySelector('.bk-glide') as HTMLElement;
+        const lens = env.nav.querySelector('.bk-lens') as HTMLElement;
         const ev = env.clickLink(1); // 点 Now
 
         expect(ev.defaultPrevented).toBe(false); // 非重按拦截，放行 ClientRouter
         expect(env.nav.style.getPropertyValue('--bk-index')).toBe('1');
         expect(env.nav.dataset.bkIndex).toBe('1');
         expect(env.nav.classList.contains('is-idle')).toBe(false);
-        const items = env.nav.querySelectorAll('.bk-tab');
+        const items = env.nav.querySelectorAll('.bk-tab-base > .bk-tab');
         expect(items[1].classList.contains('is-active')).toBe(true);
         expect(items[1].getAttribute('aria-current')).toBe('page');
         expect(items[0].classList.contains('is-active')).toBe(false);
         expect(items[0].hasAttribute('aria-current')).toBe(false);
-        expect(glide.style.transition || '').not.toBe('none');
+        expect(lens.style.transition || '').not.toBe('none');
 
         // after-swap 不再 instant 强切，位置保持为同一目标格
         env.setPath('/timeline/memo/');
         env.navEvent('astro:after-swap');
         expect(env.nav.style.getPropertyValue('--bk-index')).toBe('1');
-        expect(glide.style.transition || '').not.toBe('none');
+        expect(lens.style.transition || '').not.toBe('none');
         expect(items[1].classList.contains('is-active')).toBe(true);
     });
 
-    it('tabbar-webgl.ts 拖动松手不直接写 --bk-index / dataset.bkIndex，也不监听 before-preparation 砍透镜', async () => {
-        const { readFileSync } = await import('node:fs');
-        const src = readFileSync('src/lib/client/tabbar-webgl.ts', 'utf8');
-        const pointerUpBody = src.slice(src.indexOf('const onPointerUp ='), src.indexOf('const armClickSuppression ='));
-        expect(pointerUpBody).not.toContain("setProperty('--bk-index'");
-        expect(pointerUpBody).not.toContain('dataset.bkIndex =');
-        expect(src).not.toContain("addEventListener('astro:before-preparation'");
-        expect(src).not.toContain('onBeforePreparation');
+    it('v4 彻底移除 WebGL2 底栏文件与引用，lens.ts 拖动松手不直接写 --bk-index / dataset.bkIndex', async () => {
+        const { existsSync, readFileSync } = await import('node:fs');
+        expect(existsSync('src/lib/client/tabbar-webgl.ts')).toBe(false);
+        expect(existsSync('LICENSES/liquid-glass-MIT.txt')).toBe(false);
+        const tabbarSrc = readFileSync('src/lib/client/tabbar.ts', 'utf8');
+        expect(tabbarSrc).not.toContain('tabbar-webgl');
+        expect(tabbarSrc).not.toContain('bindTabWebgl');
+        expect(tabbarSrc).not.toContain('is-gl-active');
+        const lensSrc = readFileSync('src/lib/client/lens.ts', 'utf8');
+        expect(lensSrc).not.toContain('dataset.bkIndex =');
+        expect(lensSrc).not.toContain("addEventListener('astro:before-preparation'");
     });
 });
 
@@ -570,9 +573,9 @@ describe('方案 C：4 大主 Tab 独立滚动记忆与隔离规则', () => {
         expect(env.getScrollY()).toBe(720);
     });
 
-    it('降级模式 after-swap 后接续 .bk-glide 位移动画并保留 data-bk-lite，超时兜底清理轻切页属性', async () => {
+    it('降级模式 after-swap 后接续 .bk-lens 位移动画并保留 data-bk-lite，超时兜底清理轻切页属性', async () => {
         const env = await setupTabBar('/');
-        const glide = env.nav.querySelector<HTMLElement>('.bk-glide') as HTMLElement;
+        const glide = env.nav.querySelector<HTMLElement>('.bk-lens') as HTMLElement;
         vi.stubGlobal('getComputedStyle', () => ({ display: 'block', transform: 'matrix(1, 0, 0, 1, 0, 0)', getPropertyValue: () => '' }));
         glide.getBoundingClientRect = () =>
             ({ width: 72, height: 54, left: 4, top: 704, right: 76, bottom: 758, x: 4, y: 704, toJSON: () => ({}) }) as DOMRect;
@@ -621,7 +624,7 @@ describe('方案 C：4 大主 Tab 独立滚动记忆与隔离规则', () => {
 
     it('P2-2：降级模式 Web Animation 运行中反向连点从当前 tx 顺滑续滑，cancel 事件清理引用', async () => {
         const env = await setupTabBar('/');
-        const glide = env.nav.querySelector<HTMLElement>('.bk-glide') as HTMLElement;
+        const glide = env.nav.querySelector<HTMLElement>('.bk-lens') as HTMLElement;
         let currentTx = 0;
         vi.stubGlobal('getComputedStyle', () => ({
             display: 'block',
@@ -731,5 +734,40 @@ describe('方案 C：4 大主 Tab 独立滚动记忆与隔离规则', () => {
         const traverseEv = makePrep('https://test.local/activity/', 'traverse');
         await traverseEv.loader();
         expect(networkLoaderCalls).toBe(2);
+    });
+
+    it('v4 回归：click 起滑后紧跟 astro:before-preparation 与 astro:after-swap 不会 snap 打断滑行', async () => {
+        const env = await setupTabBar('/');
+        env.document.documentElement.dataset.bkLite = 'off';
+        const { getTabLensController } = await import('../../src/lib/client/lens');
+        const ctrl = getTabLensController();
+        expect(ctrl).not.toBeNull();
+        const glideSpy = vi.spyOn(ctrl!, 'glideTo');
+
+        // 1) 点击第 3 格 -> 立即以 snap:false 起滑
+        env.clickLink(3);
+        expect(glideSpy).toHaveBeenCalledTimes(1);
+        expect(glideSpy).toHaveBeenLastCalledWith(3, { snap: false });
+
+        // 2) 同帧紧跟 before-preparation -> 不得再调 snap:true 打断滑行
+        env.navEvent('astro:before-preparation', {
+            from: new URL('https://test.local/'),
+            to: new URL('https://test.local/douban/'),
+            navigationType: 'push',
+            sourceElement: env.nav.querySelectorAll('.bk-tab-base > .bk-tab')[3]
+        });
+        expect(glideSpy).toHaveBeenCalledTimes(1);
+
+        // 3) after-swap 到达 -> 不得打断滑行
+        env.setPath('/douban/');
+        env.navEvent('astro:after-swap');
+        expect(glideSpy).toHaveBeenCalledTimes(1);
+
+        // 4) 切进文章页再回到主 Tab（enteringFromIdle）-> snap:true 直接落位
+        env.setPath('/2026/hello/');
+        env.navEvent('astro:after-swap');
+        env.setPath('/timeline/memo/');
+        env.navEvent('astro:after-swap');
+        expect(glideSpy).toHaveBeenLastCalledWith(1, { snap: true });
     });
 });
