@@ -95,6 +95,11 @@ html[data-theme-type='dark'] {
         opacity: 1;
     }
 
+    /* WebGL 上下文丢失兜底：彻底隐藏可能呈现破碎占位块（哭脸图标）的画布，退回 CSS 胶囊 */
+    .bk-tabs.is-gl-lost .bk-tab-gl {
+        display: none;
+    }
+
     /* 抽屉打开时底栏让位（只动 transform / opacity），不让它从抽屉底下露出半截 */
     html.drawer-open .bk-tabs {
         transform: translateY(calc(100% + 1rem));

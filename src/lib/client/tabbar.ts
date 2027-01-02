@@ -375,6 +375,7 @@ export function bindTabBar(): void {
             cancelPrefetch();
             cleanupSheet();
             stopLens();
+            // 先挂起保留上下文；若 transition:persist 未保留该 nav，astro:after-swap 内会自动 destroy 释放资源
             webglTabs?.suspend();
         };
     });

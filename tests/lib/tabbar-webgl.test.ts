@@ -180,4 +180,332 @@ describe('底部工具栏 WebGL2 光学与物理契约', () => {
         expect(christmas).toContain('.bk-pill,');
         expect(christmas).toContain('.bk-tabs::after');
     });
+
+    it('LICENSES/liquid-glass-MIT.txt 含两个上游逐字版权行与 MIT 授权正文', () => {
+        const license = readFileSync('LICENSES/liquid-glass-MIT.txt', 'utf8');
+        for (const line of [
+            'Copyright (c) 2026 Bilal Abdullah Gürşen',
+            'Copyright (c) 2026 Glass HQ',
+            'Copyright (c) 2026 unzoid',
+            'Copyright (c) 2026 ktiays (UiUi)',
+            'Copyright (c) 2025-2026 ktiays (IPR)',
+            'Copyright (c) 2024-Present ktiays (Respring)',
+            'Permission is hereby granted, free of charge, to any person obtaining a copy',
+            'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND'
+        ]) {
+            expect(license).toContain(line);
+        }
+        const source = readFileSync('src/lib/client/tabbar-webgl.ts', 'utf8');
+        expect(source).toContain('LICENSES/liquid-glass-MIT.txt');
+        expect(source).toContain('https://github.com/unzoid/liquid-glass');
+        expect(source).toContain('https://github.com/bilalgursen/liquid-glass');
+
+        const tabScss = readFileSync('src/styles/_tabbar.scss', 'utf8');
+        expect(tabScss).toContain('.bk-tabs.is-gl-lost .bk-tab-gl');
+    });
+});
+
+interface FakeGlState {
+    contextLost: boolean;
+    compileOk: boolean;
+    programsCreated: number;
+}
+
+function createFakeWebgl2(state: FakeGlState) {
+    const noop = () => {};
+    return {
+        VERTEX_SHADER: 0x8b31,
+        FRAGMENT_SHADER: 0x8b30,
+        COMPILE_STATUS: 0x8b81,
+        LINK_STATUS: 0x8b82,
+        TEXTURE_2D: 0x0de1,
+        TEXTURE_WRAP_S: 0x2802,
+        TEXTURE_WRAP_T: 0x2803,
+        CLAMP_TO_EDGE: 0x812f,
+        TEXTURE_MIN_FILTER: 0x2801,
+        TEXTURE_MAG_FILTER: 0x2800,
+        LINEAR: 0x2601,
+        UNPACK_PREMULTIPLY_ALPHA_WEBGL: 0x9241,
+        COLOR_BUFFER_BIT: 0x4000,
+        TEXTURE0: 0x84c0,
+        TEXTURE1: 0x84c1,
+        TRIANGLES: 0x0004,
+        RGBA: 0x1908,
+        UNSIGNED_BYTE: 0x1401,
+        createShader: () => ({}),
+        shaderSource: noop,
+        compileShader: noop,
+        getShaderParameter: () => state.compileOk,
+        getShaderInfoLog: () => '',
+        deleteShader: noop,
+        createProgram: () => {
+            state.programsCreated += 1;
+            return {};
+        },
+        attachShader: noop,
+        linkProgram: noop,
+        getProgramParameter: () => true,
+        getProgramInfoLog: () => '',
+        deleteProgram: noop,
+        useProgram: noop,
+        getUniformLocation: () => ({}),
+        createTexture: () => ({}),
+        bindTexture: noop,
+        texParameteri: noop,
+        createVertexArray: () => ({}),
+        bindVertexArray: noop,
+        deleteTexture: noop,
+        deleteVertexArray: noop,
+        viewport: noop,
+        clearColor: noop,
+        clear: noop,
+        activeTexture: noop,
+        uniform1i: noop,
+        uniform2f: noop,
+        uniform1f: noop,
+        uniform4f: noop,
+        drawArrays: noop,
+        pixelStorei: noop,
+        texImage2D: noop,
+        isContextLost: () => state.contextLost,
+        getExtension: (name: string) => (name === 'WEBGL_lose_context' ? { loseContext: noop, restoreContext: noop } : null)
+    };
+}
+
+function createFake2d() {
+    return {
+        fillStyle: '',
+        filter: 'none',
+        globalAlpha: 1,
+        strokeStyle: '',
+        lineWidth: 1,
+        font: '',
+        textAlign: 'center',
+        textBaseline: 'middle',
+        setTransform: () => {},
+        fillRect: () => {},
+        clearRect: () => {},
+        save: () => {},
+        restore: () => {},
+        beginPath: () => {},
+        roundRect: () => {},
+        clip: () => {},
+        stroke: () => {},
+        drawImage: () => {},
+        fillText: () => {}
+    };
+}
+
+type EventCtorWindow = { Event: new (type: string, init?: EventInit) => Event };
+
+function makePointerEvent(window: EventCtorWindow, type: string, x: number, y = 700, id = 1): Event {
+    const ev = new window.Event(type, { bubbles: true, cancelable: true }) as Event & {
+        isPrimary: boolean;
+        button: number;
+        clientX: number;
+        clientY: number;
+        pointerId: number;
+    };
+    ev.isPrimary = true;
+    ev.button = 0;
+    ev.clientX = x;
+    ev.clientY = y;
+    ev.pointerId = id;
+    return ev;
+}
+
+describe('底栏 WebGL2 context 生命周期与降级回归', () => {
+    const cleanupTasks: Array<() => void> = [];
+
+    afterEach(() => {
+        while (cleanupTasks.length) cleanupTasks.pop()?.();
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+    });
+
+    async function mountWithFakeGl(options: { compileOk?: boolean } = {}) {
+        const { bindTabWebgl } = await import('../../src/lib/client/tabbar-webgl');
+        const state: FakeGlState = { contextLost: false, compileOk: options.compileOk ?? true, programsCreated: 0 };
+        const fakeGl = createFakeWebgl2(state);
+        const fake2d = createFake2d();
+        const tabsHtml = ['首页', '运动', '豆瓣', 'Now', '更多']
+            .map((label, i) => `<a class="bk-tab${i === 0 ? ' is-active' : ''}"><span class="bk-tab-label">${label}</span></a>`)
+            .join('');
+        const { document, window } = parseHTML(
+            `<!doctype html><html><body><nav class="bk-tabs" data-bk-tabs><div class="bk-glide"></div>${tabsHtml}</nav></body></html>`
+        );
+        const nav = document.querySelector<HTMLElement>('[data-bk-tabs]') as unknown as HTMLElement;
+        const canvasProto = Object.getPrototypeOf(document.createElement('canvas'));
+        const origGetContext = canvasProto.getContext;
+        canvasProto.getContext = function (this: HTMLCanvasElement, kind: string) {
+            if (kind === 'webgl2') return fakeGl;
+            if (kind === '2d') return fake2d;
+            return null;
+        };
+
+        nav.getBoundingClientRect = () => ({ width: 360, height: 62, left: 12, top: 700, right: 372, bottom: 762, x: 12, y: 700, toJSON: () => ({}) }) as DOMRect;
+        nav.getClientRects = () => [nav.getBoundingClientRect()] as unknown as DOMRectList;
+        for (const item of nav.querySelectorAll<HTMLElement>('.bk-tab')) {
+            item.getBoundingClientRect = () => ({ width: 70, height: 54, left: 20, top: 704, right: 90, bottom: 758, x: 20, y: 704, toJSON: () => ({}) }) as DOMRect;
+        }
+        const lens = nav.querySelector<HTMLElement>('.bk-glide') as HTMLElement;
+        Object.defineProperty(lens, 'offsetWidth', { value: 70, configurable: true });
+        Object.defineProperty(lens, 'offsetHeight', { value: 54, configurable: true });
+
+        document.elementsFromPoint = () => [];
+        let reducedTransparency = false;
+        let reducedMotion = false;
+        window.matchMedia = ((q: string) => ({
+            get matches() {
+                if (q.includes('reduced-transparency')) return reducedTransparency;
+                if (q.includes('reduced-motion')) return reducedMotion;
+                return false;
+            }
+        })) as unknown as typeof window.matchMedia;
+
+        const fakeWindow = window as unknown as Window;
+        vi.stubGlobal('window', fakeWindow);
+        vi.stubGlobal('document', document);
+        vi.stubGlobal('getComputedStyle', (_el: Element) => ({
+            display: 'block',
+            backgroundColor: '#ffffff',
+            color: '#111111',
+            fontWeight: '600',
+            fontSize: '12px',
+            fontFamily: 'sans-serif',
+            paddingLeft: '4px',
+            getPropertyValue: (name: string) => (name === '--color-link' ? '#2563eb' : name === '--body-background' ? '#ffffff' : '')
+        }));
+        vi.stubGlobal('CSS', { supports: () => false });
+        vi.stubGlobal('navigator', { userAgent: CHROME_WIN, maxTouchPoints: 5 });
+        vi.stubGlobal('requestAnimationFrame', () => 1);
+        vi.stubGlobal('cancelAnimationFrame', () => {});
+        window.requestAnimationFrame = () => 1;
+        window.cancelAnimationFrame = () => {};
+        fakeWindow.getComputedStyle = globalThis.getComputedStyle;
+
+        const cleanupGlobals = () => {
+            canvasProto.getContext = origGetContext;
+        };
+        cleanupTasks.push(cleanupGlobals);
+        return {
+            nav,
+            lens,
+            document,
+            window: fakeWindow as Window & EventCtorWindow,
+            state,
+            setReduced: (opts: { transparency?: boolean; motion?: boolean }) => {
+                if (opts.transparency !== undefined) reducedTransparency = opts.transparency;
+                if (opts.motion !== undefined) reducedMotion = opts.motion;
+            },
+            cleanupGlobals,
+            bindTabWebgl
+        };
+    }
+
+    it('P1-1：webglcontextlost 阻止默认行为、清手势并加 is-gl-lost，期间按压放行 CSS；restore 重建资源恢复', async () => {
+        const env = await mountWithFakeGl();
+        const handle = env.bindTabWebgl(env.nav);
+        expect(handle.supported).toBe(true);
+        expect(env.state.programsCreated).toBe(1);
+        const canvas = env.nav.querySelector<HTMLElement>('.bk-tab-gl') as HTMLElement;
+
+        // 先进入按压态，再模拟切后台导致 context 丢失
+        env.nav.dispatchEvent(makePointerEvent(env.window, 'pointerdown', 45));
+        expect(env.nav.classList.contains('is-gl-active')).toBe(true);
+
+        env.state.contextLost = true;
+        const lostEvent = new env.window.Event('webglcontextlost', { cancelable: true });
+        canvas.dispatchEvent(lostEvent);
+        expect(lostEvent.defaultPrevented).toBe(true);
+        expect(env.nav.classList.contains('is-gl-lost')).toBe(true);
+        expect(env.nav.classList.contains('is-gl-active')).toBe(false);
+        expect(env.nav.classList.contains('is-lifted')).toBe(false);
+
+        // 丢失期间再按压：不再挂载 is-gl-active，原生 click 不被拦截
+        env.nav.dispatchEvent(makePointerEvent(env.window, 'pointerdown', 120, 700, 2));
+        expect(env.nav.classList.contains('is-gl-active')).toBe(false);
+        let clicked = false;
+        env.nav.addEventListener('click', (e) => {
+            clicked = true;
+            expect(e.defaultPrevented).toBe(false);
+        });
+        env.nav.querySelector('.bk-tab')?.dispatchEvent(new env.window.Event('click', { bubbles: true, cancelable: true }));
+        expect(clicked).toBe(true);
+
+        // 恢复上下文：重建 GL program、去掉 is-gl-lost，按压重新启用透镜
+        env.state.contextLost = false;
+        canvas.dispatchEvent(new env.window.Event('webglcontextrestored'));
+        expect(env.nav.classList.contains('is-gl-lost')).toBe(false);
+        expect(env.state.programsCreated).toBe(2);
+
+        env.nav.dispatchEvent(makePointerEvent(env.window, 'pointerdown', 45, 700, 3));
+        expect(env.nav.classList.contains('is-gl-active')).toBe(true);
+
+        handle.destroy();
+        expect(env.nav.querySelector('.bk-tab-gl')).toBeNull();
+        expect(env.nav.dataset.bkGlTabs).toBeUndefined();
+        env.cleanupGlobals();
+    });
+
+    it('P2-1：WebGL 着色器编译失败时不设 bkGlTabs，旧 SVG 拖动降级正常绑定（即使 canUseTabWebgl 为 true）', async () => {
+        const env = await mountWithFakeGl({ compileOk: false });
+        const handle = env.bindTabWebgl(env.nav);
+        expect(handle.supported).toBe(false);
+        expect(env.nav.dataset.bkGlTabs).toBeUndefined();
+        expect(canUseTabWebgl(env.nav)).toBe(true); // 探测层支持 WebGL2，但真实挂载失败
+
+        const { bindLenses } = await import('../../src/lib/client/lens');
+        const stop = bindLenses();
+        const firstTab = env.nav.querySelector<HTMLElement>('.bk-tab') as HTMLElement;
+        firstTab.dispatchEvent(makePointerEvent(env.window, 'pointerdown', 45));
+        expect(env.nav.classList.contains('is-lifted')).toBe(true);
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointermove', 72));
+        expect(env.nav.classList.contains('is-dragging')).toBe(true);
+        expect(env.nav.style.getPropertyValue('--bk-sx')).not.toBe('');
+
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointerup', 72));
+        stop();
+        env.cleanupGlobals();
+    });
+
+    it('P2-3 / P2-2：动态减少透明度与 lite 即时放行 CSS；nav 断连后 resize 或 after-swap 可达 destroy', async () => {
+        const env = await mountWithFakeGl();
+        const handle = env.bindTabWebgl(env.nav);
+        expect(handle.supported).toBe(true);
+
+        env.setReduced({ transparency: true });
+        env.nav.dispatchEvent(makePointerEvent(env.window, 'pointerdown', 45));
+        expect(env.nav.classList.contains('is-gl-active')).toBe(false);
+
+        env.setReduced({ transparency: false, motion: true });
+        env.nav.dispatchEvent(makePointerEvent(env.window, 'pointerdown', 45, 700, 2));
+        expect(env.nav.classList.contains('is-gl-active')).toBe(false);
+
+        env.setReduced({ motion: false });
+        (env.document.documentElement as HTMLElement).dataset.bkLite = 'on';
+        env.nav.dispatchEvent(makePointerEvent(env.window, 'pointerdown', 45, 700, 3));
+        expect(env.nav.classList.contains('is-gl-active')).toBe(false);
+        delete (env.document.documentElement as HTMLElement).dataset.bkLite;
+
+        // 模拟 before-swap 挂起且 transition:persist 未保留该 nav：after-swap 时 isConnected=false 触发 destroy
+        handle.suspend();
+        expect(env.nav.isConnected).toBe(true);
+        env.nav.remove();
+        expect(env.nav.isConnected).toBe(false);
+        env.document.dispatchEvent(new env.window.Event('astro:after-swap'));
+        expect(env.nav.dataset.bkGlTabs).toBeUndefined();
+        expect(env.nav.querySelector('.bk-tab-gl')).toBeNull();
+
+        // 再验证 suspended 状态下 resize 走到 !isConnected 分支 destroy
+        (env.document.body as HTMLElement).append(env.nav as unknown as Node);
+        const second = env.bindTabWebgl(env.nav);
+        expect(second.supported).toBe(true);
+        second.suspend();
+        env.nav.remove();
+        env.window.dispatchEvent(new env.window.Event('resize'));
+        expect(env.nav.dataset.bkGlTabs).toBeUndefined();
+        expect(env.nav.querySelector('.bk-tab-gl')).toBeNull();
+        env.cleanupGlobals();
+    });
 });

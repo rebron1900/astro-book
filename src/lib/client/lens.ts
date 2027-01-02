@@ -15,9 +15,8 @@
  * 3. 拖动：按住选中格可以左右拖，透镜跟着手指走，松手落到最近一格并导航。
  *
  * 位移图按「宽 × 高 × 圆角」缓存，同一尺寸只生成一次；地图按钮按各自尺寸懒生成。
- * WebGL2 底栏接管拖动时（nav.dataset.bkGlTabs === 'on' 或支持 WebGL2 且未降级），不再重复绑定。
+ * 仅当 WebGL2 底栏已真实挂载成功（nav.dataset.bkGlTabs === 'on'）时才让位，不重复绑定。
  */
-import { canUseTabWebgl } from './tabbar-webgl';
 
 const GROW_X = 22;
 const GROW_Y = 16;
@@ -182,7 +181,7 @@ type TabLens = { destroy: () => void };
 
 function bindTabLens(nav: HTMLElement): TabLens {
     // WebGL2 原版 tabLens 接管底栏按压/拖动时，避免两套手势监听互相抢指针
-    if (nav.dataset.bkGlTabs === 'on' || canUseTabWebgl(nav)) return { destroy: () => {} };
+    if (nav.dataset.bkGlTabs === 'on') return { destroy: () => {} };
     const lens = nav.querySelector<HTMLElement>('.bk-glide');
     const items = [...nav.querySelectorAll<HTMLElement>('.bk-tab')];
     if (!lens || items.length === 0) return { destroy: () => {} };

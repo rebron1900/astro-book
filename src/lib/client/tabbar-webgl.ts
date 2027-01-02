@@ -2,11 +2,11 @@
  * 底部工具栏液态玻璃透镜（按需 WebGL2，零 React、零 @ui-sdk/*）。
  *
  * 着色器与光学/物理常数出处（MIT License）：
- * - `unzoid/liquid-glass`（Copyright (c) unzoid，MIT）
- * - `bilalgursen/liquid-glass`（Copyright (c) bilalgursen，MIT）
+ * - `https://github.com/unzoid/liquid-glass`
+ * - `https://github.com/bilalgursen/liquid-glass`
  * 参考：https://liquidglass.onemorethink.dev/docs/tab-bar
- * 保留 MIT 声明：上方两个仓库的 MIT 许可适用于下列 `TAB_LENS_VERT` / `TAB_LENS_FRAG`
- * 与 `FROSTED` / `TAB_BAR` 常数。
+ * 完整版权声明与 MIT 授权正文见仓库 `LICENSES/liquid-glass-MIT.txt`。
+ * 适用于下列 `TAB_LENS_VERT` / `TAB_LENS_FRAG` 与 `FROSTED` / `TAB_BAR` 常数。
  *
  * 性能与正确性取舍：
  * 1. 平时滚动完全走轻 CSS 磨砂 + 静止激活胶囊（.bk-glide），WebGL 画布 opacity 0，不开 rAF、
@@ -252,31 +252,25 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
     if (!rawGl) return NOOP_HANDLE;
     const gl: WebGL2RenderingContext = rawGl;
 
-    let program: WebGLProgram | null = null;
-    try {
-        const vert = compileShader(gl, gl.VERTEX_SHADER, TAB_LENS_VERT);
-        const frag = compileShader(gl, gl.FRAGMENT_SHADER, TAB_LENS_FRAG);
-        program = gl.createProgram();
-        if (!program) throw new Error('webgl2 createProgram failed');
-        gl.attachShader(program, vert);
-        gl.attachShader(program, frag);
-        gl.linkProgram(program);
-        gl.deleteShader(vert);
-        gl.deleteShader(frag);
-        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-            throw new Error(gl.getProgramInfoLog(program) || 'link failed');
-        }
-    } catch {
-        if (program) gl.deleteProgram(program);
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
-        return NOOP_HANDLE;
-    }
-
-    const prog: WebGLProgram = program;
     const uniformNames = ['uBack', 'uFront', 'uSize', 'uCenter', 'uHalf', 'uCssPx', 'uDevicePx', 'uLightDir', 'uTab', 'uFaceLight', 'uFaceAim'] as const;
-    const uniforms: Partial<Record<(typeof uniformNames)[number], WebGLUniformLocation | null>> = {};
-    gl.useProgram(prog);
-    for (const name of uniformNames) uniforms[name] = gl.getUniformLocation(prog, name);
+    type UniformName = (typeof uniformNames)[number];
+    let prog: WebGLProgram | null = null;
+    let uniforms: Partial<Record<UniformName, WebGLUniformLocation | null>> = {};
+    let texBack: WebGLTexture | null = null;
+    let texFront: WebGLTexture | null = null;
+    let vao: WebGLVertexArrayObject | null = null;
+
+    const deleteGlResources = (): void => {
+        if (texBack) gl.deleteTexture(texBack);
+        if (texFront) gl.deleteTexture(texFront);
+        if (vao) gl.deleteVertexArray(vao);
+        if (prog) gl.deleteProgram(prog);
+        texBack = null;
+        texFront = null;
+        vao = null;
+        prog = null;
+        uniforms = {};
+    };
 
     const makeTexture = (): WebGLTexture | null => {
         const tex = gl.createTexture();
@@ -287,9 +281,52 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         return tex;
     };
-    const texBack = makeTexture();
-    const texFront = makeTexture();
-    const vao = gl.createVertexArray();
+
+    /** 创建（或 context restored 后重建）全部 GL 资源；失败时清理半成品并返回 false。 */
+    const createGlResources = (): boolean => {
+        let nextProg: WebGLProgram | null = null;
+        let nextTexBack: WebGLTexture | null = null;
+        let nextTexFront: WebGLTexture | null = null;
+        let nextVao: WebGLVertexArrayObject | null = null;
+        try {
+            const vert = compileShader(gl, gl.VERTEX_SHADER, TAB_LENS_VERT);
+            const frag = compileShader(gl, gl.FRAGMENT_SHADER, TAB_LENS_FRAG);
+            nextProg = gl.createProgram();
+            if (!nextProg) throw new Error('webgl2 createProgram failed');
+            gl.attachShader(nextProg, vert);
+            gl.attachShader(nextProg, frag);
+            gl.linkProgram(nextProg);
+            gl.deleteShader(vert);
+            gl.deleteShader(frag);
+            if (!gl.getProgramParameter(nextProg, gl.LINK_STATUS)) {
+                throw new Error(gl.getProgramInfoLog(nextProg) || 'link failed');
+            }
+            gl.useProgram(nextProg);
+            const nextUniforms: Partial<Record<UniformName, WebGLUniformLocation | null>> = {};
+            for (const name of uniformNames) nextUniforms[name] = gl.getUniformLocation(nextProg, name);
+            nextTexBack = makeTexture();
+            nextTexFront = makeTexture();
+            nextVao = gl.createVertexArray();
+
+            prog = nextProg;
+            uniforms = nextUniforms;
+            texBack = nextTexBack;
+            texFront = nextTexFront;
+            vao = nextVao;
+            return true;
+        } catch {
+            if (nextTexBack) gl.deleteTexture(nextTexBack);
+            if (nextTexFront) gl.deleteTexture(nextTexFront);
+            if (nextVao) gl.deleteVertexArray(nextVao);
+            if (nextProg) gl.deleteProgram(nextProg);
+            return false;
+        }
+    };
+
+    if (!createGlResources()) {
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        return NOOP_HANDLE;
+    }
 
     nav.append(canvas);
     nav.dataset.bkGlTabs = 'on';
@@ -318,6 +355,7 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
     let scrollListening = false;
     let suspended = false;
     let destroyed = false;
+    let contextLost = false;
     let suppressClick = false;
     let suppressTimer = 0;
 
@@ -422,7 +460,7 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
 
     /** uBack：页面色块 + 文字明暗纹理 + 离屏模糊磨砂底栏；零图标、零跨域图片。 */
     function paintBack(): void {
-        if (barW < 4 || barH < 4) return;
+        if (contextLost || gl.isContextLost() || barW < 4 || barH < 4) return;
         const W = barW + PAD_X * 2;
         const H = barH + PAD_Y * 2;
         const bw = Math.max(1, Math.round(W * dpr));
@@ -547,7 +585,7 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         if (!f) return;
         f.setTransform(dpr, 0, 0, dpr, 0, 0);
         f.clearRect(0, 0, W, H);
-        snapshotsCache = collectIconSnapshots();
+        if (!snapshotsCache) snapshotsCache = collectIconSnapshots();
         const { icons, accent } = snapshotsCache;
         f.fillStyle = accent;
         f.textAlign = 'center';
@@ -568,6 +606,7 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
     }
 
     function uploadFront(): void {
+        if (contextLost || gl.isContextLost()) return;
         try {
             gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
             gl.bindTexture(gl.TEXTURE_2D, texFront);
@@ -578,7 +617,8 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
     }
 
     function renderFrame(): void {
-        if (destroyed || barW <= 0 || barH <= 0) return;
+        const activeProgram = prog;
+        if (destroyed || contextLost || gl.isContextLost() || !activeProgram || barW <= 0 || barH <= 0) return;
         const W = barW + PAD_X * 2;
         const H = barH + PAD_Y * 2;
         const slotW = (barW - BAR_PAD * 2) / count;
@@ -593,7 +633,7 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.useProgram(prog);
+        gl.useProgram(activeProgram);
         if (vao) gl.bindVertexArray(vao);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, texBack);
@@ -718,13 +758,25 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
 
     const onPointerDown = (event: PointerEvent): void => {
         if (suspended || destroyed || !event.isPrimary || event.button !== 0 || gesture) return;
+        if (contextLost || gl.isContextLost()) {
+            if (!contextLost) onContextLost(new Event('webglcontextlost', { cancelable: true }));
+            return;
+        }
+        // 动态切换系统降级偏好（或 lite 开关）即时放行 CSS 胶囊与原生点击
+        if (
+            document.documentElement.dataset.bkLite === 'on' ||
+            matchesMedia('(prefers-reduced-transparency: reduce)') ||
+            matchesMedia('(prefers-reduced-motion: reduce)')
+        ) {
+            nav.classList.remove('is-gl-active', 'is-lifted', 'is-dragging');
+            return;
+        }
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (!nav.contains(event.target as Node | null)) return;
         refreshItems();
         if (barW < 4 || barH < 4 || count === 0) return;
-        if (!snapshotsCache) paintFront();
         paintBack(); // 每次按压重新采样一次当下页面色彩（单次开销约 2ms），拖动中不逐帧重拍
-        paintFront();
+        paintFront(); // 内部复用 snapshotsCache，避免首帧重复采集 DOM 图标
         uploadFront();
 
         const rect = nav.getBoundingClientRect();
@@ -869,11 +921,12 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
     };
 
     const onResize = (): void => {
-        if (destroyed || suspended) return;
+        if (destroyed) return;
         if (!nav.isConnected) {
             handle.destroy();
             return;
         }
+        if (suspended) return;
         refreshItems();
         snapshotsCache = null;
         canvas.width = Math.max(1, Math.round((barW + PAD_X * 2) * dpr));
@@ -906,10 +959,52 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         if (document.hidden) abortGesture(true);
     };
 
+    const onContextLost = (event: Event): void => {
+        event.preventDefault(); // 允许浏览器后续派发 webglcontextrestored
+        if (destroyed || contextLost) return;
+        contextLost = true;
+        abortGesture(true);
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+        lift = 0;
+        liftVel = 0;
+        targetLift = 0;
+        velX = 0;
+        canvas.style.transform = '';
+        snapshotsCache = null;
+        nav.classList.remove('is-gl-active', 'is-lifted', 'is-dragging');
+        nav.classList.add('is-gl-lost');
+    };
+
+    const onContextRestored = (): void => {
+        if (destroyed) return;
+        deleteGlResources();
+        if (!createGlResources()) {
+            contextLost = true;
+            nav.classList.add('is-gl-lost');
+            return;
+        }
+        contextLost = false;
+        nav.classList.remove('is-gl-lost');
+        backDirty = true;
+        snapshotsCache = null;
+        refreshItems();
+        canvas.width = Math.max(1, Math.round((barW + PAD_X * 2) * dpr));
+        canvas.height = Math.max(1, Math.round((barH + PAD_Y * 2) * dpr));
+    };
+
+    const onAfterSwap = (): void => {
+        if (destroyed) return;
+        // transition:persist 未保留本 nav 时彻底释放监听、观察器与 WebGL 上下文
+        if (!nav.isConnected) handle.destroy();
+    };
+
     refreshItems();
     canvas.width = Math.max(1, Math.round((barW + PAD_X * 2) * dpr));
     canvas.height = Math.max(1, Math.round((barH + PAD_Y * 2) * dpr));
 
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
     nav.addEventListener('pointerdown', onPointerDown, { passive: true });
     nav.addEventListener('dragstart', onDragStart);
     nav.addEventListener('click', onClickCapture, true);
@@ -920,15 +1015,15 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
     window.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     document.addEventListener('astro:before-preparation', onBeforePreparation);
+    document.addEventListener('astro:after-swap', onAfterSwap);
 
     const themeObserver = typeof MutationObserver === 'function' ? new MutationObserver(onThemeChange) : null;
     themeObserver?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-theme-type', 'class'] });
 
-    // 空闲预解码 SVG 图标纹理（不在首屏画纹理，只有图片加载好后缓存于内存）
+    // 空闲预解码 SVG 图标并填充快照缓存（切主题/尺寸变更时会清空重采）
     queueMicrotask(() => {
-        if (!destroyed) {
-            snapshotsCache = null;
-            collectIconSnapshots();
+        if (!destroyed && !contextLost && !snapshotsCache) {
+            snapshotsCache = collectIconSnapshots();
         }
     });
 
@@ -968,12 +1063,18 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
             window.removeEventListener('resize', onResize);
             document.removeEventListener('visibilitychange', onVisibility);
             document.removeEventListener('astro:before-preparation', onBeforePreparation);
-            nav.classList.remove('is-gl-active', 'is-lifted', 'is-dragging');
+            document.removeEventListener('astro:after-swap', onAfterSwap);
+            canvas.removeEventListener('webglcontextlost', onContextLost);
+            canvas.removeEventListener('webglcontextrestored', onContextRestored);
+            nav.classList.remove('is-gl-active', 'is-lifted', 'is-dragging', 'is-gl-lost');
             delete nav.dataset.bkGlTabs;
-            if (texBack) gl.deleteTexture(texBack);
-            if (texFront) gl.deleteTexture(texFront);
-            if (vao) gl.deleteVertexArray(vao);
-            gl.deleteProgram(prog);
+            if (!gl.isContextLost()) deleteGlResources();
+            else {
+                texBack = null;
+                texFront = null;
+                vao = null;
+                prog = null;
+            }
             gl.getExtension('WEBGL_lose_context')?.loseContext();
             canvas.remove();
             handlesByNav.delete(nav);
