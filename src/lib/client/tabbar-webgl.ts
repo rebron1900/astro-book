@@ -878,16 +878,12 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
             return;
         }
 
-        // 横向拖到新格：先把静止滑块 --bk-index 落位，触发目标 <a> 的 click 走正常导航与 VT
+        // 横向拖到新格：只更新透镜弹簧落点，--bk-index / 激活态统一交给 tabbar.ts 响应 click 写入
         targetPos = index;
-        nav.style.setProperty('--bk-index', String(index));
-        nav.dataset.bkIndex = String(index);
+        targetLift = 0;
         if (index !== prevActive) {
             target.click();
             armClickSuppression();
-        } else {
-            nav.style.setProperty('--bk-index', String(prevActive));
-            nav.dataset.bkIndex = String(prevActive);
         }
         startLoop();
     };
@@ -950,11 +946,6 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         }
     };
 
-    const onBeforePreparation = (): void => {
-        if (gesture) abortGesture(true);
-        finishToRest();
-    };
-
     const onVisibility = (): void => {
         if (document.hidden) abortGesture(true);
     };
@@ -1014,7 +1005,6 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
     window.addEventListener('blur', onWindowBlur);
     window.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
-    document.addEventListener('astro:before-preparation', onBeforePreparation);
     document.addEventListener('astro:after-swap', onAfterSwap);
 
     const themeObserver = typeof MutationObserver === 'function' ? new MutationObserver(onThemeChange) : null;
@@ -1032,16 +1022,26 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         suspend() {
             if (suspended || destroyed) return;
             suspended = true;
-            gesture = null;
-            setScrollListening(false);
+            // 手势中被打断时收手；已松手正在回落/滑向目标格的透镜保持进度，resume 后继续平滑落位
+            if (gesture) {
+                const id = gesture.id;
+                gesture = null;
+                releaseCapture(id);
+                setScrollListening(false);
+                nav.classList.remove('is-dragging');
+                targetPos = activeIndex();
+            }
+            targetLift = 0;
             cancelAnimationFrame(rafId);
             rafId = 0;
-            finishToRest();
+            if (!needsAnimation() && lift <= 0) finishToRest();
         },
         resume() {
             if (destroyed) return;
             suspended = false;
             onResize();
+            if (needsAnimation() || lift > 0) startLoop();
+            else if (nav.classList.contains('is-gl-active')) finishToRest();
         },
         destroy() {
             if (destroyed) return;
@@ -1062,7 +1062,6 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
             window.removeEventListener('blur', onWindowBlur);
             window.removeEventListener('resize', onResize);
             document.removeEventListener('visibilitychange', onVisibility);
-            document.removeEventListener('astro:before-preparation', onBeforePreparation);
             document.removeEventListener('astro:after-swap', onAfterSwap);
             canvas.removeEventListener('webglcontextlost', onContextLost);
             canvas.removeEventListener('webglcontextrestored', onContextRestored);

@@ -158,14 +158,18 @@ describe('底部工具栏 WebGL2 光学与物理契约', () => {
         expect(canUseTabWebgl()).toBe(false);
     });
 
-    it('TabBar 结构与样式保留 transition:persist、bk-glide VT、圣诞帽 ::after 归属与无拦截画布', () => {
+    it('TabBar 结构与样式保留 transition:persist、底栏无 bk-glide 快照嵌套、临界阻尼曲线与圣诞帽归属', () => {
         const astro = readFileSync('src/components/layout/TabBar.astro', 'utf8');
         expect(astro).toContain('transition:persist="bk-tabs"');
         expect(astro).toContain('data-bk-tabs');
         expect(astro).toContain('class="bk-glide"');
 
         const tabScss = readFileSync('src/styles/_tabbar.scss', 'utf8');
-        expect(tabScss).toContain('::view-transition-group(bk-glide)');
+        expect(tabScss).not.toContain('view-transition-name: bk-glide');
+        expect(tabScss).not.toContain('::view-transition-group(bk-glide)');
+        expect(tabScss).toContain('var(--ease-tab-glide)');
+        expect(tabScss).not.toContain('--ease-spring)');
+        expect(tabScss).toContain("html[data-astro-transition]:not([data-bk-tab-switch='on'])");
         expect(tabScss).toContain('pointer-events: none;');
         expect(tabScss).toContain('rgb(0 0 0 / 0.065)');
         expect(tabScss).toContain('rgb(255 255 255 / 0.14)');
@@ -506,6 +510,36 @@ describe('底栏 WebGL2 context 生命周期与降级回归', () => {
         env.window.dispatchEvent(new env.window.Event('resize'));
         expect(env.nav.dataset.bkGlTabs).toBeUndefined();
         expect(env.nav.querySelector('.bk-tab-gl')).toBeNull();
+        env.cleanupGlobals();
+    });
+
+    it('方案 C：before-preparation 不提前熄灭透镜；拖动松手不抢写 --bk-index / data-bk-index', async () => {
+        const env = await mountWithFakeGl();
+        const handle = env.bindTabWebgl(env.nav);
+        expect(handle.supported).toBe(true);
+        env.nav.style.setProperty('--bk-index', '0');
+
+        // 按住第 3 格（x = 12 + 4 + 2.5*70.4 ≈ 192）
+        const tab3X = 12 + 4 + 2.5 * ((360 - 8) / 5);
+        env.nav.querySelectorAll('.bk-tab')[2].dispatchEvent(makePointerEvent(env.window, 'pointerdown', tab3X));
+        expect(env.nav.classList.contains('is-gl-active')).toBe(true);
+        expect(env.nav.classList.contains('is-lifted')).toBe(true);
+
+        // 切页开始（astro:before-preparation）不再 finishToRest 熄灭透镜
+        env.document.dispatchEvent(new env.window.Event('astro:before-preparation'));
+        expect(env.nav.classList.contains('is-gl-active')).toBe(true);
+
+        // 横向拖动到第 4 格后松手：--bk-index 与 data-bk-index 保持外部传入原值（由 tabbar.ts click 接管）
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointermove', tab3X + 75, 700, 1));
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointerup', tab3X + 75, 700, 1));
+        expect(env.nav.style.getPropertyValue('--bk-index')).toBe('0');
+        expect(env.nav.dataset.bkIndex).toBeUndefined();
+
+        // suspend 时透镜仍在按住/上浮过程，不立即砍掉 is-gl-active；resume 后可恢复
+        handle.suspend();
+        expect(env.nav.classList.contains('is-gl-active')).toBe(true);
+        handle.resume();
+        handle.destroy();
         env.cleanupGlobals();
     });
 });

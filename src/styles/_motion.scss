@@ -15,6 +15,8 @@
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
     --ease-spring: cubic-bezier(0.34, 1.22, 0.34, 1);
+    /* 底栏滑块专用临界阻尼曲线：单调收敛、无过冲回拉（不动全局 --ease-spring） */
+    --ease-tab-glide: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
