@@ -1,5 +1,118 @@
 [
   {
+    "id": "2027-01-02",
+    "plays": 8,
+    "trackCount": 8,
+    "artists": 8,
+    "durationSecs": 1731,
+    "tracks": [
+      {
+        "title": "Unity",
+        "artist": "TheFatRat",
+        "album": "",
+        "plays": 1,
+        "duration": 249,
+        "lastPlayedAt": 1798854785,
+        "time": "09:53",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/F2rzEvm6uTMRWuhcl6Q5Cw==/109951169136663889.jpg?param=240y240",
+        "genre": null,
+        "hue": 258
+      },
+      {
+        "title": "快乐女孩",
+        "artist": "刘惜君",
+        "album": "",
+        "plays": 1,
+        "duration": 175,
+        "lastPlayedAt": 1798854611,
+        "time": "09:50",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/018xYHVDvgbVPr0M5igTxA==/109951174439388916.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 340
+      },
+      {
+        "title": "Immortals",
+        "artist": "Fall Out Boy",
+        "album": "",
+        "plays": 1,
+        "duration": 195,
+        "lastPlayedAt": 1798854418,
+        "time": "09:46",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/xSBp8KOe17tE_0mL9i5Y8w==/109951166516065884.jpg?param=240y240",
+        "genre": "另类",
+        "hue": 107
+      },
+      {
+        "title": "Angelina",
+        "artist": "Lou Bega",
+        "album": "",
+        "plays": 1,
+        "duration": 197,
+        "lastPlayedAt": 1798854222,
+        "time": "09:43",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/yi4swkUOZG9GZFMmDXlTTw==/109951168759967738.jpg?param=240y240",
+        "genre": null,
+        "hue": 192
+      },
+      {
+        "title": "Fever Pitch（列兵天使进行曲）",
+        "artist": "Yilu7i / CVRCH / freezepain / Sin Wecokat",
+        "album": "",
+        "plays": 1,
+        "duration": 113,
+        "lastPlayedAt": 1798854111,
+        "time": "09:41",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/yT4dii_wGj2jEIpbwhbtuw==/109951173532865380.jpg?param=240y240",
+        "genre": "电子",
+        "hue": 21
+      },
+      {
+        "title": "会痛的石头",
+        "artist": "萧敬腾",
+        "album": "",
+        "plays": 1,
+        "duration": 288,
+        "lastPlayedAt": 1798853818,
+        "time": "09:36",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/yVM6XPhMjuYplli0P8PAXw==/109951171960985453.jpg?param=240y240",
+        "genre": null,
+        "hue": 173
+      },
+      {
+        "title": "Poker Face",
+        "artist": "Lady Gaga",
+        "album": "",
+        "plays": 1,
+        "duration": 237,
+        "lastPlayedAt": 1798853582,
+        "time": "09:33",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/C9bvV1xvpy0ifNDiezpheA==/109951169006598917.jpg?param=240y240",
+        "genre": null,
+        "hue": 86
+      },
+      {
+        "title": "Cloud 9",
+        "artist": "Tobu / Itro",
+        "album": "",
+        "plays": 1,
+        "duration": 277,
+        "lastPlayedAt": 1798853306,
+        "time": "09:28",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/DjHUw8FlwK3vq8bCSWfnig==/109951171796101891.jpg?param=240y240",
+        "genre": null,
+        "hue": 79
+      }
+    ]
+  },
+  {
     "id": "2026-12-30",
     "plays": 23,
     "trackCount": 23,
@@ -948,7 +1061,7 @@
         "time": "15:42",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/yT4dii_wGj2jEIpbwhbtuw==/109951173532865380.jpg?param=240y240",
-        "genre": null,
+        "genre": "电子",
         "hue": 21
       },
       {
@@ -1659,7 +1772,7 @@
         "time": "17:47",
         "src": "BitChord",
         "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/3c/55/ac/3c55acb6-3c72-b7a8-2b86-d8f028da3756/13UMGIM27299.rgb.jpg/400x400bb.jpg",
-        "genre": null,
+        "genre": "另类",
         "hue": 4
       },
       {
