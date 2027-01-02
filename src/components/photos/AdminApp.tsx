@@ -7,13 +7,20 @@
  * 登录态只写 sessionStorage（绝不 localStorage）；最终切同源 /photos-api 反代时，
  * 后端也接受 HttpOnly Cookie，这里继续用 Bearer 即可零返工。
  */
-import { Show, createMemo, onCleanup, onMount } from 'solid-js';
+import { Show, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
 import { albumCountMapOf } from './admin/state';
 import type { Photo } from './admin/types';
 import { ACCEPT_ATTR } from './admin/image-pipeline';
 import { Icon } from './admin/Icons';
 import { albumNamesOf } from './admin/view-model';
 import { bindAdminKeyboard, resolveAdminKeyAction } from './admin/keyboard';
+import {
+    createAiDrainRunner,
+    emptyAiDrainSnapshot,
+    formatAiDrainSummary,
+    type AiDrainSnapshot,
+    type AiProcessRoundSummary
+} from './admin/ai-drain';
 import { ENDPOINT_EDITABLE, createAuthController } from './admin/auth-controller';
 import { createAdminUiController } from './admin/ui-controller';
 import { createLibraryController } from './admin/library-controller';
@@ -23,6 +30,7 @@ import { createInspectorController } from './admin/inspector-controller';
 import { createAlbumDialogController } from './admin/album-dialog-controller';
 import { createConfirmDialogController } from './admin/confirm-dialog-controller';
 import { createUploadController } from './admin/upload-controller';
+import AdminAiProgressBar from './admin/AdminAiProgressBar';
 import AdminLoginGate from './admin/AdminLoginGate';
 import AdminSidebar from './admin/AdminSidebar';
 import AdminToolbar, { AdminMaintenanceToolbar } from './admin/AdminToolbar';
@@ -47,12 +55,16 @@ export default function AdminApp() {
         }
     });
 
+    const [drainState, setDrainState] = createSignal<AiDrainSnapshot>(emptyAiDrainSnapshot());
+    const [drainRevision, setDrainRevision] = createSignal(0);
+
     const auth = createAuthController({
         onAuthenticated: async () => {
             await library.loadLibrary();
             void library.loadRatings();
         },
         onLoggedOut: () => {
+            aiDrain.stop();
             library.abortAndClearLibrary();
             selection.clearSelection();
             ui.setView({ kind: 'all' });
@@ -63,6 +75,26 @@ export default function AdminApp() {
             library.setHealth(null);
         }
     });
+
+    const aiDrain = createAiDrainRunner({
+        processRound: () => auth.request<AiProcessRoundSummary>('/admin/ai/process', { method: 'POST' }),
+        onStateChange: (snapshot) => setDrainState(snapshot),
+        onRoundComplete: async () => {
+            if (!auth.authed()) return;
+            setDrainRevision((n) => n + 1);
+            await library.loadLibrary({ silent: true });
+        },
+        onFinish: (snapshot) => {
+            if (!auth.authed()) return;
+            setDrainRevision((n) => n + 1);
+            const summary = formatAiDrainSummary(snapshot);
+            auth.toastMessage(summary.text, summary.kind);
+        }
+    });
+
+    const startAiDrain = (startOptions?: { initialRemaining?: number | null }) => {
+        aiDrain.start(startOptions);
+    };
 
     const library = createLibraryController({
         request: auth.request,
@@ -90,7 +122,8 @@ export default function AdminApp() {
         albumTitleOf: (albumId) => library.albumById().get(albumId)?.title,
         sorted: list.sorted,
         visible: list.visible,
-        filtered: list.filtered
+        filtered: list.filtered,
+        onStartAiDrain: startAiDrain
     });
 
     const inspector = createInspectorController({
@@ -103,7 +136,8 @@ export default function AdminApp() {
         sorted: list.sorted,
         patchPhoto: library.patchPhoto,
         loadAlbums: library.loadAlbums,
-        loadLibrary: library.loadLibrary
+        loadLibrary: library.loadLibrary,
+        onStartAiDrain: () => startAiDrain()
     });
 
     const albumDialog = createAlbumDialogController({
@@ -146,7 +180,8 @@ export default function AdminApp() {
             ui.setView(albumId ? { kind: 'album', albumId } : { kind: 'unassigned' });
             ui.resetPaging();
         },
-        loadLibrary: library.loadLibrary
+        loadLibrary: library.loadLibrary,
+        onUploadAiReady: (pendingCount) => startAiDrain({ initialRemaining: pendingCount })
     });
 
     const albumCountMap = createMemo(() => albumCountMapOf(library.photos()));
@@ -189,7 +224,10 @@ export default function AdminApp() {
                     break;
             }
         });
-        onCleanup(unbind);
+        onCleanup(() => {
+            unbind();
+            aiDrain.dispose();
+        });
     });
 
     return (
@@ -232,6 +270,7 @@ export default function AdminApp() {
                     />
 
                     <main class="adm-main">
+                        <AdminAiProgressBar state={drainState} onStop={aiDrain.stop} />
                         <Show
                             when={ui.viewKind() !== 'maintenance'}
                             fallback={
@@ -327,6 +366,11 @@ export default function AdminApp() {
                                 apiBase={auth.apiBase}
                                 request={auth.request}
                                 toast={auth.toastMessage}
+                                drainRunning={() => drainState().running}
+                                drainStopping={() => drainState().stopping}
+                                drainRevision={drainRevision}
+                                onStartDrain={startAiDrain}
+                                onStopDrain={aiDrain.stop}
                                 onRestoreKey={library.setRestoreKey}
                                 onRestoreConfirm={library.setRestoreConfirm}
                                 onEndpointDraft={auth.setEndpointDraft}

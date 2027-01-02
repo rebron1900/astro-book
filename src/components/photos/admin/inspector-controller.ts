@@ -2,8 +2,9 @@
  * 照片检视器：表单草稿、上下张导航、保存、标签增删与 AI 重试、设封面。
  */
 import { createMemo, createSignal, type Accessor } from 'solid-js';
+import { formatAiPauseReason, formatDurationCompact } from './ai-drain';
 import { friendlyMessage, type ApiClient } from './api';
-import { addPhotoTag, buildPhotoSavePayload, emptyPhotoForm, photoFormFromPhoto, tagsOfPhoto } from './forms';
+import { addPhotoTag, buildPhotoSavePayload, emptyPhotoForm, isPhotoFormDirty, photoFormFromPhoto, tagsOfPhoto } from './forms';
 import type { Photo, PhotoForm } from './types';
 import type { BusyOp, ToastKind } from './controller-types';
 
@@ -17,7 +18,8 @@ export interface InspectorControllerOptions {
     sorted: Accessor<Photo[]>;
     patchPhoto: (next: Photo) => void;
     loadAlbums: () => Promise<void>;
-    loadLibrary: () => Promise<void>;
+    loadLibrary: (options?: { silent?: boolean }) => Promise<void>;
+    onStartAiDrain?: () => void;
 }
 
 export function createInspectorController(options: InspectorControllerOptions) {
@@ -82,30 +84,48 @@ export function createInspectorController(options: InspectorControllerOptions) {
 
     async function retryTag(photo: Photo) {
         if (options.busyOf('photo')) return;
+        const wasDirty = inspectorId() === photo.id && isPhotoFormDirty(photo, photoForm());
         options.begin('photo');
         try {
             const retryOnly = photo.tagStatus === 'failed' || photo.tagStatus === 'pending';
             const needsForce = photo.tagSource === 'manual' || tagsOfPhoto(photo).length > 0;
             const force = retryOnly ? needsForce : true;
-            const result = await request<{ photo: Photo }>(`/admin/photos/${encodeURIComponent(photo.id)}/retry-tag`, {
+            const result = await request<RetryTagResponse>(`/admin/photos/${encodeURIComponent(photo.id)}/retry-tag`, {
                 method: 'POST',
-                body: force ? { force: true } : {}
+                body: { ...(force ? { force: true } : {}), immediate: true }
             });
             options.patchPhoto(result.photo);
-            let summary: AiRetrySummary | null = null;
-            try {
-                summary = await request<AiRetrySummary>('/admin/ai/process', { method: 'POST' });
-            } catch {
-                summary = null;
+            const isDirtyNow = inspectorId() === photo.id && (wasDirty || isPhotoFormDirty(photo, photoForm()));
+            if (inspectorId() === photo.id && !isDirtyNow) {
+                setPhotoForm(photoFormFromPhoto(result.photo));
             }
-            await options.loadLibrary();
-            if (!summary) options.toastMessage('已重新加入打标队列');
-            else if (summary.disabled) options.toastMessage('已加入打标队列，AI 打标尚未启用');
-            else if (summary.skipped === 'locked') options.toastMessage('已加入队列，另一轮打标正在进行');
-            else if (summary.paused) options.toastMessage('已加入打标队列，AI 打标已暂停');
-            else if ((summary.tagged || 0) > 0) options.toastMessage(force ? 'AI 已重新识别并更新标签' : 'AI 打标已完成');
-            else if ((summary.failed || 0) > 0) options.toastMessage('已排队，但本轮打标失败，可稍后再试', 'error');
-            else options.toastMessage('已重新加入打标队列');
+            if (result.immediate) {
+                void options.loadLibrary({ silent: true });
+                if (result.outcome === 'tagged') {
+                    const timing =
+                        typeof result.latencyMs === 'number' && result.latencyMs > 0
+                            ? `（${formatDurationCompact(result.latencyMs)}）`
+                            : '';
+                    options.toastMessage(force ? `AI 重新识别完成${timing}` : `AI 打标完成${timing}`);
+                } else {
+                    const detail = result.error ? `：${result.error}` : '';
+                    options.toastMessage(`单张 AI 识别失败${detail}`, 'error');
+                }
+                return;
+            }
+            if (result.reason === 'ai_disabled') {
+                options.toastMessage('已插到队头，AI 打标尚未启用');
+            } else if (result.reason === 'ai_not_configured') {
+                options.toastMessage('已插到队头，AI 接口尚未配置');
+            } else if (result.outcome === 'paused') {
+                options.toastMessage(`已插到队头，AI 打标已暂停（${formatAiPauseReason(result.reason)}）`, 'error');
+            } else if (result.reason === 'locked') {
+                options.toastMessage('当前有批量任务正在运行，已插到队头等待处理');
+                options.onStartAiDrain?.();
+            } else {
+                options.toastMessage('已插到队头，正在等待后台处理');
+                options.onStartAiDrain?.();
+            }
         } catch (error) {
             options.toastMessage(friendlyMessage(error), 'error');
         } finally {
@@ -158,13 +178,19 @@ export function createInspectorController(options: InspectorControllerOptions) {
     };
 }
 
-type AiRetrySummary = {
+type RetryTagResponse = {
     ok?: boolean;
-    tagged?: number;
-    failed?: number;
-    disabled?: boolean;
-    paused?: boolean;
-    skipped?: string;
+    photo: Photo;
+    immediate?: boolean;
+    queued?: boolean;
+    outcome?: 'tagged' | 'failed' | 'paused';
+    reason?: string;
+    error?: string;
+    model?: string;
+    viaFallback?: boolean;
+    latencyMs?: number;
+    thumbMs?: number;
+    modelMs?: number;
 };
 
 export type InspectorController = ReturnType<typeof createInspectorController>;

@@ -8,6 +8,18 @@ export interface AiModelOption {
     ownedBy?: string;
 }
 
+export type AiImageDetail = 'auto' | 'low' | 'high';
+
+export interface AiRuntimeMetrics {
+    samples: number;
+    avgThumbMs: number;
+    avgModelMs: number;
+    avgTotalMs: number;
+    lastRoundAt: string | null;
+    lastRoundProcessed: number;
+    lastRoundElapsedMs: number;
+}
+
 export interface AiConfigView {
     enabled: boolean;
     apiBaseUrl: string;
@@ -20,6 +32,9 @@ export interface AiConfigView {
     maxTags: number;
     autoPublishOnDrain: boolean;
     timeoutMs: number;
+    concurrency: number;
+    roundMaxItems: number;
+    imageDetail: AiImageDetail;
     failureThreshold: number;
     cooldownMinutes: number;
     cooldownStepsMinutes: number[];
@@ -46,6 +61,7 @@ export interface AiRuntimeView {
     alerts: Array<{ kind: string; message: string; at: string }>;
     lastError: string;
     cronLastAt: string | null;
+    metrics?: AiRuntimeMetrics;
 }
 
 export interface AiForm {
@@ -59,6 +75,9 @@ export interface AiForm {
     maxTags: string;
     autoPublishOnDrain: boolean;
     timeoutMs: string;
+    concurrency: string;
+    roundMaxItems: string;
+    imageDetail: AiImageDetail;
     failureThreshold: string;
     cooldownMinutes: string;
     primaryPerMinute: string;
@@ -87,9 +106,12 @@ export const emptyAiForm = (): AiForm => ({
     maxTags: '3',
     autoPublishOnDrain: true,
     timeoutMs: '15000',
+    concurrency: '3',
+    roundMaxItems: '12',
+    imageDetail: 'auto',
     failureThreshold: '3',
     cooldownMinutes: '15',
-    primaryPerMinute: '5',
+    primaryPerMinute: '30',
     primaryPerDay: '200',
     primaryLimitAction: 'fallback',
     fallbackPerDay: '100',
@@ -109,6 +131,32 @@ export const clampMaxTags = (value: string | number): number => {
     return Math.min(10, Math.max(1, n));
 };
 
+export const clampConcurrency = (value: string | number): number => {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n)) return 3;
+    return Math.min(6, Math.max(1, n));
+};
+
+export const clampRoundMaxItems = (value: string | number): number => {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n)) return 12;
+    return Math.min(20, Math.max(1, n));
+};
+
+export const normalizeImageDetail = (value: string | undefined | null): AiImageDetail => {
+    const raw = String(value ?? '').trim().toLowerCase();
+    if (raw === 'low' || raw === 'high') return raw;
+    return 'auto';
+};
+
+export function primaryMinuteLimitWarning(primaryPerMinute: string | number, concurrency: string | number): string {
+    const limit = Math.round(Number(primaryPerMinute));
+    const workers = clampConcurrency(concurrency);
+    const recommended = workers * 4;
+    if (!Number.isFinite(limit) || limit <= 0 || limit >= recommended) return '';
+    return `提示：主模型每分钟限流（${limit} 次）低于并发建议值（${workers} × 4 = ${recommended}），连跑时容易触发切备用或暂停。`;
+}
+
 export const aiKeyHintLabel = (config: Pick<AiConfigView, 'apiKeyConfigured' | 'apiKeyHint'>): string =>
     config.apiKeyConfigured ? `已配置 ${config.apiKeyHint}` : '未配置';
 
@@ -124,6 +172,9 @@ export function aiFormFromConfig(config: AiConfigView): AiForm {
         maxTags: String(config.maxTags),
         autoPublishOnDrain: config.autoPublishOnDrain,
         timeoutMs: String(config.timeoutMs),
+        concurrency: String(config.concurrency ?? 3),
+        roundMaxItems: String(config.roundMaxItems ?? 12),
+        imageDetail: normalizeImageDetail(config.imageDetail),
         failureThreshold: String(config.failureThreshold),
         cooldownMinutes: String(config.cooldownMinutes),
         primaryPerMinute: String(config.primaryPerMinute),
@@ -144,6 +195,9 @@ export function buildAiSavePayload(current: AiForm): Record<string, unknown> {
         maxTags: clampMaxTags(current.maxTags),
         autoPublishOnDrain: current.autoPublishOnDrain,
         timeoutMs: Number(current.timeoutMs) || 15000,
+        concurrency: clampConcurrency(current.concurrency),
+        roundMaxItems: clampRoundMaxItems(current.roundMaxItems),
+        imageDetail: normalizeImageDetail(current.imageDetail),
         failureThreshold: Number(current.failureThreshold) || 3,
         cooldownMinutes: Number(current.cooldownMinutes) || 15,
         primaryPerMinute: Number(current.primaryPerMinute) || 0,
@@ -171,6 +225,7 @@ export function buildAiTestPayload(current: AiForm): Record<string, unknown> {
         model: current.primaryModel,
         maxTags: clampMaxTags(current.maxTags),
         timeoutMs: Number(current.timeoutMs) || 15000,
+        imageDetail: normalizeImageDetail(current.imageDetail),
         ...(current.apiKey.trim() ? { apiKey: current.apiKey.trim() } : {})
     };
 }
