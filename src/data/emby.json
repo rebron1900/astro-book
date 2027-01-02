@@ -1,5 +1,22 @@
 [
   {
+    "id": "42420",
+    "type": "episode",
+    "title": "问心",
+    "episodeCode": "S02E22",
+    "episodeTitle": "周筱风徒弟被开除",
+    "overview": "林逸赴海外参加学术活动后情绪低落，方筱然陪伴他面对小睿离世的伤痛，两人的关系也受到新的考验。",
+    "minutes": 46,
+    "rating": null,
+    "seriesRating": 8.4,
+    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
+    "played": false,
+    "playedPercent": 43,
+    "lastPlayedAt": 1798894399000,
+    "imageTag": "3594bcb37cab5e20bb6f96f05bf42129_639340842974912122",
+    "cover": "https://image.tmdb.org/t/p/w342/5mkfDnM8ObcaT5lpQSZhtHQBFsu.jpg"
+  },
+  {
     "id": "42419",
     "type": "episode",
     "title": "问心",
@@ -355,23 +372,6 @@
     "lastPlayedAt": 1798435161000,
     "imageTag": "38ae9675ea114a57e5a7b87af25b87d7_639344572168933724",
     "cover": "https://image.tmdb.org/t/p/w342/ernIpey6ZaqAzaZU0T8UUxJdL0m.jpg"
-  },
-  {
-    "id": "42420",
-    "type": "episode",
-    "title": "问心",
-    "episodeCode": "S02E22",
-    "episodeTitle": "周筱风徒弟被开除",
-    "overview": "林逸赴海外参加学术活动后情绪低落，方筱然陪伴他面对小睿离世的伤痛，两人的关系也受到新的考验。",
-    "minutes": 46,
-    "rating": null,
-    "seriesRating": 8.4,
-    "seriesOverview": "东立医院心脏中心里，周筱风、林逸和方筱然因不同的医疗理念与人生经历产生碰撞，并在一次次救治中逐渐理解彼此，成为并肩作战的伙伴。",
-    "played": false,
-    "playedPercent": 33,
-    "lastPlayedAt": 1798415645000,
-    "imageTag": "3594bcb37cab5e20bb6f96f05bf42129_639340842974912122",
-    "cover": "https://image.tmdb.org/t/p/w342/5mkfDnM8ObcaT5lpQSZhtHQBFsu.jpg"
   },
   {
     "id": "42397",
