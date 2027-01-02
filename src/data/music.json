@@ -1,11 +1,76 @@
 [
   {
     "id": "2027-01-02",
-    "plays": 25,
-    "trackCount": 25,
-    "artists": 24,
-    "durationSecs": 5243,
+    "plays": 30,
+    "trackCount": 30,
+    "artists": 29,
+    "durationSecs": 6260,
     "tracks": [
+      {
+        "title": "带我去找夜生活",
+        "artist": "告五人",
+        "album": "",
+        "plays": 1,
+        "duration": 299,
+        "lastPlayedAt": 1798859537,
+        "time": "11:12",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/lmCtt6-3fOPSdA1uwGCY5Q==/109951164567402626.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 358
+      },
+      {
+        "title": "Payphone",
+        "artist": "Maroon 5 / Wiz Khalifa",
+        "album": "",
+        "plays": 1,
+        "duration": 232,
+        "lastPlayedAt": 1798859306,
+        "time": "11:08",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/6mQbFNWxHHIUPmfZs7hwcg==/2535473813685128.jpg?param=240y240",
+        "genre": "流行",
+        "hue": 222
+      },
+      {
+        "title": "Wonder What You're Doing for the Rest of Your Life",
+        "artist": "Train / Marsha Ambrosius",
+        "album": "",
+        "plays": 1,
+        "duration": 203,
+        "lastPlayedAt": 1798859104,
+        "time": "11:05",
+        "src": "BitChord",
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/50/33/9b/50339bee-dc78-fb67-8e13-b8537ebb25f2/886444722834.jpg/400x400bb.jpg",
+        "genre": "流行",
+        "hue": 313
+      },
+      {
+        "title": "That Girl+Talking to the Moon",
+        "artist": "粉笔",
+        "album": "",
+        "plays": 1,
+        "duration": 121,
+        "lastPlayedAt": 1798858987,
+        "time": "11:03",
+        "src": "BitChord",
+        "cover": null,
+        "genre": null,
+        "hue": 48
+      },
+      {
+        "title": "The End",
+        "artist": "Best Coast",
+        "album": "",
+        "plays": 1,
+        "duration": 162,
+        "lastPlayedAt": 1798858830,
+        "time": "11:00",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/18vSjL9erN4-almFwx9xjg==/109951163409523524.jpg?param=240y240",
+        "genre": "另类",
+        "hue": 210
+      },
       {
         "title": "Feel Only Love",
         "artist": "Klaas / Mister Ruiz",
@@ -1954,7 +2019,7 @@
         "time": "17:56",
         "src": "BitChord",
         "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/50/33/9b/50339bee-dc78-fb67-8e13-b8537ebb25f2/886444722834.jpg/400x400bb.jpg",
-        "genre": null,
+        "genre": "流行",
         "hue": 313
       },
       {
@@ -2834,7 +2899,7 @@
         "time": "15:42",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/pbZt4gUmcXjrW_tx_qRV7A==/109951166366107095.jpg?param=240y240",
-        "genre": "说唱",
+        "genre": "华语流行",
         "hue": 196
       },
       {
