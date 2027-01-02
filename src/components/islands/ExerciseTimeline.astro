@@ -1,6 +1,7 @@
 ---
 import type { ExerciseScope, MonthGroup } from '../../lib/exercise';
 import { scopeKey } from '../../lib/exercise';
+import { ACTIVITY_HISTORY_URL, ACTIVITY_INITIAL_MONTHS } from '../../lib/activity-types';
 import ExerciseMonthGroup from './ExerciseMonthGroup.astro';
 
 interface Props {
@@ -12,13 +13,11 @@ const { groups, scope } = Astro.props as Props;
 
 const scopeMonth = scope.kind === 'month' ? `${scope.year}-${String(scope.month).padStart(2, '0')}` : '';
 
-// 首屏只渲染最近 3 个月；更早的月份放进 <template>，滚动到末尾时由
-// exercise-timeline.ts 一次性挂进 DOM。179 条记录全量渲染时，/activity/ 的
-// live DOM 有 8,900 多个元素，每次换页样式重算都要走一遍；
-// 首屏 3 个月约 1,900 个元素，换页明显轻。
-const INITIAL_MONTHS = 3;
-const initialGroups = groups.slice(0, INITIAL_MONTHS);
-const moreGroups = groups.slice(INITIAL_MONTHS);
+// 首屏只渲染最近 3 个月；更早的月份拆到静态片段 `/activity-history/`，
+// 滚动到末尾或触发加载时由 exercise-timeline.ts 按需拉取并按 3 个月分批挂进 DOM，
+// 避免约 326 KB 历史模板压重 `/activity/` 初始 HTML。
+const initialGroups = groups.slice(0, ACTIVITY_INITIAL_MONTHS);
+const moreCount = Math.max(0, groups.length - ACTIVITY_INITIAL_MONTHS);
 ---
 
 <div
@@ -26,6 +25,8 @@ const moreGroups = groups.slice(INITIAL_MONTHS);
     data-exercise-timeline
     data-scope={scopeKey(scope)}
     data-initial-scope={JSON.stringify(scope)}
+    data-more-url={moreCount > 0 ? ACTIVITY_HISTORY_URL : undefined}
+    data-more-count={moreCount > 0 ? String(moreCount) : undefined}
 >
     {
         initialGroups.map((group) => (
@@ -33,18 +34,9 @@ const moreGroups = groups.slice(INITIAL_MONTHS);
         ))
     }
     {
-        moreGroups.length > 0 && (
-            <template data-ex-more-template>
-                {moreGroups.map((group) => (
-                    <ExerciseMonthGroup group={group} active={scopeMonth === group.key} />
-                ))}
-            </template>
-        )
-    }
-    {
-        moreGroups.length > 0 && (
+        moreCount > 0 && (
             <button class="ex-more" type="button" data-ex-more>
-                加载更早的记录（{moreGroups.length} 个月）
+                加载更早的记录（{moreCount} 个月）
             </button>
         )
     }

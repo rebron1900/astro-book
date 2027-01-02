@@ -160,6 +160,9 @@ export const TAB_LENS_FRAG = `#version 300 es
 const PAD_X = 36;
 const PAD_Y = 40;
 const BAR_PAD = 4;
+const BACK_PAINT_COOLDOWN_MS = 450;
+const BACK_GRID_COLS = 6;
+const BACK_GRID_ROWS = 2;
 
 const matchesMedia = (query: string): boolean => typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
 
@@ -350,6 +353,9 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
     let rafId = 0;
     let lastFrameT = 0;
     let lastBackPaintAt = 0;
+    let lastBackPaintThemeSig = '';
+    let lastBackPaintSizeKey = '';
+    let hasPaintedBack = false;
     let backDirty = true;
     let gesture: Gesture | null = null;
     let scrollListening = false;
@@ -364,6 +370,12 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
     // 临界阻尼（ζ=1）横移曲线：从静止起步单调滑向目标格，0 过冲、0 回拉
     const settlePosSpring = springFromHang(TAB_BAR.hang, 1.0);
     const followLiftSpring = springFromHang(TAB_BAR.hang * 0.75, 0.95);
+
+    const readThemeSig = (): string => {
+        const root = document.documentElement;
+        return `${root.dataset.theme ?? root.getAttribute('data-theme') ?? ''}|${root.dataset.themeType ?? root.getAttribute('data-theme-type') ?? ''}`;
+    };
+    let lastThemeSig = readThemeSig();
 
     const isDarkTheme = (): boolean => {
         const root = document.documentElement;
@@ -461,8 +473,20 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
     let snapshotsCache: ReturnType<typeof collectIconSnapshots> | null = null;
 
     /** uBack：页面色块 + 文字明暗纹理 + 离屏模糊磨砂底栏；零图标、零跨域图片。 */
-    function paintBack(): void {
+    function paintBack(force = false): void {
         if (contextLost || gl.isContextLost() || barW < 4 || barH < 4) return;
+        const now = performance.now();
+        const themeSig = readThemeSig();
+        const sizeKey = `${barW}x${barH}x${dpr}`;
+        if (
+            !force &&
+            hasPaintedBack &&
+            themeSig === lastBackPaintThemeSig &&
+            sizeKey === lastBackPaintSizeKey &&
+            now - lastBackPaintAt < BACK_PAINT_COOLDOWN_MS
+        ) {
+            return;
+        }
         const W = barW + PAD_X * 2;
         const H = barH + PAD_Y * 2;
         const bw = Math.max(1, Math.round(W * dpr));
@@ -484,13 +508,13 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         ctx.fillStyle = pageBg;
         ctx.fillRect(0, 0, W, H);
 
-        // 网格采样底栏背后（含 PAD 溢出区）元素的背景色与文字色，只读不写 DOM，不跨域污染画布
+        // 轻量网格采样底栏背后（含 PAD 溢出区）元素的背景色与文字色，只读不写 DOM，不跨域污染画布
         if (typeof document.elementsFromPoint === 'function' && barW > 0) {
             const navRect = nav.getBoundingClientRect();
             const originX = navRect.left - PAD_X;
             const originY = navRect.top - PAD_Y;
-            const cols = 18;
-            const rows = 10;
+            const cols = BACK_GRID_COLS;
+            const rows = BACK_GRID_ROWS;
             const cw = W / cols;
             const ch = H / rows;
             const styleCache = new Map<Element, CSSStyleDeclaration>();
@@ -567,7 +591,10 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         ctx.restore();
 
         backDirty = false;
+        hasPaintedBack = true;
         lastBackPaintAt = performance.now();
+        lastBackPaintThemeSig = themeSig;
+        lastBackPaintSizeKey = sizeKey;
         try {
             gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
             gl.bindTexture(gl.TEXTURE_2D, texBack);
@@ -983,10 +1010,17 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
     };
 
     const onThemeChange = (): void => {
+        const nextSig = readThemeSig();
+        // Astro ClientRouter swap 会瞬时清空 <html> 上 SSR 缺失的 data-theme / data-theme-type，
+        // 随后 Head.astro 的 changeTheme() 立即写回；忽略瞬态空签名避免切页期间误触发重采。
+        if (nextSig === '|') return;
+        if (nextSig === lastThemeSig) return;
+        lastThemeSig = nextSig;
         snapshotsCache = null;
         backDirty = true;
+        lastBackPaintAt = 0;
         if (gesture || lift > 0) {
-            paintBack();
+            paintBack(true);
             paintFront();
             uploadFront();
             startLoop();
@@ -1025,6 +1059,8 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         contextLost = false;
         nav.classList.remove('is-gl-lost');
         backDirty = true;
+        hasPaintedBack = false;
+        lastBackPaintAt = 0;
         snapshotsCache = null;
         refreshItems();
         canvas.width = Math.max(1, Math.round((barW + PAD_X * 2) * dpr));
@@ -1055,7 +1091,7 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
     document.addEventListener('astro:after-swap', onAfterSwap);
 
     const themeObserver = typeof MutationObserver === 'function' ? new MutationObserver(onThemeChange) : null;
-    themeObserver?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-theme-type', 'class'] });
+    themeObserver?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-theme-type'] });
 
     // 空闲预解码 SVG 图标并填充快照缓存（切主题/尺寸变更时会清空重采）
     queueMicrotask(() => {
@@ -1095,7 +1131,11 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
             refreshItems();
             const resized = syncCanvasSize();
             if (needsAnimation() || lift > 0) {
-                paintBack();
+                const themeSig = readThemeSig();
+                const sizeKey = `${barW}x${barH}x${dpr}`;
+                if (!hasPaintedBack || resized || themeSig !== lastBackPaintThemeSig || sizeKey !== lastBackPaintSizeKey) {
+                    paintBack();
+                }
                 if (resized || !snapshotsCache) {
                     paintFront();
                     uploadFront();

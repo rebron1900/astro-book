@@ -863,4 +863,105 @@ describe('底栏 WebGL2 context 生命周期与降级回归', () => {
         handle.destroy();
         env.cleanupGlobals();
     });
+
+    it('A：themeObserver 移除 class 监听、paintBack 轻量化采样 <=12 次且过滤 swap 瞬态空主题、真实主题变化仍立即重采', async () => {
+        const env = await mountWithFakeGl();
+        let hitCalls = 0;
+        env.document.elementsFromPoint = () => {
+            hitCalls += 1;
+            return [];
+        };
+
+        const observerOptions: Array<MutationObserverInit | undefined> = [];
+        const observerState: { cb: MutationCallback | null } = { cb: null };
+        class FakeMutationObserver {
+            constructor(cb: MutationCallback) {
+                observerState.cb = cb;
+            }
+            observe(_target: Node, opts?: MutationObserverInit) {
+                observerOptions.push(opts);
+            }
+            disconnect() {}
+        }
+        vi.stubGlobal('MutationObserver', FakeMutationObserver);
+        env.document.documentElement.dataset.theme = 'light';
+        env.document.documentElement.dataset.themeType = 'light';
+
+        const handle = env.bindTabWebgl(env.nav);
+        expect(observerOptions[0]?.attributeFilter).toEqual(['data-theme', 'data-theme-type']);
+        expect(observerOptions[0]?.attributeFilter).not.toContain('class');
+
+        // 单次按下：paintBack 轻量网格最多 6x2 = 12 次命中测试
+        env.nav.querySelectorAll('.bk-tab')[1].dispatchEvent(makePointerEvent(env.window, 'pointerdown', clientXForSlot(1), 700, 10));
+        expect(hitCalls).toBe(12);
+
+        // Astro ClientRouter swap 瞬时清空 data-theme / data-theme-type 后又写回同值：不得误重采
+        delete env.document.documentElement.dataset.theme;
+        delete env.document.documentElement.dataset.themeType;
+        observerState.cb?.([], {} as MutationObserver);
+        expect(hitCalls).toBe(12);
+        env.document.documentElement.dataset.theme = 'light';
+        env.document.documentElement.dataset.themeType = 'light';
+        observerState.cb?.([], {} as MutationObserver);
+        expect(hitCalls).toBe(12);
+
+        // 同值重复触发 MutationObserver（如 Head.astro changeTheme 幂等回写）：不得重采
+        observerState.cb?.([], {} as MutationObserver);
+        expect(hitCalls).toBe(12);
+
+        // 真实切换为 dark 主题（手势/抬起中）：立即穿透冷却重采
+        env.document.documentElement.dataset.theme = 'dark';
+        env.document.documentElement.dataset.themeType = 'dark';
+        observerState.cb?.([], {} as MutationObserver);
+        expect(hitCalls).toBe(24);
+
+        // 同一主题/尺寸下立即 suspend + resume（模拟切页中途恢复）：不得二次重采
+        handle.suspend();
+        handle.resume();
+        expect(hitCalls).toBe(24);
+
+        handle.destroy();
+        env.cleanupGlobals();
+    });
+
+    it('P2-1：降级模式起拖/按住时取消 .bk-glide 上运行中的非 CSSTransition Web Animation，不误杀 CSSTransition', () => {
+        const { document, window } = parseHTML(
+            `<!doctype html><html data-bk-lite="on"><body><nav class="bk-tabs" data-bk-tabs><div class="bk-glide"></div><a class="bk-tab is-active" href="/">首页</a><a class="bk-tab" href="/timeline/memo/">Now</a></nav></body></html>`
+        );
+        const nav = document.querySelector<HTMLElement>('[data-bk-tabs]') as unknown as HTMLElement;
+        const glide = nav.querySelector<HTMLElement>('.bk-glide') as HTMLElement;
+        nav.style.setProperty('--bk-index', '0');
+        nav.getBoundingClientRect = () => ({ width: 200, height: 60, left: 0, top: 700, right: 200, bottom: 760, x: 0, y: 700, toJSON: () => ({}) }) as DOMRect;
+        Object.defineProperty(glide, 'offsetWidth', { value: 96, configurable: true });
+        Object.defineProperty(glide, 'offsetHeight', { value: 52, configurable: true });
+
+        let waapiCancelled = 0;
+        let cssTransitionCancelled = 0;
+        Object.defineProperty(glide, 'getAnimations', {
+            configurable: true,
+            value: () => [
+                { cancel: () => { waapiCancelled += 1; } },
+                { transitionProperty: 'transform', cancel: () => { cssTransitionCancelled += 1; } }
+            ]
+        });
+
+        vi.stubGlobal('document', document);
+        vi.stubGlobal('window', window);
+        vi.stubGlobal('CSS', { supports: () => false });
+        vi.stubGlobal('navigator', { userAgent: CHROME_WIN, maxTouchPoints: 0 });
+        vi.stubGlobal('getComputedStyle', () => ({ paddingLeft: '4px' }));
+        window.matchMedia = () => ({ matches: false }) as unknown as MediaQueryList;
+
+        const stop = bindLenses();
+        nav.querySelectorAll('.bk-tab')[0].dispatchEvent(makePointerEvent(window as unknown as EventCtorWindow, 'pointerdown', 40, 720, 31));
+        expect(waapiCancelled).toBe(1);
+        expect(cssTransitionCancelled).toBe(0);
+
+        // 拖动越过阈值再次确认不会误杀 CSSTransition
+        window.dispatchEvent(makePointerEvent(window as unknown as EventCtorWindow, 'pointermove', 120, 720, 31));
+        expect(waapiCancelled).toBe(2);
+        expect(cssTransitionCancelled).toBe(0);
+
+        stop();
+    });
 });

@@ -114,7 +114,7 @@ async function setupTabBar(initialPath = '/') {
 
     const navEvent = (type: string, extra: Record<string, unknown> = {}) => {
         const ev = new window.Event(type, { bubbles: false, cancelable: type === 'astro:before-preparation' }) as Event;
-        for (const [k, v] of Object.entries(extra)) Object.defineProperty(ev, k, { value: v, configurable: true });
+        for (const [k, v] of Object.entries(extra)) Object.defineProperty(ev, k, { value: v, configurable: true, writable: true });
         document.dispatchEvent(ev);
         return ev as Event & Record<string, unknown>;
     };
@@ -617,5 +617,119 @@ describe('方案 C：4 大主 Tab 独立滚动记忆与隔离规则', () => {
         expect(env.document.documentElement.dataset.bkTabSwitch).toBe('on');
         await vi.advanceTimersByTimeAsync(6100);
         expect(env.document.documentElement.dataset.bkTabSwitch).toBeUndefined();
+    });
+
+    it('P2-2：降级模式 Web Animation 运行中反向连点从当前 tx 顺滑续滑，cancel 事件清理引用', async () => {
+        const env = await setupTabBar('/');
+        const glide = env.nav.querySelector<HTMLElement>('.bk-glide') as HTMLElement;
+        let currentTx = 0;
+        vi.stubGlobal('getComputedStyle', () => ({
+            display: 'block',
+            transform: `matrix(1, 0, 0, 1, ${currentTx}, 0)`,
+            getPropertyValue: () => ''
+        }));
+        glide.getBoundingClientRect = () =>
+            ({ width: 72, height: 54, left: 4, top: 704, right: 76, bottom: 758, x: 4, y: 704, toJSON: () => ({}) }) as DOMRect;
+        const animRecords: Array<{
+            frames: Keyframe[];
+            cancelled: boolean;
+            listeners: Map<string, Array<() => void>>;
+        }> = [];
+        Object.defineProperty(glide, 'animate', {
+            configurable: true,
+            value: (frames: Keyframe[]) => {
+                const listeners = new Map<string, Array<() => void>>();
+                const rec = { frames, cancelled: false, listeners };
+                animRecords.push(rec);
+                return {
+                    cancel: () => {
+                        rec.cancelled = true;
+                        for (const cb of listeners.get('cancel') ?? []) cb();
+                    },
+                    addEventListener: (type: string, cb: () => void) => {
+                        const list = listeners.get(type) ?? [];
+                        list.push(cb);
+                        listeners.set(type, list);
+                    }
+                };
+            }
+        });
+
+        // 第 1 次点击切到第 3 格（216px），after-swap 起 Web Animation
+        env.clickLink(3);
+        env.navEvent('astro:before-preparation', {
+            from: new URL('https://test.local/'),
+            to: new URL('https://test.local/douban/'),
+            navigationType: 'push',
+            sourceElement: env.nav.querySelectorAll('.bk-tab')[3]
+        });
+        env.navEvent('astro:before-swap', { newDocument: parseHTML('<!doctype html><html><body></body></html>').document });
+        env.setPath('/douban/');
+        env.navEvent('astro:after-swap');
+        expect(animRecords).toHaveLength(1);
+
+        // 滑到一半（tx=120px）反向连点第 1 格（72px）：先取消旧动画，再从 120px 顺滑过渡到 72px
+        currentTx = 120;
+        env.clickLink(1);
+        expect(animRecords[0].cancelled).toBe(true);
+        expect(animRecords).toHaveLength(2);
+        expect(animRecords[1].frames).toEqual([
+            { transform: 'translate3d(120px, 0, 0)' },
+            { transform: 'translate3d(72px, 0, 0)' }
+        ]);
+
+        // 外部 cancel 清理 activeGlideAnim 后，下一次切换不会再读旧动画续滑
+        for (const cb of animRecords[1].listeners.get('cancel') ?? []) cb();
+        currentTx = 90;
+        env.clickLink(0);
+        expect(animRecords).toHaveLength(2);
+    });
+
+    it('B：astro:before-preparation 命中主 Tab 内存缓存直接解析 newDocument；?query 与 traverse 不命中缓存', async () => {
+        const env = await setupTabBar('/');
+        const { setCachedPrimaryHtml, resetPrefetchCache } = await import('../../src/lib/client/tabbar-prefetch');
+        const { parseHTML } = await import('linkedom');
+        class FakeDOMParser {
+            parseFromString(html: string) {
+                return parseHTML(html).document;
+            }
+        }
+        vi.stubGlobal('DOMParser', FakeDOMParser);
+        resetPrefetchCache();
+        setCachedPrimaryHtml(
+            '/activity/',
+            '<!doctype html><html><head><meta name="astro-view-transitions-enabled" content="true"></head><body><main>cached-activity</main></body></html>'
+        );
+
+        let networkLoaderCalls = 0;
+        const makePrep = (to: string, navigationType = 'push') => {
+            const dispatched = env.navEvent('astro:before-preparation', {
+                from: new URL('https://test.local/'),
+                to: new URL(to),
+                navigationType,
+                sourceElement: env.nav.querySelectorAll('.bk-tab')[2],
+                newDocument: undefined as Document | undefined,
+                loader: async () => {
+                    networkLoaderCalls += 1;
+                }
+            }) as unknown as Event & { loader: () => Promise<void>; newDocument?: Document };
+            return dispatched;
+        };
+
+        // 1) 干净主 Tab push 命中缓存，不调用原网络 loader
+        const hitEv = makePrep('https://test.local/activity/');
+        await hitEv.loader();
+        expect(networkLoaderCalls).toBe(0);
+        expect(hitEv.newDocument?.querySelector('main')?.textContent).toBe('cached-activity');
+
+        // 2) 带 ?query 不命中缓存，回落原 loader
+        const queryEv = makePrep('https://test.local/activity/?sport=run');
+        await queryEv.loader();
+        expect(networkLoaderCalls).toBe(1);
+
+        // 3) traverse 不命中缓存，回落原 loader
+        const traverseEv = makePrep('https://test.local/activity/', 'traverse');
+        await traverseEv.loader();
+        expect(networkLoaderCalls).toBe(2);
     });
 });

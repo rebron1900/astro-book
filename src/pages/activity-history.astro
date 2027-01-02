@@ -1,0 +1,18 @@
+---
+import activitiesJson from '../data/activities.json';
+import { ACTIVITY_INITIAL_MONTHS, type Activity } from '../lib/activity-types';
+import { buildRecords, groupByMonth } from '../lib/exercise';
+import ExerciseMonthGroup from '../components/islands/ExerciseMonthGroup.astro';
+
+/**
+ * `/activity/` 历史月份 HTML 片段（partial=true，不输出 html/head/body）。
+ * 把首屏最近 3 个月之外的历史记录从 `/activity/index.html` 剥离，滚到底部或点击加载时再拉取，
+ * 复用同一个 ExerciseMonthGroup 组件以保证 DOM 结构与筛选/联动行为零漂移。
+ */
+export const partial = true;
+
+const allRecords = buildRecords(activitiesJson as unknown as Activity[]);
+const groups = groupByMonth(allRecords).slice(ACTIVITY_INITIAL_MONTHS);
+---
+
+{groups.map((group) => <ExerciseMonthGroup group={group} active={false} />)}

@@ -23,6 +23,14 @@ function setNamed(el: HTMLElement, named: boolean, customName?: string): void {
     else el.style.removeProperty('view-transition-name');
 }
 
+/** 同步右侧栏 view-transition-name（前后两页都有才保留，幂等，供缓存 loader 与 listener 共用）。 */
+export function applyTocViewTransitionNames(newDoc: Document | null | undefined): void {
+    const incoming = newDoc?.querySelector<HTMLElement>(TOC) ?? null;
+    const current = document.querySelector<HTMLElement>(TOC);
+    if (current && !incoming) setNamed(current, false); // 目标页没有侧栏：让旧侧栏随旧页面退场
+    else if (incoming && !current) setNamed(incoming, false); // 当前页没有侧栏：让新侧栏随新页面进场
+}
+
 let registered = false;
 
 export function initTocViewTransition(): void {
@@ -39,11 +47,7 @@ export function initTocViewTransition(): void {
         const load = event.loader;
         event.loader = async () => {
             await load();
-            const newDoc = event.newDocument;
-            const incoming = newDoc?.querySelector<HTMLElement>(TOC) ?? null;
-            const current = document.querySelector<HTMLElement>(TOC);
-            if (current && !incoming) setNamed(current, false); // 目标页没有侧栏：让旧侧栏随旧页面退场
-            else if (incoming && !current) setNamed(incoming, false); // 当前页没有侧栏：让新侧栏随新页面进场
+            applyTocViewTransitionNames(event.newDocument);
         };
     });
 }

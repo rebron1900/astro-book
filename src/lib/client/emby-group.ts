@@ -14,6 +14,7 @@
  */
 import type { Instance } from 'tippy.js';
 import { createTippy } from './tippy';
+import { afterTransition, isTabGlideActive } from './idle';
 
 type Host = HTMLElement & { _tippy?: Instance };
 
@@ -117,12 +118,29 @@ function bootstrap(): void {
         });
     });
 
-    // 只为键盘可达性打标记（不建实例）；换页由 initEmbyGroups（onPageLoad）补，新插入卡片由观察器补
-    mark();
-    document.addEventListener('astro:after-swap', () => mark());
+    // 只为键盘可达性打标记（不建实例）；合并 DOM 变更并在主 Tab 滑行期间让帧
+    let markRaf = 0;
+    let cancelMarkWait: (() => void) | null = null;
+    const scheduleMark = () => {
+        if (isTabGlideActive()) {
+            if (cancelMarkWait) return;
+            cancelMarkWait = afterTransition(() => {
+                cancelMarkWait = null;
+                mark();
+            });
+            return;
+        }
+        if (markRaf) return;
+        markRaf = requestAnimationFrame(() => {
+            markRaf = 0;
+            mark();
+        });
+    };
+    scheduleMark();
+    document.addEventListener('astro:after-swap', scheduleMark);
 
     if (typeof MutationObserver === 'undefined') return;
-    const observer = new MutationObserver(() => mark());
+    const observer = new MutationObserver(scheduleMark);
     const start = () => observer.observe(document.body, { childList: true, subtree: true });
     if (document.body) start();
     else document.addEventListener('DOMContentLoaded', start, { once: true });
