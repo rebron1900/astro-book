@@ -140,6 +140,17 @@
     border-top: 1px solid var(--adm-border);
 }
 
+.adm-ai-runtime .adm-kv-wide {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+}
+
+.adm-ai-runtime .adm-kv-wide dd {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+}
+
 .adm-field em {
     font-style: normal;
     font-size: 11px;

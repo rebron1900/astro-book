@@ -126,6 +126,22 @@ describe('photo-admin ai-drain.ts', () => {
         expect(formatAiDrainSummary(pausedSnap).text).toContain('主模型每分钟限流');
         expect(formatAiDrainSummary(pausedSnap).kind).toBe('error');
 
+        // 即使某轮响应 processed 大于实际完成数（tagged+failed+retried），均耗加权也只按实际处理数计权
+        const weightRounds: AiProcessRoundSummary[] = [
+            { processed: 2, tagged: 2, failed: 0, retried: 0, remaining: 4, avgLatencyMs: 1000, avgThumbMs: 100, avgModelMs: 900 },
+            { processed: 6, tagged: 2, failed: 0, retried: 0, remaining: 1, paused: true, errors: ['primary_minute_limit'], avgLatencyMs: 2000, avgThumbMs: 200, avgModelMs: 1800 }
+        ];
+        let wi = 0;
+        const weightRunner = createAiDrainRunner({
+            processRound: async () => weightRounds[wi++]!,
+            sleep: async () => {}
+        });
+        weightRunner.start();
+        const weightSnap = await weightRunner.waitForIdle();
+        expect(weightSnap.avgLatencyMs).toBe(1500);
+        expect(weightSnap.avgThumbMs).toBe(150);
+        expect(weightSnap.avgModelMs).toBe(1350);
+
         const errRunner = createAiDrainRunner({
             processRound: async () => {
                 throw new Error('network down');

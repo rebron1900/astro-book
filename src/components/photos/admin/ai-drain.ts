@@ -274,26 +274,27 @@ export function createAiDrainRunner(options: AiDrainRunnerOptions) {
                     ? [...new Set([...snapshot.errors, ...round.errors.filter(Boolean)])]
                     : snapshot.errors;
 
+                const roundHandled = roundTagged + roundFailed + roundRetried;
                 const avgLatencyMs = weightedAverage(
                     snapshot.avgLatencyMs,
                     latencyWeightCount,
                     Number(round.avgLatencyMs) || 0,
-                    roundProcessed
+                    roundHandled
                 );
                 const avgThumbMs = weightedAverage(
                     snapshot.avgThumbMs,
                     latencyWeightCount,
                     Number(round.avgThumbMs) || 0,
-                    roundProcessed
+                    roundHandled
                 );
                 const avgModelMs = weightedAverage(
                     snapshot.avgModelMs,
                     latencyWeightCount,
                     Number(round.avgModelMs) || 0,
-                    roundProcessed
+                    roundHandled
                 );
-                if (roundProcessed > 0 && (Number(round.avgLatencyMs) || 0) > 0) {
-                    latencyWeightCount += roundProcessed;
+                if (roundHandled > 0 && (Number(round.avgLatencyMs) || 0) > 0) {
+                    latencyWeightCount += roundHandled;
                 }
 
                 snapshot = {

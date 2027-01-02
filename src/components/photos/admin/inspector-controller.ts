@@ -95,7 +95,8 @@ export function createInspectorController(options: InspectorControllerOptions) {
                 body: { ...(force ? { force: true } : {}), immediate: true }
             });
             options.patchPhoto(result.photo);
-            if (inspectorId() === photo.id && !wasDirty) {
+            const isDirtyNow = inspectorId() === photo.id && (wasDirty || isPhotoFormDirty(photo, photoForm()));
+            if (inspectorId() === photo.id && !isDirtyNow) {
                 setPhotoForm(photoFormFromPhoto(result.photo));
             }
             if (result.immediate) {

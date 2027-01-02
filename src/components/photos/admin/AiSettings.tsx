@@ -532,7 +532,7 @@ export default function AiSettings(props: Props) {
                             <div>
                                 <dt>今日主 / 备用</dt>
                                 <dd class="adm-mono">
-                                    {info().usage.primaryPerDay} / {info().usage.fallbackPerDay}（第 {info().usage.day || '—'} 天）
+                                    {info().usage.primaryPerDay} / {info().usage.fallbackPerDay}（{info().usage.day || '—'}）
                                 </dd>
                             </div>
                             <div>
@@ -545,7 +545,7 @@ export default function AiSettings(props: Props) {
                                 <dt>最近 Cron</dt>
                                 <dd>{beijingTime(info().cronLastAt)}</dd>
                             </div>
-                            <div>
+                            <div class="adm-kv-wide">
                                 <dt>最近均耗（总 / 模型 / 拉图）</dt>
                                 <dd class="adm-mono">
                                     <Show

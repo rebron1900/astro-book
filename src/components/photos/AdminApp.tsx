@@ -80,10 +80,12 @@ export default function AdminApp() {
         processRound: () => auth.request<AiProcessRoundSummary>('/admin/ai/process', { method: 'POST' }),
         onStateChange: (snapshot) => setDrainState(snapshot),
         onRoundComplete: async () => {
+            if (!auth.authed()) return;
             setDrainRevision((n) => n + 1);
             await library.loadLibrary({ silent: true });
         },
         onFinish: (snapshot) => {
+            if (!auth.authed()) return;
             setDrainRevision((n) => n + 1);
             const summary = formatAiDrainSummary(snapshot);
             auth.toastMessage(summary.text, summary.kind);
