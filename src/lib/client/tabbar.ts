@@ -35,6 +35,7 @@ const primaryScrollMemory = new Map<string, number>();
 /** 轻切页与滚动恢复的运行态（模块随页面脚本只加载一次，跨 ClientRouter 换页存活）。 */
 let pendingNav: {
     targetKey: string;
+    search: string;
     navigationType: string;
     hasHash: boolean;
     fromTabBar: boolean;
@@ -283,9 +284,8 @@ const readSessionMemory = (): Record<string, number> => {
     }
 };
 
-const savePrimaryScrollOfCurrentPath = (): void => {
-    const pathname = window.location?.pathname ?? '';
-    if (!isPrimaryTabPath(pathname)) return;
+const savePrimaryScrollForPath = (pathname: string): void => {
+    if (!pathname || !isPrimaryTabPath(pathname)) return;
     const key = normalizePath(pathname);
     const y = Math.max(0, Math.round(window.scrollY || 0));
     primaryScrollMemory.set(key, y);
@@ -405,8 +405,15 @@ const bindNavigation = (): void => {
                 return;
             }
 
-            // 再点当前已激活主 Tab：不在顶部则平滑回顶，已在顶部则不做无意义重载
-            if (isPrimaryTabPath(path) && !url.hash && normalizePath(window.location.pathname) === normalizePath(path)) {
+            // 再点当前已激活主 Tab（纯路径无 query）：不在顶部则平滑回顶，已在顶部则不做无意义重载
+            // 若当前或目标带 query，放行正常导航以清理/应用参数，不做回顶拦截
+            if (
+                isPrimaryTabPath(path) &&
+                !url.hash &&
+                !url.search &&
+                !window.location.search &&
+                normalizePath(window.location.pathname) === normalizePath(path)
+            ) {
                 event.preventDefault();
                 event.stopPropagation();
                 cancelScrollRestore();
@@ -444,9 +451,6 @@ const bindNavigation = (): void => {
             return;
         }
 
-        // 离开前记录当前主 Tab 的真实 scrollY（必须在换页 DOM 替换前读）
-        savePrimaryScrollOfCurrentPath();
-
         let toUrl: URL;
         let fromUrl: URL;
         try {
@@ -457,6 +461,12 @@ const bindNavigation = (): void => {
             return;
         }
 
+        const navigationType = ev.navigationType ?? 'push';
+
+        // 离开前按 fromUrl 的真实路径记录当前主 Tab 的 scrollY（popstate 下 location 可能已指向目标页；
+        // traverse 由原生 history 恢复滚动，query 视图也不覆写干净路径的记忆键）
+        if (navigationType !== 'traverse' && !fromUrl.search) savePrimaryScrollForPath(fromUrl.pathname);
+
         const nav = document.querySelector<HTMLElement>('[data-bk-tabs]');
         if (nav) optimisticTo(toUrl.pathname, nav, tabItems(nav));
 
@@ -465,13 +475,12 @@ const bindNavigation = (): void => {
         const fromTabBar = fromBarBySource || tabClickFromBar;
         clearTabClickFromBar();
 
-        const navigationType = ev.navigationType ?? 'push';
         const fromKey = normalizePath(fromUrl.pathname);
         const targetKey = normalizePath(toUrl.pathname);
         const lightSwitch =
             navigationType !== 'traverse' && isPrimaryTabPath(fromKey) && isPrimaryTabPath(targetKey) && fromKey !== targetKey;
 
-        pendingNav = { targetKey, navigationType, hasHash: Boolean(toUrl.hash), fromTabBar, lightSwitch };
+        pendingNav = { targetKey, search: toUrl.search, navigationType, hasHash: Boolean(toUrl.hash), fromTabBar, lightSwitch };
         if (lightSwitch) {
             document.documentElement.dataset.bkTabSwitch = 'on';
         }
@@ -480,8 +489,10 @@ const bindNavigation = (): void => {
     // 主 Tab 互切：跳过整页 View Transition 动画（DOM 照常 swap），底栏保持纯活 DOM 真滑动
     document.addEventListener('astro:before-swap', (rawEvent) => {
         if (!pendingNav?.lightSwitch) return;
-        const ev = rawEvent as Event & { viewTransition?: { skipTransition?: () => void } };
+        const ev = rawEvent as Event & { viewTransition?: { skipTransition?: () => void; ready?: Promise<unknown> } };
         try {
+            // skipTransition() 会 reject ready（AbortError），Astro 只为内部 abort 兜底，外部调用须自行吞掉避免 unhandledrejection
+            ev.viewTransition?.ready?.catch?.(() => {});
             ev.viewTransition?.skipTransition?.();
         } catch {
             /* 已被浏览器自动跳过时忽略 */
@@ -496,7 +507,7 @@ const bindNavigation = (): void => {
         const navState = pendingNav;
         pendingNav = null;
         if (!navState) return;
-        if (navState.navigationType === 'traverse' || navState.hasHash || !navState.fromTabBar) return;
+        if (navState.navigationType === 'traverse' || navState.hasHash || navState.search || window.location.search || !navState.fromTabBar) return;
         if (!isPrimaryTabPath(navState.targetKey) || normalizePath(window.location.pathname) !== navState.targetKey) return;
 
         const savedY = readPrimaryScroll(navState.targetKey);

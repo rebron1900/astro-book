@@ -47,7 +47,8 @@ async function setupTabBar(initialPath = '/') {
     (nav as unknown as { getClientRects: () => DOMRect[] }).getClientRects = () => [];
 
     const origin = 'https://test.local';
-    const loc = { href: `${origin}${initialPath}`, origin, pathname: initialPath, hash: '', search: '' };
+    const initialUrl = new URL(initialPath, origin);
+    const loc = { href: initialUrl.href, origin, pathname: initialUrl.pathname, hash: initialUrl.hash, search: initialUrl.search };
     let currentScrollY = 0;
     const scrollCalls: Array<{ top: number; left?: number; behavior?: ScrollBehavior }> = [];
     const storage = makeSessionStorage();
@@ -217,6 +218,34 @@ describe('方案 C：主 Tab 轻切页与再点回顶', () => {
         expect(env.nav.querySelectorAll('.bk-tab')[1].classList.contains('is-active')).toBe(true);
     });
 
+    it('主 Tab 轻切页 skipTransition 时给 viewTransition.ready 挂 catch，不向全局冒泡未捕获拒绝', async () => {
+        const env = await setupTabBar('/');
+        env.clickLink(1);
+        env.navEvent('astro:before-preparation', {
+            from: new URL('https://test.local/'),
+            to: new URL('https://test.local/timeline/memo/'),
+            navigationType: 'push',
+            sourceElement: env.nav.querySelectorAll('.bk-tab')[1]
+        });
+
+        const unhandled: unknown[] = [];
+        const onUnhandled = (reason: unknown) => unhandled.push(reason);
+        process.on('unhandledRejection', onUnhandled);
+        try {
+            const ready = Promise.reject(new DOMException('Transition was skipped', 'AbortError'));
+            env.navEvent('astro:before-swap', {
+                viewTransition: { ready, skipTransition: () => {} }
+            });
+            await Promise.resolve();
+            await Promise.resolve();
+            vi.useRealTimers();
+            await new Promise((resolve) => setTimeout(resolve, 30));
+            expect(unhandled).toEqual([]);
+        } finally {
+            process.off('unhandledRejection', onUnhandled);
+        }
+    });
+
     it('非主 Tab 进出文章页或 popstate traverse 不触发轻切页；进文章正确进入 is-idle', async () => {
         const env = await setupTabBar('/');
         env.navEvent('astro:before-preparation', {
@@ -264,6 +293,129 @@ describe('方案 C：主 Tab 轻切页与再点回顶', () => {
         const ev2 = env.clickLink(1);
         expect(ev2.defaultPrevented).toBe(true);
         expect(env.scrollCalls.length).toBe(0);
+    });
+
+    it('带 ?query 的主 Tab 视图隔离：点底栏纯路径可干净清 query，query 目标不恢复干净路径记忆', async () => {
+        // A：停在 /timeline/memo/?mjq=1 点 Now 纯路径链接，不被同路径回顶拦截，正常导航清掉 query
+        const env = await setupTabBar('/timeline/memo/?mjq=1');
+        env.setScrollY(500);
+        const clickEv = env.clickLink(1);
+        expect(clickEv.defaultPrevented).toBe(false);
+        expect(env.scrollCalls.length).toBe(0);
+
+        env.navEvent('astro:before-preparation', {
+            from: new URL('https://test.local/timeline/memo/?mjq=1'),
+            to: new URL('https://test.local/timeline/memo/'),
+            navigationType: 'push',
+            sourceElement: env.nav.querySelectorAll('.bk-tab')[1]
+        });
+        env.setPath('/timeline/memo/');
+        env.setScrollY(0);
+        env.navEvent('astro:after-swap');
+
+        // 在干净 Now 页种下记忆 400，再切去首页
+        env.setScrollY(400);
+        env.navEvent('astro:before-preparation', {
+            from: new URL('https://test.local/timeline/memo/'),
+            to: new URL('https://test.local/'),
+            navigationType: 'push',
+            sourceElement: env.nav.querySelectorAll('.bk-tab')[0]
+        });
+        env.setPath('/');
+        env.setScrollY(0);
+        env.navEvent('astro:after-swap');
+
+        // B：带 ?mjq=2 进入 Now，不恢复干净键 400，也不二次跳动
+        env.clickLink(1);
+        env.navEvent('astro:before-preparation', {
+            from: new URL('https://test.local/'),
+            to: new URL('https://test.local/timeline/memo/?mjq=2'),
+            navigationType: 'push',
+            sourceElement: env.nav.querySelectorAll('.bk-tab')[1]
+        });
+        env.setPath('/timeline/memo/?mjq=2');
+        env.setScrollY(0);
+        env.navEvent('astro:after-swap');
+        expect(env.getScrollY()).toBe(0);
+        await vi.advanceTimersByTimeAsync(200);
+        expect(env.getScrollY()).toBe(0);
+
+        // C：离开 query 视图（滚动 777）不污染干净路径已有的 400 记忆
+        env.setScrollY(777);
+        env.navEvent('astro:before-preparation', {
+            from: new URL('https://test.local/timeline/memo/?mjq=2'),
+            to: new URL('https://test.local/'),
+            navigationType: 'push',
+            sourceElement: env.nav.querySelectorAll('.bk-tab')[0]
+        });
+        expect(JSON.parse(env.storage.dump()['bk-primary-tab-scroll'])['/timeline/memo']).toBe(400);
+    });
+
+    it('traverse 前进/后退不把旧页 scrollY 错写进 popstate 后新地址的滚动记忆键', async () => {
+        const env = await setupTabBar('/');
+        // 种下首页记忆 600，再进入 Now
+        env.setScrollY(600);
+        env.clickLink(1);
+        env.navEvent('astro:before-preparation', {
+            from: new URL('https://test.local/'),
+            to: new URL('https://test.local/timeline/memo/'),
+            navigationType: 'push',
+            sourceElement: env.nav.querySelectorAll('.bk-tab')[1]
+        });
+        env.setPath('/timeline/memo/');
+        env.setScrollY(0);
+        env.navEvent('astro:after-swap');
+
+        // Now 停 300 普通 push 回首页：种下 Now=300，首页恢复 600
+        env.setScrollY(300);
+        env.navEvent('astro:before-preparation', {
+            from: new URL('https://test.local/timeline/memo/'),
+            to: new URL('https://test.local/'),
+            navigationType: 'push',
+            sourceElement: env.nav.querySelectorAll('.bk-tab')[0]
+        });
+        env.setPath('/');
+        env.setScrollY(0);
+        env.navEvent('astro:after-swap');
+
+        // 再进 Now（恢复 300），用户随后滚到 250，此时按浏览器 back
+        env.clickLink(1);
+        env.navEvent('astro:before-preparation', {
+            from: new URL('https://test.local/'),
+            to: new URL('https://test.local/timeline/memo/'),
+            navigationType: 'push',
+            sourceElement: env.nav.querySelectorAll('.bk-tab')[1]
+        });
+        env.setPath('/timeline/memo/');
+        env.setScrollY(0);
+        env.navEvent('astro:after-swap');
+        env.setScrollY(250);
+
+        // 浏览器 back：popstate 已把 location.pathname 改成 '/'，但 window.scrollY 仍是 Now 的 250
+        env.setPath('/');
+        env.navEvent('astro:before-preparation', {
+            from: new URL('https://test.local/timeline/memo/'),
+            to: new URL('https://test.local/'),
+            navigationType: 'traverse',
+            sourceElement: null
+        });
+        env.setScrollY(600); // 原生恢复
+        env.navEvent('astro:after-swap');
+
+        // forward 回 Now：location 已变成 '/timeline/memo/'，scrollY 仍是首页恢复后的 600
+        env.setPath('/timeline/memo/');
+        env.navEvent('astro:before-preparation', {
+            from: new URL('https://test.local/'),
+            to: new URL('https://test.local/timeline/memo/'),
+            navigationType: 'traverse',
+            sourceElement: null
+        });
+        env.setScrollY(250);
+        env.navEvent('astro:after-swap');
+
+        const persisted = JSON.parse(env.storage.dump()['bk-primary-tab-scroll']) as Record<string, number>;
+        expect(persisted['/']).toBe(600);
+        expect(persisted['/timeline/memo']).toBe(300);
     });
 });
 
