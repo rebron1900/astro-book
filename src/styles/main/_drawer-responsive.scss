@@ -30,11 +30,68 @@
 
     .bk-btn,
     .bk-pill {
-        border: 1px solid var(--bk-glass-line);
-        background: var(--bk-glass);
-        box-shadow: var(--bk-glass-shadow);
-        -webkit-backdrop-filter: blur(14px) saturate(1.7);
-        backdrop-filter: blur(14px) saturate(1.7);
+        position: relative;
+        isolation: isolate;
+        border: 0;
+        background: radial-gradient(110px 72px at var(--lg-x, 22%) var(--lg-y, 0%), var(--lg-sheen) 0%, transparent 66%),
+            linear-gradient(
+                165deg,
+                color-mix(in srgb, var(--lg-tint-strong) 84%, transparent) 0%,
+                var(--lg-tint) 58%,
+                color-mix(in srgb, var(--lg-tint) 92%, var(--lg-caustic)) 100%
+            );
+        box-shadow:
+            inset 0 1px 1.2px var(--lg-inner-hi),
+            inset 0 -1px 1.5px var(--lg-inner-lo),
+            inset 1px 0 0 rgb(255 255 255 / 0.24),
+            inset -1px 0 0 rgb(255 255 255 / 0.16),
+            var(--lg-shadow);
+        -webkit-backdrop-filter: blur(8px) saturate(1.85) brightness(1.04);
+        backdrop-filter: blur(8px) saturate(1.85) brightness(1.04);
+    }
+
+    html[data-theme-type='dark'] .bk-btn,
+    html[data-theme-type='dark'] .bk-pill {
+        -webkit-backdrop-filter: blur(9px) saturate(1.75) brightness(1.1);
+        backdrop-filter: blur(9px) saturate(1.75) brightness(1.1);
+    }
+
+    /* 方向性菲涅尔高光倒角只挂 ::before，严禁占用圣诞帽使用的 ::after */
+    .bk-btn::before,
+    .bk-pill::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        padding: 1.25px;
+        border-radius: inherit;
+        background: conic-gradient(
+            from 140deg at 50% 50%,
+            var(--lg-rim-a) 0deg,
+            var(--lg-rim-b) 72deg,
+            var(--lg-rim-c) 148deg,
+            var(--lg-rim-a) 186deg,
+            var(--lg-rim-b) 252deg,
+            var(--lg-rim-c) 324deg,
+            var(--lg-rim-a) 360deg
+        );
+        -webkit-mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+    }
+
+    .bk-title {
+        text-shadow: 0 1px 6px rgb(255 255 255 / 0.5);
+    }
+
+    html[data-theme-type='dark'] .bk-title {
+        text-shadow: 0 1px 8px rgb(0 0 0 / 0.55);
     }
 
     .bk-btn {
@@ -48,11 +105,15 @@
         color: var(--body-font-color);
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
-        transition: transform var(--motion-instant) var(--ease-out);
+        transition:
+            transform 280ms cubic-bezier(0.34, 1.45, 0.38, 1),
+            box-shadow var(--motion-base) var(--ease-out);
     }
 
-    .bk-btn:active {
-        transform: scale(0.93);
+    .bk-btn:active,
+    .bk-btn.is-pressed {
+        z-index: 3;
+        transform: scale(1.14, 1.18);
     }
 
     .bk-btn .bk-icon {
@@ -369,24 +430,47 @@
     /* 兜底：不支持模糊，或被降级时，表面接近实心，布局与圆角完全一致 */
     html[data-bk-lite='on'] .bk-btn,
     html[data-bk-lite='on'] .bk-pill {
+        border: 1px solid var(--bk-glass-line);
         background: color-mix(in srgb, var(--body-background) 96%, transparent);
+        box-shadow: var(--bk-glass-shadow);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
 
+    html[data-bk-lite='on'] .bk-btn::before,
+    html[data-bk-lite='on'] .bk-pill::before {
+        display: none;
+    }
+
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
         .bk-btn,
-        .bk-pill {
+        .bk-pill,
+        html[data-theme-type='dark'] .bk-btn,
+        html[data-theme-type='dark'] .bk-pill {
             background: color-mix(in srgb, var(--body-background) 96%, transparent);
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+        }
+
+        .bk-btn::before,
+        .bk-pill::before {
+            display: none;
         }
     }
 
     @media (prefers-reduced-transparency: reduce) {
         .bk-btn,
-        .bk-pill {
+        .bk-pill,
+        html[data-theme-type='dark'] .bk-btn,
+        html[data-theme-type='dark'] .bk-pill {
             background: color-mix(in srgb, var(--body-background) 96%, transparent);
             -webkit-backdrop-filter: none;
             backdrop-filter: none;
+        }
+
+        .bk-btn::before,
+        .bk-pill::before {
+            display: none;
         }
     }
 
@@ -397,7 +481,8 @@
             transition: none;
         }
 
-        .bk-btn:active {
+        .bk-btn:active,
+        .bk-btn.is-pressed {
             transform: none;
         }
     }

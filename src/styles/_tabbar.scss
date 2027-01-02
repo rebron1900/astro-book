@@ -9,10 +9,18 @@
    4) 低端机 / 系统「降低透明效果」时沿用顶栏的 data-bk-lite=on 直接关模糊。
    ========================================================================== */
 html {
-    --bk-tab-h: 3.4rem;
-    --bk-tab-inset: 0.55rem;
+    --bk-tab-h: 3.875rem;
+    --bk-tab-inset: 0.75rem;
     /* 底栏是 fixed，不占文档流；正文按这个高度让出空间 */
     --bk-tab-space: 0px;
+    /* v13 底栏磨砂底与阴影：浅色清透白，深色深玻（data-theme-type 适配全部明暗主题） */
+    --bk-tab-bar-bg: rgba(250, 250, 250, 0.62);
+    --bk-tab-bar-shadow: 0 8px 28px rgb(0 0 0 / 0.11), 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+html[data-theme-type='dark'] {
+    --bk-tab-bar-bg: rgba(28, 30, 38, 0.66);
+    --bk-tab-bar-shadow: 0 12px 34px rgb(0 0 0 / 0.56), 0 1px 3px rgb(0 0 0 / 0.36);
 }
 
 /* 桌面端不出现（移动端断点内的样式才把它还原成 grid / flex） */
@@ -42,23 +50,54 @@ html {
         grid-auto-columns: 1fr;
         align-items: stretch;
         block-size: var(--bk-tab-h);
-        padding: 0.2rem;
-        border: 1px solid var(--bk-glass-line);
-        border-radius: 1.7rem;
-        background: var(--bk-glass);
+        padding: 0.25rem;
+        border: 0;
+        border-radius: 1.9375rem;
+        background: var(--bk-tab-bar-bg);
         box-shadow:
-            0 1px 1px rgb(0 0 0 / 0.04),
-            0 -2px 12px rgb(0 0 0 / 0.05),
-            0 8px 24px rgb(0 0 0 / 0.12);
-        -webkit-backdrop-filter: blur(16px) saturate(1.8);
-        backdrop-filter: blur(16px) saturate(1.8);
+            var(--bk-tab-bar-shadow),
+            0 0 0 0.5px rgb(0 0 0 / 0.08),
+            inset 0 0.5px 0 rgb(255 255 255 / 0.92),
+            inset 0 6px 12px -8px rgb(0 0 0 / 0.08);
+        -webkit-backdrop-filter: blur(12px) saturate(1.8);
+        backdrop-filter: blur(12px) saturate(1.8);
         -webkit-tap-highlight-color: transparent;
+        overflow: visible;
         /* 横向拖动交给透镜，纵向仍然滚页面（否则手机上按住一拖就被浏览器当成滚动取消） */
         touch-action: pan-y;
         user-select: none;
         transition:
             transform var(--motion-base) var(--ease-sheet),
             opacity var(--motion-fast) ease;
+    }
+
+    html[data-theme-type='dark'] .bk-tabs {
+        box-shadow:
+            var(--bk-tab-bar-shadow),
+            0 0 0 0.5px rgb(255 255 255 / 0.16),
+            inset 0 0.5px 0 rgb(255 255 255 / 0.36);
+    }
+
+    /* WebGL2 tabLens 画布：比底栏外扩 PAD_X=36 / PAD_Y=40px，容纳透镜抬起与色散边；不拦截点击 */
+    .bk-tab-gl {
+        position: absolute;
+        inset-block-start: -2.5rem;
+        inset-inline-start: -2.25rem;
+        inline-size: calc(100% + 4.5rem);
+        block-size: calc(100% + 5rem);
+        z-index: 3;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 120ms ease;
+    }
+
+    .bk-tabs.is-gl-active .bk-tab-gl {
+        opacity: 1;
+    }
+
+    /* WebGL 上下文丢失兜底：彻底隐藏可能呈现破碎占位块（哭脸图标）的画布，退回 CSS 胶囊 */
+    .bk-tabs.is-gl-lost .bk-tab-gl {
+        display: none;
     }
 
     /* 抽屉打开时底栏让位（只动 transform / opacity），不让它从抽屉底下露出半截 */
@@ -71,13 +110,12 @@ html {
     /* ---------- 液态玻璃透镜：整格包住当前项，按住上浮、可拖动 ---------- */
     .bk-glide {
         position: absolute;
-        inset-block: 0.2rem;
-        inset-inline-start: 0.2rem;
+        inset-block: 0.25rem;
+        inset-inline-start: 0.25rem;
         z-index: 0;
-        inline-size: calc((100% - 0.4rem) / var(--bk-count, 5));
+        inline-size: calc((100% - 0.5rem) / var(--bk-count, 5));
         /* 位移 + 膨胀：换页时位移由 View Transition 接管，按住时由 --bk-sx/--bk-sy 上浮 */
-        transform: translate3d(calc(var(--bk-index, 0) * 100% + var(--bk-drag, 0px)), 0, 0)
-            scale(var(--bk-sx, 1), var(--bk-sy, 1));
+        transform: translate3d(calc(var(--bk-index, 0) * 100% + var(--bk-drag, 0px)), 0, 0) scale(var(--bk-sx, 1), var(--bk-sy, 1));
         transform-origin: center;
         transition:
             /* 带一点过冲的弹性：滑到目标后轻轻回弹，与 ::view-transition-group(bk-glide) 对齐 300ms */
@@ -108,38 +146,28 @@ html {
         opacity: 0;
     }
 
-    /* 玻璃面：上亮下淡的淡蓝渐变 + 内高光 + 一圈很轻的投影 */
+    /* 静止激活胶囊：柔和灰底（浅 6.5% 黑 / 深 14% 白），图标文字由 .bk-tab.is-active 点亮主题强调色 */
     .bk-glide-fill {
         display: block;
         block-size: 100%;
-        border-radius: 1.35rem;
-        background: linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--color-link) 22%, transparent),
-            color-mix(in srgb, var(--color-link) 12%, transparent)
-        );
-        box-shadow:
-            inset 0 1px 0 rgb(255 255 255 / 0.55),
-            inset 0 -1px 2px rgb(0 0 0 / 0.05),
-            0 2px 8px color-mix(in srgb, var(--color-link) 20%, transparent);
+        border-radius: 999px;
+        background: rgb(0 0 0 / 0.065);
         transform-origin: left center;
         will-change: transform;
-        transition:
-            box-shadow var(--motion-base) var(--ease-out),
-            background var(--motion-base) var(--ease-out);
+        transition: background var(--motion-base) var(--ease-out);
     }
 
-    /* 上浮：玻璃面变亮一点、边缘高光收紧、投出 iOS 那种柔和的落影 */
-    .bk-tabs.is-lifted .bk-glide-fill {
-        background: linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--color-link) 28%, transparent),
-            color-mix(in srgb, var(--color-link) 16%, transparent)
-        );
-        box-shadow:
-            inset 0 1px 0 rgb(255 255 255 / 0.8),
-            inset 0 -1px 2px rgb(0 0 0 / 0.06),
-            0 7px 16px color-mix(in srgb, var(--color-link) 26%, rgb(20 30 60 / 0.18));
+    html[data-theme-type='dark'] .bk-glide-fill {
+        background: rgb(255 255 255 / 0.14);
+    }
+
+    .bk-tabs.is-gl-active .bk-glide {
+        opacity: 0;
+    }
+
+    /* 非 WebGL 降级按住时仍给一点淡色反馈 */
+    .bk-tabs.is-lifted:not(.is-gl-active) .bk-glide-fill {
+        background: color-mix(in srgb, var(--color-link) 18%, transparent);
     }
 
     .bk-tab {
@@ -321,6 +349,7 @@ html {
 
     /* ---------- 兜底：不支持模糊 / 被降级 / 系统要求降低透明 ---------- */
     html[data-bk-lite='on'] .bk-tabs {
+        border: 1px solid var(--bk-glass-line);
         background: color-mix(in srgb, var(--body-background) 96%, transparent);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
