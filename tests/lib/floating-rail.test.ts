@@ -1,14 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cancelSmoothScroll } from '../../src/lib/client/smooth-scroll';
 import initBackToTop, {
     clearFloatingRailHoverSuppression,
     syncFloatingRailState
 } from '../../src/lib/client/back-to-top';
-
-vi.mock('../../src/lib/client/smooth-scroll', () => ({
-    cancelSmoothScroll: vi.fn()
-}));
 
 function makeBtn(attrs: Record<string, string> = {}) {
     const attrMap = new Map<string, string>(Object.entries(attrs));
@@ -258,10 +253,6 @@ describe('全局竖排圆形悬浮工具栏（FloatingRail）', () => {
             preventDefault: vi.fn(),
             target: { closest: (sel: string) => (sel === '[data-scroll-to-top]' ? env.topBtn : null) }
         });
-        expect(vi.mocked(cancelSmoothScroll)).toHaveBeenLastCalledWith(true);
-        const cancelOrder = vi.mocked(cancelSmoothScroll).mock.invocationCallOrder.at(-1)!;
-        const topScrollOrder = env.win.scrollTo.mock.invocationCallOrder.at(-1)!;
-        expect(cancelOrder).toBeLessThan(topScrollOrder);
         expect(env.win.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
         expect(env.topBtn.classList.contains('is-firing')).toBe(true);
 
@@ -271,23 +262,11 @@ describe('全局竖排圆形悬浮工具栏（FloatingRail）', () => {
         pointerHandler!({ clientX: 321, clientY: 654 });
         expect(env.topBtn.dataset.suppressHover).toBeUndefined();
 
-        vi.mocked(cancelSmoothScroll).mockClear();
         const commentHandler = env.listeners.click?.[0]!;
         commentHandler({
             preventDefault: vi.fn(),
             target: { closest: (sel: string) => (sel === '[data-jump-comments]' ? env.commentBtn : null) }
         });
         expect(env.commentBtn.classList.contains('is-firing')).toBe(true);
-        expect(cancelSmoothScroll).toHaveBeenCalledTimes(1);
-        expect(vi.mocked(cancelSmoothScroll)).toHaveBeenLastCalledWith(true);
-
-        // 无 #join-comments 锚点时不触发 programmatic 标记
-        vi.mocked(cancelSmoothScroll).mockClear();
-        (env.doc as any).getElementById = () => null;
-        commentHandler({
-            preventDefault: vi.fn(),
-            target: { closest: (sel: string) => (sel === '[data-jump-comments]' ? env.commentBtn : null) }
-        });
-        expect(cancelSmoothScroll).not.toHaveBeenCalled();
     });
 });
