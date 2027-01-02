@@ -1,29 +1,23 @@
 @use './defaults' as *;
 /* ==========================================================================
    移动端底部导航：4 个常驻入口 + 「更多」浮层（二级菜单）
-   性能取向（与顶栏同一套前提）：
-   1) 模糊只铺在底栏这一条固定高度的表面上，一屏约 6% 面积；滚动时不做任何 JS 计算，
-      也没有 scroll 监听；
-   2) 开合只动 transform / opacity，不碰布局、不动画化模糊半径；
-   3) 「更多」浮层盖住大半屏，用接近实心的表面，不做模糊；
-   4) 低端机 / 系统「降低透明效果」时沿用顶栏的 data-bk-lite=on 直接关模糊。
+   v4 方案 A（混合分级 + 纯 CSS/GPU 双层映射放大透镜）：
+   液态玻璃底面、::before 菲涅尔高光倒角与降级兜底均与顶栏共用 _drawer-responsive.scss；
+   本文件只管底栏几何尺寸、双层映射放大透镜、mask-image 挖空与「更多」浮层。
+   严禁占用 .bk-tabs::after（留给 _christmas.scss 圣诞帽与雪盖）。
    ========================================================================== */
 html {
     --bk-tab-h: 3.875rem;
     --bk-tab-inset: 0.75rem;
-    /* 底栏是 fixed，不占文档流；正文按这个高度让出空间 */
+    --bk-tab-pad: 0.25rem;
     --bk-tab-space: 0px;
-    /* v13 底栏磨砂底与阴影：浅色清透白，深色深玻（data-theme-type 适配全部明暗主题） */
-    --bk-tab-bar-bg: rgba(250, 250, 250, 0.62);
-    --bk-tab-bar-shadow: 0 8px 28px rgb(0 0 0 / 0.11), 0 1px 2px rgb(0 0 0 / 0.06);
+    --lg-pill-idle: rgb(255 255 255 / 0.66);
 }
 
 html[data-theme-type='dark'] {
-    --bk-tab-bar-bg: rgba(28, 30, 38, 0.66);
-    --bk-tab-bar-shadow: 0 12px 34px rgb(0 0 0 / 0.56), 0 1px 3px rgb(0 0 0 / 0.36);
+    --lg-pill-idle: rgb(255 255 255 / 0.16);
 }
 
-/* 桌面端不出现（移动端断点内的样式才把它还原成 grid / flex） */
 .bk-tabs,
 .bk-more {
     display: none;
@@ -34,36 +28,22 @@ html[data-theme-type='dark'] {
         --bk-tab-space: calc(var(--bk-tab-h) + var(--bk-tab-inset) * 2 + env(safe-area-inset-bottom));
     }
 
-    /* 让出底栏：否则最后一段正文和页脚会被压在导航下面 */
     body {
         padding-block-end: calc(var(--bk-tab-space) + 0.9rem);
     }
 
-    /* ---------- 底栏本体：一条悬浮的胶囊 ---------- */
+    /* ---------- 底栏本体（材质与 ::before 倒角复用 _drawer-responsive.scss） ---------- */
     .bk-tabs {
         position: fixed;
         inset-inline: var(--bk-tab-inset);
         inset-block-end: calc(var(--bk-tab-inset) + env(safe-area-inset-bottom));
         z-index: 55;
-        display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: 1fr;
-        align-items: stretch;
+        display: block;
         block-size: var(--bk-tab-h);
-        padding: 0.25rem;
-        border: 0;
+        padding: var(--bk-tab-pad);
         border-radius: 1.9375rem;
-        background: var(--bk-tab-bar-bg);
-        box-shadow:
-            var(--bk-tab-bar-shadow),
-            0 0 0 0.5px rgb(0 0 0 / 0.08),
-            inset 0 0.5px 0 rgb(255 255 255 / 0.92),
-            inset 0 6px 12px -8px rgb(0 0 0 / 0.08);
-        -webkit-backdrop-filter: blur(12px) saturate(1.8);
-        backdrop-filter: blur(12px) saturate(1.8);
         -webkit-tap-highlight-color: transparent;
         overflow: visible;
-        /* 横向拖动交给透镜，纵向仍然滚页面（否则手机上按住一拖就被浏览器当成滚动取消） */
         touch-action: pan-y;
         user-select: none;
         transition:
@@ -71,109 +51,151 @@ html[data-theme-type='dark'] {
             opacity var(--motion-fast) ease;
     }
 
-    html[data-theme-type='dark'] .bk-tabs {
-        box-shadow:
-            var(--bk-tab-bar-shadow),
-            0 0 0 0.5px rgb(255 255 255 / 0.16),
-            inset 0 0.5px 0 rgb(255 255 255 / 0.36);
-    }
-
-    /* WebGL2 tabLens 画布：比底栏外扩 PAD_X=36 / PAD_Y=40px，容纳透镜抬起与色散边；不拦截点击 */
-    .bk-tab-gl {
-        position: absolute;
-        inset-block-start: -2.5rem;
-        inset-inline-start: -2.25rem;
-        inline-size: calc(100% + 4.5rem);
-        block-size: calc(100% + 5rem);
-        z-index: 3;
-        pointer-events: none;
-        opacity: 0;
-        transition: opacity 120ms ease;
-    }
-
-    .bk-tabs.is-gl-active .bk-tab-gl {
-        opacity: 1;
-        transition-duration: 0ms;
-    }
-
-    /* WebGL 上下文丢失兜底：彻底隐藏可能呈现破碎占位块（哭脸图标）的画布，退回 CSS 胶囊 */
-    .bk-tabs.is-gl-lost .bk-tab-gl {
-        display: none;
-    }
-
-    /* 抽屉打开时底栏让位（只动 transform / opacity），不让它从抽屉底下露出半截 */
     html.drawer-open .bk-tabs {
         transform: translateY(calc(100% + 1rem));
         opacity: 0;
         pointer-events: none;
     }
 
-    /* ---------- 液态玻璃透镜：整格包住当前项，按住上浮、可拖动 ---------- */
-    .bk-glide {
+    /* ---------- 底层真实交互层（z:1） ---------- */
+    .bk-tab-base {
         position: absolute;
-        inset-block: 0.25rem;
-        inset-inline-start: 0.25rem;
-        z-index: 0;
-        inline-size: calc((100% - 0.5rem) / var(--bk-count, 5));
-        /* 位移 + 膨胀：换页时由真 DOM 的 --bk-index 临界阻尼补间连续滑动，按住时由 --bk-sx/--bk-sy 上浮 */
-        transform: translate3d(calc(var(--bk-index, 0) * 100% + var(--bk-drag, 0px)), 0, 0) scale(var(--bk-sx, 1), var(--bk-sy, 1));
-        transform-origin: center;
-        transition:
-            transform var(--motion-glide) var(--ease-tab-glide),
-            opacity var(--motion-fast) ease;
-        pointer-events: none;
-        will-change: transform;
-    }
-
-    /*
-     * 透镜的玻璃面只在按住 / 拖动时才接管 backdrop：位移图是一张 SVG 滤镜，
-     * 平时挂在面上会让每次滚动都多跑一遍滤镜；松手后回到只有渐变填充的选中态，
-     * 滑页时不增加任何逐帧开销。
-     */
-    .bk-tabs.is-lifted .bk-glide,
-    .bk-tabs.is-dragging .bk-glide {
-        -webkit-backdrop-filter: var(--bk-bend, blur(2px) saturate(1.5));
-        backdrop-filter: var(--bk-bend, blur(2px) saturate(1.5));
-    }
-
-    /* 拖动时跟着手指走，不要补间；松手再交回弹性 */
-    .bk-tabs.is-dragging .bk-glide {
-        transition: none;
-    }
-
-    /* 这一页不属于任何一格（文章页等）：透镜先藏起来，别停在首页上 */
-    .bk-tabs.is-idle .bk-glide {
-        opacity: 0;
-    }
-
-    /* 静止激活胶囊：柔和灰底（浅 6.5% 黑 / 深 14% 白），图标文字由 .bk-tab.is-active 点亮主题强调色 */
-    .bk-glide-fill {
-        display: block;
-        block-size: 100%;
-        border-radius: 999px;
-        background: rgb(0 0 0 / 0.065);
-        transform-origin: left center;
-        will-change: transform;
-        transition: background var(--motion-base) var(--ease-out);
-    }
-
-    html[data-theme-type='dark'] .bk-glide-fill {
-        background: rgb(255 255 255 / 0.14);
-    }
-
-    .bk-tabs.is-gl-active .bk-glide {
-        opacity: 0;
-        transition-duration: var(--motion-glide), 0ms;
-    }
-
-    /* 非 WebGL 降级按住时仍给一点淡色反馈 */
-    .bk-tabs.is-lifted:not(.is-gl-active) .bk-glide-fill {
-        background: color-mix(in srgb, var(--color-link) 18%, transparent);
-    }
-
-    .bk-tab {
-        position: relative;
+        inset: 0;
         z-index: 1;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        align-items: stretch;
+        padding: var(--bk-tab-pad);
+        border-radius: inherit;
+    }
+
+    /* 动态挖空零重影：仅在抬起 / 拖动 / 滑行中启用 6px 羽化 mask-image，静止与 idle 不挖空 */
+    html:not([data-bk-lite='on']) .bk-tabs:is(.is-lifted, .is-dragging, .is-gliding) .bk-tab-base {
+        --bk-cut: linear-gradient(
+            to right,
+            #000 0px,
+            #000 calc(var(--lens-x, 38px) - var(--lens-w, 68px) / 2 + 2px),
+            transparent calc(var(--lens-x, 38px) - var(--lens-w, 68px) / 2 + 8px),
+            transparent calc(var(--lens-x, 38px) + var(--lens-w, 68px) / 2 - 8px),
+            #000 calc(var(--lens-x, 38px) + var(--lens-w, 68px) / 2 - 2px),
+            #000 100%
+        );
+        -webkit-mask-image: var(--bk-cut);
+        mask-image: var(--bk-cut);
+    }
+
+    /* 静止且透镜就绪时隐藏底层激活项内容（保留 button/a 焦点框），杜绝亚像素双影 */
+    html:not([data-bk-lite='on'])
+        .bk-tabs.is-lens-ready:not(.is-idle, .is-lifted, .is-dragging, .is-gliding)
+        .bk-tab.is-active
+        > :is(.bk-tab-icon, .bk-tab-label) {
+        opacity: 0;
+    }
+
+    /* ---------- 顶层双层映射放大透镜（z:3） ---------- */
+    .bk-lens {
+        position: absolute;
+        inset-block-start: var(--bk-tab-pad);
+        inset-inline-start: 0;
+        z-index: 3;
+        inline-size: var(--lens-w, calc((100% - var(--bk-tab-pad) * 2) / var(--bk-count, 5)));
+        block-size: calc(var(--bk-tab-h) - var(--bk-tab-pad) * 2);
+        border-radius: 999px;
+        overflow: hidden;
+        pointer-events: none;
+        opacity: 0;
+        background: linear-gradient(180deg, var(--lg-pill-idle) 0%, color-mix(in srgb, var(--lg-pill-idle) 68%, var(--lg-caustic)) 100%);
+        box-shadow:
+            inset 0 1px 1.2px var(--lg-inner-hi),
+            inset 0 -1px 1.5px var(--lg-inner-lo),
+            0 2px 10px rgb(15 23 42 / 0.14);
+        transform: translate3d(calc(var(--lens-x, 38px) - var(--lens-w, 68px) / 2), 0, 0);
+        transition:
+            inset-block-start 260ms cubic-bezier(0.32, 1.35, 0.38, 1),
+            block-size 260ms cubic-bezier(0.32, 1.35, 0.38, 1),
+            inline-size 260ms cubic-bezier(0.32, 1.35, 0.38, 1),
+            box-shadow 220ms ease,
+            background 220ms ease,
+            opacity var(--motion-fast) ease;
+        will-change: transform;
+    }
+
+    .bk-tabs:is(.is-lens-ready:not(.is-idle), .is-lifted, .is-dragging) .bk-lens {
+        opacity: 1;
+    }
+
+    .bk-lens-track {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 0;
+        box-sizing: border-box;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        align-items: stretch;
+        inline-size: var(--bar-w, 354px);
+        block-size: calc(var(--bk-tab-h) - var(--bk-tab-pad) * 2);
+        padding-inline: var(--bk-tab-pad);
+        transform-origin: 0 50%;
+        transform: translate3d(calc(var(--lens-w, 68px) / 2 - var(--lens-x, 38px) * var(--lens-mag, 1)), -50%, 0)
+            scale(var(--lens-mag, 1));
+        will-change: transform;
+    }
+
+    .bk-tabs:is(.is-dragging, .is-gliding) .bk-lens {
+        transition:
+            inset-block-start 240ms cubic-bezier(0.32, 1.35, 0.38, 1),
+            block-size 240ms cubic-bezier(0.32, 1.35, 0.38, 1),
+            box-shadow 180ms ease,
+            opacity var(--motion-fast) ease;
+    }
+
+    /* 按压 / 拖动抬起态：加高加宽浮起 + 清透玻璃 + 1.5px 蓝粉微色散倒角 */
+    html:not([data-bk-lite='on']) .bk-tabs:is(.is-lifted, .is-dragging) .bk-lens {
+        --bk-lens-sheen: rgb(255 255 255 / 0.34);
+        --bk-lens-hi: rgb(255 255 255 / 0.96);
+        --bk-lens-lo: rgb(15 23 42 / 0.14);
+        --bk-lens-drop: 0 14px 32px rgb(15 23 42 / 0.28), 0 2px 8px rgb(15 23 42 / 0.14);
+        inset-block-start: -8px;
+        block-size: calc(var(--bk-tab-h) + 16px);
+        background: radial-gradient(ellipse 84% 46% at 50% 10%, var(--bk-lens-sheen), transparent 68%),
+            linear-gradient(180deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0.03) 100%);
+        box-shadow:
+            inset 0 1.5px 2px var(--bk-lens-hi),
+            inset 0 -1.5px 2.5px var(--bk-lens-lo),
+            inset 2px 0 6px rgb(96 165 250 / 0.22),
+            inset -2px 0 6px rgb(244 114 182 / 0.2),
+            var(--bk-lens-drop);
+        -webkit-backdrop-filter: blur(0.8px) saturate(1.9) brightness(1.06);
+        backdrop-filter: blur(0.8px) saturate(1.9) brightness(1.06);
+    }
+
+    html[data-theme-type='dark']:not([data-bk-lite='on']) .bk-tabs:is(.is-lifted, .is-dragging) .bk-lens {
+        --bk-lens-sheen: rgb(255 255 255 / 0.22);
+        --bk-lens-hi: rgb(255 255 255 / 0.62);
+        --bk-lens-lo: rgb(0 0 0 / 0.46);
+        --bk-lens-drop: 0 16px 36px rgb(0 0 0 / 0.62);
+    }
+
+    html:not([data-bk-lite='on']) .bk-tabs:is(.is-lifted, .is-dragging) .bk-lens::before {
+        padding: 1.5px;
+        background: conic-gradient(
+            from 140deg at 50% 50%,
+            rgb(255 255 255 / 0.96) 0deg,
+            rgb(96 165 250 / 0.52) 55deg,
+            rgb(255 255 255 / 0.16) 110deg,
+            rgb(244 114 182 / 0.44) 160deg,
+            rgb(255 255 255 / 0.92) 195deg,
+            rgb(56 189 248 / 0.46) 260deg,
+            rgb(255 255 255 / 0.16) 310deg,
+            rgb(255 255 255 / 0.96) 360deg
+        );
+    }
+
+    .bk-tab,
+    .bk-lens-item {
+        position: relative;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -184,9 +206,12 @@ html[data-theme-type='dark'] {
         border: 0;
         border-radius: 1.35rem;
         background: none;
-        color: var(--gray-700);
         font: inherit;
         line-height: 1;
+    }
+
+    .bk-tab {
+        color: var(--gray-700);
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
         -webkit-user-drag: none;
@@ -197,6 +222,19 @@ html[data-theme-type='dark'] {
 
     .bk-tab:active {
         transform: scale(0.94);
+    }
+
+    .bk-lens-item {
+        color: var(--color-link);
+        pointer-events: none;
+    }
+
+    .bk-lens-item .bk-tab-label {
+        font-weight: 700;
+    }
+
+    html:not([data-bk-lite='on']) .bk-tabs:is(.is-lifted, .is-dragging) .bk-lens-item {
+        filter: drop-shadow(-0.6px 0 0 rgb(56 189 248 / 0.32)) drop-shadow(0.6px 0 0 rgb(244 114 182 / 0.28));
     }
 
     .bk-tab-icon {
@@ -261,7 +299,6 @@ html[data-theme-type='dark'] {
         margin: 0.4rem;
         padding: 0.5rem 0.6rem calc(0.85rem + env(safe-area-inset-bottom));
         border-radius: 1.35rem;
-        /* 盖住大半屏的面板不做模糊，直接接近实心，最省 */
         background: color-mix(in srgb, var(--body-background) 97%, transparent);
         box-shadow:
             0 18px 48px rgb(0 0 0 / 0.28),
@@ -287,14 +324,12 @@ html[data-theme-type='dark'] {
         transform: translateY(0);
     }
 
-    /* 和抽屉里的小标题同一套：深色加粗、左对齐，不用 iOS 的抓手条 */
     .bk-more-title {
         margin: 0;
         padding: 0.45rem 0.65rem 0.3rem;
         color: var(--body-font-color);
         font-size: 0.85rem;
         font-weight: 700;
-        letter-spacing: 0;
     }
 
     .bk-more-list {
@@ -308,7 +343,6 @@ html[data-theme-type='dark'] {
         margin: 0;
     }
 
-    /* 平铺行，与抽屉内的菜单行尺寸、颜色一致 */
     .bk-more-list a {
         display: flex;
         align-items: center;
@@ -348,32 +382,45 @@ html[data-theme-type='dark'] {
         color: currentColor;
     }
 
-    /* ---------- 兜底：不支持模糊 / 被降级 / 系统要求降低透明 ---------- */
-    html[data-bk-lite='on'] .bk-tabs {
-        border: 1px solid var(--bk-glass-line);
-        background: color-mix(in srgb, var(--body-background) 96%, transparent);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
+    /* ---------- 降级模式（低端机 / 降低透明） ---------- */
+    html[data-bk-lite='on'] .bk-lens-track {
+        display: none;
     }
 
-    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-        .bk-tabs {
-            background: color-mix(in srgb, var(--body-background) 96%, transparent);
-        }
+    html[data-bk-lite='on'] .bk-lens {
+        z-index: 0;
+        opacity: 1;
+        inset-inline-start: var(--bk-tab-pad);
+        inline-size: calc((100% - var(--bk-tab-pad) * 2) / var(--bk-count, 5));
+        background: rgb(0 0 0 / 0.065);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
+        transform: translate3d(calc(var(--bk-index, 0) * 100% + var(--bk-drag, 0px)), 0, 0);
+        transition:
+            transform var(--motion-glide) var(--ease-tab-glide),
+            opacity var(--motion-fast) ease;
     }
 
-    @media (prefers-reduced-transparency: reduce) {
-        .bk-tabs {
-            background: color-mix(in srgb, var(--body-background) 96%, transparent);
-            -webkit-backdrop-filter: none;
-            backdrop-filter: none;
-        }
+    html[data-bk-lite='on'][data-theme-type='dark'] .bk-lens {
+        background: rgb(255 255 255 / 0.14);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+    }
+
+    html[data-bk-lite='on'] .bk-tabs.is-idle .bk-lens {
+        opacity: 0;
+    }
+
+    html[data-bk-lite='on'] .bk-tabs.is-dragging .bk-lens {
+        transition: none;
+    }
+
+    html[data-bk-lite='on'] .bk-tabs.is-lifted .bk-lens {
+        background: color-mix(in srgb, var(--color-link) 18%, transparent);
     }
 
     @media (prefers-reduced-motion: reduce) {
         .bk-tab,
         .bk-tabs,
-        .bk-glide,
+        .bk-lens,
         .bk-more-sheet,
         .bk-more-scrim,
         .bk-more-list a {
@@ -385,21 +432,15 @@ html[data-theme-type='dark'] {
             transform: none;
         }
 
-        /* 关掉动效时不上浮（也不膨胀），但按住拖动照样跟手 */
-        .bk-tabs.is-lifted .bk-glide {
-            transform: translate3d(calc(var(--bk-index, 0) * 100% + var(--bk-drag, 0px)), 0, 0);
+        html:not([data-bk-lite='on']) .bk-tabs:is(.is-lifted, .is-dragging) .bk-lens {
+            inset-block-start: var(--bk-tab-pad);
+            block-size: calc(var(--bk-tab-h) - var(--bk-tab-pad) * 2);
         }
     }
 }
 
 /* ==========================================================================
-   换页过渡：固定外壳不跟着整页淡出 / 滑动
-   --------------------------------------------------------------------------
-   站内普通换页走 ClientRouter 的 View Transition：给顶栏/底栏各自的容器取
-   view-transition-name，它们退出 root 快照留在原地。
-   4 大主 Tab 互切（tabbar.ts 在 html 上挂 data-bk-tab-switch）会跳过整页快照动画
-   并让 .bk-tabs 保持纯活 DOM（不拍快照），因此点击/松手立即启动的 .bk-glide 真 DOM
-   滑动在切页前后连续可见、不被静态快照截断或闪帧；.bk-glide 不再单独命名快照。
+   换页过渡：主 Tab 互切跳过整页快照动画，保持 .bk-tabs 与 .bk-lens 纯活 DOM 连续滑行
    ========================================================================== */
 html[data-astro-transition]:not([data-bk-tab-switch='on']) {
     .bk-bar {
@@ -415,9 +456,6 @@ html[data-astro-transition]:not([data-bk-tab-switch='on']) {
     }
 }
 
-/* 外壳原地不动：整页滑走时它们留在原地。
-   - group 关掉动画：新旧快照的盒子不去插值，不会因几像素差异被拉伸；
-   - 旧快照直接不进画面：底栏是半透明玻璃，交叉淡入会把旧标题透上来。 */
 ::view-transition-group(bk-bar),
 ::view-transition-group(bk-tabs),
 ::view-transition-group(bk-more) {
@@ -437,8 +475,6 @@ html[data-astro-transition]:not([data-bk-tab-switch='on']) {
     animation: none;
 }
 
-/* 换页过渡期间页面本来就是新的 DOM，但那层快照会吞掉点击：
-   快速连点下一个底栏按钮时就没反应。放开命中测试，让它直接落到真实页面上。 */
 ::view-transition {
     pointer-events: none;
 }
