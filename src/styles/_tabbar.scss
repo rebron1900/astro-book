@@ -93,6 +93,7 @@ html[data-theme-type='dark'] {
 
     .bk-tabs.is-gl-active .bk-tab-gl {
         opacity: 1;
+        transition-duration: 0ms;
     }
 
     /* WebGL 上下文丢失兜底：彻底隐藏可能呈现破碎占位块（哭脸图标）的画布，退回 CSS 胶囊 */
@@ -114,12 +115,11 @@ html[data-theme-type='dark'] {
         inset-inline-start: 0.25rem;
         z-index: 0;
         inline-size: calc((100% - 0.5rem) / var(--bk-count, 5));
-        /* 位移 + 膨胀：换页时位移由 View Transition 接管，按住时由 --bk-sx/--bk-sy 上浮 */
+        /* 位移 + 膨胀：换页时由真 DOM 的 --bk-index 临界阻尼补间连续滑动，按住时由 --bk-sx/--bk-sy 上浮 */
         transform: translate3d(calc(var(--bk-index, 0) * 100% + var(--bk-drag, 0px)), 0, 0) scale(var(--bk-sx, 1), var(--bk-sy, 1));
         transform-origin: center;
         transition:
-            /* 带一点过冲的弹性：滑到目标后轻轻回弹，与 ::view-transition-group(bk-glide) 对齐 300ms */
-            transform var(--motion-glide) var(--ease-spring),
+            transform var(--motion-glide) var(--ease-tab-glide),
             opacity var(--motion-fast) ease;
         pointer-events: none;
         will-change: transform;
@@ -163,6 +163,7 @@ html[data-theme-type='dark'] {
 
     .bk-tabs.is-gl-active .bk-glide {
         opacity: 0;
+        transition-duration: var(--motion-glide), 0ms;
     }
 
     /* 非 WebGL 降级按住时仍给一点淡色反馈 */
@@ -392,40 +393,31 @@ html[data-theme-type='dark'] {
 }
 
 /* ==========================================================================
-   换页过渡：固定外壳不跟着整页淡出 / 上滑
+   换页过渡：固定外壳不跟着整页淡出 / 滑动
    --------------------------------------------------------------------------
-   站内换页走 ClientRouter 的 View Transition：旧页 90ms 淡出并向左滑、新页 210ms
-   淡入并从右滑入。顶栏、底栏这些外壳没有单独的名字，就会被包进 root 快照，跟着
-   整页一起滑走再滑回来——看起来就像底栏被重新加载了一遍。
-   给它们各自取一个 view-transition-name（只在换页那一刻挂上，避免影响换主题的整页
-   裁切动画），它们就退出 root 快照，页面滑走时留在原地。
-   滑块保留自己的名字，负责在原生 View Transitions 期间把胶囊从旧格丝滑弹移到新格：
-   old 快照拍在旧格，`astro:after-swap` 时瞬间落位到新格供 new 快照截取，
-   浏览器用 `::view-transition-group(bk-glide)` 在 GPU 合成层完成 300ms 弹性平移动画。
-   `is-idle`（文章页等不属于任何一格）时摘掉名字，避免进出文章页时滑块凭空飞入/飞出。
+   站内普通换页走 ClientRouter 的 View Transition：给顶栏/底栏各自的容器取
+   view-transition-name，它们退出 root 快照留在原地。
+   4 大主 Tab 互切（tabbar.ts 在 html 上挂 data-bk-tab-switch）会跳过整页快照动画
+   并让 .bk-tabs 保持纯活 DOM（不拍快照），因此点击/松手立即启动的 .bk-glide 真 DOM
+   滑动在切页前后连续可见、不被静态快照截断或闪帧；.bk-glide 不再单独命名快照。
    ========================================================================== */
-html[data-astro-transition] {
+html[data-astro-transition]:not([data-bk-tab-switch='on']) {
     .bk-bar {
         view-transition-name: bk-bar;
-    }
-
-    .bk-tabs {
-        view-transition-name: bk-tabs;
     }
 
     .bk-more {
         view-transition-name: bk-more;
     }
 
-    .bk-tabs:not(.is-idle) .bk-glide {
-        view-transition-name: bk-glide;
+    .bk-tabs {
+        view-transition-name: bk-tabs;
     }
 }
 
 /* 外壳原地不动：整页滑走时它们留在原地。
    - group 关掉动画：新旧快照的盒子不去插值，不会因几像素差异被拉伸；
-   - 旧快照直接不进画面：底栏和胶囊都是半透明玻璃，如果让两张叠着做交叉淡入，
-     新胶囊 74% 的背景会把旧标题透上来，看起来就是标题重叠。直接换成新图。 */
+   - 旧快照直接不进画面：底栏是半透明玻璃，交叉淡入会把旧标题透上来。 */
 ::view-transition-group(bk-bar),
 ::view-transition-group(bk-tabs),
 ::view-transition-group(bk-more) {
@@ -442,22 +434,6 @@ html[data-astro-transition] {
 ::view-transition-new(bk-bar),
 ::view-transition-new(bk-tabs),
 ::view-transition-new(bk-more) {
-    animation: none;
-}
-
-/* 滑块：由浏览器原生在 old（旧格）与 new（新格）之间做 300ms 弹性左右滑动；
-   old 快照隐藏避免半透明胶囊叠加发浑，时长与整页过渡对齐，过渡一结束即可点 */
-::view-transition-group(bk-glide) {
-    animation-duration: var(--motion-glide);
-    animation-timing-function: var(--ease-spring);
-}
-
-::view-transition-old(bk-glide) {
-    animation: none;
-    opacity: 0;
-}
-
-::view-transition-new(bk-glide) {
     animation: none;
 }
 

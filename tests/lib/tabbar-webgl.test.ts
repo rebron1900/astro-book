@@ -158,14 +158,21 @@ describe('底部工具栏 WebGL2 光学与物理契约', () => {
         expect(canUseTabWebgl()).toBe(false);
     });
 
-    it('TabBar 结构与样式保留 transition:persist、bk-glide VT、圣诞帽 ::after 归属与无拦截画布', () => {
+    it('TabBar 结构与样式保留 transition:persist、底栏无 bk-glide 快照嵌套、临界阻尼曲线与圣诞帽归属', () => {
         const astro = readFileSync('src/components/layout/TabBar.astro', 'utf8');
         expect(astro).toContain('transition:persist="bk-tabs"');
         expect(astro).toContain('data-bk-tabs');
         expect(astro).toContain('class="bk-glide"');
 
         const tabScss = readFileSync('src/styles/_tabbar.scss', 'utf8');
-        expect(tabScss).toContain('::view-transition-group(bk-glide)');
+        expect(tabScss).not.toContain('view-transition-name: bk-glide');
+        expect(tabScss).not.toContain('::view-transition-group(bk-glide)');
+        expect(tabScss).toContain('var(--ease-tab-glide)');
+        expect(tabScss).not.toContain('--ease-spring)');
+        expect(tabScss).toContain("html[data-astro-transition]:not([data-bk-tab-switch='on'])");
+        expect(tabScss).toContain('transition-duration: 0ms;');
+        expect(tabScss).toContain('transition-duration: var(--motion-glide), 0ms;');
+        expect(tabScss).not.toMatch(/html\[data-astro-transition\]\s*\{\s*\.bk-bar/);
         expect(tabScss).toContain('pointer-events: none;');
         expect(tabScss).toContain('rgb(0 0 0 / 0.065)');
         expect(tabScss).toContain('rgb(255 255 255 / 0.14)');
@@ -209,6 +216,9 @@ interface FakeGlState {
     contextLost: boolean;
     compileOk: boolean;
     programsCreated: number;
+    drawCalls: number;
+    uCenter: Array<{ cx: number; cy: number }>;
+    uLift: number[];
 }
 
 function createFakeWebgl2(state: FakeGlState) {
@@ -248,7 +258,7 @@ function createFakeWebgl2(state: FakeGlState) {
         getProgramInfoLog: () => '',
         deleteProgram: noop,
         useProgram: noop,
-        getUniformLocation: () => ({}),
+        getUniformLocation: (_prog: unknown, name: string) => ({ name }),
         createTexture: () => ({}),
         bindTexture: noop,
         texParameteri: noop,
@@ -261,10 +271,16 @@ function createFakeWebgl2(state: FakeGlState) {
         clear: noop,
         activeTexture: noop,
         uniform1i: noop,
-        uniform2f: noop,
+        uniform2f: (loc: { name?: string } | null, x: number, y: number) => {
+            if (loc?.name === 'uCenter') state.uCenter.push({ cx: x, cy: y });
+        },
         uniform1f: noop,
-        uniform4f: noop,
-        drawArrays: noop,
+        uniform4f: (loc: { name?: string } | null, x: number) => {
+            if (loc?.name === 'uTab') state.uLift.push(x);
+        },
+        drawArrays: () => {
+            state.drawCalls += 1;
+        },
         pixelStorei: noop,
         texImage2D: noop,
         isContextLost: () => state.contextLost,
@@ -325,11 +341,15 @@ describe('底栏 WebGL2 context 生命周期与降级回归', () => {
 
     async function mountWithFakeGl(options: { compileOk?: boolean } = {}) {
         const { bindTabWebgl } = await import('../../src/lib/client/tabbar-webgl');
-        const state: FakeGlState = { contextLost: false, compileOk: options.compileOk ?? true, programsCreated: 0 };
+        const state: FakeGlState = { contextLost: false, compileOk: options.compileOk ?? true, programsCreated: 0, drawCalls: 0, uCenter: [], uLift: [] };
         const fakeGl = createFakeWebgl2(state);
         const fake2d = createFake2d();
         const tabsHtml = ['首页', '运动', '豆瓣', 'Now', '更多']
-            .map((label, i) => `<a class="bk-tab${i === 0 ? ' is-active' : ''}"><span class="bk-tab-label">${label}</span></a>`)
+            .map((label, i) =>
+                i === 4
+                    ? `<button type="button" class="bk-tab bk-tab-more" data-bk-more-open><span class="bk-tab-label">${label}</span></button>`
+                    : `<a class="bk-tab${i === 0 ? ' is-active' : ''}" href="/tab-${i}/"><span class="bk-tab-label">${label}</span></a>`
+            )
             .join('');
         const { document, window } = parseHTML(
             `<!doctype html><html><body><nav class="bk-tabs" data-bk-tabs><div class="bk-glide"></div>${tabsHtml}</nav></body></html>`
@@ -378,10 +398,22 @@ describe('底栏 WebGL2 context 生命周期与降级回归', () => {
         }));
         vi.stubGlobal('CSS', { supports: () => false });
         vi.stubGlobal('navigator', { userAgent: CHROME_WIN, maxTouchPoints: 5 });
-        vi.stubGlobal('requestAnimationFrame', () => 1);
-        vi.stubGlobal('cancelAnimationFrame', () => {});
-        window.requestAnimationFrame = () => 1;
-        window.cancelAnimationFrame = () => {};
+        const rafQueue = new Map<number, FrameRequestCallback>();
+        let rafSeq = 0;
+        let clockMs = performance.now();
+        vi.spyOn(performance, 'now').mockImplementation(() => clockMs);
+        const rafImpl = (cb: FrameRequestCallback) => {
+            const id = ++rafSeq;
+            rafQueue.set(id, cb);
+            return id;
+        };
+        const cancelRafImpl = (id: number) => {
+            rafQueue.delete(id);
+        };
+        vi.stubGlobal('requestAnimationFrame', rafImpl);
+        vi.stubGlobal('cancelAnimationFrame', cancelRafImpl);
+        window.requestAnimationFrame = rafImpl;
+        window.cancelAnimationFrame = cancelRafImpl;
         fakeWindow.getComputedStyle = globalThis.getComputedStyle;
 
         const cleanupGlobals = () => {
@@ -394,6 +426,16 @@ describe('底栏 WebGL2 context 生命周期与降级回归', () => {
             document,
             window: fakeWindow as Window & EventCtorWindow,
             state,
+            stepFrames: (frames = 1, dtMs = 16.67) => {
+                for (let i = 0; i < frames; i += 1) {
+                    clockMs += dtMs;
+                    const batch = [...rafQueue.values()];
+                    rafQueue.clear();
+                    for (const cb of batch) cb(clockMs);
+                }
+            },
+            slotFromCx: (cx: number) => (cx - 36 - 4) / ((360 - 8) / 5) - 0.5,
+            cxForSlot: (slot: number) => 36 + 4 + (slot + 0.5) * ((360 - 8) / 5),
             setReduced: (opts: { transparency?: boolean; motion?: boolean }) => {
                 if (opts.transparency !== undefined) reducedTransparency = opts.transparency;
                 if (opts.motion !== undefined) reducedMotion = opts.motion;
@@ -506,6 +548,319 @@ describe('底栏 WebGL2 context 生命周期与降级回归', () => {
         env.window.dispatchEvent(new env.window.Event('resize'));
         expect(env.nav.dataset.bkGlTabs).toBeUndefined();
         expect(env.nav.querySelector('.bk-tab-gl')).toBeNull();
+        env.cleanupGlobals();
+    });
+
+    it('方案 C：before-preparation 不提前熄灭透镜；拖动松手不抢写 --bk-index / data-bk-index', async () => {
+        const env = await mountWithFakeGl();
+        const handle = env.bindTabWebgl(env.nav);
+        expect(handle.supported).toBe(true);
+        env.nav.style.setProperty('--bk-index', '0');
+
+        // 按住第 3 格（x = 12 + 4 + 2.5*70.4 ≈ 192）
+        const tab3X = 12 + 4 + 2.5 * ((360 - 8) / 5);
+        env.nav.querySelectorAll('.bk-tab')[2].dispatchEvent(makePointerEvent(env.window, 'pointerdown', tab3X));
+        expect(env.nav.classList.contains('is-gl-active')).toBe(true);
+        expect(env.nav.classList.contains('is-lifted')).toBe(true);
+
+        // 切页开始（astro:before-preparation）不再 finishToRest 熄灭透镜
+        env.document.dispatchEvent(new env.window.Event('astro:before-preparation'));
+        expect(env.nav.classList.contains('is-gl-active')).toBe(true);
+
+        // 横向拖动到第 4 格后松手：--bk-index 与 data-bk-index 保持外部传入原值（由 tabbar.ts click 接管）
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointermove', tab3X + 75, 700, 1));
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointerup', tab3X + 75, 700, 1));
+        expect(env.nav.style.getPropertyValue('--bk-index')).toBe('0');
+        expect(env.nav.dataset.bkIndex).toBeUndefined();
+
+        // suspend 时透镜仍在按住/上浮过程，不立即砍掉 is-gl-active；resume 后可恢复
+        handle.suspend();
+        expect(env.nav.classList.contains('is-gl-active')).toBe(true);
+        handle.resume();
+        handle.destroy();
+        env.cleanupGlobals();
+    });
+
+    const clientXForSlot = (slot: number) => 12 + 4 + (slot + 0.5) * ((360 - 8) / 5);
+
+    const activateItem = (nav: HTMLElement, index: number) => {
+        nav.querySelectorAll('.bk-tab').forEach((el, i) => el.classList.toggle('is-active', i === index));
+    };
+
+    const assertMonotonicNoOvershoot = (slots: number[], from: number, to: number) => {
+        const dir = Math.sign(to - from);
+        for (const s of slots) {
+            if (dir > 0) expect(s).toBeLessThanOrEqual(to + 1e-3);
+            else expect(s).toBeGreaterThanOrEqual(to - 1e-3);
+        }
+        for (let i = 1; i < slots.length; i += 1) {
+            expect((slots[i] - slots[i - 1]) * dir).toBeGreaterThanOrEqual(-1e-6);
+        }
+    };
+
+    it('方案 C 透镜可见轨迹：点按跨 1 格从旧格起步单调滑到新格，滑动途中不提前熄灭', async () => {
+        const env = await mountWithFakeGl();
+        const handle = env.bindTabWebgl(env.nav);
+        expect(handle.supported).toBe(true);
+
+        env.nav.querySelectorAll('.bk-tab')[1].dispatchEvent(makePointerEvent(env.window, 'pointerdown', clientXForSlot(1), 700, 1));
+        expect(env.nav.classList.contains('is-gl-active')).toBe(true);
+        env.stepFrames(1);
+        // 第一帧仍从第 0 格附近起步（不瞬移到按压点）
+        expect(env.slotFromCx(env.state.uCenter[0].cx)).toBeGreaterThanOrEqual(-0.01);
+        expect(env.slotFromCx(env.state.uCenter[0].cx)).toBeLessThan(0.12);
+
+        // 快速松手（按住共约 33ms）→ tabbar.ts 乐观更新激活格
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointerup', clientXForSlot(1), 700, 1));
+        activateItem(env.nav, 1);
+        env.stepFrames(80);
+
+        const slots = env.state.uCenter.map((p) => env.slotFromCx(p.cx));
+        assertMonotonicNoOvershoot(slots, 0, 1);
+        expect(slots[slots.length - 1]).toBeCloseTo(1, 2);
+        expect(env.nav.classList.contains('is-gl-active')).toBe(false);
+
+        // 横移中段透镜抬起量保持可见，未先熄灭
+        const midLift = env.state.uLift.filter((_, i) => slots[i] > 0.25 && slots[i] < 0.75);
+        expect(midLift.length).toBeGreaterThan(2);
+        for (const u of midLift) expect(u).toBeGreaterThan(0.4);
+
+        handle.destroy();
+        env.cleanupGlobals();
+    });
+
+    it('方案 C 透镜可见轨迹：点按跨 3 格快点快松仍完整从第 0 格滑到第 3 格、0 过冲 0 回拉', async () => {
+        const env = await mountWithFakeGl();
+        const handle = env.bindTabWebgl(env.nav);
+
+        env.nav.querySelectorAll('.bk-tab')[3].dispatchEvent(makePointerEvent(env.window, 'pointerdown', clientXForSlot(3), 700, 2));
+        env.stepFrames(2); // 仅按住 33ms 即松手
+        expect(env.slotFromCx(env.state.uCenter[0].cx)).toBeLessThan(0.25);
+
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointerup', clientXForSlot(3), 700, 2));
+        activateItem(env.nav, 3);
+        env.stepFrames(90);
+
+        const slots = env.state.uCenter.map((p) => env.slotFromCx(p.cx));
+        assertMonotonicNoOvershoot(slots, 0, 3);
+        expect(slots[0]).toBeLessThan(0.25);
+        expect(slots[slots.length - 1]).toBeCloseTo(3, 2);
+        expect(env.nav.classList.contains('is-gl-active')).toBe(false);
+
+        // 跨过中间第 1、2 格时透镜仍保持高抬起可见（lift > 0.5），不是原地亮起或提前消失
+        const crossingLift = env.state.uLift.filter((_, i) => slots[i] > 0.4 && slots[i] < 2.6);
+        expect(crossingLift.length).toBeGreaterThan(5);
+
+        handle.destroy();
+        env.cleanupGlobals();
+    });
+
+    it('审查修复回归：suspend 滑行中不灭 targetLift；resume 同尺寸不重赋 canvas.width 且同步绘首帧', async () => {
+        const env = await mountWithFakeGl();
+        const handle = env.bindTabWebgl(env.nav);
+        const canvas = env.nav.querySelector('.bk-tab-gl') as HTMLCanvasElement;
+
+        let widthSets = 0;
+        let currentW = canvas.width;
+        Object.defineProperty(canvas, 'width', {
+            configurable: true,
+            get: () => currentW,
+            set: (v: number) => {
+                widthSets += 1;
+                currentW = v;
+            }
+        });
+
+        env.nav.querySelectorAll('.bk-tab')[3].dispatchEvent(makePointerEvent(env.window, 'pointerdown', clientXForSlot(3), 700, 10));
+        // onPointerDown 在挂 is-gl-active 前已同步绘出首帧
+        expect(env.state.drawCalls).toBe(1);
+        expect(env.slotFromCx(env.state.uCenter[0].cx)).toBeCloseTo(0, 4);
+
+        env.stepFrames(2);
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointerup', clientXForSlot(3), 700, 10));
+        activateItem(env.nav, 3);
+        env.stepFrames(2);
+        const midSlotBeforeSuspend = env.slotFromCx(env.state.uCenter.at(-1)!.cx);
+        expect(midSlotBeforeSuspend).toBeLessThan(1.5);
+
+        // 切页 before-swap 触发 suspend，随后同尺寸 resume
+        const drawsBeforeResume = env.state.drawCalls;
+        handle.suspend();
+        handle.resume();
+        expect(widthSets).toBe(0);
+        expect(env.state.drawCalls).toBe(drawsBeforeResume + 1); // 同步补绘首帧防闪屏
+
+        // resume 后透镜继续抬高横飞而不是提前塌陷熄灭
+        const liftAtResume = env.state.uLift.at(-1)!;
+        env.stepFrames(6);
+        const liftAfterResume = env.state.uLift.at(-1)!;
+        expect(liftAfterResume).toBeGreaterThanOrEqual(liftAtResume);
+
+        env.stepFrames(90);
+        expect(env.slotFromCx(env.state.uCenter.at(-1)!.cx)).toBeCloseTo(3, 2);
+        expect(env.nav.classList.contains('is-gl-active')).toBe(false);
+
+        handle.destroy();
+        env.cleanupGlobals();
+    });
+
+    it('审查修复回归：长按 300ms 松手后 click 延迟 50ms 到达时不回跳旧格', async () => {
+        const env = await mountWithFakeGl();
+        const handle = env.bindTabWebgl(env.nav);
+
+        // 长按第 2 格 20 帧（~333ms），pos 已滑至第 2 格附近
+        env.nav.querySelectorAll('.bk-tab')[2].dispatchEvent(makePointerEvent(env.window, 'pointerdown', clientXForSlot(2), 700, 11));
+        env.stepFrames(20);
+        expect(env.slotFromCx(env.state.uCenter.at(-1)!.cx)).toBeGreaterThan(1.85);
+
+        // 松手但 click 延迟 3 帧（~50ms）才到达：期间 activeIndex 仍是旧格 0，但透镜绝不往回跳
+        env.state.uCenter.length = 0;
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointerup', clientXForSlot(2), 700, 11));
+        env.stepFrames(3);
+        for (const pt of env.state.uCenter) {
+            expect(env.slotFromCx(pt.cx)).toBeGreaterThan(1.85);
+        }
+
+        // 50ms 后 click 到达并更新激活格
+        activateItem(env.nav, 2);
+        env.nav.querySelectorAll('.bk-tab')[2].dispatchEvent(new env.window.Event('click', { bubbles: true, cancelable: true }));
+        env.stepFrames(60);
+        expect(env.slotFromCx(env.state.uCenter.at(-1)!.cx)).toBeCloseTo(2, 2);
+        expect(env.nav.classList.contains('is-gl-active')).toBe(false);
+
+        handle.destroy();
+        env.cleanupGlobals();
+    });
+
+    it('审查修复回归：快速连点从半空 pos 顺势转向新目标；点非激活「更多」不横移回旋镖', async () => {
+        const env = await mountWithFakeGl();
+        const handle = env.bindTabWebgl(env.nav);
+
+        // 快速连点：第 0 格 → 第 1 格，滑到半途直接再点第 3 格
+        env.nav.querySelectorAll('.bk-tab')[1].dispatchEvent(makePointerEvent(env.window, 'pointerdown', clientXForSlot(1), 700, 12));
+        env.stepFrames(4);
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointerup', clientXForSlot(1), 700, 12));
+        activateItem(env.nav, 1);
+        env.stepFrames(2);
+        const posAtRedirect = env.slotFromCx(env.state.uCenter.at(-1)!.cx);
+        expect(posAtRedirect).toBeGreaterThan(0.1);
+        expect(posAtRedirect).toBeLessThan(1);
+
+        env.state.uCenter.length = 0;
+        env.nav.querySelectorAll('.bk-tab')[3].dispatchEvent(makePointerEvent(env.window, 'pointerdown', clientXForSlot(3), 700, 13));
+        const firstAfterRedirect = env.slotFromCx(env.state.uCenter[0].cx);
+        // 紧接着上一击的半空 pos 继续向前，不瞬移也不折返
+        expect(firstAfterRedirect).toBeGreaterThanOrEqual(posAtRedirect - 1e-3);
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointerup', clientXForSlot(3), 700, 13));
+        activateItem(env.nav, 3);
+        env.stepFrames(90);
+
+        const redirectSlots = env.state.uCenter.map((p) => env.slotFromCx(p.cx));
+        assertMonotonicNoOvershoot(redirectSlots, posAtRedirect, 3);
+        expect(redirectSlots.at(-1)!).toBeCloseTo(3, 2);
+
+        // 当前在「书影音」(3)，点按「更多」(4)：不启用 WebGL 透镜横移
+        env.state.drawCalls = 0;
+        env.nav.querySelectorAll('.bk-tab')[4].dispatchEvent(makePointerEvent(env.window, 'pointerdown', clientXForSlot(4), 700, 14));
+        expect(env.nav.classList.contains('is-gl-active')).toBe(false);
+        expect(env.state.drawCalls).toBe(0);
+
+        // 若当前本身已在「更多」子页（active=4），则正常允许点按交互
+        activateItem(env.nav, 4);
+        env.nav.querySelectorAll('.bk-tab')[4].dispatchEvent(makePointerEvent(env.window, 'pointerdown', clientXForSlot(4), 700, 15));
+        expect(env.nav.classList.contains('is-gl-active')).toBe(true);
+
+        handle.destroy();
+        env.cleanupGlobals();
+    });
+
+    it('审查修复回归：降级模式 lens.ts before-preparation 不写 transition:none 砍断滑动，拖动不抢写 --bk-index', async () => {
+        const { bindLenses } = await import('../../src/lib/client/lens');
+        const { document, window } = parseHTML(
+            `<!doctype html><html data-bk-lite="on"><body><nav class="bk-tabs" data-bk-tabs><div class="bk-glide"></div><a class="bk-tab is-active" href="/">首页</a><a class="bk-tab" href="/timeline/memo/">Now</a><a class="bk-tab" href="/activity/">运动</a><button type="button" class="bk-tab" data-bk-more-open>更多</button></nav></body></html>`
+        );
+        const nav = document.querySelector<HTMLElement>('[data-bk-tabs]') as unknown as HTMLElement;
+        const glide = nav.querySelector<HTMLElement>('.bk-glide') as HTMLElement;
+        nav.style.setProperty('--bk-index', '0');
+        nav.getBoundingClientRect = () => ({ width: 320, height: 60, left: 0, top: 700, right: 320, bottom: 760, x: 0, y: 700, toJSON: () => ({}) }) as DOMRect;
+        Object.defineProperty(glide, 'offsetWidth', {
+            configurable: true,
+            get: () => {
+                offsetWidthReads += 1;
+                return 78;
+            }
+        });
+        Object.defineProperty(glide, 'offsetHeight', { value: 52, configurable: true });
+        let offsetWidthReads = 0;
+
+        vi.stubGlobal('document', document);
+        vi.stubGlobal('window', window);
+        vi.stubGlobal('CSS', { supports: () => false });
+        vi.stubGlobal('navigator', { userAgent: CHROME_WIN, maxTouchPoints: 0 });
+        vi.stubGlobal('getComputedStyle', () => ({ paddingLeft: '4px' }));
+        window.matchMedia = () => ({ matches: false }) as unknown as MediaQueryList;
+
+        const stop = bindLenses();
+        offsetWidthReads = 0;
+
+        // 切页开始（before-preparation）：不能写 transition='none'，也不得强读 offsetWidth 触发回流砍断动画
+        document.dispatchEvent(new window.Event('astro:before-preparation'));
+        expect(glide.style.transition || '').not.toBe('none');
+        expect(offsetWidthReads).toBe(0);
+
+        // 拖动到第 2 格（链接）：不抢写 --bk-index，交给 target.click() → tabbar.ts
+        let targetClicked = 0;
+        nav.querySelectorAll('.bk-tab')[2].addEventListener('click', () => {
+            targetClicked += 1;
+        });
+        nav.querySelectorAll('.bk-tab')[0].dispatchEvent(makePointerEvent(window as unknown as EventCtorWindow, 'pointerdown', 40, 720, 21));
+        window.dispatchEvent(makePointerEvent(window as unknown as EventCtorWindow, 'pointermove', 200, 720, 21));
+        window.dispatchEvent(makePointerEvent(window as unknown as EventCtorWindow, 'pointerup', 200, 720, 21));
+        expect(targetClicked).toBe(1);
+        expect(nav.style.getPropertyValue('--bk-index')).toBe('0');
+
+        // 拖动到「更多」：退回 previous (0) 并点击「更多」
+        let moreClicked = 0;
+        nav.querySelectorAll('.bk-tab')[3].addEventListener('click', () => {
+            moreClicked += 1;
+        });
+        nav.querySelectorAll('.bk-tab')[0].dispatchEvent(makePointerEvent(window as unknown as EventCtorWindow, 'pointerdown', 40, 720, 22));
+        window.dispatchEvent(makePointerEvent(window as unknown as EventCtorWindow, 'pointermove', 290, 720, 22));
+        window.dispatchEvent(makePointerEvent(window as unknown as EventCtorWindow, 'pointerup', 290, 720, 22));
+        expect(moreClicked).toBe(1);
+        expect(nav.style.getPropertyValue('--bk-index')).toBe('0');
+
+        stop();
+    });
+
+    it('方案 C 透镜可见轨迹：点按当前格原地轻抬落回无横向位移；横向拖动恢复 1:1 跟手', async () => {
+        const env = await mountWithFakeGl();
+        const handle = env.bindTabWebgl(env.nav);
+
+        // 点当前激活格（第 0 格）
+        env.nav.querySelectorAll('.bk-tab')[0].dispatchEvent(makePointerEvent(env.window, 'pointerdown', clientXForSlot(0), 700, 3));
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointerup', clientXForSlot(0), 700, 3));
+        env.stepFrames(80);
+        const sameTabSlots = env.state.uCenter.map((p) => env.slotFromCx(p.cx));
+        for (const s of sameTabSlots) expect(Math.abs(s)).toBeLessThan(1e-3);
+        expect(env.nav.classList.contains('is-gl-active')).toBe(false);
+
+        // 横向拖动：超过阈值后 pos 1:1 跟手
+        env.state.uCenter.length = 0;
+        env.nav.querySelectorAll('.bk-tab')[0].dispatchEvent(makePointerEvent(env.window, 'pointerdown', clientXForSlot(0), 700, 4));
+        const dragX = clientXForSlot(0) + 95; // 约滑到第 1.35 格
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointermove', dragX, 700, 4));
+        env.stepFrames(2);
+        const expectedDragPos = posFromClientX(dragX, 12, 360, 5, 4);
+        expect(env.slotFromCx(env.state.uCenter[env.state.uCenter.length - 1].cx)).toBeCloseTo(expectedDragPos, 4);
+
+        env.window.dispatchEvent(makePointerEvent(env.window, 'pointerup', clientXForSlot(2), 700, 4));
+        activateItem(env.nav, 2);
+        env.stepFrames(90);
+        expect(env.slotFromCx(env.state.uCenter[env.state.uCenter.length - 1].cx)).toBeCloseTo(2, 2);
+        expect(env.nav.classList.contains('is-gl-active')).toBe(false);
+
+        handle.destroy();
         env.cleanupGlobals();
     });
 });
