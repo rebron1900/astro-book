@@ -569,4 +569,53 @@ describe('方案 C：4 大主 Tab 独立滚动记忆与隔离规则', () => {
         await vi.advanceTimersByTimeAsync(300);
         expect(env.getScrollY()).toBe(720);
     });
+
+    it('降级模式 after-swap 后接续 .bk-glide 位移动画并保留 data-bk-lite，超时兜底清理轻切页属性', async () => {
+        const env = await setupTabBar('/');
+        const glide = env.nav.querySelector<HTMLElement>('.bk-glide') as HTMLElement;
+        vi.stubGlobal('getComputedStyle', () => ({ display: 'block', transform: 'matrix(1, 0, 0, 1, 0, 0)', getPropertyValue: () => '' }));
+        glide.getBoundingClientRect = () =>
+            ({ width: 72, height: 54, left: 4, top: 704, right: 76, bottom: 758, x: 4, y: 704, toJSON: () => ({}) }) as DOMRect;
+        const animateCalls: Array<{ frames: Keyframe[]; opts: KeyframeAnimationOptions }> = [];
+        Object.defineProperty(glide, 'animate', {
+            configurable: true,
+            value: (frames: Keyframe[], opts: KeyframeAnimationOptions) => {
+                animateCalls.push({ frames, opts });
+                return { cancel: () => {}, addEventListener: () => {} };
+            }
+        });
+
+        env.clickLink(3);
+        env.navEvent('astro:before-preparation', {
+            from: new URL('https://test.local/'),
+            to: new URL('https://test.local/douban/'),
+            navigationType: 'push',
+            sourceElement: env.nav.querySelectorAll('.bk-tab')[3]
+        });
+        expect(env.document.documentElement.dataset.bkTabSwitch).toBe('on');
+
+        const newDoc = parseHTML('<!doctype html><html><body></body></html>').document;
+        env.navEvent('astro:before-swap', { newDocument: newDoc });
+        expect(newDoc.documentElement.dataset.bkLite).toBe('on');
+
+        env.setPath('/douban/');
+        env.navEvent('astro:after-swap');
+        expect(animateCalls.length).toBe(1);
+        expect(animateCalls[0].frames).toEqual([
+            { transform: 'translate3d(0px, 0, 0)' },
+            { transform: 'translate3d(216px, 0, 0)' }
+        ]);
+        expect(animateCalls[0].opts.easing).toBe('cubic-bezier(0.22, 1, 0.36, 1)');
+
+        // 模拟导航开始后永远未触发 swap/page-load：OPTIMISTIC_RESET_MS 超时兜底清理 data-bk-tab-switch
+        env.navEvent('astro:before-preparation', {
+            from: new URL('https://test.local/douban/'),
+            to: new URL('https://test.local/'),
+            navigationType: 'push',
+            sourceElement: env.nav.querySelectorAll('.bk-tab')[0]
+        });
+        expect(env.document.documentElement.dataset.bkTabSwitch).toBe('on');
+        await vi.advanceTimersByTimeAsync(6100);
+        expect(env.document.documentElement.dataset.bkTabSwitch).toBeUndefined();
+    });
 });

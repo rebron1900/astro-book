@@ -221,18 +221,13 @@ function bindTabLens(nav: HTMLElement): TabLens {
         nav.classList.add('is-lifted');
     };
 
-    const settle = (instant = false) => {
-        if (instant) lens.style.transition = 'none';
+    const settle = () => {
         nav.classList.remove('is-dragging');
         nav.classList.remove('is-lifted');
         nav.style.setProperty('--bk-drag', '0px');
         // 回落到原始大小：scale 与位移同一条 transform，用同一个弹性曲线落回去
         nav.style.setProperty('--bk-sx', '1');
         nav.style.setProperty('--bk-sy', '1');
-        if (instant) {
-            void lens.offsetWidth;
-            lens.style.transition = '';
-        }
     };
 
     const release = () => {
@@ -321,12 +316,22 @@ function bindTabLens(nav: HTMLElement): TabLens {
             if (!anchor.hasAttribute('href')) nav.style.setProperty('--bk-index', String(previous));
             return;
         }
-        // 拖过之后落到最近一格：先把透镜停在目标格，再触发那一格的导航
-        nav.classList.remove('is-dragging');
-        nav.style.setProperty('--bk-drag', '0px');
-        nav.style.setProperty('--bk-index', String(index));
-        settle();
+        // 拖过之后落到最近一格：拖到非链接项（「更多」）退回原位；
+        // 拖到新格不抢写 --bk-index，交由 target.click() → tabbar.ts 统一写入
         const target = items[index];
+        const isMoreButton = !target || !target.hasAttribute('href') || target.hasAttribute('data-bk-more-open');
+        settle();
+        if (isMoreButton) {
+            nav.style.setProperty('--bk-index', String(previous));
+            if (target) {
+                target.click();
+                suppressClick = true;
+                window.setTimeout(() => {
+                    suppressClick = false;
+                }, 400);
+            }
+            return;
+        }
         if (index !== from && target) {
             // 先走我们这一次 click，再把浏览器随 pointerup 补发的那次吞掉（否则会导航回原来那一格）
             target.click();
@@ -334,6 +339,8 @@ function bindTabLens(nav: HTMLElement): TabLens {
             window.setTimeout(() => {
                 suppressClick = false;
             }, 400);
+        } else if (index !== previous) {
+            nav.style.setProperty('--bk-index', String(previous));
         }
     };
 
@@ -352,10 +359,10 @@ function bindTabLens(nav: HTMLElement): TabLens {
         event.stopPropagation();
     };
 
-    // 换页前瞬间把透镜放平：避免 View Transition 的 old 快照拍到半路缩放或偏移
+    // 换页前只释放手势并收起上浮，不做 transition:none 强切，绝不打断 .bk-glide 的左右滑动补间
     const onNavigate = () => {
         release();
-        settle(true);
+        settle();
     };
 
     const onResize = () => {

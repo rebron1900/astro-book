@@ -358,9 +358,11 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
     let contextLost = false;
     let suppressClick = false;
     let suppressTimer = 0;
+    let awaitingClickUntil = 0;
 
     const liftSpring = springFromHang(TAB_BAR.hang, 0.82);
-    const settlePosSpring = springFromHang(TAB_BAR.hang * 0.9, 0.86);
+    // 临界阻尼（ζ=1）横移曲线：从静止起步单调滑向目标格，0 过冲、0 回拉
+    const settlePosSpring = springFromHang(TAB_BAR.hang, 1.0);
     const followLiftSpring = springFromHang(TAB_BAR.hang * 0.75, 0.95);
 
     const isDarkTheme = (): boolean => {
@@ -674,6 +676,18 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
 
         const spec = gesture ? followLiftSpring : liftSpring;
         [lift, liftVel] = stepSpring(lift, liftVel, targetLift, spec, dt);
+        // 松手点按后若仍在飞向目标格，先保持抬起直到接近目标格最后 35% 再边滑边落回
+        if (!gesture && targetLift > 0 && Math.abs(pos - targetPos) <= 0.35) {
+            targetLift = 0;
+        }
+        if (awaitingClickUntil > 0 && (activeIndex() === targetPos || now >= awaitingClickUntil)) {
+            awaitingClickUntil = 0;
+        }
+        // 落回阶段目标始终对齐当前激活格（导航取消/「更多」浮层时也绝不与静止胶囊错位）；
+        // 长按松手后的 pointerup→click 宽限期内暂不拉回旧格，避免 1-2 帧回跳抖动
+        if (!gesture && targetLift === 0 && !nav.classList.contains('is-idle') && now >= awaitingClickUntil) {
+            targetPos = activeIndex();
+        }
         [pos, posVel] = stepSpring(
             pos,
             posVel,
@@ -715,6 +729,7 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         pos = targetPos;
         posVel = 0;
         velX = 0;
+        awaitingClickUntil = 0;
         canvas.style.transform = '';
         nav.classList.remove('is-gl-active', 'is-lifted', 'is-dragging');
     };
@@ -775,18 +790,32 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         if (!nav.contains(event.target as Node | null)) return;
         refreshItems();
         if (barW < 4 || barH < 4 || count === 0) return;
+
+        const hitTab = (event.target as Element | null)?.closest<HTMLElement>('.bk-tab');
+        const hitIndex = hitTab ? items.indexOf(hitTab) : -1;
+        const current = activeIndex();
+        // 点按「更多」且当前激活格不是「更多」时不触发透镜横移（交由浮层与 :active，避免回旋镖）
+        if (hitTab?.hasAttribute('data-bk-more-open') && (nav.classList.contains('is-idle') || current !== hitIndex)) {
+            return;
+        }
+
+        awaitingClickUntil = 0;
         paintBack(); // 每次按压重新采样一次当下页面色彩（单次开销约 2ms），拖动中不逐帧重拍
         paintFront(); // 内部复用 snapshotsCache，避免首帧重复采集 DOM 图标
         uploadFront();
 
         const rect = nav.getBoundingClientRect();
-        pos = posFromClientX(event.clientX, rect.left, barW, count, BAR_PAD);
-        // 从当前静止格向按压点顺势起跳，避免透镜瞬移
-        const current = activeIndex();
-        if (Math.abs(pos - current) <= 1.2) pos = current + (pos - current) * 0.65;
-        targetPos = pos;
+        const pressPos = posFromClientX(event.clientX, rect.left, barW, count, BAR_PAD);
+        const pressIndex = Math.max(0, Math.min(count - 1, Math.round(pressPos)));
+        const alreadyGliding = nav.classList.contains('is-gl-active') && lift > 0.05;
+        // 正在滑行中快速连点：保持当前半空 pos 顺势转向，不重置回旧激活格；
+        // 静止起步时从当前激活格滑向按压格，仅在无激活格（is-idle）时从按压点出现
+        if (!alreadyGliding) {
+            pos = !nav.classList.contains('is-idle') && current >= 0 ? current : pressPos;
+            posVel = 0;
+        }
+        targetPos = pressIndex;
         targetLift = 1;
-        posVel = 0;
         liftVel = 0;
         gesture = {
             id: event.pointerId,
@@ -796,6 +825,8 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
             lastT: performance.now(),
             moved: false
         };
+        // 接管前先同步画好首帧，配合 0ms class 切换避免上一击残影与起步双胶囊叠影
+        renderFrame();
         nav.classList.add('is-gl-active', 'is-lifted');
         setScrollListening(true);
         startLoop();
@@ -830,8 +861,10 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         velX = ((event.clientX - gesture.lastX) / dtMs) * 16;
         gesture.lastX = event.clientX;
         gesture.lastT = now;
-        targetPos = posFromClientX(event.clientX, rect.left, barW, count, BAR_PAD);
-        if (gesture.moved) pos = targetPos;
+        if (gesture.moved) {
+            targetPos = posFromClientX(event.clientX, rect.left, barW, count, BAR_PAD);
+            pos = targetPos;
+        }
         // 两端弹性拉伸：透镜画布轻微横向跟出，不改动 nav 的 transform（避免与抽屉让位动画冲突）
         const maxIndex = count - 1;
         const over = pos < 0 ? pos : pos > maxIndex ? pos - maxIndex : 0;
@@ -853,9 +886,11 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         const index = Math.max(0, Math.min(count - 1, Math.round(posFromClientX(event.clientX, rect.left, barW, count, BAR_PAD))));
 
         if (!moved) {
-            // 普通点按：透镜收回，原生 click 完整交给 tabbar.ts / 更多浮层 / View Transitions
-            targetPos = Math.max(0, Math.min(count - 1, index));
-            targetLift = 0;
+            // 普通点按：接近目标格最后 35% 时边滑边落回；非「更多」点按在 pointerup→click 间隙不回拉
+            const isMoreTrigger = Boolean(items[index]?.hasAttribute('data-bk-more-open'));
+            targetPos = isMoreTrigger ? activeIndex() : index;
+            targetLift = Math.abs(pos - targetPos) > 0.35 ? 1 : 0;
+            awaitingClickUntil = isMoreTrigger ? 0 : performance.now() + 120;
             velX = 0;
             startLoop();
             return;
@@ -897,11 +932,14 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
     };
 
     const onClickCapture = (event: MouseEvent): void => {
-        if (!suppressClick) return;
-        suppressClick = false;
-        window.clearTimeout(suppressTimer);
-        event.preventDefault();
-        event.stopPropagation();
+        if (suppressClick) {
+            suppressClick = false;
+            window.clearTimeout(suppressTimer);
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+        }
+        awaitingClickUntil = 0;
     };
 
     const onPointerCancel = (event: PointerEvent): void => {
@@ -916,6 +954,16 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         event.preventDefault();
     };
 
+    const syncCanvasSize = (): boolean => {
+        const nextW = Math.max(1, Math.round((barW + PAD_X * 2) * dpr));
+        const nextH = Math.max(1, Math.round((barH + PAD_Y * 2) * dpr));
+        if (canvas.width === nextW && canvas.height === nextH) return false;
+        canvas.width = nextW;
+        canvas.height = nextH;
+        snapshotsCache = null;
+        return true;
+    };
+
     const onResize = (): void => {
         if (destroyed) return;
         if (!nav.isConnected) {
@@ -924,13 +972,12 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         }
         if (suspended) return;
         refreshItems();
-        snapshotsCache = null;
-        canvas.width = Math.max(1, Math.round((barW + PAD_X * 2) * dpr));
-        canvas.height = Math.max(1, Math.round((barH + PAD_Y * 2) * dpr));
+        const resized = syncCanvasSize();
         if (gesture || lift > 0) {
             paintBack();
             paintFront();
             uploadFront();
+            if (resized) renderFrame();
             startLoop();
         }
     };
@@ -1022,7 +1069,7 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
         suspend() {
             if (suspended || destroyed) return;
             suspended = true;
-            // 手势中被打断时收手；已松手正在回落/滑向目标格的透镜保持进度，resume 后继续平滑落位
+            // 手势中被打断时收手；正在跨格滑行的透镜保留 targetLift=1，仅在接近目标格或手势中断时清零
             if (gesture) {
                 const id = gesture.id;
                 gesture = null;
@@ -1030,18 +1077,34 @@ export function bindTabWebgl(nav: HTMLElement): TabWebglHandle {
                 setScrollListening(false);
                 nav.classList.remove('is-dragging');
                 targetPos = activeIndex();
+                targetLift = 0;
+            } else if (Math.abs(pos - targetPos) <= 0.35) {
+                targetLift = 0;
             }
-            targetLift = 0;
             cancelAnimationFrame(rafId);
             rafId = 0;
             if (!needsAnimation() && lift <= 0) finishToRest();
         },
         resume() {
             if (destroyed) return;
+            if (!nav.isConnected) {
+                handle.destroy();
+                return;
+            }
             suspended = false;
-            onResize();
-            if (needsAnimation() || lift > 0) startLoop();
-            else if (nav.classList.contains('is-gl-active')) finishToRest();
+            refreshItems();
+            const resized = syncCanvasSize();
+            if (needsAnimation() || lift > 0) {
+                paintBack();
+                if (resized || !snapshotsCache) {
+                    paintFront();
+                    uploadFront();
+                }
+                renderFrame();
+                startLoop();
+            } else if (nav.classList.contains('is-gl-active')) {
+                finishToRest();
+            }
         },
         destroy() {
             if (destroyed) return;

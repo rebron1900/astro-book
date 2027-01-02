@@ -93,6 +93,7 @@ html[data-theme-type='dark'] {
 
     .bk-tabs.is-gl-active .bk-tab-gl {
         opacity: 1;
+        transition-duration: 0ms;
     }
 
     /* WebGL 上下文丢失兜底：彻底隐藏可能呈现破碎占位块（哭脸图标）的画布，退回 CSS 胶囊 */
@@ -162,6 +163,7 @@ html[data-theme-type='dark'] {
 
     .bk-tabs.is-gl-active .bk-glide {
         opacity: 0;
+        transition-duration: var(--motion-glide), 0ms;
     }
 
     /* 非 WebGL 降级按住时仍给一点淡色反馈 */
@@ -399,7 +401,7 @@ html[data-theme-type='dark'] {
    并让 .bk-tabs 保持纯活 DOM（不拍快照），因此点击/松手立即启动的 .bk-glide 真 DOM
    滑动在切页前后连续可见、不被静态快照截断或闪帧；.bk-glide 不再单独命名快照。
    ========================================================================== */
-html[data-astro-transition] {
+html[data-astro-transition]:not([data-bk-tab-switch='on']) {
     .bk-bar {
         view-transition-name: bk-bar;
     }
@@ -407,9 +409,7 @@ html[data-astro-transition] {
     .bk-more {
         view-transition-name: bk-more;
     }
-}
 
-html[data-astro-transition]:not([data-bk-tab-switch='on']) {
     .bk-tabs {
         view-transition-name: bk-tabs;
     }

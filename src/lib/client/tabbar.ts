@@ -41,8 +41,34 @@ let pendingNav: {
     fromTabBar: boolean;
     lightSwitch: boolean;
 } | null = null;
+let pendingGlideResume: { fromTx: number; fromIndex: number } | null = null;
+let activeGlideAnim: Animation | null = null;
 let tabClickFromBar = false;
 let tabClickFromBarTimer: number | null = null;
+
+/** 读取 .bk-glide 当前合成位移 tx（px），用于在 after-swap 后接续被 DOM 重挂取消的 CSS 滑动。 */
+const currentTranslateX = (el: HTMLElement): number => {
+    const transform = getComputedStyle(el).transform;
+    if (!transform || transform === 'none') return 0;
+    const match2d = /matrix\(([^)]+)\)/.exec(transform);
+    if (match2d) {
+        const parts = match2d[1].split(',');
+        const tx = Number.parseFloat(parts[4] ?? '');
+        return Number.isFinite(tx) ? tx : 0;
+    }
+    const match3d = /matrix3d\(([^)]+)\)/.exec(transform);
+    if (match3d) {
+        const parts = match3d[1].split(',');
+        const tx = Number.parseFloat(parts[12] ?? '');
+        return Number.isFinite(tx) ? tx : 0;
+    }
+    return 0;
+};
+
+const cancelGlideAnim = (): void => {
+    activeGlideAnim?.cancel();
+    activeGlideAnim = null;
+};
 
 export const isPrimaryTabPath = (pathname: string): boolean => PRIMARY_TAB_KEYS.includes(normalizePath(pathname));
 
@@ -83,6 +109,7 @@ const paint = (nav: HTMLElement, items: HTMLElement[], index: number, animate: b
 
     const previous = Number.parseInt(nav.dataset.bkIndex ?? '', 10);
     const moving = animate && Number.isFinite(previous) && previous >= 0 && previous !== index;
+    if (moving) cancelGlideAnim();
     setSlider(nav, index);
     nav.dataset.bkIndex = String(index);
     nav.classList.toggle('is-idle', index < 0);
@@ -121,7 +148,9 @@ const optimisticTo = (pathname: string, nav: HTMLElement, items: HTMLElement[]):
     clearOptimisticTimer();
     optimisticTimer = window.setTimeout(() => {
         optimisticTimer = null;
-        // 导航失败、被取消、或者根本没发出去：按地址把状态拉回来
+        // 导航失败、被取消、或者根本没发出去：清轻切页状态与标记，按地址把状态拉回来
+        resetLightSwitchAttr();
+        pendingNav = null;
         syncActive();
     }, OPTIMISTIC_RESET_MS);
 };
@@ -488,8 +517,29 @@ const bindNavigation = (): void => {
 
     // 主 Tab 互切：跳过整页 View Transition 动画（DOM 照常 swap），底栏保持纯活 DOM 真滑动
     document.addEventListener('astro:before-swap', (rawEvent) => {
+        const ev = rawEvent as Event & {
+            newDocument?: Document;
+            viewTransition?: { skipTransition?: () => void; ready?: Promise<unknown> };
+        };
+        // 保留设备降级标记：swapRootAttributes 会覆写 html 属性，避免低端机首次切页后丢失 data-bk-lite
+        const currentLite = document.documentElement.dataset.bkLite;
+        if (currentLite && ev.newDocument?.documentElement) {
+            ev.newDocument.documentElement.dataset.bkLite = currentLite;
+        }
+
+        // 降级/纯 CSS 模式下 Astro swapBodyElement 重挂 persisted nav 会触发 transitioncancel；
+        // 在 swap 前记下 .bk-glide 当前 tx，after-swap 后用 Web Animation 接续滑完剩余航程
+        pendingGlideResume = null;
+        if (pendingNav?.lightSwitch && !reducedMotion()) {
+            const nav = document.querySelector<HTMLElement>('[data-bk-tabs]');
+            const glide = nav?.querySelector<HTMLElement>('.bk-glide');
+            if (nav && glide && !nav.classList.contains('is-gl-active')) {
+                const fromIndex = indexForPath(tabItems(nav), window.location.pathname);
+                pendingGlideResume = { fromTx: currentTranslateX(glide), fromIndex };
+            }
+        }
+
         if (!pendingNav?.lightSwitch) return;
-        const ev = rawEvent as Event & { viewTransition?: { skipTransition?: () => void; ready?: Promise<unknown> } };
         try {
             // skipTransition() 会 reject ready（AbortError），Astro 只为内部 abort 兜底，外部调用须自行吞掉避免 unhandledrejection
             ev.viewTransition?.ready?.catch?.(() => {});
@@ -503,6 +553,32 @@ const bindNavigation = (): void => {
         resetLightSwitchAttr();
         // 持久化底栏按最终真实地址对齐（非 instant hack，残留偏差也走同一 CSS 曲线平滑归位）
         syncActive();
+
+        const glideResume = pendingGlideResume;
+        pendingGlideResume = null;
+        if (glideResume && !reducedMotion()) {
+            const nav = document.querySelector<HTMLElement>('[data-bk-tabs]');
+            const glide = nav?.querySelector<HTMLElement>('.bk-glide');
+            const targetIndex = Number.parseInt(nav?.dataset.bkIndex ?? '-1', 10);
+            if (nav && glide && typeof glide.animate === 'function' && !nav.classList.contains('is-gl-active') && targetIndex >= 0) {
+                const slotW = glide.getBoundingClientRect().width;
+                const targetTx = targetIndex * slotW;
+                const dist = Math.abs(targetTx - glideResume.fromTx);
+                if (slotW > 0 && dist > 2) {
+                    const spanDist = Math.abs(targetIndex - glideResume.fromIndex) * slotW;
+                    const duration = Math.round(300 * Math.min(1, Math.max(0.35, spanDist > 0 ? dist / spanDist : 1)));
+                    cancelGlideAnim();
+                    const anim = glide.animate(
+                        [{ transform: `translate3d(${glideResume.fromTx}px, 0, 0)` }, { transform: `translate3d(${targetTx}px, 0, 0)` }],
+                        { duration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                    );
+                    activeGlideAnim = anim;
+                    anim.addEventListener('finish', () => {
+                        if (activeGlideAnim === anim) activeGlideAnim = null;
+                    });
+                }
+            }
+        }
 
         const navState = pendingNav;
         pendingNav = null;
