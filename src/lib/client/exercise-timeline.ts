@@ -16,8 +16,8 @@ interface TimelineController {
     cardByDate: (date: string) => HTMLElement | undefined;
     cardInRange: (start: string, end: string) => HTMLElement | undefined;
     monthRow: (key: string) => HTMLElement | undefined;
-    /** 把 <template> 里更早的月份全部挂进来（选中旧记录 / 旧月份时用） */
-    ensureAll: () => void;
+    /** 把更早的月份（内联 template 或外置片段）全部挂进来（选中旧记录 / 旧月份时用） */
+    ensureAll: () => Promise<void>;
 }
 
 let controller: TimelineController | null = null;
@@ -57,33 +57,30 @@ function handleExternalSelect(event: Event) {
     const detail = (event as CustomEvent<ExerciseSelectDetail>).detail;
     if (!detail?.scope || detail.source === 'timeline' || !controller) return;
     const scope = detail.scope;
-    controller.applyScope(scope);
+    const activeController = controller;
+    activeController.applyScope(scope);
 
-    // 更早的月份还在 <template> 里：先找一次，找不到就全部挂进来再找
-    const monthRow = (key: string) => controller?.monthRow(key) ?? (controller?.ensureAll(), controller?.monthRow(key));
-    const card = (id: string) => controller?.card(id) ?? (controller?.ensureAll(), controller?.card(id));
-    const cardByDate = (date: string) => controller?.cardByDate(date) ?? (controller?.ensureAll(), controller?.cardByDate(date));
-    const cardInRange = (start: string, end: string) => controller?.cardInRange(start, end) ?? (controller?.ensureAll(), controller?.cardInRange(start, end));
+    const findTarget = (ctrl: TimelineController): HTMLElement | undefined => {
+        if (scope.kind === 'record') return ctrl.card(scope.id);
+        if (scope.kind === 'month') return ctrl.monthRow(`${scope.year}-${String(scope.month).padStart(2, '0')}`);
+        if (scope.kind === 'day') return ctrl.cardByDate(scope.date);
+        if (scope.kind === 'week') return ctrl.cardInRange(scope.date, addDays(weekStartOf(scope.date), 6));
+        if (scope.kind === 'year') return ctrl.monthRow(`${scope.year}-12`);
+        return undefined;
+    };
 
-    if (scope.kind === 'record') {
-        card(scope.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const block: ScrollLogicalPosition = scope.kind === 'year' ? 'start' : 'center';
+    const immediate = findTarget(activeController);
+    if (immediate) {
+        immediate.scrollIntoView({ behavior: 'smooth', block });
         return;
     }
-    if (scope.kind === 'month') {
-        monthRow(`${scope.year}-${String(scope.month).padStart(2, '0')}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-    }
-    if (scope.kind === 'day') {
-        cardByDate(scope.date)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-    }
-    if (scope.kind === 'week') {
-        cardInRange(scope.date, addDays(weekStartOf(scope.date), 6))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-    }
-    if (scope.kind === 'year') {
-        monthRow(`${scope.year}-12`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+
+    // 更早的月份可能还在外置片段或 <template> 中：拉取/挂载后再滚动到目标
+    void activeController.ensureAll().then(() => {
+        if (controller !== activeController) return;
+        findTarget(activeController)?.scrollIntoView({ behavior: 'smooth', block });
+    });
 }
 
 function mountExerciseTimeline() {
@@ -248,19 +245,72 @@ function mountExerciseTimeline() {
     root.addEventListener('mouseout', onPointerOut);
     root.addEventListener('focusin', onFocusIn);
 
-    // 全量挂载：选中旧记录 / 旧月份时用，保证目标一定在 DOM 里
+    // 全量挂载：选中旧记录 / 旧月份或点击按钮时用，支持内联 <template> 与外置 /activity-history/ 片段。
     let allLoaded = false;
-    const loadAll = () => {
-        if (allLoaded) return;
+    let loadFailed = false;
+    let loadedTemplate: HTMLTemplateElement | null = root.querySelector<HTMLTemplateElement>('[data-ex-more-template]');
+    let historyPromise: Promise<HTMLTemplateElement | null> | null = null;
+    const moreUrl = root.dataset.moreUrl || '';
+    const initialMoreCount = Number.parseInt(root.dataset.moreCount ?? '0', 10) || 0;
+
+    const finishMore = (more?: HTMLButtonElement | null) => {
         allLoaded = true;
         moreCleanup?.();
         moreCleanup = null;
-        const more = root.querySelector<HTMLButtonElement>('[data-ex-more]');
-        const template = root.querySelector<HTMLTemplateElement>('[data-ex-more-template]');
-        if (!template) return;
-        root.insertBefore(template.content, more ?? null);
         more?.remove();
-        template.remove();
+        loadedTemplate?.remove();
+        loadedTemplate = null;
+    };
+
+    const setButtonLabel = (more: HTMLButtonElement | null, text: string, disabled = false) => {
+        if (!more) return;
+        more.textContent = text;
+        more.disabled = disabled;
+    };
+
+    const ensureHistoryTemplate = (showLoading = true): Promise<HTMLTemplateElement | null> => {
+        if (allLoaded) return Promise.resolve(null);
+        if (loadedTemplate) return Promise.resolve(loadedTemplate);
+        if (!moreUrl || typeof fetch !== 'function') return Promise.resolve(null);
+        if (historyPromise) return historyPromise;
+
+        const more = root.querySelector<HTMLButtonElement>('[data-ex-more]');
+        if (showLoading) setButtonLabel(more, '正在加载更早记录…', true);
+        loadFailed = false;
+
+        historyPromise = fetch(moreUrl, { credentials: 'same-origin' })
+            .then(async (response) => {
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const html = await response.text();
+                if (!root.isConnected) return null;
+                const tpl = document.createElement('template');
+                tpl.innerHTML = html;
+                if (!tpl.content.children.length) throw new Error('empty history fragment');
+                loadedTemplate = tpl;
+                return tpl;
+            })
+            .catch(() => {
+                if (root.isConnected) {
+                    loadFailed = true;
+                    const countText = initialMoreCount > 0 ? `（${initialMoreCount} 个月）` : '';
+                    setButtonLabel(root.querySelector<HTMLButtonElement>('[data-ex-more]'), `加载失败，点击重试${countText}`, false);
+                }
+                return null;
+            })
+            .finally(() => {
+                historyPromise = null;
+            });
+
+        return historyPromise;
+    };
+
+    const loadAll = async () => {
+        if (allLoaded) return;
+        const more = root.querySelector<HTMLButtonElement>('[data-ex-more]');
+        const tpl = await ensureHistoryTemplate(true);
+        if (!tpl || !root.isConnected || allLoaded) return;
+        root.insertBefore(tpl.content, more ?? null);
+        finishMore(more);
         collect();
         applyScope(currentScope);
         applySportFilter(currentSport, false);
@@ -295,11 +345,10 @@ function mountExerciseTimeline() {
         });
     }
 
-    // 末尾的「加载更早」：进入视口附近就自动展开，按钮保留给键盘 / 无 IO 环境。
+    // 末尾的「加载更早」：进入视口附近就自动拉取并按 3 个月分批展开，按钮保留给键盘 / 失败重试 / 无 IO 环境。
     const setupMore = () => {
         const more = root.querySelector<HTMLButtonElement>('[data-ex-more]');
-        const template = root.querySelector<HTMLTemplateElement>('[data-ex-more-template]');
-        if (!more || !template) return;
+        if (!more || (!loadedTemplate && !moreUrl)) return;
         // 每次只挂 3 个月，用户停在底部时再补下一块：避免一次插入 7 千个节点造成长任务
         const CHUNK = 3;
         const LOAD_MARGIN_PX = 300;
@@ -320,14 +369,6 @@ function mountExerciseTimeline() {
         moreCleanup?.();
         moreCleanup = cleanup;
 
-        const finishMore = () => {
-            allLoaded = true;
-            cleanup();
-            if (moreCleanup === cleanup) moreCleanup = null;
-            more.remove();
-            template.remove();
-        };
-
         const isMoreNearViewport = () => {
             if (allLoaded || !more.isConnected) return false;
             const rect = more.getBoundingClientRect();
@@ -340,18 +381,20 @@ function mountExerciseTimeline() {
         // （contain-intrinsic-size: auto 560px），同步量会把 1 张卡的月份算成 560px，
         // 误以为已经填满一屏而停载；等渲染解冻或 ResizeObserver 收到高度回缩后再补下一块。
         scheduleMoreCheck = () => {
-            if (allLoaded || checkRaf) return;
+            if (allLoaded || loadFailed || checkRaf) return;
             checkRaf = requestAnimationFrame(() => {
                 checkRaf = 0;
-                if (isMoreNearViewport()) loadChunk();
+                if (isMoreNearViewport()) void loadChunk();
             });
         };
 
-        const loadChunk = () => {
-            if (allLoaded) return;
-            const nodes = Array.from(template.content.children).slice(0, CHUNK);
+        const loadChunk = async () => {
+            if (allLoaded || loadFailed) return;
+            const tpl = await ensureHistoryTemplate(true);
+            if (!tpl || !root.isConnected || allLoaded) return;
+            const nodes = Array.from(tpl.content.children).slice(0, CHUNK);
             if (!nodes.length) {
-                finishMore();
+                finishMore(more);
                 return;
             }
             const fragment = document.createDocumentFragment();
@@ -360,16 +403,19 @@ function mountExerciseTimeline() {
             collect();
             applyScope(currentScope);
             applySportFilter(currentSport, false);
-            const remaining = template.content.children.length;
+            const remaining = tpl.content.children.length;
             if (!remaining) {
-                finishMore();
+                finishMore(more);
                 return;
             }
-            more.textContent = `加载更早的记录（${remaining} 个月）`;
+            setButtonLabel(more, `加载更早的记录（${remaining} 个月）`, false);
             scheduleMoreCheck();
         };
 
-        more.addEventListener('click', loadAll);
+        more.addEventListener('click', () => {
+            loadFailed = false;
+            void loadAll();
+        });
         if ('IntersectionObserver' in window) {
             // 不 disconnect：每次按钮重新进入视口都要继续补下一块
             io = new IntersectionObserver(

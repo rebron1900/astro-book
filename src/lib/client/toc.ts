@@ -6,6 +6,8 @@
  *    流动竖游标与「聚焦当前章」状态，滚动到底部时高亮末项。
  * ClientRouter 换页时在 astro:before-swap 与下次 initToc 前清理监听，避免重复绑定。
  */
+import { afterTransition, isTabGlideActive } from './idle';
+
 export const FILAMENT_SPEC = {
     xStart: 5,
     xEnd: 198,
@@ -297,9 +299,25 @@ function positionThumbEl(rail: HTMLElement | null, thumb: HTMLElement | null, li
     if (thumb.style.transform !== transformCss) thumb.style.transform = transformCss;
 }
 
-/** 换页 DOM 替换后、View Transition 新快照生成前同步放好游标，保证新快照里游标已可见且位置正确。 */
+let pendingThumbDefer: (() => void) | null = null;
+
+/** 换页 DOM 替换后、View Transition 新快照生成前同步放好游标，保证新快照里游标已可见且位置正确。
+ * 主 Tab 轻切页跳过整页快照时让帧到滑行结束，避免强制 reflow 打断底栏动画。 */
 function placeInitialThumbsNow() {
     if (typeof document === 'undefined') return;
+    pendingThumbDefer?.();
+    pendingThumbDefer = null;
+    if (isTabGlideActive() || document.documentElement.dataset.bkTabSwitch === 'on') {
+        pendingThumbDefer = afterTransition(() => {
+            pendingThumbDefer = null;
+            runPlaceInitialThumbs();
+        });
+        return;
+    }
+    runPlaceInitialThumbs();
+}
+
+function runPlaceInitialThumbs() {
     const roots = Array.from(document.querySelectorAll<HTMLElement>('.toc-cat'));
     if (!roots.length) return;
     const root = document.documentElement;

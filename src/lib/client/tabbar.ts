@@ -18,7 +18,18 @@ import { onPageLoad } from './mount';
 import { bindAnimIcons, playAnimIcon } from './anim-icons';
 import { bindLenses } from './lens';
 import { bindTabWebgl } from './tabbar-webgl';
-import { currentConnection, pickPrefetchTargets, prefetchDocument, shouldPrefetch } from './tabbar-prefetch';
+import { markTabGlideWindow } from './idle';
+import { applyTocViewTransitionNames } from './toc-view-transition';
+import {
+    buildCachedDocument,
+    currentConnection,
+    getCachedPrimaryHtml,
+    pickPrefetchTargets,
+    prefetchDocument,
+    prefetchPrimaryHtml,
+    preloadMissingStylesheets,
+    shouldPrefetch
+} from './tabbar-prefetch';
 
 /** 乐观状态的最长存活时间：导航失败、被取消、或者压根没发出去时按当前地址复位。 */
 const OPTIMISTIC_RESET_MS = 6000;
@@ -30,6 +41,7 @@ const IDLE_TIMEOUT_MS = 2500;
 /** 主 Tab 滚动记忆：仅存 4 个常驻键，sessionStorage 里也只写这 4 个键。 */
 const SCROLL_MEMORY_STORAGE_KEY = 'bk-primary-tab-scroll';
 const PRIMARY_TAB_KEYS = TAB_PRIMARY.map((url) => normalizePath(url));
+const PRIMARY_TAB_KEY_SET = new Set(PRIMARY_TAB_KEYS);
 const primaryScrollMemory = new Map<string, number>();
 
 /** 轻切页与滚动恢复的运行态（模块随页面脚本只加载一次，跨 ClientRouter 换页存活）。 */
@@ -68,6 +80,19 @@ const currentTranslateX = (el: HTMLElement): number => {
 const cancelGlideAnim = (): void => {
     activeGlideAnim?.cancel();
     activeGlideAnim = null;
+};
+
+const animateGlide = (glide: HTMLElement, fromTx: number, targetTx: number, duration: number): void => {
+    const anim = glide.animate(
+        [{ transform: `translate3d(${fromTx}px, 0, 0)` }, { transform: `translate3d(${targetTx}px, 0, 0)` }],
+        { duration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    );
+    activeGlideAnim = anim;
+    const clearAnim = () => {
+        if (activeGlideAnim === anim) activeGlideAnim = null;
+    };
+    anim.addEventListener('finish', clearAnim);
+    anim.addEventListener('cancel', clearAnim);
 };
 
 export const isPrimaryTabPath = (pathname: string): boolean => PRIMARY_TAB_KEYS.includes(normalizePath(pathname));
@@ -109,10 +134,34 @@ const paint = (nav: HTMLElement, items: HTMLElement[], index: number, animate: b
 
     const previous = Number.parseInt(nav.dataset.bkIndex ?? '', 10);
     const moving = animate && Number.isFinite(previous) && previous >= 0 && previous !== index;
+    const glide = moving ? nav.querySelector<HTMLElement>('.bk-glide') : null;
+    const hadActiveAnim = Boolean(activeGlideAnim);
+    const resumeFromTx = moving && hadActiveAnim && glide ? currentTranslateX(glide) : 0;
+    const resumeSlotW = moving && hadActiveAnim && glide ? glide.getBoundingClientRect().width : 0;
     if (moving) cancelGlideAnim();
     setSlider(nav, index);
     nav.dataset.bkIndex = String(index);
     nav.classList.toggle('is-idle', index < 0);
+
+    // 反向连点：上一轮 Web Animation 还在飞时从当前 tx 顺滑续滑到新目标格，避免瞬跳
+    if (
+        moving &&
+        hadActiveAnim &&
+        glide &&
+        resumeSlotW > 0 &&
+        index >= 0 &&
+        !reducedMotion() &&
+        !nav.classList.contains('is-gl-active') &&
+        typeof glide.animate === 'function'
+    ) {
+        const targetTx = index * resumeSlotW;
+        const dist = Math.abs(targetTx - resumeFromTx);
+        if (dist > 2) {
+            const spanDist = Math.abs(index - previous) * resumeSlotW;
+            const duration = Math.round(300 * Math.min(1, Math.max(0.35, spanDist > 0 ? dist / spanDist : 1)));
+            animateGlide(glide, resumeFromTx, targetTx, duration);
+        }
+    }
 
     // 只有真的换了格子才播图标动效；滑块本体只做单调 transform 补间，不叠加 scaleX 反拉
     if (!moving || index < 0) return;
@@ -178,12 +227,13 @@ const sameOriginPath = (link: HTMLAnchorElement): string | null => {
     }
 };
 
-const prefetchPath = (path: string): void => {
+const prefetchPath = (path: string, isPrimary = false): void => {
     if (!shouldPrefetch(currentConnection()) || reducedData()) return;
-    prefetchDocument(path);
+    if (isPrimary) void prefetchPrimaryHtml(path, { allowedKeys: PRIMARY_TAB_KEY_SET });
+    else prefetchDocument(path);
 };
 
-/** 常驻入口的空闲预取；返回取消函数，换页时把还没跑的任务撤掉。 */
+/** 常驻入口的空闲预取；主 Tab 走跨浏览器内存 HTML 缓存（兼容 iOS Safari）。返回取消函数。 */
 const scheduleTabPrefetch = (): (() => void) => {
     const nav = document.querySelector<HTMLElement>('[data-bk-tabs]');
     if (!nav) return () => {};
@@ -194,7 +244,9 @@ const scheduleTabPrefetch = (): (() => void) => {
         // 换页后旧 nav 可能已经不在文档里；桌面端底栏 display:none 时也不预取
         if (!nav.isConnected || nav.getClientRects().length === 0) return;
         if (!shouldPrefetch(currentConnection()) || reducedData()) return;
-        for (const path of pickPrefetchTargets(window.location.pathname, urls)) prefetchDocument(path);
+        for (const path of pickPrefetchTargets(window.location.pathname, urls)) {
+            void prefetchPrimaryHtml(path, { allowedKeys: PRIMARY_TAB_KEY_SET });
+        }
     };
 
     let idleId: number | null = null;
@@ -469,6 +521,10 @@ const bindNavigation = (): void => {
             from?: string | URL;
             navigationType?: string;
             sourceElement?: Element | null;
+            formData?: FormData;
+            signal?: AbortSignal;
+            newDocument?: Document;
+            loader?: () => Promise<void>;
         };
         // 每次新导航先清上一轮可能残留的轻切页标记与未完结恢复循环
         resetLightSwitchAttr();
@@ -513,6 +569,37 @@ const bindNavigation = (): void => {
         if (lightSwitch) {
             document.documentElement.dataset.bkTabSwitch = 'on';
         }
+
+        // 命中主 Tab 内存预取缓存时直接解析 newDocument（跳过网络请求，兼容 iOS Safari）。
+        // 严格排除 traverse、formData、?query 与 #hash，并兼容 toc-view-transition 的命名逻辑。
+        if (
+            navigationType !== 'traverse' &&
+            !ev.formData &&
+            !toUrl.search &&
+            !toUrl.hash &&
+            isPrimaryTabPath(targetKey) &&
+            typeof ev.loader === 'function'
+        ) {
+            const cachedHtml = getCachedPrimaryHtml(toUrl, PRIMARY_TAB_KEY_SET);
+            if (cachedHtml) {
+                const prevLoader = ev.loader;
+                ev.loader = async () => {
+                    if (ev.signal?.aborted) return;
+                    try {
+                        const parsed = buildCachedDocument(cachedHtml);
+                        if (!parsed) {
+                            await prevLoader();
+                            return;
+                        }
+                        ev.newDocument = parsed;
+                        await preloadMissingStylesheets(parsed, document);
+                        applyTocViewTransitionNames(parsed);
+                    } catch {
+                        await prevLoader();
+                    }
+                };
+            }
+        }
     });
 
     // 主 Tab 互切：跳过整页 View Transition 动画（DOM 照常 swap），底栏保持纯活 DOM 真滑动
@@ -540,6 +627,7 @@ const bindNavigation = (): void => {
         }
 
         if (!pendingNav?.lightSwitch) return;
+        if (!reducedMotion()) markTabGlideWindow(320);
         try {
             // skipTransition() 会 reject ready（AbortError），Astro 只为内部 abort 兜底，外部调用须自行吞掉避免 unhandledrejection
             ev.viewTransition?.ready?.catch?.(() => {});
@@ -568,14 +656,7 @@ const bindNavigation = (): void => {
                     const spanDist = Math.abs(targetIndex - glideResume.fromIndex) * slotW;
                     const duration = Math.round(300 * Math.min(1, Math.max(0.35, spanDist > 0 ? dist / spanDist : 1)));
                     cancelGlideAnim();
-                    const anim = glide.animate(
-                        [{ transform: `translate3d(${glideResume.fromTx}px, 0, 0)` }, { transform: `translate3d(${targetTx}px, 0, 0)` }],
-                        { duration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-                    );
-                    activeGlideAnim = anim;
-                    anim.addEventListener('finish', () => {
-                        if (activeGlideAnim === anim) activeGlideAnim = null;
-                    });
+                    animateGlide(glide, glideResume.fromTx, targetTx, duration);
                 }
             }
         }
@@ -583,6 +664,9 @@ const bindNavigation = (): void => {
         const navState = pendingNav;
         pendingNav = null;
         if (!navState) return;
+        if (navState.lightSwitch && !reducedMotion()) {
+            markTabGlideWindow(320);
+        }
         if (navState.navigationType === 'traverse' || navState.hasHash || navState.search || window.location.search || !navState.fromTabBar) return;
         if (!isPrimaryTabPath(navState.targetKey) || normalizePath(window.location.pathname) !== navState.targetKey) return;
 
@@ -602,7 +686,15 @@ const bindNavigation = (): void => {
             const link = navLinkOf(event.target);
             if (!link) return;
             const path = sameOriginPath(link);
-            if (path) prefetchPath(path);
+            if (path) {
+                try {
+                    const url = new URL(link.href, window.location.href);
+                    const cleanPrimary = isPrimaryTabPath(path) && !url.search && !url.hash;
+                    prefetchPath(path, cleanPrimary);
+                } catch {
+                    prefetchPath(path, false);
+                }
+            }
         },
         { capture: true, passive: true }
     );

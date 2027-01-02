@@ -8,6 +8,18 @@
  *
  * 返回取消函数，交给 `onCleanup`，避免组件早于任务执行就卸载了还在跑。
  */
+let tabGlideUntil = 0;
+
+/** 标记主 Tab 轻切页底栏滑行窗口，让重型脚本/地图初始化避让动画期。 */
+export function markTabGlideWindow(durationMs = 320): void {
+    tabGlideUntil = durationMs > 0 ? Math.max(tabGlideUntil, performance.now() + durationMs) : 0;
+}
+
+/** 当前是否仍处于主 Tab 轻切页底栏滑行避让窗口内。 */
+export function isTabGlideActive(): boolean {
+    return typeof performance !== 'undefined' && performance.now() < tabGlideUntil;
+}
+
 export function afterTransition(run: () => void, options: { timeout?: number } = {}): () => void {
     const timeout = options.timeout ?? 1500;
     let cancelled = false;
@@ -38,11 +50,11 @@ export function afterTransition(run: () => void, options: { timeout?: number } =
         });
     };
 
-    // 过渡进行中就先等它结束（最多等 900ms，防止属性没清掉卡死）
+    // 过渡或底栏滑行窗口进行中就先等它结束（最多等 900ms，防止属性没清掉卡死）
     const deadline = performance.now() + 900;
     const waitTransition = () => {
         if (cancelled) return;
-        const running = document.documentElement.hasAttribute('data-astro-transition');
+        const running = document.documentElement.hasAttribute('data-astro-transition') || performance.now() < tabGlideUntil;
         if (!running || performance.now() > deadline) {
             startIdle();
             return;

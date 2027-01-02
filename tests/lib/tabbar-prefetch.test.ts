@@ -1,5 +1,22 @@
-import { describe, expect, it } from 'vitest';
-import { pickPrefetchTargets, prefetchDocument, resetPrefetchCache, shouldPrefetch } from '../../src/lib/client/tabbar-prefetch';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+    PRIMARY_PREFETCH_CACHE_MAX,
+    PRIMARY_PREFETCH_TTL_MS,
+    buildCachedDocument,
+    getCachedPrimaryHtml,
+    isCleanPrimaryPrefetchUrl,
+    pickPrefetchTargets,
+    prefetchDocument,
+    prefetchPrimaryHtml,
+    resetPrefetchCache,
+    setCachedPrimaryHtml,
+    shouldPrefetch
+} from '../../src/lib/client/tabbar-prefetch';
+
+afterEach(() => {
+    vi.unstubAllGlobals();
+    resetPrefetchCache();
+});
 
 describe('底栏预取：网络判断', () => {
     it('没有 connection API（Safari/Firefox）时允许预取', () => {
@@ -146,5 +163,98 @@ describe('底栏预取：门与 DOM 去重', () => {
         } finally {
             unmountFakeDom();
         }
+    });
+});
+
+describe('主 Tab HTML 内存预取（兼容 iOS Safari）', () => {
+    const ORIGIN = 'https://example.test';
+    const ALLOWED = new Set(['/', '/timeline/memo', '/activity', '/douban']);
+    const SAMPLE_HTML = '<!doctype html><html><head><meta name="astro-view-transitions-enabled" content="true"></head><body><noscript>nojs</noscript><main>ok</main></body></html>';
+
+    it('仅允许干净同源主 Tab URL，严格拒绝 ?query / #hash / 外链 / 非主 Tab', () => {
+        expect(isCleanPrimaryPrefetchUrl('/activity/', ORIGIN, ALLOWED)).toBe('/activity');
+        expect(isCleanPrimaryPrefetchUrl(`${ORIGIN}/timeline/memo/`, ORIGIN, ALLOWED)).toBe('/timeline/memo');
+        expect(isCleanPrimaryPrefetchUrl('/activity/?sport=run', ORIGIN, ALLOWED)).toBeNull();
+        expect(isCleanPrimaryPrefetchUrl('/activity/#top', ORIGIN, ALLOWED)).toBeNull();
+        expect(isCleanPrimaryPrefetchUrl('/blog/post/', ORIGIN, ALLOWED)).toBeNull();
+        expect(isCleanPrimaryPrefetchUrl('https://other.test/activity/', ORIGIN, ALLOWED)).toBeNull();
+    });
+
+    it('TTL 过期失效与容量上限淘汰', () => {
+        vi.stubGlobal('window', { location: { origin: ORIGIN, pathname: '/', href: `${ORIGIN}/` } });
+        resetPrefetchCache();
+        expect(setCachedPrimaryHtml('/activity/', SAMPLE_HTML, 1000, ALLOWED)).toBe(true);
+        expect(setCachedPrimaryHtml('/activity/?x=1', SAMPLE_HTML, 1000, ALLOWED)).toBe(false);
+        expect(getCachedPrimaryHtml('/activity/', ALLOWED, 1000 + PRIMARY_PREFETCH_TTL_MS - 1)).toBe(SAMPLE_HTML);
+        expect(getCachedPrimaryHtml('/activity/?x=1', ALLOWED, 1000)).toBeNull();
+        expect(getCachedPrimaryHtml('/activity/', ALLOWED, 1000 + PRIMARY_PREFETCH_TTL_MS)).toBeNull();
+
+        // 容量上限：写入超过 MAX 条时淘汰最早一条
+        const many = new Set(['/', '/a', '/b', '/c', '/d']);
+        for (const [i, path] of ['/a/', '/b/', '/c/', '/d/', '/'].entries()) {
+            setCachedPrimaryHtml(path, `<html>${i}</html>`, 2000 + i, many);
+        }
+        expect(PRIMARY_PREFETCH_CACHE_MAX).toBe(4);
+        expect(getCachedPrimaryHtml('/a/', many, 3000)).toBeNull();
+        expect(getCachedPrimaryHtml('/', many, 3000)).toBe('<html>4</html>');
+    });
+
+    it('低优先级 fetch 并发去重、尊重 saveData/2g 并跳过当前页', async () => {
+        let calls = 0;
+        let resolveFetch: ((val: unknown) => void) | undefined;
+        const fetchMock = vi.fn((_input: string, _init?: RequestInit) => {
+            calls += 1;
+            return new Promise((resolve) => {
+                resolveFetch = resolve;
+            });
+        });
+        vi.stubGlobal('window', { location: { origin: ORIGIN, pathname: '/', href: `${ORIGIN}/` } });
+        vi.stubGlobal('navigator', { connection: { saveData: false, effectiveType: '4g' } });
+        vi.stubGlobal('fetch', fetchMock);
+        resetPrefetchCache();
+
+        // 当前页不取
+        expect(await prefetchPrimaryHtml('/', { allowedKeys: ALLOWED })).toBe(false);
+        expect(calls).toBe(0);
+
+        // 并发只发 1 次低优先级 fetch
+        const p1 = prefetchPrimaryHtml('/activity/', { allowedKeys: ALLOWED });
+        const p2 = prefetchPrimaryHtml('/activity/', { allowedKeys: ALLOWED });
+        expect(calls).toBe(1);
+        expect((fetchMock.mock.calls[0]?.[1] as { priority?: string } | undefined)?.priority).toBe('low');
+        resolveFetch!({
+            ok: true,
+            redirected: false,
+            headers: { get: () => 'text/html; charset=utf-8' },
+            text: async () => SAMPLE_HTML
+        });
+        expect(await p1).toBe(true);
+        expect(await p2).toBe(true);
+        expect(calls).toBe(1);
+        expect(getCachedPrimaryHtml('/activity/', ALLOWED)).toBe(SAMPLE_HTML);
+
+        // saveData=true 或 2g 时直接拒绝
+        vi.stubGlobal('navigator', { connection: { saveData: true, effectiveType: '4g' } });
+        expect(await prefetchPrimaryHtml('/douban/', { allowedKeys: ALLOWED })).toBe(false);
+        vi.stubGlobal('navigator', { connection: { saveData: false, effectiveType: '2g' } });
+        expect(await prefetchPrimaryHtml('/douban/', { allowedKeys: ALLOWED })).toBe(false);
+        expect(calls).toBe(1);
+    });
+
+    it('buildCachedDocument 移除 noscript 并校验 astro-view-transitions-enabled', async () => {
+        const { parseHTML } = await import('linkedom');
+        class FakeDOMParser {
+            parseFromString(html: string) {
+                return parseHTML(html).document;
+            }
+        }
+        vi.stubGlobal('DOMParser', FakeDOMParser);
+
+        const doc = buildCachedDocument(SAMPLE_HTML);
+        expect(doc).not.toBeNull();
+        expect(doc?.querySelectorAll('noscript')).toHaveLength(0);
+        expect(doc?.querySelector('main')?.textContent).toBe('ok');
+
+        expect(buildCachedDocument('<html><body>plain</body></html>')).toBeNull();
     });
 });

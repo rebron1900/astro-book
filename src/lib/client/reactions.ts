@@ -29,6 +29,7 @@ import {
     type ReactionEmoji,
     type ReactionEntry
 } from '../reactions';
+import { afterTransition, isTabGlideActive } from './idle';
 
 const API_BASE = ((import.meta.env.PUBLIC_REACTIONS_API_BASE as string | undefined) ?? '').replace(/\/+$/, '') || REACTION_API_BASE;
 
@@ -172,7 +173,7 @@ export function initReactions(): (() => void) | void {
         return button;
     }
 
-    function renderDock(rid: string, changed: Changed | null = null): void {
+    function renderDock(rid: string, changed: Changed | null = null, syncWidth = true): void {
         const dock = dockOf(rid);
         if (!dock) return;
         const pills = dock.querySelector('.rx-pills');
@@ -208,7 +209,7 @@ export function initReactions(): (() => void) | void {
             summary.setAttribute('aria-label', label);
             summary.title = label;
         }
-        syncCardMinWidth(dock, flat);
+        if (syncWidth) syncCardMinWidth(dock, flat);
         const heartCount = String(displayReactionCount(entry, 'heart'));
         document.querySelectorAll<HTMLElement>(`[data-rx-heart-count="${rid}"]`).forEach((node) => {
             node.textContent = heartCount;
@@ -241,7 +242,27 @@ export function initReactions(): (() => void) | void {
     }
 
     function syncAllCardMinWidths(): void {
-        document.querySelectorAll<HTMLElement>('.rx-dock[data-rx-dock]').forEach((dock) => syncCardMinWidth(dock));
+        // 两阶段读写分离：先批量测量 offsetWidth，再批量写入 minInlineSize，避免逐卡强制重排
+        const isMobile = mobileViewport();
+        const updates: Array<{ card: HTMLElement; bubble: HTMLElement | null; value: string }> = [];
+        document.querySelectorAll<HTMLElement>('.rx-dock[data-rx-dock]').forEach((dock) => {
+            if (dock.dataset.rxFlat === 'true' || dock.classList.contains('rx-dock--inline')) return;
+            const card = dock.closest<HTMLElement>('.rx-card');
+            if (!card) return;
+            const pills = dock.querySelector<HTMLElement>('.rx-pills');
+            let summaryWidth = 0;
+            if (isMobile) {
+                const summary = dock.querySelector<HTMLButtonElement>('[data-rx-summary]');
+                if (summary && !summary.hidden) summaryWidth = Math.max(summary.offsetWidth, summary.scrollWidth);
+            }
+            const px = reactionMinCardWidth(pills?.offsetWidth ?? 0, isMobile, summaryWidth);
+            const value = px > 0 ? `min(${px}px, 100%)` : '';
+            updates.push({ card, bubble: card.querySelector<HTMLElement>(':scope > .memo-block'), value });
+        });
+        for (const { card, bubble, value } of updates) {
+            if (card.style.minInlineSize !== value) card.style.minInlineSize = value;
+            if (bubble && bubble.style.minInlineSize !== value) bubble.style.minInlineSize = value;
+        }
     }
 
     function renderAllDocks(): void {
@@ -643,10 +664,13 @@ export function initReactions(): (() => void) | void {
             if (!rid || knownRids.has(rid)) return;
             knownRids.add(rid);
             ensureEntry(rid);
-            renderDock(rid);
+            renderDock(rid, null, false);
             fresh.push(rid);
         });
-        if (fresh.length) void fetchCounts(fresh);
+        if (fresh.length) {
+            syncAllCardMinWidths();
+            void fetchCounts(fresh);
+        }
     }
 
     const onTimelineUpdated = (): void => bindNewDocks();
@@ -657,10 +681,21 @@ export function initReactions(): (() => void) | void {
     window.addEventListener('resize', onScrollOrResize, { passive: true });
     window.addEventListener('timeline:updated', onTimelineUpdated);
 
-    bindNewDocks();
-    document.fonts?.ready.then(() => syncAllCardMinWidths()).catch(() => {});
+    let cancelInitialBind: (() => void) | null = null;
+    if (isTabGlideActive()) {
+        cancelInitialBind = afterTransition(() => {
+            cancelInitialBind = null;
+            bindNewDocks();
+            document.fonts?.ready.then(() => syncAllCardMinWidths()).catch(() => {});
+        });
+    } else {
+        bindNewDocks();
+        document.fonts?.ready.then(() => syncAllCardMinWidths()).catch(() => {});
+    }
 
     const cleanup = () => {
+        cancelInitialBind?.();
+        cancelInitialBind = null;
         document.removeEventListener('click', onClick);
         document.removeEventListener('keydown', onKeydown);
         window.removeEventListener('scroll', onScrollOrResize);

@@ -34,3 +34,9 @@ export interface Activity {
     /** intervals.icu 的 source 字段，如 ZEPP / UPLOAD */
     source?: string;
 }
+
+/** `/activity/` 首屏直接渲染的最近月份数，更早月份拆到静态片段按需拉取 */
+export const ACTIVITY_INITIAL_MONTHS = 3;
+
+/** `/activity/` 更早月份 HTML 片段端点 */
+export const ACTIVITY_HISTORY_URL = '/activity-history/';

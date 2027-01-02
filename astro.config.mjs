@@ -31,11 +31,12 @@ export default defineConfig({
         }
     },
     integrations: [
-        // 后台与私有相册页不进 sitemap（页面本身也带 noindex）
+        // 后台、私有相册页与按需 HTML 片段不进 sitemap（页面本身也带 noindex）
         sitemap({
             filter: (page) =>
                 !page.includes('/photos/admin') &&
-                !page.includes('/photos/private')
+                !page.includes('/photos/private') &&
+                !page.includes('/activity-history')
         }),
         solidJs({
             devtools: false

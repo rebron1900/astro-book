@@ -155,6 +155,7 @@ if (post) {
     import initToc from '../../lib/client/toc';
     import changeTheme from '../../lib/client/theme';
     import { initTocViewTransition } from '../../lib/client/toc-view-transition';
+    import { afterTransition } from '../../lib/client/idle';
     import { onPageLoad } from '../../lib/client/mount';
 
     // 右侧栏前后两页都有才独立成组，否则并回整页快照（见模块注释）
@@ -171,18 +172,18 @@ if (post) {
     });
 
     // 首屏只做「必须马上能点」的初始化；gallery / cards / toc / tippy / 热力图预取
-    // 等第一帧画完、浏览器空闲后再补。换页时 astro:page-load 会在快照交换后立刻触发，
-    // 这时主线程正忙着排版新页面，把这些塞进同一段会直接拖慢首帧。
+    // 等第一帧画完、底栏滑行窗口结束、浏览器空闲后再补。换页时 astro:page-load 会在快照交换后立刻触发，
+    // 这时主线程正忙着排版新页面与滑行动画，把这些塞进同一段会直接拖慢首帧或掉帧。
     let generation = 0;
-    const scheduleIdle = (run: () => void) => {
+    const scheduleIdle = (run: () => void): (() => void) => {
         const scheduled = generation;
-        const fire = () => {
-            if (scheduled !== generation) return;
-            run();
-        };
-        const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
-        if (typeof idle === 'function') idle(fire, { timeout: 1200 });
-        else window.setTimeout(fire, 120);
+        return afterTransition(
+            () => {
+                if (scheduled !== generation) return;
+                run();
+            },
+            { timeout: 1200 }
+        );
     };
 
     onPageLoad(() => {
@@ -192,7 +193,7 @@ if (post) {
         initZoom();
         initBackToTop();
 
-        scheduleIdle(() => {
+        const cancelIdle = scheduleIdle(() => {
             initGallery();
             void initCards();
             initToc();
@@ -236,6 +237,7 @@ if (post) {
 
         return () => {
             generation += 1;
+            cancelIdle();
         };
     });
 </script>

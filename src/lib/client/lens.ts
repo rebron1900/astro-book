@@ -214,6 +214,15 @@ function bindTabLens(nav: HTMLElement): TabLens {
         return Math.min(items.length - 1, Math.max(0, Math.round((offset - slot / 2) / slot)));
     };
 
+    const cancelLensAnimations = (el: HTMLElement) => {
+        if (typeof el.getAnimations !== 'function') return;
+        for (const anim of el.getAnimations()) {
+            const isCssTransition = typeof CSSTransition === 'function' ? anim instanceof CSSTransition : 'transitionProperty' in anim;
+            if (isCssTransition) continue;
+            anim.cancel();
+        }
+    };
+
     const lift = (index: number) => {
         nav.style.setProperty('--bk-index', String(index));
         nav.style.setProperty('--bk-sx', String(growX));
@@ -265,6 +274,7 @@ function bindTabLens(nav: HTMLElement): TabLens {
         // 只有按在当前激活格上才立刻上浮；点按其他格时不要提前改 --bk-index，
         // 避免 CSS 补间跑到半路被 View Transition 快照截断造成「中断回弹」
         if (!nav.classList.contains('is-idle') && index === previous) {
+            cancelLensAnimations(lens);
             lift(index);
         }
     };
@@ -275,6 +285,7 @@ function bindTabLens(nav: HTMLElement): TabLens {
         const dy = event.clientY - gesture.startY;
         if (!gesture.moved && Math.abs(dx) > DRAG_START && Math.abs(dx) > Math.abs(dy)) {
             gesture.moved = true;
+            cancelLensAnimations(lens);
             if (!nav.classList.contains('is-lifted')) lift(gesture.startIndex);
             nav.classList.add('is-dragging');
             try {
