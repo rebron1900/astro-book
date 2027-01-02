@@ -1,11 +1,232 @@
 [
   {
     "id": "2027-01-02",
-    "plays": 8,
-    "trackCount": 8,
-    "artists": 8,
-    "durationSecs": 1731,
+    "plays": 25,
+    "trackCount": 25,
+    "artists": 24,
+    "durationSecs": 5243,
     "tracks": [
+      {
+        "title": "Feel Only Love",
+        "artist": "Klaas / Mister Ruiz",
+        "album": "",
+        "plays": 1,
+        "duration": 151,
+        "lastPlayedAt": 1798858691,
+        "time": "10:58",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/wt0HZzRpUg66qrsIJS3GBA==/109951166078994738.jpg?param=240y240",
+        "genre": "电子",
+        "hue": 63
+      },
+      {
+        "title": "Summer (Klaas Remix)",
+        "artist": "Mazza / Klaas",
+        "album": "",
+        "plays": 1,
+        "duration": 214,
+        "lastPlayedAt": 1798858494,
+        "time": "10:54",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/XzYUPDASM0tqMF1r8fJxCw==/3251255893639701.jpg?param=240y240",
+        "genre": "电子",
+        "hue": 303
+      },
+      {
+        "title": "Punk Rock Dream Come True",
+        "artist": "Bratmobile",
+        "album": "",
+        "plays": 1,
+        "duration": 109,
+        "lastPlayedAt": 1798858396,
+        "time": "10:53",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/Si7JfurIvCjNjvdCNR-A3g==/2531075768638413.jpg?param=240y240",
+        "genre": null,
+        "hue": 253
+      },
+      {
+        "title": "Animals",
+        "artist": "Maroon 5",
+        "album": "",
+        "plays": 1,
+        "duration": 231,
+        "lastPlayedAt": 1798858167,
+        "time": "10:49",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/SH47ib5QQIACSMzq7vNpjw==/109951167996715604.jpg?param=240y240",
+        "genre": "流行",
+        "hue": 36
+      },
+      {
+        "title": "假面舞会",
+        "artist": "很美味",
+        "album": "",
+        "plays": 1,
+        "duration": 181,
+        "lastPlayedAt": 1798857986,
+        "time": "10:46",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/JtwwGP3ICHiecXJ1i8yPuQ==/109951166379852961.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 158
+      },
+      {
+        "title": "Legend",
+        "artist": "The Score",
+        "album": "",
+        "plays": 1,
+        "duration": 189,
+        "lastPlayedAt": 1798857794,
+        "time": "10:43",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/klYsg7b7tRiIIxV-lM5JeA==/776255219478125.jpg?param=240y240",
+        "genre": null,
+        "hue": 238
+      },
+      {
+        "title": "Hope (Original Mix)",
+        "artist": "Tobu",
+        "album": "",
+        "plays": 1,
+        "duration": 288,
+        "lastPlayedAt": 1798857398,
+        "time": "10:36",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/Z022hv2ghsg6ugsQozo5Bg==/109951164239515562.jpg?param=240y240",
+        "genre": "电子",
+        "hue": 250
+      },
+      {
+        "title": "Suicide a Go-Go",
+        "artist": "Big in Japan",
+        "album": "",
+        "plays": 1,
+        "duration": 146,
+        "lastPlayedAt": 1798857262,
+        "time": "10:34",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/38z73kF25kxKOaSzmxIhYw==/2854332185753912.jpg?param=240y240",
+        "genre": null,
+        "hue": 89
+      },
+      {
+        "title": "Because of You",
+        "artist": "Kelly Clarkson",
+        "album": "",
+        "plays": 1,
+        "duration": 219,
+        "lastPlayedAt": 1798857044,
+        "time": "10:30",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/ZNE4W-o30KXU-LyceQ-vyg==/109951172132026646.jpg?param=240y240",
+        "genre": null,
+        "hue": 202
+      },
+      {
+        "title": "Signal",
+        "artist": "Automatic",
+        "album": "",
+        "plays": 1,
+        "duration": 186,
+        "lastPlayedAt": 1798856859,
+        "time": "10:27",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/uSP3qjLyXs2cJzdl9jwYtA==/109951167083090301.jpg?param=240y240",
+        "genre": null,
+        "hue": 349
+      },
+      {
+        "title": "Warriors",
+        "artist": "Imagine Dragons",
+        "album": "",
+        "plays": 1,
+        "duration": 171,
+        "lastPlayedAt": 1798856648,
+        "time": "10:24",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/70OuBx8PQfW6ie8UIes8dw==/2536573325307180.jpg?param=240y240",
+        "genre": "另类",
+        "hue": 139
+      },
+      {
+        "title": "可惜没如果",
+        "artist": "林俊杰",
+        "album": "",
+        "plays": 1,
+        "duration": 298,
+        "lastPlayedAt": 1798856335,
+        "time": "10:18",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/xH5uX9f5ymnPgPD5E25myA==/109951164081863001.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 83
+      },
+      {
+        "title": "孤身",
+        "artist": "徐秉龙",
+        "album": "",
+        "plays": 1,
+        "duration": 211,
+        "lastPlayedAt": 1798856015,
+        "time": "10:13",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/yVmtE5RFcJ1fhv-ivuyuRw==/109951164075300143.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 247
+      },
+      {
+        "title": "Payphone (Matoma Remix)",
+        "artist": "Matoma / Maroon 5 / Wiz Khalifa",
+        "album": "",
+        "plays": 1,
+        "duration": 324,
+        "lastPlayedAt": 1798855693,
+        "time": "10:08",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/MiTyL6nRAewRRWBRJQNRWg==/2910407278986441.jpg?param=240y240",
+        "genre": "流行",
+        "hue": 83
+      },
+      {
+        "title": "Cut My Skin, It Makes Me Human",
+        "artist": "The Gits",
+        "album": "",
+        "plays": 1,
+        "duration": 136,
+        "lastPlayedAt": 1798855486,
+        "time": "10:04",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/3f5TpVR3h0AVW2IrUN2aaw==/1663561092831189.jpg?param=240y240",
+        "genre": "另类",
+        "hue": 266
+      },
+      {
+        "title": "Hair",
+        "artist": "PJ Harvey",
+        "album": "",
+        "plays": 1,
+        "duration": 225,
+        "lastPlayedAt": 1798855264,
+        "time": "10:01",
+        "src": "BitChord",
+        "cover": "https://p2.music.126.net/q3X2djJx7qqeaNCGHfAY5Q==/2543170396538614.jpg?param=240y240",
+        "genre": "摇滚",
+        "hue": 349
+      },
+      {
+        "title": "不潮不用花钱",
+        "artist": "林俊杰",
+        "album": "",
+        "plays": 1,
+        "duration": 233,
+        "lastPlayedAt": 1798855033,
+        "time": "09:57",
+        "src": "BitChord",
+        "cover": "https://p1.music.126.net/3OLkjAPN6bzv4h4weNYQhw==/109951174401813994.jpg?param=240y240",
+        "genre": "华语流行",
+        "hue": 319
+      },
       {
         "title": "Unity",
         "artist": "TheFatRat",
@@ -107,7 +328,7 @@
         "time": "09:28",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/DjHUw8FlwK3vq8bCSWfnig==/109951171796101891.jpg?param=240y240",
-        "genre": null,
+        "genre": "电子",
         "hue": 79
       }
     ]
@@ -775,7 +996,7 @@
         "time": "17:16",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/yVmtE5RFcJ1fhv-ivuyuRw==/109951164075300143.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 247
       },
       {
@@ -2613,7 +2834,7 @@
         "time": "15:42",
         "src": "BitChord",
         "cover": "https://p1.music.126.net/pbZt4gUmcXjrW_tx_qRV7A==/109951166366107095.jpg?param=240y240",
-        "genre": "华语流行",
+        "genre": "说唱",
         "hue": 196
       },
       {
@@ -2691,7 +2912,7 @@
         "time": "13:38",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/RtE2hoja3q0z2SmIJ4TFkQ==/109951167352511319.jpg?param=240y240",
-        "genre": null,
+        "genre": "华语流行",
         "hue": 213
       },
       {
@@ -3406,7 +3627,7 @@
         "time": "07:52",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/KltEk7MJY1n-gyo1yO2trw==/109951171331729466.jpg?param=240y240",
-        "genre": null,
+        "genre": "另类",
         "hue": 197
       },
       {
@@ -7287,7 +7508,7 @@
         "time": "09:33",
         "src": "BitChord",
         "cover": "https://p2.music.126.net/3f5TpVR3h0AVW2IrUN2aaw==/1663561092831189.jpg?param=240y240",
-        "genre": null,
+        "genre": "另类",
         "hue": 270
       },
       {
